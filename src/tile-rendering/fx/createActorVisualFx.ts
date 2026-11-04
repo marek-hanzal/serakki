@@ -1,226 +1,201 @@
-import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
-import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
-import { type Context, Effect } from "effect";
-import { Container, Graphics, Sprite, Text, Texture, type RenderLayer } from "pixi.js";
-
+import { Effect } from "effect";
+import {
+	EqualStencilFunc,
+	Group,
+	Mesh,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	MultiplyBlending,
+	PlaneGeometry,
+} from "three/webgpu";
+import { float, materialColor, materialOpacity, mix, texture, vec3 } from "three/tsl";
+import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
-import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
-import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
+import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
+import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
+import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
+import { updateActorArtworkLayoutFx } from "~/tile-rendering/fx/updateActorArtworkLayoutFx";
 
 export namespace createActorVisualFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
-		readonly foregroundLayer?: RenderLayer;
-		readonly occlusionLayer?: RenderLayer;
-		readonly glowLayer?: RenderLayer;
 	}
 }
 
-interface LoadVisualTexturesProps {
-	readonly primarySurfaceTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly primaryNormalTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly primaryBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly primaryGlowTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly primaryGlowBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly primaryEmissiveTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
-	readonly frames: DemandFrameLoop;
-	readonly primaryTextureFx: Effect.Effect<Texture, unknown, never>;
-	readonly primaryShadowTextureFx: Effect.Effect<Texture, unknown, never>;
-	readonly primaryOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
-	readonly visual: ActorVisual;
-}
-
-/** Loads one complete visual revision before publishing any texture slot. */
-const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
-	({
-		primaryNormalTextureFx,
-		primarySurfaceTextureFx,
-		primaryBloomTextureFx,
-		primaryGlowTextureFx,
-		primaryGlowBloomTextureFx,
-		primaryEmissiveTextureFx,
-		frames,
-		primaryTextureFx,
-		primaryShadowTextureFx,
-		primaryOcclusionTextureFx,
-		visual,
-	}: LoadVisualTexturesProps) =>
-		Effect.contextWith((context: Context.Context<never>) =>
-			Effect.sync(() => {
-				const runSyncFn = Effect.runSyncWith(context);
-				const runPromiseFn = Effect.runPromiseWith(context);
-				const generation = runSyncFn(
-					runVisualReadinessFx({
-						kind: "begin",
-						visual,
-					}),
-				);
-				void Promise.all([
-					runPromiseFn(primaryTextureFx),
-					runPromiseFn(primaryBloomTextureFx),
-					runPromiseFn(primaryGlowTextureFx),
-					runPromiseFn(primaryGlowBloomTextureFx),
-					runPromiseFn(primaryEmissiveTextureFx),
-					runPromiseFn(primaryShadowTextureFx),
-					runPromiseFn(primaryOcclusionTextureFx),
-					runPromiseFn(primaryNormalTextureFx),
-					runPromiseFn(primarySurfaceTextureFx),
-				])
-					.then(
-						([
-							primary,
-							primaryBloom,
-							primaryGlowTexture,
-							primaryGlowBloom,
-							primaryEmissive,
-							primaryShadow,
-							primaryOcclusion,
-							primaryNormal,
-							primarySurface,
-						]) => {
-							if (
-								visual.textureState === "destroyed" ||
-								visual.textureGeneration !== generation
-							) {
-								return;
-							}
-							visual.primary.texture = primary;
-							visual.primaryNormal = primaryNormal;
-							visual.primarySurface = primarySurface;
-							visual.primaryShadow.texture = primaryShadow;
-							visual.primaryOcclusion.texture = primaryOcclusion;
-							visual.primaryEmissive = primaryEmissive;
-							visual.primaryBloom = primaryBloom;
-							visual.primaryGlowTexture = primaryGlowTexture;
-							visual.primaryGlowBloom = primaryGlowBloom;
-							runSyncFn(
-								runVisualReadinessFx({
-									generation,
-									kind: "complete",
-									visual,
-								}),
-							);
-							runSyncFn(frames.invalidateFx);
-						},
-					)
-					.catch((cause) => {
-						if (
-							visual.textureState === "destroyed" ||
-							visual.textureGeneration !== generation
-						) {
-							return;
-						}
-						runSyncFn(
-							runVisualReadinessFx({
-								generation,
-								kind: "fail",
-								visual,
-							}),
-						);
-						visual.releaseTexturesFn();
-						frames.reportCriticalFailureFn(cause);
-					});
-			}),
-		),
-);
-
-/** Creates one independently loadable, atomically publishable tile face revision. */
+/** All maps settle before one face becomes visible; retiring a face invalidates late decode results. */
 export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	frames,
 	item,
 	palette,
 	size,
 	textures,
-	foregroundLayer,
-	occlusionLayer,
-	glowLayer,
 }: createActorVisualFx.Props) {
-	const lighting = item.lighting ?? DefaultItemLighting;
-	const shadow = lighting.shadow || lighting.occlusionColor.toUpperCase() !== "#FFFFFF";
-	const primaryLease = textures.acquireMaterialFn(item.material, {
-		shadow,
+	const context = yield* Effect.context<never>();
+	const runSyncFn = Effect.runSyncWith(context),
+		runPromiseFn = Effect.runPromiseWith(context);
+	const lease = textures.acquireMaterialFn(item.material, {
+		shadow:
+			item.lighting?.shadow !== false ||
+			(item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).toUpperCase() !==
+				"#FFFFFF",
 	});
-	let texturesReleased = false;
+	let released = false;
 	const releaseTexturesFn = () => {
-		if (texturesReleased) return;
-		texturesReleased = true;
-		primaryLease.releaseFn();
+		if (!released) {
+			released = true;
+			lease.releaseFn();
+		}
 	};
-	const container = new Container({
-		eventMode: "none",
-		label: `TileActorVisual:${item.id}:${item.itemUid}`,
-	});
-	const primary = new Sprite(Texture.EMPTY);
-	// Masks are never attached to the display tree. Their leases settle with the artwork;
-	// the scene light owner borrows the textures only while this physical face is alive.
-	const primaryShadow = new Sprite(Texture.EMPTY);
-	const primaryOcclusion = new Sprite({
-		texture: Texture.EMPTY,
-		blendMode: "multiply",
-		alpha: 0.8,
-	});
-	const badgeBackground = new Graphics();
-	const badge = new Text({
-		style: {
-			fill: palette.overlayForeground,
-			fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
-			fontSize: 14,
-			fontWeight: "700",
-		},
-		text: "",
-	});
-	container.addChild(primaryOcclusion, primary, badgeBackground, badge);
+	const container = new Group();
+	container.name = `TileFace:${item.id}:${item.itemUid}`;
+	const primary = new Mesh(
+		new PlaneGeometry(1, 1).translate(0, 0.5, 0),
+		new MeshBasicNodeMaterial({
+			transparent: true,
+			alphaTest: 0.01,
+			toneMapped: false,
+		}),
+	);
+	const primaryOcclusion = new Mesh(
+		new PlaneGeometry(1, 1).translate(0, 0.5, 0),
+		new MeshBasicNodeMaterial({
+			transparent: true,
+			blending: MultiplyBlending,
+			fog: false,
+			stencilWrite: true,
+			stencilWriteMask: 0,
+			stencilRef: 1,
+			stencilFunc: EqualStencilFunc,
+			premultipliedAlpha: true,
+			depthTest: false,
+			depthWrite: false,
+			toneMapped: false,
+		}),
+	);
+	primaryOcclusion.renderOrder = -1;
+	primaryOcclusion.visible = false;
+
+	const badge = new Mesh(
+		new PlaneGeometry(1, 1),
+		new MeshBasicMaterial({
+			fog: false,
+			transparent: true,
+			depthWrite: false,
+			depthTest: false,
+			toneMapped: false,
+		}),
+	);
+	badge.visible = false;
+	badge.layers.set(1);
+	badge.renderOrder = 10000;
+	container.add(primaryOcclusion, primary, badge);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const primaryGlow =
-		item.material.definition.glow !== undefined && item.material.definition.glow.intensity > 0
-			? yield* createArtworkGlowFx(primary, glowLayer)
-			: undefined;
-	occlusionLayer?.attach(primaryOcclusion);
-	foregroundLayer?.attach(badgeBackground, badge);
-	const visual = {
+		item.material.definition.glow === undefined
+			? undefined
+			: yield* createArtworkGlowFx(primary);
+	const visual: ActorVisual = {
 		container,
 		primary,
 		primaryLighting,
-		primaryGlow,
-		primaryShadow,
 		primaryOcclusion,
+		primaryGlow,
 		badge,
-		badgeBackground,
 		readyListeners: new Set(),
 		releaseTexturesFn,
 		reportCriticalFailureFn: frames.reportCriticalFailureFn,
 		item,
 		size,
+		opacity: 1,
+		closed: false,
 		textureGeneration: 0,
 		textureState: "loading",
-	} satisfies ActorVisual;
+	};
 	yield* updateActorVisualFx({
 		item,
 		palette,
 		size,
 		visual,
 	});
-	yield* loadVisualTexturesFx({
-		primarySurfaceTextureFx: primaryLease.surfaceTextureFx ?? Effect.succeed(undefined),
-		primaryNormalTextureFx: primaryLease.normalTextureFx ?? Effect.succeed(undefined),
-		primaryBloomTextureFx: primaryLease.bloomTextureFx ?? Effect.succeed(undefined),
-		primaryGlowTextureFx: primaryLease.glowTextureFx ?? Effect.succeed(undefined),
-		primaryGlowBloomTextureFx: primaryLease.glowBloomTextureFx ?? Effect.succeed(undefined),
-		primaryEmissiveTextureFx: primaryLease.emissiveTextureFx ?? Effect.succeed(undefined),
-		frames,
-		primaryTextureFx: primaryLease.textureFx,
-		primaryShadowTextureFx: primaryLease.shadowTextureFx,
-		primaryOcclusionTextureFx: primaryLease.occlusionTextureFx,
+	const generation = yield* runVisualReadinessFx({
+		kind: "begin",
 		visual,
 	});
+	void runPromiseFn(
+		Effect.all(
+			{
+				albedo: lease.textureFx,
+				bounds: lease.alphaBoundsFx ?? Effect.succeed(undefined),
+				normal: lease.normalTextureFx ?? Effect.succeed(undefined),
+				surface: lease.surfaceTextureFx ?? Effect.succeed(undefined),
+				emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
+				bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
+				glow: lease.glowTextureFx ?? Effect.succeed(undefined),
+				glowBloom: lease.glowBloomTextureFx ?? Effect.succeed(undefined),
+				shadow: lease.shadowTextureFx,
+				occlusion: lease.occlusionTextureFx,
+			},
+			{
+				concurrency: "unbounded",
+			},
+		),
+	).then(
+		(loaded) => {
+			if (visual.closed || visual.textureGeneration !== generation) return;
+			primary.material.map = loaded.albedo;
+			primary.material.needsUpdate = true;
+			visual.alphaBounds = loaded.bounds;
+			runSyncFn(updateActorArtworkLayoutFx(visual));
+			visual.primaryNormal = loaded.normal;
+			visual.primarySurface = loaded.surface;
+			visual.primaryEmissive = loaded.emissive;
+			visual.primaryBloom = loaded.bloom;
+			visual.primaryGlowTexture = loaded.glow;
+			visual.primaryGlowBloom = loaded.glowBloom;
+			visual.shadowMask = loaded.shadow;
+			visual.occlusionMask = loaded.occlusion;
+			if (loaded.occlusion !== undefined) {
+				const mask = texture(loaded.occlusion.texture);
+				primaryOcclusion.material.map = loaded.occlusion.texture;
+				// Preserve the former display-space multiply while Three blends linear light.
+				primaryOcclusion.material.colorNode = mix(
+					vec3(1),
+					materialColor.rgb,
+					mask.a.mul(materialOpacity),
+				).pow(2.2);
+				primaryOcclusion.material.opacityNode = float(1);
+				primaryOcclusion.material.needsUpdate = true;
+			}
+			runSyncFn(
+				runVisualReadinessFx({
+					kind: "complete",
+					generation,
+					visual,
+				}),
+			);
+			runSyncFn(frames.invalidateFx);
+		},
+		(cause) => {
+			if (visual.closed || visual.textureGeneration !== generation) return;
+			runSyncFn(
+				runVisualReadinessFx({
+					kind: "fail",
+					generation,
+					visual,
+				}),
+			);
+			releaseTexturesFn();
+			frames.reportCriticalFailureFn(cause);
+		},
+	);
 	return visual;
 });

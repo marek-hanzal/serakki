@@ -53,8 +53,8 @@ describe("main drag controller: pointer", () => {
 		gestureTestState.acquire.mockImplementationOnce(() => {
 			Effect.runSync(mounted.controller.requestRefreshFx);
 		});
-		mounted.stage.container.scale.set(0.5);
-		mounted.stage.container.position.set(100, 200);
+		mounted.stage.container.scale.setScalar(0.5);
+		mounted.stage.container.position.set(100, 200, 0);
 		mounted.actorEvents.emit("pointerdown", pointer(105, 210));
 		mounted.stage.emit("globalpointermove", pointer(107, 210));
 		mounted.flushFrame();
@@ -62,10 +62,10 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.dispatchCanvasEvent).not.toHaveBeenCalled();
 		mounted.stage.emit("globalpointermove", pointer(135, 210));
 		mounted.flushFrame();
-		expect(mounted.actor.container.x).toBe(70);
+		expect(mounted.actor.container.position.x).toBe(70);
 		// A synchronous gesture publication must refresh from this move, not the original press.
 		mounted.flushFrame();
-		expect(mounted.actor.container.x).toBe(70);
+		expect(mounted.actor.container.position.x).toBe(70);
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
@@ -240,7 +240,7 @@ describe("main drag controller: pointer", () => {
 
 		mounted.stage.emit("pointerup", pointer(90, 35));
 
-		expect(mounted.actor.container).toMatchObject({
+		expect(mounted.actor.container.position).toMatchObject({
 			x: 90,
 			y: 35,
 		});

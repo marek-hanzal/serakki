@@ -16,13 +16,17 @@ const applicationState = vi.hoisted(
 	}),
 );
 
-vi.mock("pixi.js", async () => {
-	const { createPixiMockFn } = await import("./createApplicationOwnerFx.test/application");
-	return createPixiMockFn(applicationState);
+vi.mock("three/webgpu", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("three/webgpu")>();
+	const { createRendererMockFn } = await import("./createApplicationOwnerFx.test/application");
+	return {
+		...actual,
+		...createRendererMockFn(applicationState),
+	};
 });
 
 vi.mock("~/tile-rendering/fx/readGraphicsBackendFx", () => ({
-	readGraphicsBackendFx: () => Effect.succeed("webgl"),
+	readGraphicsBackendFx: () => Effect.succeed("webgpu"),
 }));
 
 vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
@@ -35,7 +39,7 @@ vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
 
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 
-describe("Pixi application owner", () => {
+describe("native application owner", () => {
 	beforeEach(() => {
 		applicationState.frameCloseFx = null;
 		applicationState.invalidateFx = null;
@@ -53,7 +57,7 @@ describe("Pixi application owner", () => {
 			}),
 		);
 		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		if (instance === undefined) throw new Error("Expected a native application.");
 		instance.resolveInit();
 		return {
 			host,
@@ -138,6 +142,7 @@ describe("Pixi application owner", () => {
 		Object.defineProperty(host, "clientWidth", {
 			value: 50,
 		});
+		instance.resize.mockClear();
 		await Effect.runPromise(owner.closeFx);
 		observer.resizeFn();
 		expect(instance.resize).not.toHaveBeenCalled();
@@ -160,7 +165,7 @@ describe("Pixi application owner", () => {
 			}),
 		);
 		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		if (instance === undefined) throw new Error("Expected a native application.");
 		const cleanupDefect = new Error("native cleanup failed");
 		instance.destroy.mockImplementation(() => {
 			throw cleanupDefect;
@@ -195,7 +200,7 @@ describe("Pixi application owner", () => {
 			}),
 		);
 		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		if (instance === undefined) throw new Error("Expected a native application.");
 		instance.rejectInit(acquisitionFailure);
 		const result = await pending;
 		expect(Exit.isFailure(result)).toBe(true);
@@ -226,7 +231,7 @@ describe("Pixi application owner", () => {
 			return exit;
 		});
 		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		if (instance === undefined) throw new Error("Expected a native application.");
 		controller.abort();
 		await Promise.resolve();
 		expect(settled).toBe(false);
@@ -256,14 +261,14 @@ describe("Pixi application owner", () => {
 		const firstApp = applicationState.instances.at(-2);
 		const secondApp = applicationState.instances.at(-1);
 		if (firstApp === undefined || secondApp === undefined) {
-			throw new Error("Expected two Pixi applications.");
+			throw new Error("Expected two native applications.");
 		}
 
 		secondApp.resolveInit();
 		const secondOwner = await second;
 		expect(host.firstElementChild).toBe(secondApp.canvas);
 		firstApp.resolveInit();
-		await expect(first).rejects.toThrow("newer Pixi application");
+		await expect(first).rejects.toThrow("newer scene");
 		expect(host.firstElementChild).toBe(secondApp.canvas);
 
 		await Effect.runPromise(secondOwner.closeFx);

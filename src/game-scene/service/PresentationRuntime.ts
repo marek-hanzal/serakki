@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 export namespace PresentationRuntime {
 	export interface Target {
@@ -15,40 +15,40 @@ export interface PresentationRuntime {
 	/** Finite state-change feedback only; hover and recurring actor feedback are independent. */
 	readonly isSettledFx: Effect.Effect<boolean, never, never>;
 	readonly arriveFromFx: (props: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly origin: PresentationRuntime.Target;
 		readonly readTargetFn: () => PresentationRuntime.Target | null;
 		readonly target: PresentationRuntime.Target;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly appearFx: (props: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly delayMs?: number;
 		readonly durationMs?: number;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly disappearFx: (props: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly durationMs?: number;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeFx: (props: {
-		readonly incoming: PixiTileActor;
-		readonly outgoing: PixiTileActor;
+		readonly incoming: TileActor;
+		readonly outgoing: TileActor;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeArtworkFx: (props: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly travelFx: (props: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly onCompleteFn?: () => void;
 		readonly readTargetFn: () => PresentationRuntime.Target | null;
 		readonly target: PresentationRuntime.Target;
 	}) => Effect.Effect<void, never, never>;
-	readonly cancelActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	readonly isTravelingFx: (actor: PixiTileActor) => Effect.Effect<boolean, never, never>;
+	readonly cancelActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
+	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
 	readonly cancelAllFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }

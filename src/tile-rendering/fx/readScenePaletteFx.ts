@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 
 const readResolvedCssColorFx = Effect.fnUntraced(function* (
 	probe: HTMLElement,
@@ -16,9 +16,9 @@ const readResolvedCssColorFx = Effect.fnUntraced(function* (
 	return ((red ?? 0) << 16) | ((green ?? 0) << 8) | (blue ?? 0);
 });
 
-/** Resolves the active semantic colors for native Pixi drawing. */
+/** Resolves the active semantic colors for native Three.js drawing. */
 export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLElement) =>
-	Effect.gen(function* (): Effect.fn.Return<PixiScenePalette> {
+	Effect.gen(function* (): Effect.fn.Return<ScenePalette> {
 		const probe = document.createElement("span");
 		probe.style.display = "none";
 		const canvas = document.createElement("canvas");
@@ -27,7 +27,8 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 		const context = canvas.getContext("2d", {
 			willReadFrequently: true,
 		});
-		if (context === null) throw new Error("Pixi CSS color resolver has no Canvas 2D context.");
+		if (context === null)
+			throw new Error("Three.js CSS color resolver has no Canvas 2D context.");
 		host.append(probe);
 		return yield* Effect.gen(function* () {
 			return {

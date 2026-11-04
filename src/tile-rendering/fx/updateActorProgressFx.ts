@@ -1,16 +1,18 @@
 import { Effect } from "effect";
+import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three/webgpu";
+import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 export namespace updateActorProgressFx {
 	export interface Props {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly size: number;
 	}
 }
@@ -28,19 +30,19 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	const progressRatio = item.progressRatio;
 	if (progressRatio === undefined) {
 		if (previous === null) return;
-		actor.progressBar.clear();
 		actor.progressBar.visible = false;
 		actor.progressLayout = null;
 		yield* frames.invalidateFx;
 		return;
 	}
-	const inset = (size * (1 - item.artworkScale)) / 2;
-	const faceSize = Math.max(1, size - inset * 2);
+	const imageSize = size * tileArtworkScale;
+	const inset = (imageSize * (1 - item.artworkScale)) / 2;
+	const faceSize = Math.max(1, imageSize - inset * 2);
 	const padding = inset + faceSize * 0.05;
-	const width = size - padding * 2;
+	const width = imageSize - padding * 2;
 	const height = Math.max(2, faceSize * 0.045);
 	const x = padding;
-	const y = size - padding - height;
+	const y = imageSize - padding - height;
 	const fillWidth = progressRatio > 0 ? width * progressRatio : 0;
 	const foreground = progressRatio > 0 ? palette.accent : undefined;
 	if (
@@ -55,19 +57,34 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	)
 		return;
 
-	actor.progressBar.clear();
-	actor.progressBar.visible = true;
-	const radius = height / 2;
-	actor.progressBar.roundRect(x, y, width, height, radius).fill({
-		alpha: 0.62,
-		color: palette.overlay,
-	});
-	if (progressRatio > 0) {
-		actor.progressBar.roundRect(x, y, fillWidth, height, radius).fill({
-			alpha: 0.96,
-			color: palette.accent,
-		});
+	const canvas = document.createElement("canvas");
+	canvas.width = Math.ceil(width);
+	canvas.height = Math.ceil(height);
+	const context = canvas.getContext("2d");
+	if (context === null) return yield* Effect.die(new Error("Progress canvas is unavailable."));
+	context.fillStyle = `#${palette.overlay.toString(16).padStart(6, "0")}`;
+	context.globalAlpha = 0.62;
+	context.beginPath();
+	context.roundRect(0, 0, width, height, height / 2);
+	context.fill();
+	if (fillWidth > 0) {
+		context.fillStyle = `#${palette.accent.toString(16).padStart(6, "0")}`;
+		context.globalAlpha = 0.96;
+		context.beginPath();
+		context.roundRect(0, 0, fillWidth, height, height / 2);
+		context.fill();
 	}
+	const texture = new CanvasTexture(canvas);
+	texture.colorSpace = SRGBColorSpace;
+	texture.generateMipmaps = false;
+	texture.minFilter = texture.magFilter = LinearFilter;
+	actor.progressBar.material.map?.dispose();
+	actor.progressBar.material.map = texture;
+	actor.progressBar.material.needsUpdate = true;
+	actor.progressBar.visible = true;
+	actor.progressBar.scale.set(width, height, 1);
+	actor.progressBar.position.set(0, height / 2, 1);
+
 	actor.progressLayout = {
 		x,
 		y,

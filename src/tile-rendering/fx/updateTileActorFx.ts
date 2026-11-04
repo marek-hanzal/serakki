@@ -1,8 +1,9 @@
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import { Effect } from "effect";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { transitionActorVisualFx } from "~/tile-rendering/fx/transitionActorVisualFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
@@ -13,14 +14,14 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 
 export namespace updateTileActorFx {
 	export interface Props {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: (props: {
-			readonly actor: PixiTileActor;
+			readonly actor: TileActor;
 			readonly onCompleteFn: () => void;
 		}) => Effect.Effect<void>;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
 	}
@@ -52,20 +53,16 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 			phase: "idle",
 			item,
 		});
-		if (actor.container.cursor !== cursor) actor.container.cursor = cursor;
+		if (actor.cursor !== cursor) actor.cursor = cursor;
 	}
-	let visualChanged = actor.size !== size || !actor.container.hitArea;
+	let visualChanged = actor.size !== size;
 	if (visualChanged) {
 		actor.size = size;
-		actor.lifecycleLayer.position.set(size / 2, size / 2);
-		actor.lifecycleLayer.pivot.set(size / 2, size / 2);
-		actor.hoverLayer.position.set(size / 2, size / 2);
-		actor.hoverLayer.pivot.set(size / 2, size / 2);
-		actor.visualLayer.position.set(size / 2, size / 2);
-		actor.visualLayer.pivot.set(size / 2, size / 2);
-		actor.container.hitArea = {
-			contains: (x: number, y: number) => x >= 0 && x <= size && y >= 0 && y <= size,
-		};
+		actor.lifecycleLayer.position.set(
+			size * tileArtworkGroundAnchor,
+			size * tileArtworkGroundAnchor,
+			0,
+		);
 	}
 
 	for (const visual of actor.visuals) {

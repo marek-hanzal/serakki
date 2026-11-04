@@ -4,15 +4,20 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect } from "effect";
-import { RenderLayer, Texture } from "pixi.js";
+import type { Texture } from "three/webgpu";
+import {
+	createTestTexture,
+	createTestShadowMask,
+} from "~test/tile-rendering/support/createTestTexture";
+const whiteTexture = createTestTexture();
 import { vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 
-export const palette: PixiScenePalette = {
+export const palette: ScenePalette = {
 	accent: 0xff00ff,
 	danger: 0,
 	line: 0,
@@ -43,9 +48,8 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 export const createHarnessFn = (
 	item: TileActorItem,
 	onCrossfadeFn: (completeFn: () => void) => void = (completeFn) => completeFn(),
-	textureFxFn: (url: string) => Effect.Effect<Texture> = () => Effect.succeed(Texture.WHITE),
+	textureFxFn: (url: string) => Effect.Effect<Texture> = () => Effect.succeed(whiteTexture),
 ) => {
-	const occlusionLayer = new RenderLayer();
 	const invalidateFn = vi.fn();
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
@@ -59,8 +63,8 @@ export const createHarnessFn = (
 	const acquireFn = (source: MediaUrl) => ({
 		releaseFn: () => {},
 		textureFx: textureFxFn(readMediaUrlKeyFn(source)),
-		shadowTextureFx: Effect.succeed(Texture.WHITE),
-		occlusionTextureFx: Effect.succeed(Texture.WHITE),
+		shadowTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
+		occlusionTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
 	});
 	const textures = {
 		acquireFn,
@@ -69,18 +73,13 @@ export const createHarnessFn = (
 	};
 	const actor = Effect.runSync(
 		createTileActorFx({
-			occlusionLayer,
 			frames,
 			item,
 			palette,
 			textures,
 		}),
 	);
-	const updateFn = (
-		nextItem: TileActorItem,
-		size: number,
-		nextPalette: PixiScenePalette = palette,
-	) =>
+	const updateFn = (nextItem: TileActorItem, size: number, nextPalette: ScenePalette = palette) =>
 		Effect.runSync(
 			updateTileActorFx({
 				crossfadeArtworkFx: ({ onCompleteFn }) =>
@@ -95,7 +94,6 @@ export const createHarnessFn = (
 		);
 	return {
 		actor,
-		occlusionLayer,
 		invalidateFn,
 		updateFn,
 	};

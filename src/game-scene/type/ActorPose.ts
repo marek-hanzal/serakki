@@ -1,7 +1,7 @@
-import type { Container } from "pixi.js";
+import type { Group } from "three/webgpu";
 
 export interface ActorPose {
-	readonly layer: Container;
+	readonly layer: Group;
 	readonly size: number;
 	readonly x: number;
 	readonly y: number;

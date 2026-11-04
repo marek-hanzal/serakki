@@ -4,8 +4,8 @@ import { useCallback } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
-import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
+import { BoardSurface } from "~/game-scene/ui/BoardSurface";
+import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 /** Shared Board gameplay leaf with its exact cheat presentation. */
@@ -20,7 +20,7 @@ export const PlayableBoard = createClientOnlyFn(
 		readonly reveal?: boolean;
 	}) => {
 		const game = useGameEngine();
-		const { interaction } = usePixiGameRuntime();
+		const { interaction } = useGameSceneRuntime();
 		const cancelInteractionFn = useCallback(() => {
 			RendererRuntime.runSync(interaction.cancelFx);
 		}, [
@@ -33,7 +33,7 @@ export const PlayableBoard = createClientOnlyFn(
 					className="size-full min-h-0 min-w-0"
 					data-ui="GameBoardLayout"
 				>
-					<PixiBoardSurface
+					<BoardSurface
 						reveal={reveal}
 						onRuntimeReadyFn={onBoardRuntimeReadyFn}
 					/>

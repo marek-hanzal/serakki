@@ -4,16 +4,15 @@ import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
 import { Clock, Effect } from "effect";
 import { match, P } from "ts-pattern";
-import { Rectangle } from "pixi.js";
 
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 import { readBoardEdgePanFn } from "~/game-scene/fn/readBoardEdgePanFn";
 
 interface Props {
-	readonly application: PixiApplicationOwner;
+	readonly application: SceneApplication;
 	readonly drag: {
 		readonly cancelInteractionFx: Effect.Effect<void>;
 		readonly refreshHoverAtFx: (pointer: {
@@ -171,8 +170,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const animationDriver = yield* AnimationDriver;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
-	const { app, stage, frames, readCanvasPointFn } = application;
-	const canvas = app.canvas;
+	const { view: stage, screen, frames, readCanvasPointFn } = application;
+	const canvas = application.canvas;
 	let keyboardSurface: Element | null = null;
 	const clock = yield* Clock.Clock;
 	let navigationPointer: {
@@ -201,8 +200,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				}),
 			);
 		});
-	let width = app.screen.width;
-	let height = app.screen.height;
+	let width = screen.width;
+	let height = screen.height;
 	let blocked = false;
 	let fitAnimation: AnimationDriver.Control | null = null;
 	let fitGeneration = 0;
@@ -220,10 +219,22 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		x: number;
 		y: number;
 	} | null = null;
-	let left = Math.min(...surfaces.map((surface) => surface.x));
-	let top = Math.min(...surfaces.map((surface) => surface.y));
-	let right = Math.max(...surfaces.map((surface) => surface.x + surface.width));
-	let bottom = Math.max(...surfaces.map((surface) => surface.y + surface.height));
+	let left = Math.min(...surfaces.map((surface) => application.readProjectedBoundsFn(surface).x));
+	let top = Math.min(...surfaces.map((surface) => application.readProjectedBoundsFn(surface).y));
+	let right = Math.max(
+		...surfaces.map(
+			(surface) =>
+				application.readProjectedBoundsFn(surface).x +
+				application.readProjectedBoundsFn(surface).width,
+		),
+	);
+	let bottom = Math.max(
+		...surfaces.map(
+			(surface) =>
+				application.readProjectedBoundsFn(surface).y +
+				application.readProjectedBoundsFn(surface).height,
+		),
+	);
 
 	let cameraSurface: SurfaceLayout = {
 		...surfaces[0],
@@ -234,13 +245,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 
 	const invalidateFn = () => {
-		// Pixi hitArea is local even though it covers the whole screen, including empty space.
-		stage.hitArea = new Rectangle(
-			-stage.x / stage.scale.x,
-			-stage.y / stage.scale.y,
-			width / stage.scale.x,
-			height / stage.scale.y,
-		);
+		runSyncFn(application.updateViewFx);
 		runSyncFn(frames.invalidateFx);
 	};
 	const applyTransformFx = (requested: CameraTransform, directing = false) =>
@@ -249,8 +254,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			const next = directing
 				? requested
 				: readBoundedTransformFn(requested, cameraSurface, width, height);
-			stage.position.set(next.x, next.y);
-			stage.scale.set(next.scale);
+			stage.x = next.x;
+			stage.y = next.y;
+			stage.scale = next.scale;
+			// Pointer refresh also raycasts Items, so it needs the new native camera matrices.
+			invalidateFn();
 			if (navigationPointer !== null && drag.refreshPointerFx !== undefined) {
 				const pointer = readCanvasPointFn(
 					navigationPointer.clientX,
@@ -264,7 +272,6 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 						}),
 					);
 			}
-			invalidateFn();
 		});
 	const stopNavigationFrameFn = () => {
 		const cancelFn = cancelNavigationFrameFn;
@@ -296,7 +303,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				const current = {
 					x: stage.x,
 					y: stage.y,
-					scale: stage.scale.x,
+					scale: stage.scale,
 				};
 				return match(cameraInput)
 					.with(
@@ -394,7 +401,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			return readBoundedTransformFn(
 				{
 					...next,
-					scale: stage.scale.x,
+					scale: stage.scale,
 				},
 				cameraSurface,
 				width,
@@ -421,7 +428,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			.otherwise(() => false);
 		if (
 			next === null ||
-			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale.x)
+			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale)
 		) {
 			stopNavigationFrameFn();
 			return;
@@ -440,7 +447,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const next = runSyncFn(readNavigationTransformFx(1));
 		if (
 			next === null ||
-			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale.x)
+			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale)
 		) {
 			stopNavigationFrameFn();
 			return;
@@ -564,9 +571,17 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					kind: "pose",
 				},
 				(pose) => {
+					const minX = Math.min(...surfaces.map((surface) => surface.x)),
+						minY = Math.min(...surfaces.map((surface) => surface.y));
+					const maxX = Math.max(...surfaces.map((surface) => surface.x + surface.width)),
+						maxY = Math.max(...surfaces.map((surface) => surface.y + surface.height));
+					const center = application.projectFn({
+						x: minX + (maxX - minX) * pose.x,
+						y: minY + (maxY - minY) * pose.y,
+					});
 					const next = {
-						x: width / 2 - (left + (right - left) * pose.x) * pose.zoom,
-						y: height / 2 - (top + (bottom - top) * pose.y) * pose.zoom,
+						x: width / 2 - ((center.x - stage.x) / stage.scale) * pose.zoom,
+						y: height / 2 - ((center.y - stage.y) / stage.scale) * pose.zoom,
 						scale: pose.zoom,
 					};
 					if (
@@ -633,7 +648,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const from = {
 			x: stage.x,
 			y: stage.y,
-			scale: stage.scale.x,
+			scale: stage.scale,
 		};
 		const generation = fitGeneration;
 		fitAnimation = runSyncFn(
@@ -650,11 +665,14 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				onUpdateFn: (progress) => {
 					if (closed || generation !== fitGeneration) return;
 					runSyncFn(
-						applyTransformFx({
-							x: from.x + (x - from.x) * progress,
-							y: from.y + (y - from.y) * progress,
-							scale: from.scale + (scale - from.scale) * progress,
-						}),
+						applyTransformFx(
+							{
+								x: from.x + (x - from.x) * progress,
+								y: from.y + (y - from.y) * progress,
+								scale: from.scale + (scale - from.scale) * progress,
+							},
+							true,
+						),
 					);
 				},
 			}),
@@ -689,7 +707,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const trackKeyboardSurfaceFn = (event: Event) => {
 		keyboardSurface =
 			event.target instanceof Element
-				? event.target.closest('[data-ui="PixiBoardSurface"]')
+				? event.target.closest('[data-ui="BoardSurface"]')
 				: null;
 		if (
 			keyboardSurface !== null &&
@@ -713,18 +731,18 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		const activeSurface =
 			(keyboardSurface?.isConnected === true ? keyboardSurface : null) ??
-			document.activeElement?.closest('[data-ui="PixiBoardSurface"]');
+			document.activeElement?.closest('[data-ui="BoardSurface"]');
 		// Native input selects an exact scene; a lone Board also works before the first hover.
 		if (
 			activeSurface != null
 				? !activeSurface.contains(canvas)
-				: document.querySelectorAll('[data-ui="PixiBoardSurface"] canvas').length !== 1
+				: document.querySelectorAll('[data-ui="BoardSurface"] canvas').length !== 1
 		)
 			return;
 		if (event.key === "0") {
 			event.preventDefault();
 			cancelFn();
-			fitFn();
+			fitFn(true);
 			return;
 		}
 		const key = event.key.toLowerCase();
@@ -810,7 +828,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			applyTransformFx({
 				x: stage.x + pointer.x - previous.x,
 				y: stage.y + pointer.y - previous.y,
-				scale: stage.scale.x,
+				scale: stage.scale,
 			}),
 		);
 	};
@@ -852,9 +870,9 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					{
 						x: stage.x,
 						y: stage.y,
-						scale: stage.scale.x,
+						scale: stage.scale,
 					},
-					stage.scale.x * Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.002)),
+					stage.scale * Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.002)),
 					{
 						x,
 						y,
@@ -869,15 +887,15 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const removeResizeFn = yield* application.addResizeListenerFx(() => {
 		cancelFn();
-		const x = stage.x + (app.screen.width - width) / 2;
-		const y = stage.y + (app.screen.height - height) / 2;
-		width = app.screen.width;
-		height = app.screen.height;
+		const x = stage.x + (screen.width - width) / 2;
+		const y = stage.y + (screen.height - height) / 2;
+		width = screen.width;
+		height = screen.height;
 		runSyncFn(
 			applyTransformFx({
 				x,
 				y,
-				scale: stage.scale.x,
+				scale: stage.scale,
 			}),
 		);
 	});
@@ -903,10 +921,27 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		setSurfacesFx: (nextSurfaces, options) =>
 			Effect.sync(() => {
 				cancelFn();
-				left = Math.min(...nextSurfaces.map((surface) => surface.x));
-				top = Math.min(...nextSurfaces.map((surface) => surface.y));
-				right = Math.max(...nextSurfaces.map((surface) => surface.x + surface.width));
-				bottom = Math.max(...nextSurfaces.map((surface) => surface.y + surface.height));
+				surfaces = nextSurfaces;
+				left = Math.min(
+					...nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface).x),
+				);
+				top = Math.min(
+					...nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface).y),
+				);
+				right = Math.max(
+					...nextSurfaces.map(
+						(surface) =>
+							application.readProjectedBoundsFn(surface).x +
+							application.readProjectedBoundsFn(surface).width,
+					),
+				);
+				bottom = Math.max(
+					...nextSurfaces.map(
+						(surface) =>
+							application.readProjectedBoundsFn(surface).y +
+							application.readProjectedBoundsFn(surface).height,
+					),
+				);
 				cameraSurface = {
 					...nextSurfaces[0],
 					x: left,
@@ -918,7 +953,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					applyTransformFx({
 						x: stage.x,
 						y: stage.y,
-						scale: stage.scale.x,
+						scale: stage.scale,
 					}),
 				);
 				fitFn(options.animate);

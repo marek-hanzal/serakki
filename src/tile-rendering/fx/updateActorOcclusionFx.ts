@@ -1,37 +1,55 @@
 import { Effect } from "effect";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
+import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
 
-/** Projects drag feedback onto contact shadows without moving Item artwork. */
-export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: PixiTileActor) {
-	yield* Effect.sync(() => {
-		const factor = Math.max(0, Math.min(1, actor.dragOcclusion));
-		const assistance = Math.max(
-			0,
-			Math.min(
-				1,
-				(actor.lifecycleLayer.alpha - dragAssistanceDimAlpha) /
-					(1 - dragAssistanceDimAlpha),
-			),
+/** The original blurred contact stays independent of physical light and source shadow masks. */
+export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: TileActor) {
+	const factor = Math.max(0, Math.min(1, actor.dragOcclusion));
+	const assistance = Math.max(
+		0,
+		Math.min(
+			1,
+			(actor.assistanceOpacity - dragAssistanceDimAlpha) / (1 - dragAssistanceDimAlpha),
+		),
+	);
+	for (const visual of actor.visuals) {
+		const artwork = visual.artworkLayout,
+			mask = visual.occlusionMask,
+			mesh = visual.primaryOcclusion;
+		const color = Number.parseInt(
+			(visual.item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).slice(1),
+			16,
 		);
-		const alpha = 0.8 * (1 - 0.45 * factor) * assistance;
-		for (const visual of actor.visuals) {
-			const artwork = visual.artworkLayout;
-			if (artwork === undefined || visual.container.destroyed) continue;
-			const applied = visual.occlusionPose;
-			if (visual.primaryOcclusion.alpha !== alpha) visual.primaryOcclusion.alpha = alpha;
-			if (applied?.artwork === artwork && applied.factor === factor) continue;
-			const spread = artwork.size * (0.02 + 0.04 * factor);
-			visual.primaryOcclusion.position.set(
-				artwork.inset - spread,
-				artwork.inset - spread + visual.size * (0.0025 + 0.01 * factor),
-			);
-			visual.primaryOcclusion.width = visual.primaryOcclusion.height =
-				artwork.size + spread * 2;
-			visual.occlusionPose = {
-				artwork,
-				factor,
-			};
-		}
-	});
+		mesh.visible = !visual.closed && mask !== undefined && color !== 0xffffff;
+		if (!mesh.visible || mask === undefined || artwork === undefined) continue;
+		mesh.material.color.setRGB(
+			((color >> 16) & 255) / 255,
+			((color >> 8) & 255) / 255,
+			(color & 255) / 255,
+		);
+		mesh.material.opacity =
+			0.8 * (1 - 0.45 * factor) * assistance * actor.opacity * visual.opacity;
+		if (visual.occlusionPose?.artwork === artwork && visual.occlusionPose.factor === factor)
+			continue;
+		const spread = artwork.size * (0.02 + 0.04 * factor),
+			size = artwork.size + 2 * spread;
+		mesh.scale.set(
+			size * (1 + (2 * mask.padding) / mask.width),
+			size * (1 + (2 * mask.padding) / mask.height),
+			1,
+		);
+		mesh.position.set(
+			visual.primary.position.x,
+			visual.primary.position.y -
+				spread -
+				visual.size * (0.0025 + 0.01 * factor) -
+				(size * mask.padding) / mask.height,
+			-1,
+		);
+		visual.occlusionPose = {
+			artwork,
+			factor,
+		};
+	}
 });

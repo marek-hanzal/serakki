@@ -225,7 +225,7 @@ export const AtmosphereBackgroundFields = ({
 					/>
 					<StudioNumberControl
 						label="Scale"
-						description="0.5–16 Board cells at zoom 1; one cell is 512 pixels. Aspect ratio stays intact and repeat is automatic. Pan and zoom below show the quarter-depth parallax."
+						description="0.5–16 Board cells at zoom 1. Aspect ratio stays intact and repeat is automatic. Pan and zoom below show the quarter-depth parallax."
 						value={background.scale}
 						min={0.5}
 						max={16}

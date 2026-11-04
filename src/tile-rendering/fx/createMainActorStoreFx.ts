@@ -1,19 +1,19 @@
 import { Effect } from "effect";
 
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 
-const readCanonicalSlotKeyFn = (location: PixiTileActor["item"]["location"]) =>
+const readCanonicalSlotKeyFn = (location: TileActor["item"]["location"]) =>
 	`board:${location.space}:${location.position.x}:${location.position.y}`;
 
-/** Owns canonical item projections and retained actor identity for the main Pixi scene. */
+/** Owns canonical item projections and retained actor identity for the main Three.js scene. */
 export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 	Effect.sync((): MainActorStore => {
-		const actors = new Map<string, PixiTileActor>();
-		const canonicalItems = new Map<string, PixiTileActor["item"]>();
-		const canonicalOccupants = new Map<string, PixiTileActor["item"]>();
-		const exitingActors = new Set<PixiTileActor>();
+		const actors = new Map<string, TileActor>();
+		const canonicalItems = new Map<string, TileActor["item"]>();
+		const canonicalOccupants = new Map<string, TileActor["item"]>();
+		const exitingActors = new Set<TileActor>();
 		let closed = false;
 
 		return {
@@ -36,12 +36,12 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 			replaceCanonicalItemsFx: Effect.fn("MainActorStore.replaceCanonicalItemsFx")((items) =>
 				Effect.sync(() => {
 					if (closed) return;
-					const nextCanonicalItems = new Map<string, PixiTileActor["item"]>();
-					const nextCanonicalOccupants = new Map<string, PixiTileActor["item"]>();
+					const nextCanonicalItems = new Map<string, TileActor["item"]>();
+					const nextCanonicalOccupants = new Map<string, TileActor["item"]>();
 					for (const item of items) {
 						if (nextCanonicalItems.has(item.id)) {
 							throw new Error(
-								`Canonical Pixi actor ${item.id} was projected more than once.`,
+								`Canonical Three.js actor ${item.id} was projected more than once.`,
 							);
 						}
 						nextCanonicalItems.set(item.id, item);
@@ -49,7 +49,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 						const existing = nextCanonicalOccupants.get(key);
 						if (existing !== undefined && existing.id !== item.id) {
 							throw new Error(
-								`Canonical Pixi slot ${key} is occupied by both ${existing.id} and ${item.id}.`,
+								`Canonical Three.js slot ${key} is occupied by both ${existing.id} and ${item.id}.`,
 							);
 						}
 						nextCanonicalOccupants.set(key, item);
@@ -68,13 +68,12 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 				Effect.sync(() => {
 					const actor = actors.get(actorId) ?? null;
 					actors.delete(actorId);
-					if (actor !== null && !actor.container.destroyed) {
+					if (actor !== null && !actor.closed) {
 						if (actor.onPointerDownFn !== null) {
-							actor.container.off("pointerdown", actor.onPointerDownFn);
 							actor.onPointerDownFn = null;
 						}
-						actor.container.eventMode = "none";
-						actor.container.cursor = "default";
+						actor.interactive = false;
+						actor.cursor = "default";
 						actor.dragging = false;
 						exitingActors.add(actor);
 					}

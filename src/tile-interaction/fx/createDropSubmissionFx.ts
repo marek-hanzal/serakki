@@ -10,7 +10,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
@@ -22,7 +22,7 @@ interface Props {
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "requestFn">;
-	readonly onSettledDropFn: (actor: PixiTileActor) => void;
+	readonly onSettledDropFn: (actor: TileActor) => void;
 	readonly onRejectedDropFn?: () => void;
 	readonly surface: MainInteractionSurface;
 }
@@ -72,7 +72,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 			},
 		}).pipe(Effect.tapCause(reportRuntimeFailureFx));
 
-	const settleActorFn = (actor: PixiTileActor, onCompleteFn: () => void) => {
+	const settleActorFn = (actor: TileActor, onCompleteFn: () => void) => {
 		runSyncFn(
 			settleDraggedActorFx({
 				actor,
@@ -101,7 +101,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					}
 					runSyncFn(cursorGrab.finishFx(actor));
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
-					actor.container.cursor = readActorCursorFn({
+					actor.cursor = readActorCursorFn({
 						phase: "pending",
 						item: sourceItem,
 					});
@@ -117,8 +117,8 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {
 								retainedSource.dragging = false;
-								retainedSource.container.zIndex = 0;
-								retainedSource.container.cursor = readActorCursorFn({
+								retainedSource.container.renderOrder = 0;
+								retainedSource.cursor = readActorCursorFn({
 									phase: "idle",
 									item: retainedSource.item,
 								});

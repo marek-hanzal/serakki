@@ -1,3 +1,5 @@
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
+import { Vector3 } from "three/webgpu";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
 
@@ -10,14 +12,14 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
@@ -25,10 +27,10 @@ import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 import { isMatching, P } from "ts-pattern";
 
 interface CreateMainReconcilerProps {
-	readonly application: PixiApplicationOwner;
+	readonly application: SceneApplication;
 	readonly drag: MainDragController;
 	readonly game: GameEngine;
-	readonly readPaletteFn: () => PixiScenePalette;
+	readonly readPaletteFn: () => ScenePalette;
 	readonly textures: TextureStore;
 }
 
@@ -36,14 +38,14 @@ interface MainReconciler {
 	readonly hydrateFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly reconcileFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly boardArriveFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
-	readonly settleDroppedActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+	readonly settleDroppedActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
 
 interface ContactTarget {
 	readonly targetId: string;
-	readonly impactActor: PixiTileActor | undefined;
+	readonly impactActor: TileActor | undefined;
 	readonly impactSlotKey: string | null;
 }
 
@@ -54,7 +56,7 @@ interface MoveContact extends ContactTarget {
 }
 
 interface PendingMoveSource {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly contacts: MoveContact[];
 	active: MoveContact | undefined;
 	// Completion advances the queue; its admitted order changes only on a new contact admission.
@@ -63,7 +65,7 @@ interface PendingMoveSource {
 }
 
 interface DeliveryFlight {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly order: number;
 	readonly generation: number;
 	readonly phase: "outbound" | "returning";
@@ -76,7 +78,7 @@ interface DeliveryFlight {
 const hasPendingTargetFn = (
 	incoming: ReadonlyMap<number, MoveContact> | undefined,
 	deliveries: ReadonlyMap<string, DeliveryFlight>,
-	actor: PixiTileActor | undefined,
+	actor: TileActor | undefined,
 	beforeOrder = Infinity,
 ) =>
 	[
@@ -92,16 +94,16 @@ const readContactPoseFn = ({
 	moving,
 	target,
 }: {
-	readonly moving: PixiTileActor | null;
-	readonly target: PixiTileActor | ActorPose;
+	readonly moving: TileActor | null;
+	readonly target: TileActor | ActorPose;
 }): PresentationRuntime.Target => {
 	// Travel reads this every frame; a native guard avoids matcher allocations in the pose hot path.
 	const actorTarget = "container" in target;
 	const scale = actorTarget ? target.container.scale.x : 1;
-	const targetX = actorTarget ? target.container.x : target.x;
-	const targetY = actorTarget ? target.container.y : target.y;
-	const targetPivotX = actorTarget ? target.container.pivot.x : 0;
-	const targetPivotY = actorTarget ? target.container.pivot.y : 0;
+	const targetX = actorTarget ? target.container.position.x : target.x;
+	const targetY = actorTarget ? target.container.position.y : target.y;
+	const targetPivotX = actorTarget ? target.grabOffset.x : 0;
+	const targetPivotY = actorTarget ? target.grabOffset.y : 0;
 	const size = target.size * scale;
 
 	return {
@@ -109,15 +111,15 @@ const readContactPoseFn = ({
 		x:
 			targetX -
 			targetPivotX * scale +
-			((moving?.container.pivot.x ?? 0) * size) / Math.max(1, moving?.size ?? 1),
+			((moving?.grabOffset.x ?? 0) * size) / Math.max(1, moving?.size ?? 1),
 		y:
 			targetY -
 			targetPivotY * scale +
-			((moving?.container.pivot.y ?? 0) * size) / Math.max(1, moving?.size ?? 1),
+			((moving?.grabOffset.y ?? 0) * size) / Math.max(1, moving?.size ?? 1),
 	};
 };
 
-/** Projects the current canonical Board into retained Pixi actors. Interaction owns held poses. */
+/** Projects the current canonical Board into retained Three.js actors. Interaction owns held poses. */
 export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(function* ({
 	application,
 	drag,
@@ -139,7 +141,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const pendingMoveIncomingByTarget = new Map<string, Map<number, MoveContact>>();
 	const pendingDeliveries = new Map<string, DeliveryFlight>();
 	let nextMoveContactOrder = 0;
-	const pendingTravel = new WeakMap<PixiTileActor, PixiTileActor | null>();
+	const pendingTravel = new WeakMap<TileActor, TileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
 		`${item.location.space}:${item.location.position.x}:${item.location.position.y}`;
 	const readItemsFx = (frame: GameSceneFrame) =>
@@ -156,7 +158,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		item,
 		pose,
 	}: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly item: TileActorItem;
 		readonly pose: ActorPose;
 	}) {
@@ -191,9 +193,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const existing = actorStore.actors.get(item.id);
 		if (existing !== undefined) return existing;
 		const actor = yield* createTileActorFx({
-			foregroundLayer: surface.foregroundLayer,
-			occlusionLayer: surface.occlusionLayer,
-			glowLayer: surface.glowLayer,
 			frames: application.frames,
 			item,
 			palette: readPaletteFn(),
@@ -221,13 +220,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		});
 		yield* drag.prepareActorAssistanceFx(actor);
 		yield* actorStore.setActorFx(actor);
-		(origin === undefined ? pose.layer : surface.transientActorLayer).addChild(actor.container);
+		(origin === undefined ? pose.layer : surface.transientActorLayer).add(actor.container);
 		return actor;
 	});
 
-	const releaseActorFx = Effect.fn("MainReconciler.releaseActorFx")(function* (
-		actor: PixiTileActor,
-	) {
+	const releaseActorFx = Effect.fn("MainReconciler.releaseActorFx")(function* (actor: TileActor) {
 		if (actorStore.actors.get(actor.item.id) !== actor) return;
 		pendingTravel.delete(actor);
 		yield* drag.detachActorFx(actor);
@@ -236,12 +233,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* actorStore.releaseActorFx(actor.item.id);
 	});
 
-	const destroyReleasedActorFn = (actor: PixiTileActor) => {
+	const destroyReleasedActorFn = (actor: TileActor) => {
 		if (!actorStore.exitingActors.has(actor)) return;
 		runSyncFn(destroyReleasedActorFx(actor));
 	};
-	const destroyReleasedActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never> =
-		Effect.fn("MainReconciler.destroyReleasedActorFx")(function* (actor: PixiTileActor) {
+	const destroyReleasedActorFx: (actor: TileActor) => Effect.Effect<void, never, never> =
+		Effect.fn("MainReconciler.destroyReleasedActorFx")(function* (actor: TileActor) {
 			const delivery = pendingDeliveries.get(actor.item.id);
 			if (delivery?.actor === actor) {
 				pendingDeliveries.delete(actor.item.id);
@@ -264,11 +261,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		present,
 		targetActor,
 	}: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly item: TileActorItem;
 		readonly pose: ActorPose;
 		readonly present: boolean;
-		readonly targetActor: PixiTileActor | undefined;
+		readonly targetActor: TileActor | undefined;
 	}) {
 		const moved = !isSameTileActorLocationFn(actor.item.location, item.location);
 		const previousSize = actor.size * actor.container.scale.x;
@@ -298,11 +295,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					actor,
 					channel: "pose",
 					scale: previousSize / Math.max(1, pose.size),
-					x: actor.container.x,
-					y: actor.container.y,
+					x: actor.container.position.x,
+					y: actor.container.position.y,
 				});
 			}
-			surface.transientActorLayer.addChild(actor.container);
+			surface.transientActorLayer.add(actor.container);
 			yield* presentation.travelFx({
 				actor,
 				target: readContactPoseFn({
@@ -316,7 +313,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					if (
 						flightTargetActor !== undefined &&
 						flightTargetActor !== actor &&
-						!flightTargetActor.container.destroyed &&
+						!flightTargetActor.closed &&
 						flightTargetActor.dragging
 					) {
 						return readContactPoseFn({
@@ -330,20 +327,19 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					});
 				},
 				onCompleteFn: () => {
-					if (actorStore.actors.get(item.id) !== actor || actor.container.destroyed)
-						return;
+					if (actorStore.actors.get(item.id) !== actor || actor.closed) return;
 					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
-					if (latest !== null) latest.layer.addChild(actor.container);
+					if (latest !== null) latest.layer.add(actor.container);
 					runSyncFn(drag.settleOriginGhostFx(actor));
 					runSyncFn(drag.refreshHoverFx);
 				},
 			});
 			return;
 		}
-		if (actor.container.parent !== pose.layer) pose.layer.addChild(actor.container);
+		if (actor.container.parent !== pose.layer) pose.layer.add(actor.container);
 		if (
-			actor.container.x !== pose.x ||
-			actor.container.y !== pose.y ||
+			actor.container.position.x !== pose.x ||
+			actor.container.position.y !== pose.y ||
 			actor.container.scale.x !== 1
 		) {
 			yield* animator.setFx({
@@ -514,7 +510,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		}
 		flight.started = true;
 		yield* releaseActorFx(actor);
-		surface.transientActorLayer.addChild(actor.container);
+		surface.transientActorLayer.add(actor.container);
 		yield* presentation.travelFx({
 			actor,
 			target: readContactPoseFn({
@@ -524,7 +520,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			readTargetFn: () => {
 				if (pendingDeliveries.get(actor.item.id) !== flight) return null;
 				const target = flight.target?.impactActor;
-				if (target !== undefined && !target.container.destroyed)
+				if (target !== undefined && !target.closed)
 					return readContactPoseFn({
 						moving: actor,
 						target,
@@ -543,7 +539,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		});
 	});
 	const retireMoveSourceFx = Effect.fn("MainReconciler.retireMoveSourceFx")(function* (
-		actor: PixiTileActor,
+		actor: TileActor,
 		present = true,
 	) {
 		const source = pendingMoveContactsBySource.get(actor.item.id);
@@ -634,7 +630,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const spawnOriginByItem = new Map<
 			string,
 			{
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly pose: PresentationRuntime.Target;
 			}
 		>();
@@ -807,8 +803,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				});
 			}
 		}
-		const priorBySlot = new Map<string, PixiTileActor>();
-		const departures: PixiTileActor[] = [];
+		const priorBySlot = new Map<string, TileActor>();
+		const departures: TileActor[] = [];
 		for (const actor of actorStore.actors.values()) {
 			const key = readSlotKeyFn(actor.item);
 			priorBySlot.set(key, actor);
@@ -902,13 +898,13 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			}
 		}
 		const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
-			actor: PixiTileActor,
+			actor: TileActor,
 		) {
 			const source = pendingMoveContactsBySource.get(actor.item.id);
 			if (source?.actor !== actor) return;
 			pendingMoveContactsBySource.delete(actor.item.id);
 			source.startFx = undefined;
-			if (closed || actor.container.destroyed) return;
+			if (closed || actor.closed) return;
 			const delivery = pendingDeliveries.get(actor.item.id);
 			if (delivery?.actor === actor) {
 				yield* startDeliveryFx(delivery);
@@ -924,7 +920,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						pose,
 					});
 					yield* drag.clearHoverFx(actor);
-					surface.transientActorLayer.addChild(actor.container);
+					surface.transientActorLayer.add(actor.container);
 					yield* presentation.travelFx({
 						actor,
 						target: readContactPoseFn({
@@ -948,7 +944,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						onCompleteFn: () => {
 							if (actorStore.actors.get(actor.item.id) !== actor) return;
 							const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
-							if (latestPose !== null) latestPose.layer.addChild(actor.container);
+							if (latestPose !== null) latestPose.layer.add(actor.container);
 							runSyncFn(drag.settleOriginGhostFx(actor));
 							runSyncFn(drag.refreshHoverFx);
 						},
@@ -963,7 +959,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			});
 		});
 		const startMoveContactFx: (
-			actor: PixiTileActor,
+			actor: TileActor,
 			contacts: readonly MoveContact[],
 		) => Effect.Effect<void, never, never> = (actor, contacts) =>
 			Effect.gen(function* () {
@@ -972,7 +968,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const contact = contacts[0];
 				if (contact === undefined) return;
 				source.active = contact;
-				surface.transientActorLayer.addChild(actor.container);
+				surface.transientActorLayer.add(actor.container);
 				yield* presentation.travelFx({
 					actor,
 					target: readContactPoseFn({
@@ -986,7 +982,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 							target:
 								current === undefined ||
 								current !== contact.impactActor ||
-								current.container.destroyed ||
+								current.closed ||
 								contact.heldAtContact ||
 								current.dragging
 									? contact.pose
@@ -1145,11 +1141,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 								onCompleteFn: () => {
 									if (
 										actorStore.actors.get(item.id) !== created ||
-										created.container.destroyed
+										created.closed
 									)
 										return;
 									const latest = runSyncFn(surface.readActorPoseFx(created.item));
-									if (latest !== null) latest.layer.addChild(created.container);
+									if (latest !== null) latest.layer.add(created.container);
 									runSyncFn(drag.refreshHoverFx);
 								},
 							});
@@ -1235,13 +1231,13 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const locateFx = Effect.fn("MainReconciler.locateFx")(function* (
 		query: LocateRequestSchema.Type,
 	) {
-		const canvas = application.app.canvas;
+		const canvas = application.canvas;
 		if (closed || !canvas.isConnected) return null;
 		const board = latestTransition?.board;
 		if (board?.space !== query.space || board.spaceUid !== query.spaceUid) return null;
 		let selected:
 			| {
-					readonly actor: PixiTileActor;
+					readonly actor: TileActor;
 					readonly item: TileActorItem;
 			  }
 			| undefined;
@@ -1256,9 +1252,9 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			const actor = actorStore.actors.get(item.id);
 			if (
 				actor === undefined ||
-				actor.container.destroyed ||
-				!actor.container.isRenderable ||
-				actor.container.globalDisplayStatus !== 7 ||
+				actor.closed ||
+				!actor.container.visible ||
+				actor.opacity <= 0 ||
 				actor.item.itemUid !== item.itemUid ||
 				actor.currentVisual.item.itemUid !== item.itemUid ||
 				actor.currentVisual.textureState !== "ready"
@@ -1277,15 +1273,34 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		}
 		if (selected === undefined) return null;
 		const { actor, item } = selected;
-		const point = actor.container.toGlobal({
-			x: actor.size / 2,
-			y: actor.size / 2,
+		actor.lifecycleLayer.position.set(
+			actor.size * tileArtworkGroundAnchor - actor.grabOffset.x,
+			actor.size * tileArtworkGroundAnchor - actor.grabOffset.y,
+			0,
+		);
+		const primary = actor.currentVisual.primary;
+		primary.updateWorldMatrix(true, false);
+		if (primary.geometry.boundingBox === null) primary.geometry.computeBoundingBox();
+		const center = new Vector3();
+		const bounds = actor.currentVisual.alphaBounds;
+		if (bounds === undefined) primary.geometry.boundingBox?.getCenter(center);
+		else
+			center.set(
+				(bounds.left + bounds.right) / 2 - 0.5,
+				1 - (bounds.top + bounds.bottom) / 2,
+				0,
+			);
+		center.applyMatrix4(primary.matrixWorld);
+		const point = application.projectFn({
+			x: center.x,
+			y: -center.y,
+			z: center.z,
 		});
 		return {
 			itemId: item.id,
 			itemUid: item.itemUid,
-			x: point.x / application.app.screen.width,
-			y: point.y / application.app.screen.height,
+			x: point.x / application.screen.width,
+			y: point.y / application.screen.height,
 			cell: {
 				...item.location.position,
 			},
@@ -1300,7 +1315,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const query = LocateRequestSchema.safeParse(detail);
 		if (query.success) query.data.replyFn(runSyncFn(locateFx(query.data)));
 	};
-	application.app.canvas.addEventListener(LocateEvent, locateFn);
+	application.canvas.addEventListener(LocateEvent, locateFn);
 
 	return {
 		hydrateFx: (transition) =>
@@ -1341,7 +1356,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			closed = true;
 			latestItems = [];
 			latestTransition = undefined;
-			application.app.canvas.removeEventListener(LocateEvent, locateFn);
+			application.canvas.removeEventListener(LocateEvent, locateFn);
 			yield* rebasePresentationFx;
 		}),
 	} satisfies MainReconciler;

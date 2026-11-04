@@ -1,7 +1,7 @@
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
@@ -10,17 +10,19 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 const field = vi.hoisted(() => ({
 	updateFn: vi.fn(),
 	closeFn: vi.fn(),
 	captureFn: vi.fn(),
+	fogFn: vi.fn(),
 }));
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 	createLightFieldFx: () =>
 		Effect.succeed({
+			readSourceVersionFn: () => 0,
 			captureFx: Effect.sync(field.captureFn),
 			updateFx: (value: unknown) => Effect.sync(() => field.updateFn(value)),
 			closeFx: Effect.sync(field.closeFn),
@@ -83,19 +85,27 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		scheduleFx: () => Effect.succeed(() => undefined),
 	};
 	const application = {
-		app: {
-			screen: {
-				width: 1280,
-				height: 720,
-			},
-			renderer: {
-				resolution: 1,
-			},
+		screen: {
+			width: 1280,
+			height: 720,
 		},
-		stage: new Container(),
+		view: {
+			x: 0,
+			y: 0,
+			scale: 1,
+		},
+		billboardQuaternion: new Quaternion(),
+		atmosphereFog: {
+			updateFx: (frame: unknown) => Effect.sync(() => field.fogFn(frame)),
+			closeFx: Effect.void,
+		},
+		atmosphereBloom: {
+			updateFx: () => Effect.void,
+		},
+		stage: new Group(),
 		frames,
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only viewport geometry and frame preparation are exercised; the light-field owner is mocked because this clock/lifecycle test owns no GPU.
-	} as unknown as PixiApplicationOwner;
+	} as unknown as SceneApplication;
 	let settings: AtmosphereLightingSchema.Type | undefined = {
 		...DefaultAtmosphereLighting,
 		day: {
@@ -104,6 +114,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		},
 		dawn: {
 			...DefaultAtmosphereLighting.dawn,
+			fog: {
+				ambientColor: "#D9E4EC",
+				density: 0.65,
+				height: 0.7,
+			},
 			boardOcclusionColor: "#E19480",
 		},
 		noon: {
@@ -135,8 +150,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			}),
 			application,
 			surface: {
-				lightingContainer: new Container(),
-				bloomContainer: new Container(),
+				ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 				readLayoutFn: () => ({
 					kind: "board",
 					cellSize: 512,
@@ -202,6 +216,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	immediate.updateFn(immediate.from);
 	expect(owner.readFn().board).toEqual(visibleColor.board);
 	expect(owner.readFn().boardOcclusionColor).toBe(visibleColor.boardOcclusionColor);
+	expect(owner.readFn().fog).toEqual(visibleColor.fog);
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.125, 0.875).board).toEqual(
 		visiblePoint.board,
@@ -212,6 +227,17 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setStaticTimeFx(405));
 	boardWidth = 3584;
 	prepareFn();
+	expect(field.fogFn.mock.lastCall?.[0]).toMatchObject({
+		fieldSize: 33,
+		height: 0.7,
+	});
+	const mistField = field.fogFn.mock.lastCall?.[0].field;
+	const mistOffset = (16 * 66 + 16) * 4;
+	expect(mistField[mistOffset]).toBeCloseTo(0.65);
+	expect(mistField[mistOffset + 1]).toBeCloseTo(0.65 * 0.7);
+	// Warm Board RGB cannot recolor the independent blue fog ambient; only its intensity participates.
+	expect(mistField[mistOffset + 33 * 4]).toBeCloseTo((0xd9 / 255) ** 2.2 * 0.28 * 0.65);
+	expect(mistField[mistOffset + 33 * 4 + 2]).toBeCloseTo((0xec / 255) ** 2.2 * 0.28 * 0.65);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
 		readAtmosphereLightingFn(settings, 405, {
 			x: 0.1,
@@ -607,22 +633,30 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 			maxBrightness: 1,
 		};
 		const application = {
-			stage: new Container(),
-			app: {
-				screen: {
-					width: 1280,
-					height: 720,
-				},
-				renderer: {
-					resolution: 1,
-				},
+			stage: new Group(),
+			screen: {
+				width: 1280,
+				height: 720,
+			},
+			view: {
+				x: 0,
+				y: 0,
+				scale: 1,
+			},
+			billboardQuaternion: new Quaternion(),
+			atmosphereFog: {
+				updateFx: () => Effect.void,
+				closeFx: Effect.void,
+			},
+			atmosphereBloom: {
+				updateFx: () => Effect.void,
 			},
 			frames: {
 				invalidateFx: Effect.void,
 				addBeforeRenderListenerFx: () => Effect.succeed(() => undefined),
 			},
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This deterministic clock proof exercises no GPU; the mocked field only needs layout and invalidation.
-		} as unknown as PixiApplicationOwner;
+		} as unknown as SceneApplication;
 		const owner = Effect.runSync(
 			createBoardLightingFx({
 				time: 1439.9625,
@@ -640,8 +674,7 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 				}),
 				application,
 				surface: {
-					lightingContainer: new Container(),
-					bloomContainer: new Container(),
+					ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 					readLayoutFn: () => ({
 						kind: "board",
 						cellSize: 512,

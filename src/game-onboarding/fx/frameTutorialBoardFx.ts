@@ -1,3 +1,5 @@
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
+import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
 import { Effect } from "effect";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
@@ -33,8 +35,15 @@ export const frameTutorialBoardFx = Effect.fn("frameTutorialBoardFx")(
 							: 0.2;
 					const detail = {
 						kind: "pose",
-						x: 0.5,
-						y: 0.5,
+						// Center the upright image planes including their common ground anchor.
+						x:
+							0.5 +
+							(tileArtworkGroundAnchor - 0.5 - Math.SQRT1_2 * tileArtworkScale) /
+								layout.columns,
+						y:
+							0.5 +
+							(tileArtworkGroundAnchor - 0.5 - Math.SQRT1_2 * tileArtworkScale) /
+								layout.rows,
 						zoom,
 					} satisfies CameraEvent.Detail;
 					runtime.canvas.dispatchEvent(

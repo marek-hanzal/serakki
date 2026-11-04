@@ -9,7 +9,7 @@ import { match } from "ts-pattern";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
 import { createDropFeedbackFx } from "~/game-scene/fx/createDropFeedbackFx";
@@ -41,8 +41,8 @@ import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
-import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
+import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
@@ -74,7 +74,7 @@ interface CreateMainRuntimeProps {
  * Composes the main scene's explicit owner graph without taking ownership of gameplay state.
  *
  * Every acquisition registers a reverse-order rollback immediately. Transition subscribers,
- * interactions, animations, actors, surfaces, and finally the Pixi application must close in that
+ * interactions, animations, actors, surfaces, and finally the Three.js application must close in that
  * dependency order on both partial initialization failure and normal teardown.
  */
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
@@ -176,7 +176,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				reportCriticalFailureFn,
 			}),
 		);
-		if (reveal) application.app.canvas.style.opacity = "0";
+		if (reveal) application.canvas.style.opacity = "0";
 		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
 		// Materials borrow this table, so it outlives every actor and its native shader.
 		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
@@ -275,6 +275,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				readEnabledFn: () => graphics?.readFn().shadows ?? true,
 			}),
 		);
+
 		const background = yield* acquireOwnerFx(
 			createAtmosphereBackgroundFx({
 				application,
@@ -305,12 +306,14 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}).pipe(Effect.provideContext(surfaceContext)),
 		);
 		const cursorGrab = yield* acquireOwnerFx(
-			createCursorGrabMotionFx().pipe(Effect.provideContext(surfaceContext)),
+			createCursorGrabMotionFx({
+				application,
+			}).pipe(Effect.provideContext(surfaceContext)),
 		);
 		const dropPresentation = yield* acquireOwnerFx(
 			createDropPresentationFx({
 				onPendingChangeFn: (pending) =>
-					application.app.canvas.dispatchEvent(
+					application.canvas.dispatchEvent(
 						new CustomEvent(ItemDropPendingEvent, {
 							bubbles: true,
 							detail: pending,
@@ -318,7 +321,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 			}),
 		);
-		let settleDroppedActorFn: (actor: PixiTileActor) => void = () => undefined;
+		let settleDroppedActorFn: (actor: TileActor) => void = () => undefined;
 		const dropSubmission = yield* acquireOwnerFx(
 			createDropSubmissionFx({
 				cursorGrab,
@@ -487,10 +490,10 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const captureFrameFn = () => {
 			if (!closed) runSyncFn(application.frames.flushFx);
 		};
-		application.app.canvas.addEventListener(BoardCaptureFrameEvent, captureFrameFn);
+		application.canvas.addEventListener(BoardCaptureFrameEvent, captureFrameFn);
 		registerRollbackFn(
 			Effect.sync(() =>
-				application.app.canvas.removeEventListener(BoardCaptureFrameEvent, captureFrameFn),
+				application.canvas.removeEventListener(BoardCaptureFrameEvent, captureFrameFn),
 			),
 		);
 		yield* Effect.uninterruptibleMask((restoreFx) =>
@@ -547,8 +550,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 								Effect.andThen(
 									Effect.sync(() => {
 										if (closed) return;
-										application.app.canvas.style.opacity = "1";
-										animation = application.app.canvas.animate(
+										application.canvas.style.opacity = "1";
+										animation = application.canvas.animate(
 											[
 												{
 													opacity: 0,
@@ -603,21 +606,16 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					actors: Array.from(actorStore.actors.values(), (actor) => ({
 						itemId: actor.item.id,
 						instanceId: actor.instanceId,
-						parent: actor.container.parent?.label ?? null,
-						alpha: actor.container.getGlobalAlpha(),
-						scaleX: actor.container.worldTransform.a,
-						scaleY: actor.container.worldTransform.d,
-						includeInBuild: actor.container.includeInBuild,
-						displayStatus: actor.container.globalDisplayStatus,
-						visualAlpha: actor.currentVisual.primary.getGlobalAlpha(),
-						visualX: actor.currentVisual.primary.worldTransform.tx,
-						visualY: actor.currentVisual.primary.worldTransform.ty,
-						visualScaleX: actor.currentVisual.primary.worldTransform.a,
-						visualScaleY: actor.currentVisual.primary.worldTransform.d,
+						parent: actor.container.parent?.name ?? null,
+						alpha: actor.opacity,
+						scaleX: actor.container.scale.x,
+						scaleY: actor.container.scale.y,
+						visible: actor.container.visible,
+						visualAlpha: actor.currentVisual.primary.material.opacity,
+						visualX: actor.currentVisual.primary.matrixWorld.elements[12],
+						visualY: actor.currentVisual.primary.matrixWorld.elements[13],
 						textureState: actor.currentVisual.textureState,
-						textureUid: actor.currentVisual.primary.texture.uid,
-						sourceUid: actor.currentVisual.primary.texture.source.uid,
-						textureDestroyed: actor.currentVisual.primary.texture.destroyed,
+						textureUid: actor.currentVisual.primary.material.map?.uuid ?? null,
 					})),
 				},
 			});
@@ -642,7 +640,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 
 		return {
-			canvas: application.app.canvas,
+			canvas: application.canvas,
 			capturePngFx: Effect.callback<string, Error>((resumeFn) => {
 				if (closed || document.hidden) {
 					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
@@ -706,11 +704,11 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 							);
 							return;
 						}
-						const { width, height } = application.app.screen;
+						const { width, height } = application.screen;
 						runSyncFn(recordCaptureDiagnosticFx);
 						void runPromiseFn(
 							copyRenderedCanvasPngFx({
-								canvas: application.app.canvas,
+								canvas: application.canvas,
 								width,
 								height,
 							}),

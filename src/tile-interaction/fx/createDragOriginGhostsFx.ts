@@ -1,169 +1,277 @@
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import { Effect } from "effect";
-import { Container, Matrix, RenderTexture, Sprite } from "pixi.js";
-
+import {
+	AddEquation,
+	CustomBlending,
+	OneFactor,
+	OneMinusSrcAlphaFactor,
+	Group,
+	HalfFloatType,
+	Mesh,
+	MeshBasicNodeMaterial,
+	PlaneGeometry,
+	RenderTarget,
+	Scene,
+	Vector3,
+	type Object3D,
+} from "three/webgpu";
+import { materialOpacity, texture, uv, vec2, vec4 } from "three/tsl";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 
-interface Props {
-	readonly application: PixiApplicationOwner;
-	readonly surface: MainInteractionSurface;
-}
-
 interface Ghost {
-	readonly container: Container;
+	readonly container: Group;
+	readonly image: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
+	readonly target: RenderTarget;
 	readonly stopRefreshingFn: () => void;
-	readonly texture: RenderTexture;
 	entrance: AnimationDriver.Control | null;
 	exit: AnimationDriver.Control | null;
 }
 
-const entranceDurationMs = 130;
-const exitDurationMs = 150;
-const restingAlpha = 0.24;
-
-/**
- * Mirrors a dragged actor at its committed origin without creating another gameplay actor.
- *
- * Ghosts live in the origin actor layer, below its interactive children. Their retained texture is
- * refreshed before every requested scene render so current Clock, job, and artwork state
- * remains visible. They never enter actor stores, hit testing, or drop preview,
- * and disappear only when presentation has settled the real actor or retired it from the main scene.
- */
+/** A bounded live bitmap survives retirement of the dragged actor's borrowed geometry and maps. */
 export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(function* ({
 	application,
 	surface,
-}: Props) {
-	const animationDriver = yield* AnimationDriver;
-	const context = yield* Effect.context();
-	const runSyncFn = Effect.runSyncWith(context);
-	const ghosts = new Map<PixiTileActor, Ghost>();
+}: {
+	readonly application: SceneApplication;
+	readonly surface: MainInteractionSurface;
+}) {
+	const driver = yield* AnimationDriver;
+	const runSyncFn = Effect.runSyncWith(yield* Effect.context());
+	const ghosts = new Map<TileActor, Ghost>();
 	let closed = false;
-
-	const destroyGhostFx = Effect.fn("DragOriginGhosts.destroyGhostFx")(function* (ghost: Ghost) {
-		yield* ghost.entrance?.stopFx ?? Effect.void;
-		yield* ghost.exit?.stopFx ?? Effect.void;
-		ghost.stopRefreshingFn();
-		ghost.container.destroy({
-			children: true,
-		});
-		ghost.texture.destroy(true);
-	});
-
+	const destroyGhostFx = (ghost: Ghost) =>
+		Effect.sync(() => ghost.stopRefreshingFn()).pipe(
+			Effect.ensuring(Effect.suspend(() => ghost.entrance?.stopFx ?? Effect.void)),
+			Effect.ensuring(Effect.suspend(() => ghost.exit?.stopFx ?? Effect.void)),
+			Effect.ensuring(Effect.sync(() => ghost.container.removeFromParent())),
+			Effect.ensuring(Effect.sync(() => ghost.container.clear())),
+			Effect.ensuring(Effect.sync(() => ghost.image.geometry.dispose())),
+			Effect.ensuring(Effect.sync(() => ghost.image.material.dispose())),
+			Effect.ensuring(Effect.sync(() => ghost.target.dispose())),
+		);
 	const clearFx = Effect.gen(function* () {
-		const active = Array.from(ghosts.values());
+		const active = [
+			...ghosts.values(),
+		];
 		ghosts.clear();
-		yield* Effect.forEach(active, destroyGhostFx, {
-			discard: true,
-		});
+		yield* active.reduce(
+			(cleanupFx, ghost) => cleanupFx.pipe(Effect.ensuring(destroyGhostFx(ghost))),
+			Effect.void,
+		);
 	});
-
 	return {
 		clearFx,
-		beginFx: Effect.fn("DragOriginGhosts.beginFx")((actor) =>
-			Effect.gen(function* () {
-				if (closed || actor.container.destroyed || actor.size <= 0) return;
-				const pose = yield* surface.readActorPoseFx(actor.item);
-				if (pose === null) return;
-				const stale = ghosts.get(actor);
-				if (stale !== undefined) {
-					ghosts.delete(actor);
-					yield* destroyGhostFx(stale);
-				}
-
-				const texture = RenderTexture.create({
-					antialias: true,
-					height: actor.size,
-					resolution: application.app.renderer.resolution,
-					width: actor.size,
-				});
-				const captureTransform = new Matrix();
-				const stopRefreshingFn = yield* application.frames.addBeforeRenderListenerFx(() => {
-					if (actor.container.destroyed || texture.destroyed) return;
-					const wasRenderGroup = actor.container.isRenderGroup;
-					try {
-						application.app.renderer.render({
-							clearColor: [
-								0,
-								0,
-								0,
-								0,
-							],
-							container: actor.container,
-							target: texture,
-							transform: captureTransform,
-						});
-						texture.source.updateMipmaps();
-					} finally {
-						// Pixi enables a render group on the capture root; retaining it makes scene-level effects use actor-local transforms.
-						if (!wasRenderGroup) actor.container.disableRenderGroup();
+		beginFx: Effect.fn("DragOriginGhosts.beginFx")(function* (actor) {
+			if (closed || actor.closed || actor.size <= 0) return;
+			const pose = yield* surface.readActorPoseFx(actor.item);
+			if (pose === null) return;
+			const stale = ghosts.get(actor);
+			if (stale !== undefined) {
+				ghosts.delete(actor);
+				yield* destroyGhostFx(stale);
+			}
+			const container = new Group();
+			container.name = `DragOriginGhost:${actor.instanceId}`;
+			container.position.set(
+				pose.x + pose.size * tileArtworkGroundAnchor,
+				pose.y + pose.size * tileArtworkGroundAnchor,
+				0,
+			);
+			const target = new RenderTarget(
+				Math.min(512, Math.max(1, Math.round(actor.size))),
+				Math.min(512, Math.max(1, Math.round(actor.size))),
+				{
+					type: HalfFloatType,
+				},
+			);
+			target.texture.generateMipmaps = false;
+			const material = new MeshBasicNodeMaterial({
+				fog: false,
+				transparent: true,
+				// Captured RGB is already premultiplied; keep additive alpha-zero energy through the fade.
+				premultipliedAlpha: false,
+				blending: CustomBlending,
+				blendEquation: AddEquation,
+				blendEquationAlpha: AddEquation,
+				blendSrc: OneFactor,
+				blendDst: OneMinusSrcAlphaFactor,
+				blendSrcAlpha: OneFactor,
+				blendDstAlpha: OneMinusSrcAlphaFactor,
+				depthTest: false,
+				depthWrite: false,
+				toneMapped: false,
+			});
+			// WebGPU captures start at the top; the upright image plane's UV starts at the bottom.
+			const pixels = texture(target.texture, vec2(uv().x, uv().y.oneMinus()));
+			// The capture already contains premultiplied pixels and additive optical energy.
+			material.fragmentNode = vec4(
+				pixels.rgb.mul(materialOpacity),
+				pixels.a.mul(materialOpacity),
+			);
+			material.opacity = 0;
+			const image = new Mesh(new PlaneGeometry(1, 1).translate(0, 0.5, 0), material);
+			// Optical pixels may extend below the feet; keep the bitmap above the floor and below Items.
+			image.renderOrder = -1000;
+			image.scale.set(pose.size, -pose.size, 1);
+			image.quaternion.copy(application.billboardQuaternion);
+			container.add(image);
+			pose.layer.add(container);
+			const captureScene = new Scene(),
+				captureCamera = application.camera.clone(),
+				foot = new Vector3(),
+				corner = new Vector3();
+			let captured: Group | undefined;
+			const pairs = new Map<Object3D, Object3D>();
+			let refreshing = true;
+			const removeRefreshFn = yield* application.frames.addBeforeRenderListenerFx(() => {
+				if (!refreshing || actor.closed) return;
+				const nodes: Object3D[] = [];
+				actor.container.traverse((node) => nodes.push(node));
+				if (nodes.length !== pairs.size || nodes.some((node) => !pairs.has(node))) {
+					captureScene.clear();
+					pairs.clear();
+					captured = actor.container.clone(true);
+					const copies: Object3D[] = [];
+					captured.traverse((node) => copies.push(node));
+					for (const [index, source] of nodes.entries()) {
+						const copy = copies[index];
+						if (copy !== undefined) pairs.set(source, copy);
 					}
+					captureScene.add(captured);
+				}
+				for (const [source, copy] of pairs) {
+					copy.position.copy(source.position);
+					copy.quaternion.copy(source.quaternion);
+					copy.scale.copy(source.scale);
+					copy.visible = source.visible;
+				}
+				actor.container.updateWorldMatrix(true, true);
+				actor.lifecycleLayer.getWorldPosition(foot);
+				let left = Infinity,
+					right = -Infinity,
+					top = Infinity,
+					bottom = -Infinity;
+				actor.container.traverseVisible((node) => {
+					if (!(node instanceof Mesh)) return;
+					if (node.geometry.boundingBox === null) node.geometry.computeBoundingBox();
+					const bounds = node.geometry.boundingBox;
+					if (bounds === null || bounds.isEmpty()) return;
+					for (const x of [
+						bounds.min.x,
+						bounds.max.x,
+					])
+						for (const y of [
+							bounds.min.y,
+							bounds.max.y,
+						])
+							for (const z of [
+								bounds.min.z,
+								bounds.max.z,
+							]) {
+								corner.set(x, y, z).applyMatrix4(node.matrixWorld);
+								const point = application.projectFn({
+									x: corner.x,
+									y: -corner.y,
+									z: corner.z,
+								});
+								left = Math.min(left, point.x);
+								right = Math.max(right, point.x);
+								top = Math.min(top, point.y);
+								bottom = Math.max(bottom, point.y);
+							}
 				});
-				const sprite = new Sprite({
-					anchor: 0.5,
-					eventMode: "none",
-					texture,
+				if (!Number.isFinite(left)) return;
+				if (captured !== undefined) {
+					captured.matrixAutoUpdate = false;
+					captured.matrix.copy(actor.container.matrixWorld);
+					captured.matrixWorldNeedsUpdate = true;
+				}
+				const point = application.projectFn({
+					x: foot.x,
+					y: -foot.y,
+					z: foot.z,
 				});
-				sprite.width = pose.size;
-				sprite.height = pose.size;
-				const container = new Container({
-					alpha: 0,
-					eventMode: "none",
-					interactiveChildren: false,
-					label: `DragOriginGhost:${actor.item.id}:${actor.instanceId}`,
-					x: pose.x + pose.size / 2,
-					y: pose.y + pose.size / 2,
+				const span = Math.max(1, right - left, bottom - top) + 2;
+				const centerX = (left + right) / 2,
+					centerY = (top + bottom) / 2;
+				const origin = application.unprojectFn(point);
+				const imageBottom = application.unprojectFn({
+					x: centerX,
+					y: centerY + span / 2,
 				});
-				container.scale.set(0.88);
-				container.addChild(sprite);
-				pose.layer.addChildAt(container, 0);
-				const ghost: Ghost = {
-					container,
-					entrance: null,
-					exit: null,
-					stopRefreshingFn,
-					texture,
-				};
-				ghosts.set(actor, ghost);
-				ghost.entrance = yield* animationDriver.startTweenFx({
-					durationMs: entranceDurationMs,
-					from: 0,
-					onUpdateFn: (progress) => {
-						if (container.destroyed) return;
-						container.alpha = restingAlpha * progress;
-						container.scale.set(0.88 + 0.12 * progress);
-					},
-					to: 1,
-				});
-			}),
-		),
-		settleFx: Effect.fn("DragOriginGhosts.settleFx")((actor) =>
-			Effect.gen(function* () {
-				const ghost = ghosts.get(actor);
-				if (ghost === undefined || ghost.exit !== null) return;
-				yield* ghost.entrance?.stopFx ?? Effect.void;
-				ghost.entrance = null;
-				const startAlpha = ghost.container.alpha;
-				const startScale = ghost.container.scale.x;
-				ghost.exit = yield* animationDriver.startTweenFx({
-					durationMs: exitDurationMs,
-					from: 0,
-					onCompleteFn: () => {
-						if (ghosts.get(actor) !== ghost) return;
-						ghosts.delete(actor);
-						runSyncFn(destroyGhostFx(ghost));
-					},
-					onUpdateFn: (progress) => {
-						if (ghost.container.destroyed) return;
-						ghost.container.alpha = startAlpha * (1 - progress);
-						ghost.container.scale.set(startScale + 0.06 * progress);
-					},
-					to: 1,
-				});
-			}),
-		),
+				image.position.set(imageBottom.x - origin.x, imageBottom.y - origin.y, 0);
+				image.scale.set(span / application.view.scale, -span / application.view.scale, 1);
+				captureCamera.copy(application.camera);
+				captureCamera.layers.enableAll();
+				captureCamera.setViewOffset(
+					application.screen.width,
+					application.screen.height,
+					centerX - span / 2,
+					centerY - span / 2,
+					span,
+					span,
+				);
+				const renderer = application.renderer,
+					previousTarget = renderer.getRenderTarget(),
+					autoClear = renderer.autoClear;
+				try {
+					renderer.setRenderTarget(target);
+					renderer.autoClear = true;
+					renderer.render(captureScene, captureCamera);
+				} finally {
+					renderer.setRenderTarget(previousTarget);
+					renderer.autoClear = autoClear;
+				}
+			});
+			const ghost: Ghost = {
+				container,
+				image,
+				target,
+				stopRefreshingFn: () => {
+					refreshing = false;
+					removeRefreshFn();
+				},
+				entrance: null,
+				exit: null,
+			};
+			ghosts.set(actor, ghost);
+			container.scale.setScalar(0.88);
+			ghost.entrance = yield* driver.startTweenFx({
+				durationMs: 130,
+				from: 0,
+				to: 1,
+				onUpdateFn: (progress) => {
+					material.opacity = 0.24 * progress;
+					container.scale.setScalar(0.88 + 0.12 * progress);
+				},
+			});
+		}),
+		settleFx: Effect.fn("DragOriginGhosts.settleFx")(function* (actor) {
+			const ghost = ghosts.get(actor);
+			if (ghost === undefined || ghost.exit !== null) return;
+			yield* ghost.entrance?.stopFx ?? Effect.void;
+			ghost.entrance = null;
+			const alpha = ghost.image.material.opacity,
+				scale = ghost.container.scale.x;
+			ghost.exit = yield* driver.startTweenFx({
+				durationMs: 150,
+				from: 0,
+				to: 1,
+				onUpdateFn: (progress) => {
+					ghost.image.material.opacity = alpha * (1 - progress);
+					ghost.container.scale.setScalar(scale + 0.06 * progress);
+				},
+				onCompleteFn: () => {
+					if (ghosts.get(actor) !== ghost) return;
+					ghosts.delete(actor);
+					runSyncFn(destroyGhostFx(ghost));
+				},
+			});
+		}),
 		closeFx: Effect.gen(function* () {
 			if (closed) return;
 			closed = true;

@@ -5597,6 +5597,7 @@
 				"title": "Default",
 				"lighting": {
 					"type": "cycle",
+					"backgroundPeriod": 24,
 					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
@@ -5682,6 +5683,11 @@
 						}
 					},
 					"dawn": {
+						"fog": {
+							"ambientColor": "#D9E4EC",
+							"density": 0.65,
+							"height": 0.7
+						},
 						"background": {
 							"visible": true,
 							"color": "#C895A4",

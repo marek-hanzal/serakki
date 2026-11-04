@@ -1,17 +1,22 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Effect } from "effect";
-import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
-
+import {
+	Group,
+	Mesh,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	PlaneGeometry,
+	Vector2,
+} from "three/webgpu";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
 export const item = {
 	artworkScale: 0.8,
 	id: "runtime:log",
 	itemUid: "log",
-
 	location: {
 		scope: "board",
 		space: readSpaceInstanceIdFn({
@@ -22,13 +27,10 @@ export const item = {
 			y: 0,
 		},
 	},
-
 	shortcutAvailable: false,
 	running: false,
-
 	material: createTestArtworkMaterial("resource:log"),
 } satisfies TileActorItem;
-
 export const createItem = (id: string, x: number): TileActorItem => ({
 	...item,
 	id,
@@ -42,35 +44,37 @@ export const createItem = (id: string, x: number): TileActorItem => ({
 	},
 });
 
-export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
-	const container = new Container();
-	container.cursor = "grab";
-	container.position.set(10, 20);
-	const lifecycleLayer = new Container();
-	const hoverLayer = new Container();
-	lifecycleLayer.addChild(hoverLayer);
-	container.addChild(lifecycleLayer);
-	const visual = {
+export const createDragActor = (actorItem: TileActorItem): TileActor => {
+	const container = new Group();
+	container.position.set(10, 20, 0);
+	const lifecycleLayer = new Group(),
+		hoverLayer = new Group(),
+		visualLayer = new Group();
+	const primary = new Mesh(new PlaneGeometry(1, 1), new MeshBasicNodeMaterial());
+	const visual: ActorVisual = {
 		primaryLighting: {
 			updateFx: () => Effect.void,
 			closeFx: Effect.void,
 		},
-		container: new Container(),
+		container: new Group(),
 		item: actorItem,
-		primary: new Sprite(Texture.EMPTY),
-		primaryShadow: new Sprite(Texture.EMPTY),
-		primaryOcclusion: new Sprite(Texture.EMPTY),
-		badge: new Text({
-			text: "",
-		}),
-		badgeBackground: new Graphics(),
+		primary,
+		primaryOcclusion: new Mesh(new PlaneGeometry(1, 1), new MeshBasicNodeMaterial()),
+		badge: new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()),
 		readyListeners: new Set(),
 		releaseTexturesFn: () => {},
 		reportCriticalFailureFn: () => {},
 		size: 80,
+		opacity: 1,
+		closed: false,
 		textureGeneration: 0,
 		textureState: "ready",
-	} satisfies ActorVisual;
+	};
+	visual.container.add(primary, visual.primaryOcclusion, visual.badge);
+	visualLayer.add(visual.container);
+	hoverLayer.add(visualLayer);
+	lifecycleLayer.add(hoverLayer);
+	container.add(lifecycleLayer);
 	return {
 		container,
 		currentVisual: visual,
@@ -82,16 +86,21 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		item: actorItem,
 		lifecycleLayer,
 		hoverLayer,
+		visualLayer,
 		onPointerDownFn: null,
-		onPointerEnterFn: null,
-		onPointerLeaveFn: null,
 		pendingVisual: null,
-		progressBar: new Graphics(),
+		progressBar: new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()),
 		size: 80,
-		visualLayer: new Container(),
 		visuals: new Set([
 			visual,
 		]),
 		visualTransitionGeneration: 0,
+		opacity: 1,
+		assistanceOpacity: 1,
+		feedbackOpacity: 1,
+		grabOffset: new Vector2(),
+		cursor: "grab",
+		interactive: true,
+		closed: false,
 	};
 };

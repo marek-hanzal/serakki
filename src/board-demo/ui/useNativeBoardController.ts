@@ -28,7 +28,7 @@ export function useNativeBoardController({
 		const stopCameraWheelFn = (event: WheelEvent) => {
 			if (
 				event.target instanceof Element &&
-				event.target.closest('[data-ui="PixiBoardSurface"]') !== null
+				event.target.closest('[data-ui="BoardSurface"]') !== null
 			)
 				event.stopPropagation();
 		};

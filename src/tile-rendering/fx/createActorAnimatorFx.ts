@@ -1,13 +1,13 @@
 import { Context, Effect } from "effect";
 import { match } from "ts-pattern";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 interface ActiveAnimation {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly channel: ActorAnimator.Channel;
 	readonly onCancelFn?: () => void;
 	readonly ownerKey: string;
@@ -29,12 +29,12 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 			const activeAnimations = new Set<ActiveAnimation>();
 			const animationsByOwner = new Map<string, ActiveAnimation>();
 			const channelsByActor = new WeakMap<
-				PixiTileActor,
+				TileActor,
 				Map<ActorAnimator.Channel, ActiveAnimation>
 			>();
 			let closed = false;
 
-			const readActorChannelsFn = (actor: PixiTileActor) => {
+			const readActorChannelsFn = (actor: TileActor) => {
 				const existing = channelsByActor.get(actor);
 				if (existing !== undefined) return existing;
 				const created = new Map<ActorAnimator.Channel, ActiveAnimation>();
@@ -60,20 +60,20 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 				animation.onCancelFn?.();
 			};
 
-			const cancelChannelFn = (actor: PixiTileActor, channel: ActorAnimator.Channel) => {
+			const cancelChannelFn = (actor: TileActor, channel: ActorAnimator.Channel) => {
 				cancelFn(channelsByActor.get(actor)?.get(channel));
 			};
 
 			const applyWriteFn = (write: ActorAnimator.Write) => {
-				if (write.actor.container.destroyed) return;
+				if (write.actor.closed) return;
 				match(write)
 					.with(
 						{
 							channel: "drop-target",
 						},
 						(write) => {
-							write.actor.visualLayer.scale.set(write.factor);
-							write.actor.visualLayer.alpha = Math.min(1, write.factor);
+							write.actor.visualLayer.scale.setScalar(write.factor);
+							write.actor.feedbackOpacity = Math.min(1, write.factor);
 						},
 					)
 					.with(
@@ -81,10 +81,10 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "pose",
 						},
 						(write) => {
-							write.actor.container.x = write.x;
-							write.actor.container.y = write.y;
+							write.actor.container.position.x = write.x;
+							write.actor.container.position.y = write.y;
 							if (write.scale !== undefined)
-								write.actor.container.scale.set(write.scale);
+								write.actor.container.scale.setScalar(write.scale);
 						},
 					)
 					.with(
@@ -92,7 +92,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "lifecycle-opacity",
 						},
 						(write) => {
-							write.actor.container.alpha = write.alpha;
+							write.actor.opacity = write.alpha;
 						},
 					)
 					.with(
@@ -100,7 +100,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "assistance-opacity",
 						},
 						(write) => {
-							write.actor.lifecycleLayer.alpha = write.alpha;
+							write.actor.assistanceOpacity = write.alpha;
 						},
 					)
 					.with(
@@ -108,7 +108,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "lifecycle-scale",
 						},
 						(write) => {
-							write.actor.lifecycleLayer.scale.set(write.scale);
+							write.actor.lifecycleLayer.scale.setScalar(write.scale);
 						},
 					)
 					.with(
@@ -116,7 +116,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "hover-scale",
 						},
 						(write) => {
-							write.actor.hoverLayer.scale.set(write.scale);
+							write.actor.hoverLayer.scale.setScalar(write.scale);
 						},
 					)
 					.with(
@@ -124,7 +124,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "grab-offset",
 						},
 						(write) => {
-							write.actor.container.pivot.set(write.pivotX, write.pivotY);
+							write.actor.grabOffset.set(write.pivotX, write.pivotY);
 						},
 					)
 					.exhaustive();
@@ -135,21 +135,21 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					Effect.sync(() => {
 						if (closed) return;
 						const { actor, channel } = animation;
-						if (actor.container.destroyed) return;
+						if (actor.closed) return;
 						const ownerKey =
 							animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
 						cancelChannelFn(actor, channel);
 						cancelFn(animationsByOwner.get(ownerKey));
-						// Cancellation callbacks are allowed to retire the actor synchronously. Pixi
+						// Cancellation callbacks are allowed to retire the actor synchronously. Three.js
 						// destroys its transform internals at that point, so even reading the old pose
 						// would be a use-after-destroy.
-						if (closed || actor.container.destroyed) return;
+						if (closed || actor.closed) return;
 
-						const fromX = actor.container.x;
-						const fromY = actor.container.y;
+						const fromX = actor.container.position.x;
+						const fromY = actor.container.position.y;
 						const fromScale = actor.container.scale.x;
-						const fromAlpha = actor.container.alpha;
-						const fromAssistanceAlpha = actor.lifecycleLayer.alpha;
+						const fromAlpha = actor.opacity;
+						const fromAssistanceAlpha = actor.assistanceOpacity;
 						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
 						const fromHoverScale = actor.hoverLayer.scale.x;
 						const fromDragOcclusion = actor.dragOcclusion;
@@ -161,14 +161,13 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 										.filter((visual) => visual !== actor.pendingVisual)
 										.map((visual) => ({
 											visual,
-											from: visual.container.alpha,
+											from: visual.opacity,
 											to: visual === actor.currentVisual ? 1 : 0,
 										}))
 								: [];
 						const fromDropScale =
 							channel === "drop-target" ? actor.visualLayer.scale.x : 1;
-						const fromDropAlpha =
-							channel === "drop-target" ? actor.visualLayer.alpha : 1;
+						const fromDropAlpha = channel === "drop-target" ? actor.feedbackOpacity : 1;
 						const active: ActiveAnimation = {
 							actor,
 							channel,
@@ -188,7 +187,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 									durationMs: animation.durationMs,
 									from: 0,
 									onUpdateFn: (progress) => {
-										if (closed || actor.container.destroyed) return;
+										if (closed || actor.closed) return;
 										match(animation)
 											.with(
 												{
@@ -200,8 +199,8 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 														from,
 														to,
 													} of artworkAlphas) {
-														if (!visual.container.destroyed)
-															visual.container.alpha =
+														if (!visual.closed)
+															visual.opacity =
 																from + (to - from) * progress;
 													}
 												},
@@ -222,12 +221,12 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "drop-target",
 												},
 												(animation) => {
-													actor.visualLayer.scale.set(
+													actor.visualLayer.scale.setScalar(
 														fromDropScale +
 															(animation.toFactor - fromDropScale) *
 																progress,
 													);
-													actor.visualLayer.alpha =
+													actor.feedbackOpacity =
 														fromDropAlpha +
 														(Math.min(1, animation.toFactor) -
 															fromDropAlpha) *
@@ -240,12 +239,12 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 												},
 												(animation) => {
 													const pose = animation.readPoseFn?.(progress);
-													actor.container.x =
+													actor.container.position.x =
 														pose?.x ??
 														fromX +
 															((animation.toX ?? fromX) - fromX) *
 																progress;
-													actor.container.y =
+													actor.container.position.y =
 														pose?.y ??
 														fromY +
 															((animation.toY ?? fromY) - fromY) *
@@ -256,7 +255,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 															((animation.toScale ?? fromScale) -
 																fromScale) *
 																progress;
-													actor.container.scale.set(scale);
+													actor.container.scale.setScalar(scale);
 												},
 											)
 											.with(
@@ -264,7 +263,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "hover-scale",
 												},
 												(animation) => {
-													actor.hoverLayer.scale.set(
+													actor.hoverLayer.scale.setScalar(
 														fromHoverScale +
 															(animation.toScale - fromHoverScale) *
 																progress,
@@ -276,7 +275,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "lifecycle-opacity",
 												},
 												(animation) => {
-													actor.container.alpha =
+													actor.opacity =
 														fromAlpha +
 														(animation.toAlpha - fromAlpha) * progress;
 												},
@@ -286,7 +285,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "assistance-opacity",
 												},
 												(animation) => {
-													actor.lifecycleLayer.alpha =
+													actor.assistanceOpacity =
 														fromAssistanceAlpha +
 														(animation.toAlpha - fromAssistanceAlpha) *
 															progress;
@@ -297,7 +296,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "lifecycle-scale",
 												},
 												(animation) => {
-													actor.lifecycleLayer.scale.set(
+													actor.lifecycleLayer.scale.setScalar(
 														fromLifecycleScale +
 															(animation.toScale -
 																fromLifecycleScale) *
@@ -346,7 +345,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					Effect.sync(() => cancelFn(animationsByOwner.get(ownerKey))),
 				),
 				isChannelActiveFx: Effect.fnUntraced(function* (
-					actor: PixiTileActor,
+					actor: TileActor,
 					channel: ActorAnimator.Channel,
 				) {
 					return yield* Effect.sync(
@@ -376,7 +375,10 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					activeAnimations.clear();
 					animationsByOwner.clear();
 					if (failures.length > 0) {
-						throw new AggregateError(failures, "Pixi actor animation cleanup failed.");
+						throw new AggregateError(
+							failures,
+							"Three.js actor animation cleanup failed.",
+						);
 					}
 				}),
 			};

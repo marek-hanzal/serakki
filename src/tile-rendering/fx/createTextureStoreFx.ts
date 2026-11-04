@@ -3,19 +3,32 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Effect } from "effect";
-import { Assets, Texture } from "pixi.js";
+import {
+	HalfFloatType,
+	LinearFilter,
+	NoColorSpace,
+	SRGBColorSpace,
+	TextureLoader,
+	type Texture,
+} from "three/webgpu";
+import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
+import { readTextureSizeFn } from "~/tile-rendering/fn/readTextureSizeFn";
 import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
 import { createMaterialSurfaceTextureFx } from "~/tile-rendering/fx/createMaterialSurfaceTextureFx";
 import { createMaterialBloomTextureFx } from "~/tile-rendering/fx/createMaterialBloomTextureFx";
+import { readArtworkBoundsFx } from "~/tile-rendering/fx/readArtworkBoundsFx";
+import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
 	readonly key: string;
 	readonly disposeFn: () => Promise<void>;
 	readonly stores: Set<() => void>;
+	boundsLoad?: Promise<ArtworkBounds>;
+	bounds?: ArtworkBounds;
 	shadowLoad?: Promise<createArtworkShadowTextureFx.Textures>;
-	shadowTexture?: Texture;
-	occlusionTexture?: Texture;
+	shadowTexture?: ArtworkShadowMask;
+	occlusionTexture?: ArtworkShadowMask;
 }
 
 interface TextureEntry {
@@ -26,19 +39,19 @@ interface TextureEntry {
 	texture: Texture | undefined;
 }
 
-// Pixi Assets caches and destroys textures globally, so leases and unload barriers must
-// outlive an individual route. Each route's active and idle entries hold one shared pin.
+// Shared pins outlive a canvas remount. An unload barrier prevents a late decode from
+// publishing into a newer store entry for the same versioned resource.
 const sharedEntries = new Map<string, SharedTextureEntry>();
 const sharedUnloadsByKey = new Map<string, Promise<void>>();
 
 const defaultIdleBudgetBytes = 64 * 1024 * 1024;
 
-const estimateTextureBytesFn = (texture: Texture) =>
-	Math.max(0, texture.source.pixelWidth) *
-	Math.max(0, texture.source.pixelHeight) *
-	(texture.source.format === "rgba16float" ? 8 : 4);
+const estimateTextureBytesFn = (texture: Texture) => {
+	const { width, height } = readTextureSizeFn(texture);
+	return width * height * (texture.type === HalfFloatType ? 8 : 4);
+};
 
-/** Shares active Pixi textures and retains only a bounded decoded idle working set. */
+/** Shares active Three textures and retains only a bounded decoded idle working set. */
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 	(idleBudgetBytes = defaultIdleBudgetBytes) =>
 		Effect.gen(function* (): Effect.fn.Return<TextureStore> {
@@ -60,15 +73,21 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					() =>
 						runPromiseFn(
 							Effect.gen(function* () {
+								const boundsLoad = shared.boundsLoad;
+								if (boundsLoad !== undefined)
+									yield* Effect.tryPromise({
+										try: () => boundsLoad,
+										catch: (cause) => cause,
+									}).pipe(Effect.catch(() => Effect.void));
 								if (shared.shadowLoad === undefined) return;
 								const masks = yield* Effect.tryPromise({
 									try: () => shared.shadowLoad ?? Promise.resolve(undefined),
 									catch: (cause) => cause,
 								}).pipe(Effect.catch(() => Effect.succeed(undefined)));
 								if (masks !== undefined)
-									yield* Effect.sync(() => masks.occlusion.destroy(true)).pipe(
+									yield* Effect.sync(() => masks.shadow.texture.dispose()).pipe(
 										Effect.ensuring(
-											Effect.sync(() => masks.shadow.destroy(true)),
+											Effect.sync(() => masks.occlusion.texture.dispose()),
 										),
 									);
 							}).pipe(Effect.ensuring(Effect.promise(shared.disposeFn))),
@@ -94,13 +113,15 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					.map((entry) => ({
 						entry,
 						estimatedBytes:
-							estimateTextureBytesFn(entry.texture ?? Texture.EMPTY) +
+							(entry.texture === undefined
+								? 0
+								: estimateTextureBytesFn(entry.texture)) +
 							(entry.shared.shadowTexture === undefined
 								? 0
-								: estimateTextureBytesFn(entry.shared.shadowTexture)) +
+								: estimateTextureBytesFn(entry.shared.shadowTexture.texture)) +
 							(entry.shared.occlusionTexture === undefined
 								? 0
-								: estimateTextureBytesFn(entry.shared.occlusionTexture)),
+								: estimateTextureBytesFn(entry.shared.occlusionTexture.texture)),
 					}))
 					.sort((left, right) => left.entry.idleOrder - right.entry.idleOrder);
 				let idleBytes = idle.reduce((total, entry) => total + entry.estimatedBytes, 0);
@@ -144,12 +165,21 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				loadFn: () => SharedTextureEntry,
 				options?: {
 					readonly shadow?: boolean;
+					readonly bounds?: boolean;
 				},
 			): TextureStore.Lease => {
-				if (closed) throw new Error("Pixi texture store is closed.");
+				if (closed) throw new Error("Three texture store is closed.");
 				const entry = entries.get(key) ?? createEntryFn(key, loadFn);
 				entry.leases += 1;
 				const shared = entry.shared;
+				if (options?.bounds && shared.boundsLoad === undefined) {
+					shared.boundsLoad = shared.load.then(async (texture) => {
+						const bounds = await runPromiseFn(readArtworkBoundsFx(texture));
+						shared.bounds = bounds;
+						return bounds;
+					});
+					void shared.boundsLoad.catch(() => undefined);
+				}
 				if (options?.shadow && shared.shadowLoad === undefined) {
 					shared.shadowLoad = shared.load.then(async (texture) => {
 						const masks = await runPromiseFn(createArtworkShadowTextureFx(texture));
@@ -169,14 +199,22 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						: Promise.resolve(undefined);
 				// Acquisition starts the shared bake even if its consumer retires before awaiting readiness.
 				void shadowLoad.catch(() => undefined);
+				const boundsLoad = options?.bounds ? shared.boundsLoad : undefined;
 				let released = false;
 				return {
+					alphaBoundsFx:
+						boundsLoad === undefined
+							? undefined
+							: Effect.tryPromise({
+									try: () => boundsLoad,
+									catch: (cause) => cause,
+								}),
 					shadowTextureFx: Effect.tryPromise({
-						try: async () => (await shadowLoad)?.shadow ?? Texture.EMPTY,
+						try: async () => (await shadowLoad)?.shadow,
 						catch: (cause) => cause,
 					}),
 					occlusionTextureFx: Effect.tryPromise({
-						try: async () => (await shadowLoad)?.occlusion ?? Texture.EMPTY,
+						try: async () => (await shadowLoad)?.occlusion,
 						catch: (cause) => cause,
 					}),
 					textureFx: Effect.tryPromise({
@@ -190,6 +228,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						if (entry.leases > 0 || entries.get(key) !== entry) return;
 						if (
 							entry.texture === undefined ||
+							(shared.boundsLoad !== undefined && shared.bounds === undefined) ||
 							(shared.shadowLoad !== undefined && shared.shadowTexture === undefined)
 						) {
 							unloadFn(entry);
@@ -205,28 +244,35 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				source: MediaUrl,
 				options?: {
 					readonly shadow?: boolean;
+					readonly linear?: boolean;
+					readonly bounds?: boolean;
 				},
 			) => {
 				const key = JSON.stringify([
 					"artwork",
+					options?.linear ?? false,
 					readMediaUrlKeyFn(source),
 				]);
 				return acquireEntryFn(
 					key,
 					() => {
-						let transport = readMediaUrlKeyFn(source);
 						const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
 							.catch(() => undefined)
 							.then(() =>
 								runPromiseFn(
 									useMediaUrlFx(source, (url) =>
 										Effect.tryPromise({
-											try: () => {
-												transport = url;
-												return Assets.load<Texture>({
-													parser: "texture",
-													src: url,
-												});
+											try: async () => {
+												const texture = await new TextureLoader().loadAsync(
+													url,
+												);
+												texture.colorSpace = options?.linear
+													? NoColorSpace
+													: SRGBColorSpace;
+												texture.generateMipmaps = false;
+												texture.minFilter = texture.magFilter =
+													LinearFilter;
+												return texture;
 											},
 											catch: (cause) => cause,
 										}),
@@ -237,7 +283,9 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							key,
 							load,
 							stores: new Set(),
-							disposeFn: () => Assets.unload(transport),
+							disposeFn: async () => {
+								(await load).dispose();
+							},
 						};
 					},
 					options,
@@ -247,11 +295,16 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 			return {
 				acquireFn: acquireTextureFn,
 				acquireMaterialFn: (material, options) => {
-					const albedo = acquireTextureFn(material.albedo, options);
+					const albedo = acquireTextureFn(material.albedo, {
+						...options,
+						bounds: true,
+					});
 					const normal =
 						material.normal === undefined
 							? undefined
-							: acquireTextureFn(material.normal);
+							: acquireTextureFn(material.normal, {
+									linear: true,
+								});
 					const emission = material.definition.emissive;
 					const emissive =
 						emission === undefined ||
@@ -291,7 +344,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 										load,
 										stores: new Set(),
 										disposeFn: async () => {
-											(await load).destroy(true);
+											(await load).dispose();
 										},
 									};
 								});
@@ -330,7 +383,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 										load,
 										stores: new Set(),
 										disposeFn: async () => {
-											(await load).destroy(true);
+											(await load).dispose();
 										},
 									};
 								});
@@ -354,7 +407,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 									load,
 									stores: new Set(),
 									disposeFn: async () => {
-										(await load).destroy(true);
+										(await load).dispose();
 									},
 								};
 							});

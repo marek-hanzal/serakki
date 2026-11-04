@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { animateRetargetablePoseFx } from "~/tile-rendering/fx/animateRetargetablePoseFx";
@@ -8,7 +8,7 @@ import { readSettleDurationMsFn } from "~/tile-interaction/fn/readSettleDuration
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 
 interface Props {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly animator: ActorAnimator;
 	readonly onCompleteFn?: () => void;
 	readonly surface: MainInteractionSurface;
@@ -25,19 +25,19 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 	const runSyncFn = Effect.runSyncWith(context);
 	actor.dragging = false;
 	const pose = yield* surface.readActorPoseFx(actor.item);
-	if (pose === null || actor.container.destroyed) {
+	if (pose === null || actor.closed) {
 		onCompleteFn?.();
 		return;
 	}
-	surface.transientActorLayer.addChild(actor.container);
-	actor.container.zIndex = 0;
-	actor.container.cursor = readActorCursorFn({
+	surface.transientActorLayer.add(actor.container);
+	actor.container.renderOrder = 0;
+	actor.cursor = readActorCursorFn({
 		phase: "idle",
 		item: actor.item,
 	});
 	const durationMs = readSettleDurationMsFn({
-		fromX: actor.container.x,
-		fromY: actor.container.y,
+		fromX: actor.container.position.x,
+		fromY: actor.container.position.y,
 		tileSize: pose.size,
 		toX: pose.x,
 		toY: pose.y,
@@ -55,9 +55,9 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 		},
 		durationMs,
 		onCompleteFn: () => {
-			if (!actor.container.destroyed) {
+			if (!actor.closed) {
 				const latest = runSyncFn(surface.readActorPoseFx(actor.item)) ?? pose;
-				latest.layer.addChild(actor.container);
+				latest.layer.add(actor.container);
 			}
 			onCompleteFn?.();
 		},

@@ -1,28 +1,27 @@
 import { Effect } from "effect";
-
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 
-/** Cancels one physical visual revision before destroying its private display tree exactly once. */
+/** Cancel readiness before retiring private GPU objects and finally their borrowed image leases. */
 export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* (
 	visual: ActorVisual,
 ) {
-	if (visual.container.destroyed) return;
+	if (visual.closed) return;
+	visual.closed = true;
 	yield* runVisualReadinessFx({
 		kind: "cancel",
 		visual,
 	}).pipe(
 		Effect.ensuring(visual.primaryLighting.closeFx),
 		Effect.ensuring(visual.primaryGlow?.closeFx ?? Effect.void),
-		Effect.ensuring(
-			Effect.sync(() =>
-				visual.container.destroy({
-					children: true,
-				}),
-			),
-		),
-		// Detached mask handles must retire before their borrowed texture leases.
-		Effect.ensuring(Effect.sync(() => visual.primaryShadow.destroy())),
-		Effect.ensuring(Effect.sync(() => visual.releaseTexturesFn())),
+		Effect.ensuring(Effect.sync(() => visual.container.removeFromParent())),
+		Effect.ensuring(Effect.sync(() => visual.container.clear())),
+		Effect.ensuring(Effect.sync(() => visual.primary.geometry.dispose())),
+		Effect.ensuring(Effect.sync(() => visual.primaryOcclusion.geometry.dispose())),
+		Effect.ensuring(Effect.sync(() => visual.primaryOcclusion.material.dispose())),
+		Effect.ensuring(Effect.sync(() => visual.badge.geometry.dispose())),
+		Effect.ensuring(Effect.sync(() => visual.badge.material.map?.dispose())),
+		Effect.ensuring(Effect.sync(() => visual.badge.material.dispose())),
+		Effect.ensuring(Effect.sync(visual.releaseTexturesFn)),
 	);
 });

@@ -1,8 +1,16 @@
-import type { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
-
-import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
+import type {
+	Group,
+	Mesh,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	PlaneGeometry,
+	Texture,
+} from "three/webgpu";
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
+import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
+import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 
 export namespace ActorVisual {
 	export interface ReadyListener {
@@ -11,15 +19,10 @@ export namespace ActorVisual {
 	}
 }
 
-/**
- * One atomic tile face revision.
- *
- * A canonical actor may retain several visual revisions while a replacement blends. Texture
- * readiness therefore belongs to this physical visual slot, never to the canonical actor ID.
- */
+/** One atomically ready physical face, including its borrowed maps and shadow silhouette. */
 export interface ActorVisual {
-	readonly container: Container;
-	readonly primary: Sprite;
+	readonly container: Group;
+	readonly primary: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
 	readonly primaryLighting: createArtworkLightingFx.Owner;
 	readonly primaryGlow?: createArtworkGlowFx.Owner;
 	primaryNormal?: Texture;
@@ -28,24 +31,29 @@ export interface ActorVisual {
 	primaryBloom?: Texture;
 	primaryGlowTexture?: Texture;
 	primaryGlowBloom?: Texture;
-	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
-	readonly primaryShadow: Sprite;
-	readonly primaryOcclusion: Sprite;
-	readonly badge: Text;
-	readonly badgeBackground: Graphics;
+	alphaBounds?: ArtworkBounds;
+	shadowMask?: ArtworkShadowMask;
+	occlusionMask?: ArtworkShadowMask;
+	readonly primaryOcclusion: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
+	occlusionPose?: {
+		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;
+		readonly factor: number;
+	};
+	readonly badge: Mesh<PlaneGeometry, MeshBasicMaterial>;
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;
 	readonly releaseTexturesFn: () => void;
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;
 	size: number;
-	/** Last applied Pixi values, independent of canonical metadata and texture readiness. */
+	opacity: number;
+	closed: boolean;
 	artworkLayout?: {
 		readonly inset: number;
 		readonly size: number;
-	};
-	occlusionPose?: {
-		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;
-		readonly factor: number;
+		readonly x: number;
+		readonly y: number;
+		readonly visibleWidth: number;
+		readonly visibleHeight: number;
 	};
 	badgeLayout?: {
 		readonly label: string;

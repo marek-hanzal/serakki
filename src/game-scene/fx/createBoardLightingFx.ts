@@ -1,10 +1,10 @@
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { isMatching } from "ts-pattern";
 import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { Matrix, Texture, type Container } from "pixi.js";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
@@ -12,16 +12,15 @@ import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereE
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
-import { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBloomFx";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
-import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -58,8 +57,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	) => Effect.Effect<readonly AtmosphereBackgroundSample[]>;
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
-	readonly application: PixiApplicationOwner;
-	readonly surface: Pick<MainSurface, "lightingContainer" | "bloomContainer" | "readLayoutFn">;
+	readonly application: SceneApplication;
+	readonly surface: Pick<MainSurface, "ground" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly readAdditionalSourcesFn?: () => readonly PointLight[];
 	readonly surfaceLighting?: {
@@ -106,7 +105,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		readonly y: number;
 	}[] = [];
 	let ground = new Float32Array(0);
+	let fogField: Float32Array | undefined;
+	let fogHeight = 0;
 	const fieldSize = 33;
+	let bloomEnabled = false;
 	let animation: AnimationDriver.Control | undefined;
 	let generation = 0;
 	let closed = false;
@@ -128,26 +130,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const field = yield* Effect.acquireRelease(
 			createLightFieldFx({
 				application,
-				container: surface.lightingContainer,
+				ground: surface.ground,
 			}),
 			(field) => field.closeFx,
 		);
-		const bloom = yield* Effect.acquireRelease(
-			createAtmosphereBloomFx({
-				container: surface.bloomContainer,
-				atmosphereSource: field.atmosphereSource,
-			}),
-			(owner) => owner.closeFx,
-		);
-		let bloomEnabled = false;
-		const camera = new Matrix();
-		const inverseCamera = new Matrix();
-		const physical = new Matrix();
-		const materialPose = new Matrix();
-		const point = {
-			x: 0,
-			y: 0,
-		};
+		// Remove the native fog hook before its borrowed source table can retire.
+		yield* Effect.addFinalizer(() => application.atmosphereFog.updateFx(undefined));
 		const refreshBackgroundFx = Effect.sync(() => {
 			const sampledProfile = profile,
 				sampledTime = visible,
@@ -238,6 +226,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			yield* refreshBackgroundFx;
 			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
 			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
+			let nextFog: Float32Array | undefined;
+			fogHeight = 0;
 			bloomEnabled = false;
 			for (let y = 0; y < fieldSize; y++)
 				for (let x = 0; x < fieldSize; x++) {
@@ -252,7 +242,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
 					nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
 					bloomEnabled ||= sample.bloom > 0;
+					if (sample.fog !== undefined && sample.fog.density > 0) {
+						nextFog ??= new Float32Array(fieldSize * fieldSize * 8);
+						const fog = sample.fog;
+						fogHeight = Math.max(fogHeight, fog.height);
+						const ambient = readLightRadianceFn({
+							color: fog.ambientColor,
+							intensity: sample.board.intensity,
+						});
+						nextFog[offset] = fog.density;
+						nextFog[offset + 1] = fog.height * fog.density;
+						nextFog[offset + fieldSize * 4] = ambient.red * fog.density;
+						nextFog[offset + fieldSize * 4 + 1] = ambient.green * fog.density;
+						nextFog[offset + fieldSize * 4 + 2] = ambient.blue * fog.density;
+					}
 				}
+			if (
+				nextFog === undefined ||
+				fogField === undefined ||
+				nextFog.some((value, index) => value !== fogField?.[index])
+			)
+				fogField = nextFog;
 			if (
 				ground.length !== nextGround.length ||
 				nextGround.some((value, index) => value !== ground[index])
@@ -300,8 +310,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const readContributorsFx = Effect.fnUntraced(function* () {
 			const graphics = readGraphicsSettingsFn();
 			const layout = surface.readLayoutFn();
-			application.stage.getGlobalTransform(camera, false);
-			inverseCamera.copyFrom(camera).invert();
 			const sources: PointLight[] = [
 				...(readAdditionalSourcesFn?.() ?? []),
 			];
@@ -311,49 +319,65 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				ownerId: IdSchema.Type;
 				x: number;
 				y: number;
+				scale: number;
 			}[] = [];
 			for (const actor of [
 				...store.actors.values(),
 				...store.exitingActors,
 			]) {
-				if (actor.container.destroyed || !actor.container.visible || actor.size <= 0)
-					continue;
+				if (actor.closed || !actor.container.visible || actor.size <= 0) continue;
 				yield* updateActorOcclusionFx(actor);
-				// Cosmetic hover/drop feedback does not move lights. Read transforms before Pixi's render update.
-				// Cancelling camera matrices reintroduces floating-point jitter into static world positions.
-				physical.identity();
-				for (
-					let current: Container | null = actor.lifecycleLayer;
-					current !== null && current !== application.stage;
-					current = current.parent
-				) {
-					current.updateLocalTransform();
-					physical.prepend(current.localTransform);
-				}
-				physical.apply(
-					{
-						x: actor.size / 2,
-						y: actor.size / 2,
-					},
-					point,
+				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
+				actor.lifecycleLayer.position.set(
+					actor.size * tileArtworkGroundAnchor - actor.grabOffset.x,
+					actor.size * tileArtworkGroundAnchor - actor.grabOffset.y,
+					0,
 				);
-				const x = point.x / layout.cellSize;
-				const y = point.y / layout.cellSize;
-				const scale = Math.hypot(physical.a, physical.b);
+				const x =
+					(actor.container.position.x +
+						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.x) *
+							actor.container.scale.x) /
+					layout.cellSize;
+				const y =
+					(actor.container.position.y +
+						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.y) *
+							actor.container.scale.y) /
+					layout.cellSize;
+				actor.progressBar.quaternion.copy(application.billboardQuaternion);
+				actor.progressBar.scale.y = -Math.abs(actor.progressBar.scale.y);
+				actor.progressBar.renderOrder = actor.dragging ? 20005 : 10000;
+				actor.progressBar.material.opacity =
+					actor.opacity * actor.assistanceOpacity * actor.feedbackOpacity;
+
 				let index = 0;
 				for (const visual of actor.visuals) {
-					visual.primaryOcclusion.renderable = graphics.shadows;
 					index += 1;
+					visual.container.quaternion.copy(application.billboardQuaternion);
+					visual.container.scale.y = -1;
+					visual.primaryOcclusion.visible &&= graphics.shadows;
+					visual.primary.visible = visual.textureState === "ready";
+					// The existing foreground pass lifts a held image above all other Items without another target.
+					visual.primary.layers.set(actor.dragging ? 1 : 0);
+					visual.primary.renderOrder = actor.dragging ? 20000 : 0;
+					visual.primary.material.depthTest = !actor.dragging;
+					visual.primary.material.depthWrite = !actor.dragging;
+					visual.badge.renderOrder = actor.dragging ? 20004 : 10000;
+					visual.primary.material.opacity =
+						actor.opacity *
+						actor.assistanceOpacity *
+						actor.feedbackOpacity *
+						visual.opacity;
+					visual.badge.material.opacity = visual.primary.material.opacity;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
-					const alpha =
-						actor.container.alpha * visual.container.alpha * visual.primary.alpha;
+					const alpha = actor.opacity * visual.opacity;
 					if (alpha <= 0) continue;
 					faces.push({
 						ownerId: actor.instanceId,
 						visual,
 						x,
 						y,
+						scale,
 					});
 					const source = visual.item.lighting?.source;
 					if (source !== undefined && source.intensity > 0)
@@ -374,30 +398,35 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					// Switch cast membership once per assistance transition; fading caster alpha
 					// would invalidate every source's cached light field on every animation frame.
 					if (
-						actor.lifecycleLayer.alpha < 1 ||
+						actor.assistanceOpacity < 1 ||
 						!graphics.shadows ||
 						visual.item.lighting?.shadow === false
 					)
 						continue;
-					const sprite = visual.primary;
-					const mask = visual.primaryShadow;
-					physical.apply(
-						{
-							x: sprite.x + sprite.width / 2,
-							y: sprite.y + sprite.height / 2,
-						},
-						point,
-					);
+					const mask = visual.shadowMask;
+					if (mask === undefined) continue;
+					const imageSize = (visual.artworkLayout?.size ?? visual.size) * scale;
+					const imageOffsetX = visual.primary.position.x * scale;
+					const imageOffsetY = visual.primary.position.y * scale;
+
 					casters.push({
 						key: mask,
 						ownerId: actor.instanceId,
 						x,
 						y,
-						imageX: point.x / layout.cellSize,
-						imageY: point.y / layout.cellSize,
-						alpha: actor.container.alpha * visual.container.alpha * sprite.alpha,
-						size: sprite.width * scale,
-						primary: mask.texture,
+						imageX:
+							x +
+							(Math.SQRT1_2 * (imageOffsetX - imageSize) -
+								Math.SQRT2 * imageOffsetY) /
+								layout.cellSize,
+						imageY:
+							y +
+							(-Math.SQRT1_2 * (imageOffsetX + imageSize) -
+								Math.SQRT2 * imageOffsetY) /
+								layout.cellSize,
+						alpha: actor.opacity * visual.opacity,
+						size: imageSize,
+						primary: mask,
 						offset: visual.item.lighting?.shadowOffset,
 					});
 				}
@@ -431,7 +460,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
-			for (const { visual, x, y, ownerId } of faces) {
+			for (const { visual, x, y, ownerId, scale } of faces) {
 				const illumination = sampleFn(
 					(x * layout.cellSize - layout.x) / layout.width,
 					(y * layout.cellSize - layout.y) / layout.height,
@@ -473,7 +502,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					saturation,
 					maxBrightness: illumination.maxBrightness,
 				};
-				const sprite = visual.primary;
 				const normal = visual.primaryNormal;
 				const packed = visual.primarySurface;
 				const emissive = visual.primaryEmissive;
@@ -506,22 +534,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					);
 					continue;
 				}
-				sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
-				const { width, height } = sprite.texture.orig;
+				const imageSpan =
+					((visual.artworkLayout?.size ?? visual.size) * scale) / layout.cellSize;
+				const imageOffsetX = (visual.primary.position.x * scale) / layout.cellSize;
+				const imageOffsetY = (visual.primary.position.y * scale) / layout.cellSize;
+				// Mini-PBR samples a camera-facing image in authored Board coordinates.
+				// Its horizontal and downward image axes use the same ground inverse as pointer input.
 				const axisX: [
 					number,
 					number,
 				] = [
-					(materialPose.a * width) / layout.cellSize,
-					(materialPose.b * width) / layout.cellSize,
+					imageSpan * Math.SQRT1_2,
+					-imageSpan * Math.SQRT1_2,
 				];
 				const axisY: [
 					number,
 					number,
 				] = [
-					(materialPose.c * height) / layout.cellSize,
-					(materialPose.d * height) / layout.cellSize,
+					imageSpan * Math.SQRT2,
+					imageSpan * Math.SQRT2,
 				];
+
 				runSyncFn(
 					owner.updateFx({
 						...input,
@@ -529,8 +562,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						emissive,
 						bloom,
 						surface: {
-							normal: normal ?? Texture.EMPTY,
-							surface: packed ?? Texture.WHITE,
+							normal,
+							surface: packed,
 							lights: artworkSources,
 							settings: surfaceSettings,
 							material: definition,
@@ -538,12 +571,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							ambientSaturation: illumination.saturation,
 							owner: artworkSources.owners.get(ownerId) ?? -1,
 							origin: [
-								materialPose.tx / layout.cellSize -
-									sprite.anchor.x * axisX[0] -
-									sprite.anchor.y * axisY[0],
-								materialPose.ty / layout.cellSize -
-									sprite.anchor.x * axisX[1] -
-									sprite.anchor.y * axisY[1],
+								x +
+									Math.SQRT1_2 * imageOffsetX -
+									Math.SQRT2 * imageOffsetY -
+									imageSpan * (Math.SQRT1_2 / 2 + Math.SQRT2),
+								y -
+									Math.SQRT1_2 * imageOffsetX -
+									Math.SQRT2 * imageOffsetY -
+									imageSpan * (-Math.SQRT1_2 / 2 + Math.SQRT2),
 							],
 							axisX,
 							axisY,
@@ -553,9 +588,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			}
 			runSyncFn(
 				field.updateFx({
-					width: application.app.screen.width,
-					height: application.app.screen.height,
-					resolution: application.app.renderer.resolution,
 					cellSize: layout.cellSize,
 					board: {
 						x: layout.x,
@@ -563,7 +595,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						width: layout.width,
 						height: layout.height,
 					},
-					camera,
 					sources,
 					casters,
 					lighting: {
@@ -592,10 +623,28 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				}),
 			);
 			runSyncFn(
-				bloom.updateFx({
-					width: application.app.screen.width,
-					height: application.app.screen.height,
+				application.atmosphereFog.updateFx(
+					fogField === undefined
+						? undefined
+						: {
+								field: fogField,
+								fieldSize,
+								height: fogHeight,
+								board: layout,
+								sources: field.sourceTexture,
+								sourceCount: sources.length,
+								sourceVersion: field.readSourceVersionFn(),
+							},
+				),
+			);
+			runSyncFn(
+				application.atmosphereBloom.updateFx({
+					field: field.atmosphere,
+					fieldSize,
 					board: layout,
+					view: application.view,
+					width: application.screen.width,
+					height: application.screen.height,
 					enabled: bloomEnabled,
 				}),
 			);

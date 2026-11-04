@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { BufferImageSource, Texture } from "pixi.js";
+import { DataTexture, HalfFloatType, LinearFilter, RGBAFormat } from "three/webgpu";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
@@ -129,16 +129,18 @@ export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextur
 							resource[offset + channel] = halfFn(bits[offset + channel] ?? 0);
 						resource[offset + 3] = 0x3c00;
 					}
-					return new Texture({
-						source: new BufferImageSource({
-							resource,
-							width,
-							height: width,
-							format: "rgba16float",
-							alphaMode: "no-premultiply-alpha",
-							scaleMode: "linear",
-						}),
-					});
+					const texture = new DataTexture(
+						resource,
+						width,
+						width,
+						RGBAFormat,
+						HalfFloatType,
+					);
+					texture.generateMipmaps = false;
+					texture.flipY = true;
+					texture.minFilter = texture.magFilter = LinearFilter;
+					texture.needsUpdate = true;
+					return texture;
 				});
 			}),
 		),

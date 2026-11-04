@@ -14,12 +14,12 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
+import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 
-export namespace usePixiBoardSurfaceController {
+export namespace useBoardSurfaceController {
 	export interface Props {
 		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
 		readonly edgePan?: boolean;
@@ -34,11 +34,11 @@ export namespace usePixiBoardSurfaceController {
 }
 
 /** Binds desktop activation, audio and diagnostics to the existing scene lifetime owner. */
-export const usePixiBoardSurfaceController = ({
+export const useBoardSurfaceController = ({
 	edgePan,
 	onRuntimeReadyFn,
 	reveal,
-}: usePixiBoardSurfaceController.Props): usePixiBoardSurfaceController.Output => {
+}: useBoardSurfaceController.Props): useBoardSurfaceController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	const graphics = useMemo(
@@ -59,7 +59,7 @@ export const usePixiBoardSurfaceController = ({
 		],
 	);
 	const { openItemDetailFx } = useItemDetailControl();
-	const { textures } = usePixiGameRuntime();
+	const { textures } = useGameSceneRuntime();
 	const [pendingOwners, activateItemFn] = useAtom(TileItemActivationAtom(game));
 	const activateFn = useCallback(
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {

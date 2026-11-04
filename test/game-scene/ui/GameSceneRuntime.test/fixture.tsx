@@ -1,5 +1,6 @@
 import { Effect, Layer, SubscriptionRef } from "effect";
-import { Assets, Texture, TextureSource } from "pixi.js";
+import { TextureLoader, type Texture } from "three/webgpu";
+import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
 import { StrictMode, act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
@@ -11,9 +12,9 @@ import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/creat
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
-import type { PixiGameRuntimeContext } from "~/game-scene/context/PixiGameRuntimeContext";
-import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
-import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
+import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRuntimeContext";
+import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
+import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
@@ -39,17 +40,9 @@ export const project: ProjectPayloadSchema.Type = {
 export const resources: StudioBoardGameResource.Resource[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
 let owner: StudioBoardGameResource;
-let originalParsers: typeof Assets.loader.parsers;
 export const parser = {
-	id: "texture",
-	load: async () =>
-		new Texture({
-			source: new TextureSource({
-				width: 4,
-				height: 4,
-			}),
-		}),
-	unload: vi.fn<(texture: Texture) => Promise<void>>(),
+	load: async () => createTestTexture(4, 4),
+	unload: vi.fn<(texture: Texture) => void>(),
 };
 
 beforeAll(async () => {
@@ -78,17 +71,20 @@ beforeAll(async () => {
 		),
 	);
 	owner = await RendererRuntime.runPromise(StudioBoardGameResource);
-	await Assets.init({
-		skipDetections: true,
-	});
-	originalParsers = [
-		...Assets.loader.parsers,
-	];
 });
 beforeEach(() => {
-	// Keep native Assets cache/unload; replace only decoding and the destructor fault boundary.
-	parser.unload.mockReset().mockImplementation(async (texture) => texture.destroy(true));
-	Assets.loader.parsers.splice(0, Assets.loader.parsers.length, parser);
+	parser.unload.mockReset().mockImplementation((texture) =>
+		texture.dispatchEvent({
+			type: "dispose",
+		}),
+	);
+	// Native textures and cache ownership stay real; image decoding and disposal are the injected boundaries.
+	vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(async () => {
+		const texture = await parser.load();
+		vi.spyOn(texture, "dispose").mockImplementation(() => parser.unload(texture));
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The loader's image-only signature is narrower than Three Texture's supported DataTexture input, which this deterministic fixture uses instead of browser decoding.
+		return texture as unknown as Texture<HTMLImageElement>;
+	});
 });
 afterEach(async () => {
 	await act(async () => {
@@ -97,7 +93,7 @@ afterEach(async () => {
 	await Effect.runPromiseExit(owner.releaseCurrentFx);
 	for (const resource of resources.splice(0))
 		await Effect.runPromiseExit(resource.game.disposeWithoutSaveFx);
-	Assets.loader.parsers.splice(0, Assets.loader.parsers.length, ...originalParsers);
+	vi.restoreAllMocks();
 });
 afterAll(async () => {
 	await Effect.runPromiseExit(RendererRuntime.disposeEffect);
@@ -116,9 +112,9 @@ export const acquireBoardFn = async () => {
 export const createSurfaceFn = () => {
 	const root = createRoot(document.createElement("div"));
 	roots.push(root);
-	const capabilities = new Map<GameEngine, PixiGameRuntimeContext.Value>();
+	const capabilities = new Map<GameEngine, GameSceneRuntimeContext.Value>();
 	const Probe = ({ game }: { readonly game: GameEngine }) => {
-		capabilities.set(game, usePixiGameRuntime());
+		capabilities.set(game, useGameSceneRuntime());
 		return null;
 	};
 	return {
@@ -130,9 +126,9 @@ export const createSurfaceFn = () => {
 							key={game.sessionId}
 							game={game}
 						>
-							<PixiGameProvider>
+							<GameSceneProvider>
 								<Probe game={game} />
-							</PixiGameProvider>
+							</GameSceneProvider>
 						</GameEngineProvider>
 					))}
 				</StrictMode>,

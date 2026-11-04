@@ -18,9 +18,9 @@ export namespace createAnimationDriverFx {
 }
 
 /**
- * Owns Motion controls and springs without exposing Motion or React to Pixi domains.
+ * Owns Motion controls and springs without exposing Motion or React to Three.js domains.
  *
- * Motion is only the interpolation clock. Every update invalidates Pixi's demand renderer, and
+ * Motion is only the interpolation clock. Every update invalidates Three.js's demand renderer, and
  * closing the driver stops all deferred callbacks before its scene destroys display objects.
  */
 export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
@@ -69,7 +69,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 										[
 											() => target.destroy(),
 										],
-										"Pixi spring acquisition cleanup failed.",
+										"Three.js spring acquisition cleanup failed.",
 									);
 									throw cause;
 								}
@@ -92,7 +92,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => value.destroy(),
 											() => target.destroy(),
 										],
-										"Pixi spring subscription cleanup failed.",
+										"Three.js spring subscription cleanup failed.",
 									);
 									throw cause;
 								}
@@ -109,7 +109,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => value.destroy(),
 											() => target.destroy(),
 										],
-										"Pixi spring cleanup failed.",
+										"Three.js spring cleanup failed.",
 									);
 								};
 								activeClosers.add(closeFn);
@@ -227,7 +227,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 								[
 									...activeClosers,
 								],
-								"Pixi animation cleanup failed.",
+								"Three.js animation cleanup failed.",
 							);
 						} finally {
 							activeClosers.clear();

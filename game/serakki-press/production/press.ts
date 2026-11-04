@@ -276,7 +276,7 @@ try {
 	boardId = await evaluateFn(`(() => {
 		let canvas=null;
 		const ready=()=>{
-			const current=document.querySelector('[data-ui="PixiBoardSurface"] canvas');
+			const current=document.querySelector('[data-ui="BoardSurface"] canvas');
 			if(canvas&&canvas!==current)throw Error('The prepared Board canvas was retired.');
 			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"],[data-ui-cursor-scope="wait"]'))return false;
 			canvas=current;

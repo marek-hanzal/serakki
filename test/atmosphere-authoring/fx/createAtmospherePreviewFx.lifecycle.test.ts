@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
-import { Texture } from "pixi.js";
+import type { Texture } from "three/webgpu";
+import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
+const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
@@ -40,22 +42,40 @@ vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
 }));
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 	const { Effect } = await import("effect");
-	const { Container } = await import("pixi.js");
+	const { Group, Quaternion } = await import("three/webgpu");
 	return {
 		createApplicationOwnerFx: () =>
 			Effect.sync(() => {
-				const stage = new Container();
+				const stage = new Group();
 				const canvas = document.createElement("canvas");
 				canvas.width = 1200;
 				canvas.height = 800;
 				return {
 					stage,
-					app: {
-						canvas,
-						screen: {
-							width: 600,
-							height: 400,
-						},
+					canvas,
+					screen: {
+						width: 600,
+						height: 400,
+					},
+					view: {
+						x: 0,
+						y: 0,
+						scale: 1,
+					},
+					billboardQuaternion: new Quaternion(),
+					updateViewFx: Effect.void,
+					readProjectedBoundsFn: (bounds: {
+						x: number;
+						y: number;
+						width: number;
+						height: number;
+					}) => bounds,
+					atmosphereFog: {
+						updateFx: () => Effect.void,
+						closeFx: Effect.void,
+					},
+					atmosphereBloom: {
+						updateFx: () => Effect.void,
 					},
 					frames: {
 						reportCriticalFailureFn: () => {},
@@ -74,9 +94,7 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 					addResizeListenerFx: () => Effect.succeed(() => {}),
 					closeFx: Effect.sync(() => {
 						state.events.push("app-close");
-						stage.destroy({
-							children: true,
-						});
+						stage.clear();
 					}),
 				};
 			}),
@@ -101,12 +119,12 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 					)
 						throw new Error("Missing controlled texture loads.");
 					return {
-						textureFx: Effect.succeed(Texture.EMPTY),
-						shadowTextureFx: Effect.succeed(Texture.EMPTY),
-						occlusionTextureFx: Effect.succeed(Texture.EMPTY),
-						normalTextureFx: Effect.succeed(Texture.EMPTY),
+						textureFx: Effect.succeed(whiteTexture),
+						shadowTextureFx: Effect.succeed(undefined),
+						occlusionTextureFx: Effect.succeed(undefined),
+						normalTextureFx: Effect.succeed(whiteTexture),
 						surfaceTextureFx: Deferred.await(load),
-						emissiveTextureFx: Effect.succeed(Texture.EMPTY),
+						emissiveTextureFx: Effect.succeed(whiteTexture),
 						bloomTextureFx: Deferred.await(bloom),
 						glowTextureFx: Deferred.await(glow),
 						glowBloomTextureFx: Deferred.await(glowBloom),
@@ -296,8 +314,8 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		}
 		const pending = Effect.runFork(updateFx);
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
-		await Effect.runPromise(Deferred.succeed(surface, Texture.EMPTY));
-		await Effect.runPromise(Deferred.succeed(bloom, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(surface, whiteTexture));
+		await Effect.runPromise(Deferred.succeed(bloom, whiteTexture));
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(state.events).not.toContain("lighting");
 		expect(state.events).not.toContain("flush");
@@ -313,8 +331,8 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 			"textures-close",
 			"app-close",
 		]);
-		await Effect.runPromise(Deferred.succeed(glow, Texture.EMPTY));
-		await Effect.runPromise(Deferred.succeed(glowBloom, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(glow, whiteTexture));
+		await Effect.runPromise(Deferred.succeed(glowBloom, whiteTexture));
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(state.events).not.toContain("lighting");
 		await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -334,7 +352,7 @@ it("copies each settled thumbnail before another request replaces it, without st
 		"glowBloom",
 	] as const) {
 		const ready = Effect.runSync(Deferred.make<Texture>());
-		Effect.runSync(Deferred.succeed(ready, Texture.EMPTY));
+		Effect.runSync(Deferred.succeed(ready, whiteTexture));
 		state[channel] = ready;
 	}
 	const preview = await Effect.runPromise(
@@ -381,12 +399,12 @@ it("copies each settled thumbnail before another request replaces it, without st
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
 		expect(copied).toEqual([]);
 		state.load = secondLoad;
-		await Effect.runPromise(Deferred.succeed(firstLoad, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(firstLoad, whiteTexture));
 		await vi.waitFor(() => expect(state.acquired).toBe(2));
 		expect(copied).toEqual([
 			"0:720",
 		]);
-		await Effect.runPromise(Deferred.succeed(secondLoad, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(secondLoad, whiteTexture));
 		await Effect.runPromise(Fiber.join(pending));
 		expect(copied).toEqual([
 			"0:720",

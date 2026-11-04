@@ -9,7 +9,7 @@ export namespace readActorCursorFn {
 	}
 }
 
-/** Resolves native Pixi cursor feedback from gesture ownership and target presence. */
+/** Resolves native Three.js cursor feedback from gesture ownership and target presence. */
 export const readActorCursorFn = ({ hasDropTarget, phase, item }: readActorCursorFn.Props) => {
 	if (phase === "dragging") return hasDropTarget === false ? "not-allowed" : "grabbing";
 	if (item.running) return "progress";

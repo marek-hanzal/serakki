@@ -1,22 +1,16 @@
 import { Effect } from "effect";
-import { isWebGPUSupported } from "pixi.js";
 
-/** One admission policy for Launcher and Board: float light targets and MAX masks require GL2. */
-export const readGraphicsBackendFx = Effect.fn("readGraphicsBackendFx")(function* () {
-	const webgl = yield* Effect.sync(() => {
-		let context: WebGL2RenderingContext | null = null;
-		try {
-			context = document.createElement("canvas").getContext("webgl2", {
-				antialias: true,
+/** Launcher and Board share the same required WebGPU adapter admission. */
+export const readGraphicsBackendFx = Effect.fn("readGraphicsBackendFx")(() =>
+	Effect.tryPromise({
+		try: async () =>
+			navigator.gpu !== undefined &&
+			(await navigator.gpu.requestAdapter({
 				powerPreference: "high-performance",
-			});
-			return context?.getExtension("EXT_color_buffer_float") != null;
-		} catch {
-			return false;
-		} finally {
-			context?.getExtension("WEBGL_lose_context")?.loseContext();
-		}
-	});
-	if (webgl) return "webgl" as const;
-	return (yield* Effect.promise(() => isWebGPUSupported())) ? ("webgpu" as const) : undefined;
-});
+			})) !== null,
+		catch: () => false,
+	}).pipe(
+		Effect.catch(() => Effect.succeed(false)),
+		Effect.map((supported) => (supported ? ("webgpu" as const) : undefined)),
+	),
+);

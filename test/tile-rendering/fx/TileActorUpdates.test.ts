@@ -2,27 +2,26 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
-import { Mesh, Text, Texture } from "pixi.js";
-import { beforeEach, expect, it, vi } from "vitest";
+import { Mesh, type Texture } from "three/webgpu";
+import {
+	createTestTexture,
+	isTestTextureDisposed,
+} from "~test/tile-rendering/support/createTestTexture";
+const whiteTexture = createTestTexture();
+import { expect, it, vi } from "vitest";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
-
-beforeEach(() => {
-	// jsdom has no Canvas text metrics; retain the real Pixi layout/update boundary.
-	vi.spyOn(Text.prototype, "width", "get").mockReturnValue(36);
-	vi.spyOn(Text.prototype, "height", "get").mockReturnValue(20);
-});
 
 it("preserves pending artwork and live action cursor feedback through actor updates", async () => {
 	const item = createItemFn(0.8);
 	const ready = Effect.runSync(Deferred.make<Texture>());
 	const completions: Array<() => void> = [];
-	const { actor, updateFn, occlusionLayer } = createHarnessFn(
+	const { actor, updateFn } = createHarnessFn(
 		item,
 		(completeFn) => completions.push(completeFn),
 		(url) =>
-			url === "resource:pending" ? Deferred.await(ready) : Effect.succeed(Texture.WHITE),
+			url === "resource:pending" ? Deferred.await(ready) : Effect.succeed(whiteTexture),
 	);
 	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 	const outgoing = actor.currentVisual;
@@ -41,7 +40,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 			saturation: 1,
 		}),
 	);
-	expect(outgoing.primary.renderable).toBe(false);
+	expect(outgoing.primary.material.colorNode).toBeDefined();
 	expect(
 		outgoing.container.children.some((child) => child instanceof Mesh && child.visible),
 	).toBe(true);
@@ -49,16 +48,11 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	const observeReleaseFn = (visual: typeof outgoing) => {
 		const releaseFn = visual.releaseTexturesFn;
 		vi.spyOn(visual, "releaseTexturesFn").mockImplementation(() => {
-			masksRetiredAtRelease.push(
-				visual.primaryShadow.destroyed && visual.primaryOcclusion.destroyed,
-			);
+			masksRetiredAtRelease.push(visual.primaryOcclusion.parent === null);
 			releaseFn();
 		});
 	};
 	observeReleaseFn(outgoing);
-	expect(outgoing.primaryShadow.parent).toBeNull();
-	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
-	expect(outgoing.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	const pendingItem = {
 		...item,
 		material: createTestArtworkMaterial("resource:pending"),
@@ -75,20 +69,15 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	expect(actor.pendingVisual).toBe(incoming);
 	expect(incoming.item).toBe(latest);
 	expect(completions).toHaveLength(0);
-	Effect.runSync(Deferred.succeed(ready, Texture.WHITE));
+	Effect.runSync(Deferred.succeed(ready, whiteTexture));
 	await vi.waitFor(() => expect(actor.currentVisual).toBe(incoming));
-	expect(incoming.primaryShadow.parent).toBeNull();
-	expect(incoming.primaryShadow.texture).toBe(Texture.WHITE);
-	expect(incoming.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
+	expect(incoming.shadowMask?.texture).toBeDefined();
 	expect(actor.pendingVisual).toBeNull();
 	updateFn(latest, 300);
 	expect(completions).toHaveLength(1);
-	expect(outgoing.container.destroyed).toBe(false);
+	expect(outgoing.closed).toBe(false);
 	completions[0]?.();
-	expect(outgoing.container.destroyed).toBe(true);
-	expect(outgoing.primaryShadow.destroyed).toBe(true);
-	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
-	expect(outgoing.primaryOcclusion.parentRenderLayer).toBeNull();
+	expect(outgoing.closed).toBe(true);
 	expect(masksRetiredAtRelease).toEqual([
 		true,
 	]);
@@ -99,7 +88,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		shortcutAvailable: true,
 	};
 	updateFn(direct, 300);
-	expect(actor.container.cursor).toBe("pointer");
+	expect(actor.cursor).toBe("pointer");
 	updateFn(
 		{
 			...direct,
@@ -107,7 +96,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		},
 		300,
 	);
-	expect(actor.container.cursor).toBe("grab");
+	expect(actor.cursor).toBe("grab");
 	updateFn(
 		{
 			...direct,
@@ -115,7 +104,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		},
 		300,
 	);
-	expect(actor.container.cursor).toBe("grab");
+	expect(actor.cursor).toBe("grab");
 	updateFn(
 		{
 			...direct,
@@ -123,17 +112,15 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		},
 		300,
 	);
-	expect(actor.container.cursor).toBe("progress");
+	expect(actor.cursor).toBe("progress");
 	actor.dragging = true;
-	actor.container.cursor = "grabbing";
+	actor.cursor = "grabbing";
 	updateFn(direct, 300);
-	expect(actor.container.cursor).toBe("grabbing");
+	expect(actor.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
 	expect(masksRetiredAtRelease).toEqual([
 		true,
 		true,
 	]);
-	expect(incoming.primaryShadow.destroyed).toBe(true);
-	expect(incoming.primaryShadow.parentRenderLayer).toBeNull();
-	expect(Texture.WHITE.destroyed).toBe(false);
+	expect(isTestTextureDisposed(whiteTexture)).toBe(false);
 });

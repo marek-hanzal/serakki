@@ -16,6 +16,13 @@ const readFrameFn = (
 	frame: AtmosphereLightingFrameSchema.Type,
 	lighting: AtmosphereLightingSchema.Type,
 ): AtmosphereLighting => ({
+	fog:
+		frame.fog === undefined || frame.fog.density === 0
+			? undefined
+			: {
+					...frame.fog,
+					ambientColor: Number.parseInt(frame.fog.ambientColor.slice(1), 16),
+				},
 	boardOcclusionColor: Number.parseInt((frame.boardOcclusionColor ?? "#FFFFFF").slice(1), 16),
 	bloom: frame.bloom,
 	board: {
@@ -69,6 +76,16 @@ export const readAtmosphereLightingFn = (
 				type: "off",
 			},
 			(lighting) => ({
+				fog:
+					lighting?.fog === undefined || lighting.fog.density === 0
+						? undefined
+						: {
+								...lighting.fog,
+								ambientColor: Number.parseInt(
+									lighting.fog.ambientColor.slice(1),
+									16,
+								),
+							},
 				boardOcclusionColor: Number.parseInt(
 					(lighting?.boardOcclusionColor ?? "#FFFFFF").slice(1),
 					16,

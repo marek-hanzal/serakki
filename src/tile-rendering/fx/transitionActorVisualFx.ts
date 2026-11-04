@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
@@ -13,14 +13,14 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 
 export namespace transitionActorVisualFx {
 	export interface Props {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: (props: {
-			readonly actor: PixiTileActor;
+			readonly actor: TileActor;
 			readonly onCompleteFn: () => void;
 		}) => Effect.Effect<void>;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
 	}
@@ -63,21 +63,18 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		palette,
 		size,
 		textures,
-		foregroundLayer: actor.foregroundLayer,
-		occlusionLayer: actor.occlusionLayer,
-		glowLayer: actor.glowLayer,
 	});
-	incoming.container.alpha = 0;
+	incoming.opacity = 0;
 	actor.visuals.add(incoming);
 	actor.pendingVisual = incoming;
-	actor.visualLayer.addChild(incoming.container);
+	actor.visualLayer.add(incoming.container);
 	if (superseded !== null) {
 		actor.visuals.delete(superseded);
 		yield* destroyActorVisualFx(superseded);
 	}
 
 	const ownsIncomingFn = () =>
-		!actor.container.destroyed &&
+		!actor.closed &&
 		actor.visualTransitionGeneration === generation &&
 		actor.pendingVisual === incoming;
 
@@ -101,12 +98,12 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 				crossfadeArtworkFx({
 					actor,
 					onCompleteFn: () => {
-						if (actor.container.destroyed) return;
+						if (actor.closed) return;
 						for (const visual of outgoing) {
 							actor.visuals.delete(visual);
 							runSyncFn(destroyActorVisualFx(visual));
 						}
-						incoming.container.alpha = 1;
+						incoming.opacity = 1;
 						runSyncFn(frames.invalidateFx);
 					},
 				}),

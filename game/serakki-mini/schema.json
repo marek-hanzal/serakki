@@ -621,6 +621,9 @@
 						"background": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
 						},
+						"fog": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+						},
 						"maxBrightness": {
 							"type": "number",
 							"minimum": 0,
@@ -702,6 +705,9 @@
 						"dawn": {
 							"type": "object",
 							"properties": {
+								"fog": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+								},
 								"boardOcclusionColor": {
 									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
@@ -747,6 +753,9 @@
 						"noon": {
 							"type": "object",
 							"properties": {
+								"fog": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+								},
 								"boardOcclusionColor": {
 									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
@@ -792,6 +801,9 @@
 						"midnight": {
 							"type": "object",
 							"properties": {
+								"fog": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+								},
 								"boardOcclusionColor": {
 									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
@@ -837,6 +849,9 @@
 						"dusk": {
 							"type": "object",
 							"properties": {
+								"fog": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+								},
 								"boardOcclusionColor": {
 									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
@@ -949,7 +964,7 @@
 					"type": "number",
 					"minimum": 0.5,
 					"maximum": 16,
-					"description": "Repeating Material tile width in Board cells at camera zoom 1 (512 pixels per cell). The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
+					"description": "Repeating Material tile width in Board cells at camera zoom 1. The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
 				},
 				"bloom": {
 					"type": "number",
@@ -1002,9 +1017,39 @@
 			],
 			"additionalProperties": false
 		},
+		"AtmosphereFogSchema": {
+			"type": "object",
+			"properties": {
+				"ambientColor": {
+					"description": "Independent ambient color of ground mist. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"density": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Extinction per Board cell at ground level. 0 disables fog and its GPU passes."
+				},
+				"height": {
+					"type": "number",
+					"minimum": 0.05,
+					"maximum": 4,
+					"description": "Height in Board cells where density smoothly reaches zero. No Item or volumetric shadows."
+				}
+			},
+			"required": [
+				"ambientColor",
+				"density",
+				"height"
+			],
+			"additionalProperties": false
+		},
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"fog": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+				},
 				"boardOcclusionColor": {
 					"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"

@@ -1,28 +1,47 @@
 import { Effect } from "effect";
-import type { Graphics } from "pixi.js";
+import {
+	ExtrudeGeometry,
+	Shape,
+	type BufferGeometry,
+	type Mesh,
+	type MeshBasicNodeMaterial,
+} from "three/webgpu";
 import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
-/** The receiving surface is the same enabled-cell silhouette used by Board AO. */
+/** The same authored silhouette owns physical floor geometry and canonical receiving cells. */
 export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
-	graphics,
+	mesh,
 	surface,
 	geometry,
 }: {
-	readonly graphics: Graphics;
+	readonly mesh: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
 	readonly surface: SurfaceLayout | null;
 	readonly geometry: SpaceGeometry;
 }) {
-	graphics.clear();
 	const shapes = readSurfaceMaskShapesFn({
 		surface,
 		geometry,
+	}).map(({ x, y, width, height, radius }) => {
+		const shape = new Shape();
+		shape.moveTo(x + radius, y);
+		shape.lineTo(x + width - radius, y);
+		shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+		shape.lineTo(x + width, y + height - radius);
+		shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+		shape.lineTo(x + radius, y + height);
+		shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+		shape.lineTo(x, y + radius);
+		shape.quadraticCurveTo(x, y, x + radius, y);
+		return shape;
 	});
-	if (shapes.length === 0) return;
-	for (const { x, y, width, height, radius } of shapes) {
-		if (radius > 0) graphics.roundRect(x, y, width, height, radius);
-		else graphics.rect(x, y, width, height);
-	}
-	graphics.fill(0xffffff);
+	const floor = new ExtrudeGeometry(shapes, {
+		depth: 48,
+		bevelEnabled: false,
+		curveSegments: 8,
+	});
+	floor.translate(0, 0, -48);
+	mesh.geometry.dispose();
+	mesh.geometry = floor;
 });

@@ -1,5 +1,5 @@
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { PixiGameRuntimeContext } from "~/game-scene/context/PixiGameRuntimeContext";
+import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRuntimeContext";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Cause, Deferred, Effect, Exit } from "effect";
 
@@ -14,7 +14,7 @@ import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
  * cleanup prevents a React development remount from disposing capabilities that the surviving
  * provider generation still uses.
  */
-export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
+export const useGameSceneCapabilities = (): GameSceneRuntimeContext.Value => {
 	const game = useGameEngine();
 	const { presentation } = game;
 	const interaction = useMemo(
@@ -71,7 +71,7 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 							if (Exit.isFailure(receipt)) {
 								game.reportCriticalFailureFn("game-presentation", receipt.cause);
 								console.error(
-									"Pixi Game capabilities failed to close.",
+									"Game scene capabilities failed to close.",
 									receipt.cause,
 								);
 							} else unregisterFn?.();

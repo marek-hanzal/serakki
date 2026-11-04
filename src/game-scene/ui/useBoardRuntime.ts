@@ -5,7 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { promoteCauseFailuresFn } from "~/application-diagnostics/fn/promoteCauseFailuresFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
+import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
 interface BoardRuntime {
@@ -28,7 +28,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		useGameMenuControl();
 	const { readPhaseFn: readDetailPhaseFn, subscribeFn: subscribeDetailFn } =
 		useItemDetailControl();
-	const { interaction } = usePixiGameRuntime();
+	const { interaction } = useGameSceneRuntime();
 	const hostRef = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
 		const host = hostRef.current;
@@ -119,7 +119,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 			);
 			if (Exit.isFailure(finalExit) && !Cause.hasInterruptsOnly(finalExit.cause)) {
 				if (controller.signal.aborted)
-					console.error("Pixi board scene failed to close.", finalExit.cause);
+					console.error("Three.js board scene failed to close.", finalExit.cause);
 				// An unmounted scene may finish before a parent starts waiting for its receipt.
 				game.reportCriticalFailureFn("game-presentation", finalExit.cause);
 			}

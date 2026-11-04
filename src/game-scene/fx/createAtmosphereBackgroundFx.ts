@@ -1,17 +1,31 @@
-import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect, Exit, Fiber, Scope } from "effect";
-import { Container, Matrix, RenderTexture, Sprite, Texture, TilingSprite } from "pixi.js";
-import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
-import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
+import {
+	AdditiveBlending,
+	Color,
+	Mesh,
+	MeshBasicNodeMaterial,
+	OrthographicCamera,
+	PlaneGeometry,
+	QuadMesh,
+	RenderTarget,
+	RepeatWrapping,
+	Scene,
+	Vector4,
+} from "three/webgpu";
+import { positionLocal, screenCoordinate, texture, uniform, uv, vec2, vec4 } from "three/tsl";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
-import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
+import { boardCellSize } from "~/game-scene/constant/boardCellSize";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 
 export namespace createAtmosphereBackgroundFx {
 	export interface Owner {
@@ -26,40 +40,35 @@ export namespace createAtmosphereBackgroundFx {
 	}
 }
 
-interface Appearance {
-	readonly sprite: TilingSprite;
-	readonly ghost: TilingSprite;
-	readonly texture: RenderTexture;
-	captures?: readonly [
-		RenderTexture,
-		RenderTexture,
-	];
-	readonly scope: Scope.Closeable;
-	readonly key: string;
-}
-
-/** Bakes a complete opaque appearance with the shared Material pipeline, wrapping its optical halos too. */
 const bakeAppearanceFx = Effect.fnUntraced(function* (
 	background: AtmosphereBackgroundSchema.Type,
-	target: RenderTexture,
-	application: PixiApplicationOwner,
+	target: RenderTarget,
+	application: SceneApplication,
 	textures: TextureStore,
-	material: ArtworkMaterial | undefined,
+	artwork: ArtworkMaterial | undefined,
 ) {
-	const color = new Sprite({
-		texture: Texture.WHITE,
-		tint: background.visible ? (background.color ?? "#000000") : "#000000",
+	const renderer = application.renderer;
+	const scene = new Scene();
+	scene.background = new Color(background.visible ? (background.color ?? "#000000") : "#000000");
+	const camera = new OrthographicCamera(0, target.width, target.height, 0, 1, 10);
+	camera.position.z = 5;
+	const previousTarget = renderer.getRenderTarget(),
+		autoClear = renderer.autoClear;
+	const renderFx = Effect.sync(() => {
+		try {
+			renderer.setRenderTarget(target);
+			renderer.autoClear = true;
+			renderer.render(scene, camera);
+		} finally {
+			renderer.setRenderTarget(previousTarget);
+			renderer.autoClear = autoClear;
+		}
 	});
-	color.width = color.height = target.width;
-	yield* Effect.addFinalizer(() => Effect.sync(() => color.destroy()));
-	application.app.renderer.render({
-		container: color,
-		target,
-		clear: true,
-	});
-	if (!background.visible || material === undefined) return;
-	// Only halo energy changes. The existing lease still owns map/radius convolution identity.
-	const definition = material.definition;
+	if (!background.visible || artwork === undefined) {
+		yield* renderFx;
+		return;
+	}
+	const definition = artwork.definition;
 	const opticalMaterial = {
 		...definition,
 		emissive:
@@ -85,48 +94,39 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	};
 	const lease = yield* Effect.acquireRelease(
 		Effect.sync(() =>
-			textures.acquireMaterialFn(
-				{
-					...material,
-					definition: opticalMaterial,
-				},
-				{
-					shadow: false,
-				},
-			),
+			textures.acquireMaterialFn({
+				...artwork,
+				definition: opticalMaterial,
+			}),
 		),
 		(lease) => Effect.sync(lease.releaseFn),
 	);
-	const [albedo, normal, surface, emissive, bloom, glow, glowBloom] = yield* Effect.all([
-		lease.textureFx,
-		lease.normalTextureFx ?? Effect.succeed(Texture.EMPTY),
-		lease.surfaceTextureFx ?? Effect.succeed(Texture.WHITE),
-		lease.emissiveTextureFx ?? Effect.succeed(undefined),
-		lease.bloomTextureFx ?? Effect.succeed(undefined),
-		lease.glowTextureFx ?? Effect.succeed(undefined),
-		lease.glowBloomTextureFx ?? Effect.succeed(undefined),
-	]);
-	const root = yield* Effect.acquireRelease(
-		Effect.sync(
-			() =>
-				new Container({
-					eventMode: "none",
-				}),
-		),
-		(root) =>
-			Effect.sync(() =>
-				root.destroy({
-					children: true,
-				}),
-			),
+	const loaded = yield* Effect.all(
+		{
+			albedo: lease.textureFx,
+			normal: lease.normalTextureFx ?? Effect.succeed(undefined),
+			surface: lease.surfaceTextureFx ?? Effect.succeed(undefined),
+			emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
+			bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
+			glow: lease.glowTextureFx ?? Effect.succeed(undefined),
+			glowBloom: lease.glowBloomTextureFx ?? Effect.succeed(undefined),
+		},
+		{
+			concurrency: "unbounded",
+		},
 	);
-	const sprite = new Sprite({
-		texture: albedo,
-		eventMode: "none",
-	});
-	root.addChild(sprite);
-	sprite.width = target.width;
-	sprite.height = target.height;
+	const sprite = new Mesh(
+		new PlaneGeometry(1, 1).translate(0, 0.5, 0),
+		new MeshBasicNodeMaterial(),
+	);
+	sprite.scale.set(target.width, target.height, 1);
+	sprite.position.x = target.width / 2;
+	scene.add(sprite);
+	yield* Effect.addFinalizer(() =>
+		Effect.sync(() => sprite.geometry.dispose()).pipe(
+			Effect.ensuring(Effect.sync(() => scene.clear())),
+		),
+	);
 	const sources = yield* Effect.acquireRelease(
 		createArtworkLightSourcesFx(),
 		(owner) => owner.closeFx,
@@ -139,9 +139,8 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		createArtworkGlowFx(sprite),
 		(owner) => owner.closeFx,
 	);
-	const colorValue = Number.parseInt(background.illumination.color.slice(1), 16);
-
-	// A finite lattice with compact falloff is periodic at both tile borders; one point light would introduce a seam.
+	sprite.material.map = loaded.albedo;
+	const color = Number.parseInt(background.illumination.color.slice(1), 16);
 	const lights = yield* sources.updateFx(
 		Array.from(
 			{
@@ -153,20 +152,19 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 				x: (index % 5) - 1.5,
 				y: Math.floor(index / 5) - 1.5,
 				radius: 2,
-				color: colorValue,
+				color,
 				intensity: background.illumination.intensity * 0.075,
 				saturation: background.saturation,
 				itemTint: {
-					color: colorValue,
+					color,
 					intensity: 1,
 				},
 			}),
 		),
 	);
-
 	yield* lighting.updateFx({
 		ambient: {
-			color: colorValue,
+			color,
 			intensity: background.illumination.intensity * 0.7,
 		},
 		local: {
@@ -177,19 +175,19 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		maxBrightness: background.maxBrightness,
 		saturation: background.saturation,
 		material: opticalMaterial,
-		emissive,
-		bloom: background.bloom === 0 ? undefined : bloom,
+		emissive: loaded.emissive,
+		bloom: loaded.bloom,
 		surface: {
-			normal,
-			surface,
+			normal: loaded.normal,
+			surface: loaded.surface,
 			lights,
 			settings: {
 				enabled: true,
 				height: 1.25,
 				view: "lit",
 			},
-			material: material.definition,
-			emissive,
+			material: definition,
+			emissive: loaded.emissive,
 			ambientSaturation: background.saturation,
 			owner: -1,
 			origin: [
@@ -208,8 +206,8 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	});
 	yield* optical.updateFx({
 		glow: opticalMaterial.glow,
-		texture: glow,
-		bloom: background.bloom === 0 ? undefined : glowBloom,
+		texture: loaded.glow,
+		bloom: loaded.glowBloom,
 		size: target.width,
 		maxBrightness: background.maxBrightness,
 	});
@@ -224,270 +222,204 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 					100,
 		),
 	);
-	// Only the central tile survives; neighboring copies contribute their wrapped emission/Glow tails.
-	root.position.set(0, 0);
-	application.app.renderer.render({
-		container: root,
-		target,
-		clear: false,
-	});
-	for (let y = -padding; y <= padding; y++)
-		for (let x = -padding; x <= padding; x++) {
-			if (x === 0 && y === 0) continue;
-			root.position.set(x * target.width, y * target.height);
-			application.app.renderer.render({
-				container: root,
-				target,
-				clear: false,
-			});
-		}
+	yield* renderFx;
+	try {
+		renderer.setRenderTarget(target);
+		renderer.autoClear = false;
+		scene.background = null;
+		camera.layers.set(1);
+		for (let y = -padding; y <= padding; y++)
+			for (let x = -padding; x <= padding; x++) {
+				// Every optical mesh shares the source footprint and is translated with the scene root.
+				camera.left = x * target.width;
+				camera.right = (x + 1) * target.width;
+				camera.bottom = y * target.height;
+				camera.top = (y + 1) * target.height;
+				camera.updateProjectionMatrix();
+				renderer.render(scene, camera);
+			}
+	} finally {
+		renderer.setRenderTarget(previousTarget);
+		renderer.autoClear = autoClear;
+	}
 });
 
-/** Finite immutable appearance palette; retargets change weights, never allocate historical layers. */
+/** Prepared periodic tiles and two bounded UV poses share the Board's accepted clock. */
 export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroundFx")(function* ({
 	application,
 	textures,
 	readSamplesFn,
 	enabled = true,
 }: {
-	readonly application: PixiApplicationOwner;
+	readonly application: SceneApplication;
 	readonly textures: TextureStore;
 	readonly readSamplesFn: () => readonly AtmosphereBackgroundSample[];
 	readonly enabled?: boolean;
 }) {
 	const scope = yield* Scope.make();
-	let closed = false;
-	let generation = 0;
-	let latest = new Set<AtmosphereBackgroundSchema.Type>();
-	const palette = new Map<AtmosphereBackgroundSchema.Type, Appearance>();
 	const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
-	const root = new Container({
-		label: "AtmosphereBackground",
-		eventMode: "none",
-	});
-	root.visible = enabled;
-	const black = new Sprite({
-		texture: Texture.WHITE,
-		tint: 0,
-		eventMode: "none",
-	});
-	root.addChild(black);
-	application.stage.addChildAt(root, 0);
-	const closeExitFx = yield* Effect.cached(
-		Effect.sync(() => {
-			closed = true;
-			generation++;
-		}).pipe(
-			Effect.ensuring(Scope.close(scope, Exit.void)),
-			Effect.exit,
-			Effect.uninterruptible,
-		),
-	);
-	const closeFx = closeExitFx.pipe(
-		Effect.flatMap((exit) => exit),
-		Effect.uninterruptible,
-	);
-	return yield* Effect.gen(function* () {
-		yield* Effect.addFinalizer(() =>
-			Effect.sync(() =>
-				root.destroy({
-					children: true,
-				}),
-			),
-		);
-		yield* Effect.addFinalizer(() =>
-			Effect.forEach(palette.values(), (entry) => Scope.close(entry.scope, Exit.void), {
-				discard: true,
-			}),
-		);
-
-		const captureScene = yield* Effect.acquireRelease(
-			Effect.sync(() => new Container()),
-			(scene) =>
-				Effect.sync(() =>
-					scene.destroy({
-						children: true,
-					}),
-				),
-		);
-		const captureSprites = [
-			new TilingSprite({
-				texture: Texture.EMPTY,
-				blendMode: "add",
-			}),
-			new TilingSprite({
-				texture: Texture.EMPTY,
-				blendMode: "add",
-			}),
-		];
-		captureScene.addChild(...captureSprites);
-		const captureFx = (samples: readonly AtmosphereBackgroundSample[]) =>
-			Effect.gen(function* () {
-				if (closed || !enabled) return [];
-				const result: AtmosphereBackgroundSample[] = [];
-				for (const [background, entry] of palette) {
-					const poses = samples.filter(
-						(sample) => sample.background === background && sample.weight > 0,
-					);
-					const weight = poses.reduce((sum, sample) => sum + sample.weight, 0);
-					if (weight === 0) continue;
-					if (entry.captures === undefined) {
-						const acquireFx = Effect.acquireRelease(
-							Effect.sync(() =>
-								RenderTexture.create({
-									width: entry.texture.width,
-									height: entry.texture.height,
-								}),
-							),
-							(target) => Effect.sync(() => target.destroy(true)),
-						);
-						entry.captures = yield* Effect.all([
-							acquireFx,
-							acquireFx,
-						]).pipe(Scope.provide(entry.scope));
-						yield* Scope.addFinalizer(
-							entry.scope,
-							Effect.sync(() => {
-								entry.sprite.texture = entry.ghost.texture = Texture.EMPTY;
-							}),
-						);
-					}
-					// Several assignments can capture the same displayed poses before the next Motion frame.
-					const sourceIndex = poses.find(({ capture }) => capture !== undefined)?.capture;
-					const index = sourceIndex === 0 ? 1 : 0;
-					const target = entry.captures[index];
-					for (const [i, sprite] of captureSprites.entries()) {
-						const pose = poses[i];
-						sprite.texture =
-							pose?.capture === undefined
-								? entry.texture
-								: (entry.captures?.[pose.capture] ?? entry.texture);
-						sprite.width = sprite.height = target.width;
-						sprite.tileScale.set(target.width / sprite.texture.width);
-						sprite.tilePosition.set((pose?.offset ?? 0) * target.width, 0);
-						sprite.alpha = (pose?.weight ?? 0) / weight;
-					}
-					try {
-						application.app.renderer.render({
-							container: captureScene,
-							target,
-							clear: true,
-							clearColor: [
-								0,
-								0,
-								0,
-								0,
-							],
-						});
-					} finally {
-						for (const sprite of captureSprites) sprite.texture = Texture.EMPTY;
-					}
-					result.push({
-						background,
-						weight,
-						offset: 0,
-						capture: index,
-					});
-				}
-				return result;
-			}).pipe(Effect.uninterruptible);
-		const inverse = new Matrix();
-		const prepareFn = () => {
-			if (closed) return;
-			const { width, height } = application.app.screen;
-			application.stage.updateLocalTransform();
-			const camera = application.stage.localTransform;
-			root.setFromMatrix(inverse.copyFrom(camera).invert());
-			const pose = readBackgroundCameraFn({
-				x: camera.tx,
-				y: camera.ty,
-				zoom: Math.hypot(camera.a, camera.b),
-				width,
-				height,
-			});
-			black.width = width;
-			black.height = height;
-			const weights = new Map<
-				AtmosphereBackgroundSchema.Type,
-				Map<
-					string,
-					{
-						offset: number;
-						capture?: 0 | 1;
-						weight: number;
-					}
-				>
-			>();
-			for (const { background, weight, offset = 0, capture } of readSamplesFn()) {
-				if (background === undefined || weight <= 0) continue;
-				const poses =
-					weights.get(background) ??
-					new Map<
-						string,
-						{
-							offset: number;
-							capture?: 0 | 1;
-							weight: number;
-						}
-					>();
-				const key = `${capture ?? "base"}:${offset}`;
-				poses.set(key, {
-					offset,
-					capture,
-					weight: (poses.get(key)?.weight ?? 0) + weight,
+	let closed = false,
+		generation = 0;
+	let latest = new Set<AtmosphereBackgroundSchema.Type>();
+	if (enabled) application.backgroundScene.background = new Color(0);
+	const palette = new Map<
+		AtmosphereBackgroundSchema.Type,
+		{
+			readonly key: string;
+			readonly scope: Scope.Closeable;
+			readonly target: RenderTarget;
+			readonly poses: readonly {
+				readonly mesh: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
+				readonly image: ReturnType<typeof texture>;
+				readonly placement: ReturnType<typeof uniform<"vec4">>;
+				readonly weight: ReturnType<typeof uniform<"float">>;
+			}[];
+			captures?: readonly [
+				RenderTarget,
+				RenderTarget,
+			];
+		}
+	>();
+	const createTargetFx = (size: number) =>
+		Effect.acquireRelease(
+			Effect.sync(() => {
+				const target = new RenderTarget(size, size, {
+					depthBuffer: false,
 				});
-				weights.set(background, poses);
+				target.texture.wrapS = target.texture.wrapT = RepeatWrapping;
+				target.texture.generateMipmaps = false;
+				return target;
+			}),
+			(target) => Effect.sync(() => target.dispose()),
+		);
+	const prepareFn = () => {
+		if (closed || !enabled) return;
+		const camera = readBackgroundCameraFn({
+			x: application.view.x,
+			y: application.view.y,
+			zoom: application.view.scale,
+			width: application.screen.width,
+			height: application.screen.height,
+		});
+		const samples = readSamplesFn();
+		for (const [background, entry] of palette) {
+			const poses = samples.filter(
+				(sample) => sample.background === background && sample.weight > 0,
+			);
+			if (!latest.has(background) && poses.length === 0) {
+				runSyncFn(Scope.close(entry.scope, Exit.void));
+				palette.delete(background);
+				continue;
 			}
+			for (const [index, pose] of entry.poses.entries()) {
+				const sample = poses[index];
+				pose.mesh.visible = sample !== undefined;
+				if (sample === undefined) continue;
+				pose.image.value =
+					sample.capture === undefined
+						? entry.target.texture
+						: (entry.captures?.[sample.capture].texture ?? entry.target.texture);
+				pose.placement.value.set(
+					camera.x * application.renderer.getPixelRatio(),
+					camera.y * application.renderer.getPixelRatio(),
+					background.scale *
+						boardCellSize *
+						camera.zoom *
+						application.renderer.getPixelRatio(),
+					sample.offset ?? 0,
+				);
+				pose.weight.value = sample.weight;
+			}
+		}
+	};
+	const captureFx = (samples: readonly AtmosphereBackgroundSample[]) =>
+		Effect.gen(function* () {
+			if (closed || !enabled) return [];
+			const result: AtmosphereBackgroundSample[] = [];
 			for (const [background, entry] of palette) {
-				if (!latest.has(background) && !weights.has(background)) {
-					runSyncFn(Scope.close(entry.scope, Exit.void));
-					palette.delete(background);
-					continue;
+				const poses = samples.filter(
+					(sample) => sample.background === background && sample.weight > 0,
+				);
+				const weight = poses.reduce((sum, sample) => sum + sample.weight, 0);
+				if (weight === 0) continue;
+				if (entry.captures === undefined)
+					entry.captures = yield* Effect.all([
+						createTargetFx(entry.target.width),
+						createTargetFx(entry.target.width),
+					]).pipe(Scope.provide(entry.scope));
+				const previous = poses.find((pose) => pose.capture !== undefined)?.capture;
+				const index = previous === 0 ? 1 : 0;
+				const first = poses[0],
+					second = poses[1];
+				const firstImage = texture(
+					first?.capture === undefined
+						? entry.target.texture
+						: entry.captures[first.capture].texture,
+				);
+				const secondImage = texture(
+					second?.capture === undefined
+						? entry.target.texture
+						: entry.captures[second.capture].texture,
+				);
+				const material = new MeshBasicNodeMaterial({
+					toneMapped: false,
+				});
+				material.colorNode = firstImage
+					.sample(uv().sub(vec2(first?.offset ?? 0, 0)))
+					.rgb.mul((first?.weight ?? 0) / weight)
+					.add(
+						secondImage
+							.sample(uv().sub(vec2(second?.offset ?? 0, 0)))
+							.rgb.mul((second?.weight ?? 0) / weight),
+					);
+				const quad = new QuadMesh(material),
+					renderer = application.renderer;
+				const target = renderer.getRenderTarget(),
+					autoClear = renderer.autoClear;
+				try {
+					renderer.setRenderTarget(entry.captures[index]);
+					renderer.autoClear = true;
+					quad.render(renderer);
+				} finally {
+					renderer.setRenderTarget(target);
+					renderer.autoClear = autoClear;
+					material.dispose();
 				}
-				const poses = [
-					...(weights.get(background)?.values() ?? []),
-				];
-				// One captured source and one prepared target, independent of the number of assignments.
-				for (const [index, sprite] of [
-					entry.sprite,
-					entry.ghost,
-				].entries()) {
-					const { offset, weight, capture } = poses[index] ?? {
-						offset: 0,
-						weight: 0,
-					};
-					sprite.texture =
-						capture === undefined
-							? entry.texture
-							: (entry.captures?.[capture] ?? entry.texture);
-					sprite.alpha = weight;
-					sprite.visible = weight > 0;
-					sprite.width = width;
-					sprite.height = height;
-					const tileWidth = 512 * background.scale * pose.zoom;
-					sprite.tileScale.set(tileWidth / sprite.texture.width);
-					sprite.tilePosition.set(pose.x + offset * tileWidth, pose.y);
-				}
+				result.push({
+					background,
+					weight,
+					offset: 0,
+					capture: index,
+				});
 			}
-		};
+			return result;
+		}).pipe(Effect.uninterruptible);
+	const closeFx = Effect.sync(() => {
+		closed = true;
+		generation++;
+	}).pipe(Effect.ensuring(Scope.close(scope, Exit.void)), Effect.uninterruptible);
+	return yield* Effect.gen(function* () {
 		yield* Effect.acquireRelease(
 			application.frames.addBeforeRenderListenerFx(prepareFn),
 			(removeFn) => Effect.sync(removeFn),
 		);
-		const prepareFx = (
-			definitions: readonly AtmosphereLightingSchema.Type[],
-			resolveMaterialFx: (uid: string) => Effect.Effect<ArtworkMaterial, unknown>,
-		) =>
-			Effect.gen(function* () {
-				if (closed) return;
-				const ownGeneration = ++generation;
-				const incoming = new Map<AtmosphereBackgroundSchema.Type, Appearance>();
-				const pendingScopes: Scope.Closeable[] = [];
-				let adopted = false;
-				yield* Effect.gen(function* () {
+		yield* Effect.addFinalizer(() =>
+			Array.from(palette.values()).reduce(
+				(cleanupFx, entry) =>
+					cleanupFx.pipe(Effect.ensuring(Scope.close(entry.scope, Exit.void))),
+				Effect.void,
+			),
+		);
+		return {
+			captureFx,
+			closeFx,
+			prepareFx: (definitions, resolveMaterialFx) =>
+				Effect.gen(function* () {
+					if (closed || !enabled) return;
+					const ownGeneration = ++generation;
 					const appearances = new Set(
-						definitions.flatMap((lighting) =>
-							readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
+						definitions.flatMap((definition) =>
+							readAtmosphereBackgroundsFn(definition).flatMap(({ background }) =>
 								background === undefined
 									? []
 									: [
@@ -496,134 +428,146 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 							),
 						),
 					);
-					for (const background of appearances) {
-						const material =
-							!background.visible || background.materialUid === undefined
-								? undefined
-								: yield* resolveMaterialFx(background.materialUid);
-						const key = JSON.stringify([
-							material?.definition,
-							...(
-								[
-									"albedo",
-									"normal",
-									"roughness",
-									"metallic",
-									"specular",
-									"emissive",
-									"glow",
-								] as const
-							).map((channel) => {
-								const url = material?.[channel];
-								return url === undefined ? undefined : readMediaUrlKeyFn(url);
-							}),
-						]);
-						if (palette.get(background)?.key === key) continue;
-						const appearanceScope = yield* Scope.make();
-						pendingScopes.push(appearanceScope);
-						const prepared = yield* Effect.gen(function* () {
-							const size =
-								background.materialUid === undefined || !background.visible
-									? 1
-									: 512;
-							const texture = yield* Effect.acquireRelease(
-								Effect.sync(() =>
-									RenderTexture.create({
-										width: size,
-										height: size,
-									}),
-								),
-								(texture) => Effect.sync(() => texture.destroy(true)),
-							);
-							yield* Effect.scoped(
-								bakeAppearanceFx(
-									background,
-									texture,
-									application,
-									textures,
-									material,
-								),
-							);
-							const sprite = yield* Effect.acquireRelease(
-								Effect.sync(
-									() =>
-										new TilingSprite({
-											texture,
-											eventMode: "none",
-											blendMode: "add",
-											label: "BackgroundAppearance",
-										}),
-								),
-								(sprite) => Effect.sync(() => sprite.destroy()),
-							);
-							return {
-								sprite,
-								texture,
-							};
-						}).pipe(Scope.provide(appearanceScope));
-						const { sprite } = prepared;
-						const ghost = yield* Effect.acquireRelease(
-							Effect.sync(
-								() =>
-									new TilingSprite({
-										texture: sprite.texture,
-										eventMode: "none",
-										blendMode: "add",
-										label: "BackgroundHandoff",
-									}),
-							),
-							(ghost) => Effect.sync(() => ghost.destroy()),
-						).pipe(Scope.provide(appearanceScope));
-						incoming.set(background, {
-							...prepared,
-							sprite,
-							ghost,
-							scope: appearanceScope,
-							key,
-						});
-					}
-					if (closed || generation !== ownGeneration) return;
-					yield* Effect.sync(() => {
-						latest = appearances;
-						for (const [background, entry] of incoming) {
-							const previous = palette.get(background);
-							if (previous !== undefined)
-								runSyncFn(Scope.close(previous.scope, Exit.void));
-							palette.set(background, entry);
-							root.addChild(entry.sprite, entry.ghost);
+					const incoming = new Map<
+						AtmosphereBackgroundSchema.Type,
+						typeof palette extends Map<unknown, infer Value> ? Value : never
+					>();
+					const pending: Scope.Closeable[] = [];
+					let adopted = false;
+					yield* Effect.gen(function* () {
+						for (const background of appearances) {
+							const artwork =
+								!background.visible || background.materialUid === undefined
+									? undefined
+									: yield* resolveMaterialFx(background.materialUid);
+							const key = JSON.stringify([
+								artwork?.definition,
+								...(
+									[
+										"albedo",
+										"normal",
+										"roughness",
+										"metallic",
+										"specular",
+										"emissive",
+										"glow",
+									] as const
+								).map((channel) => {
+									const source = artwork?.[channel];
+									return source === undefined ? null : readMediaUrlKeyFn(source);
+								}),
+							]);
+							if (palette.get(background)?.key === key) continue;
+							const appearanceScope = yield* Scope.make();
+							pending.push(appearanceScope);
+							const entry = yield* Effect.gen(function* () {
+								const target = yield* createTargetFx(
+									artwork === undefined ? 1 : 512,
+								);
+								yield* Effect.scoped(
+									bakeAppearanceFx(
+										background,
+										target,
+										application,
+										textures,
+										artwork,
+									),
+								);
+								const poses = [
+									0,
+									1,
+								].map(() => {
+									const image = texture(target.texture),
+										placement = uniform(new Vector4()),
+										weight = uniform(0);
+									const material = new MeshBasicNodeMaterial({
+										transparent: true,
+										depthWrite: false,
+										depthTest: false,
+										blending: AdditiveBlending,
+										toneMapped: false,
+									});
+									const repeat = screenCoordinate.xy
+										.sub(placement.xy)
+										.div(placement.z)
+										.sub(vec2(placement.w, 0));
+									material.colorNode = image
+										.sample(vec2(repeat.x, repeat.y))
+										.rgb.mul(weight);
+									material.vertexNode = vec4(positionLocal.xy, 1, 1);
+									const mesh = new Mesh(new PlaneGeometry(2, 2), material);
+									mesh.frustumCulled = false;
+									mesh.visible = false;
+									return {
+										mesh,
+										image,
+										placement,
+										weight,
+									};
+								});
+								yield* Effect.addFinalizer(() =>
+									poses.reduce(
+										(cleanupFx, pose) =>
+											cleanupFx.pipe(
+												Effect.ensuring(
+													Effect.sync(() => pose.mesh.removeFromParent()),
+												),
+												Effect.ensuring(
+													Effect.sync(() => pose.mesh.geometry.dispose()),
+												),
+												Effect.ensuring(
+													Effect.sync(() => pose.mesh.material.dispose()),
+												),
+											),
+										Effect.void,
+									),
+								);
+								return {
+									key,
+									scope: appearanceScope,
+									target,
+									poses,
+								};
+							}).pipe(Scope.provide(appearanceScope));
+							incoming.set(background, entry);
 						}
-						adopted = true;
+						if (closed || generation !== ownGeneration) return;
+						yield* Effect.sync(() => {
+							latest = appearances;
+							for (const [background, entry] of incoming) {
+								const previous = palette.get(background);
+								if (previous !== undefined)
+									runSyncFn(Scope.close(previous.scope, Exit.void));
+								palette.set(background, entry);
+								for (const pose of entry.poses)
+									application.backgroundScene.add(pose.mesh);
+							}
+							adopted = true;
+						}).pipe(
+							Effect.andThen(application.frames.invalidateFx),
+							Effect.uninterruptible,
+						);
 					}).pipe(
-						Effect.andThen(application.frames.invalidateFx),
-						Effect.uninterruptible,
+						Effect.ensuring(
+							Effect.suspend(() =>
+								adopted
+									? Effect.void
+									: Effect.forEach(
+											pending,
+											(pendingScope) => Scope.close(pendingScope, Exit.void),
+											{
+												discard: true,
+											},
+										),
+							),
+						),
 					);
 				}).pipe(
-					Effect.ensuring(
-						Effect.suspend(() =>
-							adopted
-								? Effect.void
-								: Effect.forEach(
-										pendingScopes,
-										(scope) => Scope.close(scope, Exit.void),
-										{
-											discard: true,
-										},
-									),
-						),
+					Effect.forkIn(scope),
+					Effect.flatMap((fiber) =>
+						Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber))),
 					),
-				);
-			});
-		return {
-			captureFx,
-			prepareFx: (definitions, resolveMaterialFx) =>
-				Effect.gen(function* () {
-					const fiber = yield* Effect.forkIn(
-						prepareFx(definitions, resolveMaterialFx),
-						scope,
-					);
-					yield* Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber)));
-				}),
-			closeFx,
+				),
 		} satisfies createAtmosphereBackgroundFx.Owner;
 	}).pipe(
 		Scope.provide(scope),

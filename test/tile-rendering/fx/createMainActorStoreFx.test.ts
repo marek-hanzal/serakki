@@ -54,9 +54,11 @@ describe("main canonical occupancy", () => {
 		const second = createDragActor(item("runtime:second", board(1, 0)));
 		const exiting = createDragActor(item("runtime:exiting", board(2, 0)));
 		const failure = new Error("native actor destruction failed");
-		const destroyFirst = vi.spyOn(first.container, "destroy").mockImplementation(() => {
-			throw failure;
-		});
+		const destroyFirst = vi
+			.spyOn(first.progressBar.geometry, "dispose")
+			.mockImplementation(() => {
+				throw failure;
+			});
 		for (const actor of [
 			first,
 			second,
@@ -84,8 +86,8 @@ describe("main canonical occupancy", () => {
 			expect(defects[0]?.defect).toBe(failure);
 		}
 		expect(destroyFirst).toHaveBeenCalledOnce();
-		expect(second.container.destroyed).toBe(true);
-		expect(exiting.container.destroyed).toBe(true);
+		expect(second.closed).toBe(true);
+		expect(exiting.closed).toBe(true);
 		expect(store.actors.size).toBe(0);
 		expect(store.exitingActors.size).toBe(0);
 		expect(store.canonicalItems.size).toBe(0);

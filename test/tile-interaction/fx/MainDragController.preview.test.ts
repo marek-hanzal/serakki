@@ -29,19 +29,19 @@ describe("main drag published previews", () => {
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		Effect.runSync(mounted.controller.refreshAssistanceFx);
-		expect(mounted.actors.get(target.id)?.lifecycleLayer.alpha).toBe(1);
-		expect(mounted.actors.get(unrelated.id)?.lifecycleLayer.alpha).toBe(0.5);
+		expect(mounted.actors.get(target.id)?.assistanceOpacity).toBe(1);
+		expect(mounted.actors.get(unrelated.id)?.assistanceOpacity).toBe(0.5);
 		const born = createDragActor(createItem("newborn", 3));
 		const relevant = createDragActor(createItem("relevant:newborn", 4));
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(born));
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(relevant));
-		expect(born.lifecycleLayer.alpha).toBe(0.5);
-		expect(relevant.lifecycleLayer.alpha).toBe(1);
+		expect(born.assistanceOpacity).toBe(0.5);
+		expect(relevant.assistanceOpacity).toBe(1);
 		const admitted = mounted.animations.length;
 		Effect.runSync(mounted.controller.refreshAssistanceFx);
 		expect(mounted.animations).toHaveLength(admitted);
 		Effect.runSync(mounted.controller.cancelInteractionFx);
-		expect(mounted.actors.get(unrelated.id)?.lifecycleLayer.alpha).toBe(1);
+		expect(mounted.actors.get(unrelated.id)?.assistanceOpacity).toBe(1);
 		Effect.runSync(mounted.controller.closeFx);
 	});
 

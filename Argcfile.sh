@@ -988,6 +988,25 @@ preview-cli() {
 	node "$cli" "$@"
 }
 
+# @cmd Prepare the isolated Three.js rendering experiment without changing application dependencies
+build-three-prototype() {
+	mkdir -p .out/three-prototype
+	npm install --prefix .out/three-prototype --no-audit --no-fund --ignore-scripts --save-exact three@0.187.0
+	node --check prototype/three/server.mjs
+	node --check prototype/three/main.js
+	node --check prototype/three/outdoors.js
+}
+
+# @cmd Serve the isolated Three.js rendering experiment on localhost
+# @option --port <PORT> [4187] HTTP port
+preview-three-prototype() {
+	if [[ ! -f .out/three-prototype/node_modules/three/package.json ]]; then
+		echo 'Run argc build-three-prototype first.' >&2
+		return 1
+	fi
+	node prototype/three/server.mjs "${argc_port:-4187}"
+}
+
 # @cmd Run a repository tool with the configured TypeScript runtime
 # @arg entrypoint! Tool entrypoint
 # @arg arguments~ Arguments passed to the tool

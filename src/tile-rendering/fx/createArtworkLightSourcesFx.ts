@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { BufferImageSource, Texture } from "pixi.js";
+import { DataTexture, FloatType, NearestFilter, RGBAFormat, type Texture } from "three/webgpu";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 
@@ -15,19 +15,12 @@ export namespace createArtworkLightSourcesFx {
 	}
 }
 
-/** One shared table for all surface materials. Integer texels carry exact float bits without optional float32 filtering support. */
+/** One shared table for all surface materials. Nearest float texels need no optional float32 filtering support. */
 export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesFx")(function* () {
-	const source = new BufferImageSource({
-		resource: new Uint32Array(192 * 4),
-		width: 192,
-		height: 1,
-		format: "rgba32uint",
-		scaleMode: "nearest",
-		alphaMode: "no-premultiply-alpha",
-	});
-	const texture = new Texture({
-		source,
-	});
+	const texture = new DataTexture(new Float32Array(192 * 4), 192, 1, RGBAFormat, FloatType);
+	texture.generateMipmaps = false;
+	texture.minFilter = texture.magFilter = NearestFilter;
+	texture.needsUpdate = true;
 	let previous = new Float32Array(0);
 	return {
 		updateFx: Effect.fnUntraced(function* (
@@ -70,9 +63,12 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 				data.some((value, index) => value !== previous[index])
 			) {
 				previous = data;
-				source.resource = new Uint32Array(data.buffer);
-				source.resize(192, height);
-				source.update();
+				texture.image = {
+					data,
+					width: 192,
+					height,
+				};
+				texture.needsUpdate = true;
 			}
 			return {
 				texture,
@@ -80,6 +76,6 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 				owners,
 			};
 		}),
-		closeFx: Effect.sync(() => texture.destroy(true)),
+		closeFx: Effect.sync(() => texture.dispose()),
 	} satisfies createArtworkLightSourcesFx.Owner;
 });

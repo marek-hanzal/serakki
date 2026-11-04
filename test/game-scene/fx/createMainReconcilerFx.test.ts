@@ -7,7 +7,7 @@ import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchem
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 import {
 	boardLocation,
@@ -92,19 +92,19 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.disappears).toHaveLength(0);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
 		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
-		expect(sourceActor.container.destroyed).toBe(false);
+		expect(sourceActor.closed).toBe(false);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.crossfades).toHaveLength(1);
 		expect(harness.crossfades[0]?.outgoing).toBe(targetActor);
 		expect(harness.actors.get(replacement.id)?.item).toBe(replacement);
 		Effect.runSync(harness.reconciler.reconcileFx(transition(4)));
-		expect(targetActor.container.destroyed).toBe(false);
+		expect(targetActor.closed).toBe(false);
 		harness.crossfades[0]?.onCompleteFn?.();
-		expect(targetActor.container.destroyed).toBe(true);
+		expect(targetActor.closed).toBe(true);
 		expect(harness.disappears).toHaveLength(1);
 		harness.disappears[0]?.onCompleteFn?.();
-		expect(sourceActor.container.destroyed).toBe(true);
+		expect(sourceActor.closed).toBe(true);
 	});
 	it("retires released Move sources on Board arrival or resize without reviving late callbacks", () => {
 		for (const mode of [
@@ -172,7 +172,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					? harness.reconciler.boardArriveFx(transition(3))
 					: harness.reconciler.hydrateFx(transition(3)),
 			);
-			expect(sourceActor.container.destroyed).toBe(true);
+			expect(sourceActor.closed).toBe(true);
 			expect(harness.store.exitingActors.size).toBe(0);
 			const arrivedActor = harness.store.actors.get(source.id);
 			expect(arrivedActor).toBeDefined();
@@ -185,7 +185,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			expect(arrivedActor?.item.itemUid).toBe("changed");
 			harness.travels[0]?.onCompleteFn?.();
 			expect(arrivedActor?.item.itemUid).toBe("changed");
-			expect(arrivedActor?.container.destroyed).toBe(false);
+			expect(arrivedActor?.closed).toBe(false);
 			expect(harness.store.exitingActors.size).toBe(0);
 		}
 	});
@@ -415,7 +415,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		});
 		const firstTargetActor = createActor(target);
 		Effect.runSync(harness.store.setActorFx(firstTargetActor));
-		const retiredTargets: PixiTileActor[] = [];
+		const retiredTargets: TileActor[] = [];
 		for (let index = 0; index < 40; index += 1) {
 			const targetActor = harness.actors.get(target.id);
 			if (targetActor !== undefined) retiredTargets.push(targetActor);
@@ -467,8 +467,8 @@ describe("main reconciliation / snapshot ownership", () => {
 			target = next;
 		}
 		expect(harness.travels).toHaveLength(1);
-		expect(firstTargetActor.container.destroyed).toBe(false);
-		expect(retiredTargets.slice(1, -1).every((actor) => actor.container.destroyed)).toBe(true);
+		expect(firstTargetActor.closed).toBe(false);
+		expect(retiredTargets.slice(1, -1).every((actor) => actor.closed)).toBe(true);
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.travels).toHaveLength(2);
 		harness.travels[0]?.onCompleteFn?.();
@@ -508,7 +508,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const destinationActor = harness.actors.get(previous.id);
 		expect(destinationActor).toBeDefined();
 		expect(destinationActor).not.toBe(sourceActor);
-		expect(sourceActor.container.destroyed).toBe(true);
+		expect(sourceActor.closed).toBe(true);
 		expect(harness.detached).toEqual([
 			sourceActor,
 		]);
@@ -530,10 +530,10 @@ describe("main reconciliation / snapshot ownership", () => {
 		const target = createItem("runtime:held-target", destination);
 		const targetActor = createActor(target);
 		targetActor.dragging = true;
-		targetActor.container.position.set(500, 200);
+		targetActor.container.position.set(500, 200, 0);
 		const actor = createActor(previous);
 		actor.dragging = true;
-		actor.container.position.set(240, 130);
+		actor.container.position.set(240, 130, 0);
 		const harness = createReconcilerHarness({
 			actor,
 			pose: {
@@ -594,7 +594,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.drag.prepareActorAssistanceFx = (actor) =>
 			Effect.sync(() => {
 				expect(actor.container.parent).toBeNull();
-				actor.lifecycleLayer.alpha = 0.5;
+				actor.assistanceOpacity = 0.5;
 				prepared = true;
 			});
 		projectionState.main = [
@@ -616,13 +616,13 @@ describe("main reconciliation / snapshot ownership", () => {
 		);
 		const outputActor = harness.actors.get(output.id);
 		expect(prepared).toBe(true);
-		expect(outputActor?.lifecycleLayer.alpha).toBe(0.5);
-		expect(outputActor?.container.eventMode).toBe("none");
+		expect(outputActor?.assistanceOpacity).toBe(0.5);
+		expect(outputActor?.interactive).toBe(false);
 		projectionState.main = [
 			origin,
 		];
 		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
-		expect(outputActor?.container.eventMode).toBe("none");
+		expect(outputActor?.interactive).toBe(false);
 	});
 	it("retargets delivery generations and keeps the same returned actor safe from obsolete landings", () => {
 		const source = createItem("runtime:quick-return", boardLocation);
@@ -638,7 +638,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const harness = createReconcilerHarness({
 			actor: sourceActor,
 		});
-		ownerActor.container.position.set(120, 60);
+		ownerActor.container.position.set(120, 60, 0);
 		vi.spyOn(harness.surface, "readBoardPoseFx").mockImplementation((location) =>
 			Effect.succeed({
 				layer: harness.layer,
@@ -682,7 +682,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			),
 		);
 		expect(harness.travels).toHaveLength(1);
-		sourceActor.container.position.set(210, 170);
+		sourceActor.container.position.set(210, 170, 0);
 		const returning = createRuntimeItem(source, {
 			scope: "delivery",
 			generation: 1,
@@ -722,7 +722,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const departures = harness.disappears.length;
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.disappears).toHaveLength(departures);
-		expect(sourceActor.container.destroyed).toBe(false);
+		expect(sourceActor.closed).toBe(false);
 
 		projectionState.main = [
 			source,
@@ -740,7 +740,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			),
 		);
 		expect(harness.actors.get(source.id)).toBe(sourceActor);
-		expect(sourceActor.container.destroyed).toBe(false);
+		expect(sourceActor.closed).toBe(false);
 		expect(harness.store.exitingActors.has(sourceActor)).toBe(false);
 		expect(harness.travels).toHaveLength(3);
 		expect(sourceActor.container.position).toMatchObject({
@@ -824,8 +824,8 @@ describe("main reconciliation / snapshot ownership", () => {
 			sourceActor,
 		]);
 		for (const departure of harness.disappears) departure.onCompleteFn?.();
-		expect(ownerActor.container.destroyed).toBe(true);
-		expect(sourceActor.container.destroyed).toBe(true);
+		expect(ownerActor.closed).toBe(true);
+		expect(sourceActor.closed).toBe(true);
 		expect(harness.actors.size).toBe(0);
 		expect(harness.store.exitingActors.size).toBe(0);
 		harness.travels[0]?.onCompleteFn?.();
@@ -843,7 +843,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			},
 		});
 		const outgoing = createActor(consumed);
-		outgoing.container.position.set(240, 130);
+		outgoing.container.position.set(240, 130, 0);
 		const harness = createReconcilerHarness({
 			actor: outgoing,
 		});
@@ -896,10 +896,10 @@ describe("main reconciliation / snapshot ownership", () => {
 			},
 		});
 		expect(harness.actors.has(consumed.id)).toBe(false);
-		expect(outgoing.container.destroyed).toBe(false);
+		expect(outgoing.closed).toBe(false);
 		harness.crossfades[0]?.onCompleteFn?.();
-		expect(outgoing.container.destroyed).toBe(true);
-		expect(incoming?.container.destroyed).toBe(false);
+		expect(outgoing.closed).toBe(true);
+		expect(incoming?.closed).toBe(false);
 		expect(harness.arrivals[0]?.readTargetFn()).not.toBeNull();
 		harness.arrivals[0]?.onCompleteFn?.();
 		expect(harness.actors.get(distant.id)?.container.parent).toBe(harness.layer);
@@ -916,7 +916,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const target = createItem("runtime:target", destination);
 		const targetActor = createActor(target);
 		targetActor.dragging = true;
-		targetActor.container.position.set(240, 130);
+		targetActor.container.position.set(240, 130, 0);
 		const harness = createReconcilerHarness({
 			actor: createActor(source),
 		});
@@ -968,10 +968,10 @@ describe("main reconciliation / external visible identity", () => {
 		});
 		Effect.runSync(harness.reconciler.hydrateFx(snapshot));
 		// The visible center includes the actual parent transform and grab pivot.
-		harness.layer.position.set(100, 50);
-		harness.layer.scale.set(2);
-		harness.layer.addChild(actor.container);
-		actor.container.pivot.set(10, 20);
+		harness.layer.position.set(100, 50, 0);
+		harness.layer.scale.setScalar(2);
+		harness.layer.add(actor.container);
+		actor.grabOffset.set(10, 20);
 		const retired = createActor(createItem("runtime:retired", boardLocation));
 		harness.actors.set(retired.item.id, retired);
 		const duplicate = createActor(
@@ -1012,8 +1012,8 @@ describe("main reconciliation / external visible identity", () => {
 				{
 					itemId: item.id,
 					itemUid: item.itemUid,
-					x: 240 / 1280,
-					y: 210 / 720,
+					x: expect.closeTo(800 / 3 / 1280, 12),
+					y: expect.closeTo(710 / 3 / 720, 12),
 					cell: {
 						x: 0,
 						y: 0,

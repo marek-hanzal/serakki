@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 export namespace ActorAnimator {
@@ -16,7 +16,7 @@ export namespace ActorAnimator {
 		| "pose";
 
 	interface AnimationBase {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly curve?: AnimationDriver.Curve;
 		readonly delayMs?: number;
 		readonly durationMs: number;
@@ -66,33 +66,33 @@ export namespace ActorAnimator {
 
 	export type Write =
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly channel: "drop-target";
 				readonly factor: number;
 		  }
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly alpha: number;
 				readonly channel: "lifecycle-opacity" | "assistance-opacity";
 		  }
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly channel: "lifecycle-scale";
 				readonly scale: number;
 		  }
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly channel: "hover-scale";
 				readonly scale: number;
 		  }
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly channel: "grab-offset";
 				readonly pivotX: number;
 				readonly pivotY: number;
 		  }
 		| {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly channel: "pose";
 				readonly scale?: number;
 				readonly x: number;
@@ -102,14 +102,14 @@ export namespace ActorAnimator {
 
 export interface ActorAnimator {
 	readonly animateFx: (animation: ActorAnimator.Animation) => Effect.Effect<void, never, never>;
-	readonly cancelActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+	readonly cancelActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	readonly cancelChannelFx: (
-		actor: PixiTileActor,
+		actor: TileActor,
 		channel: ActorAnimator.Channel,
 	) => Effect.Effect<void, never, never>;
 	readonly cancelFx: (ownerKey: string) => Effect.Effect<void, never, never>;
 	readonly isChannelActiveFx: (
-		actor: PixiTileActor,
+		actor: TileActor,
 		channel: ActorAnimator.Channel,
 	) => Effect.Effect<boolean, never, never>;
 	readonly setFx: (write: ActorAnimator.Write) => Effect.Effect<void, never, never>;

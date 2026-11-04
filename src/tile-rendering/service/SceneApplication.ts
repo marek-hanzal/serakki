@@ -1,0 +1,60 @@
+import type { Group, OrthographicCamera, Quaternion, Scene, WebGPURenderer } from "three/webgpu";
+import type { Effect } from "effect";
+import type { SceneView } from "~/tile-rendering/type/SceneView";
+
+import type { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBloomFx";
+import type { createAtmosphereFogFx } from "~/tile-rendering/fx/createAtmosphereFogFx";
+import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+
+export interface SceneApplication {
+	readonly canvas: HTMLCanvasElement;
+	readonly renderer: WebGPURenderer;
+	readonly scene: Scene;
+	readonly backgroundScene: Scene;
+	readonly camera: OrthographicCamera;
+	readonly billboardQuaternion: Quaternion;
+	readonly stage: Group;
+	readonly screen: {
+		width: number;
+		height: number;
+	};
+	readonly view: SceneView;
+	readonly updateViewFx: Effect.Effect<void>;
+	readonly projectFn: (point: {
+		readonly x: number;
+		readonly y: number;
+		readonly z?: number;
+	}) => {
+		readonly x: number;
+		readonly y: number;
+	};
+	readonly unprojectFn: (point: { readonly x: number; readonly y: number }) => {
+		readonly x: number;
+		readonly y: number;
+	};
+	readonly readProjectedBoundsFn: (bounds: {
+		readonly x: number;
+		readonly y: number;
+		readonly width: number;
+		readonly height: number;
+	}) => {
+		readonly x: number;
+		readonly y: number;
+		readonly width: number;
+		readonly height: number;
+	};
+	readonly frames: DemandFrameLoop;
+	readonly atmosphereBloom: createAtmosphereBloomFx.Owner;
+	readonly atmosphereFog: createAtmosphereFogFx.Owner;
+	readonly readCanvasPointFn: (
+		clientX: number,
+		clientY: number,
+	) => {
+		readonly x: number;
+		readonly y: number;
+	} | null;
+	readonly addResizeListenerFx: (
+		listenerFn: () => void,
+	) => Effect.Effect<() => void, never, never>;
+	readonly closeFx: Effect.Effect<void, never, never>;
+}

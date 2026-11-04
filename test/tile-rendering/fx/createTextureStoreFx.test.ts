@@ -1,38 +1,31 @@
 // @vitest-environment jsdom
 
 import { Context, Effect, Option } from "effect";
-import { Texture, TextureSource } from "pixi.js";
+import { HalfFloatType, type Texture } from "three/webgpu";
+import {
+	createTestTexture,
+	createTestShadowMask,
+	isTestTextureDisposed,
+} from "~test/tile-rendering/support/createTestTexture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
+import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
 const createTexture = (
 	pixelWidth: number,
 	pixelHeight: number,
-	resolution = 1,
+	_resolution = 1,
 	format: "rgba8unorm" | "rgba16float" = "rgba8unorm",
-) =>
-	new Texture({
-		source: new TextureSource({
-			format,
-			height: pixelHeight / resolution,
-			resolution,
-			width: pixelWidth / resolution,
-		}),
-	});
-
-const readUrlFn = (source: unknown) => {
-	if (
-		typeof source !== "object" ||
-		source === null ||
-		!("src" in source) ||
-		typeof source.src !== "string"
-	)
-		throw new Error("Expected an asset URL.");
-	return source.src;
+) => {
+	const texture = createTestTexture(pixelWidth, pixelHeight);
+	if (format === "rgba16float") texture.type = HalfFloatType;
+	return texture;
 };
+const readUrlFn = (source: string) => source;
 
 const assets = vi.hoisted(() => ({
 	load: vi.fn<(source: string) => Promise<Texture>>(),
@@ -41,6 +34,11 @@ const assets = vi.hoisted(() => ({
 		vi.fn<
 			(texture: Texture) => Effect.Effect<createArtworkShadowTextureFx.Textures, unknown>
 		>(),
+	readBounds: vi.fn<(texture: Texture) => Effect.Effect<ArtworkBounds, unknown>>(),
+}));
+
+vi.mock("~/tile-rendering/fx/readArtworkBoundsFx", () => ({
+	readArtworkBoundsFx: assets.readBounds,
 }));
 
 vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
@@ -48,21 +46,34 @@ vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 }));
 
 beforeEach(() => {
+	assets.readBounds.mockReturnValue(
+		Effect.succeed({
+			left: 0,
+			top: 0,
+			right: 1,
+			bottom: 1,
+		}),
+	);
 	assets.bakeShadow.mockImplementation(() =>
 		Effect.succeed({
-			shadow: createTexture(2, 2),
-			occlusion: createTexture(2, 2),
+			shadow: createTestShadowMask(createTexture(2, 2)),
+			occlusion: createTestShadowMask(createTexture(2, 2)),
 		}),
 	);
 });
 
-vi.mock("pixi.js", async (importOriginal) => {
-	const original = await importOriginal<typeof import("pixi.js")>();
+vi.mock("three/webgpu", async (importOriginal) => {
+	const original = await importOriginal<typeof import("three/webgpu")>();
 	return {
 		...original,
-		Assets: {
-			load: assets.load,
-			unload: assets.unload,
+		TextureLoader: class {
+			async loadAsync(url: string) {
+				const texture = await assets.load(url);
+				texture.addEventListener("dispose", () => {
+					void assets.unload(url);
+				});
+				return texture;
+			}
 		},
 	};
 });
@@ -71,6 +82,7 @@ afterEach(() => {
 	assets.load.mockReset();
 	assets.unload.mockReset();
 	assets.bakeShadow.mockReset();
+	assets.readBounds.mockReset();
 });
 
 describe("TextureStore", () => {
@@ -118,7 +130,7 @@ describe("TextureStore", () => {
 		expect(unload).toHaveBeenCalledWith("resource:a");
 		expect(observedHosts).toHaveLength(1);
 		expect(observedHosts[0]).toBe(selectedHost);
-		expect(shadow.destroyed).toBe(true);
+		expect(isTestTextureDisposed(shadow!.texture)).toBe(true);
 	});
 
 	it("evicts least-recently-used idle RGBA8 and half-float textures by decoded byte estimate", async () => {
@@ -167,8 +179,8 @@ describe("TextureStore", () => {
 
 		await vi.waitFor(() => expect(unload).toHaveBeenCalledWith("resource:large"));
 		await Effect.runPromise(store.closeFx);
-		expect(shadow.destroyed).toBe(true);
-		expect(occlusion.destroyed).toBe(true);
+		expect(isTestTextureDisposed(shadow!.texture)).toBe(true);
+		expect(isTestTextureDisposed(occlusion!.texture)).toBe(true);
 	});
 
 	it("closes admission and clears pending loads after they settle", async () => {
@@ -181,6 +193,15 @@ describe("TextureStore", () => {
 		);
 		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
+		let resolveBoundsFn: ((bounds: ArtworkBounds) => void) | undefined;
+		assets.readBounds.mockImplementation(() =>
+			Effect.promise(
+				() =>
+					new Promise<ArtworkBounds>((resolve) => {
+						resolveBoundsFn = resolve;
+					}),
+			),
+		);
 		let resolveShadowFn: (shadow: Texture) => void = () => {};
 		assets.bakeShadow.mockImplementation(() =>
 			Effect.promise(
@@ -190,12 +211,12 @@ describe("TextureStore", () => {
 					}),
 			).pipe(
 				Effect.map((shadow) => ({
-					shadow,
-					occlusion: createTexture(2, 2),
+					shadow: createTestShadowMask(shadow),
+					occlusion: createTestShadowMask(createTexture(2, 2)),
 				})),
 			),
 		);
-		const lease = store.acquireFn("resource:pending", {
+		const lease = store.acquireMaterialFn(createTestArtworkMaterial("resource:pending"), {
 			shadow: true,
 		});
 		lease.releaseFn();
@@ -208,8 +229,16 @@ describe("TextureStore", () => {
 		expect(unload).not.toHaveBeenCalled();
 		const shadow = createTexture(2, 2);
 		resolveShadowFn(shadow);
+		await vi.waitFor(() => expect(resolveBoundsFn).toBeDefined());
+		expect(unload).not.toHaveBeenCalled();
+		resolveBoundsFn?.({
+			left: 0,
+			top: 0,
+			right: 1,
+			bottom: 1,
+		});
 		await close;
-		expect(shadow.destroyed).toBe(true);
+		expect(isTestTextureDisposed(shadow)).toBe(true);
 		expect(unload).toHaveBeenCalledWith("resource:pending");
 	});
 
@@ -220,8 +249,8 @@ describe("TextureStore", () => {
 		const occlusion = createTexture(2, 2);
 		assets.bakeShadow.mockReturnValue(
 			Effect.succeed({
-				shadow,
-				occlusion,
+				shadow: createTestShadowMask(shadow),
+				occlusion: createTestShadowMask(occlusion),
 			}),
 		);
 		const store = Effect.runSync(createTextureStoreFx());
@@ -229,12 +258,12 @@ describe("TextureStore", () => {
 			shadow: true,
 		});
 		await Effect.runPromise(lease.shadowTextureFx);
-		vi.spyOn(shadow, "destroy").mockImplementationOnce(() => {
+		vi.spyOn(shadow, "dispose").mockImplementationOnce(() => {
 			throw new Error("shadow destruction failed");
 		});
 		await expect(Effect.runPromise(store.closeFx)).rejects.toThrow("shadow destruction failed");
-		expect(occlusion.destroyed).toBe(true);
+		expect(isTestTextureDisposed(occlusion)).toBe(true);
 		expect(unload).toHaveBeenCalledWith("resource:cleanup");
-		shadow.destroy(true);
+		shadow.dispose();
 	});
 });

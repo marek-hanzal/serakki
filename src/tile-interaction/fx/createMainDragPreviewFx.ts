@@ -10,11 +10,11 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 export namespace createMainDragPreviewFx {
 	export interface State {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly sourceItem: TileActorItem;
 		previewKind: GameViewSchema.InteractionPreview["kind"] | null;
 		interactionId: number | null;
@@ -26,7 +26,7 @@ export namespace createMainDragPreviewFx {
 
 	export interface Output {
 		readonly clearTargetFx: Effect.Effect<void, never, never>;
-		readonly detachTargetFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+		readonly detachTargetFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 		readonly previewTargetFx: (props: {
 			readonly drag: State;
 			readonly targetFacts: MainInteractionSurface.TargetFacts;
@@ -49,18 +49,18 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 }: Props) {
 	const actorStore = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
-	let previewTarget: PixiTileActor | null = null;
+	let previewTarget: TileActor | null = null;
 	let previewFactor = 1;
 
 	const setTargetFx = Effect.fn("MainDragPreview.setTargetFx")(function* (
-		target: PixiTileActor | null,
+		target: TileActor | null,
 		factor = 1,
 	) {
 		if (previewTarget === target && previewFactor === factor) return;
 		const previous = previewTarget;
 		previewTarget = target;
 		previewFactor = factor;
-		if (previous !== target && previous !== null && !previous.container.destroyed) {
+		if (previous !== target && previous !== null && !previous.closed) {
 			yield* animator.animateFx({
 				actor: previous,
 				channel: "drop-target",
@@ -104,7 +104,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 				? (actorStore.actors.get(drag.targetItem.id) ?? null)
 				: null;
 		yield* setTargetFx(
-			actor !== null && actor !== drag.actor && !actor.container.destroyed ? actor : null,
+			actor !== null && actor !== drag.actor && !actor.closed ? actor : null,
 			factor,
 		);
 	});
@@ -112,10 +112,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 	const readCurrentSourceFx = Effect.fn("MainDragPreview.readCurrentSourceFx")(function* (
 		drag: createMainDragPreviewFx.State,
 	) {
-		if (
-			drag.actor.container.destroyed ||
-			actorStore.actors.get(drag.sourceItem.id) !== drag.actor
-		) {
+		if (drag.actor.closed || actorStore.actors.get(drag.sourceItem.id) !== drag.actor) {
 			return null;
 		}
 		const view = game.getViewFn().view.interaction;
@@ -167,7 +164,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 				? (view.preview?.kind ?? null)
 				: null;
 		drag.previewKind = kind;
-		drag.actor.container.cursor = readActorCursorFn({
+		drag.actor.cursor = readActorCursorFn({
 			hasDropTarget: targetFacts.target !== null,
 			phase: "dragging",
 			item: sourceItem,
@@ -179,9 +176,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 
 	return {
 		clearTargetFx: setTargetFx(null),
-		detachTargetFx: Effect.fn("MainDragPreview.detachTargetFx")(function* (
-			actor: PixiTileActor,
-		) {
+		detachTargetFx: Effect.fn("MainDragPreview.detachTargetFx")(function* (actor: TileActor) {
 			if (previewTarget === actor) previewTarget = null;
 			// A departing actor must not retain a partial hover response when its animations stop.
 			yield* animator.setFx({

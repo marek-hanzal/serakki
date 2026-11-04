@@ -15,6 +15,79 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
+import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
+
+const FogFields = ({
+	value,
+	onChangeFn,
+}: {
+	readonly value?: AtmosphereFogSchema.Type;
+	readonly onChangeFn: (fog: AtmosphereFogSchema.Type) => void;
+}) => {
+	const fog = value ?? {
+		ambientColor: "#D9E4EC",
+		density: 0,
+		height: 0.6,
+	};
+	return (
+		<StudioFormSection
+			title="Ground mist"
+			variant="secondary"
+			description="Low mist lit by the current ambient and colored Item lights. Follows this phase and every atmosphere transition; Items do not shadow the mist."
+		>
+			<div
+				className="grid grid-cols-3 gap-4"
+				data-ui="AtmosphereFogFields"
+			>
+				<StudioValueField
+					label="Ambient color"
+					description="Independent fog ambient color, at the Board ambient intensity. Lamps add their own colors directly."
+				>
+					<input
+						type="color"
+						title="Choose fog color"
+						value={fog.ambientColor}
+						className={`${StudioInputClassName} cursor-pointer p-1`}
+						onChange={(event) =>
+							onChangeFn({
+								...fog,
+								ambientColor: event.currentTarget.value.toUpperCase(),
+							})
+						}
+					/>
+				</StudioValueField>
+				<StudioNumberControl
+					label="Density"
+					description="Density at ground level. 0 turns the mist off."
+					value={fog.density}
+					min={0}
+					max={2}
+					step={0.01}
+					onChangeFn={(density) =>
+						onChangeFn({
+							...fog,
+							density,
+						})
+					}
+				/>
+				<StudioNumberControl
+					label="Height (cells)"
+					description="Density smoothly falls to zero at this height above the floor."
+					value={fog.height}
+					min={0.05}
+					max={4}
+					step={0.05}
+					onChangeFn={(height) =>
+						onChangeFn({
+							...fog,
+							height,
+						})
+					}
+				/>
+			</div>
+		</StudioFormSection>
+	);
+};
 
 const ambientSections = [
 	{
@@ -160,6 +233,15 @@ const LightingFrameFields = ({
 				</StudioFormSection>
 			);
 		})}
+		<FogFields
+			value={value.fog}
+			onChangeFn={(fog) =>
+				onChangeFn({
+					...value,
+					fog,
+				})
+			}
+		/>
 		<BoardOcclusionField
 			color={value.boardOcclusionColor}
 			onChangeFn={(boardOcclusionColor) =>
@@ -305,6 +387,7 @@ export const AtmosphereLightingFields = ({
 					maxBrightness: off.maxBrightness,
 					background: off.background,
 					boardOcclusionColor: off.boardOcclusionColor,
+					fog: off.fog,
 				}),
 			)
 			.exhaustive();
@@ -316,6 +399,7 @@ export const AtmosphereLightingFields = ({
 					maxBrightness: frame.maxBrightness,
 					background: frame.background,
 					boardOcclusionColor: frame.boardOcclusionColor,
+					fog: frame.fog,
 					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({
@@ -383,6 +467,15 @@ export const AtmosphereLightingFields = ({
 									}
 								/>
 
+								<FogFields
+									value={off.fog}
+									onChangeFn={(fog) =>
+										onChangeFn({
+											...off,
+											fog,
+										})
+									}
+								/>
 								<BoardOcclusionField
 									color={off.boardOcclusionColor}
 									onChangeFn={(boardOcclusionColor) =>

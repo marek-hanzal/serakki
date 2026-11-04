@@ -30,7 +30,7 @@ describe("held Move interaction target", () => {
 			const sourceActor = createActor(source);
 			const targetActor = createActor(target);
 			targetActor.dragging = true;
-			targetActor.container.position.set(700, 800);
+			targetActor.container.position.set(700, 800, 0);
 			const harness = createReconcilerHarness({
 				actor: sourceActor,
 			});

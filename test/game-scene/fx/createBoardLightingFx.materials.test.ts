@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
@@ -9,7 +9,7 @@ import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStore
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import {
 	createHarnessFn,
@@ -76,9 +76,9 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	});
 	receiver.updateFn(receiverItem, 512);
 	advanced.updateFn(advancedItem, 512);
-	advanced.actor.container.y = 512;
+	advanced.actor.container.position.y = 512;
 	lamp.updateFn(lamp.actor.item, 512);
-	lamp.actor.container.x = 512;
+	lamp.actor.container.position.x = 512;
 	await vi.waitFor(() => {
 		expect(receiver.actor.currentVisual.textureState).toBe("ready");
 		expect(advanced.actor.currentVisual.textureState).toBe("ready");
@@ -90,8 +90,8 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	const advancedUpdate = vi
 		.spyOn(advanced.actor.currentVisual.primaryLighting, "updateFx")
 		.mockReturnValue(Effect.void);
-	const stage = new Container();
-	stage.addChild(receiver.actor.container, advanced.actor.container, lamp.actor.container);
+	const stage = new Group();
+	stage.add(receiver.actor.container, advanced.actor.container, lamp.actor.container);
 	const store = Effect.runSync(createMainActorStoreFx());
 	Effect.runSync(store.setActorFx(receiver.actor));
 	Effect.runSync(store.setActorFx(advanced.actor));
@@ -117,22 +117,29 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			time: 0,
 			readEnvironmentFn: () => ({}),
 			application: {
-				app: {
-					screen: {
-						width: 1280,
-						height: 720,
-					},
-					renderer: {
-						resolution: 1,
-					},
+				screen: {
+					width: 1280,
+					height: 720,
+				},
+				view: {
+					x: 0,
+					y: 0,
+					scale: 1,
+				},
+				billboardQuaternion: new Quaternion(),
+				atmosphereFog: {
+					updateFx: () => Effect.void,
+					closeFx: Effect.void,
+				},
+				atmosphereBloom: {
+					updateFx: () => Effect.void,
 				},
 				stage,
 				frames,
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This native fixture supplies only viewport data; the unrelated GPU light field is mocked.
-			} as unknown as PixiApplicationOwner,
+			} as unknown as SceneApplication,
 			surface: {
-				lightingContainer: new Container(),
-				bloomContainer: new Container(),
+				ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 				readLayoutFn: () => ({
 					kind: "board",
 					cellSize: 512,
@@ -211,14 +218,23 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(enabledPrimary.mock.lastCall?.[0].surface).toBeDefined();
 		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		receiver.actor.dragging = true;
+		prepareFn();
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
+		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
+			advanced.actor.currentVisual.badge.renderOrder,
+		);
+		receiver.actor.dragging = false;
+		prepareFn();
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);
 	} finally {
 		Effect.runSync(lighting.closeFx);
 		Effect.runSync(destroyTileActorFx(receiver.actor));
 		Effect.runSync(destroyTileActorFx(advanced.actor));
 		Effect.runSync(destroyTileActorFx(lamp.actor));
 		Effect.runSync(sources.closeFx);
-		stage.destroy({
-			children: true,
-		});
+		stage.clear();
 	}
 });

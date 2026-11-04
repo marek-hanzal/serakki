@@ -1,9 +1,8 @@
 import { Effect } from "effect";
-import { Container, Graphics, type RenderLayer } from "pixi.js";
-
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2 } from "three/webgpu";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -13,97 +12,78 @@ export namespace createTileActorFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly textures: TextureStore;
-		readonly foregroundLayer?: RenderLayer;
-		readonly occlusionLayer?: RenderLayer;
-		readonly glowLayer?: RenderLayer;
 	}
 }
-
 let nextActorInstance = 0;
 
-/** Creates one retained native Pixi actor; async textures are generation guarded. */
-export const createTileActorFx = Effect.fn("createTileActorFx")(
-	({
+/** One native actor retains identity while logical faces load and crossfade. */
+export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
+	frames,
+	item,
+	palette,
+	textures,
+}: createTileActorFx.Props): Effect.fn.Return<TileActor> {
+	const instanceId = `tile:${++nextActorInstance}`;
+	const container = new Group();
+	container.name = `TileActor:${item.id}:${instanceId}`;
+	const lifecycleLayer = new Group(),
+		hoverLayer = new Group(),
+		visualLayer = new Group();
+	const progressBar = new Mesh(
+		new PlaneGeometry(1, 1),
+		new MeshBasicMaterial({
+			fog: false,
+			transparent: true,
+			depthWrite: false,
+			depthTest: false,
+			toneMapped: false,
+		}),
+	);
+	progressBar.visible = false;
+	progressBar.layers.set(1);
+	progressBar.renderOrder = 10000;
+	const currentVisual = yield* createActorVisualFx({
 		frames,
 		item,
 		palette,
+		size: 0,
 		textures,
-		foregroundLayer,
-		occlusionLayer,
-		glowLayer,
-	}: createTileActorFx.Props) =>
-		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
-			nextActorInstance += 1;
-			const instanceId = `pixi-tile:${nextActorInstance}`;
-			const container = new Container({
-				eventMode: "static",
-				label: `TileActor:${item.id}:${instanceId}`,
-			});
-			container.cursor = readActorCursorFn({
-				phase: "idle",
-				item: item,
-			});
-			const lifecycleLayer = new Container({
-				eventMode: "none",
-				label: `TileActorLifecycle:${item.id}:${instanceId}`,
-			});
-			const hoverLayer = new Container({
-				eventMode: "none",
-				label: `TileActorHover:${item.id}:${instanceId}`,
-			});
-			const visualLayer = new Container({
-				eventMode: "none",
-				label: `TileActorVisualLayer:${item.id}:${instanceId}`,
-			});
-			const progressBar = new Graphics({
-				eventMode: "none",
-				label: `TileActorProgress:${item.id}:${instanceId}`,
-			});
-			progressBar.visible = false;
-			const currentVisual = yield* createActorVisualFx({
-				frames,
-				item,
-				palette,
-				size: 0,
-				textures,
-				foregroundLayer,
-				occlusionLayer,
-				glowLayer,
-			});
-			const visuals = new Set([
-				currentVisual,
-			]);
-			visualLayer.addChild(currentVisual.container);
-			hoverLayer.addChild(visualLayer, progressBar);
-			lifecycleLayer.addChild(hoverLayer);
-			container.addChild(lifecycleLayer);
-			foregroundLayer?.attach(progressBar);
-
-			return {
-				instanceId,
-				container,
-				lifecycleLayer,
-				hoverLayer,
-				visualLayer,
-				progressBar,
-				visuals,
-				foregroundLayer,
-				occlusionLayer,
-				glowLayer,
-				currentVisual,
-				pendingVisual: null,
-				item,
-				size: 0,
-				visualTransitionGeneration: 0,
-				dragging: false,
-				dragOcclusion: 0,
-				dragOffsetX: 0,
-				dragOffsetY: 0,
-				onPointerDownFn: null,
-				onPointerEnterFn: null,
-				onPointerLeaveFn: null,
-			} satisfies PixiTileActor;
+	});
+	visualLayer.add(currentVisual.container);
+	hoverLayer.add(visualLayer, progressBar);
+	lifecycleLayer.add(hoverLayer);
+	container.add(lifecycleLayer);
+	return {
+		instanceId,
+		container,
+		lifecycleLayer,
+		hoverLayer,
+		visualLayer,
+		progressBar,
+		visuals: new Set([
+			currentVisual,
+		]),
+		currentVisual,
+		pendingVisual: null,
+		item,
+		size: 0,
+		grabOffset: new Vector2(),
+		opacity: 1,
+		assistanceOpacity: 1,
+		feedbackOpacity: 1,
+		closed: false,
+		interactive: true,
+		cursor: readActorCursorFn({
+			phase: "idle",
+			item,
 		}),
-);
+		visualTransitionGeneration: 0,
+		dragging: false,
+		dragOcclusion: 0,
+		dragOffsetX: 0,
+		dragOffsetY: 0,
+		onPointerDownFn: null,
+	} satisfies TileActor;
+});

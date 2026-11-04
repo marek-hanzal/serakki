@@ -35,8 +35,11 @@ describe("main drag Worker gesture", () => {
 				},
 			},
 		]);
-		expect(mounted.stage.container.listenerCount("globalpointermove")).toBe(0);
-		expect(mounted.actor.container.listenerCount("pointerdown")).toBe(0);
+		expect(mounted.removeCanvasListener).toHaveBeenCalledWith(
+			"pointermove",
+			expect.any(Function),
+		);
+		expect(mounted.actor.onPointerDownFn).toBeNull();
 	});
 
 	it("sends final target explicitly while same-identity metadata refresh stays inside Worker", async () => {

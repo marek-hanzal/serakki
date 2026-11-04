@@ -1,10 +1,10 @@
 import type { Effect } from "effect";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 export interface CursorGrabMotion {
-	readonly finishFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+	readonly finishFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	readonly startFx: (
-		actor: PixiTileActor,
+		actor: TileActor,
 		pointer: {
 			readonly x: number;
 			readonly y: number;

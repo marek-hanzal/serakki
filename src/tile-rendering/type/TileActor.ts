@@ -1,25 +1,28 @@
+import type { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2 } from "three/webgpu";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { Container, FederatedPointerEvent, Graphics, RenderLayer } from "pixi.js";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
-export interface PixiTileActor {
+/** Retained physical actor. Opacity channels are presentation state, independent of gameplay. */
+export interface TileActor {
 	readonly instanceId: IdSchema.Type;
-	readonly container: Container;
-	readonly lifecycleLayer: Container;
-	readonly hoverLayer: Container;
-	readonly visualLayer: Container;
-	readonly progressBar: Graphics;
+	readonly container: Group;
+	readonly lifecycleLayer: Group;
+	readonly hoverLayer: Group;
+	readonly visualLayer: Group;
+	readonly progressBar: Mesh<PlaneGeometry, MeshBasicMaterial>;
 	readonly visuals: Set<ActorVisual>;
-	readonly foregroundLayer?: RenderLayer;
-	readonly occlusionLayer?: RenderLayer;
-	readonly glowLayer?: RenderLayer;
+	readonly grabOffset: Vector2;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;
 	size: number;
-	/** Applied progress geometry stays actor-owned while a replacement face is loading. */
+	opacity: number;
+	assistanceOpacity: number;
+	feedbackOpacity: number;
+	closed: boolean;
+	interactive: boolean;
+	cursor: string;
 	progressLayout?: {
 		readonly x: number;
 		readonly y: number;
@@ -34,7 +37,5 @@ export interface PixiTileActor {
 	dragOcclusion: number;
 	dragOffsetX: number;
 	dragOffsetY: number;
-	onPointerDownFn: ((event: FederatedPointerEvent) => void) | null;
-	onPointerEnterFn: ((event: FederatedPointerEvent) => void) | null;
-	onPointerLeaveFn: ((event: FederatedPointerEvent) => void) | null;
+	onPointerDownFn: ((event: PointerEvent) => void) | null;
 }

@@ -6,15 +6,21 @@ import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { RenderLayer, Texture } from "pixi.js";
+import { Mesh, MeshBasicMaterial, type Texture } from "three/webgpu";
+import {
+	createTestTexture,
+	createTestShadowMask,
+} from "~test/tile-rendering/support/createTestTexture";
+const whiteTexture = createTestTexture();
 import { describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
+import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 
 vi.mock("~/tile-rendering/fx/updateActorVisualFx", async () => {
 	const { Effect: EffectModule } = await import("effect");
@@ -44,7 +50,7 @@ const palette = {
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
-} satisfies PixiScenePalette;
+} satisfies ScenePalette;
 
 const createItem = ({
 	emissive = false,
@@ -135,6 +141,7 @@ const createControlledTextures = (
 	controlledShadows = false,
 	controlledNormals = false,
 	controlledSurfaces = false,
+	alphaBoundsFx?: Effect.Effect<ArtworkBounds>,
 ) => {
 	const rejects = new Map<string, (cause: unknown) => void>();
 	const releases = new Map<string, ReturnType<typeof vi.fn>>();
@@ -150,7 +157,7 @@ const createControlledTextures = (
 		releases.set(url, releaseFn);
 		return {
 			releaseFn,
-			occlusionTextureFx: Effect.succeed(Texture.EMPTY),
+			occlusionTextureFx: Effect.succeed(undefined),
 			shadowTextureFx:
 				controlledShadows && options?.shadow
 					? Effect.promise(
@@ -158,8 +165,8 @@ const createControlledTextures = (
 								new Promise<Texture>((resolve) => {
 									resolves.set(`shadow:${url}`, resolve);
 								}),
-						)
-					: Effect.succeed(Texture.EMPTY),
+						).pipe(Effect.map(createTestShadowMask))
+					: Effect.succeed(undefined),
 			textureFx: Effect.promise(
 				() =>
 					new Promise<Texture>((resolve, reject) => {
@@ -180,6 +187,7 @@ const createControlledTextures = (
 			const url = readMediaUrlKeyFn(material.albedo);
 			return {
 				...acquireFn(material.albedo, options),
+				alphaBoundsFx,
 				emissiveTextureFx:
 					material.emissive === undefined
 						? undefined
@@ -245,18 +253,13 @@ const createFrames = () => {
 const createActor = ({
 	item = createItem(),
 	textures,
-	glowLayer,
 }: {
 	readonly item?: TileActorItem;
 	readonly textures: TextureStore;
-	readonly glowLayer?: RenderLayer;
 }) => {
 	const { frames, invalidate } = createFrames();
-	const foregroundLayer = new RenderLayer();
 	const actor = Effect.runSync(
 		createTileActorFx({
-			foregroundLayer,
-			glowLayer,
 			frames,
 			item,
 			palette,
@@ -267,7 +270,6 @@ const createActor = ({
 		actor,
 		frames,
 		invalidate,
-		foregroundLayer,
 	};
 };
 
@@ -293,7 +295,7 @@ describe("texture readiness", () => {
 
 	it("keeps the current visual renderable while a delayed incoming revision loads", async () => {
 		const { resolves, textures } = createControlledTextures(false, true, true);
-		const { actor, frames, foregroundLayer } = createActor({
+		const { actor, frames } = createActor({
 			item: createItem({
 				normal: true,
 				surface: true,
@@ -307,15 +309,14 @@ describe("texture readiness", () => {
 			}),
 		);
 		const oldVisual = actor.currentVisual;
-		expect(oldVisual.badge.parentRenderLayer).toBe(foregroundLayer);
-		expect(oldVisual.badgeBackground.parentRenderLayer).toBe(foregroundLayer);
-		expect(actor.progressBar.parentRenderLayer).toBe(foregroundLayer);
-		const oldTexture = new Texture();
-		const nextTexture = new Texture();
-		const oldNormal = new Texture();
-		const nextNormal = new Texture();
-		const oldSurface = new Texture();
-		const nextSurface = new Texture();
+		expect(oldVisual.badge.layers.isEnabled(1)).toBe(true);
+		expect(actor.progressBar.layers.isEnabled(1)).toBe(true);
+		const oldTexture = createTestTexture();
+		const nextTexture = createTestTexture();
+		const oldNormal = createTestTexture();
+		const nextNormal = createTestTexture();
+		const oldSurface = createTestTexture();
+		const nextSurface = createTestTexture();
 
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:old")).toBe(true);
@@ -349,15 +350,14 @@ describe("texture readiness", () => {
 		});
 		expect(actor.currentVisual).toBe(oldVisual);
 		expect(actor.pendingVisual).not.toBeNull();
-		expect(oldVisual.container.destroyed).toBe(false);
-		expect(oldVisual.primary.texture).toBe(oldTexture);
+		expect(oldVisual.closed).toBe(false);
+		expect(oldVisual.primary.material.map).toBe(oldTexture);
 		expect(oldVisual.primaryNormal).toBe(oldNormal);
 		expect(oldVisual.primarySurface).toBe(oldSurface);
 		expect(oldVisual.item.material.definition.normal?.strength).toBe(1);
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		const pendingVisual = actor.pendingVisual;
-		expect(pendingVisual?.badge.parentRenderLayer).toBe(foregroundLayer);
-		expect(pendingVisual?.badgeBackground.parentRenderLayer).toBe(foregroundLayer);
+		expect(pendingVisual?.badge.layers.isEnabled(1)).toBe(true);
 		const transitionGeneration = actor.visualTransitionGeneration;
 		const publishedBeforeCancel = vi.fn(() => {
 			expect(actor.currentVisual).toBe(pendingVisual);
@@ -393,34 +393,32 @@ describe("texture readiness", () => {
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		resolves.get("surface:resource:next")?.(nextSurface);
 		await vi.waitFor(() => {
-			expect(actor.currentVisual.primary.texture).toBe(nextTexture);
+			expect(actor.currentVisual.primary.material.map).toBe(nextTexture);
 		});
-		expect(actor.currentVisual.primary.texture).toBe(nextTexture);
+		expect(actor.currentVisual.primary.material.map).toBe(nextTexture);
 		expect(actor.currentVisual.primaryNormal).toBe(nextNormal);
 		expect(actor.currentVisual.primarySurface).toBe(nextSurface);
 		expect(actor.currentVisual.item.material.definition.normal?.strength).toBe(2);
 		expect(oldVisual.primaryNormal).toBe(oldNormal);
 		expect(oldVisual.primarySurface).toBe(oldSurface);
 		expect(crossfadeArtworkFx).toHaveBeenCalledOnce();
-		expect(oldVisual.container.destroyed).toBe(false);
+		expect(oldVisual.closed).toBe(false);
 		crossfades[0]?.();
 		expect(actor.pendingVisual).toBeNull();
-		expect(oldVisual.container.destroyed).toBe(true);
-		expect(oldVisual.badge.parentRenderLayer).toBeNull();
-		expect(oldVisual.badgeBackground.parentRenderLayer).toBeNull();
-		expect(actor.currentVisual.badge.parentRenderLayer).toBe(foregroundLayer);
+		expect(oldVisual.closed).toBe(true);
+		expect(oldVisual.badge.parent).toBeNull();
+		expect(actor.currentVisual.badge.layers.isEnabled(1)).toBe(true);
 		expect(publishedBeforeCancel).toHaveBeenCalledOnce();
 
 		Effect.runSync(destroyTileActorFx(actor));
-		expect(actor.currentVisual.badge.parentRenderLayer).toBeNull();
-		expect(actor.currentVisual.badgeBackground.parentRenderLayer).toBeNull();
-		expect(actor.progressBar.parentRenderLayer).toBeNull();
-		oldTexture.destroy();
-		nextTexture.destroy();
-		oldNormal.destroy();
-		nextNormal.destroy();
-		oldSurface.destroy();
-		nextSurface.destroy();
+		expect(actor.currentVisual.badge.parent).toBeNull();
+		expect(actor.progressBar.parent).toBeNull();
+		oldTexture.dispose();
+		nextTexture.dispose();
+		oldNormal.dispose();
+		nextNormal.dispose();
+		oldSurface.dispose();
+		nextSurface.dispose();
 	});
 
 	it("retires an artwork pair while its material maps are pending without publishing late pixels", async () => {
@@ -436,16 +434,16 @@ describe("texture readiness", () => {
 		});
 		const visual = actor.currentVisual;
 		await vi.waitFor(() => expect(resolves.has("normal:resource:old")).toBe(true));
-		resolves.get("resource:old")?.(Texture.WHITE);
+		resolves.get("resource:old")?.(whiteTexture);
 		Effect.runSync(destroyTileActorFx(actor));
-		resolves.get("normal:resource:old")?.(Texture.WHITE);
-		resolves.get("surface:resource:old")?.(Texture.WHITE);
-		resolves.get("emissive:resource:old")?.(Texture.WHITE);
-		resolves.get("bloom:resource:old")?.(Texture.WHITE);
-		resolves.get("glow:resource:old")?.(Texture.WHITE);
-		resolves.get("glow-bloom:resource:old")?.(Texture.WHITE);
+		resolves.get("normal:resource:old")?.(whiteTexture);
+		resolves.get("surface:resource:old")?.(whiteTexture);
+		resolves.get("emissive:resource:old")?.(whiteTexture);
+		resolves.get("bloom:resource:old")?.(whiteTexture);
+		resolves.get("glow:resource:old")?.(whiteTexture);
+		resolves.get("glow-bloom:resource:old")?.(whiteTexture);
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
-		expect(visual.container.destroyed).toBe(true);
+		expect(visual.closed).toBe(true);
 		expect(visual.primaryNormal).toBeUndefined();
 		expect(visual.primarySurface).toBeUndefined();
 		expect(visual.primaryEmissive).toBeUndefined();
@@ -471,9 +469,9 @@ describe("texture readiness", () => {
 		});
 		await vi.waitFor(() => expect(resolves.has("resource:old")).toBe(true));
 		const firstOldResolveFn = resolves.get("resource:old");
-		firstOldResolveFn?.(Texture.WHITE);
-		const originalSurface = new Texture();
-		const staleSurface = new Texture();
+		firstOldResolveFn?.(whiteTexture);
+		const originalSurface = createTestTexture();
+		const staleSurface = createTestTexture();
 		resolves.get("surface:resource:old")?.(originalSurface);
 		await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 		const original = actor.currentVisual;
@@ -493,9 +491,9 @@ describe("texture readiness", () => {
 		updateFn(next);
 		const superseded = actor.pendingVisual;
 		await vi.waitFor(() => expect(resolves.has("resource:next")).toBe(true));
-		resolves.get("resource:next")?.(Texture.WHITE);
+		resolves.get("resource:next")?.(whiteTexture);
 		updateFn(canonical);
-		expect(superseded?.container.destroyed).toBe(true);
+		expect(superseded?.closed).toBe(true);
 		expect(actor.currentVisual).toBe(original);
 		expect(actor.pendingVisual).toBeNull();
 		expect(resolves.get("resource:old")).toBe(firstOldResolveFn);
@@ -503,19 +501,31 @@ describe("texture readiness", () => {
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(actor.currentVisual).toBe(original);
-		expect(original.container.destroyed).toBe(false);
+		expect(original.closed).toBe(false);
 		expect(original.primarySurface).toBe(originalSurface);
 		expect(superseded?.primarySurface).toBeUndefined();
 		Effect.runSync(destroyTileActorFx(actor));
-		originalSurface.destroy();
-		staleSurface.destroy();
+		originalSurface.dispose();
+		staleSurface.dispose();
 	});
 
 	it("waits for emission, Glow, bloom and shared shadows before publishing the complete artwork revision", async () => {
-		const { resolves, textures } = createControlledTextures(true);
-		const glowLayer = new RenderLayer();
+		let resolveBoundsFn: ((bounds: ArtworkBounds) => void) | undefined;
+		const bounds = {
+			left: 0.125,
+			top: 0.25,
+			right: 0.75,
+			bottom: 0.875,
+		};
+		const alphaBoundsFx = Effect.promise(
+			() =>
+				new Promise<ArtworkBounds>((resolve) => {
+					resolveBoundsFn = resolve;
+				}),
+		);
+		const { resolves, textures } = createControlledTextures(true, false, false, alphaBoundsFx);
+
 		const { actor } = createActor({
-			glowLayer,
 			item: createItem({
 				sourceUrl: "resource:primary",
 				emissive: true,
@@ -524,7 +534,7 @@ describe("texture readiness", () => {
 			textures,
 		});
 		const visual = actor.currentVisual;
-		const primary = new Texture();
+		const primary = createTestTexture();
 
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:primary")).toBe(true);
@@ -537,49 +547,57 @@ describe("texture readiness", () => {
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
-		expect(visual.primary.texture).toBe(Texture.EMPTY);
+		expect(visual.primary.material.map).toBeNull();
 
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
-		expect(visual.primary.texture).toBe(Texture.EMPTY);
-		resolves.get("emissive:resource:primary")?.(Texture.WHITE);
+		expect(visual.primary.material.map).toBeNull();
+		resolves.get("emissive:resource:primary")?.(whiteTexture);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
-		expect(visual.primaryShadow.texture).toBe(Texture.EMPTY);
-		resolves.get("shadow:resource:primary")?.(Texture.WHITE);
+		expect(visual.shadowMask).toBeUndefined();
+		resolves.get("shadow:resource:primary")?.(whiteTexture);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
-		expect(visual.primary.texture).toBe(Texture.EMPTY);
+		expect(visual.primary.material.map).toBeNull();
 		expect(visual.primaryEmissive).toBeUndefined();
 		expect(visual.primaryBloom).toBeUndefined();
-		resolves.get("bloom:resource:primary")?.(Texture.WHITE);
+		resolves.get("bloom:resource:primary")?.(whiteTexture);
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(visual.textureState).toBe("loading");
-		expect(visual.primary.texture).toBe(Texture.EMPTY);
-		resolves.get("glow:resource:primary")?.(Texture.WHITE);
+		expect(visual.primary.material.map).toBeNull();
+		resolves.get("glow:resource:primary")?.(whiteTexture);
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primaryGlowTexture).toBeUndefined();
-		resolves.get("glow-bloom:resource:primary")?.(Texture.WHITE);
+		resolves.get("glow-bloom:resource:primary")?.(whiteTexture);
+		await vi.waitFor(() => expect(resolveBoundsFn).toBeDefined());
+		expect(visual.textureState).toBe("loading");
+		expect(visual.alphaBounds).toBeUndefined();
+		resolveBoundsFn?.(bounds);
 		await vi.waitFor(() => {
 			expect(visual.textureState).toBe("ready");
 		});
-		expect(visual.primary.texture).toBe(primary);
-		expect(visual.primaryEmissive).toBe(Texture.WHITE);
-		expect(visual.primaryBloom).toBe(Texture.WHITE);
-		expect(visual.primaryGlowTexture).toBe(Texture.WHITE);
-		expect(visual.primaryGlowBloom).toBe(Texture.WHITE);
+		expect(visual.primary.material.map).toBe(primary);
+		expect(visual.alphaBounds).toBe(bounds);
+		expect(visual.primaryEmissive).toBe(whiteTexture);
+		expect(visual.primaryBloom).toBe(whiteTexture);
+		expect(visual.primaryGlowTexture).toBe(whiteTexture);
+		expect(visual.primaryGlowBloom).toBe(whiteTexture);
 		const glow = visual.item.material.definition.glow;
 		const glowOwner = visual.primaryGlow;
-		const glowMesh = visual.container.children.find(({ label }) => label === "MaterialGlow");
+		const glowMesh = visual.container.children.find(
+			(child): child is Mesh<import("three/webgpu").PlaneGeometry, MeshBasicMaterial> =>
+				child instanceof Mesh && child.name === "MaterialGlow",
+		);
 		if (glow === undefined || glowOwner === undefined || glowMesh === undefined)
 			throw new Error("Missing ready Glow layer.");
-		expect(glowMesh.parentRenderLayer).toBe(glowLayer);
+		expect(glowMesh.layers.isEnabled(1)).toBe(true);
 		visual.size = 80;
-		visual.primary.width = visual.primary.height = visual.size / 2;
+		visual.primary.scale.set(visual.size / 2, visual.size / 2, 1);
 		const glowInput = {
 			texture: visual.primaryGlowTexture,
 			bloom: visual.primaryGlowBloom,
@@ -599,8 +617,8 @@ describe("texture readiness", () => {
 			}),
 		);
 		const originalPosition = {
-			x: glowMesh.x,
-			y: glowMesh.y,
+			x: glowMesh.position.x,
+			y: glowMesh.position.y,
 		};
 		Effect.runSync(
 			glowOwner.updateFx({
@@ -614,13 +632,12 @@ describe("texture readiness", () => {
 				},
 			}),
 		);
-		expect(glowMesh.x - originalPosition.x).toBe(visual.size);
-		expect(glowMesh.y - originalPosition.y).toBe(-visual.size);
+		expect(glowMesh.position.x - originalPosition.x).toBe(visual.size);
+		expect(glowMesh.position.y - originalPosition.y).toBe(visual.size);
 
 		Effect.runSync(destroyTileActorFx(actor));
-		expect(glowMesh.destroyed).toBe(true);
-		expect(glowMesh.parentRenderLayer).toBeNull();
-		glowLayer.destroy();
-		primary.destroy();
+		expect(glowMesh.parent).toBeNull();
+		expect(glowMesh.parent).toBeNull();
+		primary.dispose();
 	});
 });

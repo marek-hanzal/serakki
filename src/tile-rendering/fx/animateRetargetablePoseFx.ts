@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
@@ -21,7 +21,7 @@ export const animateRetargetablePoseFx = Effect.fn("animateRetargetablePoseFx")(
 	readTargetFn,
 	target,
 }: {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly animator: ActorAnimator;
 	readonly curve?: AnimationDriver.Curve;
 	readonly durationMs: number;
@@ -41,8 +41,8 @@ export const animateRetargetablePoseFx = Effect.fn("animateRetargetablePoseFx")(
 	const readPoseFn = yield* createRetargetablePoseSamplerFx({
 		from: {
 			scale: actor.container.scale.x,
-			x: actor.container.x,
-			y: actor.container.y,
+			x: actor.container.position.x,
+			y: actor.container.position.y,
 		},
 		readTargetFn: readTargetPoseFn,
 	});

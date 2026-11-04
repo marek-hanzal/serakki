@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { BufferImageSource, Texture } from "pixi.js";
+import { DataTexture, LinearFilter, RGBAFormat, UnsignedByteType } from "three/webgpu";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -66,16 +66,18 @@ export const createMaterialSurfaceTextureFx = Effect.fn("createMaterialSurfaceTe
 							);
 						}
 					}
-					return new Texture({
-						source: new BufferImageSource({
-							resource: pixels,
-							width,
-							height,
-							format: "rgba8unorm",
-							alphaMode: "no-premultiply-alpha",
-							scaleMode: "linear",
-						}),
-					});
+					const texture = new DataTexture(
+						pixels,
+						width,
+						height,
+						RGBAFormat,
+						UnsignedByteType,
+					);
+					texture.generateMipmaps = false;
+					texture.flipY = true;
+					texture.minFilter = texture.magFilter = LinearFilter;
+					texture.needsUpdate = true;
+					return texture;
 				});
 			}),
 		),

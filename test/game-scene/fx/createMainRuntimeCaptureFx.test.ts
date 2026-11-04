@@ -167,7 +167,7 @@ describe("settled Board capture", () => {
 		scheduled.runNextFn();
 		expect(state.captureExtract).not.toHaveBeenCalled();
 		state.boardSettled = true;
-		actor.hoverLayer.scale.set(1.08);
+		actor.hoverLayer.scale.setScalar(1.08);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");
 		expect(state.captureExtract).toHaveBeenCalledOnce();

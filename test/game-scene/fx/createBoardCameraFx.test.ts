@@ -4,14 +4,14 @@ import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 // @vitest-environment jsdom
 
 import { Cause, Clock, Effect, Exit } from "effect";
-import { Container } from "pixi.js";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
@@ -36,13 +36,13 @@ const mountFn = (
 		SurfaceLayout,
 		...SurfaceLayout[],
 	],
-	readPointFn?: PixiApplicationOwner["readCanvasPointFn"],
+	readPointFn?: SceneApplication["readCanvasPointFn"],
 	cancelInteractionFx?: Effect.Effect<void>,
 	edgePan?: boolean,
 ) => {
 	const canvas = document.createElement("canvas");
 	const host = document.createElement("div");
-	host.dataset.ui = "PixiBoardSurface";
+	host.dataset.ui = "BoardSurface";
 	host.append(canvas);
 	document.body.append(host);
 	const focusFn = vi.spyOn(document, "hasFocus").mockReturnValue(true);
@@ -55,10 +55,23 @@ const mountFn = (
 		captured = null;
 	};
 	vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 40, 1000, 800));
-	const stage = new Container();
+	const stage = {
+		x: 0,
+		y: 0,
+		scale: 1,
+	};
+	const projectFn = ({ x, y }: { x: number; y: number }) => ({
+		x: stage.x + x * stage.scale,
+		y: stage.y + y * stage.scale,
+	});
+	const unprojectFn = ({ x, y }: { x: number; y: number }) => ({
+		x: (x - stage.x) / stage.scale,
+		y: (y - stage.y) / stage.scale,
+	});
 	const cancelFn = vi.fn();
 	const refreshHoverAtFn = vi.fn();
 	const refreshPointerFn = vi.fn();
+	const updateViewFn = vi.fn();
 	const blockFn = vi.fn();
 	const screen = {
 		width: 1000,
@@ -74,11 +87,12 @@ const mountFn = (
 			dragThreshold: 5,
 			edgePan,
 			application: {
-				app: {
-					canvas,
-					screen,
-				},
-				stage,
+				canvas,
+				screen,
+				view: stage,
+				updateViewFx: Effect.sync(updateViewFn),
+				projectFn,
+				readProjectedBoundsFn: (bounds: SurfaceLayout) => bounds,
 				readCanvasPointFn:
 					readPointFn ??
 					((clientX: number, clientY: number) =>
@@ -108,8 +122,8 @@ const mountFn = (
 							resizeFn = () => {};
 						};
 					}),
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: Camera exercises canvas geometry and frame scheduling only; constructing a real Pixi Application requires a renderer unavailable in jsdom.
-			} as unknown as PixiApplicationOwner,
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: Camera exercises canvas geometry and frame scheduling only; native GPU composition is validated separately.
+			} as unknown as SceneApplication,
 			drag: {
 				cancelInteractionFx: cancelInteractionFx ?? Effect.sync(cancelFn),
 				refreshHoverAtFx: (pointer) => Effect.sync(() => refreshHoverAtFn(pointer)),
@@ -147,7 +161,6 @@ const mountFn = (
 	cleanup.push(() => {
 		Effect.runSync(camera.closeFx);
 		host.remove();
-		stage.destroy();
 	});
 	const pointerFn = (type: string, x: number, y: number, button = 2, buttons = 0) => {
 		const event = new MouseEvent(type, {
@@ -178,6 +191,8 @@ const mountFn = (
 			}),
 		);
 	return {
+		projectFn,
+		unprojectFn,
 		focusFn,
 		inputFn: (detail: unknown) =>
 			canvas.dispatchEvent(
@@ -204,6 +219,7 @@ const mountFn = (
 		cancelFn,
 		refreshHoverAtFn,
 		refreshPointerFn,
+		updateViewFn,
 		pointerFn,
 		wheelFn,
 		resizeFn: () => resizeFn(),
@@ -234,26 +250,38 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 		const initial = {
 			x: mounted.stage.x,
 			y: mounted.stage.y,
-			scale: mounted.stage.scale.x,
+			scale: mounted.stage.scale,
 		};
 		mounted.wheelFn();
 		mounted.pointerFn("pointerdown", 100, 100);
 		mounted.pointerFn("pointermove", 200, 200);
+		const from = {
+			...mounted.stage,
+		};
 		window.dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "0",
 				cancelable: true,
 			}),
 		);
+		expect(mounted.stage).toEqual(from);
+		const fit = mounted.tweens.at(-1)!;
+		expect(fit.durationMs).toBe(650);
+		fit.onUpdateFn(0.5);
+		expect(mounted.stage.x).toBeCloseTo((from.x + initial.x) / 2);
+		expect(mounted.stage.y).toBeCloseTo((from.y + initial.y) / 2);
+		expect(mounted.stage.scale).toBeCloseTo((from.scale + initial.scale) / 2);
+		fit.onUpdateFn(1);
+		fit.onCompleteFn?.();
 		expect({
 			x: mounted.stage.x,
 			y: mounted.stage.y,
-			scale: mounted.stage.scale.x,
+			scale: mounted.stage.scale,
 		}).toEqual(initial);
 		mounted.pointerFn("pointermove", 300, 300);
 		expect(mounted.stage.x).toBe(initial.x);
 		mounted.wheelFn();
-		const zoom = mounted.stage.scale.x;
+		const zoom = mounted.stage.scale;
 		const input = document.createElement("input");
 		mounted.canvas.parentElement?.append(input);
 		input.dispatchEvent(
@@ -263,14 +291,14 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 			}),
 		);
 		input.remove();
-		expect(mounted.stage.scale.x).toBe(zoom);
+		expect(mounted.stage.scale).toBe(zoom);
 		Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
 		window.dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "0",
 			}),
 		);
-		expect(mounted.stage.scale.x).toBe(zoom);
+		expect(mounted.stage.scale).toBe(zoom);
 	});
 
 	it("leaves a short right click inert and claims a right drag for camera pan", () => {
@@ -368,7 +396,7 @@ it("shares edge limits with keyboard coasting and right drag, discarding rejecte
 	mounted.pointerFn("pointermove", -100_000, 400, 2, 2);
 	mounted.pointerFn("pointerup", -100_000, 400, 2);
 	const reverseContact = mounted.stage.x;
-	expect(reverseContact).toBe(500 - mainLayout.width * mounted.stage.scale.x);
+	expect(reverseContact).toBe(500 - mainLayout.width * mounted.stage.scale);
 	mounted.frameFn(16);
 	expect(mounted.stage.x).toBeGreaterThan(reverseContact);
 	keyFn("keydown", "0");
@@ -379,7 +407,7 @@ it("shares edge limits with keyboard coasting and right drag, discarding rejecte
 	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
 	mounted.pointerFn("pointermove", -100_000, 400, 2, 2);
 	mounted.pointerFn("pointerup", -100_000, 400, 2);
-	expect(mounted.stage.x).toBe(500 - mainLayout.width * mounted.stage.scale.x);
+	expect(mounted.stage.x).toBe(500 - mainLayout.width * mounted.stage.scale);
 	keyFn("keyup", "d");
 	const edgeContact = mounted.stage.x;
 	mounted.pointerFn("pointermove", 30, 440, 0);
@@ -440,7 +468,7 @@ it("bounds a small offset Board by half its longer dimension through zoom, resiz
 	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
 	mounted.pointerFn("pointermove", 100_000, 100_000, 2, 2);
 	mounted.pointerFn("pointerup", 100_000, 100_000, 2);
-	const boardCenter = mounted.stage.toGlobal({
+	const boardCenter = mounted.projectFn({
 		x: small.x + small.width / 2,
 		y: small.y + small.height / 2,
 	});
@@ -459,13 +487,13 @@ it("bounds a small offset Board by half its longer dimension through zoom, resiz
 			cancelable: true,
 		}),
 	);
-	expect(mounted.stage.scale.x).toBe(1.65);
+	expect(mounted.stage.scale).toBe(1.65);
 	expect(mounted.stage.x + small.x * 1.65).toBeCloseTo(500);
 	expect(mounted.stage.y + small.y * 1.65).toBeCloseTo(400);
 	mounted.screen.width = 1800;
 	mounted.screen.height = 1200;
 	mounted.resizeFn();
-	const resized = mounted.stage.toGlobal({
+	const resized = mounted.projectFn({
 		x: small.x + small.width / 2,
 		y: small.y + small.height / 2,
 	});
@@ -492,18 +520,18 @@ it("bounds a small offset Board by half its longer dimension through zoom, resiz
 			},
 		),
 	);
-	const start = mounted.stage.toGlobal({
-		x: replacement.x + 256,
-		y: replacement.y + 256,
+	const start = mounted.projectFn({
+		x: replacement.x + replacement.width / 2,
+		y: replacement.y + replacement.height / 2,
 	});
 	expect(start.x).toBeGreaterThanOrEqual(0);
 	expect(start.y).toBeGreaterThanOrEqual(0);
 	expect(start.x).toBeLessThanOrEqual(1800);
 	expect(start.y).toBeLessThanOrEqual(1200);
 	mounted.tweens.at(-1)!.onUpdateFn(1);
-	const fitted = mounted.stage.toGlobal({
-		x: replacement.x + 256,
-		y: replacement.y + 256,
+	const fitted = mounted.projectFn({
+		x: replacement.x + replacement.width / 2,
+		y: replacement.y + replacement.height / 2,
 	});
 	expect(fitted.x).toBeCloseTo(900);
 	expect(fitted.y).toBeCloseTo(600);
@@ -522,8 +550,11 @@ describe("Board edge navigation", () => {
 		);
 		const directionFn = vi.fn();
 		mounted.canvas.addEventListener(BoardEdgePanEvent, directionFn);
-		mounted.stage.scale.set(1);
-		mounted.stage.position.set(0, 0);
+		mounted.stage.scale = 1;
+		Object.assign(mounted.stage, {
+			x: 0,
+			y: 0,
+		});
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		mounted.frameFn();
 		expect(mounted.stage.x).toBe(0);
@@ -553,8 +584,11 @@ describe("Board edge navigation", () => {
 		mounted.canvas.addEventListener(BoardEdgePanEvent, (event) => {
 			if (event instanceof CustomEvent) directions.push(event.detail);
 		});
-		mounted.stage.scale.set(1);
-		mounted.stage.position.set(0, 0);
+		mounted.stage.scale = 1;
+		Object.assign(mounted.stage, {
+			x: 0,
+			y: 0,
+		});
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		expect(mounted.edgeFrames.size).toBe(1);
 		expect(directions).toEqual([
@@ -593,13 +627,19 @@ describe("Board edge navigation", () => {
 		const mounted = mountFn([
 			mainLayout,
 		]);
-		mounted.stage.scale.set(1);
-		mounted.stage.position.set(0, 0);
+		mounted.stage.scale = 1;
+		Object.assign(mounted.stage, {
+			x: 0,
+			y: 0,
+		});
 		mounted.pointerFn("pointerdown", 1010, 440, 0, 1);
 		mounted.pointerFn("pointermove", 1010, 440, 0, 1);
 		expect(mounted.edgeFrames.size).toBe(1);
 		mounted.frameFn();
 		expect(mounted.stage.x).toBeLessThan(0);
+		expect(mounted.updateViewFn.mock.invocationCallOrder.at(-1)).toBeLessThan(
+			mounted.refreshPointerFn.mock.invocationCallOrder.at(-1) ?? 0,
+		);
 		expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 			pointerId: 1,
 			x: 990,
@@ -619,8 +659,11 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 			boardHeight: 6,
 		}),
 	]);
-	mounted.stage.scale.set(1);
-	mounted.stage.position.set(0, 0);
+	mounted.stage.scale = 1;
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
 	mounted.pointerFn("pointermove", 540, 440, 0, 1);
 	expect(
@@ -656,7 +699,10 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 	mounted.frameFn();
 	expect(mounted.stage.y).toBe(stopped);
 
-	mounted.stage.position.set(0, 0);
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	expect(keyFn("keydown", "ArrowUp").defaultPrevented).toBe(true);
 	keyFn("keydown", "ArrowRight");
 	keyFn("keydown", "d");
@@ -670,12 +716,12 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 	mounted.frameFn(20);
 	const unzoomedDistance = beforeZoom - mounted.stage.x;
 	expect(unzoomedDistance).toBeGreaterThan(0);
-	const anchor = mounted.stage.toLocal({
+	const anchor = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
 	mounted.wheelFn(620, 440);
-	const zoomed = mounted.stage.toLocal({
+	const zoomed = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
@@ -683,7 +729,7 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 	expect(zoomed.y).toBeCloseTo(anchor.y);
 	const afterZoom = mounted.stage.x;
 	mounted.frameFn(20);
-	expect(afterZoom - mounted.stage.x).toBeCloseTo(unzoomedDistance * mounted.stage.scale.x);
+	expect(afterZoom - mounted.stage.x).toBeCloseTo(unzoomedDistance * mounted.stage.scale);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 600,
@@ -724,7 +770,7 @@ it("routes keyboard pan and fit to the exact focused or pointed tutorial Board",
 	const initial = {
 		x: first.stage.x,
 		y: first.stage.y,
-		scale: first.stage.scale.x,
+		scale: first.stage.scale,
 	};
 	expect(keyFn("keydown", "d").defaultPrevented).toBe(false);
 	second.canvas.tabIndex = -1;
@@ -754,14 +800,16 @@ it("routes keyboard pan and fit to the exact focused or pointed tutorial Board",
 
 	first.wheelFn();
 	second.wheelFn();
-	const firstZoom = first.stage.scale.x;
+	const firstZoom = first.stage.scale;
 	second.pointerFn("pointermove", 520, 440, 0);
 	expect(keyFn("keydown", "0").defaultPrevented).toBe(true);
-	expect(first.stage.scale.x).toBe(firstZoom);
+	second.tweens.at(-1)!.onUpdateFn(1);
+	second.tweens.at(-1)!.onCompleteFn?.();
+	expect(first.stage.scale).toBe(firstZoom);
 	expect({
 		x: second.stage.x,
 		y: second.stage.y,
-		scale: second.stage.scale.x,
+		scale: second.stage.scale,
 	}).toEqual(initial);
 	expect(keyFn("keydown", "ArrowDown").defaultPrevented).toBe(true);
 	second.frameFn(30);
@@ -864,8 +912,11 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 	const mounted = mountFn([
 		mainLayout,
 	]);
-	mounted.stage.scale.set(1);
-	mounted.stage.position.set(0, 0);
+	mounted.stage.scale = 1;
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
 	mounted.pointerFn("pointermove", 540, 440, 0, 1);
 	mounted.inputFn({
@@ -909,12 +960,12 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 		x: 0.5,
 		y: -0.25,
 	});
-	const anchor = mounted.stage.toLocal({
+	const anchor = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
 	mounted.wheelFn(620, 440);
-	const zoomed = mounted.stage.toLocal({
+	const zoomed = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
@@ -936,11 +987,11 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 		x: 250,
 		y: 600,
 	};
-	const worldAnchor = mounted.stage.toLocal(origin);
+	const worldAnchor = mounted.unprojectFn(origin);
 	const beforeZoom = {
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	};
 	mounted.inputFn({
 		kind: "move",
@@ -953,10 +1004,10 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 	});
 	mounted.frameFn(40);
 	const ratio = 2 ** -0.02;
-	expect(mounted.stage.scale.x).toBeCloseTo(beforeZoom.scale * ratio);
+	expect(mounted.stage.scale).toBeCloseTo(beforeZoom.scale * ratio);
 	expect(mounted.stage.x).toBeCloseTo(origin.x - (origin.x - beforeZoom.x) * ratio - 9.6);
 	expect(mounted.stage.y).toBeCloseTo(origin.y - (origin.y - beforeZoom.y) * ratio);
-	const anchored = mounted.stage.toLocal({
+	const anchored = mounted.unprojectFn({
 		x: origin.x - 9.6,
 		y: origin.y,
 	});
@@ -967,7 +1018,10 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 		x: 600,
 		y: 400,
 	});
-	mounted.stage.position.set(0, 0);
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	mounted.inputFn({
 		kind: "move",
 		zoom: -1,
@@ -976,11 +1030,11 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 			y: 0,
 		},
 	});
-	const scaleOnly = mounted.stage.scale.x;
+	const scaleOnly = mounted.stage.scale;
 	mounted.frameFn(40);
 	expect(mounted.stage.x).toBe(0);
 	expect(mounted.stage.y).toBe(0);
-	expect(mounted.stage.scale.x).toBeCloseTo(scaleOnly * 2 ** -0.04);
+	expect(mounted.stage.scale).toBeCloseTo(scaleOnly * 2 ** -0.04);
 	mounted.inputFn({
 		kind: "move",
 		x: 0,
@@ -995,8 +1049,11 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	const mounted = mountFn([
 		mainLayout,
 	]);
-	mounted.stage.scale.set(1);
-	mounted.stage.position.set(0, 0);
+	mounted.stage.scale = 1;
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	mounted.pointerFn("pointermove", 1010, 440, 0);
 	expect(mounted.edgeFrames.size).toBe(1);
 	mounted.inputFn({
@@ -1090,19 +1147,19 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	mounted.pointerFn("pointermove", 150, 120, 2, 2);
 	mounted.pointerFn("pointerup", 150, 120, 2, 0);
 	expect(mounted.edgeFrames.size).toBe(0);
-	mounted.stage.scale.set(1.65);
+	mounted.stage.scale = 1.65;
 	mounted.inputFn({
 		kind: "move",
 		zoom: 1,
 	});
 	expect(mounted.edgeFrames.size).toBe(0);
 	mounted.wheelFn(520, 440, 200);
-	const insideLimit = mounted.stage.scale.x;
+	const insideLimit = mounted.stage.scale;
 	expect(insideLimit).toBeLessThan(1.65);
 	expect(mounted.edgeFrames.size).toBe(1);
 	mounted.frameFn(10);
-	expect(mounted.stage.scale.x).toBeGreaterThan(insideLimit);
-	mounted.stage.scale.set(0.08);
+	expect(mounted.stage.scale).toBeGreaterThan(insideLimit);
+	mounted.stage.scale = 0.08;
 	mounted.inputFn({
 		kind: "move",
 		zoom: -1,
@@ -1117,7 +1174,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	const fitted = {
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	};
 	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
 	mounted.pointerFn("pointermove", 540, 440, 0, 1);
@@ -1133,13 +1190,13 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 		zoom: 0.8,
 	});
 	expect(mounted.edgeFrames.size).toBe(0);
-	const center = mounted.stage.toLocal({
+	const center = mounted.unprojectFn({
 		x: 500,
 		y: 400,
 	});
 	expect(center.x).toBeCloseTo(mainLayout.x + mainLayout.width * 0.7);
 	expect(center.y).toBeCloseTo(mainLayout.y + mainLayout.height * 0.3);
-	expect(mounted.stage.scale.x).toBe(0.8);
+	expect(mounted.stage.scale).toBe(0.8);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 520,
@@ -1148,7 +1205,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	const posed = {
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	};
 	mounted.inputFn({
 		kind: "pose",
@@ -1159,7 +1216,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	expect({
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	}).toEqual(posed);
 	keyFn("keydown", "w");
 	mounted.inputFn({
@@ -1174,7 +1231,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	expect({
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	}).toEqual(posed);
 	keyFn("keyup", "w");
 	mounted.inputFn({
@@ -1183,7 +1240,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	expect({
 		x: mounted.stage.x,
 		y: mounted.stage.y,
-		scale: mounted.stage.scale.x,
+		scale: mounted.stage.scale,
 	}).toEqual(fitted);
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect(mounted.cancelFn).not.toHaveBeenCalled();
@@ -1196,7 +1253,7 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 		y: 0.3,
 		zoom: 0.8,
 	});
-	const resizedCenter = mounted.stage.toLocal({
+	const resizedCenter = mounted.unprojectFn({
 		x: 600,
 		y: 450,
 	});
@@ -1224,7 +1281,7 @@ it("retargets size fitting from the live camera and retires callbacks on close",
 	);
 	const first = mounted.tweens[0]!;
 	first.onUpdateFn(0.4);
-	const liveScale = mounted.stage.scale.x;
+	const liveScale = mounted.stage.scale;
 	Effect.runSync(
 		mounted.camera.setSurfacesFx(
 			[
@@ -1237,12 +1294,12 @@ it("retargets size fitting from the live camera and retires callbacks on close",
 	);
 	const second = mounted.tweens[1]!;
 	first.onUpdateFn(1);
-	expect(mounted.stage.scale.x).toBe(liveScale);
+	expect(mounted.stage.scale).toBe(liveScale);
 	second.onUpdateFn(0);
-	expect(mounted.stage.scale.x).toBe(liveScale);
+	expect(mounted.stage.scale).toBe(liveScale);
 	Effect.runSync(mounted.camera.closeFx);
 	second.onUpdateFn(1);
-	expect(mounted.stage.scale.x).toBe(liveScale);
+	expect(mounted.stage.scale).toBe(liveScale);
 });
 
 it("uses the application's native mapping for combined rotated pan/zoom, hover and edge navigation", () => {
@@ -1255,12 +1312,12 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 			y: 1020 - clientX,
 		}),
 	);
-	const anchor = mounted.stage.toLocal({
+	const anchor = mounted.unprojectFn({
 		x: 200,
 		y: 700,
 	});
 	mounted.wheelFn();
-	const zoomed = mounted.stage.toLocal({
+	const zoomed = mounted.unprojectFn({
 		x: 200,
 		y: 700,
 	});
@@ -1275,11 +1332,11 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 		x: 60,
 		y: 920,
 	};
-	const pressedAnchor = mounted.stage.toLocal(pressedPointer);
-	const pressedScale = mounted.stage.scale.x;
+	const pressedAnchor = mounted.unprojectFn(pressedPointer);
+	const pressedScale = mounted.stage.scale;
 	mounted.wheelFn(100, 100);
-	expect(mounted.stage.scale.x).toBeGreaterThan(pressedScale);
-	const pressedZoomed = mounted.stage.toLocal(pressedPointer);
+	expect(mounted.stage.scale).toBeGreaterThan(pressedScale);
+	const pressedZoomed = mounted.unprojectFn(pressedPointer);
 	expect(pressedZoomed.x).toBeCloseTo(pressedAnchor.x);
 	expect(pressedZoomed.y).toBeCloseTo(pressedAnchor.y);
 	expect(mounted.canvas.hasPointerCapture(1)).toBe(true);
@@ -1296,11 +1353,11 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 		x: 80,
 		y: 870,
 	};
-	const panAnchor = mounted.stage.toLocal(panPointer);
-	const panScale = mounted.stage.scale.x;
+	const panAnchor = mounted.unprojectFn(panPointer);
+	const panScale = mounted.stage.scale;
 	mounted.wheelFn(150, 120);
-	expect(mounted.stage.scale.x).toBeGreaterThan(panScale);
-	const panZoomed = mounted.stage.toLocal(panPointer);
+	expect(mounted.stage.scale).toBeGreaterThan(panScale);
+	const panZoomed = mounted.unprojectFn(panPointer);
 	expect(panZoomed.x).toBeCloseTo(panAnchor.x);
 	expect(panZoomed.y).toBeCloseTo(panAnchor.y);
 	expect(mounted.canvas.hasPointerCapture(1)).toBe(true);
@@ -1329,8 +1386,11 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 		x: 120,
 		y: 830,
 	});
-	mounted.stage.scale.set(1);
-	mounted.stage.position.set(0, 0);
+	mounted.stage.scale = 1;
+	Object.assign(mounted.stage, {
+		x: 0,
+		y: 0,
+	});
 	mounted.pointerFn("pointermove", 620, 1030, 0, 1);
 	mounted.frameFn();
 	expect(mounted.stage.x).toBeLessThan(0);
@@ -1385,9 +1445,9 @@ it("retires native camera listeners after animation and drag cancellation fail w
 	}
 	expect(removeCanvasListener).toHaveBeenCalledWith("wheel", expect.any(Function));
 	expect(removeWindowListener).toHaveBeenCalledWith("pointermove", expect.any(Function), true);
-	const scale = mounted.stage.scale.x;
+	const scale = mounted.stage.scale;
 	mounted.wheelFn();
-	expect(mounted.stage.scale.x).toBe(scale);
+	expect(mounted.stage.scale).toBe(scale);
 	const x = mounted.stage.x;
 	mounted.screen.width += 100;
 	mounted.resizeFn();

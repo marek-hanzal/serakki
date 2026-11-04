@@ -3,7 +3,7 @@ import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentat
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { type Cause, Effect } from "effect";
-import { Matrix } from "pixi.js";
+import { Group } from "three/webgpu";
 import { vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -21,7 +21,7 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
-	actors: new Map<string, PixiTileActor>(),
+	actors: new Map<string, TileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
 	failAt: "",
@@ -115,18 +115,16 @@ vi.mock("~/game-scene/fx/copyRenderedCanvasPngFx", () => ({
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 	createApplicationOwnerFx: () =>
 		Effect.succeed({
-			app: {
-				canvas: document.createElement("canvas"),
-				screen: {
-					width: 800,
-					height: 600,
-				},
-				renderer: {
-					render: state.captureRender,
-				},
+			canvas: document.createElement("canvas"),
+			screen: {
+				width: 800,
+				height: 600,
 			},
-			stage: {
-				localTransform: new Matrix(),
+			stage: new Group(),
+			view: {
+				x: 0,
+				y: 0,
+				scale: 1,
 			},
 			frames: applicationControl.frames,
 			closeFx: applicationControl.frames.closeFx.pipe(Effect.andThen(closeFx("application"))),

@@ -1,5 +1,6 @@
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { Effect } from "effect";
-import type { Container } from "pixi.js";
+import type { Group } from "three/webgpu";
 
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -23,10 +24,14 @@ export namespace MainInteractionSurface {
 }
 
 export interface MainInteractionSurface {
-	readonly transientActorLayer: Container;
+	readonly readHitActorFx: (pointer: {
+		readonly x: number;
+		readonly y: number;
+	}) => Effect.Effect<TileActor | null>;
+	readonly transientActorLayer: Group;
 	readonly readActorPoseFx: (item: TileActorItem) => Effect.Effect<
 		{
-			readonly layer: Container;
+			readonly layer: Group;
 			readonly size: number;
 			readonly x: number;
 			readonly y: number;
@@ -42,4 +47,7 @@ export interface MainInteractionSurface {
 		target: MainInteractionSurface.DropTarget | null,
 		kind: GameViewSchema.InteractionPreview["kind"] | null,
 	) => Effect.Effect<void, never, never>;
+	readonly renderHoverFeedbackFx: (
+		target: MainInteractionSurface.DropTarget | null,
+	) => Effect.Effect<void>;
 }

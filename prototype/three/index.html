@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serakki Mini · Native Three.js study</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.webgpu.js","three/webgpu":"/three/build/three.webgpu.js","three/tsl":"/three/build/three.tsl.js","three/addons/":"/three/examples/jsm/"}}</script>
+<body>
+<main id="viewport"></main>
+<button data-action="toggle controls" id="toggle-controls">Controls</button>
+<aside>
+ <div class="eyebrow">SERAKKI / NATIVE THREE STUDY</div>
+ <h1>Under open skies.</h1>
+ <p class="intro">The actual Mini opening Board.<br>Native PBR, sky light & GI.</p>
+ <label>Scene <select id="scene"><option value="mini">Mini opening</option><option value="lab">Wall / light lab</option></select></label>
+ <label>Projection <select id="projection"><option value="perspective">Near-iso / SSGI</option><option value="orthographic">Orthographic</option></select></label>
+ <div class="presets">
+  <button data-action="select reference daylight" data-preset="reference">Day / reference</button>
+  <button data-action="select sunset" data-preset="sunset">Sunset</button>
+  <button data-action="select night lights" data-preset="night">Night lights</button>
+ </div>
+ <label>Time of day <output id="hour-value"></output><input id="hour" type="range" min="0" max="23.99" value="12" step="0.05"></label>
+ <label class="toggle"><span>Cycle day / night</span><input id="cycle" type="checkbox"></label>
+ <label>Ambient / sun scale <output id="ambient-value"></output><input id="ambient" type="range" min="0" max="2.5" value="1" step="0.05"></label>
+ <label>Exposure <output id="exposure-value"></output><input id="exposure" type="range" min="0.2" max="2.5" value="1" step="0.05"></label>
+ <label>Tone mapping <select id="tone"><option value="neutral">Neutral</option><option value="aces">ACES Filmic</option><option value="agx">AgX</option><option value="none">None</option></select></label>
+ <label class="toggle"><span>Sky environment / IBL</span><input id="ibl" type="checkbox" checked></label>
+ <label class="toggle"><span>Screen-space GI</span><input id="gi" type="checkbox" checked></label>
+ <label>GI strength <output id="giStrength-value"></output><input id="giStrength" type="range" min="0" max="10" value="1" step="0.1"></label>
+ <label class="toggle"><span>Ambient occlusion</span><input id="ao" type="checkbox" checked></label>
+ <label>AO strength <output id="aoStrength-value"></output><input id="aoStrength" type="range" min="0" max="1" value="0.55" step="0.05"></label>
+ <div class="rule"></div>
+ <label class="toggle"><span>Animate coloured lamp</span><input id="animate" type="checkbox"></label>
+ <label>Light colour <input id="color" type="color" value="#ffb56b"></label>
+ <label>Light strength <output id="power-value"></output><input id="power" type="range" min="0" max="150" value="0" step="1"></label>
+ <label>Light angle <output id="angle-value"></output><input id="angle" type="range" min="0" max="360" value="220" step="1"></label>
+ <label>Light height <output id="height-value"></output><input id="height" type="range" min="0.7" max="6" value="2" step="0.05"></label>
+ <label>Shadow softness <output id="softness-value"></output><input id="softness" type="range" min="0" max="16" value="5" step="0.5"></label>
+ <label class="toggle"><span>Alpha silhouette shadows</span><input id="shadows" type="checkbox" checked></label>
+ <label class="toggle"><span>PBR surface maps</span><input id="pbr" type="checkbox" checked></label>
+ <label class="toggle"><span>Emission & bloom</span><input id="emission" type="checkbox" checked></label>
+ <label class="toggle"><span>Interior lab walls</span><input id="walls" type="checkbox" checked></label>
+ <label class="toggle"><span>Contact shadows</span><input id="contact" type="checkbox" checked></label>
+ <label>Item planes <select id="planes"><option value="camera">Face camera</option><option value="upright">Vertical cutouts</option></select></label>
+ <label>Inspect <select id="inspect"><option value="beauty">Lit scene</option><option value="ao">AO only</option><option value="gi">GI only</option><option value="depth">Depth</option></select></label>
+ <button data-action="reset camera" id="reset">Reset camera</button>
+ <p class="hint">Drag to orbit · wheel to zoom<br>Shift + drag to pan · click an Item</p>
+ <p id="stats">Preparing native renderer…</p>
+ <p class="note">SSGI uses perspective depth: Near-iso is a 5° perspective camera. Orthographic uses GTAO + sky IBL. Screen-space GI cannot reconstruct offscreen geometry or the volume inside an image.</p>
+</aside>
+<div class="scene-caption"><span class="dot"></span> THREE.JS <span id="version"></span></div>
+<div id="loading">Preparing Mini & native Three…</div>
+<dialog id="detail"><button data-action="close item detail" id="close">×</button><div class="eyebrow">REAL MINI ITEM / HTML OVERLAY</div><img id="detail-artwork" alt=""><h2 id="detail-title"></h2><p id="detail-description"></p><p id="detail-identity" class="note"></p></dialog>
+<script type="module" src="/main.js"></script>
+</body></html>

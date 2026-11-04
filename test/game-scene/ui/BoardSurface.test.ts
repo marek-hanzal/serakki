@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
+import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -111,8 +111,8 @@ vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
 	}),
 }));
 
-vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
-	usePixiGameRuntime: () => ({
+vi.mock("~/game-scene/ui/useGameSceneRuntime", () => ({
+	useGameSceneRuntime: () => ({
 		interaction: {
 			registerFx: (scene: GameInteractionControl.Scene) =>
 				Effect.sync(() => {
@@ -149,13 +149,13 @@ beforeAll(async () => {
 });
 afterAll(() => RendererRuntime.dispose());
 
-const renderSurface = async (props: Parameters<typeof PixiBoardSurface>[0] = {}) => {
+const renderSurface = async (props: Parameters<typeof BoardSurface>[0] = {}) => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
 	roots.push(root);
 	await act(async () => {
-		root.render(createElement(PixiBoardSurface, props));
+		root.render(createElement(BoardSurface, props));
 		await Promise.resolve();
 	});
 	return host;
@@ -181,7 +181,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-describe("PixiBoardSurface", () => {
+describe("BoardSurface", () => {
 	it("detaches both overlay observers and closes the scene even when all unregister callbacks fail", async () => {
 		const menuDefect = new Error("Menu unsubscribe");
 		const detailDefect = new Error("Detail unsubscribe");

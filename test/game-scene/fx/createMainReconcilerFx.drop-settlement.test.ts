@@ -82,7 +82,7 @@ describe("main reconciliation / drop settlement", () => {
 			),
 		);
 		actor.dragging = true;
-		actor.container.position.set(240, 130);
+		actor.container.position.set(240, 130, 0);
 		Effect.runSync(
 			submission.submitFx({
 				actor,
@@ -169,11 +169,11 @@ describe("main reconciliation / drop settlement", () => {
 			expect(harness.canceledChannels).toEqual([]);
 		} else {
 			expect(harness.crossfades).toHaveLength(1);
-			expect(targetActor.container.destroyed).toBe(false);
+			expect(targetActor.closed).toBe(false);
 			presenter.presentFn(transition(2));
-			expect(targetActor.container.destroyed).toBe(false);
+			expect(targetActor.closed).toBe(false);
 			harness.crossfades[0]?.onCompleteFn?.();
-			expect(targetActor.container.destroyed).toBe(true);
+			expect(targetActor.closed).toBe(true);
 		}
 		expect(actor.dragging).toBe(false);
 		expect(reportCriticalFailureFn).not.toHaveBeenCalled();
@@ -261,17 +261,17 @@ describe("main reconciliation / drop settlement", () => {
 			if (retirement === "replaced") {
 				expect(replacement).toBeDefined();
 				expect(replacement).not.toBe(actor);
-				expect(actor.container.destroyed).toBe(true);
+				expect(actor.closed).toBe(true);
 				if (replacement !== undefined) {
 					replacement.dragging = true;
-					replacement.container.zIndex = 43;
-					replacement.container.cursor = "grabbing";
-					replacement.container.position.set(311, 127);
+					replacement.container.renderOrder = 43;
+					replacement.cursor = "grabbing";
+					replacement.container.position.set(311, 127, 0);
 				}
 			} else {
 				expect(replacement).toBeUndefined();
 				expect(harness.disappears).toHaveLength(1);
-				expect(actor.container.destroyed).toBe(false);
+				expect(actor.closed).toBe(false);
 			}
 			expect(harness.canonicalItems.has(source.id)).toBe(retirement === "replaced");
 			const detached = [
@@ -309,15 +309,15 @@ describe("main reconciliation / drop settlement", () => {
 			expect(reportCriticalFailureFn).not.toHaveBeenCalled();
 			if (replacement !== undefined) {
 				expect(replacement.dragging).toBe(true);
-				expect(replacement.container.zIndex).toBe(43);
-				expect(replacement.container.cursor).toBe("grabbing");
+				expect(replacement.container.renderOrder).toBe(43);
+				expect(replacement.cursor).toBe("grabbing");
 				expect(replacement.container.position).toMatchObject({
 					x: 311,
 					y: 127,
 				});
 			}
 			harness.disappears[0]?.onCompleteFn?.();
-			expect(actor.container.destroyed).toBe(true);
+			expect(actor.closed).toBe(true);
 			Effect.runSync(submission.closeFx);
 			Effect.runSync(harness.reconciler.closeFx);
 		},
