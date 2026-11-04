@@ -1,0 +1,15 @@
+/* This workspace owns its insets once per pane, including the terminal right edge. */
+body:has([data-ui="StudioShell"]) [data-ui="StudioFormViewport"]:has([data-ui="StudioFormPanels"]) {
+	padding-inline: 0;
+	scrollbar-gutter: auto;
+}
+
+body:has([data-ui="StudioShell"])
+	:is(
+		[data-ui="StudioFormRootPanel"],
+		[data-ui="StudioFormNestedPanel"],
+		[data-ui="StudioFormChildPanel"],
+		[data-ui="StudioCollectionPanelList"]
+	) {
+	scrollbar-gutter: auto;
+}

@@ -51,7 +51,7 @@ export const LineFields = ({
 						variant="secondary"
 					/>
 				)}
-				<div className="grid grid-cols-2 items-stretch gap-4">
+				<div className="grid min-w-0 gap-4">
 					<StudioTextControl
 						label="Name"
 						name={`${name}.title`}
@@ -70,6 +70,8 @@ export const LineFields = ({
 						name={`${name}.description`}
 						value={value.description ?? ""}
 						required={false}
+						resizable={false}
+						rows={4}
 						onChangeFn={(description) =>
 							onChangeFn({
 								...value,

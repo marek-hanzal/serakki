@@ -26,6 +26,7 @@ import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackB
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
+import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 
 interface FormSessionProps extends PropsWithChildren, FormSelection {
 	readonly defaultTitle?: string;
@@ -158,6 +159,12 @@ export const FormSession = ({
 		itemUid: initialItem.uid,
 	};
 	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
+	const sectionHeading = (
+		<StudioFormSectionDivider
+			title={sectionTitle}
+			icon={ItemSectionIcons[sectionId]}
+		/>
+	);
 	return (
 		<FormProvider value={context}>
 			<section
@@ -167,6 +174,8 @@ export const FormSession = ({
 				ref={controller.rootRef}
 			>
 				<StudioFormSectionPage
+					layout={sectionId === "lines" ? "workspace" : "form"}
+					contentMode={sectionId === "lines" ? "viewport" : undefined}
 					alignment={sectionId === "lighting" ? "center" : undefined}
 					confirmation={controller.confirmation}
 					detail={match(sectionId)
@@ -264,11 +273,17 @@ export const FormSession = ({
 						</StudioSectionBar>
 					}
 				>
-					<StudioFormSectionDivider
-						title={sectionTitle}
-						icon={ItemSectionIcons[sectionId]}
-					/>
-					{children}
+					{sectionId === "lines" ? (
+						<StudioFormPanels>
+							{sectionHeading}
+							{children}
+						</StudioFormPanels>
+					) : (
+						<>
+							{sectionHeading}
+							{children}
+						</>
+					)}
 				</StudioFormSectionPage>
 			</section>
 		</FormProvider>

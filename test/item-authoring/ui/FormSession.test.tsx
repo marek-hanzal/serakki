@@ -613,7 +613,7 @@ describe("item section form session", () => {
 		expect(state.saveItem.mock.lastCall?.[0].item.lines).toEqual(configured.lines);
 	});
 
-	it("freezes an open input Add portal during Save and accepts its selection after a failed save", async () => {
+	it("freezes nested input creation during Save and commits one choice after a failed save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -633,18 +633,25 @@ describe("item section form session", () => {
 		});
 		state.persisted = configured;
 		setFixtureItem(configured);
-		const { container } = await render(<Probe />);
+		const { container, renderSection } = await render(<Probe />);
+		await renderSection(<Probe />, "lines");
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
 		await changeInput(title, "Changed before save");
+		const open = container.querySelector<HTMLButtonElement>(
+			'[data-action="open line inputs"]',
+		)!;
+		await act(async () => open.click());
+		const panel = container.querySelector('[data-ui="StudioCollectionPanel"]')!;
+		expect(panel).not.toBeNull();
 		const add = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioInputsCollection"] [data-ui="StudioCollectionAdd"]',
+			'[data-action="create collection entry"]',
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
 		)!;
 		expect(option).not.toBeNull();
-		expect(container.contains(option)).toBe(false);
+		expect(container.querySelector("fieldset")?.contains(option)).toBe(true);
 		let rejectSave!: (cause: Error) => void;
 		const pending = new Promise<ItemSchema.Type>((_resolve, reject) => {
 			rejectSave = reject;
@@ -664,7 +671,17 @@ describe("item section form session", () => {
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(1);
 		expect(container.querySelector("fieldset")?.disabled).toBe(true);
-		await act(async () => option.click());
+		const back = panel.querySelector<HTMLButtonElement>('[data-action="return to line form"]')!;
+		await act(async () => back.click());
+		expect(panel.isConnected).toBe(true);
+		expect(container.querySelector('input[name="lines[0].title"]')).toBe(title);
+		const entryPanel = container.querySelector('[data-ui="StudioCollectionEntryPanel"]');
+		await act(async () => {
+			option.click();
+			option.click();
+		});
+		expect(container.querySelector('[data-ui="StudioCollectionEntryPanel"]')).toBe(entryPanel);
+		expect(option.isConnected).toBe(true);
 		expect(session!.form.state.values.lines![0]!.input).toEqual([]);
 		expect(state.saveItem.mock.lastCall![0].item.lines[0].input).toEqual([]);
 		await act(async () => {
@@ -672,6 +689,12 @@ describe("item section form session", () => {
 			await pending.catch(() => undefined);
 		});
 		expect(container.querySelector("fieldset")?.disabled).toBe(false);
+		await act(async () => {
+			option.click();
+			option.click();
+		});
+		expect(container.querySelector('[data-ui="StudioCollectionEntryPanel"]')).toBe(entryPanel);
+		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
 		expect(session!.form.state.values.lines![0]!.input).toEqual([
 			expect.objectContaining({
@@ -679,6 +702,7 @@ describe("item section form session", () => {
 				mode: "consume",
 			}),
 		]);
+		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
 			session!.form.setFieldValue("lines[0].input[0].query.selector.itemUid", item.uid);
 		});
@@ -793,11 +817,20 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	setFixtureItem(configured);
 	state.saveItem.mockImplementation(async ({ item: saved }) => saved);
 	const { container, renderSection } = await render(<Probe />);
+	await renderSection(<Probe />, "lines");
+	const openInputs = container.querySelector<HTMLButtonElement>(
+		'[data-action="open line inputs"]',
+	)!;
+	await act(async () => openInputs.click());
+	const retiredPanel = container.querySelector('[data-ui="StudioCollectionPanel"]')!;
+	expect(retiredPanel).not.toBeNull();
 	const duplicate = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioLinesCollection"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicate === null) throw new Error("Missing duplicate Line control.");
 	await act(async () => duplicate.click());
+	expect(retiredPanel.isConnected).toBe(false);
+	expect(container.querySelector('[data-ui="StudioCollectionPanel"]')).toBeNull();
 	const duplicateUid = session?.form.state.values.lines?.[1].uid;
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
