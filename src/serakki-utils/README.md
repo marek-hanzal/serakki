@@ -12,7 +12,7 @@ owns the unshipped boundary.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and an eight-hub collision fixture.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, Reactions, lifetimes and Space consumers from the portable synthetic template.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
-- `fn/renderEngineBenchmarkReportFn.ts`: readable latest report; no history registry or application-facing API.
+- `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
 `benchmark/engine-template.json` owns ten small authored building blocks. Movements
 retain a vacant lane cell and couriers an exact fuel/output cell at every board
@@ -21,7 +21,8 @@ has five Interval alternatives and five independent Reactions. Fixed dimensions
 and activity proportions vary by scenario without switching off engine features.
 The collision fixture is checked through the real scheduler; changing the cadence
 may require new hub identities. Per-step batch sizes and background hub counts
-stay aligned with raw timings, and the report exposes both histograms and P99.
+stay aligned with raw timings. Histograms and measurement metadata remain in raw
+JSON; the compact report shows latency, budget overruns, startup and total time.
 
 Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
 and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.
