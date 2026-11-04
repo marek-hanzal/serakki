@@ -44,6 +44,7 @@ import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -180,6 +181,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		if (reveal) application.canvas.style.opacity = "0";
 		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
 		// Materials borrow this table, so it outlives every actor and its native shader.
+		const sourceIndex = yield* acquireOwnerFx(createLightSourceIndexFx());
 		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
 		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
 			enabled: true,
@@ -254,6 +256,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
+				sourceIndex,
 				captureBackgroundFx: (samples) =>
 					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				readGraphicsSettingsFn: graphics?.readFn,

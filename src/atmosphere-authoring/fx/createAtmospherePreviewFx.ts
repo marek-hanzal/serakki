@@ -19,6 +19,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
@@ -167,6 +168,10 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		const textures = yield* Effect.acquireRelease(createTextureStoreFx(0), (store) =>
 			store.closeFx.pipe(Effect.orDie),
 		);
+		const sourceIndex = yield* Effect.acquireRelease(
+			createLightSourceIndexFx(),
+			(owner) => owner.closeFx,
+		);
 		const sources = yield* Effect.acquireRelease(
 			createArtworkLightSourcesFx(),
 			(owner) => owner.closeFx,
@@ -225,6 +230,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lighting = yield* Effect.acquireRelease(
 			createBoardLightingFx({
+				sourceIndex,
 				captureBackgroundFx: (samples) =>
 					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				time: 0,

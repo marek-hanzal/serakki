@@ -5,6 +5,8 @@ import { expect, it, vi } from "vitest";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
+import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
@@ -18,12 +20,13 @@ import {
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
-	createLightFieldFx: () =>
+	createLightFieldFx: vi.fn(() =>
 		Effect.succeed({
 			captureFx: Effect.void,
 			updateFx: () => Effect.void,
 			closeFx: Effect.void,
 		}),
+	),
 }));
 vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 	createAtmosphereBloomFx: () =>
@@ -111,9 +114,11 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		scheduleFx: () => Effect.succeed(() => undefined),
 	};
 	const sources = Effect.runSync(createArtworkLightSourcesFx());
+	const sourceIndex = Effect.runSync(createLightSourceIndexFx());
 	const sourceUpdate = vi.spyOn(sources, "updateFx");
 	const lighting = Effect.runSync(
 		createBoardLightingFx({
+			sourceIndex,
 			time: 0,
 			readEnvironmentFn: () => ({}),
 			application: {
@@ -174,6 +179,10 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(primaryUpdate.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(primaryUpdate.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
 		expect(advancedUpdate.mock.lastCall?.[0].surface).toBeDefined();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
+		expect(vi.mocked(createLightFieldFx).mock.lastCall?.[0].sourceIndex).toBe(
+			sourceIndex.frame,
+		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
 
 		const disabled = {
@@ -216,6 +225,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			.mockReturnValue(Effect.void);
 		prepareFn();
 		expect(enabledPrimary.mock.lastCall?.[0].surface).toBeDefined();
+		expect(enabledPrimary.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
 		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
 		receiver.actor.dragging = true;
@@ -235,6 +245,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		Effect.runSync(destroyTileActorFx(advanced.actor));
 		Effect.runSync(destroyTileActorFx(lamp.actor));
 		Effect.runSync(sources.closeFx);
+		Effect.runSync(sourceIndex.closeFx);
 		stage.clear();
 	}
 });

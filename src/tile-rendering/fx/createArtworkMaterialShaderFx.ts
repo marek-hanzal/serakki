@@ -1,3 +1,4 @@
+import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { Effect } from "effect";
 import {
 	DataTexture,
@@ -8,7 +9,19 @@ import {
 	Vector4,
 	type Texture,
 } from "three/webgpu";
-import { Fn, materialOpacity, texture, uniform, uv, vec2, vec4, wgsl, wgslFn } from "three/tsl";
+import {
+	Fn,
+	materialOpacity,
+	texture,
+	uniform,
+	uniformTexture,
+	uv,
+	vec2,
+	vec4,
+	wgsl,
+	wgslFn,
+} from "three/tsl";
+import type { LightSourceIndex } from "~/tile-rendering/type/LightSourceIndex";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { Light } from "~/lighting/type/Light";
 import type { LightRadiance } from "~/lighting/type/LightRadiance";
@@ -23,6 +36,7 @@ export namespace createArtworkMaterialShaderFx {
 		readonly closeFx: Effect.Effect<void>;
 	}
 	export interface Input {
+		readonly sourceIndex?: LightSourceIndex;
 		readonly texture: Texture;
 		readonly normal?: Texture;
 		readonly surface?: Texture;
@@ -60,10 +74,30 @@ const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3
   return f*distribution*visibility*nl;
 }
 `;
+const localLightCode = `
+    let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
+    if(distanceSquared>=position.z*position.z) { continue; }
+    let fraction=distanceSquared/(position.z*position.z);let window=1.0-fraction*fraction;
+    let falloff=window*window/(1.0+distanceSquared);
+    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w));
+    let isEmitter=position.w==uMeta.z;
+    let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);
+    let physical=textureLoad(uLights,vec2<i32>((index%64)*3+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
+    energy+=weight;gradedEnergy+=weight*physical.a;
+    if(isEmitter) { continue; }
+    let halfway=normalize(direction+front);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
+    let dielectric=rms.b*(.04+.96*schlick);
+    let fresnel=mix(vec3<f32>(dielectric),albedo+(1.0-albedo)*schlick,rms.g);
+    var specular=reflection(front,direction,halfway,fresnel,a2);
+    if(influence>0.0) { specular=mix(specular,reflection(normal,direction,halfway,fresnel,a2),influence); }
+    let diffuse=(1.0-rms.g)*(1.0-dielectric)*incidence;
+    diffuseLight+=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).rgb*diffuse*falloff;
+    specularLight+=physical.rgb*specular*falloff;
+`;
 const surfaceCode = `fn serakkiSurface(
   picture:vec4<f32>, sampleNormal:vec4<f32>, surfaceSample:vec4<f32>, emissionSample:vec4<f32>,
   materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uEmission:vec4<f32>,
-  uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>
+  uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
 )->vec4<f32> {
   let rms=clamp(surfaceSample.rgb*uFactors.rgb,vec3<f32>(0.0),vec3<f32>(1.0));
   if(picture.a<0.00001) { return vec4<f32>(0.0); }
@@ -97,25 +131,14 @@ const surfaceCode = `fn serakkiSurface(
   let tangent=normalize(uPoseX.zw);let bitangent=normalize(uPoseY.xy);
   var diffuseLight=vec3<f32>(0.0);var specularLight=vec3<f32>(0.0);
   var energy=dot(uAmbient.rgb,weights);var gradedEnergy=energy*uMeta.x;
-  for(var index=0;index<i32(uMeta.y);index++) {
-    let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
-    if(distanceSquared>=position.z*position.z) { continue; }
-    let fraction=distanceSquared/(position.z*position.z);let window=1.0-fraction*fraction;
-    let falloff=window*window/(1.0+distanceSquared);
-    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w));
-    let isEmitter=position.w==uMeta.z;
-    let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);
-    let physical=textureLoad(uLights,vec2<i32>((index%64)*3+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
-    energy+=weight;gradedEnergy+=weight*physical.a;
-    if(isEmitter) { continue; }
-    let halfway=normalize(direction+front);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
-    let dielectric=rms.b*(.04+.96*schlick);
-    let fresnel=mix(vec3<f32>(dielectric),albedo+(1.0-albedo)*schlick,rms.g);
-    var specular=reflection(front,direction,halfway,fresnel,a2);
-    if(influence>0.0) { specular=mix(specular,reflection(normal,direction,halfway,fresnel,a2),influence); }
-    let diffuse=(1.0-rms.g)*(1.0-dielectric)*incidence;
-    diffuseLight+=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).rgb*diffuse*falloff;
-    specularLight+=physical.rgb*specular*falloff;
+  var cursor=beginLightIndex(point,uIndexBounds,uIndexLayout);
+  if(cursor.x<0){
+    for(var index=0;index<i32(uMeta.y);index++){${localLightCode}}
+  }else{
+    for(var candidate=0;candidate<i32(uMeta.y);candidate++){
+      let index=nextLightIndex(&cursor,uIndex,candidate,uIndexLayout);if(index<0){break;}
+      ${localLightCode}
+    }
   }
   var saturation=uMeta.x;if(energy>0.0) { saturation=gradedEnergy/energy; }
   var ambient=uAmbient.rgb;let ceiling=uAmbient.a;
@@ -157,6 +180,10 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			surface = texture(white),
 			emissive = texture(white),
 			lights = texture(white);
+		const indexNode = uniformTexture(white),
+			indexBounds = uniform(new Vector4(0, 0, 0, 0)),
+			indexLayout = uniform(new Vector4(0, 0, 0, 0));
+		let previousSourceIndex: LightSourceIndex | undefined;
 		const uAmbient = uniform(new Vector4()),
 			uEmission = uniform(new Vector4()),
 			uMeta = uniform(new Vector4()),
@@ -167,12 +194,16 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			uFlat = uniform(new Vector4());
 		const shadeFn = wgslFn(surfaceCode, [
 			wgsl(reflectionCode),
+			wgsl(lightSourceIndexShader),
 		]);
 		const shaded = Fn(() =>
 			vec4()
 				.toVar()
 				.assign(
 					shadeFn({
+						uIndex: indexNode,
+						uIndexBounds: indexBounds,
+						uIndexLayout: indexLayout,
 						picture: albedo,
 						sampleNormal: normal,
 						surfaceSample: surface,
@@ -201,6 +232,13 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			material,
 			updateFx: Effect.fnUntraced(function* (input: createArtworkMaterialShaderFx.Input) {
 				albedo.value = input.texture;
+				if (input.sourceIndex !== previousSourceIndex) {
+					previousSourceIndex = input.sourceIndex;
+					indexNode.value = input.sourceIndex?.texture ?? white;
+					// The index owner updates these shared vectors before any material is rendered.
+					indexBounds.value = input.sourceIndex?.bounds ?? new Vector4(0, 0, 0, 0);
+					indexLayout.value = input.sourceIndex?.layout ?? new Vector4(0, 0, 0, 0);
+				}
 				normal.value = input.normal ?? white;
 				surface.value = input.surface ?? white;
 				emissive.value = input.emissive ?? white;

@@ -1,3 +1,4 @@
+import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { Effect } from "effect";
 import {
 	AlwaysStencilFunc,
@@ -35,8 +36,10 @@ import {
 	uniformTexture,
 	uv,
 	vec3,
+	wgsl,
 	wgslFn,
 } from "three/tsl";
+import type { LightSourceIndex } from "~/tile-rendering/type/LightSourceIndex";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { PointLight } from "~/lighting/type/PointLight";
@@ -94,19 +97,12 @@ const equalValuesFn = (left: readonly unknown[], right: readonly unknown[]) =>
 
 // Exposure is selected from unoccluded energy. Each mask removes only its own
 // source, while local light fills the atmospheric Sun/Moon mask independently.
-const groundCode = `fn groundLight(point:vec2<f32>,normalZ:f32,board:vec4<f32>,uParams:vec4<f32>,uLayout:vec4<f32>,ambientSample:vec4<f32>,policy:vec4<f32>,sources:texture_2d<f32>,masks:texture_2d<f32>,maskSampler:sampler,history:f32,progress:f32)->vec3<f32>{
-  let weights=vec3<f32>(0.2126,0.7152,0.0722);
-  let normalized=clamp((point-board.xy)/board.zw,vec2<f32>(0.0),vec2<f32>(1.0));
-  let tileUV=vec2<f32>(normalized.x,1.0-normalized.y);
-  let edge=0.5/uLayout.z;
-  let interior=clamp(tileUV,vec2<f32>(edge),vec2<f32>(1.0-edge));
-  var local=vec3<f32>(0.0);var unoccluded=vec3<f32>(0.0);var gradedEnergy=0.0;
-  for(var index=0;index<i32(uParams.x);index++){
+const localLightCode = `
     let source=textureLoad(sources,vec2<i32>((index%64)*2,index/64),0);
-    let color=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0);
     let delta=point-source.xy;
     let squared=dot(delta,delta);
     if(squared>=source.z*source.z){continue;}
+    let color=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0);
     let fraction=squared/(source.z*source.z);let window=1.0-fraction*fraction;
     let falloff=window*window/(1.0+squared);
     let tile=f32(index+1);let column=tile%uLayout.x;let row=floor(tile/uLayout.x);
@@ -115,6 +111,22 @@ const groundCode = `fn groundLight(point:vec2<f32>,normalZ:f32,board:vec4<f32>,u
     unoccluded+=energy;
     let shadowed=energy*(1.0-0.8*coverage);
     local+=shadowed;gradedEnergy+=dot(shadowed,weights)*color.a;
+`;
+const groundCode = `fn groundLight(point:vec2<f32>,normalZ:f32,board:vec4<f32>,uParams:vec4<f32>,uLayout:vec4<f32>,ambientSample:vec4<f32>,policy:vec4<f32>,sources:texture_2d<f32>,masks:texture_2d<f32>,maskSampler:sampler,history:f32,progress:f32,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>)->vec3<f32>{
+  let weights=vec3<f32>(0.2126,0.7152,0.0722);
+  let normalized=clamp((point-board.xy)/board.zw,vec2<f32>(0.0),vec2<f32>(1.0));
+  let tileUV=vec2<f32>(normalized.x,1.0-normalized.y);
+  let edge=0.5/uLayout.z;
+  let interior=clamp(tileUV,vec2<f32>(edge),vec2<f32>(1.0-edge));
+  var local=vec3<f32>(0.0);var unoccluded=vec3<f32>(0.0);var gradedEnergy=0.0;
+  var cursor=beginLightIndex(point,uIndexBounds,uIndexLayout);
+  if(cursor.x<0){
+    for(var index=0;index<i32(uParams.x);index++){${localLightCode}}
+  }else{
+    for(var candidate=0;candidate<i32(uParams.x);candidate++){
+      let index=nextLightIndex(&cursor,uIndex,candidate,uIndexLayout);if(index<0){break;}
+      ${localLightCode}
+    }
   }
   let liveShadow=textureSampleLevel(masks,maskSampler,interior/uLayout.xy,0.0).r;
   let globalShadow=mix(history,liveShadow,progress);
@@ -141,7 +153,9 @@ const groundCode = `fn groundLight(point:vec2<f32>,normalZ:f32,board:vec4<f32>,u
 export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	application,
 	ground,
+	sourceIndex,
 }: {
+	readonly sourceIndex?: LightSourceIndex;
 	readonly application: SceneApplication;
 	readonly ground: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
 }) {
@@ -178,7 +192,12 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	// History starts on the atlas but later changes independently; keep its sampler binding distinct.
 	const historyNode = uniformTexture(atlas.texture);
 	const historyUV = normalized.mul(vec3(1, -1, 1).xy).add(vec3(0, 1, 0).xy);
-	const shadeFn = wgslFn(groundCode);
+	const indexNode = uniformTexture(sourceIndex?.texture ?? sourceTexture);
+	const indexBounds = uniform(sourceIndex?.bounds ?? new Vector4());
+	const indexLayout = uniform(sourceIndex?.layout ?? new Vector4(0, 0, 0, 0));
+	const shadeFn = wgslFn(groundCode, [
+		wgsl(lightSourceIndexShader),
+	]);
 	const material = new MeshBasicNodeMaterial({
 		// The real receiving surface clips contact AO without another mask target or pass.
 		stencilWrite: true,
@@ -192,6 +211,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			.toVar()
 			.assign(
 				shadeFn({
+					uIndex: indexNode,
+					uIndexBounds: indexBounds,
+					uIndexLayout: indexLayout,
 					point: cell,
 					normalZ: 1,
 					board,

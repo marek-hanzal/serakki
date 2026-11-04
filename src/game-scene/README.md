@@ -217,6 +217,15 @@ moving Sun/Moon bodies do not rebuild an unchanged energy/grading/fog field. Dir
 captured handoffs and Space fronts keep exact positional sampling. A render-local point cache shares
 face/caster reads and clears before the next preparation, so paused Item motion cannot retain old poses.
 
+[createLightSourceIndexFx](../tile-rendering/fx/createLightSourceIndexFx.ts) shares one camera-independent
+two-cell XY grid between the floor and Mini-PBR shaders. Its RGBA8 bitsets retain every conservatively
+intersecting source in original order; exact radius rejection and the existing light response still
+decide contribution. Position, radius, order and Board bounds invalidate membership; radiance-only
+changes reuse it. Fewer than eight sources, dense overlap or the 4096-cell/64KiB budgets select the
+full loop, as do receiver pixels outside the grid. No source is truncated. The scene and authoring
+preview acquire this owner before all borrowing materials and release it after them. Its metadata
+updates before either shader's source table is consumed; camera pan and zoom do not rebuild it.
+
 [createLightFieldFx](../tile-rendering/fx/createLightFieldFx.ts) owns one native floor node material,
 a nearest-sampled float source table and a camera-independent RGBA8 mask atlas. Each local source
 and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel. Alpha silhouettes use native MAX blending and the existing

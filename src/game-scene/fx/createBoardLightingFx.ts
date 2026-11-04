@@ -1,3 +1,4 @@
+import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { isMatching } from "ts-pattern";
@@ -63,10 +64,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readAdditionalSourcesFn,
 	readGraphicsSettingsFn = () => defaultGraphicsSettings,
 	captureBackgroundFx = () => Effect.succeed([]),
+	sourceIndex,
 }: {
 	readonly captureBackgroundFx?: (
 		samples: readonly AtmosphereBackgroundSample[],
 	) => Effect.Effect<readonly AtmosphereBackgroundSample[]>;
+	readonly sourceIndex?: createLightSourceIndexFx.Owner;
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
 	readonly application: SceneApplication;
@@ -152,6 +155,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			createLightFieldFx({
 				application,
 				ground: surface.ground,
+				sourceIndex: sourceIndex?.frame,
 			}),
 			(field) => field.closeFx,
 		);
@@ -502,6 +506,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				y: (y * layout.cellSize - layout.y) / layout.height,
 			}));
 			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
+			runSyncFn(
+				sourceIndex?.updateFx(sources, {
+					x: layout.x / layout.cellSize,
+					y: layout.y / layout.cellSize,
+					width: layout.width / layout.cellSize,
+					height: layout.height / layout.cellSize,
+				}) ?? Effect.void,
+			);
 			const surfaceSettings = graphics.advancedMaterials
 				? surfaceLighting?.readSettingsFn()
 				: undefined;
@@ -614,6 +626,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						emissive,
 						bloom,
 						surface: {
+							sourceIndex: sourceIndex?.frame,
 							normal,
 							surface: packed,
 							lights: artworkSources,
