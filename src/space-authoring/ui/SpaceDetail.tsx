@@ -47,88 +47,108 @@ const SpaceDeleteBlockerLink = ({
 	if (target === undefined) return null;
 	const className =
 		"ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
-	if (target.kind === "board") {
-		return (
-			<ButtonLink
-				data-action="edit starting board"
-				from={studioEntry}
-				to="./project/form/$sectionId"
-				params={{
-					projectId: project.projectId,
-					sectionId: "board",
-				}}
-				search={{
-					space: target.space,
-				}}
-				className={className}
-				data-ui="SpaceDeleteBlocker"
-			>
-				<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
-					<MapIcon className="size-5" />
-				</span>
-				<span className="min-w-0 flex-1">
-					<span className="block truncate text-sm font-semibold">Project · Board</span>
-					<span className="mt-1 block text-xs leading-5 text-muted">
-						Space {target.space}
+	return match(target)
+		.with(
+			{
+				kind: "board",
+			},
+			(target) => (
+				<ButtonLink
+					data-action="edit starting board"
+					from={studioEntry}
+					to="./project/form/$sectionId"
+					params={{
+						projectId: project.projectId,
+						sectionId: "board",
+					}}
+					search={{
+						space: target.space,
+					}}
+					className={className}
+					data-ui="SpaceDeleteBlocker"
+				>
+					<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
+						<MapIcon className="size-5" />
 					</span>
-				</span>
-				<ChevronRight className="size-5 shrink-0 text-subtle" />
-			</ButtonLink>
-		);
-	}
-	if (target.kind === "space")
-		return (
-			<ButtonLink
-				data-action={`edit space ${target.space.uid} lines`}
-				from={studioEntry}
-				to="./spaces/$spaceUid/form/$sectionId"
-				params={{
-					projectId: project.projectId,
-					spaceUid: target.space.uid,
-					sectionId: "lines",
-				}}
-				search={{
-					lineUid: target.lineUid,
-				}}
-				className={className}
-				data-ui="SpaceDeleteBlocker"
-			>
-				<MapIcon className="size-5 text-accent" />
-				<span className="min-w-0 flex-1">
-					<span className="block font-semibold">{target.space.title} · Lines</span>
-					<span className="block text-xs text-muted">{target.location}</span>
-				</span>
-				<ChevronRight className="size-5 text-subtle" />
-			</ButtonLink>
-		);
-	const { item, sectionId, sectionLabel } = target;
-	return (
-		<ButtonLink
-			data-action={`edit item ${item.uid} ${sectionId}`}
-			from={studioEntry}
-			to="./items/$itemUid/form/$sectionId"
-			params={{
-				projectId: project.projectId,
-				itemUid: item.uid,
-				sectionId,
-			}}
-			search={target.search}
-			className={className}
-			data-ui="SpaceDeleteBlocker"
-		>
-			<StudioItemThumbnail
-				materialUid={item.artwork.materialUid}
-				size="sm"
-			/>
-			<span className="min-w-0 flex-1">
-				<span className="block truncate text-sm font-semibold">
-					{item.title || item.uid} · {sectionLabel}
-				</span>
-				<span className="mt-1 block text-xs leading-5 text-muted">{target.location}</span>
-			</span>
-			<ChevronRight className="size-5 shrink-0 text-subtle" />
-		</ButtonLink>
-	);
+					<span className="min-w-0 flex-1">
+						<span className="block truncate text-sm font-semibold">
+							Project · Board
+						</span>
+						<span className="mt-1 block text-xs leading-5 text-muted">
+							Space {target.space}
+						</span>
+					</span>
+					<ChevronRight className="size-5 shrink-0 text-subtle" />
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				kind: "space",
+			},
+			(target) => (
+				<ButtonLink
+					data-action={`edit space ${target.space.uid} lines`}
+					from={studioEntry}
+					to="./spaces/$spaceUid/form/$sectionId"
+					params={{
+						projectId: project.projectId,
+						spaceUid: target.space.uid,
+						sectionId: "lines",
+					}}
+					search={{
+						lineUid: target.lineUid,
+					}}
+					className={className}
+					data-ui="SpaceDeleteBlocker"
+				>
+					<MapIcon className="size-5 text-accent" />
+					<span className="min-w-0 flex-1">
+						<span className="block font-semibold">{target.space.title} · Lines</span>
+						<span className="block text-xs text-muted">{target.location}</span>
+					</span>
+					<ChevronRight className="size-5 text-subtle" />
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				kind: "item",
+			},
+			(target) => {
+				const { item, sectionId, sectionLabel } = target;
+				return (
+					<ButtonLink
+						data-action={`edit item ${item.uid} ${sectionId}`}
+						from={studioEntry}
+						to="./items/$itemUid/form/$sectionId"
+						params={{
+							projectId: project.projectId,
+							itemUid: item.uid,
+							sectionId,
+						}}
+						search={target.search}
+						className={className}
+						data-ui="SpaceDeleteBlocker"
+					>
+						<StudioItemThumbnail
+							materialUid={item.artwork.materialUid}
+							size="sm"
+						/>
+						<span className="min-w-0 flex-1">
+							<span className="block truncate text-sm font-semibold">
+								{item.title || item.uid} · {sectionLabel}
+							</span>
+							<span className="mt-1 block text-xs leading-5 text-muted">
+								{target.location}
+							</span>
+						</span>
+						<ChevronRight className="size-5 shrink-0 text-subtle" />
+					</ButtonLink>
+				);
+			},
+		)
+		.exhaustive();
 };
 
 export const SpaceDetail = ({
