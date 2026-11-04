@@ -86,6 +86,7 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
+import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 
 // This collection owns nested selection; FormSession tests own accepted Item persistence.
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -157,13 +158,15 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 						},
 					}}
 				>
-					<OutcomeControl
-						value={table}
-						onChangeFn={(next) => {
-							onChangeFn(next);
-							setTableFn(next ?? []);
-						}}
-					/>
+					<StudioFormPanels title="Line">
+						<OutcomeControl
+							value={table}
+							onChangeFn={(next) => {
+								onChangeFn(next);
+								setTableFn(next ?? []);
+							}}
+						/>
+					</StudioFormPanels>
 				</LineAuthoringContext>
 			);
 		},
@@ -200,29 +203,42 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		expect(next.enable).toBe(value.enable);
 		expect(next.disable).toBe("condition:updated");
 		expect(next.roll).toBe(value.roll);
-		const collectionFn = (ui: string) => {
-			const collection = container.querySelector<HTMLElement>(`[data-ui="${ui}"]`);
-			if (collection === null) throw new Error(`Missing collection ${ui}.`);
-			return collection;
-		};
-		const selectedFn = (ui: string) => collectionFn(ui).querySelector("output")?.textContent;
-		const moveFn = async (ui: string) => {
-			const up = collectionFn(ui).querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionMoveUp"]',
+		const selectedRowFn = (depth: number) =>
+			container.querySelector<HTMLElement>(
+				`[data-ui="StudioFormPanel"][data-ui-depth="${depth}"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"][data-ui-present="true"]`,
 			);
+		const selectedFn = (depth: number) => selectedRowFn(depth)?.dataset.uiIndex;
+		const moveFn = async (depth: number, queuedChange?: HTMLButtonElement) => {
+			const up =
+				selectedRowFn(depth)?.querySelector<HTMLButtonElement>(
+					'[data-ui="StudioCollectionMoveUp"]',
+				) ?? null;
 			if (up === null) throw new Error("Missing move control.");
-			await act(async () => up.click());
+			await act(async () => {
+				up.click();
+				queuedChange?.click();
+			});
 		};
-		expect(selectedFn("StudioRollsCollection")).toBe("2");
-		expect(selectedFn("StudioOutcomesCollection")).toBe("1");
-		await moveFn("StudioOutcomeSetsCollection");
+		expect(selectedFn(3)).toBe("2");
+		expect(selectedFn(5)).toBe("1");
+		await moveFn(1, disable);
 		expect(onChangeFn.mock.lastCall?.[0][0]).toBe(next);
-		expect(selectedFn("StudioRollsCollection")).toBe("2");
-		expect(selectedFn("StudioOutcomesCollection")).toBe("1");
-		await moveFn("StudioRollsCollection");
+		expect(onChangeFn.mock.lastCall?.[0][1]).toBe(initial[0]);
+		expect(selectedFn(3)).toBe("2");
+		expect(selectedFn(5)).toBe("1");
+		const leafDisable = container.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioOutcomeFields"] [data-label="Disable"]',
+		);
+		if (leafDisable === null) throw new Error("Missing leaf Disable Condition.");
+		await moveFn(3, leafDisable);
 		expect(onChangeFn.mock.lastCall?.[0][0].roll[1]).toBe(next.roll[2]);
-		expect(selectedFn("StudioRollsCollection")).toBe("1");
-		expect(selectedFn("StudioOutcomesCollection")).toBe("1");
+		expect(selectedFn(3)).toBe("1");
+		expect(selectedFn(5)).toBe("1");
+		await act(async () => leafDisable.click());
+		expect(onChangeFn.mock.lastCall?.[0][0].roll[1].outcome[1].disable).toBe(
+			"condition:updated",
+		);
+		expect(onChangeFn.mock.lastCall?.[0][0].roll[1].outcome[0]).toBe(next.roll[2].outcome[0]);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

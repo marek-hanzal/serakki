@@ -4,6 +4,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import { CircleCheck, Dice5 } from "lucide-react";
+import { useContext } from "react";
 import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
@@ -15,6 +16,7 @@ import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOu
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { RollControl } from "~/production-authoring/ui/RollControl";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
@@ -55,6 +57,7 @@ export const RollList = ({
 	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
 	readonly value: ProductionDraft.RollSet;
 }) => {
+	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const {
@@ -104,6 +107,19 @@ export const RollList = ({
 			/>
 			<StudioCollectionSelector
 				dataUi="StudioRollsCollection"
+				panel={
+					panelWorkspace === undefined
+						? undefined
+						: {
+								title: "Rolls",
+								entryTitle: "Roll",
+								createLabel: "Create roll",
+								openLabel: "View rolls",
+								openAction: "open outcome set rolls",
+								initialOpen: initialRollIndex !== undefined,
+								icon: Dice5,
+							}
+				}
 				count={value.roll.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,

@@ -14,6 +14,9 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import { Layers } from "lucide-react";
+import { useContext } from "react";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
@@ -42,6 +45,7 @@ interface OutcomeControlProps {
 /** Edits weighted outcome sets through their concrete RollSet domain. */
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
+	const panelWorkspace = useContext(StudioFormPanelsContext);
 
 	const {
 		selfItem: ownerItem,
@@ -73,6 +77,20 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 		<section className="grid gap-3">
 			<StudioCollectionSelector
 				dataUi="StudioOutcomeSetsCollection"
+				panel={
+					panelWorkspace === undefined
+						? undefined
+						: {
+								title: "Outcomes",
+								entryTitle: "Outcome set",
+								createLabel: "Create outcome set",
+								openLabel: "View outcomes",
+								openAction: "open line outcomes",
+								initialOpen: outcomeSetIndex !== undefined,
+								icon: Layers,
+							}
+				}
+				addChoiceTitle="Create outcome set"
 				count={sets.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,

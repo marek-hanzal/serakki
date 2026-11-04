@@ -5,6 +5,7 @@ import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 
 interface StudioFormSectionDividerProps {
 	readonly action?: ReactNode;
+	readonly afterTitle?: ReactNode;
 	readonly description?: ReactNode;
 	readonly icon?: LucideIcon;
 	readonly required?: boolean;
@@ -15,6 +16,7 @@ interface StudioFormSectionDividerProps {
 /** Owns the heading row only; the containing section owns vertical spacing. */
 export const StudioFormSectionDivider = ({
 	action,
+	afterTitle,
 	description,
 	icon: Icon,
 	required = false,
@@ -36,6 +38,7 @@ export const StudioFormSectionDivider = ({
 			{required ? <span className="size-1.5 shrink-0 rounded-full bg-accent" /> : null}
 			{description === undefined ? null : <StudioInfoTooltip content={description} />}
 		</div>
+		{afterTitle === undefined ? null : <div className="min-w-0">{afterTitle}</div>}
 		<span className="min-w-0 flex-1 border-t border-line/70" />
 		{action === undefined ? null : <div className="shrink-0">{action}</div>}
 	</header>

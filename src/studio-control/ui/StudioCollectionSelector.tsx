@@ -1,3 +1,4 @@
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -90,8 +91,13 @@ export const StudioCollectionSelector = ({
 	if (panel !== undefined)
 		return (
 			<section
-				className="grid min-w-0 gap-4"
-				data-ui={dataUi}
+				className="grid min-w-0 gap-4 data-[ui-root=true]:flex data-[ui-root=true]:min-h-0 data-[ui-root=true]:flex-1 data-[ui-root=true]:flex-col"
+				{...readDataUiFn({
+					dataUi,
+					state: {
+						root: panel.root === true,
+					},
+				})}
 			>
 				<StudioCollectionPanel
 					activeIndex={activeIndex}
@@ -104,6 +110,7 @@ export const StudioCollectionSelector = ({
 					error={error}
 					focusRequest={focusRequest}
 					onSelectFn={selectIndexFn}
+					onAddFn={onAddFn === undefined ? undefined : addFn}
 					onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateIndexFn}
 					onRemoveFn={onRemoveFn === undefined ? undefined : removeIndexFn}
 					onMoveFn={onMoveFn === undefined ? undefined : moveIndexFn}

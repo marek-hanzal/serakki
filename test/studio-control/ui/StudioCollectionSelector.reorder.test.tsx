@@ -136,8 +136,6 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 						createLabel: "Create input",
 						openLabel: "View inputs",
 						openAction: "open inputs",
-						backLabel: "Back to Line",
-						backAction: "return to line",
 					}}
 					count={values.length}
 					itemLabelFn={(index) => values[index]}

@@ -11,6 +11,7 @@ import {
 	type KeyboardEvent,
 	type RefObject,
 } from "react";
+import { StudioFormPanelScopeContext } from "~/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
@@ -21,6 +22,15 @@ import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 export namespace useStudioCollectionPanelController {
 	export interface Props {
 		readonly activeIndex: number | undefined;
+		readonly selectionKey: number;
+		readonly listTitle: string;
+		readonly entryTitle: string;
+		readonly onDuplicateFn?: (index: number) => void;
+		readonly onRemoveFn?: (index: number) => void;
+		readonly onMoveFn?: (from: number, to: number) => void;
+		readonly root?: boolean;
+		readonly initialOpen?: boolean;
+		readonly onAddFn?: () => void;
 		readonly options: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
 		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
@@ -28,6 +38,10 @@ export namespace useStudioCollectionPanelController {
 	}
 	export interface Output {
 		readonly open: boolean;
+		readonly listVisible: boolean;
+		readonly completeListExitFn: () => void;
+		readonly listScope: StudioFormPanelsContext.Slot | undefined;
+		readonly childScope: StudioFormPanelsContext.Slot | undefined;
 		readonly childOpen: boolean;
 		readonly childVisible: boolean;
 		readonly completeExitFn: () => void;
@@ -39,10 +53,11 @@ export namespace useStudioCollectionPanelController {
 		readonly query: string;
 		readonly setQueryFn: (query: string) => void;
 		readonly openFn: () => void;
-		readonly closeFn: () => void;
 		readonly createFn: () => void;
 		readonly editFn: (index: number) => void;
-		readonly backFn: () => void;
+		readonly duplicateFn: (index: number) => void;
+		readonly removeFn: (index: number) => void;
+		readonly moveFn: (index: number, direction: -1 | 1) => void;
 		readonly chooseFn: (option: ActionMenuOption) => void;
 		readonly onChoiceKeyDownFn: (event: KeyboardEvent<HTMLElement>) => void;
 	}
@@ -51,6 +66,15 @@ export namespace useStudioCollectionPanelController {
 /** Owns one collection's Create/Edit visit and admits a choice once from its current draft. */
 export const useStudioCollectionPanelController = ({
 	activeIndex,
+	selectionKey,
+	listTitle,
+	entryTitle,
+	onDuplicateFn,
+	onRemoveFn,
+	onMoveFn,
+	root = false,
+	initialOpen = false,
+	onAddFn,
 	options,
 	appendOptions,
 	focusRequest,
@@ -61,27 +85,79 @@ export const useStudioCollectionPanelController = ({
 		select: (state) => state.resolvedLocation ?? state.location,
 	});
 	const navigation = useStudioShellNavigation();
-	const canNavigateFn = () => router.state.location === source && navigation.canNavigateFn();
 	const panels = useContext(StudioFormPanelsContext);
+	const scope = useContext(StudioFormPanelScopeContext);
 	if (panels === undefined) throw new Error("Collection panels require a form panel workspace.");
 	const {
-		activePanelId,
-		childOpen: hostChildOpen,
-		exitingPanelId,
-		completeChildExitFn,
-		target,
-		childTarget,
+		active,
+		exiting,
+		targets,
+		isCurrentFn,
+		rebaseFn,
 		navigateFn,
 		retireFn,
+		completeExitFn: completePanelExitFn,
 	} = panels;
 	const panelId = useId();
+	const listDepth = root ? 0 : (scope?.depth ?? 0) + 1;
+	const childDepth = listDepth + 1;
+	const navigateToFn = useCallback(
+		(destination: StudioFormPanelsContext.Destination) =>
+			navigateFn(panelId, listDepth, scope, destination, {
+				list: listTitle,
+				entry: entryTitle,
+			}),
+		[
+			navigateFn,
+			panelId,
+			listDepth,
+			scope,
+			listTitle,
+			entryTitle,
+		],
+	);
+	const canNavigateFn = () =>
+		router.state.location === source && navigation.canNavigateFn() && isCurrentFn(scope);
 	const [creating, setCreatingFn] = useState(false);
 	const [query, setQueryFn] = useState("");
 	const childRef = useRef<HTMLElement | null>(null);
 	const chooseRef = useRef<((id: string) => void) | undefined>(undefined);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
-	const open = activePanelId === panelId;
-	const childOpen = open && hostChildOpen;
+	const open =
+		root || active.some((slot) => slot.panelId === panelId && slot.depth === listDepth);
+	const child = active.find((slot) => slot.panelId === panelId && slot.depth === childDepth);
+	const renderedVisit = useRef({
+		selectionKey,
+		child,
+	});
+	const retargeting =
+		child !== undefined &&
+		!creating &&
+		renderedVisit.current.selectionKey !== selectionKey &&
+		renderedVisit.current.child === child;
+	const childOpen = child !== undefined && !retargeting;
+	useLayoutEffect(() => {
+		renderedVisit.current = {
+			selectionKey,
+			child,
+		};
+		if (retargeting) navigateToFn("entry");
+	}, [
+		selectionKey,
+		child,
+		retargeting,
+		navigateToFn,
+	]);
+	const target = targets.get(listDepth) ?? null;
+	const childTarget = targets.get(childDepth) ?? null;
+	const initialized = useRef(false);
+	useLayoutEffect(() => {
+		if (initialized.current || !initialOpen) return;
+		if (navigateToFn("entry")) initialized.current = true;
+	}, [
+		initialOpen,
+		navigateToFn,
+	]);
 	useLayoutEffect(
 		() => () => retireFn(panelId),
 		[
@@ -91,32 +167,31 @@ export const useStudioCollectionPanelController = ({
 	);
 	useLayoutEffect(() => {
 		if (focusRequest === undefined || lastFocusAttempt.current === focusRequest.attempt) return;
+		if (!childOpen && !navigateToFn("entry")) return;
 		lastFocusAttempt.current = focusRequest.attempt;
 		setCreatingFn(false);
-		navigateFn(panelId, 2);
 	}, [
 		focusRequest?.attempt,
-		navigateFn,
-		panelId,
+		childOpen,
+		navigateToFn,
 	]);
 	useLayoutEffect(() => {
-		if (childOpen && !creating && activeIndex === undefined) navigateFn(panelId, 1);
+		if (childOpen && !creating && activeIndex === undefined) navigateToFn("list");
 	}, [
 		childOpen,
 		creating,
 		activeIndex,
-		navigateFn,
-		panelId,
+		navigateToFn,
 	]);
 	useLayoutEffect(() => {
 		if (!childOpen || !creating) return;
 		chooseRef.current = (id) => {
 			const option = appendOptions?.find((option) => option.id === id);
+			if (option === undefined || option.disabled) return;
 			if (
-				option === undefined ||
-				option.disabled ||
 				router.state.location !== source ||
-				!navigation.canNavigateFn()
+				!navigation.canNavigateFn() ||
+				!isCurrentFn(child)
 			)
 				return;
 			// Consume the committed visit before invoking a synchronous draft mutation.
@@ -134,6 +209,8 @@ export const useStudioCollectionPanelController = ({
 		router,
 		source,
 		navigation,
+		child,
+		isCurrentFn,
 	]);
 	useLayoutEffect(() => {
 		if (childOpen && creating)
@@ -144,12 +221,22 @@ export const useStudioCollectionPanelController = ({
 		childOpen,
 		creating,
 	]);
-	const completeExitFn = useCallback(() => {
-		completeChildExitFn(panelId);
-	}, [
-		completeChildExitFn,
-		panelId,
-	]);
+	const completeExitFn = useCallback(
+		() => completePanelExitFn(panelId, childDepth),
+		[
+			completePanelExitFn,
+			panelId,
+			childDepth,
+		],
+	);
+	const completeListExitFn = useCallback(
+		() => completePanelExitFn(panelId, listDepth),
+		[
+			completePanelExitFn,
+			panelId,
+			listDepth,
+		],
+	);
 	const candidates = useMemo(
 		() =>
 			options.map(({ id, ...option }) => ({
@@ -193,7 +280,14 @@ export const useStudioCollectionPanelController = ({
 	return {
 		open,
 		childOpen,
-		childVisible: childOpen || exitingPanelId === panelId,
+		listVisible:
+			open || exiting.some((slot) => slot.panelId === panelId && slot.depth === listDepth),
+		completeListExitFn,
+		listScope: active.find((slot) => slot.panelId === panelId && slot.depth === listDepth),
+		childScope: child,
+		childVisible:
+			childOpen ||
+			exiting.some((slot) => slot.panelId === panelId && slot.depth === childDepth),
 		completeExitFn,
 		creating,
 		target,
@@ -203,24 +297,44 @@ export const useStudioCollectionPanelController = ({
 		query,
 		setQueryFn,
 		openFn: () => {
-			if (canNavigateFn()) navigateFn(panelId, 1);
-		},
-		closeFn: () => {
-			if (canNavigateFn()) navigateFn(panelId, 0);
+			if (canNavigateFn()) navigateToFn("list");
 		},
 		createFn: () => {
 			if (!canNavigateFn()) return;
-			setCreatingFn(true);
-			navigateFn(panelId, 2);
+			if (!navigateToFn("entry")) return;
+			if (onAddFn !== undefined) {
+				onAddFn();
+				setCreatingFn(false);
+			} else setCreatingFn(true);
 		},
 		editFn: (index) => {
 			if (!canNavigateFn()) return;
+			if (!navigateToFn("entry")) return;
 			onSelectFn(index);
 			setCreatingFn(false);
-			navigateFn(panelId, 2);
 		},
-		backFn: () => {
-			if (canNavigateFn()) navigateFn(panelId, 1);
+		duplicateFn: (index) => {
+			if (!canNavigateFn() || onDuplicateFn === undefined) return;
+			if (!navigateToFn("entry")) return;
+			setCreatingFn(false);
+			onDuplicateFn(index);
+		},
+		removeFn: (index) => {
+			if (!canNavigateFn() || onRemoveFn === undefined) return;
+			if (
+				index === activeIndex &&
+				child !== undefined &&
+				!navigateToFn(options.length === 1 ? "list" : "entry")
+			)
+				return;
+			if (index === activeIndex) setCreatingFn(false);
+			else if (child !== undefined && !rebaseFn(child)) return;
+			onRemoveFn(index);
+		},
+		moveFn: (index, direction) => {
+			if (!canNavigateFn() || onMoveFn === undefined) return;
+			if (child !== undefined && !rebaseFn(child)) return;
+			onMoveFn(index, index + direction);
 		},
 		chooseFn,
 		onChoiceKeyDownFn,

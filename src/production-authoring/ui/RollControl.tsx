@@ -8,6 +8,7 @@ import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 const readChancePercentFn = (chance: number) => Number((chance * 100).toFixed(6));
 const readChanceFn = (chancePercent: number) => chancePercent / 100;
 
+/** Composes controlled Roll values and Outcomes without owning a panel host or draft. */
 export const RollControl = ({
 	initialOutcomeIndex,
 	onChangeFn,
@@ -20,7 +21,10 @@ export const RollControl = ({
 	const validationIssues = useFormValidationIssues(roll);
 
 	return (
-		<div className="grid gap-4">
+		<div
+			className="grid gap-4"
+			data-ui="StudioRollFields"
+		>
 			{roll.type === "chance" ? (
 				<StudioNumberControl
 					error={readStudioFormValidationErrorFn(validationIssues, "chance")}

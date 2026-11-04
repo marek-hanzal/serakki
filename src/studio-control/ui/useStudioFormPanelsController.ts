@@ -1,112 +1,212 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
-interface Visit {
-	readonly panelId: string;
-	readonly depth: 1 | 2;
-}
-
 export namespace useStudioFormPanelsController {
+	export interface Props {
+		readonly title: string;
+	}
 	export interface Output {
 		readonly context: StudioFormPanelsContext.Value;
 		readonly railRef: RefObject<HTMLDivElement | null>;
-		readonly retainChild: boolean;
-		readonly setTargetFn: (target: HTMLDivElement | null) => void;
-		readonly setChildTargetFn: (target: HTMLDivElement | null) => void;
+		readonly deepestDepth: number;
+		readonly retainedDepth: number;
+		readonly setTargetFn: (depth: number, target: HTMLDivElement | null) => void;
 	}
 }
 
-/** Owns pane geometry and exact visit retirement; drafts and content stay with the control. */
-export const useStudioFormPanelsController = (): useStudioFormPanelsController.Output => {
-	const [visit, setVisitFn] = useState<Visit>();
-	const visitRef = useRef<Visit | undefined>(undefined);
-	const [retainChild, setRetainChildFn] = useState(false);
-	const [exitingPanelId, setExitingPanelIdFn] = useState<string>();
-	const [target, setTargetFn] = useState<HTMLDivElement | null>(null);
-	const [childTarget, setChildTargetFn] = useState<HTMLDivElement | null>(null);
+/** One flat rail follows arbitrary nested visits, retaining outgoing width through fade and return. */
+export const useStudioFormPanelsController = ({
+	title,
+}: useStudioFormPanelsController.Props): useStudioFormPanelsController.Output => {
+	const [active, setActiveFn] = useState<readonly StudioFormPanelsContext.Slot[]>([]);
+	const activeRef = useRef(active);
+	const [exiting, setExitingFn] = useState<readonly StudioFormPanelsContext.Slot[]>([]);
+	const [heldDepth, setHeldDepthFn] = useState(0);
+	const [scrollRequest, setScrollRequestFn] = useState(0);
+	const [targets, setTargetsFn] = useState<ReadonlyMap<number, HTMLDivElement>>(new Map());
 	const railRef = useRef<HTMLDivElement | null>(null);
-	const navigateFn = useCallback((panelId: string, depth: 0 | 1 | 2) => {
-		if (depth === 0 && visitRef.current?.panelId !== panelId) return;
-		const leavingChild = visitRef.current?.depth === 2 && depth !== 2;
-		if (depth === 2) setExitingPanelIdFn(undefined);
-		else if (leavingChild) setExitingPanelIdFn(visitRef.current?.panelId);
-		const next =
-			depth === 0
-				? undefined
-				: {
-						panelId,
-						depth,
-					};
-		visitRef.current = next;
-		setVisitFn(next);
-		// Retain geometry before the commit; perform both directions of scrolling after it.
-		setRetainChildFn(depth !== 2 && (railRef.current?.scrollLeft ?? 0) > 1);
+	const isCurrentFn = useCallback(
+		(slot: StudioFormPanelsContext.Slot | undefined) =>
+			slot === undefined || activeRef.current.includes(slot),
+		[],
+	);
+	const replaceVisitFn = useCallback((next: readonly StudioFormPanelsContext.Slot[]) => {
+		const previous = activeRef.current;
+		const removed = previous.filter(
+			(slot) =>
+				!next.some(
+					(entry) =>
+						entry.panelId === slot.panelId &&
+						entry.depth === slot.depth &&
+						entry.kind === slot.kind,
+				),
+		);
+		setExitingFn((current) => [
+			...current.filter(
+				(slot) =>
+					!next.some(
+						(entry) => entry.panelId === slot.panelId && entry.depth === slot.depth,
+					),
+			),
+			...removed,
+		]);
+		activeRef.current = next;
+		setActiveFn(next);
+		if (next.length < previous.length)
+			setHeldDepthFn((current) => Math.max(current, previous.length));
 	}, []);
-	const retireFn = useCallback(
-		(panelId: string) => {
-			navigateFn(panelId, 0);
-			// An unmounted collection has no outgoing content left to complete a fade.
-			setExitingPanelIdFn((current) => (current === panelId ? undefined : current));
+	const navigateFn = useCallback<StudioFormPanelsContext.Value["navigateFn"]>(
+		(panelId, listDepth, parent, destination, labels) => {
+			if (
+				parent !== undefined &&
+				activeRef.current.find((slot) => slot.depth === parent.depth) !== parent
+			)
+				return false;
+			if (parent === undefined && listDepth > 1) return false;
+			if (
+				destination === "closed" &&
+				!activeRef.current.some((slot) => slot.panelId === panelId)
+			)
+				return false;
+			const next = activeRef.current.filter((slot) => slot.depth < listDepth);
+			if (listDepth > 0 && destination !== "closed")
+				next.push({
+					panelId,
+					depth: listDepth,
+					kind: "list",
+					label: labels.list,
+				});
+			if (destination === "entry")
+				next.push({
+					panelId,
+					depth: listDepth + 1,
+					kind: "entry",
+					label: labels.entry,
+				});
+			replaceVisitFn(next);
+			setScrollRequestFn((current) => current + 1);
+			return true;
 		},
 		[
-			navigateFn,
+			replaceVisitFn,
 		],
 	);
-	const completeChildExitFn = useCallback((panelId: string) => {
-		setExitingPanelIdFn((current) => (current === panelId ? undefined : current));
+	const returnToFn = useCallback(
+		(
+			origin: StudioFormPanelsContext.Slot,
+			target: StudioFormPanelsContext.Slot | undefined,
+		) => {
+			if (!isCurrentFn(origin) || !isCurrentFn(target)) return;
+			replaceVisitFn(activeRef.current.filter((slot) => slot.depth <= (target?.depth ?? 0)));
+			setScrollRequestFn((current) => current + 1);
+		},
+		[
+			isCurrentFn,
+			replaceVisitFn,
+		],
+	);
+	// Indexed callbacks must refresh after reorder without closing their mounted editors.
+	const rebaseFn = useCallback(
+		(origin: StudioFormPanelsContext.Slot) => {
+			if (!isCurrentFn(origin)) return false;
+			replaceVisitFn(
+				activeRef.current.map((slot) =>
+					slot.depth < origin.depth
+						? slot
+						: {
+								...slot,
+							},
+				),
+			);
+			return true;
+		},
+		[
+			isCurrentFn,
+			replaceVisitFn,
+		],
+	);
+	const retireFn = useCallback(
+		(panelId: string) => {
+			const first = activeRef.current.find((slot) => slot.panelId === panelId);
+			if (first !== undefined)
+				replaceVisitFn(activeRef.current.filter((slot) => slot.depth < first.depth));
+			// An unmounted owner cannot complete a visual exit.
+			setExitingFn((current) => current.filter((slot) => slot.panelId !== panelId));
+		},
+		[
+			replaceVisitFn,
+		],
+	);
+	const completeExitFn = useCallback((panelId: string, depth: number) => {
+		setExitingFn((current) =>
+			current.filter((slot) => slot.panelId !== panelId || slot.depth !== depth),
+		);
 	}, []);
+	const setTargetFn = useCallback((depth: number, target: HTMLDivElement | null) => {
+		setTargetsFn((current) => {
+			if (current.get(depth) === (target ?? undefined)) return current;
+			const next = new Map(current);
+			if (target === null) next.delete(depth);
+			else next.set(depth, target);
+			return next;
+		});
+	}, []);
+	const deepestDepth = active.length;
 	useLayoutEffect(() => {
 		const rail = railRef.current;
 		if (rail === null || rail.clientWidth === 0) return;
-		if (visit?.depth === 2) {
-			rail.scrollTo({
-				left: rail.clientWidth / 2,
-				behavior: "smooth",
-			});
-			return;
-		}
-		if (rail.scrollLeft <= 1) {
-			setRetainChildFn(false);
-			return;
-		}
+		const left = (Math.max(0, deepestDepth - 1) * rail.clientWidth) / 2;
 		const settleFn = () => {
-			if (rail.scrollLeft <= 1) setRetainChildFn(false);
+			if (activeRef.current.length === deepestDepth && Math.abs(rail.scrollLeft - left) <= 1)
+				setHeldDepthFn(0);
 		};
-		rail.addEventListener("scrollend", settleFn);
+		if (Math.abs(rail.scrollLeft - left) <= 1) {
+			settleFn();
+			return;
+		}
+		rail.addEventListener("scroll", settleFn, {
+			passive: true,
+		});
 		rail.scrollTo({
-			left: 0,
+			left,
 			behavior: "smooth",
 		});
-		return () => rail.removeEventListener("scrollend", settleFn);
+		return () => rail.removeEventListener("scroll", settleFn);
 	}, [
-		visit,
+		deepestDepth,
+		scrollRequest,
 	]);
 	const context = useMemo<StudioFormPanelsContext.Value>(
 		() => ({
-			activePanelId: visit?.panelId,
-			childOpen: visit?.depth === 2,
-			exitingPanelId,
-			completeChildExitFn,
-			target,
-			childTarget,
+			title,
+			active,
+			exiting,
+			targets,
+			isCurrentFn,
 			navigateFn,
+			returnToFn,
+			rebaseFn,
 			retireFn,
+			completeExitFn,
 		}),
 		[
-			visit,
-			exitingPanelId,
-			completeChildExitFn,
-			target,
-			childTarget,
+			title,
+			active,
+			exiting,
+			targets,
+			isCurrentFn,
 			navigateFn,
+			returnToFn,
+			rebaseFn,
 			retireFn,
+			completeExitFn,
 		],
 	);
 	return {
 		context,
 		railRef,
-		retainChild: retainChild || exitingPanelId !== undefined,
+		deepestDepth,
+		retainedDepth: Math.max(heldDepth, ...exiting.map((slot) => slot.depth), 0),
 		setTargetFn,
-		setChildTargetFn,
 	};
 };

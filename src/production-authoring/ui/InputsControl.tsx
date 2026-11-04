@@ -132,8 +132,6 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								title: "Inputs",
 								openLabel: "View inputs",
 								openAction: "open line inputs",
-								backLabel: "Back to Line",
-								backAction: "return to line form",
 								entryTitle: "Input",
 								createLabel: "Create input",
 							}

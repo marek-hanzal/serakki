@@ -6,6 +6,7 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { RollList } from "~/production-authoring/ui/RollList";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 
+/** Controlled set fields compose their Rolls; placement and Save belong to the host. */
 export const RollSetControl = ({
 	index,
 	showWeight,
@@ -23,7 +24,10 @@ export const RollSetControl = ({
 }) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
-		<section className="grid gap-3">
+		<section
+			className="grid gap-3"
+			data-ui="StudioOutcomeSetFields"
+		>
 			{showWeight ? (
 				<StudioNumberControl
 					description={

@@ -7,9 +7,17 @@ body:has([data-ui="StudioShell"]) [data-ui="StudioFormViewport"]:has([data-ui="S
 body:has([data-ui="StudioShell"])
 	:is(
 		[data-ui="StudioFormRootPanel"],
-		[data-ui="StudioFormNestedPanel"],
-		[data-ui="StudioFormChildPanel"],
+		[data-ui="StudioFormPanel"],
 		[data-ui="StudioCollectionPanelList"]
 	) {
 	scrollbar-gutter: auto;
+}
+
+body:has([data-ui="StudioShell"]) [data-ui="StudioFormPanels"][data-ui-returning="true"] {
+	scrollbar-width: none;
+}
+
+body:has([data-ui="StudioShell"])
+	[data-ui="StudioFormPanels"][data-ui-returning="true"]::-webkit-scrollbar {
+	display: none;
 }

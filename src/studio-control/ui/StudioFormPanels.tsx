@@ -1,69 +1,114 @@
-import type { PropsWithChildren } from "react";
+import { useCallback, type PropsWithChildren } from "react";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { useStudioFormPanelsController } from "~/studio-control/ui/useStudioFormPanelsController";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-/** Half-width panes retain independent scroll; only a third pane introduces horizontal travel. */
-export const StudioFormPanels = ({ children }: PropsWithChildren) => {
-	const { context, railRef, retainChild, setTargetFn, setChildTargetFn } =
-		useStudioFormPanelsController();
-	const open = context.activePanelId !== undefined;
-	const alignedLeft = open || retainChild;
+/** Each depth owns one stable native target; portals never register render callbacks or draft data. */
+const PanelSlot = ({
+	depth,
+	active,
+	visible,
+	kind,
+	setTargetFn,
+}: {
+	readonly depth: number;
+	readonly active: boolean;
+	readonly visible: boolean;
+	readonly kind: StudioFormPanelsContext.Slot["kind"];
+	readonly setTargetFn: useStudioFormPanelsController.Output["setTargetFn"];
+}) => {
+	const attachFn = useCallback(
+		(target: HTMLDivElement | null) => setTargetFn(depth, target),
+		[
+			depth,
+			setTargetFn,
+		],
+	);
+	return (
+		<Scrollable
+			axis={kind === "list" ? "none" : "vertical"}
+			inert={!active}
+			className="flex h-full w-1/2 shrink-0 flex-col overflow-x-hidden border-l border-line px-6 py-6 data-[ui-visible=false]:pointer-events-none data-[ui-visible=false]:opacity-0"
+			{...readDataUiFn({
+				dataUi: "StudioFormPanel",
+				state: {
+					depth,
+					visible,
+					active,
+					kind,
+				},
+			})}
+		>
+			<div
+				ref={attachFn}
+				className="relative grid min-w-0 data-[ui-kind=list]:min-h-0 data-[ui-kind=list]:flex-1"
+				data-ui="StudioFormPanelTarget"
+				data-ui-kind={kind}
+			/>
+		</Scrollable>
+	);
+};
+
+/** One half-width root and as many adjacent nested panels as the current edit path needs. */
+export const StudioFormPanels = ({
+	children,
+	title = "Line",
+}: PropsWithChildren<{
+	readonly title?: string;
+}>) => {
+	const { context, railRef, deepestDepth, retainedDepth, setTargetFn } =
+		useStudioFormPanelsController({
+			title,
+		});
+	const visibleDepth = Math.max(deepestDepth, retainedDepth);
 	return (
 		<StudioFormPanelsContext value={context}>
 			<Scrollable
-				axis={context.childOpen || retainChild ? "horizontal" : "none"}
+				axis={visibleDepth > 1 ? "horizontal" : "none"}
 				ref={railRef}
 				fade="none"
 				className="flex h-full min-h-0 w-full flex-1 overflow-hidden"
 				{...readDataUiFn({
 					dataUi: "StudioFormPanels",
 					state: {
-						open,
+						open: visibleDepth > 0,
+						returning: visibleDepth > deepestDepth,
 					},
 				})}
 			>
 				<Scrollable
-					className="relative z-10 h-full w-1/2 shrink-0 bg-[var(--ak-studio-background)] px-6 py-6 transition-transform duration-300 ease-out data-[ui-open=false]:translate-x-1/2"
+					axis="none"
+					className="relative z-10 flex h-full w-1/2 shrink-0 flex-col bg-[var(--ak-studio-background)] px-6 py-6 transition-transform duration-300 ease-out data-[ui-open=false]:translate-x-1/2"
 					{...readDataUiFn({
 						dataUi: "StudioFormRootPanel",
 						state: {
-							open: alignedLeft,
+							open: deepestDepth > 0,
 						},
 					})}
 				>
-					<div className="grid min-w-0 content-start gap-3">{children}</div>
+					<div className="flex min-h-0 flex-1 flex-col gap-3">{children}</div>
 				</Scrollable>
-				{/* The stable slot preserves pane geometry while a retired control removes its content. */}
-				<Scrollable
-					axis="none"
-					inert={!open}
-					className="flex h-full w-1/2 shrink-0 flex-col overflow-hidden border-l border-line px-6 py-6 transition-opacity duration-300 data-[ui-open=false]:pointer-events-none data-[ui-open=false]:opacity-0"
-					{...readDataUiFn({
-						dataUi: "StudioFormNestedPanel",
-						state: {
-							open,
-						},
-					})}
-				>
-					<div
-						ref={setTargetFn}
-						className="flex min-h-0 flex-1 flex-col"
-						data-ui="StudioFormPanelTarget"
-					/>
-				</Scrollable>
-				<Scrollable
-					hidden={!context.childOpen && !retainChild}
-					inert={!context.childOpen}
-					className="h-full w-1/2 shrink-0 border-l border-line px-6 py-6"
-					data-ui="StudioFormChildPanel"
-				>
-					<div
-						ref={setChildTargetFn}
-						data-ui="StudioFormChildTarget"
-					/>
-				</Scrollable>
+				{Array.from(
+					{
+						length: Math.max(1, visibleDepth),
+					},
+					(_, index) => {
+						const depth = index + 1;
+						const active = context.active.find((slot) => slot.depth === depth);
+						const exiting = context.exiting.find((slot) => slot.depth === depth);
+						return (
+							<PanelSlot
+								key={depth}
+								depth={depth}
+								active={active !== undefined}
+								visible={active !== undefined || exiting !== undefined}
+								kind={active?.kind ?? exiting?.kind ?? "entry"}
+								setTargetFn={setTargetFn}
+							/>
+						);
+					},
+				)}
 			</Scrollable>
 		</StudioFormPanelsContext>
 	);

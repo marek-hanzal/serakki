@@ -3,7 +3,7 @@ import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemRefere
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { Tags } from "lucide-react";
+import { Asterisk, Box, Tags } from "lucide-react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
@@ -77,14 +77,20 @@ export const SelectorControl = ({
 					{
 						value: "item",
 						label: "Item",
+						icon: Box,
+						description: "Only the Item you choose.",
 					},
 					{
 						value: "group",
 						label: "Group",
+						icon: Tags,
+						description: "Any Item in the group you choose.",
 					},
 					{
 						value: "any",
 						label: "Any",
+						icon: Asterisk,
+						description: "Any Item will do.",
 					},
 				]}
 				onChangeFn={(type) => {

@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { Workflow } from "lucide-react";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -15,6 +18,7 @@ import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFoc
 /** Local definitions stay available independently of the capabilities that use them. */
 export const LinesSection = () => {
 	const { form, project, lineUid } = useFormSession();
+	const panels = useContext(StudioFormPanelsContext);
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const lines = ownerItem.lines ?? [];
 	const focusRequest = useFormValidationFocus(lines);
@@ -27,7 +31,19 @@ export const LinesSection = () => {
 				<StudioCollectionSelector
 					dataUi="StudioLinesCollection"
 					label="Lines"
-					navigationCard
+					panel={
+						panels === undefined
+							? undefined
+							: {
+									root: true,
+									initialOpen: lineUid !== undefined,
+									title: "Lines",
+									entryTitle: "Line",
+									createLabel: "Create Line",
+									icon: Workflow,
+								}
+					}
+					addChoiceTitle="Create Line"
 					count={lines.length}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
 					focusRequest={focusRequest}

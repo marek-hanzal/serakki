@@ -2,6 +2,7 @@ import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
+import { useContext } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
@@ -35,6 +36,7 @@ import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
@@ -286,6 +288,7 @@ export const OutcomeList = ({
 	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
 	readonly value: OutcomeSchema.Type[];
 }) => {
+	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const {
@@ -338,6 +341,19 @@ export const OutcomeList = ({
 			/>
 			<StudioCollectionSelector
 				dataUi="StudioOutcomesCollection"
+				panel={
+					panelWorkspace === undefined
+						? undefined
+						: {
+								title: "Outcomes",
+								entryTitle: "Outcome",
+								createLabel: "Create outcome",
+								openLabel: "View outcomes",
+								openAction: "open roll outcomes",
+								initialOpen: initialOutcomeIndex !== undefined,
+								icon: Sparkles,
+							}
+				}
 				count={value.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,

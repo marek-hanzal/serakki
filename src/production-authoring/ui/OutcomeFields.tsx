@@ -32,7 +32,6 @@ import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 
-import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { OrderOutcomeFields } from "~/production-authoring/ui/OrderOutcomeFields";
 
 interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
@@ -842,6 +841,7 @@ const PlaylistOutcomeFields = ({
 	);
 };
 
+/** Controlled Outcome fields remain independent of collection selection and panel placement. */
 export const OutcomeFields = ({
 	onChangeFn,
 	value,
@@ -851,7 +851,10 @@ export const OutcomeFields = ({
 }) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
-		<div className="grid gap-3">
+		<div
+			className="grid gap-3"
+			data-ui="StudioOutcomeFields"
+		>
 			{match(value)
 				.with(
 					{
@@ -1010,7 +1013,6 @@ export const OutcomeFields = ({
 					),
 				)
 				.exhaustive()}
-			<SectionEnd />
 			<OutcomeConditionsControl
 				value={value}
 				validationIssues={validationIssues}

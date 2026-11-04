@@ -274,10 +274,7 @@ export const FormSession = ({
 					}
 				>
 					{sectionId === "lines" ? (
-						<StudioFormPanels>
-							{sectionHeading}
-							{children}
-						</StudioFormPanels>
+						<StudioFormPanels title={sectionTitle}>{children}</StudioFormPanels>
 					) : (
 						<>
 							{sectionHeading}
