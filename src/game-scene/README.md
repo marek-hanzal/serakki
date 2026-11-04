@@ -212,6 +212,11 @@ contribute their physical source and caster positions; loading faces and drag gh
 Hover, drop feedback and assistance dimming do not attenuate physical source energy. Assistance
 removes shadow membership discretely until the Item is fully restored.
 
+Each visible lighting revision shares one immutable sample when the phase is spatially uniform;
+moving Sun/Moon bodies do not rebuild an unchanged energy/grading/fog field. Directional phases,
+captured handoffs and Space fronts keep exact positional sampling. A render-local point cache shares
+face/caster reads and clears before the next preparation, so paused Item motion cannot retain old poses.
+
 [createLightFieldFx](../tile-rendering/fx/createLightFieldFx.ts) owns one native floor node material,
 a nearest-sampled float source table and a camera-independent RGBA8 mask atlas. Each local source
 and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel. Alpha silhouettes use native MAX blending and the existing
@@ -223,6 +228,9 @@ shadow. Unoccluded energy selects exposure, so a shadow cannot amplify another l
 geometry or Item-to-Item lighting occlusion is inferred. Two lazy 512px snapshots retain the visible
 body blend during retargeting. There are no native shadow maps, GI, SSGI or real AO in this path;
 walls and their mesh lighting remain a later capability.
+Caster geometry is compared once per update. Exact source revision, receiver XY, ambient color/intensity
+and shadow capacity own cached competing-light fill. Local tiles do not depend on the Sun/Moon pose;
+the atmospheric tile still tracks every receiver's bodies. All caches retire with this light-field owner.
 
 [ArtworkMaterial](../artwork-material/type/ArtworkMaterial.ts) carries exact resolved media for the
 selected Material. [createArtworkMaterialShaderFx](../tile-rendering/fx/createArtworkMaterialShaderFx.ts)
@@ -265,7 +273,8 @@ channel from the same grading texture and uses the native separable Gaussian blu
 512px. A zero field selects the plain pipeline, bypassing that blur. The final native RenderPipeline
 composites the background, world and foreground, retains optical coverage in transparent captures, then applies ACES Filmic and Three's sRGB output
 conversion once. Existing artistic surface ceilings still act before this final display response.
-MSAA, temporal AA and GI are disabled. Production retains its existing DPR cap of two.
+MSAA, temporal AA and GI are disabled. Rendering uses one backing pixel per CSS pixel (DPR 1),
+including resize; camera and pointer geometry remain in CSS pixels.
 
 [createAtmospherePreviewFx](../atmosphere-authoring/fx/createAtmospherePreviewFx.ts) shares these exact
 actors, material/light owners, floor and output pipeline for Board, Material and Item previews.

@@ -7,9 +7,13 @@ import {
 	type Object3D,
 } from "three/webgpu";
 import { expect, it, vi } from "vitest";
-import {createTestTexture,createTestShadowMask} from "~test/tile-rendering/support/createTestTexture";
+import {
+	createTestTexture,
+	createTestShadowMask,
+} from "~test/tile-rendering/support/createTestTexture";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
+import * as shadowFill from "~/lighting/fn/readShadowFillFn";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 
 // The old screen-shadow handoff proof now belongs to the Board-space mask owner.
@@ -103,11 +107,173 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			...captures,
 		].every((capture) => !disposed.has(capture)),
 	).toBe(true);
-	const silhouette=createTestTexture();
-	for(const count of [255,256,4096]){
-		const sources=Array.from({length:count},(_,index)=>({id:`lamp:${index}`,ownerId:`lamp:${index}`,x:10,y:10,radius:2,color:0xffffff,intensity:.01,saturation:1}));
-		render.mockImplementation(()=>{if(target!==null){expect(target.width).toBeLessThanOrEqual(2048);expect(target.height).toBeLessThanOrEqual(2048);}});
-		Effect.runSync(owner.updateFx({...frame,sources,casters:[{key:silhouette,ownerId:"caster",x:0,y:0,imageX:0,imageY:0,alpha:1,size:512,primary:createTestShadowMask(silhouette)}]}));
+	const silhouette = createTestTexture();
+	const fill = vi.spyOn(shadowFill, "readShadowFillFn");
+	const mask = createTestShadowMask(silhouette);
+	let angle = 270;
+	let ambient = 0.05;
+	let capacity = 1;
+	let localFrame: createLightFieldFx.Frame = {
+		...frame,
+		sources: [
+			0,
+			2,
+		].map((x, index) => ({
+			id: `lamp:${index}`,
+			ownerId: `lamp:${index}`,
+			x,
+			y: 0,
+			radius: 5,
+			color: 0xffffff,
+			intensity: 0.5,
+			saturation: 1,
+		})),
+		casters: [
+			0,
+			2,
+		].map((x, index) => ({
+			key: mask,
+			ownerId: `caster:${index}`,
+			x,
+			y: 0,
+			imageX: x,
+			imageY: 0,
+			alpha: 1,
+			size: 512,
+			primary: mask,
+		})),
+		lighting: {
+			...frame.lighting,
+			bodyKey: [
+				angle,
+			],
+			sampleFn: () => ({
+				...readAtmosphereLightingFn(undefined, 720),
+				board: {
+					color: 0xffffff,
+					intensity: ambient,
+				},
+				shadowCapacity: capacity,
+				bodies: [
+					{
+						angle,
+						strength: 0.25,
+					},
+				],
+			}),
+		},
+	};
+	const updateFn = () => {
+		const before = render.mock.calls.length;
+		Effect.runSync(owner.updateFx(localFrame));
+		return render.mock.calls.length - before;
+	};
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(2);
+	expect(updateFn()).toBe(0);
+	angle += 1;
+	localFrame = {
+		...localFrame,
+		lighting: {
+			...localFrame.lighting,
+			bodyKey: [
+				angle,
+			],
+		},
+	};
+	expect(updateFn()).toBe(1);
+	expect(fill).toHaveBeenCalledTimes(2);
+	// Exact source/receiver changes still invalidate cached fill even with a shared silhouette.
+	localFrame = {
+		...localFrame,
+		sources: localFrame.sources.map((source) => ({
+			...source,
+			x: source.x + 0.1,
+		})),
+	};
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(4);
+	localFrame = {
+		...localFrame,
+		sources: localFrame.sources.map((source) => ({
+			...source,
+			color: 0xff0000,
+		})),
+	};
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(6);
+	localFrame = {
+		...localFrame,
+		casters: localFrame.casters.map((caster, index) =>
+			index === 0
+				? {
+						...caster,
+						x: 1,
+					}
+				: caster,
+		),
+	};
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(7);
+	ambient = 0.2;
+	capacity = 2;
+	expect(updateFn()).toBe(2);
+	expect(fill).toHaveBeenCalledTimes(9);
+	localFrame = {
+		...localFrame,
+		casters: localFrame.casters.map((caster) => ({
+			...caster,
+			alpha: 0.5,
+		})),
+	};
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(9);
+	fill.mockRestore();
+	for (const count of [
+		255,
+		256,
+		4096,
+	]) {
+		const sources = Array.from(
+			{
+				length: count,
+			},
+			(_, index) => ({
+				id: `lamp:${index}`,
+				ownerId: `lamp:${index}`,
+				x: 10,
+				y: 10,
+				radius: 2,
+				color: 0xffffff,
+				intensity: 0.01,
+				saturation: 1,
+			}),
+		);
+		render.mockImplementation(() => {
+			if (target !== null) {
+				expect(target.width).toBeLessThanOrEqual(2048);
+				expect(target.height).toBeLessThanOrEqual(2048);
+			}
+		});
+		Effect.runSync(
+			owner.updateFx({
+				...frame,
+				sources,
+				casters: [
+					{
+						key: silhouette,
+						ownerId: "caster",
+						x: 0,
+						y: 0,
+						imageX: 0,
+						imageY: 0,
+						alpha: 1,
+						size: 512,
+						primary: createTestShadowMask(silhouette),
+					},
+				],
+			}),
+		);
 	}
 	silhouette.dispose();
 	Effect.runSync(owner.captureFx);

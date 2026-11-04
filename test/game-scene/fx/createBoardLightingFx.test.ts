@@ -179,6 +179,19 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		sources: [],
 		casters: [],
 	});
+	// A moving Sun reuses only the uniform energy field; its displayed bodies and old captures stay exact.
+	Effect.runSync(owner.setStaticTimeFx(900));
+	prepareFn();
+	const uniformGround = field.updateFn.mock.lastCall?.[0].lighting.ground;
+	const previousSampleFn = field.updateFn.mock.lastCall?.[0].lighting.sampleFn;
+	Effect.runSync(owner.setStaticTimeFx(901));
+	prepareFn();
+	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).toBe(uniformGround);
+	expect(previousSampleFn(0.1, 0.9)).toEqual(readAtmosphereLightingFn(settings, 900));
+	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
+		readAtmosphereLightingFn(settings, 901),
+	);
+	Effect.runSync(owner.setStaticTimeFx(1439.9625));
 	Effect.runSync(owner.setTimeFx(0, 100));
 	const first = tweens[0]!;
 	expect(first.from).toBe(1439.9625);

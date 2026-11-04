@@ -89,6 +89,9 @@ export namespace createLightFieldFx {
 	}
 }
 
+const equalValuesFn = (left: readonly unknown[], right: readonly unknown[]) =>
+	left.length === right.length && left.every((value, index) => value === right[index]);
+
 // Exposure is selected from unoccluded energy. Each mask removes only its own
 // source, while local light fills the atmospheric Sun/Moon mask independently.
 const groundCode = `fn groundLight(point:vec2<f32>,normalZ:f32,board:vec4<f32>,uParams:vec4<f32>,uLayout:vec4<f32>,ambientSample:vec4<f32>,policy:vec4<f32>,sources:texture_2d<f32>,masks:texture_2d<f32>,maskSampler:sampler,history:f32,progress:f32)->vec3<f32>{
@@ -227,6 +230,15 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		readonly image: ReturnType<typeof texture>;
 	}[] = [];
 	let previousKeys: readonly (readonly unknown[])[] = [];
+	let previousCasters: readonly unknown[] = [];
+	let casterVersion = 0;
+	let fillVersion = 0;
+	let previousSamples: readonly {
+		readonly caster: createLightFieldFx.Caster;
+		readonly sourceVersion: number;
+		readonly illumination: AtmosphereLighting;
+		readonly fills: ReadonlyMap<IdSchema.Type, number>;
+	}[] = [];
 	let previousGround: Float32Array | undefined;
 	let sourceVersion = 0;
 	let previousSources: readonly unknown[] = [];
@@ -272,6 +284,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		Effect.sync(() => {
 			closed = true;
 			lastFrame = undefined;
+			previousSamples = [];
+			previousCasters = [];
+			previousKeys = [];
 		}).pipe(
 			Effect.ensuring(Effect.sync(() => atlas.dispose())),
 			Effect.ensuring(Effect.sync(() => sourceTexture.dispose())),
@@ -405,27 +420,78 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				};
 				sourceTexture.needsUpdate = true;
 			}
-			const samples = new Map(
-				frame.casters.map((caster) => {
-					const illumination = frame.lighting.sampleFn(
-						(caster.x * cellSize - frame.board.x) / frame.board.width,
-						(caster.y * cellSize - frame.board.y) / frame.board.height,
-					);
-					return [
-						caster,
-						{
-							illumination,
-							fills: readShadowFillFn({
+			const casterKey = [
+				cellSize,
+				...frame.casters.flatMap((caster) => [
+					caster.key,
+					caster.ownerId,
+					caster.x,
+					caster.y,
+					caster.imageX,
+					caster.imageY,
+					caster.size,
+					caster.alpha,
+					caster.primary.texture.uuid,
+					caster.primary.width,
+					caster.primary.height,
+					caster.primary.padding,
+					caster.offset?.x,
+					caster.offset?.y,
+				]),
+			];
+			if (!equalValuesFn(previousCasters, casterKey)) {
+				previousCasters = casterKey;
+				casterVersion++;
+			}
+			let fillsChanged = false;
+			const samples = frame.casters.map((caster, index) => {
+				const illumination = frame.lighting.sampleFn(
+					(caster.x * cellSize - frame.board.x) / frame.board.width,
+					(caster.y * cellSize - frame.board.y) / frame.board.height,
+				);
+				const previous = previousSamples[index];
+				// Exact receiver inputs own fill; Sun pose, image size and camera motion do not.
+				const fills =
+					previous !== undefined &&
+					previous.sourceVersion === sourceVersion &&
+					previous.caster.x === caster.x &&
+					previous.caster.y === caster.y &&
+					previous.illumination.board.color === illumination.board.color &&
+					previous.illumination.board.intensity === illumination.board.intensity &&
+					previous.illumination.shadowCapacity === illumination.shadowCapacity
+						? previous.fills
+						: readShadowFillFn({
 								x: caster.x,
 								y: caster.y,
 								ambient: illumination.board,
 								sources: frame.sources,
 								capacity: illumination.shadowCapacity,
-							}),
-						},
-					] as const;
-				}),
-			);
+							});
+				if (
+					previous === undefined ||
+					(fills !== previous.fills &&
+						(fills.size !== previous.fills.size ||
+							[
+								...fills,
+							].some(([ownerId, fill]) => previous.fills.get(ownerId) !== fill)))
+				)
+					fillsChanged = true;
+				return {
+					caster,
+					sourceVersion,
+					illumination,
+					fills,
+				};
+			});
+			previousSamples = samples;
+			if (fillsChanged) fillVersion++;
+			const bodies = samples.flatMap(({ illumination }) => [
+				illumination.bodies.length,
+				...illumination.bodies.flatMap(({ angle, strength }) => [
+					angle,
+					strength,
+				]),
+			]);
 			maskCamera.left = frame.board.x;
 			maskCamera.right = frame.board.x + frame.board.width;
 			maskCamera.bottom = frame.board.y;
@@ -447,46 +513,26 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					const key: unknown[] = [
 						sourceVersion,
 						source?.ownerId,
-						...frame.lighting.bodyKey,
+						casterVersion,
+						// Only the atmospheric union depends on moving Sun/Moon bodies.
+						...(source === undefined
+							? [
+									...frame.lighting.bodyKey,
+									...bodies,
+								]
+							: [
+									fillVersion,
+								]),
 						...frame.lighting.policyKey,
 					];
-					for (const caster of frame.casters) {
-						const sample = samples.get(caster)!;
-						key.push(
-							caster.key,
-							caster.ownerId,
-							caster.x,
-							caster.y,
-							caster.imageX,
-							caster.imageY,
-							caster.size,
-							caster.alpha,
-							caster.primary.texture.uuid,
-							caster.offset?.x,
-							caster.offset?.y,
-							source === undefined
-								? sample.illumination.bodies
-										.flatMap((body) => [
-											body.angle,
-											body.strength,
-										])
-										.join(",")
-								: sample.fills.get(source.ownerId),
-						);
-					}
 					nextKeys.push(key);
 					const previous = previousKeys[tile];
-					if (
-						previous !== undefined &&
-						previous.length === key.length &&
-						key.every((value, index) => value === previous[index])
-					)
-						continue;
+					if (previous !== undefined && equalValuesFn(previous, key)) continue;
 					for (const copy of copies) copy.mesh.visible = false;
 					let used = 0;
-					for (const caster of frame.casters) {
+					for (const [index, caster] of frame.casters.entries()) {
 						if (caster.alpha <= 0 || source?.ownerId === caster.ownerId) continue;
-						const sampled = samples.get(caster)!;
+						const sampled = samples[index]!;
 						const fill =
 							source === undefined ? 0 : (sampled.fills.get(source.ownerId) ?? 0);
 						if (fill >= 1) continue;

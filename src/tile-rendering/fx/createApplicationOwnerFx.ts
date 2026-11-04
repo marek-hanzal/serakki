@@ -27,7 +27,6 @@ export namespace createApplicationOwnerFx {
 	}
 }
 
-const maximumResolution = 2;
 const hostGenerations = new WeakMap<HTMLElement, number>();
 const rightX = Math.SQRT1_2;
 const upXY = -Math.SQRT1_2 / 2;
@@ -93,7 +92,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			return yield* Effect.fail(new Error("The Board requires the native WebGPU backend."));
 		if (hostGenerations.get(host) !== hostGeneration)
 			return yield* Effect.fail(new Error("A newer scene already owns this host."));
-		renderer.setPixelRatio(Math.min(maximumResolution, window.devicePixelRatio || 1));
+		renderer.setPixelRatio(1);
 		renderer.setSize(screen.width, screen.height, false);
 		renderer.setClearColor(0, 0);
 		renderer.toneMapping = ACESFilmicToneMapping;
@@ -238,7 +237,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			if (width === screen.width && height === screen.height) return;
 			screen.width = width;
 			screen.height = height;
-			renderer.setPixelRatio(Math.min(maximumResolution, window.devicePixelRatio || 1));
+			renderer.setPixelRatio(1);
 			renderer.setSize(width, height, false);
 			runSyncFn(updateViewFx);
 			for (const listenerFn of resizeListeners) listenerFn();

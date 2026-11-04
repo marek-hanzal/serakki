@@ -64,6 +64,7 @@ export const readAtmospherePhaseBlendFn = (
 	if (phase === undefined)
 		return {
 			time,
+			spatial: false,
 			daylight,
 			frames: [
 				{
@@ -118,6 +119,7 @@ export const readAtmospherePhaseBlendFn = (
 
 	return {
 		time,
+		spatial: lighting.sweep.angle !== null,
 		daylight: phase.daylightFrom + (phase.daylightTo - phase.daylightFrom) * smoothFn(progress),
 		frames,
 	};

@@ -9,6 +9,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
+import { readAtmospherePhaseBlendFn } from "~/atmosphere/fn/readAtmospherePhaseBlendFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -41,6 +42,16 @@ const usesMaterialSurfaceFn = (
 		material.roughness !== undefined ||
 		material.metallic !== undefined ||
 		material.specular !== undefined);
+
+const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number) =>
+	environment.transition !== undefined ||
+	(isMatching(
+		{
+			type: "cycle",
+		},
+		environment.lighting,
+	) &&
+		readAtmospherePhaseBlendFn(environment.lighting, time).spatial);
 
 /** Owns bounded clock interpolation and the physical faces contributing to this Board's light field. */
 export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function* ({
@@ -101,6 +112,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let background = sampleAtmosphereBackgroundFn(profile, time);
 	let bodyKey: readonly number[] = [];
 	let sampledAspect = 1;
+	let clearSamplesFn = () => {};
+	let previousUniformField: readonly unknown[] | undefined;
 	let sampleFn = (x: number, y: number) =>
 		sampleAtmosphereEnvironmentFn(profile, visible, {
 			x,
@@ -123,6 +136,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		Effect.sync(() => {
 			closed = true;
 			generation += 1;
+			clearSamplesFn();
 		}).pipe(
 			Effect.ensuring(Scope.close(scope, Exit.void)),
 			Effect.exit,
@@ -186,8 +200,77 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					visibleOffsets.delete(period);
 				}
 		});
+		const refreshFieldsFx = (uniform: boolean) =>
+			Effect.sync(() => {
+				const uniformField = uniform
+					? [
+							current.board.color,
+							current.board.intensity,
+							current.maxBrightness,
+							current.saturation,
+							current.shadowCapacity,
+							current.bloom,
+							current.fog?.ambientColor,
+							current.fog?.density,
+							current.fog?.height,
+						]
+					: undefined;
+				if (
+					uniformField === undefined ||
+					previousUniformField === undefined ||
+					uniformField.some((value, index) => value !== previousUniformField?.[index])
+				) {
+					// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
+					const nextGround = new Float32Array(fieldSize * fieldSize * 8);
+					let nextFog: Float32Array | undefined;
+					fogHeight = 0;
+					bloomEnabled = false;
+					for (let y = 0; y < fieldSize; y++)
+						for (let x = 0; x < fieldSize; x++) {
+							const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
+							const offset = (y * fieldSize * 2 + x) * 4;
+							const sky = readLightRadianceFn(sample.board);
+							nextGround[offset] = sky.red;
+							nextGround[offset + 1] = sky.green;
+							nextGround[offset + 2] = sky.blue;
+							nextGround[offset + 3] = sample.maxBrightness ** 2.2;
+							nextGround[offset + fieldSize * 4] = sample.saturation;
+							nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
+							nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
+							bloomEnabled ||= sample.bloom > 0;
+							if (sample.fog !== undefined && sample.fog.density > 0) {
+								nextFog ??= new Float32Array(fieldSize * fieldSize * 8);
+								const fog = sample.fog;
+								fogHeight = Math.max(fogHeight, fog.height);
+								const ambient = readLightRadianceFn({
+									color: fog.ambientColor,
+									intensity: sample.board.intensity,
+								});
+								nextFog[offset] = fog.density;
+								nextFog[offset + 1] = fog.height * fog.density;
+								nextFog[offset + fieldSize * 4] = ambient.red * fog.density;
+								nextFog[offset + fieldSize * 4 + 1] = ambient.green * fog.density;
+								nextFog[offset + fieldSize * 4 + 2] = ambient.blue * fog.density;
+							}
+						}
+					if (
+						nextFog === undefined ||
+						fogField === undefined ||
+						nextFog.some((value, index) => value !== fogField?.[index])
+					)
+						fogField = nextFog;
+					if (
+						ground.length !== nextGround.length ||
+						nextGround.some((value, index) => value !== ground[index])
+					)
+						ground = nextGround;
+				}
+				previousUniformField = uniformField;
+			});
 		const refreshFx = Effect.gen(function* () {
 			if (closed) return;
+			clearSamplesFn();
+			clearSamplesFn = () => {};
 			const sampledProfile = profile,
 				sampledTime = visible,
 				sampledHandoff = handoff;
@@ -225,52 +308,40 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					sampledHandoff.progress,
 				);
 			};
+			const uniform =
+				sampledHandoff === undefined
+					? !isSpatialEnvironmentFn(sampledProfile, sampledTime)
+					: sampledHandoff.sourceSampleFn === undefined &&
+						!isSpatialEnvironmentFn(sampledHandoff.from, sampledHandoff.fromTime) &&
+						!isSpatialEnvironmentFn(sampledHandoff.to, sampledHandoff.toTime);
 			current = sampleFn(0.5, 0.5);
+			if (uniform) {
+				// The immutable sample belongs to this exact visible time, including borrowed old samplers.
+				const illumination = current;
+				sampleFn = () => illumination;
+			}
 			yield* refreshBackgroundFx;
-			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
-			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
-			let nextFog: Float32Array | undefined;
-			fogHeight = 0;
-			bloomEnabled = false;
-			for (let y = 0; y < fieldSize; y++)
-				for (let x = 0; x < fieldSize; x++) {
-					const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
-					const offset = (y * fieldSize * 2 + x) * 4;
-					const sky = readLightRadianceFn(sample.board);
-					nextGround[offset] = sky.red;
-					nextGround[offset + 1] = sky.green;
-					nextGround[offset + 2] = sky.blue;
-					nextGround[offset + 3] = sample.maxBrightness ** 2.2;
-					nextGround[offset + fieldSize * 4] = sample.saturation;
-					nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
-					nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
-					bloomEnabled ||= sample.bloom > 0;
-					if (sample.fog !== undefined && sample.fog.density > 0) {
-						nextFog ??= new Float32Array(fieldSize * fieldSize * 8);
-						const fog = sample.fog;
-						fogHeight = Math.max(fogHeight, fog.height);
-						const ambient = readLightRadianceFn({
-							color: fog.ambientColor,
-							intensity: sample.board.intensity,
-						});
-						nextFog[offset] = fog.density;
-						nextFog[offset + 1] = fog.height * fog.density;
-						nextFog[offset + fieldSize * 4] = ambient.red * fog.density;
-						nextFog[offset + fieldSize * 4 + 1] = ambient.green * fog.density;
-						nextFog[offset + fieldSize * 4 + 2] = ambient.blue * fog.density;
+			yield* refreshFieldsFx(uniform);
+			if (!uniform) {
+				const readSampleFn = sampleFn;
+				const samples = new Map<number, Map<number, AtmosphereLighting>>();
+				// One render may query the same receiver for its face and its shadow. Moving poses
+				// cannot accumulate samples across frames, and old samplers retain their own inputs.
+				clearSamplesFn = () => samples.clear();
+				sampleFn = (x, y) => {
+					let column = samples.get(x);
+					if (column === undefined) {
+						column = new Map();
+						samples.set(x, column);
 					}
-				}
-			if (
-				nextFog === undefined ||
-				fogField === undefined ||
-				nextFog.some((value, index) => value !== fogField?.[index])
-			)
-				fogField = nextFog;
-			if (
-				ground.length !== nextGround.length ||
-				nextGround.some((value, index) => value !== ground[index])
-			)
-				ground = nextGround;
+					let illumination = column.get(y);
+					if (illumination === undefined) {
+						illumination = readSampleFn(x, y);
+						column.set(y, illumination);
+					}
+					return illumination;
+				};
+			}
 			bodyKey = [
 				...(handoff === undefined
 					? []
@@ -421,6 +492,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		});
 		const prepareFn = () => {
 			if (closed) return;
+			clearSamplesFn();
 			const { graphics, layout, sources, casters, faces } = runSyncFn(readContributorsFx());
 			capturePoints = [
 				...faces,
