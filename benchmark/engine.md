@@ -1,6 +1,6 @@
 # Engine benchmark
 
-The latest focused 64-Space comparison is [the Item timer cleanup follow-up](#item-timer-follow-up-lifetime-replacement-cleanup). The current candidate retains the committed validation indexes and the original queue implementation. The older full matrix below predates these optimizations; its 192-Space case was not rerun.
+The latest focused 64-Space comparison is [the delivery reconciliation follow-up](#delivery-reconciliation-follow-up-referenced-owner-preparation). It reduces unused preparation allocations, with no demonstrated whole-Tick latency improvement. The committed validation indexes and Item timer cleanup remain in place, alongside the original queue implementation. The older full matrix below predates these optimizations; its 192-Space case was not rerun.
 
 Recorded: 2026-11-03T13:53:27.357Z
 
@@ -187,3 +187,72 @@ One new permanent delivery scenario proves that returning an identity aliased wi
 Independent read-only review found no P1/P2 and accepted the bounded patch and observational performance interpretation. No complete permanent-suite, browser/Electron gameplay, packaging, hosted or release validation is claimed. Foreign renderer/Mini/build changes remain outside this scope.
 
 Frozen sources/bundles/manifests, accepted and excluded raw results, State snapshots, CPU gates/telemetry, profile samples, differential probes, dependency rebind, superseded policy and review are retained under `.out/item-timers/`. The earlier rejected local queue report is archived there as `initial-benchmark.md`; the prior accepted validation-index report remains in commit `a08132338`. The older full matrix above was not rerun.
+
+## Delivery reconciliation follow-up: referenced-owner preparation
+
+**Keep the bounded reduction in unused preparation allocations; no whole-Tick latency gain is demonstrated.** Each reconciliation still checks every outbound claim against the current draft. It now prepares physical Input counts and Job-closure Sets only for referenced identities, on both prepared and lazy topology paths. All occurrences still contribute to alias detection and relevant capacity; referenced aliases retain sequential reads and writes. One-claim behavior, current owner/Line resolution, claim winner order, revision entropy, return origin and atomic publication remain unchanged. No cross-draft cache, retained registry, deferred reconciliation, scheduler or transport change is included.
+
+Measured: 2026-11-04. Base HEAD: `a6df0cc61692728847c310a65a81f25005f5f504`. Executed-source/workload digest before: `dc92ed332e082e707b163748800c09140f7664c2bfddcb777e9da5a96e7ec0f1`; after: `50c99e80b7fad10a74bc78ff1b2e781bfaefa3334ad23db7534573e20cf5a66f`. The frozen 436-module engine graphs differ only in `reconcileOutboundDeliveriesRuntimeFx`. The final candidate's complete graph and lockfile are rechecked against the measured snapshot at closure.
+
+### Whole atomic Tick comparison
+
+The same three exact 64-Space input JSONs and canonical transaction runner are retained from the Item timer comparison: 5000ms background rotation, 100ms quantum, seed 998, 350 warmup and 700 measured steps per fresh process. All authored Item/Space timers and Reactions remain enabled. Two included processes per stage/case run before→after and then after→before; percentiles pool 1400 samples per stage/case. Apple M3 Max, 16 logical CPUs, 48GiB RAM, Node 24.22.1, AC throughout. No 192-Space run.
+
+All values are milliseconds; negative change means faster.
+
+| Scenario | Before mean | After mean | Observed change | Before P95 | After P95 | Before P99 | After P99 | Before >100ms | After >100ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 58.026 | 58.484 | +0.79% | 143.85 | 140.52 | 214.88 | 212.69 | 12.1% | 11.9% |
+| eight-hubs | 14.605 | 14.416 | -1.29% | 27.66 | 27.32 | 40.69 | 39.06 | 0.0% | 0.0% |
+| small-world-away | 4.031 | 4.052 | +0.52% | 13.76 | 13.87 | 23.43 | 24.23 | 0.0% | 0.0% |
+
+| Scenario | Included before run means | Included after run means | Paired mean changes |
+| --- | --- | --- | --- |
+| dense-64 | 62.113, 53.939 | 59.026, 57.943 | -4.97%, +7.42% |
+| eight-hubs | 14.366, 14.844 | 14.081, 14.752 | -1.98%, -0.62% |
+| small-world-away | 4.023, 4.039 | 4.058, 4.046 | +0.87%, +0.17% |
+
+The reversed dense pair does not reproduce the first pair's improvement. The full-Tick result is effectively flat at this measurement resolution, and dense P95 remains above the 100ms quantum. The small shifts in controls and percentiles establish no general latency or stability improvement.
+
+These are observational measurements on a shared desktop. Before each pair, a 60-second quiet window requires aggregate foreign native JS/build-tool CPU ≤75% and no native compiler above 5%; both adjacent stages are then sampled every five seconds, without an extra gate between them. GUI/OS load is recorded without excluding it: included dense runs still cross 300% aggregate external CPU. This is neither an isolated-host result nor an exact causal percentage or latency guarantee. The policy was declared before these runs; no pair was selected by its speedup.
+
+The final pool contains 12 of 16 completed executions. Both stages of two dense pairs were excluded for native-tool contention, including the favorable first pair. All raw data remain available.
+
+| Excluded dense pair | Before mean | After mean | Reason |
+| --- | ---: | ---: | --- |
+| Round 1, attempt 1 | 62.124 | 58.474 | Native tools reached 131.8% CPU |
+| Round 2, attempt 1 | 61.111 | 108.916 | Native tools reached 245.4% before / 1067.2% after |
+
+All eight completed pairs, including exclusions, have byte-identical final portable State snapshots, equal world/work counts and matching per-rotation Item/Job/queue/work/Space-batch/hub-batch summaries. Repeated runs of each case also retain identical final State bytes. Complete intermediate State/event-payload equality was not recorded.
+
+### What the bounded change actually removes
+
+Two diagnostic dense profiles contain 700 samples each and exact final State bytes/world/work/block parity with their matching uninstrumented controls. Counts below cover reconciliation during the Item timer phase; they are not whole-engine allocation or retained-heap measurements. Timed spans are inclusive, instrumented and from a separate window; they are diagnostic, not additional throughput evidence.
+
+| Preparation or work, per measured Tick | Before | After |
+| --- | ---: | ---: |
+| Created Job-owner closure Sets | 9024.18 | 0 |
+| Prepared physical Input-slot keys | 2.43 | 0 |
+| Prepared identity references | 627.12 | 627.12 |
+| Scanned Item rows in lookup preparation | 74673.69 | 74673.69 |
+| Scanned Job rows in lookup preparation | 9024.18 | 9024.18 |
+| Checked outbound claims | 313.62 | 313.62 |
+| Identity-removal reconciliation calls | 6.78 | 6.78 |
+| Lookup preparation, ms | 2.542 | 1.911 |
+| Identity-removal reconciliation, ms | 3.985 | 3.337 |
+
+The baseline creates 6,316,926 unused Job-owner Sets across these 700 Ticks, up to 160,776 in one Tick; the candidate creates none in this workload. Other workloads still prepare Sets and Input counts when referenced owners need them. This exact reduction justifies the small local guard despite the flat whole-Tick measurements. It does not remove the repeated global scans or reduce the number of claims checked. Avoiding those remaining scans safely would need a separate change with proof of structural-index or mutation ownership, rather than skipping checks on unrelated claims without establishing their validity.
+
+A trial of call-local Line-use caching by exact definition object was removed together with its cache-specific test. The baseline profiles attribute only 0.400ms/Tick to all claim Line resolution, and this fixture has distinct courier definitions per Space. No performance comparison of that prototype is claimed. No UID normalization change is included.
+
+### Correctness and validation
+
+Closing focused checks: 10 files / 35 tests PASS. Closing affected checks: 172 files / 566 tests PASS. Complete closing `argc typecheck` and `argc dc` PASS. The initial whole-tree typecheck failed in foreign renderer work, and an auxiliary multi-program type-delta probe exhausted its heap. Both earlier failures remain in the evidence; neither is counted as successful validation. The closing canonical typecheck supersedes them.
+
+Lint exits successfully with two reviewed warnings: reconciliation complexity 45 and six independent guards. The function still owns one ordered reconciliation algorithm; splitting it for the score or treating independent validations as variants would not clarify that flow.
+
+Temporary differential evidence matches all 2592 reconciliation executions, including multiple referenced owners, unrelated Input/Job facts, relevant and unrelated aliases, capacity, closure, reordered Items and absent/lazy/prepared/shared-held-topology indexes. It checks unchanged inputs, result/revision order, reference behavior and resulting population against a fresh index. Existing permanent scenarios cover these boundaries plus Replace cleanup and atomic rejection, so no permanent test was added for a duplicate proof.
+
+Independent read-only review found no P1/P2 in the bounded implementation or performance interpretation and separately verified the source binding, raw comparison results and allocation counters. No complete permanent-suite, browser/Electron gameplay, packaging, hosted or release validation is claimed.
+
+Frozen graphs/bundles/manifests, all comparison results and State snapshots, CPU gates/telemetry, detailed profile counts, temporary differential evidence, discarded prototype and validation logs remain under `.out/delivery-reconcile/`. The older full matrix and the prior Item timer comparison above were not rerun in full. Foreign renderer/Mini/build work remains outside this change.
