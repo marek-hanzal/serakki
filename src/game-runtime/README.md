@@ -193,6 +193,8 @@ Forced removal skips Job-material scans only when the exact union of live and ca
 
 On prepared, sparse and lazy topology paths, physical Input capacity and Job lookup concern only referenced owner IDs. Input quantities are prepared anew from current values; matching immutable Jobs preparation may reuse structural membership. Every matching occurrence still counts, every claim is checked against the current draft, and claims unrelated to a removed identity are never omitted.
 
+Buffer release reuses already-prepared held ordinals for its exact Item array, including sparse structural carry. It still reads each current scope and owner ID, preserving occurrence order and distinguishing Input from Job/Reserved roots. An absent capability or unknown array retains the full candidate scan; release never prepares an index merely to discover an empty buffer. Return placement, nested identities, errors and publication remain unchanged.
+
 The explicit Remove Outcome uses strict return capacity through this same cleanup owner; insufficient capacity rejects the complete operation. Lifetime never chooses removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
 
 

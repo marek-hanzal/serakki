@@ -12,6 +12,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -233,6 +234,8 @@ const inputItem = ({
 const runRemoveFx = (state: StateSchema.Type) =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
+		const index = yield* RuntimeItemIndexFx;
+		index.readPopulationFn(before.items);
 		const owner = before.items.find((item) => item.id === boardOwner.id);
 		if (owner === undefined) {
 			return yield* Effect.die(new Error("Expected outer owner."));
