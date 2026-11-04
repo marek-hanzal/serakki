@@ -188,6 +188,8 @@ For a slow Board, compare normal and accelerated windows for the same session an
 
 Hard Replace passes one fresh Board successor into this same cleanup owner: after exact identity removal, ordinary geometry/claims admit its captured cell before reservations and buffers return. Returns therefore see a real successor occupying that cell; no extra slot, transient fake claim or duplicated cleanup is needed. A failure abandons both identities and all cleanup facts.
 
+Forced removal skips Job-material scans only when the exact union of live and captured owned Job IDs is empty. Hard Replace validates its one captured cell directly with the ordinary geometry and vacancy owners. Delivery reconciliation without a prepared Item topology indexes only outbound and target-owner IDs, checking every occurrence across all location scopes before using stable lookups; Input capacity and Job closure still read the complete candidate. An aliased read/write identity retains sequential reconciliation. None of this preparation survives the operation or changes cleanup/publication order.
+
 The explicit Remove Outcome uses strict return capacity through this same cleanup owner; insufficient capacity rejects the complete operation. Lifetime never chooses removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
 
 

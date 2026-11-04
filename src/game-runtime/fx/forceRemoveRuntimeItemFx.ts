@@ -11,7 +11,9 @@ import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
-import { readBoardPlacementLocationsFx } from "~/item-placement/fx/readBoardPlacementLocationsFx";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
+import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
@@ -47,13 +49,21 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 		...ownershipRuntime.jobs.filter((job) => job.ownerItemId === item.id).map((job) => job.id),
 		...jobs.map((job) => job.id),
 	]);
-	const consumed = runtime.items.filter(
-		(candidate) => candidate.location.scope === "job" && jobIds.has(candidate.location.jobId),
-	);
-	const reservations = runtime.items.filter(
-		(candidate) =>
-			candidate.location.scope === "reserved" && jobIds.has(candidate.location.jobId),
-	);
+	const consumed =
+		jobIds.size === 0
+			? []
+			: runtime.items.filter(
+					(candidate) =>
+						candidate.location.scope === "job" && jobIds.has(candidate.location.jobId),
+				);
+	const reservations =
+		jobIds.size === 0
+			? []
+			: runtime.items.filter(
+					(candidate) =>
+						candidate.location.scope === "reserved" &&
+						jobIds.has(candidate.location.jobId),
+				);
 	const facts: EngineFact[] = jobs.map((job) => ({
 		type: "job:aborted",
 		space: origin.space,
@@ -65,7 +75,7 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	}));
 	let draft: RuntimeSchema.Type = {
 		...runtime,
-		jobs: runtime.jobs.filter((job) => !jobIds.has(job.id)),
+		jobs: jobIds.size === 0 ? runtime.jobs : runtime.jobs.filter((job) => !jobIds.has(job.id)),
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	for (const consumedItem of consumed) {
@@ -88,22 +98,27 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	draft = removed.runtime;
 	facts.push(...removed.events);
 	if (replacement !== undefined) {
-		const [location] = yield* readBoardPlacementLocationsFx({
-			origin,
-			placement: "drop",
-			quantity: 1,
+		const geometry = yield* readBoardGeometryFx({
 			runtime: draft,
+			space: origin.space,
 		});
+		// Hard replacement admits only the captured cell; searching the Board for
+		// another vacancy cannot produce an acceptable destination.
 		if (
-			location === undefined ||
-			!isSameGridLocationFn({
-				left: location,
-				right: replacement.location,
+			!isSpaceCellFn({
+				geometry,
+				position: origin.position,
 			}) ||
 			!isSameGridLocationFn({
 				left: origin,
 				right: replacement.location,
-			})
+			}) ||
+			readEmptyLocationsFn({
+				locations: [
+					origin,
+				],
+				runtime: draft,
+			}).length === 0
 		)
 			return yield* new PlacementUnavailableError({
 				itemUid: replacement.item.uid,

@@ -45,17 +45,18 @@ const countStoredSlotRootsFn = (
 const readReconciliationLookupsFn = (
 	runtime: RuntimeSchema.Type,
 	population?: RuntimeItemIndexFx.Population,
+	referencedItemIds?: ReadonlySet<IdSchema.Type>,
 ) => {
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
 	const closedExecutionUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
-	let duplicateItemIds = population?.hasDuplicateIds ?? false;
+	let aliasedReferences = population?.hasDuplicateIds ?? false;
 	const length = population === undefined ? runtime.items.length : population.held.length;
 	// Input capacity is current value data: Input -> Reserved keeps held topology.
 	for (let index = 0; index < length; index += 1) {
 		const item = runtime.items[population === undefined ? index : population.held[index]];
-		if (population === undefined) {
-			if (itemsById.has(item.id)) duplicateItemIds = true;
+		if (population === undefined && referencedItemIds?.has(item.id)) {
+			if (itemsById.has(item.id)) aliasedReferences = true;
 			else itemsById.set(item.id, item);
 		}
 		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
@@ -76,7 +77,7 @@ const readReconciliationLookupsFn = (
 		itemsById,
 		storedQuantityBySlot,
 		closedExecutionUidsByOwnerItemId,
-		duplicateItemIds,
+		aliasedReferences,
 	};
 };
 
@@ -103,11 +104,25 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 		}
 	}
 	if (outbound.length === 0) return runtime;
+	// Only target owners are read and outbound identities rewritten. Check every
+	// occurrence of those IDs across all scopes; unrelated duplicates cannot change
+	// these facts. Input counts still include the complete physical population.
+	const referencedItemIds =
+		population === undefined && outbound.length > 1
+			? new Set(
+					outbound.flatMap((item) => [
+						item.id,
+						item.location.target.ownerItemId,
+					]),
+				)
+			: undefined;
 	// One delivery keeps ordinary reads; repeated work shares only this call's structural facts.
 	const lookups =
-		outbound.length > 1 ? readReconciliationLookupsFn(runtime, population) : undefined;
-	// With unique IDs, returns change no Board owners, Input roots or Jobs in these lookups.
-	const indexed = lookups !== undefined && !lookups.duplicateItemIds ? lookups : undefined;
+		outbound.length > 1
+			? readReconciliationLookupsFn(runtime, population, referencedItemIds)
+			: undefined;
+	// Unaliased read/write IDs keep Board owners, Input roots and Jobs stable across returns.
+	const indexed = lookups !== undefined && !lookups.aliasedReferences ? lookups : undefined;
 	const remainingTargetBySlot = new Map<string, number>();
 	let nextRuntime = runtime;
 	const returningByItemId = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
@@ -210,7 +225,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 
 	if (returningByItemId.size === 0) return nextRuntime;
 	const items = nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item);
-	// Only the unique-ID indexed path fills returningByItemId; duplicate fallback may change topology.
+	// Unaliased delivery IDs cannot rewrite another scope; unrelated duplicates keep their topology.
 	runtimeItemIndex?.shareTopologyFn(nextRuntime.items, items);
 	return {
 		...nextRuntime,

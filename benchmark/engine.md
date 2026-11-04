@@ -1,6 +1,6 @@
 # Engine benchmark
 
-The latest focused 64-Space comparison is [the shared-validation-index follow-up](#shared-validation-item-indexes-64-space-follow-up). The older full matrix below predates this optimization; its 192-Space case was not rerun.
+The latest focused 64-Space comparison is [the Item timer cleanup follow-up](#item-timer-follow-up-lifetime-replacement-cleanup). The current candidate retains the committed validation indexes and the original queue implementation. The older full matrix below predates these optimizations; its 192-Space case was not rerun.
 
 Recorded: 2026-11-03T13:53:27.357Z
 
@@ -108,45 +108,82 @@ Hub/away pairs use identical initial worlds and deterministic identity streams; 
 
 A run fails on domain errors, Reaction cascade rejection, changed population or missing Move, interaction, Job completion, delivery, expiry, Counter, Reaction or Space activity in either seven-rotation measured renewal cycle. Individual blocks may legitimately have no action of one type. Per-rotation job/queue counts, activity and timings are retained in raw JSON; an unchanged Item count alone is not considered a healthy workload. The 192-room case is an explicit extreme, not a supported latency guarantee.
 
-## Shared validation Item indexes: 64-Space follow-up
+## Item timer follow-up: Lifetime replacement cleanup
 
-Base HEAD: `7cc87e6741a26c8cbae465493f0f5301720be773`; before/after engine snapshots include working-tree changes. Before executed-source/workload digest: `e649602b8e94d61a1433ed4469feb18ae72c0e1ec63bd132a5b1561fbc2051aa`. After digest: `93505620e637baeec882ac34e264d55748e5f81debe587d879d0f81c7d25ba5c`.
+**Keep the bounded optimization.** The shared validation indexes from `a08132338791acaffa67efc167cd8bd2ce366f7e` remain in place. The prior queue-lookup trial remains rejected; no queue implementation change is included. This follow-up changes only the shared removal/reconciliation work exercised by Item timers, with no scheduler or gameplay change.
 
-One fresh exact-candidate preparation now supplies first-ID lookup and ordered Input, outbound-Delivery and Job-material cohorts to all three production checkers. Owner lookup is omitted when no check needs it; empty cohorts return without preparing their former local maps. Job validation keeps actual Item references instead of allocating one indexed occurrence bucket per world Item. Malformed consumed-tree diagnostics still prepare a complete occurrence index once, only when needed, retaining duplicate identities and Runtime order.
+The measured timer cost comes mainly from authored Outcomes. In the refined dense baseline, Item timers take about 25.205ms, including 2.807ms in Line selection and 18.229ms in Outcome application. Lifetime → Replace alone accounts for 13.457ms at 6.78 invocations per Tick. Clock arithmetic is only 0.020ms and clock snapshot copies about 1.021ms; their implementation is unchanged.
 
-Preparation is not retained across passes and does not trust execution-topology receipts to certify their own mutations. Standalone checkers prepare their own metadata; supplied metadata for another exact Runtime is replaced. Gameplay, save format, entropy, scheduler, Space behavior and the existing atomic publication boundary are unchanged.
+The two-module runtime patch:
 
-Two fresh processes per stage/case; first order before→after, then reversed. Each has 350 warmup and 700 measured real atomic Ticks, five-second rotation, 100ms quantum and seed 998. Both stages run byte-identical input JSONs and the same benchmark harness. The worlds retain Item mechanics and the five Space Interval alternatives/five Reactions plus the previously added one-shot Lifetime. No 192-Space case was executed.
+- Skips consumed/reserved scans only when the exact union of current and captured owned Job IDs is empty, retaining an unchanged Jobs array.
+- Checks the captured hard-replacement cell directly with the existing geometry/vacancy owners. The successor still occupies it before reservations and buffers return.
+- Prepares reconciliation identity lookup only for outbound and target-owner IDs when no Item topology is prepared. Every occurrence across all scopes is checked for aliasing; referenced aliases retain sequential reads. All Input capacity and Job-closure facts remain complete.
 
-Machine: Apple M3 Max, Node 24.22.1, Effect 4.0.5, AC throughout. Ordinary desktop applications remained running. These are observed two-round timings, not confidence intervals or a latency guarantee. All values below are milliseconds; percentiles pool 1400 measured Ticks per stage/case.
+Base HEAD: `a08132338791acaffa67efc167cd8bd2ce366f7e`. Executed-source/workload digest before: `79d485cac76678feab32f7580c1def5a1069939976deb5243f0c714f6bb51b7f`; after: `151a41c27394f27a3f7cef009589950ae9fecb31d6f459f0a151e2abf4d0d1c5`. The frozen 436-module engine graphs differ only in `forceRemoveRuntimeItemFx` and `reconcileOutboundDeliveriesRuntimeFx`. No new runtime module, cache, retained registry, schema or transport field was added.
 
-| Scenario | Before mean | After mean | Change | Before P95 | After P95 | Before P99 | After P99 | Before >100ms | After >100ms |
+### Whole atomic Tick comparison
+
+The same three exact 64-Space input JSONs and canonical transaction harness are used: five-second background rotation, 100ms quantum, seed 998, 350 warmup and 700 measured steps per fresh process. Item and Space Interval/Reaction/Lifetime activity remains enabled. Two included processes per stage/case, first before→after and second reversed; percentiles pool 1400 measured samples per stage/case. Apple M3 Max, 16 logical CPUs, 48GiB RAM, Node 24.22.1, AC throughout. No 192-Space run.
+
+These are **observational timings on a shared desktop**, not an isolated-host result or an exact causal percentage. Applications remained running. The CPU gate sampled named-node/bun/vitest load and native TypeScript, rather than every possible tool. Included dense runs still have total-system CPU >300% crossings: round 1 before 2, round 2 after 9 and before 1. The final after run also contains `npm` activity up to 111.2% CPU, outside that named-process classifier. No included process crossed the recorded named-node/native-TypeScript thresholds. System, application and package-manager load remain confounds; there is no confidence interval or latency guarantee.
+
+All values are milliseconds; negative change means faster.
+
+| Scenario | Before mean | After mean | Observed change | Before P95 | After P95 | Before P99 | After P99 | Before >100ms | After >100ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 63.038 | 61.948 | -1.73% | 160.08 | 161.70 | 260.17 | 251.00 | 14.4% | 14.6% |
-| eight-hubs | 16.190 | 15.186 | -6.20% | 33.01 | 30.76 | 46.60 | 45.34 | 0.0% | 0.0% |
-| small-world-away | 4.249 | 3.935 | -7.38% | 13.62 | 13.31 | 26.14 | 26.12 | 0.0% | 0.0% |
+| dense-64 | 65.012 | 57.643 | -11.33% | 170.05 | 144.56 | 276.82 | 218.93 | 15.8% | 12.4% |
+| eight-hubs | 15.752 | 14.848 | -5.74% | 32.11 | 27.50 | 45.74 | 40.57 | 0.0% | 0.0% |
+| small-world-away | 4.137 | 4.148 | +0.26% | 13.79 | 14.36 | 28.09 | 23.74 | 0.0% | 0.0% |
 
-| Scenario | Before run means | After run means |
+| Scenario | Included before run means | Included after run means |
 | --- | --- | --- |
-| dense-64 | 61.976, 64.101 | 60.668, 63.228 |
-| eight-hubs | 16.588, 15.792 | 14.947, 15.425 |
-| small-world-away | 4.283, 4.215 | 4.089, 3.782 |
+| dense-64 | 61.711, 68.313 | 53.005, 62.281 |
+| eight-hubs | 15.757, 15.748 | 15.014, 14.683 |
+| small-world-away | 4.161, 4.114 | 4.094, 4.202 |
 
-All six before/after pairs retained exact world and final portable State hashes, all work counts and all 14 per-rotation Item/Job/queue/work/Space-batch/hub-batch summaries. Repeats also retain identical final State hashes. Full intermediate State/event payload equality was not recorded.
+Both included dense and hub pairs improve in the same direction. The small current room shows no demonstrated whole-Tick benefit. Dense P95 still exceeds the 100ms quantum; this experiment establishes no supported-world latency ceiling.
 
-### Separate diagnostic validation profiles
+The final pool contains 12 of 18 completed comparison executions. Both original dense pairs were preselected for replacement under the initial stricter CPU flags. The second replacement pair was also excluded after raw telemetry proved native TypeScript up to 866.9% CPU and other Node work up to 634.3%. Repeatedly selecting chance-zero GUI activity was then rejected: the first replacement pair is retained with its ordinary GUI/OS caveat, and the last replacement pair waits a 60-second native-validation quiet stretch before each stage. This policy clarification is recorded explicitly, rather than presented as the original rule. No pair was selected by its measured speedup.
 
-Each instrumented profile has 700 samples and exact State/world/work/block parity with its matching uninstrumented control. These profile timings are not a throughput comparison. Production-check totals include the new shared preparation, rather than treating moved cost as removed cost. Child checker spans are inside validation; do not add them to that parent.
+| Excluded dense pair | Before mean | After mean | Reason |
+| --- | ---: | ---: | --- |
+| Original round 1 | 68.616 | 59.615 | Initial CPU contention flags |
+| Original round 2 | 63.546 | 58.498 | Initial CPU contention flags |
+| Replacement round 2 | 61.738 | 54.878 | Native TypeScript / Node validation |
 
-| Scenario | Validation before | Validation after | Three checks before | Preparation + three checks after |
+Two earlier interrupted launches are retained separately: one stopped after concurrent renderer dependency retirement changed the root lock, another after CPU saturation. Both frozen engines were rebuilt byte-for-byte identically under the new lock before the final comparison. Both stages therefore bind to the same new lock and unchanged engine dependency footprint; the manifests retain the original lock binding and rebind evidence.
+
+All six included pairs have byte-identical final portable State snapshots, equal world/work counts and matching per-rotation Item/Job/queue/work/Space-batch/hub-batch summaries. Repeats also retain identical final State bytes. Full intermediate State/event payload equality was not recorded.
+
+### Diagnostic phase profiles
+
+Three initial profiles located the heavy path; the six refined before/after profiles each contain 700 samples and exact final State bytes/world/work/block parity with matching uninstrumented controls. Spans are inclusive and have instrumentation overhead, from a different time window than the comparison above. Do not add children to parents or use profile total-Tick timings as throughput proof.
+
+| Scenario | Item timers before | Item timers after | Replace before | Replace after |
 | --- | ---: | ---: | ---: | ---: |
-| dense-64 | 10.906 | 9.494 | 4.831 | 3.219 |
-| small-world-away | 1.269 | 1.048 | 0.690 | 0.458 |
+| dense-64 | 25.205 | 17.951 | 13.457 | 7.285 |
+| eight-hubs | 6.152 | 5.004 | 1.817 | 0.969 |
+| small-world-away | 0.793 | 0.657 | 0.201 | 0.108 |
 
-The after profile observes 700 calls at the canonical preparation callsite per case. The source wiring and exact-Runtime guards establish reuse by the three checkers; this counter is not an instrumentation census of every standalone factory import. In these benchmark worlds the Input cohorts are empty, so Input-only time becomes nearly zero while the shared preparation still pays for owner lookup needed elsewhere.
+| Dense component (nested spans) | Before | After |
+| --- | ---: | ---: |
+| Replacement cleanup | 12.868 | 6.772 |
+| Delivery reconciliation during identity removal | 6.658 | 3.369 |
+| Vacancy query | 1.476 | 0.688 |
+| Owner Input release | 0.759 | 0.676 |
+| Line selection | 2.807 | 2.564 |
+| Clock snapshot copies | 1.021 | 0.869 |
+| Clock arithmetic | 0.020 | 0.017 |
 
-Validation: 179 affected test files / 581 tests PASS, including existing duplicate/cycle/ordered-diagnostic/collection-read proofs and one added stale-candidate regression. Selected source and test graphs compile with the actual repository tsconfig options and unused checks: 215 and 529 transitive source files, zero diagnostics. Independent read-only review found no P1/P2; native location dispatch and guard/complexity warnings were reviewed.
+Before, `replacement-placement` encloses the whole old placement function; after, exact-cell admission has separate geometry and singleton-vacancy reads. The enclosing Replace/cleanup comparisons include both paths. An absent old wrapper is not free moved work. Unchanged selection, clock and Move code may vary through load/heap effects; those differences are not separate code optimizations. The result belongs to the combined patch, not an isolated causal allocation of its three edits.
 
-The complete repository gate is not green: at validation time the concurrent Three renderer rewrite produced 305 TypeScript diagnostics outside this change and two unresolved renderer-test imports in Dependency Cruiser. Those files were not repaired or included in this scope. No full-suite, application packaging, hosted/UI or release validation is claimed.
+### Correctness and validation
 
-Frozen before/after and profile bundles, shared runner, exact input JSONs, raw samples, source hashes, before/after State snapshots, supplementary profile input/world checks, CPU telemetry and review remain under `.out/validation-index/`. The older full matrix above predates this optimization and retains its original source attribution.
+Focused timer/removal/Replace/delivery checks: 14 files / 50 tests PASS. Affected closing engine checks: 232 files / 752 tests PASS. Complete `argc typecheck` and `argc dc` PASS on the closing tree. Lint has two reviewed reconciliation warnings: complexity 47 and six ordered guards; the function remains one cohesive ordered algorithm, and neither a score-only split nor variant matching clarifies those validations.
+
+One new permanent delivery scenario proves that returning an identity aliased with a Board owner changes what the later claim observes. Existing proofs cover captured ownership, full-Board replacement, material return ordering, save/load, rollback and unexpected defects. Temporary differential evidence matches all 1296 reconciliation executions (including relevant/unrelated aliases, order, closure, capacity and absent/lazy/prepared indexes), checks lazy topology against a fresh index, and verifies 7200 old-search versus exact-cell admission cases. These probes are evidence, not new permanent tooling suites.
+
+Independent read-only review found no P1/P2 and accepted the bounded patch and observational performance interpretation. No complete permanent-suite, browser/Electron gameplay, packaging, hosted or release validation is claimed. Foreign renderer/Mini/build changes remain outside this scope.
+
+Frozen sources/bundles/manifests, accepted and excluded raw results, State snapshots, CPU gates/telemetry, profile samples, differential probes, dependency rebind, superseded policy and review are retained under `.out/item-timers/`. The earlier rejected local queue report is archived there as `initial-benchmark.md`; the prior accepted validation-index report remains in commit `a08132338`. The older full matrix above was not rerun.
