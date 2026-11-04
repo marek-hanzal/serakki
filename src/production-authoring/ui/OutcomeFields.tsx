@@ -26,7 +26,7 @@ import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcome
 import { MoveOutcomeFields } from "~/production-authoring/ui/MoveOutcomeFields";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { ListMusic } from "lucide-react";
+import { ListMusic, Minus, Plus } from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
@@ -679,10 +679,14 @@ const CounterOutcomeFields = ({
 						{
 							value: "add",
 							label: "Add",
+							icon: Plus,
+							description: "Increase the Counter by this amount.",
 						},
 						{
 							value: "subtract",
 							label: "Subtract",
+							icon: Minus,
+							description: "Decrease the Counter by this amount.",
 						},
 					]}
 					onChangeFn={(operation) =>
@@ -855,6 +859,24 @@ export const OutcomeFields = ({
 			className="grid gap-3"
 			data-ui="StudioOutcomeFields"
 		>
+			<OutcomeConditionsControl
+				value={value}
+				validationIssues={validationIssues}
+				description={
+					<Markdown>
+						**Enable** must pass and **Disable** must fail after this outcome's roll
+						succeeds. Disable wins. A failed Condition skips this result without a
+						replacement roll. An admitted result that cannot settle blocks the complete
+						attempt, including inputs and earlier results.
+					</Markdown>
+				}
+				onChangeFn={(conditions) =>
+					onChangeFn({
+						...value,
+						...conditions,
+					})
+				}
+			/>
 			{match(value)
 				.with(
 					{
@@ -1013,24 +1035,6 @@ export const OutcomeFields = ({
 					),
 				)
 				.exhaustive()}
-			<OutcomeConditionsControl
-				value={value}
-				validationIssues={validationIssues}
-				description={
-					<Markdown>
-						**Enable** must pass and **Disable** must fail after this outcome's roll
-						succeeds. Disable wins. A failed Condition skips this result without a
-						replacement roll. An admitted result that cannot settle blocks the complete
-						attempt, including inputs and earlier results.
-					</Markdown>
-				}
-				onChangeFn={(conditions) =>
-					onChangeFn({
-						...value,
-						...conditions,
-					})
-				}
-			/>
 		</div>
 	);
 };

@@ -40,6 +40,21 @@ import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsCon
 
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
+const outcomeTypeLabels = {
+	item: "Drop",
+	counter: "Counter",
+	remove: "Remove",
+	replace: "Replace",
+	order: "Order",
+	move: "Move",
+	lock: "Lock",
+	space: "Space",
+	"space-reset": "Reset Space",
+	atmosphere: "Atmosphere",
+	time: "Time",
+	playlist: "Playlist",
+} satisfies Record<OutcomeSchema.Type["type"], string>;
+
 const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres"> & Pick<ItemSchema.Type, "conditions">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
@@ -347,6 +362,8 @@ export const OutcomeList = ({
 						: {
 								title: "Outcomes",
 								entryTitle: "Outcome",
+								entryTitleFn: (index) =>
+									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
 								createLabel: "Create outcome",
 								openLabel: "View outcomes",
 								openAction: "open roll outcomes",

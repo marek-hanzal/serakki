@@ -1,3 +1,4 @@
+import { Shuffle, Target } from "lucide-react";
 import { match } from "ts-pattern";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
@@ -26,10 +27,14 @@ export const MoveOutcomeFields = ({
 					{
 						value: "wander",
 						label: "Wander",
+						icon: Shuffle,
+						description: "Move around without a target.",
 					},
 					{
 						value: "target",
 						label: "Target",
+						icon: Target,
+						description: "Move toward the nearest matching Item.",
 					},
 				]}
 				description="Each invocation uses this destination and makes at most one neighboring step. The calling Line owns timing and costs."

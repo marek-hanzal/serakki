@@ -23,6 +23,7 @@ export namespace StudioCollectionPanel {
 	export type Content = {
 		readonly title: string;
 		readonly entryTitle: string;
+		readonly entryTitleFn?: (index: number) => string;
 		readonly createLabel: string;
 		readonly icon?: LucideIcon;
 		readonly initialOpen?: boolean;
@@ -360,6 +361,10 @@ export const StudioCollectionPanel = ({
 	});
 	const Icon = content.icon ?? List;
 	const { activeIndex, options, appendOptions } = props;
+	const entryTitle =
+		activeIndex === undefined
+			? content.entryTitle
+			: (content.entryTitleFn?.(activeIndex) ?? content.entryTitle);
 	const canCreate =
 		props.onAddFn !== undefined || (appendOptions?.some((option) => !option.disabled) ?? false);
 	const list = (
@@ -438,7 +443,7 @@ export const StudioCollectionPanel = ({
 												title={
 													controller.creating
 														? addChoiceTitle
-														: content.entryTitle
+														: entryTitle
 												}
 												icon={controller.creating ? Plus : Icon}
 												afterTitle={

@@ -113,6 +113,8 @@ export const RollList = ({
 						: {
 								title: "Rolls",
 								entryTitle: "Roll",
+								entryTitleFn: (rollIndex) =>
+									`Roll · ${RollTypeLabelByType[value.roll[rollIndex].type]}`,
 								createLabel: "Create roll",
 								openLabel: "View rolls",
 								openAction: "open outcome set rolls",
