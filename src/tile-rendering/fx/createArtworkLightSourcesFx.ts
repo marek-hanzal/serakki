@@ -63,6 +63,8 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 				data.some((value, index) => value !== previous[index])
 			) {
 				previous = data;
+				// Retire native storage before resizing; material nodes keep the shared Texture identity.
+				if (texture.image.height !== height) texture.dispose();
 				texture.image = {
 					data,
 					width: 192,

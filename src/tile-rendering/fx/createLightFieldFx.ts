@@ -394,6 +394,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						index * 8,
 					);
 				}
+				// Retire native storage before resizing; floor and fog nodes keep the shared Texture identity.
+				if (sourceTexture.image.height !== height) sourceTexture.dispose();
 				sourceTexture.image = {
 					data,
 					width: 128,
