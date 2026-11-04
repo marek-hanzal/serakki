@@ -6,6 +6,7 @@ import {
 	motionValue,
 	springValue,
 } from "motion";
+import { match } from "ts-pattern";
 
 import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -126,7 +127,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 						({
 							curve = {
 								kind: "ease-in-out",
-							},
+							} satisfies AnimationDriver.Curve,
 							delayMs = 0,
 							durationMs,
 							from,
@@ -162,22 +163,40 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 								};
 								activeClosers.add(stopFn);
 								try {
-									const timing =
-										curve.kind === "spring"
-											? {
-													bounce: curve.bounce,
-													type: "spring" as const,
-													visualDuration: durationMs / 1000,
-												}
-											: {
-													duration: durationMs / 1000,
-													ease:
-														curve.kind === "linear"
-															? ("linear" as const)
-															: ("easeInOut" as const),
-													repeat,
-													type: "keyframes" as const,
-												};
+									const timing = match(curve)
+										.with(
+											{
+												kind: "spring",
+											},
+											(curve) => ({
+												bounce: curve.bounce,
+												type: "spring" as const,
+												visualDuration: durationMs / 1000,
+											}),
+										)
+										.with(
+											{
+												kind: "linear",
+											},
+											() => ({
+												duration: durationMs / 1000,
+												ease: "linear" as const,
+												repeat,
+												type: "keyframes" as const,
+											}),
+										)
+										.with(
+											{
+												kind: "ease-in-out",
+											},
+											() => ({
+												duration: durationMs / 1000,
+												ease: "easeInOut" as const,
+												repeat,
+												type: "keyframes" as const,
+											}),
+										)
+										.exhaustive();
 									controls = animate(from, to, {
 										delay: delayMs / 1000,
 										...timing,
