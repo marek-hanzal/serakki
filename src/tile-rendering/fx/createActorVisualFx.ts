@@ -70,7 +70,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		new MeshBasicNodeMaterial({
 			transparent: true,
 			blending: MultiplyBlending,
-			fog: false,
 			stencilWrite: true,
 			stencilWriteMask: 0,
 			stencilRef: 1,

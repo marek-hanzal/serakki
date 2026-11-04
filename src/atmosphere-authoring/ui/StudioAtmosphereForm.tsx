@@ -1,5 +1,4 @@
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { AtmosphereBackgroundFields } from "~/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { match } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
@@ -27,11 +26,6 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 
 const sectionOptions = [
-	{
-		label: "Background",
-		value: "background",
-		shortcut: "b",
-	},
 	{
 		label: "General",
 		value: "general",
@@ -83,6 +77,11 @@ const sectionOptions = [
 		shortcut: "f",
 	},
 	{
+		label: "Off",
+		value: "off",
+		shortcut: "o",
+	},
+	{
 		label: "Delete",
 		value: "delete",
 		shortcut: "d",
@@ -97,11 +96,12 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioAtmosphereFormController(props);
 		const [selectedSection, setSectionFn] = useState<
-			AtmosphereLightingFields.Section | "delete" | "background"
+			AtmosphereLightingFields.Section | "delete"
 		>("general");
 		const sections = sectionOptions.filter(({ value }) =>
 			match(value)
-				.with("fixed", () => controller.lighting.type !== "cycle")
+				.with("fixed", () => controller.lighting.type === "fixed")
+				.with("off", () => controller.lighting.type === "off")
 				.with(
 					"timing",
 					"day",
@@ -111,7 +111,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					"dusk",
 					"midnight",
 					"sweep",
-					() => controller.lighting.type !== "fixed",
+					() => controller.lighting.type === "cycle",
 				)
 				.with("delete", () => !controller.isNew)
 				.otherwise(() => true),
@@ -229,12 +229,6 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								/>
 								<AtmospherePreviews lighting={controller.lighting} />
 							</StudioFormCard>
-						))
-						.with("background", () => (
-							<AtmosphereBackgroundFields
-								value={controller.lighting}
-								onChangeFn={controller.setLightingFn}
-							/>
 						))
 						.with("delete", () => (
 							<section

@@ -77,9 +77,7 @@ describe("native application owner", () => {
 		observer.disconnect.mockImplementation(() => {
 			throw observerDefect;
 		});
-		instance.destroy.mockImplementation(() => {
-			throw nativeDefect;
-		});
+		instance.destroy.mockRejectedValue(nativeDefect);
 		const result = await Effect.runPromiseExit(owner.closeFx);
 		expect(Exit.isFailure(result)).toBe(true);
 		if (Exit.isFailure(result)) {
@@ -110,12 +108,21 @@ describe("native application owner", () => {
 			Effect.gen(function* () {
 				const entered = yield* Deferred.make<void>();
 				const release = yield* Deferred.make<void>();
+				const nativeEntered = yield* Deferred.make<void>();
+				const nativeRelease = yield* Deferred.make<void>();
 				const frameCloseFn = vi.fn();
 				applicationState.frameCloseFx = Effect.sync(frameCloseFn).pipe(
 					Effect.andThen(Deferred.succeed(entered, undefined)),
 					Effect.andThen(Deferred.await(release)),
 				);
 				const { owner, instance } = yield* Effect.promise(acquireFn);
+				instance.destroy.mockImplementation(() =>
+					Effect.runPromise(
+						Deferred.succeed(nativeEntered, undefined).pipe(
+							Effect.andThen(Deferred.await(nativeRelease)),
+						),
+					),
+				);
 				const first = yield* Effect.forkChild(owner.closeFx);
 				yield* Deferred.await(entered);
 				const interrupted = yield* Effect.forkChild(Fiber.interrupt(first));
@@ -125,6 +132,11 @@ describe("native application owner", () => {
 				expect(second.pollUnsafe()).toBeUndefined();
 				expect(instance.destroy).not.toHaveBeenCalled();
 				yield* Deferred.succeed(release, undefined);
+				yield* Deferred.await(nativeEntered);
+				yield* Effect.yieldNow;
+				expect(first.pollUnsafe()).toBeUndefined();
+				expect(second.pollUnsafe()).toBeUndefined();
+				yield* Deferred.succeed(nativeRelease, undefined);
 				yield* Fiber.join(interrupted);
 				yield* Fiber.join(second);
 				yield* owner.closeFx;

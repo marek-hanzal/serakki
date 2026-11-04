@@ -255,28 +255,6 @@ the native listener, packaged Fetch capability and scoped MCP callbacks. Its
 small test entry delegates directly to the public MCP handler; verify compiled
 Start/Nitro separately in the current macOS Preview when changing that boundary.
 
-## Three.js rendering study
-
-The isolated [rendering study](../../../prototype/three/README.md) uses real Mini
-opening Board and PBR artwork, authored day/night palettes, native Three sky
-lighting, alpha shadows and screen-space GI. WebGPU is required for this
-experiment. Orthographic mode uses GTAO/IBL; native SSGI uses the near-isometric
-perspective mode. The wall/light laboratory remains selectable. Application
-dependencies and project data are unchanged.
-
-```bash
-argc build-three-prototype
-argc preview-three-prototype
-# Optional separate loopback port:
-argc preview-three-prototype --port 4188
-```
-
-Build prepares the pinned Three dependency under `.out/three-prototype/` and
-checks the experiment entrypoint syntax. Preview captures selected Mini
-definitions/media at startup and serves [localhost](http://127.0.0.1:4187).
-Restart preview after changing those inputs. It does not build or launch Game
-or Studio; no native application is needed.
-
 ## Project selection and previews
 
 ## Steam identity and overlay

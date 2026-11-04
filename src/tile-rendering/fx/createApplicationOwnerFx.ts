@@ -69,7 +69,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			),
 			(renderer) =>
 				Effect.sync(() => renderer.domElement.remove()).pipe(
-					Effect.ensuring(Effect.sync(() => renderer.dispose())),
+					Effect.ensuring(Effect.promise(() => renderer.dispose())),
 					Effect.catchCause((cause) =>
 						initialized ? Effect.failCause(cause) : Effect.void,
 					),
@@ -150,7 +150,6 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			createAtmosphereFogFx({
 				renderer,
 				scene,
-				backgroundScene,
 				view,
 				screen,
 			}),

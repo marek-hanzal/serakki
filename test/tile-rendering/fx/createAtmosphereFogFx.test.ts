@@ -68,7 +68,7 @@ it("retires lazy fog allocations on disable, failed submission and close without
 	Effect.runSync(owner.updateFx(frame));
 	expect(render).toHaveBeenCalledTimes(2);
 	expect(application.scene.fogNode).toBeTruthy();
-	expect(application.backgroundScene.children).toHaveLength(1);
+	expect(application.backgroundScene.children).toHaveLength(0);
 	Effect.runSync(owner.updateFx(frame));
 	expect(render).toHaveBeenCalledTimes(2);
 	application.view.x += 20;

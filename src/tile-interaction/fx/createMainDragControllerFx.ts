@@ -779,7 +779,14 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					item: actor.item,
 				});
 				const onPointerDownFn = (event: PointerEvent) => {
-					if (closed || interactionBlocked || isMovingFn(actor) || activeDrag !== null)
+					if (
+						closed ||
+						actor.closed ||
+						!actor.interactive ||
+						interactionBlocked ||
+						isMovingFn(actor) ||
+						activeDrag !== null
+					)
 						return;
 					if (runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))) return;
 					if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return;

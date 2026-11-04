@@ -23,7 +23,7 @@ export const createRendererMockFn = (state: ApplicationState) => {
 		private resolveInit: () => void = () => undefined;
 		private rejectInit: (cause: unknown) => void = () => undefined;
 		private initialized = false;
-		readonly dispose = vi.fn(() => {
+		readonly dispose = vi.fn(async () => {
 			if (!this.initialized) throw new Error("The native renderer has not initialized.");
 		});
 		constructor() {

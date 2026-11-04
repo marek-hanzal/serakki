@@ -4,9 +4,8 @@ import {
 	DataUtils,
 	HalfFloatType,
 	LinearFilter,
-	Mesh,
 	MeshBasicNodeMaterial,
-	PlaneGeometry,
+	MultiplyBlending,
 	QuadMesh,
 	RenderTarget,
 	RGBAFormat,
@@ -17,14 +16,15 @@ import {
 } from "three/webgpu";
 import {
 	Fn,
+	mix,
 	output,
-	positionGeometry,
 	positionWorld,
 	sampler,
 	texture,
 	uniform,
 	uv,
 	vec2,
+	vec3,
 	vec4,
 	wgsl,
 	wgslFn,
@@ -128,7 +128,6 @@ const sampleCode = `fn fogSample(coordinate:vec2<f32>,height:f32,atlas:texture_2
 export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function* (application: {
 	readonly renderer: WebGPURenderer;
 	readonly scene: Scene;
-	readonly backgroundScene: Scene;
 	readonly view: SceneView;
 	readonly screen: {
 		readonly width: number;
@@ -221,34 +220,15 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 					}),
 				),
 		)();
-		const fogNode = vec4(output.rgb.mul(mist.a).add(mist.rgb), output.a);
-		const backdrop = Fn(() =>
-			vec4()
-				.toVar()
-				.assign(
-					sampleFn({
-						coordinate: vec2(uv().x, uv().y.oneMinus()),
-						height: 0,
-						atlas: integralNode,
-						atlasSampler: sampler(integralNode),
-					}),
-				),
-		)();
-		const backdropMaterial = new MeshBasicNodeMaterial({
-			transparent: true,
-			depthWrite: false,
-			depthTest: false,
-			fog: false,
-			toneMapped: false,
-		});
-		backdropMaterial.vertexNode = vec4(positionGeometry.xy, 0, 1);
-		backdropMaterial.colorNode = backdrop.rgb.div(backdrop.a.oneMinus().max(0.000001));
-		backdropMaterial.opacityNode = backdrop.a.oneMinus();
-		const backdropMesh = new Mesh(new PlaneGeometry(2, 2), backdropMaterial);
-		backdropMesh.name = "AtmosphereMist";
-		backdropMesh.frustumCulled = false;
-		backdropMesh.renderOrder = 2000;
-		application.backgroundScene.add(backdropMesh);
+		const fogNode = Fn((builder) => {
+			// Contact AO multiplies an already fogged receiver; T^4 gives the stylized mist a stronger veil.
+			const color =
+				builder.material.blending === MultiplyBlending
+					? mix(vec3(1), output.rgb, mist.a.pow(4))
+					: output.rgb.mul(mist.a).add(mist.rgb);
+			return vec4(color, output.a);
+		})();
+		// Floor geometry and artwork alpha own coverage; the decorative sky receives no fog light.
 		application.scene.fogNode = fogNode;
 		let previousField: Float32Array | undefined;
 		let previousKey = "";
@@ -339,15 +319,12 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 				}),
 			closeFx: Effect.sync(() => {
 				application.scene.fogNode = null;
-				backdropMesh.removeFromParent();
 			}).pipe(
 				Effect.ensuring(Effect.sync(() => field.dispose())),
 				Effect.ensuring(Effect.sync(() => lightTarget.dispose())),
 				Effect.ensuring(Effect.sync(() => integralTarget.dispose())),
 				Effect.ensuring(Effect.sync(() => lightMaterial.dispose())),
 				Effect.ensuring(Effect.sync(() => integralMaterial.dispose())),
-				Effect.ensuring(Effect.sync(() => backdropMaterial.dispose())),
-				Effect.ensuring(Effect.sync(() => backdropMesh.geometry.dispose())),
 			),
 		};
 	});

@@ -12,9 +12,10 @@ import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterial
 
 interface PreviewProps extends useAtmospherePreviewController.Props {
 	readonly label: string;
+	readonly showCameraControls: boolean;
 }
 
-const Preview = ({ label, ...props }: PreviewProps) => {
+const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 	const [camera, setCameraFn] = useState({
 		x: 0,
 		y: 0,
@@ -35,7 +36,7 @@ const Preview = ({ label, ...props }: PreviewProps) => {
 				<span className="font-semibold">{label}</span>
 				<span className="tabular-nums text-muted">{formatGameTimeFn(props.time)}</span>
 			</figcaption>
-			{label === "Background" ? (
+			{showCameraControls ? (
 				<div className="grid grid-cols-3 gap-3">
 					<StudioNumberControl
 						label="Preview pan X (px)"
@@ -97,8 +98,10 @@ const Preview = ({ label, ...props }: PreviewProps) => {
 export const AtmospherePreviews = ({
 	lighting,
 	time,
+	label = "Background",
 }: {
 	readonly time?: number;
+	readonly label?: string;
 	readonly lighting: AtmosphereLightingSchema.Type;
 }) => {
 	const project = useStudioProject();
@@ -174,7 +177,7 @@ export const AtmospherePreviews = ({
 				? readAtmospherePreviewSamplesFn(validation.data)
 				: [
 						{
-							label: "Background",
+							label,
 							time,
 						},
 					]
@@ -182,6 +185,7 @@ export const AtmospherePreviews = ({
 				<Preview
 					key={sample.label}
 					label={sample.label}
+					showCameraControls={time !== undefined}
 					time={sample.time}
 					lighting={validation.data}
 					items={items}
