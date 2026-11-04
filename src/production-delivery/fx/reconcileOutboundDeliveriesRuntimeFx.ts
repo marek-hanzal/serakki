@@ -45,7 +45,8 @@ const countStoredSlotRootsFn = (
 const readReconciliationLookupsFn = (
 	runtime: RuntimeSchema.Type,
 	referencedItemIds: ReadonlySet<IdSchema.Type>,
-	population?: RuntimeItemIndexFx.Population,
+	population?: RuntimeItemIndexFx.DeliveryPopulation,
+	jobExecutions?: ReadonlyMap<IdSchema.Type, ReadonlySet<IdSchema.Type>>,
 ) => {
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
@@ -71,17 +72,18 @@ const readReconciliationLookupsFn = (
 		]);
 		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
 	}
-	for (const job of runtime.jobs) {
-		if (!referencedItemIds.has(job.ownerItemId)) continue;
-		const lines =
-			closedExecutionUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
-		lines.add(job.executionUid);
-		closedExecutionUidsByOwnerItemId.set(job.ownerItemId, lines);
-	}
+	if (jobExecutions === undefined)
+		for (const job of runtime.jobs) {
+			if (!referencedItemIds.has(job.ownerItemId)) continue;
+			const lines =
+				closedExecutionUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
+			lines.add(job.executionUid);
+			closedExecutionUidsByOwnerItemId.set(job.ownerItemId, lines);
+		}
 	return {
 		itemsById,
 		storedQuantityBySlot,
-		closedExecutionUidsByOwnerItemId,
+		closedExecutionUidsByOwnerItemId: jobExecutions ?? closedExecutionUidsByOwnerItemId,
 		aliasedReferences,
 	};
 };
@@ -100,7 +102,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 	runtime,
 }: reconcileOutboundDeliveriesRuntimeFx.Props) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
-	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
+	const population = runtimeItemIndex?.peekDeliveryPopulationFn(runtime.items);
 	const outbound = population === undefined ? runtime.items.filter(isOutboundDeliveryFn) : [];
 	if (population !== undefined) {
 		for (const ordinal of population.deliveries) {
@@ -112,17 +114,22 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 	// Only target owners are read and outbound identities rewritten. Prepare facts
 	// for those IDs on either topology path, checking every occurrence for aliases
 	// and physical Input capacity. One delivery keeps its ordinary reads.
-	const lookups =
+	const referencedItemIds =
 		outbound.length > 1
+			? new Set(
+					outbound.flatMap((item) => [
+						item.id,
+						item.location.target.ownerItemId,
+					]),
+				)
+			: undefined;
+	const lookups =
+		referencedItemIds !== undefined
 			? readReconciliationLookupsFn(
 					runtime,
-					new Set(
-						outbound.flatMap((item) => [
-							item.id,
-							item.location.target.ownerItemId,
-						]),
-					),
+					referencedItemIds,
 					population,
+					runtimeItemIndex?.readJobExecutionsFn(runtime.jobs, referencedItemIds),
 				)
 			: undefined;
 	// Unaliased read/write IDs keep Board owners, Input roots and Jobs stable across returns.

@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { isMatching, P } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -17,6 +17,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 export namespace forceRemoveRuntimeItemFx {
 	export interface Props {
@@ -127,7 +128,7 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 				remainingQuantity: 1,
 				reason: PlacementUnavailableError.Reason.BoardFull,
 			});
-		draft = applyPlacementPlanFn({
+		const placed = applyPlacementPlanFn({
 			plan: {
 				spawn: [
 					replacement,
@@ -135,6 +136,9 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 			},
 			runtime: draft,
 		});
+		const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+		index?.shareAppendFn(draft.items, placed.items);
+		draft = placed;
 		facts.push({
 			type: "item:spawned",
 			itemId: replacement.id,
