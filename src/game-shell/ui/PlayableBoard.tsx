@@ -12,10 +12,12 @@ import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 export const PlayableBoard = createClientOnlyFn(
 	({
 		cheatAlwaysAvailable,
+		edgePan,
 		onBoardRuntimeReadyFn,
 		reveal,
 	}: {
 		readonly cheatAlwaysAvailable?: boolean;
+		readonly edgePan?: boolean;
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
 	}) => {
@@ -34,6 +36,7 @@ export const PlayableBoard = createClientOnlyFn(
 					data-ui="GameBoardLayout"
 				>
 					<BoardSurface
+						edgePan={edgePan}
 						reveal={reveal}
 						onRuntimeReadyFn={onBoardRuntimeReadyFn}
 					/>

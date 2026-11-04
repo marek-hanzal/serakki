@@ -36,7 +36,7 @@ after activation and each pause reply before dispatching the next operation.
 
 Installed-player Boards opt into a one-shot reveal. The scene holds its canvas invisible until an owned after-render callback sees all current artwork ready, then waits for the active route snapshot to finish and fades the live canvas into view. The scene Scope owns the frame callback, transition wait and native animation; retirement cancels them together. Camera geometry, command admission and gameplay time are unchanged. Studio and practice Boards do not opt into this reveal.
 
-Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement and actor artwork readiness. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
+Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, Board fade settlement and actor artwork readiness. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.
 
@@ -51,7 +51,7 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 | Acquisition, teardown, Board subscription and activation | [createMainRuntimeFx.ts](fx/createMainRuntimeFx.ts) |
 | Board geometry, layers, mask and canonical hit testing | [createMainSurfaceFx.ts](fx/createMainSurfaceFx.ts) |
 | Current-space actor identity and visual reconciliation | [createMainReconcilerFx.ts](fx/createMainReconcilerFx.ts) |
-| Space navigation and explicit reset native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
+| Space navigation and explicit reset fade, readiness and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
 | Replaceable item and Board feedback requests | [createPresentationRuntimeFx.ts](fx/createPresentationRuntimeFx.ts) |
 | Playable-shell cursor and native suppression across Board and overlays | [useGameCursor.ts](ui/useGameCursor.ts), [createGameCursorFx.ts](fx/createGameCursorFx.ts) |
 | Built-in cursor artwork and hotspot shared with Studio preview | [BuiltinGameCursors.ts](constant/BuiltinGameCursors.ts) |
@@ -80,8 +80,11 @@ authored Material or Engine state.
   route/Board pause reasons and activates a prepared session. Releasing its exact observation
   pauses an unmounted Board. Control status never supplies the time of a rendered frame:
   [`readGameSceneFrameFn`](fn/readGameSceneFrameFn.ts) pins Board, world time, simulation step and
-  hints from one applied publication. Continued publications grant lighting only the difference
-  in committed simulation steps × 100 ms; hydration/reset establishes a new baseline.
+  hints from one applied publication. [`BoardLighting.applyFrameFx`](service/BoardLighting.ts) alone
+  owns the live lighting clock: acquisition and a new Board settle their committed appearance;
+  every later same-Board publication grants only the difference in committed simulation steps × 100 ms.
+  Hydration and cosmetic hint resets do not change clock continuity. A clock assignment is detected
+  from actual world time against that committed advance and retargets from the visible appearance.
 - An ordinary publication updates canonical actor identities and presentation requests. The reconciler
   requests pop on arrival, fade and shrink on departure, crossfade for different identities
   replacing one another in a slot, or travel toward a live target. Artwork
@@ -132,16 +135,21 @@ authored Material or Engine state.
   A new Board arrival also replaces those living actors. Late completion callbacks cannot claim
   a newer flight, revive a retired actor or leave a released source parked in the transient layer.
   Scene close uses the same retirement boundary before disposing its other owners.
-- Space navigation and explicit reset use one native same-document View Transition with a roughly 200 ms crossfade.
-  The browser retains outgoing pixels. Its update callback replaces the single live Board from
-  the latest applied Board view and fits the camera immediately. Cold artwork settles before
-  the exact demand frame owner flushes synchronously; waiting for rAF here would deadlock against
-  native rendering suppression. There is no retained outgoing actor set or Board animation clock.
-  A routed transition already owning the document, a hidden document or unavailable native support
-  uses the same replacement without starting another animation. Native skips still join update
-  settlement. Close skips animation and invalidates callbacks without waiting for a frame.
+- Space navigation and Board reset fade the live Board host out over 100 ms before cold work.
+  Its zero opacity reveals the existing dark Game Shell backdrop while the latest committed Board
+  replaces the one live scene, fits the camera and settles its lighting. Artwork readiness and an
+  exact demand-frame flush precede the 180 ms fade-in; there is no minimum loading hold.
+  A new epoch during preparation wakes that request and retires obsolete readiness without reporting
+  its late artwork rejection as a current failure. Same-epoch publications hydrate under the dark
+  hold and recheck artwork before reveal. A current preparation failure stays dark and blocked.
+  Hidden documents and an active routed View Transition skip room animation; becoming hidden
+  finishes an in-flight fade without waiting for rAF. Close cancels the native animation, wakes
+  preparation and restores the original inline opacity without waiting for assets or a frame.
+  No outgoing actor set, screenshot, second Scene or GPU target belongs to this handoff.
+  Game retirement includes the host fade in its canvas-only still opacity. Its opaque Game Shell
+  backing stays above the closing live canvas, so restoring host styles cannot reveal it during cleanup.
 - The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. Replay and offscreen work produce no notice, and no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
-- During native animation, publications coalesce to the newest Board. A changed `boardEpoch`
+- During fade-in, publications coalesce to the newest Board. A changed `boardEpoch`
   starts a subsequent transition; a continued publication of the same epoch hydrates after the
   current transition settles. A presentation reset immediately rebases cosmetic choreography.
   Missing or overflowed hints never change essential actor/delivery state and are never replayed.
@@ -160,7 +168,7 @@ authored Material or Engine state.
   Counter, progress and material changes do not rewrite its intent.
   No hold token, gameplay matcher, local preview evaluator or Runtime crosses into this owner.
 
-During an active Atmosphere handoff, ordinary committed updates coalesce to one latest endpoint. Ordinary interpolation uses 100 ms. An explicit clock assignment immediately retargets from the displayed appearance through a 300 ms handoff; later ordinary receipts do not restart it. These bounded presentation handoffs never delay or change canonical environment selection.
+During an active Atmosphere handoff, ordinary committed updates coalesce to one latest endpoint. Ordinary interpolation uses 100 ms. An explicit clock assignment immediately retargets from the displayed appearance through a 300 ms handoff; later ordinary receipts do not restart it. Once it settles, a coalesced clock-only update resumes ordinary interpolation without another palette crossfade. These bounded presentation handoffs never delay or change canonical environment selection.
 
 ## Native renderer and lighting
 
@@ -302,6 +310,7 @@ Board, keyboard admission falls back only to the sole mounted Board canvas. This
 Game Scene/UI marker seam, with no registry or shared camera state.
 Embedded callers may pass `edgePan={false}` to `BoardSurface` to disable automatic edge
 navigation for that scene. Omission keeps it enabled; other camera and Item interactions retain their owners.
+The live Studio Board disables it through `PlayableBoard`.
 Wheel zoom remains available during a right drag. Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.

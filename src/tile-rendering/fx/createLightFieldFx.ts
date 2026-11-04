@@ -32,6 +32,7 @@ import {
 	sampler,
 	texture,
 	uniform,
+	uniformTexture,
 	uv,
 	vec3,
 	wgslFn,
@@ -171,7 +172,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	const policy = atmosphereNode.sample(lutUV.mul(vec3(0.5, 1, 1).xy).add(vec3(0.5, 0, 0).xy));
 	const historyTargets: RenderTarget[] = [];
 	let historyIndex = 0;
-	const historyNode = texture(atlas.texture);
+	// History starts on the atlas but later changes independently; keep its sampler binding distinct.
+	const historyNode = uniformTexture(atlas.texture);
 	const historyUV = normalized.mul(vec3(1, -1, 1).xy).add(vec3(0, 1, 0).xy);
 	const shadeFn = wgslFn(groundCode);
 	const material = new MeshBasicNodeMaterial({

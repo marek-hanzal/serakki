@@ -188,7 +188,7 @@ describe("main scene ownership", () => {
 		snapshotControl.current = initial;
 		const runtime = await Effect.runPromise(createFx());
 		const source = preparationControl.readEnvironmentFn().transition?.blend?.source;
-		preparationControl.setLightingTimeFn.mockClear();
+		preparationControl.applyLightingFrameFn.mockClear();
 		const next = {
 			...initial,
 			publicationId: 1,
@@ -200,16 +200,42 @@ describe("main scene ownership", () => {
 			},
 		};
 		preparationControl.applyTransitionFn(next, "present");
-		expect(preparationControl.setLightingTimeFn).toHaveBeenLastCalledWith(45, 200);
+		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(next);
 		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).toBe(source);
-		const reset = {
+		// A new Board retires the previous assignment's cloned blend identity.
+		const arrived = {
 			...next,
 			publicationId: 2,
+			simulationStep: 8,
+			worldTime: 45.1125,
+			board: {
+				...next.board,
+				boardEpoch: next.board.boardEpoch + 1,
+			},
+		};
+		preparationControl.applyTransitionFn(arrived, "board-arrive");
+		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(arrived);
+		const arrivedSource = preparationControl.readEnvironmentFn().transition?.blend?.source;
+		expect(arrivedSource).not.toBe(source);
+		const coalesced = {
+			...arrived,
+			publicationId: 3,
+			simulationStep: 10,
+			worldTime: 45.1875,
+		};
+		preparationControl.applyTransitionFn(coalesced, "hydrate");
+		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(coalesced);
+		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).toBe(
+			arrivedSource,
+		);
+		const reset = {
+			...coalesced,
+			publicationId: 4,
 			simulationStep: 90,
 			worldTime: 90,
 			presentation: "reset" as const,
 			board: {
-				...next.board,
+				...coalesced.board,
 				environment: {
 					...structuredClone(environment),
 					assignmentRevision: 5,
@@ -217,8 +243,10 @@ describe("main scene ownership", () => {
 			},
 		};
 		preparationControl.applyTransitionFn(reset, "hydrate");
-		expect(preparationControl.setLightingTimeFn).toHaveBeenLastCalledWith(90, 0);
-		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).not.toBe(source);
+		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(reset);
+		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).not.toBe(
+			arrivedSource,
+		);
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("starts cold acquisition from the latest pinned clock without replaying elapsed history", async () => {
@@ -252,7 +280,7 @@ describe("main scene ownership", () => {
 		state.transitionFn(latest);
 		Effect.runSync(Deferred.succeed(ready, undefined));
 		const runtime = await Effect.runPromise(Fiber.join(pending));
-		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledExactlyOnceWith(2.4375, 0);
+		expect(preparationControl.applyLightingFrameFn).toHaveBeenCalledExactlyOnceWith(latest);
 		expect(preparationControl.initialPresenterFn).toHaveBeenCalledWith(latest);
 		await Effect.runPromise(runtime.closeFx);
 	});
@@ -260,11 +288,15 @@ describe("main scene ownership", () => {
 	it("waits for every cold Board face then flushes its exact owned frame without browser frames", async () => {
 		const first = createDragActor(createItem("first-cold-face", 0));
 		const second = createDragActor(createItem("second-cold-face", 1));
+		const pending = createDragActor(createItem("first-pending-face", 0)).currentVisual;
+		first.currentVisual.textureState = "ready";
+		first.pendingVisual = pending;
+		pending.textureState = "loading";
+		second.currentVisual.textureState = "loading";
 		for (const actor of [
 			first,
 			second,
 		]) {
-			actor.currentVisual.textureState = "loading";
 			state.actors.set(actor.instanceId, actor);
 		}
 		const browserFrame = vi.spyOn(window, "requestAnimationFrame");
@@ -275,7 +307,7 @@ describe("main scene ownership", () => {
 			runVisualReadinessFx({
 				kind: "complete",
 				generation: 0,
-				visual: first.currentVisual,
+				visual: second.currentVisual,
 			}),
 		);
 		await Promise.resolve();
@@ -284,7 +316,7 @@ describe("main scene ownership", () => {
 			runVisualReadinessFx({
 				kind: "complete",
 				generation: 0,
-				visual: second.currentVisual,
+				visual: pending,
 			}),
 		);
 		await rendered;
@@ -296,14 +328,17 @@ describe("main scene ownership", () => {
 		"cancel",
 	] as const)("rejects %s of a cold face without acknowledging a Board render", async (kind) => {
 		const actor = createDragActor(createItem("unavailable-face", 0));
-		actor.currentVisual.textureState = "loading";
+		const pending = createDragActor(createItem("unavailable-pending", 0)).currentVisual;
+		actor.currentVisual.textureState = "ready";
+		actor.pendingVisual = pending;
+		pending.textureState = "loading";
 		state.actors.set(actor.instanceId, actor);
 		const runtime = await Effect.runPromise(createFx());
 		const rendered = state.renderBoardFn();
 		Effect.runSync(
 			runVisualReadinessFx({
 				kind,
-				visual: actor.currentVisual,
+				visual: pending,
 			}),
 		);
 		await expect(rendered).rejects.toThrow("The Board artwork is unavailable.");

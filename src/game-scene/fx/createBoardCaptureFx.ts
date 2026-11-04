@@ -124,7 +124,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						if (actor.pendingVisual !== null || visual.textureState !== "ready")
 							visualsReady = false;
 					}
-					// Recheck the exact finite feedback, native transition and artwork owners after each render.
+					// Recheck the exact finite feedback, room transition and artwork owners after each render.
 					if (
 						!visualsReady ||
 						!runSyncFn(presentation.isSettledFx) ||

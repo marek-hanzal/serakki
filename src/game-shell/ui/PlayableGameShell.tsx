@@ -94,7 +94,7 @@ const GameShellLayers = ({
 		>
 			<div
 				ref={stillRef}
-				className="pointer-events-none absolute inset-0 z-10"
+				className="pointer-events-none absolute inset-0 z-20 bg-[var(--ak-game-shell-background)]"
 				data-ui="RetiredBoardStill"
 				hidden={!showStill}
 			/>

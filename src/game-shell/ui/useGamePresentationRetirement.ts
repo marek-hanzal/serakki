@@ -38,8 +38,14 @@ export const useGamePresentationRetirement = ({
 						still.width = source.width;
 						still.height = source.height;
 						still.className = "block size-full";
-						still.style.opacity = getComputedStyle(source).opacity;
-						still.style.filter = getComputedStyle(source).filter;
+						const style = getComputedStyle(source);
+						const hostOpacity =
+							source.parentElement === null
+								? 1
+								: Number(getComputedStyle(source.parentElement).opacity);
+						// Room fades belong to the host; retirement keeps those exact visible pixels dark.
+						still.style.opacity = String(Number(style.opacity) * hostOpacity);
+						still.style.filter = style.filter;
 						still.getContext("2d")?.drawImage(source, 0, 0);
 						destination.replaceChildren(still);
 						// Publish the completed bitmap before scene teardown can remove its live canvas.

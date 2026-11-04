@@ -11,6 +11,7 @@ import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironm
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
@@ -75,6 +76,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let target = time;
 	let profile = readEnvironmentFn();
 	let targetProfile = profile;
+	let appliedClock:
+		| {
+				readonly boardEpoch: number;
+				readonly simulationStep: number;
+		  }
+		| undefined;
 	// Ordinary simulation receipts coalesce; a new assignment immediately replaces the visible handoff.
 	let pendingRetarget = false;
 	const offsets = new Map<number, number>();
@@ -662,15 +669,16 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const setTimeFx = Effect.fnUntraced(function* (
 			next: GameTimeSchema.Type,
 			simulationElapsedMs = 0,
-			forceHandoff = false,
+			resumePending = false,
 		) {
 			const settings = readEnvironmentFn();
-			const unchanged =
+			const sameBasis =
 				settings.lighting === targetProfile.lighting &&
 				settings.transition?.from === targetProfile.transition?.from &&
 				settings.transition?.blend?.source === targetProfile.transition?.blend?.source &&
-				settings.transition?.progress === targetProfile.transition?.progress &&
 				settings.transition?.sweep === targetProfile.transition?.sweep;
+			const unchanged =
+				sameBasis && settings.transition?.progress === targetProfile.transition?.progress;
 			if (closed) return;
 			const { clockJump, driftFrom, driftDistance } = yield* acceptClockFx(
 				next,
@@ -678,7 +686,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				settings,
 			);
 
-			if (!forceHandoff && next === target && unchanged && simulationElapsedMs === 0) return;
+			if (!resumePending && next === target && unchanged && simulationElapsedMs === 0) return;
 			// A new plain command can arrive after canonical completion but before its last display tween settles.
 			const retargeted =
 				(settings.transition?.blend !== undefined &&
@@ -698,7 +706,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				pendingRetarget = true;
 				return;
 			}
-			const crossfade = forceHandoff || retargeted || clockJump;
+			// A queued Tick resumes the clock; repeating a palette handoff would pulse MAX-composited shadows.
+			const crossfade = (resumePending && !sameBasis) || retargeted || clockJump;
 			const driftOnly =
 				!crossfade &&
 				unchanged &&
@@ -849,7 +858,23 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				visible = target = next;
 				yield* refreshFx;
 			});
+		const applyFrameFx = Effect.fnUntraced(function* (frame: GameSceneFrame) {
+			if (closed) return;
+			// Room reveal needs a settled destination; hint replay never decides clock continuity.
+			yield* appliedClock === undefined || appliedClock.boardEpoch !== frame.board.boardEpoch
+				? setStaticTimeFx(frame.worldTime)
+				: setTimeFx(
+						frame.worldTime,
+						Math.max(0, frame.simulationStep - appliedClock.simulationStep) *
+							SimulationStepMs,
+					);
+			appliedClock = {
+				boardEpoch: frame.board.boardEpoch,
+				simulationStep: frame.simulationStep,
+			};
+		}, Effect.uninterruptible);
 		return {
+			applyFrameFx,
 			setStaticTimeFx,
 			readFn: () => current,
 			readBackgroundFn: () => background,

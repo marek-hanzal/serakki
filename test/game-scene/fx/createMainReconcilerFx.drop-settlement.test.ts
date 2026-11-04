@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
@@ -44,6 +45,7 @@ describe("main reconciliation / drop settlement", () => {
 		const reportCriticalFailureFn = vi.fn();
 		const presenter = Effect.runSync(
 			createBoardTransitionPresenterFx({
+				host: document.createElement("div"),
 				initialTransition: latest,
 				readLatestTransitionFn: () => latest,
 				applyTransitionFn: (frame, mode) =>

@@ -64,57 +64,38 @@ export const harness = () => {
 	const blocked: boolean[] = [];
 	const renderFn = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 	const failureFn = vi.fn();
+	const host = document.createElement("div");
 	const requests: Array<{
-		updateFn: () => Promise<void>;
 		finishFn: () => void;
-		skipFn: () => void;
+		cancelFn: () => void;
 	}> = [];
-	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-	vi.stubGlobal("CSS", {
-		supports: () => true,
-	});
+	const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
 	Object.defineProperty(document, "activeViewTransition", {
 		configurable: true,
 		value: null,
 	});
-	Object.defineProperty(document, "startViewTransition", {
+	Object.defineProperty(host, "animate", {
 		configurable: true,
-		value: vi.fn((options: StartViewTransitionOptions): ViewTransition => {
-			const ready = deferred();
-			const updated = deferred();
-			const animation = deferred();
-			const native: ViewTransition = {
-				ready: ready.promise,
-				updateCallbackDone: updated.promise,
-				finished: Promise.all([
-					updated.promise,
-					animation.promise,
-				]).then(() => undefined),
-				types: new Set(options.types),
-				skipTransition: () => {
-					ready.reject(new DOMException("Skipped", "AbortError"));
-					animation.resolve();
-				},
-			};
+		value: vi.fn(() => {
+			const completion = deferred();
+			const finishFn = vi.fn(completion.resolve);
+			const cancelFn = vi.fn(() =>
+				completion.reject(new DOMException("Cancelled", "AbortError")),
+			);
 			requests.push({
-				updateFn: async () => {
-					try {
-						await options.update?.();
-						updated.resolve();
-						ready.resolve();
-					} catch (cause) {
-						updated.reject(cause);
-						ready.reject(cause);
-					}
-				},
-				finishFn: () => animation.resolve(),
-				skipFn: () => native.skipTransition(),
+				finishFn,
+				cancelFn,
 			});
-			return native;
+			return {
+				finished: completion.promise,
+				finish: finishFn,
+				cancel: cancelFn,
+			};
 		}),
 	});
 	const presenter = Effect.runSync(
 		createBoardTransitionPresenterFx({
+			host,
 			applyTransitionFn: applyFn,
 			initialTransition: latest,
 			readLatestTransitionFn: () => latest,
@@ -129,8 +110,13 @@ export const harness = () => {
 		blocked,
 		renderFn,
 		failureFn,
+		host,
 		requests,
 		presenter,
+		hideFn: () => {
+			hidden.mockReturnValue(true);
+			document.dispatchEvent(new Event("visibilitychange"));
+		},
 		publishFn: (snapshot: GameSceneFrame) => {
 			latest = snapshot;
 		},
@@ -143,5 +129,5 @@ export const harness = () => {
 };
 
 export const drainFn = async () => {
-	for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+	for (let turn = 0; turn < 40; turn++) await Promise.resolve();
 };

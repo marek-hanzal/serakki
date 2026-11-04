@@ -60,7 +60,7 @@ export const preparationControl = {
 	backgroundFx: Effect.void,
 	beforeLightingFn: (): void => undefined,
 	initialLightingFn: vi.fn<(time: number) => void>(),
-	setLightingTimeFn: vi.fn<(time: number, elapsedMs?: number) => void>(),
+	applyLightingFrameFn: vi.fn<(frame: GameSceneFrame) => void>(),
 	initialPresenterFn: vi.fn<(transition: GameSceneFrame) => void>(),
 	applyTransitionFn: (
 		_frame: GameSceneFrame,
@@ -192,8 +192,8 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 					shadowCapacity: 1,
 				}),
 				refreshFx: Effect.void,
-				setTimeFx: (time: number, elapsedMs?: number) =>
-					Effect.sync(() => preparationControl.setLightingTimeFn(time, elapsedMs)),
+				applyFrameFx: (frame: GameSceneFrame) =>
+					Effect.sync(() => preparationControl.applyLightingFrameFn(frame)),
 			})),
 		),
 }));
@@ -201,7 +201,11 @@ vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
 	createActorAnimatorFx: () => ownerFx("animator"),
 }));
 vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
-	createDropFeedbackFx: () => ownerFx("feedback"),
+	createDropFeedbackFx: () =>
+		Effect.map(ownerFx("feedback"), (owner) => ({
+			...owner,
+			clearFx: Effect.void,
+		})),
 }));
 vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 	createMainSurfaceFx: () =>
@@ -223,7 +227,11 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 		}),
 }));
 vi.mock("~/tile-interaction/fx/createDragOriginGhostsFx", () => ({
-	createDragOriginGhostsFx: () => ownerFx("ghosts"),
+	createDragOriginGhostsFx: () =>
+		Effect.map(ownerFx("ghosts"), (owner) => ({
+			...owner,
+			clearFx: Effect.void,
+		})),
 }));
 vi.mock("~/tile-interaction/fx/createCursorGrabMotionFx", () => ({
 	createCursorGrabMotionFx: () => ownerFx("grab"),
@@ -248,6 +256,7 @@ vi.mock("~/game-scene/fx/createPresentationRuntimeFx", () => ({
 		Effect.map(ownerFx("presentation"), (owner) => {
 			const presentation = {
 				...owner,
+				cancelAllFx: Effect.void,
 				isSettledFx: Effect.sync(() => state.presentationSettled),
 			};
 			state.owners.set("presentation", presentation);
@@ -263,6 +272,7 @@ vi.mock("~/game-scene/fx/createBoardCameraFx", () => ({
 			...owner,
 			cancelInteractionFx: Effect.void,
 			setInteractionBlockedFx: () => Effect.void,
+			setSurfacesFx: () => Effect.void,
 		})),
 }));
 vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({

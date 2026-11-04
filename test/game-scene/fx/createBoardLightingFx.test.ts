@@ -9,9 +9,11 @@ import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStore
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 
 const field = vi.hoisted(() => ({
 	updateFn: vi.fn(),
@@ -196,6 +198,124 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(0.0375));
 	expect(tweens).toHaveLength(2);
 	expect(owner.readFn()).toBe(settled);
+
+	// A Tick received during a clock jump resumes ordinary Sun motion without recurring shadow crossfades.
+	let frame: GameSceneFrame = {
+		publicationId: 0,
+		throughSequence: 0,
+		simulationStep: 65,
+		worldTime: 720,
+		presentation: "continue",
+		hints: [],
+		board: {
+			boardEpoch: 0,
+			space: "home",
+			spaceUid: "home",
+			navigationNotice: null,
+			actors: [],
+			deliveries: [],
+			environment: {
+				atmosphereUid: "atmosphere:default",
+				assignmentRevision: 0,
+			},
+		},
+	};
+	Effect.runSync(owner.applyFrameFx(frame));
+	expect(tweens).toHaveLength(2);
+	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 720));
+	frame = {
+		...frame,
+		publicationId: 1,
+		worldTime: 1080,
+	};
+	Effect.runSync(owner.applyFrameFx(frame));
+	const jump = tweens.at(-1)!;
+	jump.updateFn((jump.from + jump.to) / 2);
+	frame = {
+		...frame,
+		publicationId: frame.publicationId + 1,
+		simulationStep: frame.simulationStep + 1,
+		worldTime: advanceGameTimeFn(frame.worldTime),
+	};
+	Effect.runSync(owner.applyFrameFx(frame));
+	jump.updateFn(jump.to);
+	jump.completeFn?.();
+	for (let tick = 0; tick < 12; tick++) {
+		const resumed = tweens.at(-1)!;
+		resumed.updateFn((resumed.from + resumed.to) / 2);
+		expect(owner.readFn().bodies).toHaveLength(1);
+		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(
+			DefaultAtmosphereLighting.day.body.strength,
+		);
+		frame = {
+			...frame,
+			publicationId: frame.publicationId + 1,
+			simulationStep: frame.simulationStep + 1,
+			worldTime: advanceGameTimeFn(frame.worldTime),
+		};
+		Effect.runSync(owner.applyFrameFx(frame));
+		resumed.updateFn(resumed.to);
+		resumed.completeFn?.();
+	}
+	// New rooms settle before capture; later coalesced Ticks and hint resets retain clock continuity.
+	const cycle = settings;
+	settings = {
+		type: "fixed",
+		shadowCapacity: 1,
+		frame: {
+			...DefaultAtmosphereLighting.day,
+			body: {
+				strength: 0,
+				angle: 0,
+			},
+		},
+	};
+	frame = {
+		...frame,
+		board: {
+			...frame.board,
+			boardEpoch: 1,
+		},
+	};
+	const beforeArrivalCount = tweens.length;
+	Effect.runSync(owner.applyFrameFx(frame));
+	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, frame.worldTime));
+	settings = cycle;
+	frame = {
+		...frame,
+		board: {
+			...frame.board,
+			boardEpoch: 2,
+		},
+	};
+	Effect.runSync(owner.applyFrameFx(frame));
+	expect(tweens).toHaveLength(beforeArrivalCount);
+	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, frame.worldTime));
+	prepareFn();
+	expect(field.updateFn.mock.lastCall?.[0].lighting.shadowProgress).toBeUndefined();
+	for (const presentation of [
+		"continue",
+		"reset",
+	] as const) {
+		frame = {
+			...frame,
+			publicationId: frame.publicationId + 1,
+			simulationStep: frame.simulationStep + 2,
+			worldTime: advanceGameTimeFn(frame.worldTime, 2),
+			presentation,
+		};
+		Effect.runSync(owner.applyFrameFx(frame));
+		const resumed = tweens.at(-1)!;
+		expect(resumed.durationMs).toBe(100);
+		resumed.updateFn((resumed.from + resumed.to) / 2);
+		expect(owner.readFn().bodies).toHaveLength(1);
+		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(
+			DefaultAtmosphereLighting.day.body.strength,
+		);
+		resumed.updateFn(resumed.to);
+		resumed.completeFn?.();
+	}
+	Effect.runSync(owner.setStaticTimeFx(0.0375));
 
 	// Resizing a paused Board updates the world-space front before rendering, without waiting for another clock Tick.
 	Effect.runSync(owner.setTimeFx(405));
@@ -746,7 +866,7 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		expect(owner.readBackgroundFn()).toBe(displayed);
 		replacement.updateFn(replacement.from);
 		settleFn();
-		expect(tweens).toHaveLength(activeCount + 2);
+		expect(tweens).toHaveLength(activeCount + (period > 0 ? 2 : 1));
 		settleFn();
 		if (period > 0)
 			expect(owner.readBackgroundFn()[0]!.offset).toBeCloseTo((24 / period) % 1, 10);

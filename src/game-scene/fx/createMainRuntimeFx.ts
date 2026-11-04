@@ -407,11 +407,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			// Hit testing, actors and lighting observe the same applied Worker publication.
 			runSyncFn(surface.setBoardFx(transition.board));
 			const nextGeometry = surface.readGeometryFn();
-			const acceptedSimulationMs =
-				mode === "present" && transition.presentation === "continue"
-					? Math.max(0, transition.simulationStep - previousFrame.simulationStep) * 100
-					: 0;
-			runSyncFn(lightingOwner.setTimeFx(transition.worldTime, acceptedSimulationMs));
+			runSyncFn(lightingOwner.applyFrameFx(transition));
 			const boundsChanged =
 				previousGeometry.width !== nextGeometry.width ||
 				previousGeometry.height !== nextGeometry.height;
@@ -444,12 +440,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		applyTransitionFn(observedTransition, "hydrate");
 		const transitionPresenter = yield* acquireOwnerFx(
 			createBoardTransitionPresenterFx({
+				host,
 				applyTransitionFn,
 				initialTransition: latestTransition,
-				// Native Board replacement reads the newest applied publication without replaying hidden hints.
+				// Hidden Board replacement reads the newest publication without replaying hidden hints.
 				readLatestTransitionFn: () => observedTransition,
 				renderBoardFn: async () => {
-					// Cold artwork settles without a browser frame; native capture suppresses rAF.
+					// Reveal waits for complete artwork and an exact flushed frame, independently of browser rAF.
 					await Promise.all(
 						Array.from(
 							actorStore.actors.values(),
@@ -457,7 +454,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 								new Promise<void>((resolveFn, rejectFn) => {
 									runSyncFn(
 										whenVisualReadyFx({
-											visual: actor.currentVisual,
+											visual: actor.pendingVisual ?? actor.currentVisual,
 											onReadyFn: resolveFn,
 											onCancelFn: () =>
 												rejectFn(
