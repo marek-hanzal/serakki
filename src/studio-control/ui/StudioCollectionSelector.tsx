@@ -48,7 +48,7 @@ export const StudioCollectionSelector = ({
 	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
-	removeDisabled = false,
+	removeDisabledFn,
 	renderItemContentFn,
 	renderItemPreviewFn,
 	renderSelectedItemPreviewFn,
@@ -85,7 +85,7 @@ export const StudioCollectionSelector = ({
 		onRemoveEmptyFn,
 		onMoveFn,
 		onSelectedIndexChangeFn,
-		removeDisabled,
+		removeDisabledFn,
 		focusRequest,
 	});
 	if (panel !== undefined)
@@ -114,7 +114,7 @@ export const StudioCollectionSelector = ({
 					onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateIndexFn}
 					onRemoveFn={onRemoveFn === undefined ? undefined : removeIndexFn}
 					onMoveFn={onMoveFn === undefined ? undefined : moveIndexFn}
-					removeDisabled={removeDisabled}
+					removeDisabledFn={removeDisabledFn}
 					renderItemContentFn={renderItemContentFn}
 				>
 					{children}

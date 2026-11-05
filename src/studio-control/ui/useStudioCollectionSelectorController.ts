@@ -25,7 +25,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly onRemoveEmptyFn?: () => void;
 		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly onSelectedIndexChangeFn?: (index: number) => void;
-		readonly removeDisabled?: boolean;
+		readonly removeDisabledFn?: (index: number) => boolean;
 		readonly focusRequest?: FocusRequest;
 	}
 
@@ -64,7 +64,7 @@ export const useStudioCollectionSelectorController = ({
 	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
-	removeDisabled = false,
+	removeDisabledFn,
 	focusRequest,
 }: useStudioCollectionSelectorController.Props): useStudioCollectionSelectorController.Output => {
 	const [selection, setSelectionFn] = useState({
@@ -225,7 +225,8 @@ export const useStudioCollectionSelectorController = ({
 		if (activeIndex !== undefined) duplicateIndexFn(activeIndex);
 	};
 	const removeIndexFn = (index: number) => {
-		if (removeDisabled || onRemoveFn === undefined || activeIndex === undefined) return;
+		if (onRemoveFn === undefined || activeIndex === undefined || removeDisabledFn?.(index))
+			return;
 		setRowsFn((current) => ({
 			...current,
 			keys: editStudioCollectionFn(current.keys, {
@@ -242,8 +243,9 @@ export const useStudioCollectionSelectorController = ({
 		onSelectedIndexChangeFn?.(next);
 	};
 	const removeAvailable =
-		!removeDisabled &&
-		(activeIndex === undefined ? onRemoveEmptyFn !== undefined : onRemoveFn !== undefined);
+		activeIndex === undefined
+			? onRemoveEmptyFn !== undefined
+			: onRemoveFn !== undefined && removeDisabledFn?.(activeIndex) !== true;
 	const removeFn = () => {
 		if (!removeAvailable) return;
 		// The trash can become disabled with the last row; move focus before retiring it.

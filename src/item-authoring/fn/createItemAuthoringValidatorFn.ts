@@ -163,6 +163,18 @@ export const createItemAuthoringValidatorFn = (
 						],
 					),
 					issue.path,
+				) &&
+				!isMatching(
+					{
+						reference: "counter",
+						path: [
+							"spaces",
+							P.number,
+							"conditions",
+							...P.array(),
+						],
+					},
+					issue,
 				)
 			)
 				continue;

@@ -1,17 +1,51 @@
 import { match } from "ts-pattern";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+
+type OwnedLine<Entry, Outcome> = Omit<Entry, "line"> & {
+	readonly line: Omit<LineSchema.Type, "outcome"> & {
+		readonly outcome?: Outcome;
+	};
+};
+
+type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
 
 export namespace readItemLineUsesFn {
-	export interface Props {
-		readonly item: ItemSchema.Type;
+	export interface Definition<Outcome> {
+		readonly production?: {
+			readonly lines: readonly OwnedLine<ProductionSchema.Type, Outcome>[];
+		};
+		readonly interval?: {
+			readonly lines: readonly Candidate<Outcome>[];
+		};
+		readonly lifetime?: {
+			readonly lines: readonly Candidate<Outcome>[];
+		};
+		readonly reactions?: readonly (Pick<
+			ReactionSchema.Type,
+			"uid" | "title" | "conditionUid"
+		> & {
+			readonly lines: readonly Candidate<Outcome>[];
+		})[];
+		readonly interactions?: readonly (Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
+			readonly dragged?: readonly Candidate<Outcome>[];
+			readonly receiver?: readonly Candidate<Outcome>[];
+		})[];
 	}
 }
 
 /** Projects each consumer's owned recipe without sharing its runtime bucket. */
-export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
-	const executions: ItemLineUse[] = [];
+export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
+	item,
+}: {
+	readonly item: readItemLineUsesFn.Definition<Outcome>;
+}) => {
+	const executions: ItemLineUse<Outcome>[] = [];
 	for (const { line, ...production } of item.production?.lines ?? []) {
 		executions.push({
 			...line,

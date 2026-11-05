@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { readReferencedCounterUidsFn } from "~/item-authoring/fn/readReferencedCounterUidsFn";
 import { useStore } from "@tanstack/react-form";
 import { Effect } from "effect";
 import { Gauge } from "lucide-react";
@@ -14,8 +16,16 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 
 /** The Item form owns the collection and keeps incomplete definitions until Save. */
 export const CountersSection = () => {
-	const { form, counterUid } = useFormSession();
-	const values = useStore(form.store, ({ values }) => values.counters);
+	const { form, counterUid, project } = useFormSession();
+	const draft = useStore(form.store, ({ values }) => values);
+	const values = draft.counters;
+	const referenced = useMemo(
+		() => readReferencedCounterUidsFn(project.config, draft),
+		[
+			project.config,
+			draft,
+		],
+	);
 	const issues = useFormValidationIssues(values);
 	const focusRequest = useFormValidationFocus(values);
 	const freshUidFn = () =>
@@ -58,6 +68,7 @@ export const CountersSection = () => {
 							})
 						}
 						onMoveFn={(from, to) => field.moveValue(from, to)}
+						removeDisabledFn={(index) => referenced.has(values[index].uid)}
 						onRemoveFn={(index) => field.removeValue(index)}
 					>
 						{(index) => (

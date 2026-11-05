@@ -5,7 +5,11 @@ import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLines
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Ephemeral consumer context, never another authored definition or persisted execution. */
-export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
+export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
+	LineSchema.Type,
+	"uid" | "outcome"
+> & {
+	readonly outcome?: Outcome;
 	readonly uid: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
 	readonly sourceUid: IdSchema.Type;

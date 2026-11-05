@@ -5,6 +5,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
+import { readReferencedCounterUidsFn } from "~/item-authoring/fn/readReferencedCounterUidsFn";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {
 	createProducerItem,
@@ -82,7 +83,10 @@ describe("createFormSchema", () => {
 		});
 		expect(result.success).toBe(true);
 	});
-	it("blocks removal of a Counter used by an embedded Space timer Line", () => {
+	it.each([
+		"timer",
+		"condition",
+	] as const)("blocks removal of a Counter used by a Space %s", (use) => {
 		const water = {
 			...studioTestConfig.items.water,
 			counters: [
@@ -95,6 +99,16 @@ describe("createFormSchema", () => {
 				},
 			],
 		};
+		const target = {
+			type: "query",
+			query: {
+				selector: {
+					type: "item",
+					itemUid: water.uid,
+				},
+				distance: "any",
+			},
+		} as const;
 		const config = prepareGameConfigFn({
 			...studioTestConfig,
 			items: {
@@ -105,40 +119,65 @@ describe("createFormSchema", () => {
 				index === 0
 					? {
 							...space,
-							interval: {
-								intervalMs: 100,
-								lines: [
-									{
-										weight: 1,
-										line: {
-											uid: "space:stock",
-											title: "Spend stock",
-											input: [
+							...(use === "timer"
+								? {
+										interval: {
+											intervalMs: 100,
+											lines: [
 												{
-													type: "counter",
-													target: {
-														type: "query",
-														query: {
-															selector: {
-																type: "item",
-																itemUid: water.uid,
+													weight: 1,
+													line: {
+														uid: "space:stock",
+														title: "Spend stock",
+														input: [
+															{
+																type: "counter",
+																target,
+																counterUid: "stock",
+																cost: 1,
 															},
-															distance: "any",
-														},
+														],
 													},
-													counterUid: "stock",
-													cost: 1,
 												},
 											],
 										},
-									},
-								],
-							},
+									}
+								: {
+										conditions: [
+											{
+												uid: "space:stock",
+												title: "Has stock",
+												ruleSets: [
+													{
+														uid: "space:stock:rules",
+														title: "Stock rule",
+														not: false,
+														rules: [
+															{
+																type: "counter",
+																target,
+																counterUid: "stock",
+																min: 1,
+																minInclusive: true,
+																maxInclusive: true,
+																not: false,
+															},
+														],
+													},
+												],
+											},
+										],
+									}),
 						}
 					: space,
 			),
 		});
 		const validate = createItemAuthoringValidatorFn(config);
+		expect([
+			...readReferencedCounterUidsFn(config, readFormValues(water)),
+		]).toEqual([
+			"stock",
+		]);
 		expect(validate(water)).toEqual([]);
 		expect(
 			validate({

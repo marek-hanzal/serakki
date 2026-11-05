@@ -2,10 +2,12 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
-const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] =>
+const readLineConditionUidsFn = (line: {
+	readonly outcome?: ProductionDraft.OutcomeTable;
+}): readonly string[] =>
 	[
 		...readOutcomeSetsFn(line.outcome).flatMap((set) => [
 			match(set)
@@ -29,21 +31,26 @@ const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] =>
 		]),
 	].filter((uid) => uid !== undefined);
 
+export namespace readItemRuleSetSubjectsFn {
+	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
+		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters">;
+}
+
 /** A shared predicate may bind Self to several definitions; every authored use must be valid. */
-export const readItemRuleSetSubjectsFn = ({
+export const readItemRuleSetSubjectsFn = <Item extends readItemRuleSetSubjectsFn.Definition>({
 	item,
 	items,
 	ruleSetUid,
 }: {
-	readonly item: ItemSchema.Type;
-	readonly items: readonly ItemSchema.Type[];
+	readonly item: Item;
+	readonly items: readonly Item[];
 	readonly ruleSetUid: string;
-}): readonly ItemSchema.Type[] => {
-	const subjects = new Map<string, ItemSchema.Type>();
+}): readonly Item[] => {
+	const subjects = new Map<string, Item>();
 	for (const condition of item.conditions.filter(({ ruleSets }) =>
 		ruleSets.some(({ uid }) => uid === ruleSetUid),
 	)) {
-		const bound: ItemSchema.Type[] = [];
+		const bound: Item[] = [];
 		for (const use of readItemLineUsesFn({
 			item,
 		})) {

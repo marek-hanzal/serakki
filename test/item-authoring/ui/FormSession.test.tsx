@@ -1239,6 +1239,20 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
+	await renderSection(<Probe section="counters" />, "counters");
+	const trash = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionRemove"]',
+	);
+	if (trash === null) throw new Error("Missing Counter trash.");
+	expect(trash.disabled).toBe(true);
+	await act(async () => trash.click());
+	expect(session.form.state.values.counters[0]?.uid).toBe(counterUid);
+	const rules = session.form.state.values.conditions[0].ruleSets[0].rules;
+	await act(async () => session?.form.setFieldValue("conditions[0].ruleSets[0].rules", []));
+	expect(trash.disabled).toBe(false);
+	await act(async () => session?.form.setFieldValue("conditions[0].ruleSets[0].rules", rules));
+	expect(trash.disabled).toBe(true);
+
 	await renderSection(<Probe section="reactions" />, "reactions");
 	const addReaction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Reactions"] [data-action="create collection entry"]',

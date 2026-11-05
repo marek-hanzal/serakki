@@ -56,7 +56,7 @@ interface StudioCollectionPanelProps
 	readonly onDuplicateFn?: (index: number) => void;
 	readonly onRemoveFn?: (index: number) => void;
 	readonly onMoveFn?: (from: number, to: number) => void;
-	readonly removeDisabled: boolean;
+	readonly removeDisabledFn?: (index: number) => boolean;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
 	readonly children: (index: number) => ReactNode;
 }
@@ -111,7 +111,7 @@ const CollectionList = ({
 	onDuplicateFn,
 	onRemoveFn,
 	onMoveFn,
-	removeDisabled,
+	removeDisabledFn,
 	renderItemContentFn,
 	controller,
 	activeIndex,
@@ -125,7 +125,7 @@ const CollectionList = ({
 	| "onDuplicateFn"
 	| "onRemoveFn"
 	| "onMoveFn"
-	| "removeDisabled"
+	| "removeDisabledFn"
 	| "renderItemContentFn"
 > & {
 	readonly controller: useStudioCollectionPanelController.Output;
@@ -281,7 +281,9 @@ const CollectionList = ({
 																				direction,
 																			)
 															}
-															removeAvailable={!removeDisabled}
+															removeAvailable={
+																removeDisabledFn?.(index) !== true
+															}
 														/>
 													</div>
 												</StudioPanelControls>
@@ -350,7 +352,7 @@ export const StudioCollectionPanel = ({
 	onDuplicateFn,
 	onRemoveFn,
 	onMoveFn,
-	removeDisabled,
+	removeDisabledFn,
 	renderItemContentFn = (_index, label) => <span className="min-w-0 flex-1">{label}</span>,
 	children,
 	...props
@@ -383,7 +385,7 @@ export const StudioCollectionPanel = ({
 			onDuplicateFn={onDuplicateFn}
 			onRemoveFn={onRemoveFn}
 			onMoveFn={onMoveFn}
-			removeDisabled={removeDisabled}
+			removeDisabledFn={removeDisabledFn}
 			renderItemContentFn={renderItemContentFn}
 			controller={controller}
 			activeIndex={activeIndex}
