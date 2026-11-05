@@ -49,12 +49,10 @@ const definitionWrite = z.discriminatedUnion("section", [
 	}),
 	z.strictObject({
 		operation: writeOperation,
-		section: z.literal("interval.lines"),
-		value: WeightedLinesSchema.element,
-	}),
-	z.strictObject({
-		operation: writeOperation,
-		section: z.literal("lifetime.lines"),
+		section: ItemSectionSchema.extract([
+			"interval.lines",
+			"lifetime.lines",
+		]),
 		value: WeightedLinesSchema.element,
 	}),
 ]);

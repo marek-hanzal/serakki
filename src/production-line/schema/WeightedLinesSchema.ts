@@ -15,6 +15,8 @@ const CandidateSchema = LineSchema.extend({
 		.describe(
 			"Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
 		),
+}).meta({
+	id: "WeightedLineSchema",
 });
 
 /** An ordered pool of complete Lines, with availability and weight at the point of selection. */

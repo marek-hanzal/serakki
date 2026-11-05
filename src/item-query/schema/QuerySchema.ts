@@ -1,14 +1,15 @@
 import { z } from "zod";
+import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { DistanceSchema } from "~/item-location/schema/DistanceSchema";
-import { BaseSchema } from "./BaseSchema";
 
 /** Authored item selection with one explicit spatial reach. */
 export const QuerySchema = z
-	.object({
-		...BaseSchema.shape,
+	.strictObject({
+		selector: SelectorSchema.describe(
+			"One exact Item or one definition-membership group used to select candidates.",
+		),
 		distance: DistanceSchema,
 	})
-	.strict()
 	.meta({
 		id: "QuerySchema",
 		description:

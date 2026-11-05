@@ -2248,49 +2248,7 @@
 					"minItems": 1,
 					"type": "array",
 					"items": {
-						"type": "object",
-						"properties": {
-							"uid": {
-								"description": "The immutable UID of this Line definition, unique across the project.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"title": {
-								"description": "The human-readable name of this Line.",
-								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-							},
-							"description": {
-								"description": "Optional explanation of this Line.",
-								"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-							},
-							"input": {
-								"type": "array",
-								"items": {
-									"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
-								},
-								"description": "The inputs the caller validates and commits before executing this Line."
-							},
-							"outcome": {
-								"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-								"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
-							},
-							"available": {
-								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"weight": {
-								"default": 1,
-								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-								"type": "integer",
-								"minimum": 1,
-								"maximum": 999
-							}
-						},
-						"required": [
-							"uid",
-							"title",
-							"input"
-						],
-						"additionalProperties": false
+						"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
 					},
 					"x-serakki-canonical-validation": [
 						"unique-candidate-line-uids"
@@ -2307,6 +2265,51 @@
 			],
 			"additionalProperties": false,
 			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
+		},
+		"WeightedLineSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Line definition, unique across the project.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The human-readable name of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"description": {
+					"description": "Optional explanation of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"input": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+					},
+					"description": "The inputs the caller validates and commits before executing this Line."
+				},
+				"outcome": {
+					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"input"
+			],
+			"additionalProperties": false
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -3372,49 +3375,7 @@
 		"WeightedLinesSchema": {
 			"type": "array",
 			"items": {
-				"type": "object",
-				"properties": {
-					"uid": {
-						"description": "The immutable UID of this Line definition, unique across the project.",
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"title": {
-						"description": "The human-readable name of this Line.",
-						"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-					},
-					"description": {
-						"description": "Optional explanation of this Line.",
-						"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-					},
-					"input": {
-						"type": "array",
-						"items": {
-							"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
-						},
-						"description": "The inputs the caller validates and commits before executing this Line."
-					},
-					"outcome": {
-						"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
-					},
-					"available": {
-						"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"weight": {
-						"default": 1,
-						"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 999
-					}
-				},
-				"required": [
-					"uid",
-					"title",
-					"input"
-				],
-				"additionalProperties": false
+				"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
 			},
 			"x-serakki-canonical-validation": [
 				"unique-candidate-line-uids"
