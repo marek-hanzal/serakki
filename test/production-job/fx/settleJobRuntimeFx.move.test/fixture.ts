@@ -43,10 +43,10 @@ const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 		...fields,
 	});
 
-const productionFn = (uid: string, runtimeMs = 0) =>
+const productionFn = (line: LineSchema.Type, runtimeMs = 0) =>
 	ProductionSchema.parse({
-		uid,
-		lineUid: uid,
+		uid: line.uid,
+		line,
 		runtimeMs,
 	});
 
@@ -95,48 +95,49 @@ export const config = GameConfigSchema.parse({
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open"),
+					productionFn(
+						lineFn("open", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
-			lines: [
-				lineFn("open", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "room",
-						}),
-					]),
-				}),
-			],
+			lines: [],
 		}),
 		walker: itemFn("walker", {
-			lines: [
-				lineFn("escape", {
-					input: [
-						{
-							type: "materials",
-							mode: "reserve",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-								distance: "far",
-							},
-						},
-					],
-					outcome: tableFn([
-						{
-							type: "move",
-						},
-					]),
-				}),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("escape", 200),
+					productionFn(
+						lineFn("escape", {
+							input: [
+								{
+									type: "materials",
+									mode: "reserve",
+									quantity: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+										distance: "far",
+									},
+								},
+							],
+							outcome: tableFn([
+								{
+									type: "move",
+								},
+							]),
+						}),
+						200,
+					),
 				],
 			},
 		}),
@@ -198,7 +199,16 @@ export const config = GameConfigSchema.parse({
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open-tool"),
+					productionFn(
+						lineFn("open-tool", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "tool-room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
 			lifetime: {
@@ -212,14 +222,6 @@ export const config = GameConfigSchema.parse({
 			},
 
 			lines: [
-				lineFn("open-tool", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "tool-room",
-						}),
-					]),
-				}),
 				lineFn("expire-tool", {
 					outcome: tableFn([
 						{
@@ -240,41 +242,42 @@ export const config = GameConfigSchema.parse({
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open-inner"),
+					productionFn(
+						lineFn("open-inner", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "inner-room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
-			lines: [
-				lineFn("open-inner", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "inner-room",
-						}),
-					]),
-				}),
-			],
+			lines: [],
 		}),
 		kept: itemFn("kept", {
-			lines: [
-				lineFn("long-work", {
-					outcome: tableFn([
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "forbidden",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						},
-					]),
-				}),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("long-work", 100000),
+					productionFn(
+						lineFn("long-work", {
+							outcome: tableFn([
+								{
+									subject: "item" as const,
+									type: "item",
+									itemUid: "forbidden",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							]),
+						}),
+						100000,
+					),
 				],
 			},
 		}),

@@ -11,6 +11,26 @@ export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }):
 export const createGraphDiscoveryFixtureFn = async () => {
 	const harness = await createMcpHarness();
 	const base = createJobTestConfig();
+	const feedLine = {
+		...base.items.forge!.production!.lines[0].line,
+		uid: "line:puppy:feed",
+		title: "Feed Puppy",
+		description: "PRIVATE_LINE_DOCUMENT",
+		input: [
+			{
+				type: "materials",
+				mode: "consume",
+				quantity: 1,
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "fawn",
+					},
+				},
+			},
+		],
+	};
 	const config = GameConfigSchema.parse({
 		...base,
 		meta: {
@@ -60,28 +80,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					},
 				],
 				lines: [
-					...[
-						{
-							...base.items.forge!.lines[0],
-							uid: "line:puppy:feed",
-							title: "Feed Puppy",
-							description: "PRIVATE_LINE_DOCUMENT",
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									quantity: 1,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "fawn",
-										},
-									},
-								},
-							],
-						},
-					],
 					{
 						uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
 						title: "target Apply/Receive",
@@ -163,7 +161,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					lines: [
 						{
 							uid: "line:puppy:feed",
-							lineUid: "line:puppy:feed",
+							line: feedLine,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

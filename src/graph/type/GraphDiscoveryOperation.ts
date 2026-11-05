@@ -18,6 +18,7 @@ export type GraphDiscoveryOperation = {
 			readonly executionUid?: string;
 			readonly consumer?: "production" | "interval" | "lifetime" | "reaction" | "interaction";
 			readonly interactionUid?: string;
+			readonly interactionAvailableConditionUid?: string;
 			readonly interactionBranch?: "dragged" | "target";
 			readonly reactionTitle?: string;
 			readonly reactionConditionUid?: string;
@@ -32,6 +33,7 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "interaction";
 			readonly on: InteractionSchema.Type["on"];
+			readonly availableConditionUid?: string;
 			readonly draggedLineCount: number;
 			readonly targetLineCount: number;
 			readonly ownership: "source" | "receiver";

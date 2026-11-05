@@ -90,7 +90,7 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution }) => [
+			({ data, execution, interactionAvailableConditionUid }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
 				...(execution?.weight === undefined
 					? []
@@ -137,7 +137,7 @@ export const readGraphFlowEvidenceFn = (
 					.otherwise((execution) => [
 						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
 					]),
-				...(data.available === undefined
+				...(execution?.available === undefined
 					? []
 					: [
 							`Available Condition: ${labelFn(
@@ -145,7 +145,19 @@ export const readGraphFlowEvidenceFn = (
 								readGraphLogicIdFn({
 									kind: "condition",
 									...logicOwner,
-									uid: data.available,
+									uid: execution.available,
+								}),
+							)}`,
+						]),
+				...(interactionAvailableConditionUid === undefined
+					? []
+					: [
+							`Interaction Available Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: interactionAvailableConditionUid,
 								}),
 							)}`,
 						]),

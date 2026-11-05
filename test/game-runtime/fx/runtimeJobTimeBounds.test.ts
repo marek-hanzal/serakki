@@ -71,7 +71,6 @@ it.each([
 									{
 										id: "job:invalid",
 										ownerItemId: "owner",
-										lineUid: "line:forge:run",
 										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:forge:run",

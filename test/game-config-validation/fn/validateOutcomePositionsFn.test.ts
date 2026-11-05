@@ -63,7 +63,10 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			lines: [
 				{
 					uid: "line:test",
-					lineUid: "line:test",
+					line: createLine({
+						uid: "line:test:production",
+						outcome,
+					}),
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -108,36 +111,38 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			path,
 			source,
 		})),
-	).toEqual([
-		{
-			path: [
-				"items",
-				"producer",
+	).toEqual(
+		[
+			[
 				"lines",
 				0,
-				"outcome",
-				"outcome",
+			],
+			[
+				"production",
+				"lines",
 				0,
-				"position",
+				"line",
+			],
+		].flatMap((prefix) =>
+			[
 				"x",
-			],
-			source: "/game/project.json",
-		},
-		{
-			path: [
-				"items",
-				"producer",
-				"lines",
-				0,
-				"outcome",
-				"outcome",
-				0,
-				"position",
 				"y",
-			],
-			source: "/game/project.json",
-		},
-	]);
+			].map((axis) => ({
+				path: [
+					"items",
+					"producer",
+					...prefix,
+					"outcome",
+					"outcome",
+					0,
+					"position",
+					axis,
+				],
+				source: "/game/project.json",
+			})),
+		),
+	);
+
 	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
 	if (compilation.config === undefined)
 		throw new Error("Expected structurally admitted configuration.");
@@ -196,7 +201,9 @@ it("rejects a missing named destination instead of applying the project dimensio
 			lines: [
 				{
 					uid: "line:test",
-					lineUid: "line:test",
+					line: createLine({
+						uid: "line:test:production",
+					}),
 					runtimeMs: 0,
 					default: false,
 					ui: "default",

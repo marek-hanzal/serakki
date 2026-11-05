@@ -40,7 +40,7 @@ afterEach(async () => {
 
 it("rejects a cyclic selected save without discarding the live Game or replacing Current", async () => {
 	const config = createJobTestConfig();
-	const input = config.items.forge.lines[0].input[1];
+	const input = config.items.forge.production!.lines[0].line.input[1];
 	if (input.type !== "materials") throw new Error("Expected material fixture.");
 	input.query.selector = {
 		type: "item",

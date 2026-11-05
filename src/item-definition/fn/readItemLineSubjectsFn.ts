@@ -11,7 +11,9 @@ export namespace readItemLineSubjectsFn {
 		readonly production?: {
 			readonly lines: readonly {
 				readonly uid: string;
-				readonly lineUid: string;
+				readonly line: {
+					readonly uid: string;
+				};
 			}[];
 		};
 		readonly interval?: {
@@ -50,7 +52,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 		...(item.production?.lines ?? []).map((use) => ({
 			type: "production" as const,
 			uid: use.uid,
-			lineUid: use.lineUid,
+			lineUid: use.line.uid,
 		})),
 		...(item.interval?.lines ?? []).map((use) => ({
 			type: "interval" as const,

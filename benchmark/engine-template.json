@@ -317,8 +317,7 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					},
-					"available": "phase-off"
+					}
 				},
 				{
 					"uid": "stress:space:0:off",
@@ -364,8 +363,7 @@
 								"atmosphereUid": "stress:atmosphere:a"
 							}
 						]
-					},
-					"available": "phase-on"
+					}
 				},
 				{
 					"uid": "stress:space:0:react",
@@ -453,8 +451,7 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					},
-					"available": "phase-off"
+					}
 				},
 				{
 					"uid": "stress:space:0:extra-interval:1",
@@ -500,8 +497,7 @@
 								"atmosphereUid": "stress:atmosphere:a"
 							}
 						]
-					},
-					"available": "phase-on"
+					}
 				},
 				{
 					"uid": "stress:space:0:extra-interval:2",
@@ -547,8 +543,7 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					},
-					"available": "phase-off"
+					}
 				},
 				{
 					"uid": "stress:space:0:extra-reaction:0",
@@ -717,23 +712,28 @@
 				"lines": [
 					{
 						"lineUid": "stress:space:0:on",
-						"weight": 1
+						"weight": 1,
+						"available": "phase-off"
 					},
 					{
 						"lineUid": "stress:space:0:off",
-						"weight": 1
+						"weight": 1,
+						"available": "phase-on"
 					},
 					{
 						"lineUid": "stress:space:0:extra-interval:0",
-						"weight": 1
+						"weight": 1,
+						"available": "phase-off"
 					},
 					{
 						"lineUid": "stress:space:0:extra-interval:1",
-						"weight": 1
+						"weight": 1,
+						"available": "phase-on"
 					},
 					{
 						"lineUid": "stress:space:0:extra-interval:2",
-						"weight": 1
+						"weight": 1,
+						"available": "phase-off"
 					}
 				]
 			}
@@ -991,72 +991,70 @@
 				"lines": [
 					{
 						"uid": "stress:courier:0:use",
-						"lineUid": "stress:courier:0:work",
 						"runtimeMs": 0,
 						"default": true,
-						"ui": "default"
+						"ui": "default",
+						"line": {
+							"uid": "stress:courier:0:work",
+							"title": "stress:courier:0:work",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "stress:fuel"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"destination": {
+											"type": "space",
+											"spaceUid": "stress:space:0"
+										},
+										"subject": "item",
+										"itemUid": "stress:fuel",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"position": {
+											"x": 1,
+											"y": 12
+										}
+									},
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "hits",
+										"operation": "add",
+										"amount": 1
+									},
+									{
+										"type": "order",
+										"target": {
+											"type": "self"
+										},
+										"productionUid": "stress:courier:0:use"
+									}
+								]
+							}
+						}
 					}
 				]
 			},
-			"lines": [
-				{
-					"uid": "stress:courier:0:work",
-					"title": "stress:courier:0:work",
-					"input": [
-						{
-							"type": "materials",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:fuel"
-								},
-								"distance": "far"
-							},
-							"mode": "consume",
-							"quantity": 1
-						}
-					],
-					"outcome": {
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "item",
-								"placement": "drop",
-								"destination": {
-									"type": "space",
-									"spaceUid": "stress:space:0"
-								},
-								"subject": "item",
-								"itemUid": "stress:fuel",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"position": {
-									"x": 1,
-									"y": 12
-								}
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "hits",
-								"operation": "add",
-								"amount": 1
-							},
-							{
-								"type": "order",
-								"target": {
-									"type": "self"
-								},
-								"productionUid": "stress:courier:0:use"
-							}
-						]
-					}
-				}
-			]
+			"lines": []
 		},
 		"stress:fuel": {
 			"uid": "stress:fuel",
@@ -1150,7 +1148,6 @@
 				"lines": [
 					{
 						"uid": "stress:job:0:use",
-						"lineUid": "stress:job:0:work",
 						"runtimeMs": 300,
 						"default": true,
 						"ui": "default",
@@ -1164,56 +1161,55 @@
 									"adjustMs": 100
 								}
 							}
-						]
+						],
+						"line": {
+							"uid": "stress:job:0:work",
+							"title": "stress:job:0:work",
+							"input": [
+								{
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "energy",
+									"cost": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "energy",
+										"operation": "add",
+										"amount": 1
+									},
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "hits",
+										"operation": "add",
+										"amount": 1
+									},
+									{
+										"type": "order",
+										"target": {
+											"type": "self"
+										},
+										"productionUid": "stress:job:0:use"
+									}
+								]
+							}
+						}
 					}
 				]
 			},
-			"lines": [
-				{
-					"uid": "stress:job:0:work",
-					"title": "stress:job:0:work",
-					"input": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "self"
-							},
-							"counterUid": "energy",
-							"cost": 1
-						}
-					],
-					"outcome": {
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "energy",
-								"operation": "add",
-								"amount": 1
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "hits",
-								"operation": "add",
-								"amount": 1
-							},
-							{
-								"type": "order",
-								"target": {
-									"type": "self"
-								},
-								"productionUid": "stress:job:0:use"
-							}
-						]
-					}
-				}
-			]
+			"lines": []
 		},
 		"stress:lifetime:0": {
 			"uid": "stress:lifetime:0",
@@ -1372,11 +1368,13 @@
 				"lines": [
 					{
 						"lineUid": "stress:move:0:left",
-						"weight": 1
+						"weight": 1,
+						"available": "left"
 					},
 					{
 						"lineUid": "stress:move:0:right",
-						"weight": 1
+						"weight": 1,
+						"available": "right"
 					}
 				]
 			},
@@ -1396,8 +1394,7 @@
 								}
 							}
 						]
-					},
-					"available": "left"
+					}
 				},
 				{
 					"uid": "stress:move:0:right",
@@ -1414,8 +1411,7 @@
 								}
 							}
 						]
-					},
-					"available": "right"
+					}
 				},
 				{
 					"uid": "stress:move:0:turn-right",

@@ -160,7 +160,9 @@ describe("completed config reference validation", () => {
 				]),
 			}),
 		};
-		readOutcomeRollsFn(readOutcomeSetsFn(producer.lines[0]?.outcome)?.[0])[0]?.outcome.push(
+		readOutcomeRollsFn(
+			readOutcomeSetsFn(producer.production?.lines[0]?.line.outcome)?.[0],
+		)[0]?.outcome.push(
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
@@ -275,8 +277,10 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
+						"production",
 						"lines",
 						0,
+						"line",
 						"outcome",
 						"sets",
 						0,
@@ -297,8 +301,10 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
+						"production",
 						"lines",
 						0,
+						"line",
 						"outcome",
 						"sets",
 						0,
@@ -316,7 +322,7 @@ describe("completed config reference validation", () => {
 						"items",
 						producer.uid,
 						"lines",
-						2,
+						1,
 						"outcome",
 						"sets",
 						0,
@@ -388,7 +394,9 @@ describe("completed config reference validation", () => {
 				lines: [
 					{
 						uid: "line:test",
-						lineUid: "line:test",
+						line: createLine({
+							uid: "line:test:production",
+						}),
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
@@ -472,14 +480,18 @@ describe("completed config reference validation", () => {
 				lines: [
 					{
 						uid: "line:first",
-						lineUid: "line:first",
+						line: createLine({
+							uid: "line:first:production",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:second",
-						lineUid: "line:second",
+						line: createLine({
+							uid: "line:second:production",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",

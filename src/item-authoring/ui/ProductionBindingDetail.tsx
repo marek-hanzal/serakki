@@ -11,7 +11,7 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
 import { Fact } from "~/ui/ui/Fact";
 
-/** Presents binding settings separately from its reusable Line's requirements and results. */
+/** Presents Production settings and its owned recipe without a shared-definition lookup. */
 export const ProductionBindingDetail = ({
 	item,
 	production,
@@ -19,7 +19,7 @@ export const ProductionBindingDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly production: ProductionSchema.Type;
 }) => {
-	const line = item.lines.find(({ uid }) => uid === production.lineUid);
+	const line = production.line;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -35,11 +35,11 @@ export const ProductionBindingDetail = ({
 					)}
 					<LineEditLink
 						itemUid={item.uid}
-						lineUid={production.lineUid}
+						lineUid={line.uid}
 						productionUid={production.uid}
 						sectionId="production"
 					>
-						{line?.title ?? "Line not found."}
+						{line.title}
 						<ArrowUpRight className="size-4 shrink-0 text-muted" />
 					</LineEditLink>
 					<ProductionBadges production={production} />
@@ -52,6 +52,15 @@ export const ProductionBindingDetail = ({
 					<Fact
 						label="Interface"
 						value={production.ui === "simple" ? "Simple" : "Default"}
+					/>
+					<Fact
+						label="Available"
+						value={
+							production.available === undefined
+								? "Always"
+								: (item.conditions.find(({ uid }) => uid === production.available)
+										?.title ?? "Condition not found.")
+						}
 					/>
 					<Fact
 						label="Visible"
@@ -71,12 +80,11 @@ export const ProductionBindingDetail = ({
 					/>
 				))}
 			</StudioRootCard>
-			{line === undefined ? null : (
-				<ProductionLineDetail
-					item={item}
-					line={line}
-				/>
-			)}
+			<ProductionLineDetail
+				item={item}
+				line={line}
+				productionUid={production.uid}
+			/>
 		</div>
 	);
 };

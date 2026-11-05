@@ -161,22 +161,21 @@ export const config = GameConfigSchema.parse({
 			...base.items.source,
 			lines: [
 				...base.items.source.lines,
-				LineSchema.parse({
-					uid: "walk",
-					title: "Walk",
-					input: [],
-					outcome: tableFn([
-						move,
-						move,
-					]),
-				}),
 			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "walk",
-						lineUid: "walk",
+						line: LineSchema.parse({
+							uid: "walk",
+							title: "Walk",
+							input: [],
+							outcome: tableFn([
+								move,
+								move,
+							]),
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",

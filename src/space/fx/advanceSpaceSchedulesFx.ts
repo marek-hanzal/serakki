@@ -95,7 +95,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				origin,
 			});
 			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of prepared.references) {
+			for (const { lineUid, weight, available } of prepared.references) {
 				const line = definition.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new LineNotFoundError({
@@ -105,6 +105,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				candidates.push({
 					line,
 					weight,
+					available,
 					executionUid: readItemLineUseUidFn({
 						type,
 						uid: lineUid,

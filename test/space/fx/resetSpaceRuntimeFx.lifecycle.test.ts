@@ -40,33 +40,31 @@ it("replaces one space and its full ownership tree while retaining another space
 			water: {
 				...timeConditions,
 				...base.items.water,
-				lines: [
-					{
-						uid: "water:buffer",
-						title: "Buffer",
-						description: "Buffer",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-								},
-								quantity: 1,
-								mode: "consume",
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "water:buffer",
-							lineUid: "water:buffer",
+							line: {
+								uid: "water:buffer",
+								title: "Buffer",
+								description: "Buffer",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "tool",
+											},
+										},
+										quantity: 1,
+										mode: "consume",
+									},
+								],
+							},
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -406,20 +404,18 @@ it("discards the owner and its active Job when replacing its Space", () => {
 			forge: {
 				...timeConditions,
 				...base.items.forge,
-				lines: [
-					{
-						uid: "line:forge:run",
-						title: "Run",
-						description: "Wait for the scheduled reset.",
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:forge:run",
-							lineUid: "line:forge:run",
+							line: {
+								uid: "line:forge:run",
+								title: "Run",
+								description: "Wait for the scheduled reset.",
+								input: [],
+							},
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",

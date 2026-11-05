@@ -2136,10 +2136,6 @@
 					"description": "Optional explanation of this Line.",
 					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
 				},
-				"available": {
-					"description": "Optional owner-local Condition required for admission and continuation; omission permits availability.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"input": {
 					"type": "array",
 					"items": {
@@ -2158,7 +2154,7 @@
 				"input"
 			],
 			"additionalProperties": false,
-			"description": "An atemporal Line definition with inputs, availability Conditions and Outcomes."
+			"description": "An atemporal Line definition with inputs and Outcomes. Its consumer owns availability."
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -3261,6 +3257,10 @@
 					"description": "The exact local Line definition in this candidate pool.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
+				"available": {
+					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
 				"weight": {
 					"default": 1,
 					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
@@ -4005,6 +4005,10 @@
 				"uid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
+				"available": {
+					"description": "Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
 				"dragged": {
 					"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
@@ -4041,8 +4045,12 @@
 					"description": "The immutable UID of this Production, distinct from its referenced Line.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"lineUid": {
-					"description": "The exact Line definition used by this Production.",
+				"line": {
+					"description": "The Line owned and executed exclusively by this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"artwork": {
@@ -4082,7 +4090,7 @@
 			},
 			"required": [
 				"uid",
-				"lineUid",
+				"line",
 				"runtimeMs"
 			],
 			"additionalProperties": false,

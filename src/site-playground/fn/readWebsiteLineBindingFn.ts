@@ -6,10 +6,9 @@ export const readWebsiteLineBindingFn = (config: GameConfigSchema.Type) => {
 	const space = readWebsiteSpaceFn(config, "line");
 	const owner = config.items.line;
 	if (space === undefined || owner === undefined) return undefined;
-	const starts = owner.production?.lines.filter(({ lineUid }) => lineUid === "line-start") ?? [];
+	const starts = owner.production?.lines.filter(({ line }) => line.uid === "line-start") ?? [];
 	const [production] = starts;
 	if (production === undefined || starts.length !== 1) return undefined;
-	if (!owner.lines.some(({ uid }) => uid === production.lineUid)) return undefined;
 	if (space.board.filter(({ itemUid }) => itemUid === owner.uid).length !== 1) return undefined;
 	return {
 		boardUid: space.uid,

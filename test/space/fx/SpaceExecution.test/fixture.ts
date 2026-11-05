@@ -112,18 +112,16 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 			},
 			producer: {
 				...itemFn("producer"),
-				lines: [
-					{
-						...transform,
-						uid: "item:transform",
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "item:work",
-							lineUid: "item:transform",
+							line: {
+								...transform,
+								uid: "item:transform",
+							},
 							runtimeMs: 100,
 							default: true,
 							ui: "default",

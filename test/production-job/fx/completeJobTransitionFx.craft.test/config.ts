@@ -85,60 +85,58 @@ const craftItem = ({
 		progress: "default",
 		title: id,
 		uid: id,
-		lines: [
-			{
-				description: `line:${id}`,
-				uid: `line:${id}`,
-				input:
-					inputItemUid === undefined
-						? []
-						: [
-								{
-									mode: "reserve",
-									quantity: 1,
-									query: {
-										distance: "far" as const,
-										selector: {
-											itemUid: inputItemUid,
-											type: "item",
-										},
-									},
-									type: "materials",
-								},
-							],
-				outcome: OutcomeTableSchema.parse({
-					type: "roll-set",
-					sets: (
-						outcome?.sets ?? [
-							{
-								type: "roll",
-								roll: [],
-							},
-						]
-					).map((set) => ({
-						...set,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "remove",
-									},
-								],
-							},
-							...set.roll,
-						],
-					})),
-				}),
-				title: `line:${id}`,
-			},
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: `line:${id}`,
-					lineUid: `line:${id}`,
+					line: {
+						description: `line:${id}`,
+						uid: `line:${id}`,
+						input:
+							inputItemUid === undefined
+								? []
+								: [
+										{
+											mode: "reserve",
+											quantity: 1,
+											query: {
+												distance: "far" as const,
+												selector: {
+													itemUid: inputItemUid,
+													type: "item",
+												},
+											},
+											type: "materials",
+										},
+									],
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: (
+								outcome?.sets ?? [
+									{
+										type: "roll",
+										roll: [],
+									},
+								]
+							).map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+									...set.roll,
+								],
+							})),
+						}),
+						title: `line:${id}`,
+					},
 					runtimeMs: 200,
 					default: false,
 					ui: "default",

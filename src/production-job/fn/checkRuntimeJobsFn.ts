@@ -1,6 +1,5 @@
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { Option } from "effect";
-import { isMatching, match, P } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -148,26 +147,6 @@ const readJobTimeIssueFn = (job: JobSchema.Type) => {
 	} satisfies JobTimeInvalidIssueSchema.Type;
 };
 
-/** Accepted work may outlive its binding, but never belongs to a timer bucket. */
-const isProductionBucketFn = (executionUid: IdSchema.Type): boolean => {
-	try {
-		const value: unknown = JSON.parse(executionUid);
-		return (
-			isMatching(
-				[
-					"production",
-					P.string,
-				],
-				value,
-			) &&
-			value[1].length > 0 &&
-			JSON.stringify(value) === executionUid
-		);
-	} catch {
-		return false;
-	}
-};
-
 const readJobEntryIssuesFn = (
 	index: JobCheckIndex,
 	entries: ReadonlyArray<
@@ -211,24 +190,11 @@ const readJobEntryIssuesFn = (
 				location: owner.location,
 				type: RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
 			});
-		const execution =
-			job === undefined
-				? readItemLineUseFn({
-						item: owner.item,
-						executionUid: entry.executionUid,
-					})
-				: undefined;
-		const line =
-			job === undefined
-				? execution
-				: readItemLineFn({
-						item: owner.item,
-						lineUid: job.lineUid,
-					});
-		const productionBucket = match(job)
-			.with(undefined, () => execution?.type === "production")
-			.otherwise((active) => isProductionBucketFn(active.executionUid));
-		if (line === undefined || !productionBucket)
+		const execution = readItemLineUseFn({
+			item: owner.item,
+			executionUid: entry.executionUid,
+		});
+		if (execution?.type !== "production")
 			lineIssues.push({
 				jobId: entry.id,
 				ownerItemId: entry.ownerItemId,
@@ -315,9 +281,9 @@ const readJobMaterialQuantityIssuesFn = (index: JobCheckIndex) => {
 		if (job === undefined) continue;
 		const owner = index.itemIndex.byId?.get(job.ownerItemId);
 		if (owner === undefined) continue;
-		const line = readItemLineFn({
+		const line = readItemLineUseFn({
 			item: owner.item,
-			lineUid: job.lineUid,
+			executionUid: job.executionUid,
 		});
 		if (line === undefined) continue;
 		const quantityByInputIndex = new Map<number, number>();
@@ -424,9 +390,9 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 		}
 		const owner = population.byId?.get(job.ownerItemId);
 		if (owner === undefined) continue;
-		const line = readItemLineFn({
+		const line = readItemLineUseFn({
 			item: owner.item,
-			lineUid: job.lineUid,
+			executionUid: job.executionUid,
 		});
 		if (line === undefined) continue;
 		const input = line.input[location.inputIndex];

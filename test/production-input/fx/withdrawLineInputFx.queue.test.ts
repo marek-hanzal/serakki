@@ -39,16 +39,15 @@ const config = GameConfigSchema.parse({
 					{
 						...queuedInputTestConfig.items.workshop.production!.lines[0],
 						uid: otherLineUid,
-						lineUid: otherLineUid,
+						line: {
+							...queuedInputTestConfig.items.workshop.production!.lines[0].line,
+							uid: otherLineUid,
+						},
 					},
 				],
 			},
 			lines: [
 				...queuedInputTestConfig.items.workshop.lines,
-				{
-					...queuedInputTestConfig.items.workshop.lines[0],
-					uid: otherLineUid,
-				},
 			],
 		},
 	},
@@ -130,7 +129,16 @@ describe("line input withdrawal queue contract", () => {
 					item.location.scope === "input" && item.location.ownerItemId === ownerItemId,
 			),
 		).toHaveLength(2);
-		expect(result.settled.jobs.filter((job) => job.lineUid === lineUid)).toEqual([]);
+		expect(
+			result.settled.jobs.filter(
+				(job) =>
+					job.executionUid ===
+					readItemLineUseUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
+			),
+		).toEqual([]);
 		expect(
 			result.settled.items.filter(
 				(item) =>

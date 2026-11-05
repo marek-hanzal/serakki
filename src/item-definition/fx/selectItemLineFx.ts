@@ -44,7 +44,7 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 		subject: item,
 	});
 	const candidates: selectImmediateLineFx.Candidate[] = [];
-	for (const { lineUid, weight } of prepared.references) {
+	for (const { lineUid, weight, available } of prepared.references) {
 		const line = readItemLineFn({
 			item: item.item,
 			lineUid,
@@ -59,6 +59,7 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 		candidates.push({
 			line,
 			weight,
+			available,
 			executionUid: readItemLineUseUidFn({
 				type,
 				uid: line.uid,

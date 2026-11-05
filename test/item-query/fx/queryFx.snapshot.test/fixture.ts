@@ -66,7 +66,6 @@ export const itemFn = (
 export const jobFn = (id: string, ownerItemId: string) => ({
 	id,
 	ownerItemId,
-	lineUid: "line",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line",

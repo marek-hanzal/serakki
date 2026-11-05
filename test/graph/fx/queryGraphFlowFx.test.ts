@@ -412,12 +412,20 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 	});
 	const config = configFn({
 		A: itemFn("A", {
+			production: {
+				lines: [
+					{
+						uid: "use:disabled",
+						line: lineFn("disabled", {
+							outcome: outputFn("missing"),
+						}),
+						available: "condition:nighttime",
+						runtimeMs: 0,
+					},
+				],
+			},
 			lines: [
 				expiryLineFn("A-expiry", outputFn("B")),
-				lineFn("disabled", {
-					available: "condition:nighttime",
-					outcome: outputFn("missing"),
-				}),
 				lineFn("parallel", {
 					outcome: {
 						type: "roll-set",

@@ -34,17 +34,23 @@ const config = GameConfigSchema.parse({
 		workshop: {
 			...timeConditions,
 			...workshop,
-			lines: workshop.lines.map((line) => ({
-				...line,
-				input: [
-					line.input[0],
-					{
-						...line.input[0],
-						mode: "reserve",
+			production: {
+				...workshop.production!,
+				lines: workshop.production!.lines.map((production) => ({
+					...production,
+					line: {
+						...production.line,
+						input: [
+							production.line.input[0],
+							{
+								...production.line.input[0],
+								mode: "reserve",
+							},
+							...production.line.input.slice(1),
+						],
 					},
-					...line.input.slice(1),
-				],
-			})),
+				})),
+			},
 		},
 	},
 });
@@ -257,20 +263,26 @@ it("rejects an Autofill click targeting a non-material slot", () => {
 						min: 0,
 					},
 				],
-				lines: config.items.workshop.lines.map((line) => ({
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 1,
+				production: {
+					...config.items.workshop.production!,
+					lines: config.items.workshop.production!.lines.map((production) => ({
+						...production,
+						line: {
+							...production.line,
+							input: [
+								...production.line.input,
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
 						},
-					],
-				})),
+					})),
+				},
 			},
 		},
 	});

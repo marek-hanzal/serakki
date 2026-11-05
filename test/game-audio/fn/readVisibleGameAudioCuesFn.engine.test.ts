@@ -24,6 +24,8 @@ it("keeps each completion at its event-time Space after portal transport and own
 		},
 		2,
 	);
+	const movementProduction = base.items.owner.production?.lines[0];
+	if (movementProduction === undefined) throw new Error("Missing movement Production fixture.");
 	const config = GameConfigSchema.parse({
 		...base,
 		start: {
@@ -36,45 +38,42 @@ it("keeps each completion at its event-time Space after portal transport and own
 				...timeConditions,
 				...base.items.owner,
 				ui: "production",
-				lines: [
-					base.items.owner.lines[0],
-					{
-						uid: "work",
-						title: "Work",
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						{
-							uid: base.items.owner.lines[0].uid,
-							lineUid: base.items.owner.lines[0].uid,
+							uid: movementProduction.uid,
+							line: movementProduction.line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "work",
-							lineUid: "work",
+							line: {
+								uid: "work",
+								title: "Work",
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+								input: [],
+							},
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

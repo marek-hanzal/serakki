@@ -12,8 +12,8 @@
 ## Make an opening chest
 
 1. Create a **Chest room** Space and a **Chest** Item.
-2. On Chest, add a **Logic → Lines → Open chest** Line with a **100%** Inventory** Outcome. Select Chest room as its Space.
-3. In **Behavior → Production**, enable Production, bind Open chest, set **Duration (seconds) → 0**, and select **Default**. Save.
+2. On Chest, enable **Behavior → Production** and create **Open chest**. In its owned recipe, add an **Inventory** Outcome and select Chest room as its Space.
+3. Set Open chest’s **Duration (seconds) → 0** and select **Default**. Save.
 4. Add an **Exit** Item to Chest room. Give it the same kind of zero-duration default Production, using **Previous Space** instead of Inventory.
 
 Place two chests on a test Board. Open each: they use the same layout but have independent contents. Returning to a chest preserves its room and work.

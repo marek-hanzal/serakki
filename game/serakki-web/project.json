@@ -1634,57 +1634,6 @@
 				},
 				"lines": [
 					{
-						"uid": "noz4jbvwhwqtvseuep4gm23z",
-						"title": "Saw two planks",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-								"cost": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-									"operation": "add",
-									"amount": 1
-								}
-							]
-						},
-						"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
-					},
-					{
 						"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
 						"title": "Take a breather",
 						"description": "Rest for a moment to regain focus and ease fatigue.",
@@ -1719,18 +1668,96 @@
 					"lines": [
 						{
 							"uid": "f7b46c60-f586-45de-8ae1-0521b0cb3470",
-							"lineUid": "noz4jbvwhwqtvseuep4gm23z",
 							"runtimeMs": 4000,
 							"default": true,
 							"ui": "default",
-							"artwork": "qud54xyf49cxjosjci8qos91"
+							"artwork": "qud54xyf49cxjosjci8qos91",
+							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d",
+							"line": {
+								"uid": "noz4jbvwhwqtvseuep4gm23z",
+								"title": "Saw two planks",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+										"cost": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+											"operation": "add",
+											"amount": 1
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
-							"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
 							"runtimeMs": 5000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+								"title": "Take a breather",
+								"description": "Rest for a moment to regain focus and ease fatigue.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+											"operation": "add",
+											"amount": 4
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+											"operation": "subtract",
+											"amount": 4
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -2062,118 +2089,115 @@
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
-				"lines": [
-					{
-						"uid": "studio-production-lumber-plan",
-						"title": "A respectable excuse to chop trees",
-						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "paper"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "wood"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "lumber-camp",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "studio-production-stone-plan",
-						"title": "Give that rock a day job",
-						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "paper"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "stone"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "stonemason-camp",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63",
-							"lineUid": "studio-production-lumber-plan",
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lumber-camp"
+							"artwork": "lumber-camp",
+							"line": {
+								"uid": "studio-production-lumber-plan",
+								"title": "A respectable excuse to chop trees",
+								"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "paper"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "wood"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "lumber-camp",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "6b585b0a-4293-4711-92b0-f34c822cd087",
-							"lineUid": "studio-production-stone-plan",
 							"runtimeMs": 4000,
 							"default": false,
 							"ui": "default",
-							"artwork": "stonemason-camp"
+							"artwork": "stonemason-camp",
+							"line": {
+								"uid": "studio-production-stone-plan",
+								"title": "Give that rock a day job",
+								"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "paper"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stone"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "stonemason-camp",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -2543,23 +2567,6 @@
 				],
 				"lines": [
 					{
-						"uid": "do6bjv61e5pdee9or5v7eh32",
-						"title": "Enter woodland",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "inventory",
-										"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
-									}
-								}
-							]
-						}
-					},
-					{
 						"uid": "b8e17a230daff652da5d62ee",
 						"title": "Drop dragged Self",
 						"input": [],
@@ -2585,11 +2592,27 @@
 					"lines": [
 						{
 							"uid": "68ed17b7-e348-4da1-aaeb-f8948da5f988",
-							"lineUid": "do6bjv61e5pdee9or5v7eh32",
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
+							"artwork": "uxaz9eg7nvckhiyqmwbip29g",
+							"line": {
+								"uid": "do6bjv61e5pdee9or5v7eh32",
+								"title": "Enter woodland",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "inventory",
+												"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -2674,39 +2697,37 @@
 					"scale": 1,
 					"materialUid": "5bfe7461-9871-432e-9900-68276f8458c8"
 				},
-				"lines": [
-					{
-						"uid": "demo-paper-supply",
-						"title": "Put another idea on paper",
-						"description": "There is always room for one more questionable plan.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "paper",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "a809fe5e-b436-45fa-8244-acd5fd7e272a",
-							"lineUid": "demo-paper-supply",
 							"runtimeMs": 5000,
 							"default": true,
 							"ui": "default",
-							"artwork": "paper"
+							"artwork": "paper",
+							"line": {
+								"uid": "demo-paper-supply",
+								"title": "Put another idea on paper",
+								"description": "There is always room for one more questionable plan.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "paper",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -2938,23 +2959,6 @@
 				],
 				"lines": [
 					{
-						"uid": "ivix8p26gkmr10409mce6m5o",
-						"title": "Visit the Ghost Inn",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "inventory",
-										"spaceUid": "ng1z600etliyugp5d98dfioq"
-									}
-								}
-							]
-						}
-					},
-					{
 						"uid": "7e6526b1fd99fe01d33f78fb",
 						"title": "Drop dragged Self",
 						"input": [],
@@ -2980,11 +2984,27 @@
 					"lines": [
 						{
 							"uid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3",
-							"lineUid": "ivix8p26gkmr10409mce6m5o",
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "svdp9jh1bebxypwt1zty9447"
+							"artwork": "svdp9jh1bebxypwt1zty9447",
+							"line": {
+								"uid": "ivix8p26gkmr10409mce6m5o",
+								"title": "Visit the Ghost Inn",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "inventory",
+												"spaceUid": "ng1z600etliyugp5d98dfioq"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -3019,23 +3039,6 @@
 				],
 				"lines": [
 					{
-						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
-						"title": "Return home",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									}
-								}
-							]
-						}
-					},
-					{
 						"uid": "2eb1fe74ed042caaedf42cec",
 						"title": "Drop dragged Self",
 						"input": [],
@@ -3060,11 +3063,27 @@
 					"lines": [
 						{
 							"uid": "7ef5626c-476c-4696-96ed-28a649911a2e",
-							"lineUid": "cj0t9qe7npl4x4g3rijz2j7w",
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "f6we97er19p92doqfom7j3ao"
+							"artwork": "f6we97er19p92doqfom7j3ao",
+							"line": {
+								"uid": "cj0t9qe7npl4x4g3rijz2j7w",
+								"title": "Return home",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -3341,106 +3360,12 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"lines": [
-					{
-						"uid": "healing-pack-kit",
-						"title": "Prepare a Healing Kit",
-						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "medicine-jar"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "cotton-fabric"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "healing-kit",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "healing-unlocked",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba"
-					},
-					{
-						"uid": "line-start",
-						"title": "Cure the bear",
-						"description": "Patch him up. Those stitches have seen enough.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "healing-kit"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "healing-complete",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "ac3e98f3-7076-5070-bb88-74e03904af52"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "b80e8947-e692-41d8-a541-fdda380dc61a",
-							"lineUid": "healing-pack-kit",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
@@ -3456,15 +3381,106 @@
 								}
 							],
 							"artwork": "healing-kit",
-							"visible": "4eb9a1bc-5121-5053-920c-0b8ec0372f2a"
+							"visible": "4eb9a1bc-5121-5053-920c-0b8ec0372f2a",
+							"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba",
+							"line": {
+								"uid": "healing-pack-kit",
+								"title": "Prepare a Healing Kit",
+								"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "medicine-jar"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "cotton-fabric"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "healing-kit",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "healing-unlocked",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "11eaf4bb-8ce1-47b1-8a21-96759a429933",
-							"lineUid": "line-start",
 							"runtimeMs": 1000,
 							"default": false,
 							"ui": "default",
-							"artwork": "teddy-bear"
+							"artwork": "teddy-bear",
+							"available": "ac3e98f3-7076-5070-bb88-74e03904af52",
+							"line": {
+								"uid": "line-start",
+								"title": "Cure the bear",
+								"description": "Patch him up. Those stitches have seen enough.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-kit"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "healing-complete",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -3764,39 +3780,37 @@
 					"scale": 1,
 					"materialUid": "0e85e639-8f25-4ed0-9528-b87b5b72d744"
 				},
-				"lines": [
-					{
-						"uid": "demo-lumber-supply",
-						"title": "Politely ask a tree for wood",
-						"description": "Three seconds of forestry. The tree would like a word.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "wood",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331",
-							"lineUid": "demo-lumber-supply",
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "wood"
+							"artwork": "wood",
+							"line": {
+								"uid": "demo-lumber-supply",
+								"title": "Politely ask a tree for wood",
+								"description": "Three seconds of forestry. The tree would like a word.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "wood",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -3843,39 +3857,37 @@
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
-				"lines": [
-					{
-						"uid": "d083mnds79opl7qxf3jb92z5",
-						"title": "Gather two logs",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						},
-						"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7",
-							"lineUid": "d083mnds79opl7qxf3jb92z5",
 							"runtimeMs": 2500,
 							"default": true,
 							"ui": "default",
-							"artwork": "hzgy418nxmqmapwtgw8yfit9"
+							"artwork": "hzgy418nxmqmapwtgw8yfit9",
+							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef",
+							"line": {
+								"uid": "d083mnds79opl7qxf3jb92z5",
+								"title": "Gather two logs",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -4138,39 +4150,37 @@
 					"scale": 1,
 					"materialUid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb"
 				},
-				"lines": [
-					{
-						"uid": "ixkoll4gvdwmccpilib69hkz",
-						"title": "Collect beeswax",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ow8akld4d75sswi5wgkbcl25",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "414db96f-d5df-4832-bbbb-ce858683a131",
-							"lineUid": "ixkoll4gvdwmccpilib69hkz",
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "z1pya02t17lubxl4q8uvdjca"
+							"artwork": "z1pya02t17lubxl4q8uvdjca",
+							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25",
+							"line": {
+								"uid": "ixkoll4gvdwmccpilib69hkz",
+								"title": "Collect beeswax",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ow8akld4d75sswi5wgkbcl25",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -4863,39 +4873,37 @@
 					"scale": 1,
 					"materialUid": "6cd982ec-f536-4867-abbf-adb8db07ee2a"
 				},
-				"lines": [
-					{
-						"uid": "demo-stone-supply",
-						"title": "Find a rock with ambition",
-						"description": "A determined stone. Ready for its next career.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "stone",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "4e904418-b1c7-476e-845f-529c8c4ead68",
-							"lineUid": "demo-stone-supply",
 							"runtimeMs": 4000,
 							"default": true,
 							"ui": "default",
-							"artwork": "stone"
+							"artwork": "stone",
+							"line": {
+								"uid": "demo-stone-supply",
+								"title": "Find a rock with ambition",
+								"description": "A determined stone. Ready for its next career.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "stone",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -5107,52 +5115,50 @@
 					"scale": 1,
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 				},
-				"lines": [
-					{
-						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
-						"title": "Spin four balls of yarn",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "qo5hsoqmfmud38gjgqnproro",
-									"quantity": {
-										"min": 4,
-										"max": 4
-									}
-								}
-							]
-						},
-						"available": "984fcfc7-41db-520d-a12b-2f94d364580c"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 2,
 					"lines": [
 						{
 							"uid": "16daaf17-c3c1-445b-bc13-b5e8026a1322",
-							"lineUid": "wbjdy44vmzpsghs5dcm7u5i9",
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lve385wg0a74ayd5278jlwre"
+							"artwork": "lve385wg0a74ayd5278jlwre",
+							"available": "984fcfc7-41db-520d-a12b-2f94d364580c",
+							"line": {
+								"uid": "wbjdy44vmzpsghs5dcm7u5i9",
+								"title": "Spin four balls of yarn",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "qo5hsoqmfmud38gjgqnproro",
+											"quantity": {
+												"min": 4,
+												"max": 4
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -5296,52 +5302,50 @@
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
-				"lines": [
-					{
-						"uid": "x088ju52r0yxtwaii8xb060o",
-						"title": "Spin two balls of yarn",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "qo5hsoqmfmud38gjgqnproro",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						},
-						"available": "6007fb56-75f5-5855-abfd-8b60421a265d"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 2,
 					"lines": [
 						{
 							"uid": "1b233525-3ff2-441c-ba07-2efef347662e",
-							"lineUid": "x088ju52r0yxtwaii8xb060o",
 							"runtimeMs": 5000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lve385wg0a74ayd5278jlwre"
+							"artwork": "lve385wg0a74ayd5278jlwre",
+							"available": "6007fb56-75f5-5855-abfd-8b60421a265d",
+							"line": {
+								"uid": "x088ju52r0yxtwaii8xb060o",
+								"title": "Spin two balls of yarn",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "qo5hsoqmfmud38gjgqnproro",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -5437,118 +5441,115 @@
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
-				"lines": [
-					{
-						"uid": "production-lumber-plan",
-						"title": "A respectable excuse to chop trees",
-						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "paper"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "wood"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "lumber-plan",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "production-stone-plan",
-						"title": "Give that rock a day job",
-						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "paper"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "stone"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "stone-plan",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "864e162a-687c-41b3-b48c-9fbf084e942a",
-							"lineUid": "production-lumber-plan",
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lumber-camp"
+							"artwork": "lumber-camp",
+							"line": {
+								"uid": "production-lumber-plan",
+								"title": "A respectable excuse to chop trees",
+								"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "paper"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "wood"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "lumber-plan",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "17766481-6acb-4fda-bfa0-28d71affe8a1",
-							"lineUid": "production-stone-plan",
 							"runtimeMs": 4000,
 							"default": false,
 							"ui": "default",
-							"artwork": "stonemason-camp"
+							"artwork": "stonemason-camp",
+							"line": {
+								"uid": "production-stone-plan",
+								"title": "Give that rock a day job",
+								"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "paper"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stone"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "stone-plan",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -5964,38 +5965,36 @@
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
-				"lines": [
-					{
-						"uid": "llk2h1knmv8odxp90rps73v8",
-						"title": "Gather wood",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vx30zo9tn3xq258f2ota02m2",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "932c6cbf-076d-4138-b640-05cd41bb317c",
-							"lineUid": "llk2h1knmv8odxp90rps73v8",
 							"runtimeMs": 700,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
+							"line": {
+								"uid": "llk2h1knmv8odxp90rps73v8",
+								"title": "Gather wood",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vx30zo9tn3xq258f2ota02m2",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -6151,38 +6150,36 @@
 					"scale": 1,
 					"materialUid": "2fe612b4-9510-4892-839c-406d953982f8"
 				},
-				"lines": [
-					{
-						"uid": "f67reaqqidieoo462ky5iemd",
-						"title": "Gather stone",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hw8np1ssdcbeotg4d2adm06a",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "f22172f1-e6ba-5855-86e8-72ab0869c549"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "fe06032b-f032-4af6-9589-4462a972fd5a",
-							"lineUid": "f67reaqqidieoo462ky5iemd",
 							"runtimeMs": 700,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549",
+							"line": {
+								"uid": "f67reaqqidieoo462ky5iemd",
+								"title": "Gather stone",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hw8np1ssdcbeotg4d2adm06a",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -6304,48 +6301,46 @@
 					"scale": 1,
 					"materialUid": "4112a66e-84e4-447c-83d7-4cebf103275f"
 				},
-				"lines": [
-					{
-						"uid": "oss1d6ya6hp0guxvox7nxlth",
-						"title": "Explore the silver seam",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dsxhi03t9worja0cneczpf29",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hj6quq65z4hqngyciqowyt7g",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "834d9956-68ce-5021-b734-b28ce04586d0"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "178bfe48-2683-44ef-a8c8-145e519d9b01",
-							"lineUid": "oss1d6ya6hp0guxvox7nxlth",
 							"runtimeMs": 1200,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "834d9956-68ce-5021-b734-b28ce04586d0",
+							"line": {
+								"uid": "oss1d6ya6hp0guxvox7nxlth",
+								"title": "Explore the silver seam",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dsxhi03t9worja0cneczpf29",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hj6quq65z4hqngyciqowyt7g",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -6562,38 +6557,36 @@
 					"scale": 1,
 					"materialUid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75"
 				},
-				"lines": [
-					{
-						"uid": "ju80c5zcsfl2ojfa67li8pwb",
-						"title": "Mine silver ore",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dsxhi03t9worja0cneczpf29",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "61bbceda-98c2-461c-a84b-31e97222aaaa",
-							"lineUid": "ju80c5zcsfl2ojfa67li8pwb",
 							"runtimeMs": 1500,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
+							"line": {
+								"uid": "ju80c5zcsfl2ojfa67li8pwb",
+								"title": "Mine silver ore",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dsxhi03t9worja0cneczpf29",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -6775,51 +6768,49 @@
 					"scale": 1,
 					"materialUid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903"
 				},
-				"lines": [
-					{
-						"uid": "aet9s4v98ikifb5nw5iox2i0",
-						"title": "Smelt silver",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "dsxhi03t9worja0cneczpf29"
-									},
-									"distance": "any"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "inid28dy9jvxhabt910clc03",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "e7efa191-a2be-5133-85db-789386b071ef"
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "c3d536d9-ddaf-4032-a0d4-11786727df04",
-							"lineUid": "aet9s4v98ikifb5nw5iox2i0",
 							"runtimeMs": 1600,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "e7efa191-a2be-5133-85db-789386b071ef",
+							"line": {
+								"uid": "aet9s4v98ikifb5nw5iox2i0",
+								"title": "Smelt silver",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "dsxhi03t9worja0cneczpf29"
+											},
+											"distance": "any"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "inid28dy9jvxhabt910clc03",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -7417,6 +7408,24 @@
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",
 					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "Chvíli si odpočinout"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
 				}
 			],
 			"zh-Hans": [
@@ -7462,6 +7471,24 @@
 					"target": {
 						"type": "line",
 						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "休息片刻，恢复专注并减轻疲劳。"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "歇一会儿"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
 						"field": "description"
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",

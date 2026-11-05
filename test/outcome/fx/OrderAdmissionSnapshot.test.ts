@@ -46,7 +46,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			},
 		],
 	});
-	config.items.forge.lines[0]!.available = "condition:coins";
+	config.items.forge.production!.lines[0]!.available = "condition:coins";
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();

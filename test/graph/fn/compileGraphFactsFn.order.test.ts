@@ -69,9 +69,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 					],
 				}),
 				B: itemFn("B", {
-					lines: [
-						lineFn("recipe"),
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 2,
 						lines: [
@@ -79,7 +77,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							"fast",
 						].map((uid) => ({
 							uid,
-							lineUid: "recipe",
+							line: lineFn("recipe"),
 							runtimeMs: 100,
 						})),
 					},

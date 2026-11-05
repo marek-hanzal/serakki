@@ -75,6 +75,7 @@ describe("weighted Clock admission", () => {
 								lines: [
 									{
 										lineUid: "light",
+										available: "condition:clock:self",
 										weight: 1,
 									},
 								],
@@ -82,7 +83,6 @@ describe("weighted Clock admission", () => {
 							lines: [
 								{
 									...weightedLines[0],
-									available: "condition:clock:self",
 								},
 							],
 						}),
@@ -114,14 +114,17 @@ describe("weighted Clock admission", () => {
 							lines: [
 								{
 									lineUid: "gated",
+									available: "condition:clock:permit",
 									weight: 999,
 								},
 								{
 									lineUid: "vetoed",
+									available: "condition:clock:not-self",
 									weight: 999,
 								},
 								{
 									lineUid: "hidden",
+									available: "condition:clock:self",
 									weight: 1,
 								},
 							],
@@ -130,18 +133,14 @@ describe("weighted Clock admission", () => {
 							{
 								...weightedLines[0],
 								uid: "gated",
-								available: "condition:clock:permit",
 							},
 							{
 								...weightedLines[0],
 								uid: "vetoed",
-								available: "condition:clock:not-self",
 							},
 							{
 								...weightedLines[0],
 								uid: "hidden",
-
-								available: "condition:clock:self",
 							},
 						],
 					}),
@@ -356,10 +355,13 @@ describe("weighted Clock admission", () => {
 							...owner,
 							item: {
 								...owner.item,
-								lines: owner.item.lines.map((line) => ({
-									...line,
-									available: "condition:nighttime",
-								})),
+								interval: {
+									...owner.item.interval!,
+									lines: owner.item.interval!.lines.map((reference) => ({
+										...reference,
+										available: "condition:nighttime",
+									})),
+								},
 							},
 						},
 					],

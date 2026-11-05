@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -17,15 +18,52 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 	const owners = [
 		...[
 			...config.itemById,
-		].map(([uid, item]) => ({
-			label: `Item ${uid}`,
-			value: item,
-			previous: previous.itemById.get(uid),
-		})),
+		].map(([uid, item]) => {
+			const previousItem = previous.itemById.get(uid);
+			return {
+				label: `Item ${uid}`,
+				value: item,
+				entries: readItemLineEntriesFn({
+					itemUid: uid,
+					item,
+				}).map(({ line, path }) => ({
+					line,
+					path: path.slice(2),
+				})),
+				previous: previousItem,
+				previousEntries:
+					previousItem === undefined
+						? []
+						: readItemLineEntriesFn({
+								itemUid: uid,
+								item: previousItem,
+							}).map(({ line, path }) => ({
+								line,
+								path: path.slice(2),
+							})),
+			};
+		}),
 		...config.spaces.map((space) => ({
 			label: `Space ${space.uid}`,
 			value: space,
+			entries: space.lines.map((line, index) => ({
+				line,
+				path: [
+					"lines",
+					index,
+				],
+			})),
 			previous: previous.spaces.find(({ uid }) => uid === space.uid),
+			previousEntries:
+				previous.spaces
+					.find(({ uid }) => uid === space.uid)
+					?.lines.map((line, index) => ({
+						line,
+						path: [
+							"lines",
+							index,
+						],
+					})) ?? [],
 		})),
 	];
 	for (const owner of owners) {
@@ -35,12 +73,22 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 		if (!changed && !boardsChanged) continue;
 		const previousPaths = new Set(
 			!changed && previousItem !== undefined
-				? readLineOutcomePositionIssuesFn(previousItem.lines, previous).map(({ path }) =>
-						JSON.stringify(path),
-					)
+				? owner.previousEntries
+						.flatMap((entry) =>
+							readLineOutcomePositionIssuesFn({
+								...entry,
+								config: previous,
+							}),
+						)
+						.map(({ path }) => JSON.stringify(path))
 				: [],
 		);
-		for (const issue of readLineOutcomePositionIssuesFn(item.lines, config)) {
+		for (const issue of owner.entries.flatMap((entry) =>
+			readLineOutcomePositionIssuesFn({
+				...entry,
+				config,
+			}),
+		)) {
 			if (previousPaths.has(JSON.stringify(issue.path))) continue;
 			return yield* Effect.fail(
 				new ProjectRepositoryError({

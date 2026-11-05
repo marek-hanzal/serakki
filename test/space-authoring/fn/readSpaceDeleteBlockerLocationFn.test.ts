@@ -24,7 +24,9 @@ const config = prepareGameConfigFn({
 				lines: [
 					{
 						uid: "line:expired",
-						lineUid: "line:expired",
+						line: createLine({
+							uid: "line:production-expired",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -38,6 +40,7 @@ const config = prepareGameConfigFn({
 it.each([
 	{
 		uid: "outcome",
+		production: true,
 		suffix: [
 			"space",
 			"spaceUid",
@@ -45,6 +48,7 @@ it.each([
 	},
 	{
 		uid: "roll",
+		production: false,
 		suffix: [
 			"space",
 			"spaceUid",
@@ -52,7 +56,7 @@ it.each([
 	},
 ])(
 	"keeps exact line/outcome identity when Item UID $uid matches a path token",
-	({ uid, suffix }) => {
+	({ uid, suffix, production }) => {
 		const source = config.itemById.get("water");
 		if (source === undefined) throw new Error("Missing fixture Item.");
 		const current = {
@@ -72,8 +76,17 @@ it.each([
 			path: [
 				"items",
 				uid,
-				"lines",
-				0,
+				...(production
+					? [
+							"production",
+							"lines",
+							0,
+							"line",
+						]
+					: [
+							"lines",
+							0,
+						]),
 				"outcome",
 				"sets",
 				2,
@@ -86,9 +99,10 @@ it.each([
 		});
 		expect(target).toMatchObject({
 			kind: "item",
-			sectionId: "lines",
+			sectionId: production ? "production" : "lines",
 			search: {
-				lineUid: "line:expired",
+				lineUid: production ? "line:production-expired" : "line:expired",
+				productionUid: production ? "line:expired" : undefined,
 				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,

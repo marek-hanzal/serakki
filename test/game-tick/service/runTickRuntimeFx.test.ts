@@ -116,10 +116,13 @@ const createLiveRuleConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					available: "condition:fixture:runTickRuntimeFx:0:enable",
-				})),
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:runTickRuntimeFx:0:enable",
+					})),
+				},
 
 				...localLogic,
 			},

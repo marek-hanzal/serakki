@@ -7,23 +7,15 @@ export namespace useItemLineProgress {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
 	}
 }
 
 /** Formats the displayed work clock; command receipts never supply gameplay progress. */
-export const useItemLineProgress = ({
-	ownerItemId,
-	executionUid,
-	lineUid,
-}: useItemLineProgress.Props) => {
+export const useItemLineProgress = ({ ownerItemId, executionUid }: useItemLineProgress.Props) => {
 	const detail = useContext(ItemDetailProjectionContext);
 	const line =
 		detail?.target.kind === "live" && detail.target.itemId === ownerItemId
-			? detail.lines.find(
-					(candidate) =>
-						candidate.executionUid === executionUid && candidate.lineUid === lineUid,
-				)
+			? detail.lines.find((candidate) => candidate.executionUid === executionUid)
 			: undefined;
 	const remainingMs = line?.work.remainingMs;
 	const durationMs = line?.work.durationMs;

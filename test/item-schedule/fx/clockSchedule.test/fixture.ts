@@ -153,21 +153,20 @@ export const createClockConfig = (
 							},
 						]),
 					}),
-					createLine({
-						uid: "b",
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
 				],
 				production: {
 					maxQueueSize: 3,
 					lines: [
 						{
 							uid: "b",
-							lineUid: "b",
+							line: createLine({
+								uid: "b",
+								outcome: createOutput([
+									{
+										itemUid: "result",
+									},
+								]),
+							}),
 							runtimeMs: 100,
 							default: true,
 							ui: "default",

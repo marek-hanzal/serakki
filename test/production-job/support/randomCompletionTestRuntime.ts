@@ -16,7 +16,7 @@ const stableJobId = "job:completion-random-test";
 export const createRandomCompletionConfig = () => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0].line;
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -59,60 +59,63 @@ export const createRandomCompletionConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...line,
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item" as const,
-													itemUid: "outputA",
-													placement: "random",
-													quantity: {
-														min: 1,
-														max: 3,
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						line: {
+							...line,
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "outputA",
+														placement: "random",
+														quantity: {
+															min: 1,
+															max: 3,
+														},
 													},
-												},
-											],
-										},
-									],
-								},
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item" as const,
-													itemUid: "outputB",
-													placement: "random",
-													quantity: {
-														min: 1,
-														max: 3,
+												],
+											},
+										],
+									},
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "outputB",
+														placement: "random",
+														quantity: {
+															min: 1,
+															max: 3,
+														},
 													},
-												},
-											],
-										},
-									],
-								},
-							],
+												],
+											},
+										],
+									},
+								],
+							},
 						},
-					},
-				],
-				production: forge.production,
+					})),
+				},
 			},
 		},
 	});

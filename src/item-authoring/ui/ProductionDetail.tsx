@@ -57,28 +57,35 @@ export const ProductionDetail = ({
 				navigationCard
 				count={production.lines.length}
 				itemLabelFn={(index) =>
-					item.lines.find(({ uid }) => uid === production.lines[index].lineUid)?.title ??
-					"Line not found."
+					production.lines[index].line.title || `Production ${index + 1}`
 				}
 				itemSearchTermsFn={(index) => [
 					production.lines[index].uid,
-					production.lines[index].lineUid,
+					production.lines[index].line.uid,
+					production.lines[index].available ?? "",
+					production.lines[index].visible ?? "",
 				]}
 				itemRelatedSearchTermsFn={(index) => {
-					const line = item.lines.find(
-						({ uid }) => uid === production.lines[index].lineUid,
+					const line = production.lines[index].line;
+					return readCapabilityRelatedTermsFn(
+						line,
+						project.config,
+						item,
+						[
+							production.lines[index].available,
+							production.lines[index].visible,
+						].flatMap((uid) =>
+							uid === undefined
+								? []
+								: [
+										uid,
+									],
+						),
 					);
-					return line === undefined
-						? []
-						: readCapabilityRelatedTermsFn(line, project.config, item);
 				}}
 				renderItemContentFn={(index, label) => {
-					const line = item.lines.find(
-						({ uid }) => uid === production.lines[index].lineUid,
-					);
-					return line === undefined ? (
-						label
-					) : (
+					const line = production.lines[index].line;
+					return (
 						<ProductionLineOption
 							ownerItem={item}
 							items={project.config.itemById}

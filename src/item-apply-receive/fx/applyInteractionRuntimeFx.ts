@@ -20,6 +20,7 @@ import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediate
 import { withOutcomeCascadeFx } from "~/outcome/fx/withOutcomeCascadeFx";
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 interface PreparedBranch {
 	readonly branch: "dragged" | "target";
@@ -52,6 +53,24 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			});
 		const owner = rule.on === "receive" ? target : source;
 		const conditionRuntime = yield* readRuntimeFx();
+		const availability = yield* evaluateConditionGateFx({
+			definitions: owner.item,
+			conditionUid: rule.available,
+			runtime: conditionRuntime,
+			contextRuntime: runtime,
+			origin: owner.location,
+			subjectItemId: owner.id,
+			subject: owner,
+		});
+		if (rule.available !== undefined && !availability.active)
+			return yield* new InteractionUnavailableError({
+				interactionUid: rule.uid,
+				reason: "availability-unmet",
+				conditionUid: rule.available,
+				ruleSetUid: availability.ruleSetUid,
+				ruleIndex: availability.ruleIndex,
+				hint: availability.hint,
+			});
 		const prepared: PreparedBranch[] = [];
 		// The rule owner claims inputs and applies Outcomes before its counterparty.
 		const order =
@@ -93,7 +112,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			});
 			selectionRuntime = selection.runtime;
 			const candidates: selectImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of selection.references) {
+			for (const { lineUid, weight, available } of selection.references) {
 				const line = owner.item.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new LineNotFoundError({
@@ -103,6 +122,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				candidates.push({
 					line,
 					weight,
+					available,
 					executionUid: readItemLineUseUidFn({
 						type: "interaction",
 						uid: rule.uid,

@@ -12,6 +12,60 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			configFn(
 				{
 					owner: itemFn("owner", {
+						production: {
+							lines: [
+								{
+									uid: "use:digest",
+									line: lineFn("digest", {
+										input: [
+											{
+												type: "materials",
+												query: queryFn("input", "close"),
+												quantity: 2,
+												mode: "reserve",
+											},
+										],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 7,
+													available: "set-guard",
+													roll: [
+														{
+															chance: 0,
+															outcome: [
+																{
+																	subject: "item" as const,
+																	type: "item",
+																	itemUid: "result",
+																	destination: {
+																		type: "space",
+																		spaceUid: "room-7",
+																	},
+																	quantity: {
+																		min: 1,
+																		max: 2,
+																	},
+																	available: "leaf-veto",
+																},
+															],
+														},
+													],
+												},
+												{
+													...outputFn("other").sets[0],
+													available: "unrelated-guard",
+												},
+											],
+										},
+									}),
+									available: "condition:nighttime",
+									runtimeMs: 0,
+								},
+							],
+						},
 						conditions: [
 							...timeConditions.conditions,
 							...[
@@ -47,54 +101,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 							})),
 						],
 
-						lines: [
-							lineFn("digest", {
-								available: "condition:nighttime",
-								input: [
-									{
-										type: "materials",
-										query: queryFn("input", "close"),
-										quantity: 2,
-										mode: "reserve",
-									},
-								],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 7,
-											available: "set-guard",
-											roll: [
-												{
-													chance: 0,
-													outcome: [
-														{
-															subject: "item" as const,
-															type: "item",
-															itemUid: "result",
-															destination: {
-																type: "space",
-																spaceUid: "room-7",
-															},
-															quantity: {
-																min: 1,
-																max: 2,
-															},
-															available: "leaf-veto",
-														},
-													],
-												},
-											],
-										},
-										{
-											...outputFn("other").sets[0],
-											available: "unrelated-guard",
-										},
-									],
-								},
-							}),
-						],
+						lines: [],
 					}),
 					input: itemFn("input"),
 					plague: itemFn("plague", {

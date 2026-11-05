@@ -77,12 +77,7 @@ export const createProducerItem = ({
 		trigger: "open",
 		lifetime,
 		interval,
-		lines: lines ?? [
-			createLine({
-				input,
-				outcome,
-			}),
-		],
+		lines: lines ?? [],
 		production:
 			production ??
 			(lines === undefined
@@ -91,7 +86,10 @@ export const createProducerItem = ({
 						lines: [
 							{
 								uid: "line:test",
-								lineUid: "line:test",
+								line: createLine({
+									input,
+									outcome,
+								}),
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

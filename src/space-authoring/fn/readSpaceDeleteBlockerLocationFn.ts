@@ -40,6 +40,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly ruleSetUid?: string;
 					readonly conditionUid?: string;
 					readonly lineUid?: string;
+					readonly productionUid?: string;
 					readonly interaction?: number;
 					readonly outcomeSet?: number;
 					readonly outcomeRoll?: number;
@@ -111,10 +112,34 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				if (item === undefined) return undefined;
 				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
 				const itemPath = path.slice(2);
-				const lineIndex =
-					itemPath[0] === "lines" && typeof itemPath[1] === "number"
-						? itemPath[1]
-						: undefined;
+				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
+					.with(
+						{
+							0: "lines",
+							1: P.select("index", P.number),
+						},
+						({ index }) => ({
+							label: item.lines[index]?.title || `Line ${index + 1}`,
+							lineUid: item.lines[index]?.uid,
+							productionUid: undefined,
+						}),
+					)
+					.with(
+						{
+							0: "production",
+							1: "lines",
+							2: P.select("index", P.number),
+						},
+						({ index }) => {
+							const production = item.production?.lines[index];
+							return {
+								label: production?.line.title || `Production ${index + 1}`,
+								lineUid: production?.line.uid,
+								productionUid: production?.uid,
+							};
+						},
+					)
+					.otherwise(() => undefined);
 				const interactionIndex =
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"
 						? itemPath[1]
@@ -164,10 +189,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						: [
 								`Rule ${ruleIndex + 1}`,
 							]),
-					...(lineIndex === undefined
+					...(recipe === undefined
 						? []
 						: [
-								item.lines[lineIndex]?.title || `Production line ${lineIndex + 1}`,
+								recipe.label,
 							]),
 					...(interactionIndex === undefined
 						? []
@@ -200,7 +225,8 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					search: {
 						ruleSetUid: ruleSet?.uid,
 						conditionUid: condition?.uid,
-						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
+						lineUid: recipe?.lineUid,
+						productionUid: recipe?.productionUid,
 						interaction: interactionIndex,
 						outcomeSet,
 						outcomeRoll,

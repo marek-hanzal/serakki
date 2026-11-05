@@ -267,7 +267,6 @@ export const adversarialConfigFn = () => {
 				lines: [
 					...[
 						lineFn("A-L", {
-							available: "available",
 							input: [
 								{
 									type: "materials",

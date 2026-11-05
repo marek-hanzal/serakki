@@ -102,12 +102,12 @@ export const formatGameRuntimeDiffTextFn = ({
 		latest: latest.jobs,
 		readIdFn: (job) => job.jobId,
 		formatFn: (job) =>
-			`${job.jobId} · line ${job.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
+			`${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
 		formatChangeFn: (previous, job) =>
 			formatChangesFn([
 				previous.lineUid === job.lineUid
 					? null
-					: `line ${previous.lineUid} → ${job.lineUid}`,
+					: `line ${previous.lineUid ?? previous.executionUid} → ${job.lineUid ?? job.executionUid}`,
 				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(job.owner)
 					? null
 					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,

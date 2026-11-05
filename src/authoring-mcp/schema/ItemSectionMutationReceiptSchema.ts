@@ -13,12 +13,8 @@ export const ItemSectionMutationReceiptSchema = ItemMutationReceiptSchema.extend
 				"order",
 				"configure",
 				"clear",
-				"bind-line",
 			]),
-			section: z.union([
-				ItemSectionSchema,
-				z.literal("lines"),
-			]),
+			section: ItemSectionSchema,
 			uids: z
 				.array(IdSchema)
 				.describe(

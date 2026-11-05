@@ -12,9 +12,7 @@ export namespace readItemLineUsesFn {
 /** Resolves each consumer's immutable recipe reference without sharing its runtime bucket. */
 export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 	const executions: ItemLineUse[] = [];
-	for (const production of item.production?.lines ?? []) {
-		const line = item.lines.find((line) => line.uid === production.lineUid);
-		if (line === undefined) continue;
+	for (const { line, ...production } of item.production?.lines ?? []) {
 		executions.push({
 			...line,
 			...production,
@@ -32,7 +30,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		"interval",
 		"lifetime",
 	] as const) {
-		for (const { lineUid, weight } of item[type]?.lines ?? []) {
+		for (const { lineUid, weight, available } of item[type]?.lines ?? []) {
 			const line = item.lines.find((line) => line.uid === lineUid);
 			if (line === undefined) continue;
 			const context = match(type)
@@ -64,6 +62,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			executions.push({
 				...line,
 				weight,
+				available,
 				uid: readItemLineUseUidFn({
 					type,
 					uid: line.uid,
@@ -78,7 +77,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		}
 	}
 	for (const reaction of item.reactions ?? []) {
-		for (const { lineUid, weight } of reaction.lines) {
+		for (const { lineUid, weight, available } of reaction.lines) {
 			const line = item.lines.find(({ uid }) => uid === lineUid);
 			if (line === undefined) continue;
 			executions.push({
@@ -90,6 +89,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 				}),
 				lineUid,
 				weight,
+				available,
 				type: "reaction",
 				sourceUid: reaction.uid,
 				trigger: "condition",
@@ -103,7 +103,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			"dragged",
 			"target",
 		] as const) {
-			for (const { lineUid, weight } of (branch === "dragged"
+			for (const { lineUid, weight, available } of (branch === "dragged"
 				? interaction.dragged
 				: interaction.receiver) ?? []) {
 				const line = item.lines.find(({ uid }) => uid === lineUid);
@@ -118,6 +118,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 					}),
 					lineUid,
 					weight,
+					available,
 					type: "interaction",
 					sourceUid: interaction.uid,
 					trigger: "interaction",

@@ -120,15 +120,13 @@ const config = GameConfigSchema.parse({
 		"producer:converter": {
 			...timeConditions,
 			...base("producer:converter"),
-			lines: [
-				line("line:converter:run", "producer:inner", "item:product"),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:converter:run",
-						lineUid: "line:converter:run",
+						line: line("line:converter:run", "producer:inner", "item:product"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -139,15 +137,13 @@ const config = GameConfigSchema.parse({
 		"producer:inner": {
 			...timeConditions,
 			...base("producer:inner"),
-			lines: [
-				line("line:inner:load", "producer:middle"),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:inner:load",
-						lineUid: "line:inner:load",
+						line: line("line:inner:load", "producer:middle"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -158,15 +154,13 @@ const config = GameConfigSchema.parse({
 		"producer:middle": {
 			...timeConditions,
 			...base("producer:middle"),
-			lines: [
-				line("line:middle:load", "item:payload"),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:middle:load",
-						lineUid: "line:middle:load",
+						line: line("line:middle:load", "item:payload"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

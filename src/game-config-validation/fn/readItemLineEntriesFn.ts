@@ -11,8 +11,8 @@ export namespace readItemLineEntriesFn {
 }
 
 /** Reads every product line owned by one canonical item with stable authoring paths. */
-export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.Props) =>
-	item.lines.map(
+export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.Props) => [
+	...item.lines.map(
 		(line, index) =>
 			({
 				line,
@@ -23,4 +23,19 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 					index,
 				],
 			}) satisfies ItemLineEntrySchema.Type,
-	);
+	),
+	...(item.production?.lines ?? []).map(
+		(production, index) =>
+			({
+				line: production.line,
+				path: [
+					"items",
+					itemUid,
+					"production",
+					"lines",
+					index,
+					"line",
+				],
+			}) satisfies ItemLineEntrySchema.Type,
+	),
+];

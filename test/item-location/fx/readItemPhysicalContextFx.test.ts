@@ -35,46 +35,50 @@ describe("readItemPhysicalContextFx", () => {
 				owner: {
 					...timeConditions,
 					...base.items.owner,
-					lines: base.items.owner.lines.map((line) => ({
-						...line,
-						input: line.input.map((input) =>
-							input.type === "materials"
-								? {
-										...input,
-										mode: "reserve" as const,
-									}
-								: input,
-						),
-					})),
+					production: {
+						...base.items.owner.production!,
+						lines: base.items.owner.production!.lines.map((production) => ({
+							...production,
+							line: {
+								...production.line,
+								input: production.line.input.map((input) =>
+									input.type === "materials"
+										? {
+												...input,
+												mode: "reserve" as const,
+											}
+										: input,
+								),
+							},
+						})),
+					},
 				},
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lines: [
-						createLine({
-							uid: "buffer",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "residue",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-						}),
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "buffer",
-								lineUid: "buffer",
+								line: createLine({
+									uid: "buffer",
+									input: [
+										{
+											type: "materials",
+											query: {
+												distance: "far" as const,
+												selector: {
+													type: "item",
+													itemUid: "residue",
+												},
+											},
+											quantity: 1,
+											mode: "consume",
+										},
+									],
+								}),
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

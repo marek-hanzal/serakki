@@ -39,9 +39,22 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 	if (item === undefined) return null;
 	const suffix = path.slice(2);
 	const sectionId = readSectionForPathFn(suffix, item);
+	const production =
+		suffix[0] === "production" && suffix[1] === "lines" && typeof suffix[2] === "number"
+			? item.production?.lines[suffix[2]]
+			: undefined;
 	const line =
-		suffix[0] === "lines" && typeof suffix[1] === "number" ? item.lines[suffix[1]] : undefined;
-	const outcomeSet = suffix[suffix.indexOf("outcome") + 1];
+		production?.line ??
+		(suffix[0] === "lines" && typeof suffix[1] === "number"
+			? item.lines[suffix[1]]
+			: undefined);
+	const tablePosition = suffix.indexOf("outcome");
+	const outcomeSet =
+		tablePosition < 0
+			? undefined
+			: match(suffix[tablePosition + 1])
+					.with("sets", () => suffix[tablePosition + 2])
+					.otherwise(() => 0);
 	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
 	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
 	return (
@@ -57,6 +70,7 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			}}
 			search={{
 				lineUid: line?.uid,
+				productionUid: production?.uid,
 				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
 				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
 				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,

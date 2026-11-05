@@ -9,33 +9,34 @@ import {
 	runtimeItemFn,
 } from "~test/game-view/fx/readGameBoardActorsFx.queue.test/fixture";
 
+const material = queueConfig.itemById
+	.get("producer")!
+	.production!.lines.find(({ uid }) => uid === "material")!.line;
+const materialLineFn = (uid: string) => ({
+	...material,
+	uid,
+	input: [
+		...material.input,
+		{
+			type: "counter" as const,
+			target: {
+				type: "self" as const,
+			},
+			counterUid: "energy",
+			cost: 2.5,
+		},
+	],
+});
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
-	lines: queueConfig.itemById.get("producer")?.lines.map((line) =>
-		line.uid === "material"
-			? {
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 2.5,
-						},
-					],
-				}
-			: line,
-	),
+	lines: [],
 	production: {
 		maxQueueSize: 4,
 		lines: [
 			{
 				uid: "hidden-default",
-				lineUid: "material",
+				line: materialLineFn("material:hidden-default"),
 				runtimeMs: 1000,
 				default: true,
 				ui: "simple",
@@ -43,13 +44,13 @@ export const producer = ItemSchema.parse({
 			},
 			{
 				uid: "first-use",
-				lineUid: "material",
+				line: materialLineFn("material:first-use"),
 				runtimeMs: 2000,
 				ui: "default",
 			},
 			{
 				uid: "second-use",
-				lineUid: "material",
+				line: materialLineFn("material:second-use"),
 				runtimeMs: 3000,
 				ui: "simple",
 			},
@@ -91,9 +92,9 @@ export const owner = RuntimeItemSchema.parse({
 		remainingDurationMs: 900,
 	},
 });
-export const retiredExecutionUid = readItemLineUseUidFn({
+export const activeExecutionUid = readItemLineUseUidFn({
 	type: "production",
-	uid: "retired-use",
+	uid: "first-use",
 });
 export const runtime = RuntimeSchema.parse({
 	...queueRuntimeFn(),
@@ -112,9 +113,8 @@ export const runtime = RuntimeSchema.parse({
 		{
 			id: "accepted-job",
 			ownerItemId: owner.id,
-			executionUid: retiredExecutionUid,
-			lineUid: "material",
-			durationMs: 5000,
+			executionUid: activeExecutionUid,
+			durationMs: 2000,
 			remainingMs: 1200,
 		},
 	],
@@ -157,6 +157,7 @@ export const createInfluencedDetailFixtureFn = () => {
 		),
 		jobs: runtime.jobs.map((job) => ({
 			...job,
+			durationMs: 5000,
 			executionUid,
 		})),
 		jobQueue: [

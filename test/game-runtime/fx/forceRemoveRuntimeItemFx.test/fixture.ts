@@ -39,45 +39,7 @@ export const fixtureFn = (width = 2) => {
 				...timeConditions,
 				...base.items.forge,
 				lines: [
-					base.items.forge.lines[0],
-					{
-						...base.items.forge.lines[0],
-						uid: "line:forge:stored-holder",
-						title: "Stored holder",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "holder",
-									},
-								},
-								quantity: 1,
-								mode: "consume",
-							},
-						],
-					},
-					{
-						...base.items.forge.lines[0],
-						uid: "line:forge:stored-water",
-						title: "Stored water",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-								quantity: 5,
-								mode: "consume",
-							},
-						],
-					},
+					base.items.forge.production!.lines[0].line,
 				],
 				production: {
 					...base.items.forge.production!,
@@ -86,12 +48,48 @@ export const fixtureFn = (width = 2) => {
 						{
 							...base.items.forge.production!.lines[0],
 							uid: "line:forge:stored-holder",
-							lineUid: "line:forge:stored-holder",
+							line: {
+								...base.items.forge.production!.lines[0].line,
+								uid: "line:forge:stored-holder",
+								title: "Stored holder",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "holder",
+											},
+										},
+										quantity: 1,
+										mode: "consume",
+									},
+								],
+							},
 						},
 						{
 							...base.items.forge.production!.lines[0],
 							uid: "line:forge:stored-water",
-							lineUid: "line:forge:stored-water",
+							line: {
+								...base.items.forge.production!.lines[0].line,
+								uid: "line:forge:stored-water",
+								title: "Stored water",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+										},
+										quantity: 5,
+										mode: "consume",
+									},
+								],
+							},
 						},
 					],
 				},
@@ -186,7 +184,6 @@ export const fixtureFn = (width = 2) => {
 			{
 				id: "job",
 				ownerItemId: owner.id,
-				lineUid: "line:forge:run",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",

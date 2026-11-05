@@ -40,24 +40,22 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 			workshop: {
 				...timeConditions,
 				...inputRuntimeTestConfig.items.workshop,
-				lines: [
-					{
-						...inputRuntimeTestConfig.items.workshop.lines[0],
-						uid: "build",
-						input: queries.map((query) => ({
-							type: "materials",
-							mode: "consume",
-							quantity: 1,
-							query,
-						})),
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "build",
-							lineUid: "build",
+							line: {
+								...inputRuntimeTestConfig.items.workshop.production!.lines[0].line,
+								uid: "build",
+								input: queries.map((query) => ({
+									type: "materials",
+									mode: "consume",
+									quantity: 1,
+									query,
+								})),
+							},
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -221,13 +219,13 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 			workshop: {
 				...timeConditions,
 				...base.items.workshop,
-				lines: [
-					{
-						...base.items.workshop.lines[0],
-
+				production: {
+					...base.items.workshop.production!,
+					lines: base.items.workshop.production!.lines.map((production) => ({
+						...production,
 						available: "condition:fixture:materialAutofillQuery:0:enable",
-					},
-				],
+					})),
+				},
 				conditions: [
 					...timeConditions.conditions,
 					{
@@ -325,7 +323,7 @@ it.each([
 		query,
 	]);
 	// Large capacity exposes every selected source, not just the first match.
-	const line = config.items.workshop.lines[0]!;
+	const line = config.items.workshop.production!.lines[0]!.line;
 	const input = line.input[0]!;
 	if (input.type !== "materials") throw new Error("Expected material");
 	input.quantity = 20;

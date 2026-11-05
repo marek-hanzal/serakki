@@ -49,33 +49,31 @@ const producerItem = ({
 		id,
 	}),
 	interactions,
-	lines: [
-		{
-			uid: `line:${id}`,
-			title: `line:${id}`,
-			description: `line:${id}`,
-			input: [
-				{
-					type: "materials" as const,
-					query: {
-						distance: "far" as const,
-						selector: {
-							type: "item" as const,
-							itemUid: selectorItemId,
-						},
-					},
-					quantity: 1,
-					mode: "reserve" as const,
-				},
-			],
-		},
-	],
+	lines: [],
 	production: {
 		maxQueueSize: 2,
 		lines: [
 			{
 				uid: `line:${id}`,
-				lineUid: `line:${id}`,
+				line: {
+					uid: `line:${id}`,
+					title: `line:${id}`,
+					description: `line:${id}`,
+					input: [
+						{
+							type: "materials" as const,
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item" as const,
+									itemUid: selectorItemId,
+								},
+							},
+							quantity: 1,
+							mode: "reserve" as const,
+						},
+					],
+				},
 				runtimeMs: 1_000,
 				default: false,
 				ui: "default",
@@ -436,7 +434,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 									{
 										id: "job:owner",
 										ownerItemId: "runtime:owner",
-										lineUid: "line:owner",
 										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:owner",
@@ -451,7 +448,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					ownerInputItemId: participant,
 				});
 				if (scope === "job") {
-					const input = config.items.owner.lines[0].input[0];
+					const input = config.items.owner.production!.lines[0].line.input[0];
 					if (input.type !== "materials")
 						throw new Error("Expected Material fixture input.");
 					input.mode = "consume";
@@ -518,7 +515,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 								{
 									id: "job:source",
 									ownerItemId: "runtime:source",
-									lineUid: "line:source",
 									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:source",
@@ -738,7 +734,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					{
 						id: "job:target",
 						ownerItemId: "runtime:target",
-						lineUid: "line:target",
 						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:target",

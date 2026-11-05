@@ -146,23 +146,6 @@ describe("Clock lifetime boundaries", () => {
 					...base.items.temporary,
 					lines: [
 						createLine({
-							uid: "buffer",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "residue",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-						}),
-						createLine({
 							uid: "remove",
 							outcome: {
 								type: "roll-set",
@@ -190,7 +173,23 @@ describe("Clock lifetime boundaries", () => {
 						lines: [
 							{
 								uid: "buffer",
-								lineUid: "buffer",
+								line: createLine({
+									uid: "buffer",
+									input: [
+										{
+											type: "materials",
+											query: {
+												distance: "far",
+												selector: {
+													type: "item",
+													itemUid: "residue",
+												},
+											},
+											quantity: 1,
+											mode: "consume",
+										},
+									],
+								}),
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -285,32 +284,28 @@ describe("Clock lifetime boundaries", () => {
 				owner: {
 					...timeConditions,
 					...owner,
-					lines: [
-						{
-							...createLine({
-								uid: "first",
-							}),
-						},
-						{
-							...owner.lines[0],
-							input: owner.lines[0].input.map((input) => ({
-								...input,
-							})),
-						},
-					],
 					production: {
 						maxQueueSize: 2,
 						lines: [
 							{
 								uid: "first",
-								lineUid: "first",
+								line: {
+									...createLine({
+										uid: "first",
+									}),
+								},
 								runtimeMs: 100,
 								default: false,
 								ui: "default",
 							},
 							{
-								uid: owner.lines[0].uid,
-								lineUid: owner.lines[0].uid,
+								uid: owner.production!.lines[0].line.uid,
+								line: {
+									...owner.production!.lines[0].line,
+									input: owner.production!.lines[0].line.input.map((input) => ({
+										...input,
+									})),
+								},
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

@@ -61,15 +61,13 @@ const config = prepareGameConfigFn(
 			origin: {
 				...timeConditions,
 				...placementTestConfig.items.origin,
-				lines: [
-					materialLineFn("line:owner", "log", 2),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:owner",
-							lineUid: "line:owner",
+							line: materialLineFn("line:owner", "log", 2),
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -80,15 +78,13 @@ const config = prepareGameConfigFn(
 			log: {
 				...timeConditions,
 				...placementTestConfig.items.log,
-				lines: [
-					materialLineFn("line:passive", "permit", 1),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:passive",
-							lineUid: "line:passive",
+							line: materialLineFn("line:passive", "permit", 1),
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",

@@ -82,45 +82,42 @@ const config = GameConfigSchema.parse({
 		[workerItemId]: {
 			...timeConditions,
 			...baseItem(workerItemId),
-			lines: [
-				{
-					uid: workerRunLineUid,
-					title: "Run",
-					description: "Run without material.",
-					input: [],
-				},
-				{
-					uid: workerFuelLineUid,
-					title: "Fuel",
-					description: "Wait for fuel.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: fuelItemId,
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
 						uid: workerRunLineUid,
-						lineUid: workerRunLineUid,
+						line: {
+							uid: workerRunLineUid,
+							title: "Run",
+							description: "Run without material.",
+							input: [],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: workerFuelLineUid,
-						lineUid: workerFuelLineUid,
+						line: {
+							uid: workerFuelLineUid,
+							title: "Fuel",
+							description: "Wait for fuel.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: fuelItemId,
+										},
+									},
+									quantity: 1,
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
@@ -131,32 +128,30 @@ const config = GameConfigSchema.parse({
 		[upgradeItemId]: {
 			...timeConditions,
 			...baseItem(upgradeItemId),
-			lines: [
-				{
-					uid: upgradeLineUid,
-					title: "Construct",
-					description: "Consume one idle worker.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: workerItemId,
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: upgradeLineUid,
-						lineUid: upgradeLineUid,
+						line: {
+							uid: upgradeLineUid,
+							title: "Construct",
+							description: "Consume one idle worker.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: workerItemId,
+										},
+									},
+									quantity: 1,
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
@@ -253,7 +248,6 @@ describe("line input source ownership", () => {
 				{
 					id: workerRunRequestId,
 					ownerItemId: workerOwnerItemId,
-					lineUid: workerRunLineUid,
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: workerRunLineUid,

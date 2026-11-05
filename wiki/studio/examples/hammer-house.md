@@ -24,7 +24,7 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
 
 5. Use **+** to add Line **Build house**, Weight **1**. Leave **Dragged Item** unconfigured. Save.
 
-**Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production binding is needed.
+**Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production is needed.
 
 ## Try it
 

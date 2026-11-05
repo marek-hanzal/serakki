@@ -11,6 +11,7 @@ export namespace evaluateLineFx {
 	export interface Props {
 		readonly definitions: evaluateConditionGateFx.Props["definitions"];
 		readonly line: LineSchema.Type;
+		readonly available?: IdSchema.Type;
 		readonly ownerItemId?: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
@@ -34,6 +35,7 @@ export namespace evaluateLineFx {
 export const evaluateLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	line,
+	available,
 	ownerItemId,
 	executionUid,
 	origin,
@@ -46,7 +48,7 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 }: evaluateLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
 		definitions,
-		conditionUid: line.available,
+		conditionUid: available,
 
 		origin: conditionOrigin ?? origin,
 		subjectItemId: ownerItemId,

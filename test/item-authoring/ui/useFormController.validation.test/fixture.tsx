@@ -30,7 +30,6 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		...studioTestConfig.items.water,
 		lines: [
 			{
-				available: "condition:daytime",
 				uid: "own-line",
 				title: "Produce",
 				input: [],

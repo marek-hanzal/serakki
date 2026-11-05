@@ -90,12 +90,14 @@ export const configFn = ({
 			dragged: [
 				{
 					lineUid: "a",
+					available: "unblocked",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
 					lineUid: "b",
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -164,11 +166,9 @@ export const configFn = ({
 		lines: [
 			{
 				...lineFn("a", a),
-				available: "unblocked",
 			},
 			{
 				...lineFn("b", b),
-				available: "blocked",
 			},
 		],
 		interval: {
@@ -176,10 +176,12 @@ export const configFn = ({
 			lines: [
 				{
 					lineUid: "a",
+					available: "unblocked",
 					weight: 1,
 				},
 				{
 					lineUid: "b",
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -189,10 +191,12 @@ export const configFn = ({
 			lines: [
 				{
 					lineUid: "a",
+					available: "unblocked",
 					weight: 1,
 				},
 				{
 					lineUid: "b",
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -207,10 +211,12 @@ export const configFn = ({
 			lines: [
 				{
 					lineUid: "a",
+					available: "unblocked",
 					weight: 1,
 				},
 				{
 					lineUid: "b",
+					available: "blocked",
 					weight: 1,
 				},
 			],

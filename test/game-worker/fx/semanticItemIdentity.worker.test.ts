@@ -30,11 +30,6 @@ const configFn = () => {
 				],
 				lines: [
 					{
-						uid: "make",
-						title: "Make",
-						input: [],
-					},
-					{
 						uid: "charge",
 						title: "Charge",
 						input: [],
@@ -69,7 +64,11 @@ const configFn = () => {
 					lines: [
 						{
 							uid: "make",
-							lineUid: "make",
+							line: {
+								uid: "make",
+								title: "Make",
+								input: [],
+							},
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

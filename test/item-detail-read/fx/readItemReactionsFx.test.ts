@@ -33,14 +33,16 @@ it("projects Reaction world inputs and saved activation independently of Product
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "line:forge:run",
+								lineUid: "line:forge:reaction",
+								available: forge.production!.lines[0]!.available,
 								weight: 1,
 							},
 						],
 					},
 				],
-				lines: forge.lines.map((line) => ({
+				lines: forge.production!.lines.map(({ line }) => ({
 					...line,
+					uid: "line:forge:reaction",
 					input: line.input.map((input) =>
 						input.type === "materials" && input.mode === "consume"
 							? {

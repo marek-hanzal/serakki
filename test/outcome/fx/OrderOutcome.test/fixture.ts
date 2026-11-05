@@ -61,6 +61,20 @@ export const tableFn = (
 export const configFn = (material = false) => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
+	const recipe = {
+		...forge.production!.lines[0].line,
+		input: [
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+				counterUid: "coins",
+				cost: 3,
+			},
+			...(material ? forge.production!.lines[0].line.input : []),
+		],
+	};
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -75,20 +89,6 @@ export const configFn = (material = false) => {
 						min: 0,
 					},
 				],
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "coins",
-							cost: 3,
-						},
-						...(material ? line.input : []),
-					],
-				})),
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -97,11 +97,19 @@ export const configFn = (material = false) => {
 							uid: "recipe:fast",
 							runtimeMs: 100,
 							default: true,
+							line: {
+								...recipe,
+								uid: "line:order:" + "recipe:fast",
+							},
 						},
 						{
 							...forge.production?.lines[0],
 							uid: "recipe:slow",
 							runtimeMs: 500,
+							line: {
+								...recipe,
+								uid: "line:order:" + "recipe:slow",
+							},
 						},
 					],
 				},

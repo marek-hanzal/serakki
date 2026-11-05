@@ -59,32 +59,30 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				owner: {
 					...timeConditions,
 					...baseFn("owner"),
-					lines: [
-						{
-							uid: "line:reserve",
-							title: "Reserve",
-							input: [
-								{
-									type: "materials",
-									mode: "reserve",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "material",
-										},
-									},
-									quantity: quantity,
-								},
-							],
-						},
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "line:reserve",
-								lineUid: "line:reserve",
+								line: {
+									uid: "line:reserve",
+									title: "Reserve",
+									input: [
+										{
+											type: "materials",
+											mode: "reserve",
+											query: {
+												distance: "far",
+												selector: {
+													type: "item",
+													itemUid: "material",
+												},
+											},
+											quantity: quantity,
+										},
+									],
+								},
 								runtimeMs: 1000,
 								default: false,
 								ui: "default",
@@ -95,19 +93,17 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				material: {
 					...timeConditions,
 					...baseFn("material"),
-					lines: [
-						{
-							uid: "line:material",
-							title: "Passive",
-							input: [],
-						},
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "line:material",
-								lineUid: "line:material",
+								line: {
+									uid: "line:material",
+									title: "Passive",
+									input: [],
+								},
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -216,7 +212,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	const job = {
 		id: "job",
 		ownerItemId: owner.id,
-		lineUid: "line:reserve",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:reserve",

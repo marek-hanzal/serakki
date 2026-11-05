@@ -7,8 +7,6 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { formatBoardLineStatusFn } from "~/studio-board/fn/formatBoardLineStatusFn";
 import {
 	createConfigFn,
 	target,
@@ -21,7 +19,9 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			const initial = yield* readRuntimeFx();
-			const lineUid = initial.items.find(({ id }) => id === "owner")?.item.lines[0]?.uid;
+			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0]
+				?.line;
+			const lineUid = line?.uid;
 			if (lineUid === undefined) throw new Error("Expected the owner's authored Line.");
 			const reactionOnly = {
 				...initial,
@@ -32,6 +32,9 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 								item: {
 									...item.item,
 									production: undefined,
+									lines: [
+										line!,
+									],
 									reactions: [
 										{
 											uid: "observe",
@@ -93,10 +96,15 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 										...item,
 										item: {
 											...item.item,
-											lines: item.item.lines.map((line) => ({
-												...line,
-												available: "condition:nighttime",
-											})),
+											production: {
+												...item.item.production!,
+												lines: item.item.production!.lines.map(
+													(production) => ({
+														...production,
+														available: "condition:nighttime",
+													}),
+												),
+											},
 										},
 									}
 								: item,
@@ -118,10 +126,15 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 										...item,
 										item: {
 											...item.item,
-											lines: item.item.lines.map((line) => ({
-												...line,
-												available: undefined,
-											})),
+											production: {
+												...item.item.production!,
+												lines: item.item.production!.lines.map(
+													(production) => ({
+														...production,
+														available: undefined,
+													}),
+												),
+											},
 										},
 									}
 								: item,
@@ -141,76 +154,6 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 					},
 				],
 			});
-		}).pipe(
-			useGameFx({
-				config: createConfigFn(1, "consume", 1),
-			}),
-		),
-	);
-});
-
-it("reports accepted Jobs after their owner's entire Production capability is removed", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnWaterFx("material");
-			yield* enqueueLineFx(target);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 800,
-			});
-			const before = yield* readRuntimeFx();
-			const job = before.jobs[0];
-			if (job === undefined) throw new Error("Expected an accepted Job.");
-			const runtime = {
-				...before,
-				items: before.items.map((item) =>
-					item.id === "owner"
-						? {
-								...item,
-								item: {
-									...item.item,
-									production: undefined,
-								},
-							}
-						: item,
-				),
-			};
-			expect(
-				(yield* checkRuntimeFx({
-					runtime,
-				})).issues,
-			).toEqual([]);
-			const status = yield* readBoardLineStatusFx({
-				ownerItemId: "owner",
-				runtime,
-			});
-			expect(status).toMatchObject({
-				defaultProductionUid: null,
-				queue: null,
-				requests: [],
-				lines: [],
-				jobs: [
-					{
-						jobId: job.id,
-						executionUid: job.executionUid,
-						lineTitle: "Run",
-						durationMs: 2000,
-						remainingMs: job.remainingMs,
-						status: "running",
-						canContinue: true,
-						blockers: [],
-						materials: {
-							consumed: 1,
-							reserved: 0,
-						},
-					},
-				],
-			});
-			const text = formatBoardLineStatusFn(status);
-			expect(text).toContain("No manual production lines.");
-			expect(text).toContain(`Job ${job.id}; owner: owner; line: Run [${job.executionUid}]`);
-			expect(text).toContain(`work remaining: ${job.remainingMs} ms`);
-			expect(text).not.toContain("Queue: ");
 		}).pipe(
 			useGameFx({
 				config: createConfigFn(1, "consume", 1),

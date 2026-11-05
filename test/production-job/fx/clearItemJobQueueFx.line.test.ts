@@ -38,25 +38,23 @@ const config = GameConfigSchema.parse({
 					{
 						...firstProduction,
 						uid: otherLineUid,
-						lineUid: otherLineUid,
+						line: {
+							...clearItemJobQueueConfig.items.forge!.production!.lines[0].line,
+							uid: otherLineUid,
+						},
 					},
 					{
 						...firstProduction,
 						uid: "line:active",
-						lineUid: "line:active",
+						line: {
+							...clearItemJobQueueConfig.items.forge!.production!.lines[0].line,
+							uid: "line:active",
+						},
 					},
 				],
 			},
 			lines: [
 				...clearItemJobQueueConfig.items.forge!.lines,
-				{
-					...clearItemJobQueueConfig.items.forge!.lines[0],
-					uid: otherLineUid,
-				},
-				{
-					...clearItemJobQueueConfig.items.forge!.lines[0],
-					uid: "line:active",
-				},
 			],
 		},
 	},
@@ -65,7 +63,6 @@ const state: StateSchema.Type = {
 	...clearItemJobQueueState,
 	jobs: clearItemJobQueueState.jobs.map((job) => ({
 		...job,
-		lineUid: "line:active",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:active",

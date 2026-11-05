@@ -143,23 +143,21 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "producer",
 				}),
-				lines: [
-					{
-						uid: "line:producer:temporary",
-						title: "Temporary",
-						description: "Produces one temporary item.",
-						input: [],
-						outcome: guaranteedOutput({
-							itemId: "temporaryPlain",
-						}),
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:producer:temporary",
-							lineUid: "line:producer:temporary",
+							line: {
+								uid: "line:producer:temporary",
+								title: "Temporary",
+								description: "Produces one temporary item.",
+								input: [],
+								outcome: guaranteedOutput({
+									itemId: "temporaryPlain",
+								}),
+							},
 							runtimeMs: 200,
 							default: false,
 							ui: "default",

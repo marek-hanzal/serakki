@@ -789,34 +789,32 @@ describe("receiver-owned Space interaction", () => {
 
 	it("preserves buffered material ownership and queued production when its owner travels", () => {
 		const config = makeConfig();
-		config.items.source.lines = [
-			{
-				uid: "line",
-				title: "line",
-				description: "line",
-
-				input: [
-					{
-						type: "materials",
-						query: {
-							distance: "close",
-							selector: {
-								type: "item",
-								itemUid: "blocker",
-							},
-						},
-						quantity: 1,
-						mode: "reserve",
-					},
-				],
-			},
-		];
+		config.items.source.lines = [];
 		config.items.source.production = {
 			maxQueueSize: config.items.source.production?.maxQueueSize ?? 1,
 			lines: [
 				{
 					uid: "line",
-					lineUid: "line",
+					line: {
+						uid: "line",
+						title: "line",
+						description: "line",
+
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "close",
+									selector: {
+										type: "item",
+										itemUid: "blocker",
+									},
+								},
+								quantity: 1,
+								mode: "reserve",
+							},
+						],
+					},
 					runtimeMs: 1_000,
 					default: false,
 					ui: "default",

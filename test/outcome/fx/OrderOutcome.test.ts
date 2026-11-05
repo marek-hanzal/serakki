@@ -320,7 +320,6 @@ describe("Order Outcome transaction", () => {
 			expect.objectContaining({
 				ownerItemId: "near",
 				executionUid,
-				lineUid: "line:forge:run",
 				durationMs: 500,
 				remainingMs: 500,
 			}),

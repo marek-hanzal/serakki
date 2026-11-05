@@ -18,13 +18,6 @@ export const canSubmitItemDetailLineFn = ({
 	jobId,
 }: canSubmitItemDetailLineFn.Props): boolean => {
 	if (defaultOnly && detail.defaultExecutionUid !== executionUid) return false;
-	if (
-		jobId !== undefined &&
-		detail.detachedJobs.some(
-			(job) => job.jobId === jobId && job.executionUid === executionUid && job.canCancel,
-		)
-	)
-		return true;
 	const line = detail.lines.find((line) => line.executionUid === executionUid);
 	return line !== undefined && line.enabled && (jobId === undefined || line.work.jobId === jobId);
 };

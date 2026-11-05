@@ -155,14 +155,22 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids }) => {
+			({ data, execution, selfItemUids, interactionAvailableConditionUid }) => {
 				const conditions = [
-					...(data.available === undefined
+					...(execution?.available === undefined
 						? []
 						: [
 								{
 									field: "available",
-									uid: data.available,
+									uid: execution.available,
+								},
+							]),
+					...(interactionAvailableConditionUid === undefined
+						? []
+						: [
+								{
+									field: "interaction available",
+									uid: interactionAvailableConditionUid,
 								},
 							]),
 					...match(execution)
@@ -305,6 +313,23 @@ const OperationSummary = ({
 						{data.on === "receive" ? "Receive" : "Apply"}
 					</h4>
 					<SelectorDetail selector={data.selector} />
+					{data.available === undefined ? null : (
+						<p className="text-xs text-muted">
+							Available Condition:{" "}
+							<Node
+								id={
+									logicOwner === undefined
+										? data.available
+										: readGraphLogicIdFn({
+												kind: "condition",
+												...logicOwner,
+												uid: data.available,
+											})
+								}
+								result={result}
+							/>
+						</p>
+					)}
 					<p className="text-xs text-muted">
 						Dragged: {data.dragged?.length ?? 0} Lines · Target:{" "}
 						{data.receiver?.length ?? 0} Lines
@@ -373,7 +398,7 @@ const Relationship = ({
 				const production = target?.production?.lines.find(
 					({ uid }) => uid === order.productionUid,
 				);
-				const line = target?.lines.find(({ uid }) => uid === production?.lineUid);
+				const line = production?.line;
 				const reach = match(order.target)
 					.with(
 						{

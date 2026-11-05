@@ -189,44 +189,50 @@ export const factualAuditProjectFn = () => ({
 				}),
 				factory: itemFn("factory", {
 					...referenceCatalog,
-					lines: Array.from(
-						{
-							length: 4,
-						},
-						(_, index) => {
-							const outcome = outputFn("battery");
-							return lineFn(`build-${index}`, {
-								available: "condition:nighttime",
-								input: [
-									{
-										type: "materials",
-										query: queryFn("missing"),
-										quantity: 1,
-									},
-								],
-								outcome: {
-									type: "roll-set",
-									sets: [
+					production: {
+						lines: Array.from(
+							{
+								length: 4,
+							},
+							(_, index) => {
+								const outcome = outputFn("battery");
+								return lineFn(`build-${index}`, {
+									input: [
 										{
-											...outcome.sets[0],
-											available: "reference-guard",
-											weight: 1,
-											roll: [
-												{
-													...outcome.sets[0].roll[0],
-													chance: 0,
-													outcome: [
-														...outcome.sets[0].roll[0].outcome,
-														...outcome.sets[0].roll[0].outcome,
-													],
-												},
-											],
+											type: "materials",
+											query: queryFn("missing"),
+											quantity: 1,
 										},
 									],
-								},
-							});
-						},
-					),
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												...outcome.sets[0],
+												available: "reference-guard",
+												weight: 1,
+												roll: [
+													{
+														...outcome.sets[0].roll[0],
+														chance: 0,
+														outcome: [
+															...outcome.sets[0].roll[0].outcome,
+															...outcome.sets[0].roll[0].outcome,
+														],
+													},
+												],
+											},
+										],
+									},
+								});
+							},
+						).map((line, index) => ({
+							uid: `build-use-${index}`,
+							line,
+							runtimeMs: 0,
+							available: "condition:nighttime",
+						})),
+					},
 				}),
 				reference: itemFn("reference", {
 					interval: {

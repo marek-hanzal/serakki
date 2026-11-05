@@ -130,6 +130,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 		lines: [
 			{
 				lineUid: "A-L",
+				available: "available",
 				weight: 1,
 			},
 		],

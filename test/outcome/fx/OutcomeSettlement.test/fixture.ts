@@ -181,21 +181,19 @@ export const configFn = (
 				counters,
 				...timeConditions,
 				...definitionFn("owner"),
-				lines: [
-					{
-						uid: "run",
-						title: "Run",
-						description: "Run",
-						input: [],
-						outcome,
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "run",
-							lineUid: "run",
+							line: {
+								uid: "run",
+								title: "Run",
+								description: "Run",
+								input: [],
+								outcome,
+							},
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

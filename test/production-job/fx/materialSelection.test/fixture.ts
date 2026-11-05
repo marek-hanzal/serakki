@@ -27,32 +27,30 @@ export const createConfigFn = (
 			forge: {
 				...timeConditions,
 				...base.items.forge,
-				lines: [
-					{
-						...base.items.forge.lines[0],
-						uid: "work",
-						input: [
-							{
-								type: "materials",
-								mode,
-								quantity,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize,
 					lines: [
 						{
 							uid: "work",
-							lineUid: "work",
+							line: {
+								...base.items.forge.production!.lines[0].line,
+								uid: "work",
+								input: [
+									{
+										type: "materials",
+										mode,
+										quantity,
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+										},
+									},
+								],
+							},
 							runtimeMs: 2000,
 							default: false,
 							ui: "default",

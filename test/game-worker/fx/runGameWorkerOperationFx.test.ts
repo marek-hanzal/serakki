@@ -45,7 +45,7 @@ const detail = {
 	watchId: 9,
 } as const;
 const base = createJobTestConfig(8);
-const originalLine = base.items.forge.lines[0];
+const originalLine = base.items.forge.production!.lines[0].line;
 if (originalLine === undefined) throw new Error("Missing fixture Line.");
 const config = GameConfigSchema.parse({
 	...base,
@@ -54,38 +54,41 @@ const config = GameConfigSchema.parse({
 		forge: {
 			...base.items.forge,
 			trigger: "default-production",
-			lines: [
-				{
-					...originalLine,
-					input: [],
-				},
-				{
-					...originalLine,
-					uid: "line:disabled",
-					input: [],
-					available: "condition:nighttime",
-				},
-			],
 			production: {
 				maxQueueSize: 8,
 				lines: [
 					{
 						uid: "line:forge:run",
-						lineUid: originalLine.uid,
+						line: {
+							...originalLine,
+							input: [],
+						},
 						runtimeMs: 1000,
 						default: true,
 						ui: "default",
 					},
 					{
 						uid: "production:second",
-						lineUid: originalLine.uid,
+						line: {
+							...{
+								...originalLine,
+								input: [],
+							},
+							uid: originalLine.uid + ":production:" + "production:second",
+						},
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "production:hidden",
-						lineUid: originalLine.uid,
+						line: {
+							...{
+								...originalLine,
+								input: [],
+							},
+							uid: originalLine.uid + ":production:" + "production:hidden",
+						},
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
@@ -93,7 +96,12 @@ const config = GameConfigSchema.parse({
 					},
 					{
 						uid: "production:disabled",
-						lineUid: "line:disabled",
+						line: {
+							...originalLine,
+							uid: "line:disabled",
+							input: [],
+						},
+						available: "condition:nighttime",
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

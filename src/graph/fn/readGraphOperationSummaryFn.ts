@@ -30,7 +30,7 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids }) => {
+			({ data, execution, selfItemUids, interactionAvailableConditionUid }) => {
 				const executionSummary = match(execution)
 					.returnType<
 						Partial<
@@ -82,6 +82,7 @@ export const readGraphOperationSummaryFn = (
 					executionUid: execution?.uid,
 					consumer: execution?.type,
 					interactionUid: executionSummary.interactionUid,
+					interactionAvailableConditionUid,
 					interactionBranch: executionSummary.interactionBranch,
 					reactionTitle: executionSummary.reactionTitle,
 					reactionConditionUid: executionSummary.reactionConditionUid,
@@ -94,7 +95,7 @@ export const readGraphOperationSummaryFn = (
 							}),
 					weight: execution?.weight,
 					visibleConditionUid: execution?.visible,
-					availableConditionUid: data.available,
+					availableConditionUid: execution?.available,
 				};
 			},
 		)
@@ -107,6 +108,7 @@ export const readGraphOperationSummaryFn = (
 				kind: "interaction",
 				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
+				availableConditionUid: data.available,
 				draggedLineCount: data.dragged?.length ?? 0,
 				targetLineCount: data.receiver?.length ?? 0,
 				ownership: data.on === "receive" ? "receiver" : "source",

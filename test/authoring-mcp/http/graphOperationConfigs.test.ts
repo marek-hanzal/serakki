@@ -60,7 +60,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	).toBe(true);
 	expect(hydrated.operations[1]).toMatchObject({
 		kind: "line",
-		data: config.items.puppy!.lines[0],
+		data: config.items.puppy!.production!.lines[0].line,
 	});
 	expect(hydrated.issues).toEqual([
 		{

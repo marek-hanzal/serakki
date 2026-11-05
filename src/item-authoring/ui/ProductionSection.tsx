@@ -6,7 +6,7 @@ import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStat
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-/** Production owns manual bindings and queue capacity; Lines owns their definitions. */
+/** Production owns its recipes, work settings and queue capacity. */
 export const ProductionSection = () => {
 	const { form, enableProductionFn } = useFormSession();
 	return (
@@ -20,7 +20,7 @@ export const ProductionSection = () => {
 						<StudioCapabilityStatus
 							icon={Factory}
 							title="No Production configured"
-							summary="Choose the Lines players can run on this Item."
+							summary="Create the Production recipes players can run on this Item."
 							size="large"
 							actionLabel="Enable"
 							onEnableFn={enableProductionFn}

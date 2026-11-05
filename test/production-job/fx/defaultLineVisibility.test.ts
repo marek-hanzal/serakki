@@ -29,31 +29,28 @@ const config = GameConfigSchema.parse({
 			...timeConditions,
 			...base.items.forge,
 			trigger: "default-production",
-			lines: [
-				{
-					uid: "line:fallback",
-					title: "Fallback",
-					input: [],
-				},
-				{
-					uid: lineUid,
-					title: "Selected",
-					input: [],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 4,
 				lines: [
 					{
 						uid: "line:fallback",
-						lineUid: "line:fallback",
+						line: {
+							uid: "line:fallback",
+							title: "Fallback",
+							input: [],
+						},
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",
 					},
 					{
 						uid: lineUid,
-						lineUid: lineUid,
+						line: {
+							uid: lineUid,
+							title: "Selected",
+							input: [],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

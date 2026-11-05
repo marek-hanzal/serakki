@@ -103,6 +103,7 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 						: yield* evaluateLineFx({
 								definitions: item,
 								line,
+								available: line.available,
 								ownerItemId: owner.id,
 								executionUid: line.uid,
 								origin: context.origin,

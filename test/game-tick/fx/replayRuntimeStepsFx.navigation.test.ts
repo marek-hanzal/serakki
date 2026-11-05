@@ -118,18 +118,16 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			outward: {
 				...timeConditions,
 				...base("outward"),
-				lines: [
-					line("outward-line", {
-						type: "space",
-						spaceUid: "remote",
-					}),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "outward-line",
-							lineUid: "outward-line",
+							line: line("outward-line", {
+								type: "space",
+								spaceUid: "remote",
+							}),
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -140,15 +138,13 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			inward: {
 				...timeConditions,
 				...base("inward"),
-				lines: [
-					line("inward-line", destination),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "inward-line",
-							lineUid: "inward-line",
+							line: line("inward-line", destination),
 							runtimeMs: 200,
 							default: false,
 							ui: "default",

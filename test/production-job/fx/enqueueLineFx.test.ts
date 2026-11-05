@@ -71,10 +71,13 @@ const createDisabledJobConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					available: "condition:fixture:enqueueLineFx:0:enable",
-				})),
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:enqueueLineFx:0:enable",
+					})),
+				},
 
 				...localLogic,
 			},
@@ -92,10 +95,16 @@ const createTimedQueueJobConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: [],
-				})),
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						line: {
+							...production.line,
+							input: [],
+						},
+					})),
+				},
 			},
 		},
 	});
@@ -336,7 +345,6 @@ describe("enqueueLineFx", () => {
 		expect(result.runtime.jobQueue).toEqual([]);
 		expect(result.runtime.jobs).toEqual([
 			expect.objectContaining({
-				lineUid: "line:forge:run",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",

@@ -13,9 +13,6 @@ export const LineSchema = z
 		),
 		title: TitleSchema.describe("The human-readable name of this Line."),
 		description: DescriptionSchema.optional().describe("Optional explanation of this Line."),
-		available: IdSchema.optional().describe(
-			"Optional owner-local Condition required for admission and continuation; omission permits availability.",
-		),
 		input: z
 			.array(InputSchema)
 			.describe("The inputs the caller validates and commits before executing this Line."),
@@ -27,7 +24,7 @@ export const LineSchema = z
 	.meta({
 		id: "LineSchema",
 		description:
-			"An atemporal Line definition with inputs, availability Conditions and Outcomes.",
+			"An atemporal Line definition with inputs and Outcomes. Its consumer owns availability.",
 	});
 export type LineSchema = typeof LineSchema;
 export namespace LineSchema {

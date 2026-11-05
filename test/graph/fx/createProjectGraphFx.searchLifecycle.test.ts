@@ -127,7 +127,7 @@ it("builds a captured reader's first search from detached terms after caller mut
 	const project = searchProjectFn();
 	const owner = requireConfigItem(project.config, "A");
 	const participant = requireConfigItem(project.config, "B");
-	const line = owner.lines.find((candidate) => candidate.uid === "c");
+	const line = owner.production?.lines.find((candidate) => candidate.line.uid === "c")?.line;
 	if (line === undefined) throw new Error("Missing fixture line.");
 	owner.keywords = "tangerine";
 	const original = await Effect.runPromise(graph.publishFx(project));

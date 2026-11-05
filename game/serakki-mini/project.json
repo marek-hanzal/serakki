@@ -27042,6 +27042,24 @@
 					},
 					"value": "An open water valve supplies the pump.",
 					"translation": "Pumpu zásobuje otevřený vodní ventil."
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1:production:168e047b-b449-5ea9-9566-42bde78f79e6",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "Chvíli si odpočinout"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1:production:168e047b-b449-5ea9-9566-42bde78f79e6",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
 				}
 			],
 			"zh-Hans": [
@@ -43254,6 +43272,24 @@
 					},
 					"value": "An open water valve supplies the pump.",
 					"translation": "打开的水阀会给水泵供水。"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1:production:168e047b-b449-5ea9-9566-42bde78f79e6",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "歇一会儿"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1:production:168e047b-b449-5ea9-9566-42bde78f79e6",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "休息片刻，恢复专注并减轻疲劳。"
 				}
 			]
 		},
@@ -43320,31 +43356,30 @@
 					"lines": [
 						{
 							"uid": "5d1789f5-3df5-431d-b4b6-c62b7b05497b",
-							"lineUid": "mqgcvosooi3r25emrlsv3sdp",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "mqgcvosooi3r25emrlsv3sdp",
+								"title": "Enter The Survey Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "mqgcvosooi3r25emrlsv3sdp",
-						"title": "Enter The Survey Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "79eb55d79727d6b20778eaa3",
 						"title": "Drop dragged Self",
@@ -43992,98 +44027,94 @@
 					"lines": [
 						{
 							"uid": "9deffc87-cf83-4cdd-b73f-bdfef8f41f5c",
-							"lineUid": "u0agu6u6v1i501a2rct7h3mh",
 							"artwork": "hjdb3e1r0rsripz10q6y8c24",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
+							"line": {
+								"uid": "u0agu6u6v1i501a2rct7h3mh",
+								"title": "Request Pumpkin Seeds",
+								"description": "Plant these in the pumpkin field. Reception supplies replacement seeds if an earlier crop goes missing.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "smsg3yk0rlockgnmyne2vuxe",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "42caeed6-ab66-4166-88fb-65bb3f82b084",
-							"lineUid": "djluovv3qb6gya76ljk85z5x",
 							"artwork": "wlrgwcchulbs1pjekrxyg4ww",
 							"runtimeMs": 1000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
+							"line": {
+								"uid": "djluovv3qb6gya76ljk85z5x",
+								"title": "Borrow A Carving Spoon",
+								"description": "One at a time. Nobody wants a queue.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "n8dz0gp1ea0375raqokfmgxm",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "ea001731-9c3b-4de1-90a7-e2066b77d16f",
-							"lineUid": "ql5jldaynydyyjn24ewz9zrt",
 							"artwork": "gajb9e08yyk7njw0n1luk4c0",
 							"runtimeMs": 1000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
+							"line": {
+								"uid": "ql5jldaynydyyjn24ewz9zrt",
+								"title": "Borrow An Everlasting Candle",
+								"description": "One at a time. Nobody wants a queue.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ya63qhksbrj71vsq2u8i0rmz",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "u0agu6u6v1i501a2rct7h3mh",
-						"title": "Request Pumpkin Seeds",
-						"description": "Plant these in the pumpkin field. Reception supplies replacement seeds if an earlier crop goes missing.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "smsg3yk0rlockgnmyne2vuxe",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "99504656-0918-5a7d-b6ce-16d722c68740"
-					},
-					{
-						"uid": "djluovv3qb6gya76ljk85z5x",
-						"title": "Borrow A Carving Spoon",
-						"description": "One at a time. Nobody wants a queue.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "n8dz0gp1ea0375raqokfmgxm",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "99504656-0918-5a7d-b6ce-16d722c68740"
-					},
-					{
-						"uid": "ql5jldaynydyyjn24ewz9zrt",
-						"title": "Borrow An Everlasting Candle",
-						"description": "One at a time. Nobody wants a queue.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ya63qhksbrj71vsq2u8i0rmz",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "99504656-0918-5a7d-b6ce-16d722c68740"
-					}
-				]
+				"lines": []
 			},
 			"a7m7tvdey3hdwtobjezx30d1": {
 				"uid": "a7m7tvdey3hdwtobjezx30d1",
@@ -44876,32 +44907,31 @@
 					"lines": [
 						{
 							"uid": "a9bd0712-741b-4d74-9708-c03168137d0a",
-							"lineUid": "wfpcq0uyh8jtvrmw629hajq0",
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "wfpcq0uyh8jtvrmw629hajq0",
+								"title": "Return To The Vestibule",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "wfpcq0uyh8jtvrmw629hajq0",
-						"title": "Return To The Vestibule",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "f3cb7254c1e0a4d4b5c72b38",
 						"title": "Drop dragged Self",
@@ -46262,32 +46292,31 @@
 					"lines": [
 						{
 							"uid": "1e10b359-881a-4968-9de5-876ce105e04e",
-							"lineUid": "x7lbpsiogvotvbjqf1073ii4",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "x7lbpsiogvotvbjqf1073ii4",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "x7lbpsiogvotvbjqf1073ii4",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
 						"title": "Scorched By The Altar Fire",
@@ -46411,32 +46440,31 @@
 					"lines": [
 						{
 							"uid": "ec88897c-37de-43fd-94bd-cca7711e575b",
-							"lineUid": "kyswgoxgxjsk341309kzvrij",
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "kyswgoxgxjsk341309kzvrij",
+								"title": "Back To The Workroom",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "b5svse536a9ltyz74wqo3wig"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "kyswgoxgxjsk341309kzvrij",
-						"title": "Back To The Workroom",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "b5svse536a9ltyz74wqo3wig"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "71c305008d85961c59c12363",
 						"title": "Drop dragged Self",
@@ -46654,7 +46682,8 @@
 					"lines": [
 						{
 							"lineUid": "kq89cwfs75owi1g4bsm4gx1s",
-							"weight": 1
+							"weight": 1,
+							"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
 						}
 					]
 				},
@@ -46670,8 +46699,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
+						}
 					},
 					{
 						"uid": "5ebe65f88c47de252e3db9c0",
@@ -46884,48 +46912,46 @@
 					"lines": [
 						{
 							"uid": "f77c5872-f1d4-46be-a5e3-2e062be97d2c",
-							"lineUid": "zdavrwze3dglcdc4ggdbqe9l",
 							"runtimeMs": 3000,
 							"default": true,
-							"ui": "simple"
+							"ui": "simple",
+							"line": {
+								"uid": "zdavrwze3dglcdc4ggdbqe9l",
+								"title": "Gather Stardust",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "ztf8mcs314qd9ovmuhfraobc"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "bn7yyx7d7jvcj92scsy1hn0d",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "zdavrwze3dglcdc4ggdbqe9l",
-						"title": "Gather Stardust",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "ztf8mcs314qd9ovmuhfraobc"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "bn7yyx7d7jvcj92scsy1hn0d",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"b897c0suzje4oamtcvpefx1b": {
 				"uid": "b897c0suzje4oamtcvpefx1b",
@@ -47507,32 +47533,31 @@
 					"lines": [
 						{
 							"uid": "de1c4890-ae5c-4417-ae09-63c4ea69ec32",
-							"lineUid": "na2kzh2thpxpe6d0fwvpafni",
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "na2kzh2thpxpe6d0fwvpafni",
+								"title": "Copyists' Workroom",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "b5svse536a9ltyz74wqo3wig"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "na2kzh2thpxpe6d0fwvpafni",
-						"title": "Copyists' Workroom",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "b5svse536a9ltyz74wqo3wig"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "r9h4zufzrhvqtalr9acz1qov",
 						"title": "Slide Closed In Place",
@@ -47907,32 +47932,31 @@
 					"lines": [
 						{
 							"uid": "d971a5e2-22d2-4b86-b67d-9f236f5777a3",
-							"lineUid": "aeqfc7s3crixsvjtm5y86m38",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "aeqfc7s3crixsvjtm5y86m38",
+								"title": "Follow The Living Roots",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "aeqfc7s3crixsvjtm5y86m38",
-						"title": "Follow The Living Roots",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "aaiw8nqguzmimhmskdhcouco"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "11accbcf7165cdc78fd24da2",
 						"title": "Drop dragged Self",
@@ -48517,7 +48541,8 @@
 					"lines": [
 						{
 							"lineUid": "hcporterdrift1791303490573",
-							"weight": 1
+							"weight": 1,
+							"available": "b94efa09-dfab-5735-8601-afcd21ed2a63"
 						}
 					]
 				},
@@ -48533,8 +48558,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "b94efa09-dfab-5735-8601-afcd21ed2a63"
+						}
 					},
 					{
 						"uid": "yj78tmnqe8ohqedpeajymml1",
@@ -48804,32 +48828,31 @@
 					"lines": [
 						{
 							"uid": "5eda6c9a-ae62-48f5-8332-488c37d0e05a",
-							"lineUid": "zxweqiuj75fmbtuofjr0ctri",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "zxweqiuj75fmbtuofjr0ctri",
+								"title": "Enter",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "zxweqiuj75fmbtuofjr0ctri",
-						"title": "Enter",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "72f63131742be81a3dcb3e92",
 						"title": "Drop dragged Self",
@@ -48897,134 +48920,130 @@
 					"lines": [
 						{
 							"uid": "e67644fa-030d-4c7b-919d-9838c717d280",
-							"lineUid": "iqrax7wcpm34he57x77rrpk6",
 							"artwork": "chomc021ag0iyg6q7l3kuag5",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "iqrax7wcpm34he57x77rrpk6",
+								"title": "Prepare Red Pigment Jar",
+								"description": "Fill one empty jar with dry red chromatic powder.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gkblgoz7p443n3tocm8j8fl9",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "c517157a-07f8-4042-b211-fd4ebb90ac88",
-							"lineUid": "kytmkz2a6eh0udkj8fj13yd3",
 							"artwork": "wvnef23gz4hle2st2osh7cts",
 							"runtimeMs": 1000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "kytmkz2a6eh0udkj8fj13yd3",
+								"title": "Prepare Green Pigment Jar",
+								"description": "Fill one empty jar with dry green chromatic powder.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "g3uab16p1vf8fuutq1xgbo3k",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "fd35da88-f7f4-4ab8-a94d-c32a24d953a7",
-							"lineUid": "v9eaaoi6f5clwcwn9dror0xv",
 							"artwork": "gwglbzpzzswa3yvkbqw5fkuo",
 							"runtimeMs": 1000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "v9eaaoi6f5clwcwn9dror0xv",
+								"title": "Prepare Blue Pigment Jar",
+								"description": "Fill one empty jar with dry blue chromatic powder.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "f5w2n7a8dtdui2vbl4otj4gi",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "iqrax7wcpm34he57x77rrpk6",
-						"title": "Prepare Red Pigment Jar",
-						"description": "Fill one empty jar with dry red chromatic powder.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gkblgoz7p443n3tocm8j8fl9",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "kytmkz2a6eh0udkj8fj13yd3",
-						"title": "Prepare Green Pigment Jar",
-						"description": "Fill one empty jar with dry green chromatic powder.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "g3uab16p1vf8fuutq1xgbo3k",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "v9eaaoi6f5clwcwn9dror0xv",
-						"title": "Prepare Blue Pigment Jar",
-						"description": "Fill one empty jar with dry blue chromatic powder.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "f5w2n7a8dtdui2vbl4otj4gi",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"cqudjtfytajmihej8now2lve": {
 				"uid": "cqudjtfytajmihej8now2lve",
@@ -49073,32 +49092,31 @@
 					"lines": [
 						{
 							"uid": "50643637-8f32-4147-9e51-83a4d6b81379",
-							"lineUid": "x5h29eeh0kat9zae4boil281",
 							"artwork": "gy31li90dplabl5g5lmfzwmc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "x5h29eeh0kat9zae4boil281",
+								"title": "Return To The Ritual Garden",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "x5h29eeh0kat9zae4boil281",
-						"title": "Return To The Ritual Garden",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "aaiw8nqguzmimhmskdhcouco"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "e82d2d535859bfa6d8fc1e56",
 						"title": "Drop dragged Self",
@@ -50723,31 +50741,30 @@
 					"lines": [
 						{
 							"uid": "4d61c02c-e2cb-4f0e-b3cb-5eb6f294fe4a",
-							"lineUid": "b2vdq1e80hmf24n0xczaud51",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "b2vdq1e80hmf24n0xczaud51",
+								"title": "Go Through",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rdq9mjf7q8n5a2c5s78w1lvi"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "b2vdq1e80hmf24n0xczaud51",
-						"title": "Go Through",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rdq9mjf7q8n5a2c5s78w1lvi"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "69fd89a21b0500e405f69974",
 						"title": "Drop dragged Self",
@@ -51570,7 +51587,8 @@
 					"lines": [
 						{
 							"lineUid": "g7xdibw9vwmknepyp0gkpg0v",
-							"weight": 1
+							"weight": 1,
+							"available": "24be3989-d125-5fcb-89a0-04f71f50a183"
 						}
 					]
 				},
@@ -51609,8 +51627,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "24be3989-d125-5fcb-89a0-04f71f50a183"
+						}
 					},
 					{
 						"uid": "cb4f04a403eff99330fa953d",
@@ -51809,32 +51826,31 @@
 					"lines": [
 						{
 							"uid": "86da9041-503b-4773-98c5-ab6c51f4e8e9",
-							"lineUid": "an3tna646y7u2e8yvt04lmwm",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "an3tna646y7u2e8yvt04lmwm",
+								"title": "Return To The Clearing",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "1ddb68e4-065e-4d57-8430-41505811798c"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "an3tna646y7u2e8yvt04lmwm",
-						"title": "Return To The Clearing",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "1ddb68e4-065e-4d57-8430-41505811798c"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "48ba2a642faa21338ee0c94e",
 						"title": "Drop dragged Self",
@@ -52501,32 +52517,31 @@
 					"lines": [
 						{
 							"uid": "7b10535e-0805-4313-9657-470b152e89f4",
-							"lineUid": "nb2t344kojjxmeiflid53i9f",
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "nb2t344kojjxmeiflid53i9f",
+								"title": "Back To The Reading Hall",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "nb2t344kojjxmeiflid53i9f",
-						"title": "Back To The Reading Hall",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "wfm15xzzaca7cafliozhb5ue"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "432572a406ee0a25b25fe708",
 						"title": "Drop dragged Self",
@@ -52580,32 +52595,31 @@
 					"lines": [
 						{
 							"uid": "2776ee20-6c05-4fbe-bafc-feb26546b646",
-							"lineUid": "pjgfwnt44o0v7lgcrv6kyygo",
 							"artwork": "gy31li90dplabl5g5lmfzwmc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "pjgfwnt44o0v7lgcrv6kyygo",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "pjgfwnt44o0v7lgcrv6kyygo",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "88397d3d2c2c77ebc179a403",
 						"title": "Drop dragged Self",
@@ -52973,32 +52987,31 @@
 					"lines": [
 						{
 							"uid": "f111836e-31b9-4e9e-9191-a28dde9156a8",
-							"lineUid": "gnngd1fpoj6bq69rwehrk4wz",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "gnngd1fpoj6bq69rwehrk4wz",
+								"title": "Return To The Workshop",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "gnngd1fpoj6bq69rwehrk4wz",
-						"title": "Return To The Workshop",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "5720f520bb89029e20a8c32d",
 						"title": "Drop dragged Self",
@@ -54557,51 +54570,49 @@
 					"lines": [
 						{
 							"uid": "1ef200f7-360b-4231-95e6-6743d87d8d6f",
-							"lineUid": "bjniv3k333nlfadx2jkdzpe0",
 							"artwork": "lj7knamqqwab4z345sz9dbjl",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "734ca05c-2469-5f5f-be6d-3b78b4bd770e",
+							"line": {
+								"uid": "bjniv3k333nlfadx2jkdzpe0",
+								"title": "Fill A Bucket",
+								"description": "Open the water valve and bring one empty bucket. The pump fills it in one second.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "omfco2p3qzskyd22d1b9xlzf"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hasrssd49ip74w13a6ee20q9",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "bjniv3k333nlfadx2jkdzpe0",
-						"title": "Fill A Bucket",
-						"description": "Open the water valve and bring one empty bucket. The pump fills it in one second.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "omfco2p3qzskyd22d1b9xlzf"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hasrssd49ip74w13a6ee20q9",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "734ca05c-2469-5f5f-be6d-3b78b4bd770e"
-					}
-				]
+				"lines": []
 			},
 			"fgiqj2lpusuajmymdanyree3": {
 				"uid": "fgiqj2lpusuajmymdanyree3",
@@ -54635,29 +54646,28 @@
 					"lines": [
 						{
 							"uid": "1526b6b9-b5ef-4b5f-a2ed-f8ca128b33dc",
-							"lineUid": "sy7godv7tz9e6esv25j699o6",
 							"artwork": "ptmlszumvi6k7fsgfosvnb07",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "sy7godv7tz9e6esv25j699o6",
+								"title": "Return Outside",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": "previous"
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "sy7godv7tz9e6esv25j699o6",
-						"title": "Return Outside",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": "previous"
-								}
-							]
-						}
-					},
 					{
 						"uid": "6532dc59b779b9dbcb5c5fce",
 						"title": "Drop dragged Self",
@@ -54840,106 +54850,103 @@
 					"lines": [
 						{
 							"uid": "4ae7fea5-eeea-454a-b01f-4a71128ec4b9",
-							"lineUid": "rdkgy6dzm1k96m7d75mhssn9",
 							"artwork": "g581xbcvpj43gwti12gelt6n",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "ebf4db56-e825-5678-8ad6-8fa6af02b544"
+							"visible": "ebf4db56-e825-5678-8ad6-8fa6af02b544",
+							"line": {
+								"uid": "rdkgy6dzm1k96m7d75mhssn9",
+								"title": "Draw Chromatic Scriptorium Blueprint",
+								"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "59326d13-78d4-449b-a2d0-221f6ba5528e",
-							"lineUid": "mnakg8rhupqywywj93bpd6n4",
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "9ca75cd1-289b-5037-b3dd-6e27e35e94b2"
+							"visible": "9ca75cd1-289b-5037-b3dd-6e27e35e94b2",
+							"line": {
+								"uid": "mnakg8rhupqywywj93bpd6n4",
+								"title": "Build Archaeologist",
+								"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iszn1fip4o7hp3555zedw80g",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "rdkgy6dzm1k96m7d75mhssn9",
-						"title": "Draw Chromatic Scriptorium Blueprint",
-						"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qd5ha5zxl5twv94yaphc27sp"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "mnakg8rhupqywywj93bpd6n4",
-						"title": "Build Archaeologist",
-						"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iszn1fip4o7hp3555zedw80g",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"flf9lqonxme3rftvrncb93yy": {
 				"uid": "flf9lqonxme3rftvrncb93yy",
@@ -55279,32 +55286,31 @@
 					"lines": [
 						{
 							"uid": "6f4c13d3-e769-4e98-a668-21c4b6880d6c",
-							"lineUid": "etfabcl4qv81v2ywohpn69xy",
 							"artwork": "a6p5c0wnfflze3aobaqib7zg",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "etfabcl4qv81v2ywohpn69xy",
+								"title": "Return To The Waiting Room",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "etfabcl4qv81v2ywohpn69xy",
-						"title": "Return To The Waiting Room",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "d9de1t0x98u12ggrguh32ooc"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "ab5c936c5bb003a235f587b5",
 						"title": "Drop dragged Self",
@@ -57714,32 +57720,31 @@
 					"lines": [
 						{
 							"uid": "308880b8-7090-4164-8176-bb6cc6aeeb35",
-							"lineUid": "xcw0ll1y7299q654n47rh7c6",
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "xcw0ll1y7299q654n47rh7c6",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "xcw0ll1y7299q654n47rh7c6",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "de16cf37fcaffc4b9121e3e4",
 						"title": "Drop dragged Self",
@@ -57915,32 +57920,31 @@
 					"lines": [
 						{
 							"uid": "2082a171-e6e9-4f58-a25a-5099d78c070c",
-							"lineUid": "bsdudghap8y1xf8805uedc2z",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "bsdudghap8y1xf8805uedc2z",
+								"title": "Enter The Next Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "bsdudghap8y1xf8805uedc2z",
-						"title": "Enter The Next Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "b90ac2961e8bc1053936ae60",
 						"title": "Drop dragged Self",
@@ -57979,49 +57983,47 @@
 					"lines": [
 						{
 							"uid": "594dd4a5-54dd-4578-aca6-331acf6ff34f",
-							"lineUid": "l3hx5x6ipc48ork1feqjiueb",
 							"artwork": "y3aew2l2wokj1ihz6nh2hohn",
 							"runtimeMs": 3000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "l3hx5x6ipc48ork1feqjiueb",
+								"title": "Saw Planks",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "djk61p51hmr1p93h07wb6968",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "l3hx5x6ipc48ork1feqjiueb",
-						"title": "Saw Planks",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "djk61p51hmr1p93h07wb6968",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"h617a3axy9idgi61vbnjuq9n": {
 				"uid": "h617a3axy9idgi61vbnjuq9n",
@@ -58794,7 +58796,8 @@
 					"lines": [
 						{
 							"lineUid": "833ec183-9ef1-4448-aad4-c06c635d1234",
-							"weight": 1
+							"weight": 1,
+							"available": "5f71c3ad-6a26-4e67-a099-91a70557830f"
 						}
 					]
 				},
@@ -58804,35 +58807,34 @@
 					"lines": [
 						{
 							"uid": "324c3e3e-459d-4770-9043-98ffcc2c044d",
-							"lineUid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
+								"title": "Ask For A Feather",
+								"description": "Ask politely. The magpie shares a feather.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
-						"title": "Ask For A Feather",
-						"description": "Ask politely. The magpie shares a feather.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kyzzcr48eoouxuhx2785j5qc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "7857343c80402a3ec2e0d47d",
 						"title": "Remove dragged Item",
@@ -59012,8 +59014,7 @@
 									"type": "lock"
 								}
 							]
-						},
-						"available": "5f71c3ad-6a26-4e67-a099-91a70557830f"
+						}
 					}
 				]
 			},
@@ -59124,32 +59125,31 @@
 					"lines": [
 						{
 							"uid": "7d421743-fa72-4a5b-b386-d8736cc77d80",
-							"lineUid": "gusrm1h3rxlvsyjtuvldpkim",
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "gusrm1h3rxlvsyjtuvldpkim",
+								"title": "Climb To The Nursery",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "a7fehnu101zvy5j5cq9qkk8f"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "gusrm1h3rxlvsyjtuvldpkim",
-						"title": "Climb To The Nursery",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "a7fehnu101zvy5j5cq9qkk8f"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "f986d4592194c3b8d2a5529f",
 						"title": "Drop dragged Self",
@@ -59203,32 +59203,31 @@
 					"lines": [
 						{
 							"uid": "e161c518-91a8-4fdd-abef-f94940c38af8",
-							"lineUid": "uwn81294lu57eu5whhqemjm3",
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "uwn81294lu57eu5whhqemjm3",
+								"title": "Take The Servants' Stair Home",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "uwn81294lu57eu5whhqemjm3",
-						"title": "Take The Servants' Stair Home",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "5b688dfd82dbefcfc79b0ab5",
 						"title": "Drop dragged Self",
@@ -59829,7 +59828,8 @@
 					"lines": [
 						{
 							"lineUid": "zypqsf3kfp0k9lwxkq9u694t",
-							"weight": 1
+							"weight": 1,
+							"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
 						}
 					]
 				},
@@ -59845,8 +59845,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
+						}
 					},
 					{
 						"uid": "710e35cf325bd7793a744450",
@@ -60031,31 +60030,30 @@
 					"lines": [
 						{
 							"uid": "26ec3292-5a78-4212-8f95-01863328a8ab",
-							"lineUid": "zsx9ypezmrj7aode5pgd1szk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "zsx9ypezmrj7aode5pgd1szk",
+								"title": "Go Through The Passage",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "zsx9ypezmrj7aode5pgd1szk",
-						"title": "Go Through The Passage",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "585491e5b23de6fd461e73e2",
 						"title": "Drop dragged Self",
@@ -60168,32 +60166,31 @@
 					"lines": [
 						{
 							"uid": "7bbc9a56-d845-462e-9c69-0f81646bddfc",
-							"lineUid": "tpdrokb0zm6p1is9mdv41p3n",
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "tpdrokb0zm6p1is9mdv41p3n",
+								"title": "Return To Homeland",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "tpdrokb0zm6p1is9mdv41p3n",
-						"title": "Return To Homeland",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "92ec37ef0e49ad2c25d282b6",
 						"title": "Drop dragged Self",
@@ -62590,523 +62587,513 @@
 					"lines": [
 						{
 							"uid": "5e3773cd-508e-4516-a431-431ef5e4c025",
-							"lineUid": "u168q7j5ihmoc6k1odui3gdf",
 							"artwork": "z5r0dii13tqm1r2jssc8avlc",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3"
+							"visible": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3",
+							"line": {
+								"uid": "u168q7j5ihmoc6k1odui3gdf",
+								"title": "Trace The Western Observatory",
+								"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "pz24h2xjelsaayvwauha3bsq"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "pajqk8h3a7ormf8no4dnie3d",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "45c66dba-55fa-44e4-9d93-19ec79e814ae",
-							"lineUid": "s3ktszyu8yfmgjrooyomsnwk",
 							"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a"
+							"visible": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a",
+							"line": {
+								"uid": "s3ktszyu8yfmgjrooyomsnwk",
+								"title": "Trace The Overgrown Shrine",
+								"description": "Study the Observatory Insight Token to reveal this entrance here. The token stays with you. Restoring the entrance leads to the same preserved rooms.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "pnnmvoacojy2a5z31fz4m13u"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "q0lku9x86y32q801n8cm8mwj",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "dad0e050-bfa8-42c1-a5b9-a02b47f34921",
-							"lineUid": "lrl4norhxesbyg3yvx2rlwju",
 							"artwork": "ybn6o91nfymlezjin6b797qm",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b"
+							"visible": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b",
+							"line": {
+								"uid": "lrl4norhxesbyg3yvx2rlwju",
+								"title": "Trace The Courtyard Cistern — Blooming Token",
+								"description": "Follow the Blooming Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "jitv527kiwjyym0f8tzsnka1"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kqvmlurf1rvr5s476uwa1jma",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "d8d6de72-e5a3-4067-a168-48582a7a3e41",
-							"lineUid": "ec4zy6qusynla09ct9j876dx",
 							"artwork": "m3ykyimbh3jvodugon1cqec2",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "d5f014b4-b4a6-5382-97ab-fd726960ee8a"
+							"visible": "d5f014b4-b4a6-5382-97ab-fd726960ee8a",
+							"line": {
+								"uid": "ec4zy6qusynla09ct9j876dx",
+								"title": "Trace The Abandoned Mine",
+								"description": "Bring the Cistern Survey Tablet and Cistern Insight Token to trace the mine. The tablet becomes part of the survey and is consumed; your token is returned.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "mc4kwaldcaollk0n6umye390"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "wyhrb29r7pxsu51zeowewzwk"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "zsphlpeasn7zdjijechhq66l",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "a8ad897e-ee4b-429e-bd4b-51ff57da872e",
-							"lineUid": "jbu4vxagglsupgx2gpw3f8o0",
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "fc97bdc6-d201-574e-bda9-17dc40e3093a"
+							"visible": "fc97bdc6-d201-574e-bda9-17dc40e3093a",
+							"line": {
+								"uid": "jbu4vxagglsupgx2gpw3f8o0",
+								"title": "Trace The Forgotten Library — Mine Token",
+								"description": "Study the Mine Insight Token to trace the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "d88952d6-3007-4f58-8787-f1f73ba4cb2d",
-							"lineUid": "k5g6qfols90r1rbqlbjupsxb",
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "473fdfee-c625-5c7a-9ffc-5d15f16ed354"
+							"visible": "473fdfee-c625-5c7a-9ffc-5d15f16ed354",
+							"line": {
+								"uid": "k5g6qfols90r1rbqlbjupsxb",
+								"title": "Trace The Haunted Castle",
+								"description": "Use the recovered survey journal to locate the Haunted Castle. The Archaeologist keeps the journal; your Library Insight Token stays with you.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "umz6u56az3xyx4lhjt6doks1"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "njlpjy4rrbdxi07ersu508b0",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "e74eec5c-ad13-48cc-8370-aae2d2dac330",
-							"lineUid": "aol060paqx8sdalne4ovsl1g",
 							"artwork": "ybn6o91nfymlezjin6b797qm",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "f0122754-5cc5-5535-a138-30ca6a619786"
+							"visible": "f0122754-5cc5-5535-a138-30ca6a619786",
+							"line": {
+								"uid": "aol060paqx8sdalne4ovsl1g",
+								"title": "Trace The Courtyard Cistern — Scorched Token",
+								"description": "Follow the Scorched Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "otjpdkdjtej8seuwp74npy7b"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kqvmlurf1rvr5s476uwa1jma",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "33864d90-afcc-40f6-a9e1-7f20fc8b21a2",
-							"lineUid": "yemzpt1ph6xmf167909kfmwt",
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "93332c4e-af4e-5a38-bd17-31c1216a6756"
+							"visible": "93332c4e-af4e-5a38-bd17-31c1216a6756",
+							"line": {
+								"uid": "yemzpt1ph6xmf167909kfmwt",
+								"title": "Trace The Forgotten Library — Sooty Mine Token",
+								"description": "The sooty record still points to the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "dg4vygy4tv28a946htvjr7hp"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "2bd0e296-6480-4583-8a13-0747a3a01c12",
-							"lineUid": "cnnvanhe17jeq24nermaredj",
 							"artwork": "i8fxf80chlz9hv82jshiwdpo",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "d2fee078-e90f-56d4-9e8e-db0816b6b956"
+							"visible": "d2fee078-e90f-56d4-9e8e-db0816b6b956",
+							"line": {
+								"uid": "cnnvanhe17jeq24nermaredj",
+								"title": "Survey The Homeward Crossing",
+								"description": "Lend the Spectral Family Seal to mark the foundations. The seal is returned, together with a guide to the materials and new workings in the places you explored.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+											},
+											"distance": "any"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											},
+											"subject": "item",
+											"itemUid": "kyp9usamqq2rmwqboium41je",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 11,
+												"y": 4
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											},
+											"subject": "item",
+											"itemUid": "b6hbnsr7xodr1h8gw2j242dp",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 12,
+												"y": 4
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+											},
+											"subject": "item",
+											"itemUid": "adl1gsqvtyvbiz2a7751ipxk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 9,
+												"y": 3
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+											},
+											"subject": "item",
+											"itemUid": "h36n27lsheo8bqqr3cbwiw1w",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 9,
+												"y": 4
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+											},
+											"subject": "item",
+											"itemUid": "j1r3ltqp4hpq3gbazgrydnks",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 9,
+												"y": 0
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+											},
+											"subject": "item",
+											"itemUid": "lydngcvceycqyhrgpc0q7adm",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 8,
+												"y": 0
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+											},
+											"subject": "item",
+											"itemUid": "xn96zqtiiywcsc17bztbfuim",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 7,
+												"y": 2
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "u168q7j5ihmoc6k1odui3gdf",
-						"title": "Trace The Western Observatory",
-						"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "pz24h2xjelsaayvwauha3bsq"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "pajqk8h3a7ormf8no4dnie3d",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "s3ktszyu8yfmgjrooyomsnwk",
-						"title": "Trace The Overgrown Shrine",
-						"description": "Study the Observatory Insight Token to reveal this entrance here. The token stays with you. Restoring the entrance leads to the same preserved rooms.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "pnnmvoacojy2a5z31fz4m13u"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "q0lku9x86y32q801n8cm8mwj",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "lrl4norhxesbyg3yvx2rlwju",
-						"title": "Trace The Courtyard Cistern — Blooming Token",
-						"description": "Follow the Blooming Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "jitv527kiwjyym0f8tzsnka1"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kqvmlurf1rvr5s476uwa1jma",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "ec4zy6qusynla09ct9j876dx",
-						"title": "Trace The Abandoned Mine",
-						"description": "Bring the Cistern Survey Tablet and Cistern Insight Token to trace the mine. The tablet becomes part of the survey and is consumed; your token is returned.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "mc4kwaldcaollk0n6umye390"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "wyhrb29r7pxsu51zeowewzwk"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "zsphlpeasn7zdjijechhq66l",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "jbu4vxagglsupgx2gpw3f8o0",
-						"title": "Trace The Forgotten Library — Mine Token",
-						"description": "Study the Mine Insight Token to trace the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "k5g6qfols90r1rbqlbjupsxb",
-						"title": "Trace The Haunted Castle",
-						"description": "Use the recovered survey journal to locate the Haunted Castle. The Archaeologist keeps the journal; your Library Insight Token stays with you.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "umz6u56az3xyx4lhjt6doks1"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "njlpjy4rrbdxi07ersu508b0",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "aol060paqx8sdalne4ovsl1g",
-						"title": "Trace The Courtyard Cistern — Scorched Token",
-						"description": "Follow the Scorched Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "otjpdkdjtej8seuwp74npy7b"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kqvmlurf1rvr5s476uwa1jma",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "yemzpt1ph6xmf167909kfmwt",
-						"title": "Trace The Forgotten Library — Sooty Mine Token",
-						"description": "The sooty record still points to the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "dg4vygy4tv28a946htvjr7hp"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "cnnvanhe17jeq24nermaredj",
-						"title": "Survey The Homeward Crossing",
-						"description": "Lend the Spectral Family Seal to mark the foundations. The seal is returned, together with a guide to the materials and new workings in the places you explored.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
-									},
-									"distance": "any"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									},
-									"subject": "item",
-									"itemUid": "kyp9usamqq2rmwqboium41je",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 11,
-										"y": 4
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									},
-									"subject": "item",
-									"itemUid": "b6hbnsr7xodr1h8gw2j242dp",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 12,
-										"y": 4
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
-									},
-									"subject": "item",
-									"itemUid": "adl1gsqvtyvbiz2a7751ipxk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 9,
-										"y": 3
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
-									},
-									"subject": "item",
-									"itemUid": "h36n27lsheo8bqqr3cbwiw1w",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 9,
-										"y": 4
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
-									},
-									"subject": "item",
-									"itemUid": "j1r3ltqp4hpq3gbazgrydnks",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 9,
-										"y": 0
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
-									},
-									"subject": "item",
-									"itemUid": "lydngcvceycqyhrgpc0q7adm",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 8,
-										"y": 0
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
-									},
-									"subject": "item",
-									"itemUid": "xn96zqtiiywcsc17bztbfuim",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 7,
-										"y": 2
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ity0a4fafchmc7i0b7gyzq51": {
 				"uid": "ity0a4fafchmc7i0b7gyzq51",
@@ -63519,32 +63506,31 @@
 					"lines": [
 						{
 							"uid": "3ef18866-803c-477a-9d11-8e83c83d663e",
-							"lineUid": "pzet77ngmqc052tgyjdtc9e1",
 							"artwork": "u1ctpwcx8pkxpd7ddxek62vd",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "pzet77ngmqc052tgyjdtc9e1",
+								"title": "Open Backpack",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "inventory",
+												"spaceUid": "v1dkyp2kgsp1wzcsczw9q770"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "pzet77ngmqc052tgyjdtc9e1",
-						"title": "Open Backpack",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "inventory",
-										"spaceUid": "v1dkyp2kgsp1wzcsczw9q770"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "bc8b2ea9a133597c938b5d6f",
 						"title": "Drop dragged Self",
@@ -66126,31 +66112,30 @@
 					"lines": [
 						{
 							"uid": "49f123bb-e546-4bb8-b66a-77eba99f854b",
-							"lineUid": "k1nwpdtr8nvsbiy4u9vdgury",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "k1nwpdtr8nvsbiy4u9vdgury",
+								"title": "Follow the maintenance stair",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "k1nwpdtr8nvsbiy4u9vdgury",
-						"title": "Follow the maintenance stair",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "f6c203173f0a6fe7c4585869",
 						"title": "Drop dragged Self",
@@ -67380,29 +67365,27 @@
 					"lines": [
 						{
 							"uid": "93500f31-dba6-4a59-b07a-d3a4ffdef310",
-							"lineUid": "6994a213-701a-4821-989a-159d35b875b1",
 							"runtimeMs": 5000,
 							"default": true,
-							"ui": "simple"
+							"ui": "simple",
+							"line": {
+								"uid": "6994a213-701a-4821-989a-159d35b875b1",
+								"title": "Light",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "vhue4sj67wlczds0zze5x4mu"
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "6994a213-701a-4821-989a-159d35b875b1",
-						"title": "Light",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "vhue4sj67wlczds0zze5x4mu"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"l59667dtrn6g4ri3trl6neuk": {
 				"uid": "l59667dtrn6g4ri3trl6neuk",
@@ -68174,31 +68157,30 @@
 					"lines": [
 						{
 							"uid": "c6e33db4-7c29-4aa9-b667-7d390df0fe73",
-							"lineUid": "izj8iyh219vs854brhv9zauq",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "izj8iyh219vs854brhv9zauq",
+								"title": "Go Through",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "izj8iyh219vs854brhv9zauq",
-						"title": "Go Through",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "dop64hyuc7m0p78aokn60rg4"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "46d72543a15560b273930950",
 						"title": "Drop dragged Self",
@@ -68281,32 +68263,31 @@
 					"lines": [
 						{
 							"uid": "55d86a7d-eabf-4de0-81f4-345229f23192",
-							"lineUid": "ev310bo7qe1emwa79usb5ufm",
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ev310bo7qe1emwa79usb5ufm",
+								"title": "Return To The Previous Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "ev310bo7qe1emwa79usb5ufm",
-						"title": "Return To The Previous Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "18899e4809c24a056af0ecd2",
 						"title": "Drop dragged Self",
@@ -68679,32 +68660,31 @@
 					"lines": [
 						{
 							"uid": "5596274a-8af7-411a-84a9-995990a71b32",
-							"lineUid": "mp3aj0er8ztn44481i3iy16g",
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "mp3aj0er8ztn44481i3iy16g",
+								"title": "Return To The Previous Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "eea4ji6oldrvsey05chdy148"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "mp3aj0er8ztn44481i3iy16g",
-						"title": "Return To The Previous Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "eea4ji6oldrvsey05chdy148"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "40a7aed912a552afd3bcca31",
 						"title": "Drop dragged Self",
@@ -68842,32 +68822,31 @@
 					"lines": [
 						{
 							"uid": "09cbd1a5-5528-4ba7-8b10-6de1340ced14",
-							"lineUid": "g84yn8yoqi732j598xqu7yhd",
 							"artwork": "nl91nri8x85hn1nxz7z2mgwe",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "g84yn8yoqi732j598xqu7yhd",
+								"title": "Enter The Heart Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "g84yn8yoqi732j598xqu7yhd",
-						"title": "Enter The Heart Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "5c1c218a56e1b04e3c05586f",
 						"title": "Drop dragged Self",
@@ -68921,31 +68900,30 @@
 					"lines": [
 						{
 							"uid": "7f718155-0088-4d4a-83b5-6d9ff08aedeb",
-							"lineUid": "pq5vafb2ycj993szejj0m1b4",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "pq5vafb2ycj993szejj0m1b4",
+								"title": "Go Through",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "pq5vafb2ycj993szejj0m1b4",
-						"title": "Go Through",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "a31df26a56e25d6b065a386f",
 						"title": "Drop dragged Self",
@@ -69281,31 +69259,30 @@
 					"lines": [
 						{
 							"uid": "05b40b49-5b46-450f-ac04-c33793da4ed8",
-							"lineUid": "ncy70b5s6m97pdf0n5t63o7v",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ncy70b5s6m97pdf0n5t63o7v",
+								"title": "Return to Homeland",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "ncy70b5s6m97pdf0n5t63o7v",
-						"title": "Return to Homeland",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "d22fac707baf379b96a3a060",
 						"title": "Drop dragged Self",
@@ -69719,7 +69696,8 @@
 					"lines": [
 						{
 							"lineUid": "fu80io3np34fsrmpz6qgtaf3",
-							"weight": 1
+							"weight": 1,
+							"available": "0993a98c-ecdc-5c24-a433-9424b7bad8e9"
 						}
 					]
 				},
@@ -69735,8 +69713,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "0993a98c-ecdc-5c24-a433-9424b7bad8e9"
+						}
 					},
 					{
 						"uid": "b26b790bd78f4ea27b6ec11d",
@@ -69921,32 +69898,31 @@
 					"lines": [
 						{
 							"uid": "f7ed2c05-00cc-483a-919a-a0960646861a",
-							"lineUid": "wx2v1fdm0vy2loh1w6zylq4j",
 							"artwork": "cjtnxx7h4pzwyqur7f4xffua",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "wx2v1fdm0vy2loh1w6zylq4j",
+								"title": "Revisit The Overgrown Shrine",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "wx2v1fdm0vy2loh1w6zylq4j",
-						"title": "Revisit The Overgrown Shrine",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "eea3152dc05792128b39a9f2",
 						"title": "Drop dragged Self",
@@ -70421,32 +70397,31 @@
 					"lines": [
 						{
 							"uid": "3fa49e74-baf2-4854-a7f2-fdb418c6680e",
-							"lineUid": "xuo103hi16zeveab92c6na6i",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "xuo103hi16zeveab92c6na6i",
+								"title": "Return To The Root Antechamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "xuo103hi16zeveab92c6na6i",
-						"title": "Return To The Root Antechamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "ed837ed7e088bfe03602fe19",
 						"title": "Drop dragged Self",
@@ -70514,31 +70489,30 @@
 					"lines": [
 						{
 							"uid": "0bb4a096-af27-4e0e-8f08-23dde9894137",
-							"lineUid": "lnqvljsrjasne3f4ko4ky8pa",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "lnqvljsrjasne3f4ko4ky8pa",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "lnqvljsrjasne3f4ko4ky8pa",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "33fec984079daa8f0e04cbee",
 						"title": "Drop dragged Self",
@@ -70621,31 +70595,30 @@
 					"lines": [
 						{
 							"uid": "c4be08ca-2333-4c65-b800-0b124d25693d",
-							"lineUid": "rgcip1d96crh1g4yglazagoh",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "rgcip1d96crh1g4yglazagoh",
+								"title": "Enter Tess's Colour Galleries",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "eea4ji6oldrvsey05chdy148"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "rgcip1d96crh1g4yglazagoh",
-						"title": "Enter Tess's Colour Galleries",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "eea4ji6oldrvsey05chdy148"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "9ba7d606d4859f4c5165ce80",
 						"title": "Drop dragged Self",
@@ -70914,32 +70887,31 @@
 					"lines": [
 						{
 							"uid": "43ce03ef-c510-4847-b68c-3a5f43834ad8",
-							"lineUid": "s3wrj2yyzh0kpg82yg3beymh",
 							"artwork": "s48x7mq51n171wko41s9y89z",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "s3wrj2yyzh0kpg82yg3beymh",
+								"title": "Enter The Heart Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "s3wrj2yyzh0kpg82yg3beymh",
-						"title": "Enter The Heart Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "0c534d59c1ac74ec7c7e6381",
 						"title": "Drop dragged Self",
@@ -71206,10 +71178,30 @@
 					"lines": [
 						{
 							"uid": "77afe564-d65a-4ac5-862a-ef00a4cb456b",
-							"lineUid": "c273423a-a253-4f41-bc76-9720c802356a",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "c273423a-a253-4f41-bc76-9720c802356a",
+								"title": "Ask For A Feather",
+								"description": "Ask politely. The magpie shares a feather.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -71247,27 +71239,6 @@
 										}
 									],
 									"weight": 5
-								}
-							]
-						}
-					},
-					{
-						"uid": "c273423a-a253-4f41-bc76-9720c802356a",
-						"title": "Ask For A Feather",
-						"description": "Ask politely. The magpie shares a feather.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kyzzcr48eoouxuhx2785j5qc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
 								}
 							]
 						}
@@ -72529,32 +72500,31 @@
 					"lines": [
 						{
 							"uid": "3f7328c5-72a9-43e6-a19f-b9e528959d8b",
-							"lineUid": "tiiowm9l9zoerd7z3y4bd871",
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "tiiowm9l9zoerd7z3y4bd871",
+								"title": "Enter The Haunted Castle",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "tiiowm9l9zoerd7z3y4bd871",
-						"title": "Enter The Haunted Castle",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "ca6a2c55de67e6f8db2e4dfa",
 						"title": "Drop dragged Self",
@@ -72647,32 +72617,31 @@
 					"lines": [
 						{
 							"uid": "4ff26bdc-006e-4077-88b7-cebdad29ccd6",
-							"lineUid": "lhvffnvz5lmaruao3l0an17s",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "lhvffnvz5lmaruao3l0an17s",
+								"title": "Return To The Ritual Garden",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "lhvffnvz5lmaruao3l0an17s",
-						"title": "Return To The Ritual Garden",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "aaiw8nqguzmimhmskdhcouco"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
 						"title": "Scorched By The Altar Fire",
@@ -72879,31 +72848,30 @@
 					"lines": [
 						{
 							"uid": "4678712e-f209-453b-a0ba-3dddf522c2db",
-							"lineUid": "j21rxtxfxehdiue96ukyndoh",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "j21rxtxfxehdiue96ukyndoh",
+								"title": "Return to Homeland",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "j21rxtxfxehdiue96ukyndoh",
-						"title": "Return to Homeland",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "9b10cc3bec9cbc049b18eeaf",
 						"title": "Drop dragged Self",
@@ -74797,32 +74765,31 @@
 					"lines": [
 						{
 							"uid": "8f86fdfd-3d98-449e-8e8e-3b553e3119b8",
-							"lineUid": "awhom8p74fr1xjj1cyamvxk0",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "awhom8p74fr1xjj1cyamvxk0",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "awhom8p74fr1xjj1cyamvxk0",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "120233468b09015f1e838504",
 						"title": "Drop dragged Self",
@@ -74983,7 +74950,6 @@
 					"lines": [
 						{
 							"uid": "f8838fd6-e1ed-49c8-b480-7a431f6ef1a7",
-							"lineUid": "m0l8eyk9w67kkxuabylhxt1h",
 							"artwork": "u2kdrn807bocioei9pxtd7ip",
 							"runtimeMs": 8000,
 							"default": true,
@@ -74998,79 +74964,78 @@
 										"multiplier": 0.8
 									}
 								}
-							]
+							],
+							"line": {
+								"uid": "m0l8eyk9w67kkxuabylhxt1h",
+								"title": "Write And Fold The Sheets",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "s5o637svnunfledxtfm6he38"
+											},
+											"distance": "any"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+											},
+											"distance": "any"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "yd45r8m2aa6f2hm51upbol0a"
+											},
+											"distance": "any"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "fe25kyt448lzwkj63qu2e2ct",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vv6sozq9vww3c8si9wo7trcv",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "m0l8eyk9w67kkxuabylhxt1h",
-						"title": "Write And Fold The Sheets",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "s5o637svnunfledxtfm6he38"
-									},
-									"distance": "any"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "b091dqrb1h3nql4xxscpo6jw"
-									},
-									"distance": "any"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "yd45r8m2aa6f2hm51upbol0a"
-									},
-									"distance": "any"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "fe25kyt448lzwkj63qu2e2ct",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vv6sozq9vww3c8si9wo7trcv",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"oc68ziizt8bwt921jrctb1i1": {
 				"uid": "oc68ziizt8bwt921jrctb1i1",
@@ -76841,116 +76806,113 @@
 					"lines": [
 						{
 							"uid": "01f805dc-afc8-4564-b1c4-d1605e48291b",
-							"lineUid": "etc1lhn3dh1rubtpemw5yb0m",
 							"artwork": "q46dnmtcmkegnqp78gmk8yep",
 							"runtimeMs": 2000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "etc1lhn3dh1rubtpemw5yb0m",
+								"title": "Dress A Marble Block",
+								"description": "Shape one piece of marble into a building block. You keep the stone chisel.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "rpt5v5x0id9eiafcpk9b6iht"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "judstktjxv01b1qwipsfb2qh",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "1d04e80d-53df-469f-a56a-75884f22c24f",
-							"lineUid": "pc9nl12y1ekeg8kw2m9qkhi9",
 							"artwork": "a0xoxra049nx01pkp33m09z0",
 							"runtimeMs": 1200,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "pc9nl12y1ekeg8kw2m9qkhi9",
+								"title": "Sort Mica From Tailings",
+								"description": "Brush through one heap of mineral tailings to recover silvery mica sheets. The feather duster is returned.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "gw5laxb4icfde62f9gaqeafe"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "etc1lhn3dh1rubtpemw5yb0m",
-						"title": "Dress A Marble Block",
-						"description": "Shape one piece of marble into a building block. You keep the stone chisel.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "rpt5v5x0id9eiafcpk9b6iht"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "judstktjxv01b1qwipsfb2qh",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "pc9nl12y1ekeg8kw2m9qkhi9",
-						"title": "Sort Mica From Tailings",
-						"description": "Brush through one heap of mineral tailings to recover silvery mica sheets. The feather duster is returned.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "gw5laxb4icfde62f9gaqeafe"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"p9humgc2zdsxdaxheoi8zbtv": {
 				"uid": "p9humgc2zdsxdaxheoi8zbtv",
@@ -77171,31 +77133,30 @@
 					"lines": [
 						{
 							"uid": "9f588adc-8e57-4070-8b19-483345afc5c5",
-							"lineUid": "ihd30bqooyyla5f61vnszgjd",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ihd30bqooyyla5f61vnszgjd",
+								"title": "Enter The Western Observatory",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "ihd30bqooyyla5f61vnszgjd",
-						"title": "Enter The Western Observatory",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "dop64hyuc7m0p78aokn60rg4"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "6685fc3d2bff8b3f1f976db7",
 						"title": "Drop dragged Self",
@@ -77250,31 +77211,30 @@
 					"lines": [
 						{
 							"uid": "d32ac575-227b-4947-8118-67e6f945b425",
-							"lineUid": "so5oxbqljacozcuqptskhbgt",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "so5oxbqljacozcuqptskhbgt",
+								"title": "Enter The Survey Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "so5oxbqljacozcuqptskhbgt",
-						"title": "Enter The Survey Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "d0dfa553dae4b98a3c1733f8",
 						"title": "Drop dragged Self",
@@ -77342,31 +77302,30 @@
 					"lines": [
 						{
 							"uid": "f420927e-0327-4e89-a219-732c6503863c",
-							"lineUid": "sksp4p880ka308ehdjimf878",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "sksp4p880ka308ehdjimf878",
+								"title": "Follow the maintenance stair",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "d40j8hycdsiyontbqenr6haz"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "sksp4p880ka308ehdjimf878",
-						"title": "Follow the maintenance stair",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "d40j8hycdsiyontbqenr6haz"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "e5dd1bee2f1cc3d305edce33",
 						"title": "Drop dragged Self",
@@ -77984,32 +77943,31 @@
 					"lines": [
 						{
 							"uid": "b2faf78e-bc46-4547-a1fd-d67bc2f474f0",
-							"lineUid": "bd27vfynuglnfal965x76icb",
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "bd27vfynuglnfal965x76icb",
+								"title": "Back To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "bd27vfynuglnfal965x76icb",
-						"title": "Back To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "676fdcb782bdcff51865657f",
 						"title": "Drop dragged Self",
@@ -78145,32 +78103,31 @@
 					"lines": [
 						{
 							"uid": "caed90e3-ab75-4455-814d-18f841ace307",
-							"lineUid": "z9nlaohzbwcqepx4bp6y47pr",
 							"artwork": "a6p5c0wnfflze3aobaqib7zg",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "z9nlaohzbwcqepx4bp6y47pr",
+								"title": "Enter The Underworld",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "z9nlaohzbwcqepx4bp6y47pr",
-						"title": "Enter The Underworld",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "d9de1t0x98u12ggrguh32ooc"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "17d7477adbc178f5cbcf88cf",
 						"title": "Drop dragged Self",
@@ -78630,32 +78587,31 @@
 					"lines": [
 						{
 							"uid": "eea4a314-f295-4da6-a04c-b74ee73d071a",
-							"lineUid": "n98xwzd3c7fnxunqjzide0mh",
 							"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "n98xwzd3c7fnxunqjzide0mh",
+								"title": "Enter The Overgrown Shrine",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "n98xwzd3c7fnxunqjzide0mh",
-						"title": "Enter The Overgrown Shrine",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "7db867a2cd3e8de23668c8c2",
 						"title": "Drop dragged Self",
@@ -79985,161 +79941,157 @@
 					"lines": [
 						{
 							"uid": "05a3b4ca-7209-4c17-9625-1df036a5df4f",
-							"lineUid": "oiqlk9ph0i1d8q961dm2bkai",
 							"artwork": "g581xbcvpj43gwti12gelt6n",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "8d9a393a-38e8-5f2b-af95-aab831ff1873"
+							"visible": "8d9a393a-38e8-5f2b-af95-aab831ff1873",
+							"line": {
+								"uid": "oiqlk9ph0i1d8q961dm2bkai",
+								"title": "Draw Chromatic Scriptorium Blueprint",
+								"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "b91fe75e-2bc2-49e5-93b6-1c6fc78a6d19",
-							"lineUid": "q8d5dpr7yw9pj8vhqg5gmaqn",
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "3d9e5c8a-3c6a-57cf-a18e-9fecad8d243e"
+							"visible": "3d9e5c8a-3c6a-57cf-a18e-9fecad8d243e",
+							"line": {
+								"uid": "q8d5dpr7yw9pj8vhqg5gmaqn",
+								"title": "Build Archaeologist",
+								"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iszn1fip4o7hp3555zedw80g",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "3e051e8a-f0a5-412d-acdb-93ed041fbff1",
-							"lineUid": "fi5n6mzu2mpoy0v4dkf4a65h",
 							"artwork": "f3990ydyquj0z69od5x5ixdf",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "9115c951-aa33-58c8-ac33-70e42fb7bb9d"
+							"visible": "9115c951-aa33-58c8-ac33-70e42fb7bb9d",
+							"line": {
+								"uid": "fi5n6mzu2mpoy0v4dkf4a65h",
+								"title": "Build Foundry",
+								"description": "Two stone blocks and one plank build a reusable foundry. Gold ore is needed only when you load it for smelting.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 2
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ns81fbze4lebi0ngvfyaoyao",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "oiqlk9ph0i1d8q961dm2bkai",
-						"title": "Draw Chromatic Scriptorium Blueprint",
-						"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qd5ha5zxl5twv94yaphc27sp"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "q8d5dpr7yw9pj8vhqg5gmaqn",
-						"title": "Build Archaeologist",
-						"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iszn1fip4o7hp3555zedw80g",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "fi5n6mzu2mpoy0v4dkf4a65h",
-						"title": "Build Foundry",
-						"description": "Two stone blocks and one plank build a reusable foundry. Gold ore is needed only when you load it for smelting.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 2
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ns81fbze4lebi0ngvfyaoyao",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"qumkdyy8xizwhvs28mdouy8v": {
 				"uid": "qumkdyy8xizwhvs28mdouy8v",
@@ -81346,31 +81298,30 @@
 					"lines": [
 						{
 							"uid": "fad18d31-c435-4e68-afc1-7dd298dee540",
-							"lineUid": "xayl3n35tnqhgaz7w9wbhcnx",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "xayl3n35tnqhgaz7w9wbhcnx",
+								"title": "Return To The Fossil Gallery",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "xayl3n35tnqhgaz7w9wbhcnx",
-						"title": "Return To The Fossil Gallery",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "f014063f3c8ca4c8e628f083",
 						"title": "Drop dragged Self",
@@ -81811,32 +81762,31 @@
 					"lines": [
 						{
 							"uid": "c52acf73-6a90-4811-80aa-d0cb7bab7616",
-							"lineUid": "gg9bmby2nlp8xqf8io0pp1oe",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "gg9bmby2nlp8xqf8io0pp1oe",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "gg9bmby2nlp8xqf8io0pp1oe",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "71076a943e4943df584ce2af",
 						"title": "Drop dragged Self",
@@ -81914,32 +81864,31 @@
 					"lines": [
 						{
 							"uid": "d06035c0-07f6-44b5-af75-92ae8bc9194b",
-							"lineUid": "sh16sxp5b2emwarqopsg021z",
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "sh16sxp5b2emwarqopsg021z",
+								"title": "Open Sliding Bookcase",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "sh16sxp5b2emwarqopsg021z",
-						"title": "Open Sliding Bookcase",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "xujmfffxuzvisiptq7bfpe4f",
 						"title": "Slide Closed In Place",
@@ -82174,32 +82123,31 @@
 					"lines": [
 						{
 							"uid": "acb6c78c-7fb6-44d0-90fe-190dd8fb00f6",
-							"lineUid": "j9i8orcxhy0ipp6v3qscppbu",
 							"artwork": "r4sbj8d61qshrqn4szjwheyh",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "j9i8orcxhy0ipp6v3qscppbu",
+								"title": "Enter The Souvenir Lounge",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "bvseyllzwz16qmiq5sol9nak"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "j9i8orcxhy0ipp6v3qscppbu",
-						"title": "Enter The Souvenir Lounge",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "bvseyllzwz16qmiq5sol9nak"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "2a4eea56fb63e63c632a4fe9",
 						"title": "Drop dragged Self",
@@ -82310,32 +82258,31 @@
 					"lines": [
 						{
 							"uid": "b4e05db5-689a-4e14-8161-076b747273be",
-							"lineUid": "e2u7l0oa2asu8i3qwjqwy4pa",
 							"artwork": "nhqrtgqxjoxzcuvml516vf1g",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "e2u7l0oa2asu8i3qwjqwy4pa",
+								"title": "Walk Through The Scorched Arch",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "e2u7l0oa2asu8i3qwjqwy4pa",
-						"title": "Walk Through The Scorched Arch",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "aaiw8nqguzmimhmskdhcouco"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "9fe972965745ad21cf589d09",
 						"title": "Drop dragged Self",
@@ -82598,7 +82545,8 @@
 					"lines": [
 						{
 							"lineUid": "x3pkroix5qyyo8ms3eqyl07k",
-							"weight": 1
+							"weight": 1,
+							"available": "869ad268-3d16-547d-89b0-1e08b4d1941b"
 						}
 					]
 				},
@@ -82614,8 +82562,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "869ad268-3d16-547d-89b0-1e08b4d1941b"
+						}
 					},
 					{
 						"uid": "ed1nndv18qephv8idyipf07g",
@@ -82910,106 +82857,103 @@
 					"lines": [
 						{
 							"uid": "82a218e5-7111-4d58-b952-263d6d4b435d",
-							"lineUid": "gtc6412q4zhzkdcqdw9wbtle",
 							"artwork": "g581xbcvpj43gwti12gelt6n",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "b291dddc-fe5e-5498-a637-de342fa28ec2"
+							"visible": "b291dddc-fe5e-5498-a637-de342fa28ec2",
+							"line": {
+								"uid": "gtc6412q4zhzkdcqdw9wbtle",
+								"title": "Draw Chromatic Scriptorium Blueprint",
+								"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "ad09e1fc-d0a8-40d2-88ce-b69ab38cc283",
-							"lineUid": "o39mvuzwqes83njlv9cjhwsy",
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "3d9af392-7773-59e4-b381-d12a4c192219"
+							"visible": "3d9af392-7773-59e4-b381-d12a4c192219",
+							"line": {
+								"uid": "o39mvuzwqes83njlv9cjhwsy",
+								"title": "Build Archaeologist",
+								"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iszn1fip4o7hp3555zedw80g",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "gtc6412q4zhzkdcqdw9wbtle",
-						"title": "Draw Chromatic Scriptorium Blueprint",
-						"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qd5ha5zxl5twv94yaphc27sp"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "o39mvuzwqes83njlv9cjhwsy",
-						"title": "Build Archaeologist",
-						"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iszn1fip4o7hp3555zedw80g",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"slcmzth3hlfmotxcsommyfka": {
 				"uid": "slcmzth3hlfmotxcsommyfka",
@@ -83494,161 +83438,157 @@
 					"lines": [
 						{
 							"uid": "021f7f33-2069-487e-b8bd-5709a47e9aca",
-							"lineUid": "ej7xlq3pgmduoa06waut56jp",
 							"artwork": "g581xbcvpj43gwti12gelt6n",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "7a1b3079-0fd9-5953-8dcd-59f20ede819f"
+							"visible": "7a1b3079-0fd9-5953-8dcd-59f20ede819f",
+							"line": {
+								"uid": "ej7xlq3pgmduoa06waut56jp",
+								"title": "Draw Chromatic Scriptorium Blueprint",
+								"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "9ad06eae-9f88-48d3-9334-d5e09526c9a1",
-							"lineUid": "t8vkit7jtdlxn71mke7loxfi",
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "5d883ae2-3989-5667-97ca-a0b7e41e6ad8"
+							"visible": "5d883ae2-3989-5667-97ca-a0b7e41e6ad8",
+							"line": {
+								"uid": "t8vkit7jtdlxn71mke7loxfi",
+								"title": "Build Archaeologist",
+								"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iszn1fip4o7hp3555zedw80g",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "2fb79358-1068-4021-bf4c-8381ba584138",
-							"lineUid": "adu8gzc31htz0nnnoayzvaf1",
 							"artwork": "f3990ydyquj0z69od5x5ixdf",
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
-							"visible": "441d13e0-9c35-524f-9aff-07e3bea07a67"
+							"visible": "441d13e0-9c35-524f-9aff-07e3bea07a67",
+							"line": {
+								"uid": "adu8gzc31htz0nnnoayzvaf1",
+								"title": "Build Foundry",
+								"description": "Two stone blocks and one plank build a reusable foundry. Gold ore is needed only when you load it for smelting.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 2
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ns81fbze4lebi0ngvfyaoyao",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ej7xlq3pgmduoa06waut56jp",
-						"title": "Draw Chromatic Scriptorium Blueprint",
-						"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qd5ha5zxl5twv94yaphc27sp"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "t8vkit7jtdlxn71mke7loxfi",
-						"title": "Build Archaeologist",
-						"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iszn1fip4o7hp3555zedw80g",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "adu8gzc31htz0nnnoayzvaf1",
-						"title": "Build Foundry",
-						"description": "Two stone blocks and one plank build a reusable foundry. Gold ore is needed only when you load it for smelting.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "la7ai7nm3j7rq98as7tsc73p"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 2
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ns81fbze4lebi0ngvfyaoyao",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"sw3mzrix6hutszu2hgvioo62": {
 				"uid": "sw3mzrix6hutszu2hgvioo62",
@@ -83768,83 +83708,110 @@
 					"lines": [
 						{
 							"uid": "bbfb4ee8-f459-4e06-bc93-fbe02fc19d87",
-							"lineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 							"runtimeMs": 2000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
+								"title": "Cut A Timber Brace",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "djk61p51hmr1p93h07wb6968"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "rayixo9xp0iw60h90b4adlos"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									},
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+										"cost": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vs26wfydiexp3hlibssq6j98",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+											"operation": "add",
+											"amount": 1
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "168e047b-b449-5ea9-9566-42bde78f79e6",
-							"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
 							"runtimeMs": 5000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1:production:168e047b-b449-5ea9-9566-42bde78f79e6",
+								"title": "Take a breather",
+								"description": "Rest for a moment to regain focus and ease fatigue.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+											"operation": "add",
+											"amount": 4
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+											"operation": "subtract",
+											"amount": 4
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
-						"title": "Cut A Timber Brace",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "djk61p51hmr1p93h07wb6968"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "rayixo9xp0iw60h90b4adlos"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
-								"cost": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vs26wfydiexp3hlibssq6j98",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
-									"operation": "add",
-									"amount": 1
-								}
-							]
-						}
-					},
 					{
 						"uid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
 						"title": "Take a breather",
@@ -84076,32 +84043,31 @@
 					"lines": [
 						{
 							"uid": "ebbb93e4-f09b-408f-bea2-a9ad33dabc9d",
-							"lineUid": "hxlez8jzmbcrpgilpk6m6p6f",
 							"artwork": "v2shz2stxgfukdivuuem7mro",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "hxlez8jzmbcrpgilpk6m6p6f",
+								"title": "Revisit The Overgrown Shrine",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "hxlez8jzmbcrpgilpk6m6p6f",
-						"title": "Revisit The Overgrown Shrine",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "7fa7f397f4eb0157b100ab14",
 						"title": "Drop dragged Self",
@@ -85739,7 +85705,8 @@
 					"lines": [
 						{
 							"lineUid": "p0a3ry946k2p75lbhzp3qjo5",
-							"weight": 1
+							"weight": 1,
+							"available": "94c976f6-82c3-5059-8514-637a49bca90d"
 						}
 					]
 				},
@@ -85755,8 +85722,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "94c976f6-82c3-5059-8514-637a49bca90d"
+						}
 					},
 					{
 						"uid": "ff705f2c5f41e67913a3e505",
@@ -87985,32 +87951,31 @@
 					"lines": [
 						{
 							"uid": "a9ce2b85-ee9a-4f07-992a-ba98126d9571",
-							"lineUid": "rujhfsihn7jpf1kia7w7jofn",
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "rujhfsihn7jpf1kia7w7jofn",
+								"title": "Take The Gardeners’ Passage",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "rujhfsihn7jpf1kia7w7jofn",
-						"title": "Take The Gardeners’ Passage",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "53f18415049fb9a707d859f8",
 						"title": "Drop dragged Self",
@@ -88875,32 +88840,31 @@
 					"lines": [
 						{
 							"uid": "e660a693-c27e-4125-9c14-38cda11b8c38",
-							"lineUid": "equz903v0yhki2gvj6tiz7xo",
 							"artwork": "wzum61m8yenicqlp3bzyt6y8",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "equz903v0yhki2gvj6tiz7xo",
+								"title": "Go Through The Breach",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "equz903v0yhki2gvj6tiz7xo",
-						"title": "Go Through The Breach",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "5ddd53e1e0543bec48775650",
 						"title": "Drop dragged Self",
@@ -90170,37 +90134,35 @@
 					"lines": [
 						{
 							"uid": "a7aa2aeb-ec75-45ff-80be-81346876e68b",
-							"lineUid": "tiorqjtidzo57ekzochizrsc",
 							"artwork": "u4fm8xrnytboasl16z9bfomd",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "tiorqjtidzo57ekzochizrsc",
+								"title": "Pick An Apple",
+								"description": "Pick a ripe apple from the tree.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "tiorqjtidzo57ekzochizrsc",
-						"title": "Pick An Apple",
-						"description": "Pick a ripe apple from the tree.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"vdc874vgio2kyqn8gp0y4190": {
 				"uid": "vdc874vgio2kyqn8gp0y4190",
@@ -90309,32 +90271,31 @@
 					"lines": [
 						{
 							"uid": "4b8b44d7-da04-472a-bfd1-b3ca9a8454e6",
-							"lineUid": "p7ckg5gppsoetzr4sqlbfk18",
 							"artwork": "wzum61m8yenicqlp3bzyt6y8",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "p7ckg5gppsoetzr4sqlbfk18",
+								"title": "Go Through The Breach",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "eea4ji6oldrvsey05chdy148"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "p7ckg5gppsoetzr4sqlbfk18",
-						"title": "Go Through The Breach",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "eea4ji6oldrvsey05chdy148"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "392d3715bb968ae081fc12a8",
 						"title": "Drop dragged Self",
@@ -90680,116 +90641,113 @@
 					"lines": [
 						{
 							"uid": "839f0037-ae72-44dc-85b9-365284055e2c",
-							"lineUid": "lqjfr7kl5pthnhmvhcze9ku7",
 							"artwork": "q46dnmtcmkegnqp78gmk8yep",
 							"runtimeMs": 2000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "lqjfr7kl5pthnhmvhcze9ku7",
+								"title": "Dress A Marble Block",
+								"description": "Shape one piece of marble into a building block. You keep the stone chisel.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "rpt5v5x0id9eiafcpk9b6iht"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "judstktjxv01b1qwipsfb2qh",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "9ccd8f0f-1ead-446c-9394-66d9290433e3",
-							"lineUid": "rgl7pi7i7oeq92t92wtiqqrf",
 							"artwork": "a0xoxra049nx01pkp33m09z0",
 							"runtimeMs": 1200,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "rgl7pi7i7oeq92t92wtiqqrf",
+								"title": "Sort Mica From Tailings",
+								"description": "Brush through one heap of mineral tailings to recover silvery mica sheets. The feather duster is returned.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "gw5laxb4icfde62f9gaqeafe"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									},
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+											},
+											"distance": "far"
+										},
+										"mode": "reserve",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "lqjfr7kl5pthnhmvhcze9ku7",
-						"title": "Dress A Marble Block",
-						"description": "Shape one piece of marble into a building block. You keep the stone chisel.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "rpt5v5x0id9eiafcpk9b6iht"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "judstktjxv01b1qwipsfb2qh",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "rgl7pi7i7oeq92t92wtiqqrf",
-						"title": "Sort Mica From Tailings",
-						"description": "Brush through one heap of mineral tailings to recover silvery mica sheets. The feather duster is returned.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "gw5laxb4icfde62f9gaqeafe"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							},
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-									},
-									"distance": "far"
-								},
-								"mode": "reserve",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"vosv8s8yeqaymmamrcm9bp2n": {
 				"uid": "vosv8s8yeqaymmamrcm9bp2n",
@@ -92360,31 +92318,30 @@
 					"lines": [
 						{
 							"uid": "18df81fa-fe49-410e-a5e1-ed1ccabffa3f",
-							"lineUid": "olozuwo1af3cm8j9vil69ueq",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "olozuwo1af3cm8j9vil69ueq",
+								"title": "Go Through",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "olozuwo1af3cm8j9vil69ueq",
-						"title": "Go Through",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "04ab4479d8d49b54d629b064",
 						"title": "Drop dragged Self",
@@ -93128,7 +93085,8 @@
 					"lines": [
 						{
 							"lineUid": "u53k3ibc76vwdnr7xlcp9b51",
-							"weight": 1
+							"weight": 1,
+							"available": "02b9a205-a0d9-5c98-be1d-79c87a2a8f5c"
 						}
 					]
 				},
@@ -93167,8 +93125,7 @@
 									"type": "move"
 								}
 							]
-						},
-						"available": "02b9a205-a0d9-5c98-be1d-79c87a2a8f5c"
+						}
 					},
 					{
 						"uid": "ca42ae97cc5575c2d19eaf42",
@@ -93350,32 +93307,31 @@
 					"lines": [
 						{
 							"uid": "9a090f5c-ab1f-4fc6-951a-4b87ae4f4873",
-							"lineUid": "ol8pvoph5y8zdhr1r3sy530b",
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ol8pvoph5y8zdhr1r3sy530b",
+								"title": "The Forgotten Library",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "ol8pvoph5y8zdhr1r3sy530b",
-						"title": "The Forgotten Library",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "wfm15xzzaca7cafliozhb5ue"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "b271eeb874fa17aad8313037",
 						"title": "Drop dragged Self",
@@ -93509,32 +93465,31 @@
 					"lines": [
 						{
 							"uid": "53bac3f8-6976-4741-ad04-ec4fdff2e0c7",
-							"lineUid": "hir305xj12us2x6egex4u5v5",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "hir305xj12us2x6egex4u5v5",
+								"title": "Enter The Next Chamber",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "hir305xj12us2x6egex4u5v5",
-						"title": "Enter The Next Chamber",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "ce43e2ad4a4099c1b3d36584",
 						"title": "Drop dragged Self",
@@ -94547,31 +94502,30 @@
 					"lines": [
 						{
 							"uid": "cc525ac5-56bd-4f29-a466-182075d666c6",
-							"lineUid": "o9f5i0ny4y72kpgd47j6uhun",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "o9f5i0ny4y72kpgd47j6uhun",
+								"title": "Follow the maintenance stair",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "o9f5i0ny4y72kpgd47j6uhun",
-						"title": "Follow the maintenance stair",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "87528d7db58fb433993f5f47",
 						"title": "Drop dragged Self",
@@ -94882,31 +94836,30 @@
 					"lines": [
 						{
 							"uid": "c044d5f5-bf0e-49e5-af92-9681fac8ff1f",
-							"lineUid": "f21g133pcu17ygh28bj17vxd",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "f21g133pcu17ygh28bj17vxd",
+								"title": "Step Across To The Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "f21g133pcu17ygh28bj17vxd",
-						"title": "Step Across To The Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "c02902f5d7ce758c350ff5a8",
 						"title": "Drop dragged Self",
@@ -95021,31 +94974,30 @@
 					"lines": [
 						{
 							"uid": "61050031-b5ef-4d41-b329-c9476e351298",
-							"lineUid": "zn22uoq7ixw0bg4fj45plvzp",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "zn22uoq7ixw0bg4fj45plvzp",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "zn22uoq7ixw0bg4fj45plvzp",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "4480a6206a198dfa286d80a2",
 						"title": "Drop dragged Self",
@@ -95298,32 +95250,31 @@
 					"lines": [
 						{
 							"uid": "c51139f9-c10b-4ef6-9605-2adee288d1b5",
-							"lineUid": "oqr6lpwqmg1933ozqwiqfhel",
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "oqr6lpwqmg1933ozqwiqfhel",
+								"title": "Return To The Courtyard",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "oqr6lpwqmg1933ozqwiqfhel",
-						"title": "Return To The Courtyard",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "d34366319213feb07cf8e669",
 						"title": "Drop dragged Self",
@@ -95756,31 +95707,30 @@
 					"lines": [
 						{
 							"uid": "e2aa734c-8481-4f9d-b8cd-d621a8e4effb",
-							"lineUid": "bydq6nb82odvr1at2e0k0um1",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "bydq6nb82odvr1at2e0k0um1",
+								"title": "Go Through The Passage",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "xyaz1myv0nnjb64df59entsy"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "bydq6nb82odvr1at2e0k0um1",
-						"title": "Go Through The Passage",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "xyaz1myv0nnjb64df59entsy"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "aec3574947c225d4187a17b7",
 						"title": "Drop dragged Self",
@@ -96336,10 +96286,30 @@
 					"lines": [
 						{
 							"uid": "7cb77e37-89e0-44b0-a456-55d518005af1",
-							"lineUid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
 							"runtimeMs": 1000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
+								"title": "Ask For A Feather",
+								"description": "Ask politely. The magpie shares a feather.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -96369,27 +96339,6 @@
 									"placement": "drop",
 									"subject": "item",
 									"itemUid": "flf9lqonxme3rftvrncb93yy",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
-						"title": "Ask For A Feather",
-						"description": "Ask politely. The magpie shares a feather.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kyzzcr48eoouxuhx2785j5qc",
 									"quantity": {
 										"min": 1,
 										"max": 1
@@ -96464,260 +96413,253 @@
 					"lines": [
 						{
 							"uid": "15ebdd9e-2841-4a81-9d51-45498c875243",
-							"lineUid": "j35to8h28stwvajozaycg7o0",
 							"artwork": "t3aefr3v5e117rkvlpoxg5r8",
 							"runtimeMs": 3000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "j35to8h28stwvajozaycg7o0",
+								"title": "Inscribe Blue Orb",
+								"description": "One stone becomes one Blue Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "e243idyaayy6jdkzgbvj848i",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "5b6c9740-a7ec-4df0-a4a7-6039f37e32de",
-							"lineUid": "bc3x9gx6wa2vdp1acchcv029",
 							"artwork": "xcqkrrl1eda6ctbp296pvmkw",
 							"runtimeMs": 3000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "bc3x9gx6wa2vdp1acchcv029",
+								"title": "Inscribe Red Orb",
+								"description": "One stone becomes one Red Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "13f36328-3ca7-4062-b709-e6cb23598151",
-							"lineUid": "k83rm7o1dvii0u6m6wmycsov",
 							"artwork": "tteve43jeib1mryo5o9v6tlu",
 							"runtimeMs": 3000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "k83rm7o1dvii0u6m6wmycsov",
+								"title": "Inscribe Yellow Orb",
+								"description": "One stone becomes one Yellow Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "woce6nyexj9cbwtnlyk78sfi",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "22a009e7-a451-4212-be0c-8baa997d4e16",
-							"lineUid": "bnyhuxurppqpz10i4m4899hq",
 							"artwork": "jmn0ghslzserkxuia136z51t",
 							"runtimeMs": 3000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "bnyhuxurppqpz10i4m4899hq",
+								"title": "Inscribe Green Orb",
+								"description": "One stone becomes one Green Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "a99633fd-befa-4e56-b708-ee6f5437ab01",
-							"lineUid": "nk1s55zn2ay97jqg7qhntjjt",
 							"artwork": "g77kxiijkwcfw6f3fskdyf91",
 							"runtimeMs": 3000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "nk1s55zn2ay97jqg7qhntjjt",
+								"title": "Inscribe Purple Orb",
+								"description": "One stone becomes one Purple Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "mm5kiirlkuc01639fd69ihy1",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "d17b7f80-638b-4261-8458-22dc3a843a1a",
-							"lineUid": "ql9wb7bv1i1mlpu5vxbq8uij",
 							"artwork": "uzsyycrnvbx94cs5n14fvnud",
 							"runtimeMs": 3000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ql9wb7bv1i1mlpu5vxbq8uij",
+								"title": "Inscribe Cyan Orb",
+								"description": "One stone becomes one Cyan Orb.",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+											},
+											"distance": "far"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "z99ljy9t6gnc1s58hpw83gff",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "j35to8h28stwvajozaycg7o0",
-						"title": "Inscribe Blue Orb",
-						"description": "One stone becomes one Blue Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "e243idyaayy6jdkzgbvj848i",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "bc3x9gx6wa2vdp1acchcv029",
-						"title": "Inscribe Red Orb",
-						"description": "One stone becomes one Red Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "k83rm7o1dvii0u6m6wmycsov",
-						"title": "Inscribe Yellow Orb",
-						"description": "One stone becomes one Yellow Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "woce6nyexj9cbwtnlyk78sfi",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "bnyhuxurppqpz10i4m4899hq",
-						"title": "Inscribe Green Orb",
-						"description": "One stone becomes one Green Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "lmqhjqasfkennt7lk2kgb1og",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "nk1s55zn2ay97jqg7qhntjjt",
-						"title": "Inscribe Purple Orb",
-						"description": "One stone becomes one Purple Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "mm5kiirlkuc01639fd69ihy1",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "ql9wb7bv1i1mlpu5vxbq8uij",
-						"title": "Inscribe Cyan Orb",
-						"description": "One stone becomes one Cyan Orb.",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "z99ljy9t6gnc1s58hpw83gff",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"za8pe50rod8obcax4oco3q2v": {
 				"uid": "za8pe50rod8obcax4oco3q2v",
@@ -97973,31 +97915,30 @@
 					"lines": [
 						{
 							"uid": "98c84ced-122a-432c-afb3-a8d15ba1eaf7",
-							"lineUid": "ln7rtmb4t8nz2xdbekc9wn7z",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "ln7rtmb4t8nz2xdbekc9wn7z",
+								"title": "Go Through The Passage",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "xyaz1myv0nnjb64df59entsy"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
 				"lines": [
-					{
-						"uid": "ln7rtmb4t8nz2xdbekc9wn7z",
-						"title": "Go Through The Passage",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "xyaz1myv0nnjb64df59entsy"
-									}
-								}
-							]
-						}
-					},
 					{
 						"uid": "3e3674e87a35dc41da9ec0f2",
 						"title": "Drop dragged Self",
@@ -98747,10 +98688,38 @@
 					"lines": [
 						{
 							"uid": "054914df-0b27-47db-95cf-30ee7eb0bf95",
-							"lineUid": "cea1e7b0-19b6-4a47-a3a6-137d186b6ccb",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "cea1e7b0-19b6-4a47-a3a6-137d186b6ccb",
+								"title": "Write a Ticket",
+								"description": "Write a Ticket",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
+											},
+											"subject": "item",
+											"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 1,
+												"y": 3
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -98789,35 +98758,6 @@
 										}
 									},
 									"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
-								}
-							]
-						}
-					},
-					{
-						"uid": "cea1e7b0-19b6-4a47-a3a6-137d186b6ccb",
-						"title": "Write a Ticket",
-						"description": "Write a Ticket",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
-									},
-									"subject": "item",
-									"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 1,
-										"y": 3
-									}
 								}
 							]
 						}
@@ -98899,57 +98839,89 @@
 					"lines": [
 						{
 							"uid": "96c02cf1-d770-4859-98f0-61f9f3aca4d9",
-							"lineUid": "24361611-a060-4846-9101-eaa7097b86a6",
 							"runtimeMs": 2000,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"available": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
+							"line": {
+								"uid": "24361611-a060-4846-9101-eaa7097b86a6",
+								"title": "Roast a Skewer",
+								"description": "Roast a Skewer",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505"
+											},
+											"distance": "any"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						},
 						{
 							"uid": "5ad1f2df-eea4-440d-b167-613a161f5f9b",
-							"lineUid": "24361611-a060-4846-9101-eaa7097b86a6",
 							"runtimeMs": 8000,
 							"default": false,
-							"ui": "default"
+							"ui": "default",
+							"available": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
+							"line": {
+								"uid": "24361611-a060-4846-9101-eaa7097b86a6:production:5ad1f2df-eea4-440d-b167-613a161f5f9b",
+								"title": "Roast a Skewer",
+								"description": "Roast a Skewer",
+								"input": [
+									{
+										"type": "materials",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505"
+											},
+											"distance": "any"
+										},
+										"mode": "consume",
+										"quantity": 1
+									}
+								],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "24361611-a060-4846-9101-eaa7097b86a6",
-						"title": "Roast a Skewer",
-						"description": "Roast a Skewer",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505"
-									},
-									"distance": "any"
-								},
-								"mode": "consume",
-								"quantity": 1
-							}
-						],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						},
-						"available": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1"
-					}
-				]
+				"lines": []
 			},
 			"dd5b57bf-23ed-40df-8bb9-2ae8619b6f44": {
 				"uid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44",
@@ -99010,36 +98982,34 @@
 					"lines": [
 						{
 							"uid": "54c5ac37-8ef1-4139-a5a6-055013463b42",
-							"lineUid": "1735ef1a-48df-4c32-b39f-b14ca2738bbe",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "default"
+							"ui": "default",
+							"line": {
+								"uid": "1735ef1a-48df-4c32-b39f-b14ca2738bbe",
+								"title": "Prepare a Skewer",
+								"description": "Prepare a Skewer",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "1735ef1a-48df-4c32-b39f-b14ca2738bbe",
-						"title": "Prepare a Skewer",
-						"description": "Prepare a Skewer",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"7ab7a29a-5c5c-4b63-9eac-0f610113f0db": {
 				"uid": "7ab7a29a-5c5c-4b63-9eac-0f610113f0db",
@@ -99058,32 +99028,30 @@
 					"lines": [
 						{
 							"uid": "5a1b3dd9-6b59-49d4-81c0-8abcf6c170ae",
-							"lineUid": "5bc4d71e-89f5-424d-900c-7905ebed5030",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "simple"
+							"ui": "simple",
+							"line": {
+								"uid": "5bc4d71e-89f5-424d-900c-7905ebed5030",
+								"title": "Enter the Workshop",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "5bc4d71e-89f5-424d-900c-7905ebed5030",
-						"title": "Enter the Workshop",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e": {
 				"uid": "bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e",
@@ -99102,32 +99070,30 @@
 					"lines": [
 						{
 							"uid": "faef8c1f-1007-4e3f-91e9-c9d5054a8f0f",
-							"lineUid": "9724984c-9956-441a-afd8-dd0811c79ad9",
 							"runtimeMs": 0,
 							"default": true,
-							"ui": "simple"
+							"ui": "simple",
+							"line": {
+								"uid": "9724984c-9956-441a-afd8-dd0811c79ad9",
+								"title": "Return to Homeland",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space",
+											"space": {
+												"type": "space",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+											}
+										}
+									]
+								}
+							}
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "9724984c-9956-441a-afd8-dd0811c79ad9",
-						"title": "Return to Homeland",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space",
-									"space": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			}
 		}
 	},

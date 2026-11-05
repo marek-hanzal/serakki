@@ -1,3 +1,4 @@
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { type GameConfig } from "~/game-config/type/GameConfig";
@@ -31,7 +32,13 @@ const readJobsFn = (
 ) =>
 	jobs.slice(0, GameDiagnosticCollectionLimit).map((job) => ({
 		jobId: job.id,
-		lineUid: job.lineUid,
+		lineUid: runtimeItemsById.get(job.ownerItemId)?.item.production?.lines.find(
+			({ uid }) =>
+				readItemLineUseUidFn({
+					type: "production",
+					uid,
+				}) === job.executionUid,
+		)?.line.uid,
 		executionUid: job.executionUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,

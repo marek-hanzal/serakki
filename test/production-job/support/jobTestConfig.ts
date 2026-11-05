@@ -83,45 +83,43 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				...baseItem({
 					id: "forge",
 				}),
-				lines: [
-					{
-						uid: "line:forge:run",
-						title: "Run",
-						description: "Run the forge.",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-								quantity: 3,
-								mode: "consume",
-							},
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-								},
-								quantity: 1,
-								mode: "reserve",
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize,
 					lines: [
 						{
 							uid: "line:forge:run",
-							lineUid: "line:forge:run",
+							line: {
+								uid: "line:forge:run",
+								title: "Run",
+								description: "Run the forge.",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+										},
+										quantity: 3,
+										mode: "consume",
+									},
+									{
+										type: "materials",
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "tool",
+											},
+										},
+										quantity: 1,
+										mode: "reserve",
+									},
+								],
+							},
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",

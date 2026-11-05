@@ -27,10 +27,14 @@ export const SpaceExecutionDetail = ({
 			<p className="text-muted">No Lines selected.</p>
 		) : (
 			<ul className="grid gap-2">
-				{lines.map(({ lineUid, weight }) => (
+				{lines.map(({ lineUid, weight, available }) => (
 					<li key={lineUid}>
 						{space.lines.find(({ uid }) => uid === lineUid)?.title ?? lineUid} · weight{" "}
-						{weight}
+						{weight} · Available:{" "}
+						{available === undefined
+							? "Always"
+							: (space.conditions.find(({ uid }) => uid === available)?.title ??
+								available)}
 					</li>
 				))}
 			</ul>
@@ -44,13 +48,6 @@ export const SpaceExecutionDetail = ({
 				>
 					<h2 className="font-semibold">{line.title}</h2>
 					<p>{line.description}</p>
-					<p className="text-sm text-muted">
-						Available:{" "}
-						{line.available === undefined
-							? "Always"
-							: (space.conditions.find(({ uid }) => uid === line.available)?.title ??
-								line.available)}
-					</p>
 					<ul className="grid gap-2">
 						{line.input.map((input, index) => (
 							<li key={index}>

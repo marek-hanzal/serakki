@@ -65,7 +65,7 @@ const GraphOperationDetails = ({
 			{
 				kind: "line",
 			},
-			({ data, execution }) => (
+			({ execution }) => (
 				<DetailFacts columns={3}>
 					{execution?.weight === undefined ? null : (
 						<DetailFact
@@ -216,7 +216,7 @@ const GraphOperationDetails = ({
 						.exhaustive()}
 					<ConditionFact
 						field="available"
-						conditionUid={data.available}
+						conditionUid={execution?.available}
 						owner={operation.owner}
 						nodes={nodes}
 					/>
@@ -239,6 +239,12 @@ const GraphOperationDetails = ({
 							value={<SelectorDetail selector={data.selector} />}
 						/>
 					}
+					<ConditionFact
+						field="available"
+						conditionUid={data.available}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
 					<DetailFact
 						label="Dragged Lines"
 						value={data.dragged?.length ?? 0}

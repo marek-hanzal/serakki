@@ -47,7 +47,7 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 	if (runtime.jobs.length === 0) lines.push("No active jobs.");
 	for (const job of runtime.jobs) {
 		lines.push(
-			`- ${job.jobId} · line ${job.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
+			`- ${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
 		);
 	}
 	lines.push("", "## Queue", "");

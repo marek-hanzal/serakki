@@ -11,6 +11,7 @@ export namespace GraphLineUse {
 		readonly lineUid: IdSchema.Type;
 		readonly sourceUid: IdSchema.Type;
 		readonly weight: number;
+		readonly available?: IdSchema.Type;
 		readonly runtimeMs?: never;
 		readonly default?: never;
 		readonly ui?: never;

@@ -50,14 +50,18 @@ describe("validateItemLineUidsFn", () => {
 				lines: [
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:1",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:2",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -107,7 +111,9 @@ describe("validateItemLineUidsFn", () => {
 				lines: [
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:3",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -127,7 +133,9 @@ describe("validateItemLineUidsFn", () => {
 				lines: [
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:4",
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -190,14 +198,18 @@ describe("validateItemLineUidsFn", () => {
 				lines: [
 					{
 						uid: "production:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:5",
+						}),
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
 					},
 					{
 						uid: "production:beam",
-						lineUid: "line:beam",
+						line: createLine({
+							uid: "embedded-line:6",
+						}),
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
@@ -296,14 +308,18 @@ describe("validateItemLineUidsFn", () => {
 				lines: [
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:7",
+						}),
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
 					},
 					{
 						uid: "line:plank",
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "embedded-line:8",
+						}),
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
@@ -406,14 +422,12 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 						...owner,
 						ui: "simple-production",
 						trigger: "default-production",
-						lines: owner.lines.map((line) => ({
-							...line,
-							available: "condition:daytime",
-						})),
+						lines: owner.lines,
 						production: {
 							...owner.production,
 							lines: owner.production?.lines.map((line) => ({
 								...line,
+								available: "condition:daytime",
 								default: true,
 							})),
 						},

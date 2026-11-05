@@ -391,7 +391,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	).toBe("Warmth");
 });
 
-it("keeps Space Line, set and Order conditions in their exact namespace and shows world inputs", () => {
+it("keeps use, set and Order conditions in their exact Item or Space namespace and shows world inputs", () => {
 	const owners = [
 		{
 			kind: "item",
@@ -441,7 +441,6 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 		},
 	});
 	const line = LineSchema.parse({
-		available: "condition:daytime",
 		uid: "line",
 		title: "World recipe",
 		input: [
@@ -561,6 +560,30 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 				({
 					id: owner.kind,
 					kind: "line",
+					execution:
+						owner.kind === "space"
+							? {
+									ownerKind: "space",
+									uid: "space-interval-use",
+									lineUid: line.uid,
+									sourceUid: line.uid,
+									type: "interval",
+									trigger: "clock-interval",
+									weight: 1,
+									available: "condition:daytime",
+								}
+							: {
+									...line,
+									uid: "item-production-use",
+									lineUid: line.uid,
+									sourceUid: "item-production",
+									type: "production",
+									trigger: "manual",
+									runtimeMs: 1000,
+									default: false,
+									ui: "default",
+									available: "condition:daytime",
+								},
 					owner: owner.id,
 					source: [
 						...owner.source,

@@ -157,54 +157,52 @@ export const config = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [
-				{
-					uid: "work",
-					title: "Work",
-					available: "blue",
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 1,
-						},
-					],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "counter",
-												target: {
-													type: "self",
-												},
-												counterUid: "energy",
-												operation: "add",
-												amount: 1,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
-						lineUid: "work",
+						line: {
+							uid: "work",
+							title: "Work",
+							input: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														target: {
+															type: "self",
+														},
+														counterUid: "energy",
+														operation: "add",
+														amount: 1,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+						available: "blue",
 						runtimeMs: 300,
 						default: true,
 						ui: "default",

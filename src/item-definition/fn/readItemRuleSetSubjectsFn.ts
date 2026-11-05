@@ -3,10 +3,10 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
 const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] =>
 	[
-		line.available,
 		...readOutcomeSetsFn(line.outcome).flatMap((set) => [
 			match(set)
 				.with(
@@ -44,7 +44,10 @@ export const readItemRuleSetSubjectsFn = ({
 		ruleSets.some(({ uid }) => uid === ruleSetUid),
 	)) {
 		const bound: ItemSchema.Type[] = [];
-		for (const line of item.lines) {
+		for (const line of [
+			...item.lines,
+			...(item.production?.lines ?? []).map(({ line }) => line),
+		]) {
 			if (readLineConditionUidsFn(line).includes(condition.uid))
 				bound.push(
 					...readItemLineSubjectsFn({
@@ -54,7 +57,21 @@ export const readItemRuleSetSubjectsFn = ({
 					}),
 				);
 		}
+		for (const use of readItemLineUsesFn({
+			item,
+		})) {
+			if (use.available !== condition.uid) continue;
+			bound.push(
+				...readItemLineSubjectsFn({
+					item,
+					lineUid: use.lineUid,
+					executionUid: use.uid,
+					items,
+				}),
+			);
+		}
 		if (
+			(item.interactions ?? []).some(({ available }) => available === condition.uid) ||
 			(item.artwork.alternatives ?? []).some(
 				({ conditionUid }) => conditionUid === condition.uid,
 			) ||

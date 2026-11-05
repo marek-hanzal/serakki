@@ -70,75 +70,70 @@ export const createCounterPaymentConfigFn = () => {
 						max: 5,
 					},
 				],
-				lines: [
-					{
-						uid: "self",
-						title: "Work",
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "tool",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "pair",
-						title: "Split payments",
-						input: [
-							counterInput,
-							counterInput,
-						],
-					},
-					{
-						uid: "whole",
-						title: "One whole payment",
-						input: [
-							{
-								...counterInput,
-								cost: 0.3,
-							},
-						],
-					},
-				],
 				production: {
 					maxQueueSize: 3,
 					lines: [
-						"self",
-						"pair",
-						"whole",
-					].map((uid) => ({
-						uid,
-						lineUid: uid,
+						{
+							uid: "self",
+							title: "Work",
+							input: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "tool",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+						{
+							uid: "pair",
+							title: "Split payments",
+							input: [
+								counterInput,
+								counterInput,
+							],
+						},
+						{
+							uid: "whole",
+							title: "One whole payment",
+							input: [
+								{
+									...counterInput,
+									cost: 0.3,
+								},
+							],
+						},
+					].map((line) => ({
+						uid: line.uid,
+						line,
 						runtimeMs: 100,
 						default: false,
 						ui: "default",

@@ -91,32 +91,30 @@ export const config = GameConfigSchema.parse({
 		producer: {
 			...timeConditions,
 			...createSimpleItem("producer"),
-			lines: [
-				{
-					uid: "work",
-					title: "Work",
-					input: [
-						{
-							type: "materials",
-							mode: "consume",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "food",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
-						lineUid: "work",
+						line: {
+							uid: "work",
+							title: "Work",
+							input: [
+								{
+									type: "materials",
+									mode: "consume",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "food",
+										},
+									},
+									quantity: 1,
+								},
+							],
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -162,7 +160,34 @@ export const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "rot",
-						lineUid: "rot",
+						line: createLine({
+							uid: "rot:production:rot",
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "waste",
+														placement: "drop",
+														quantity: {
+															min: 2,
+															max: 2,
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
+						}),
 						runtimeMs: 0,
 						default: false,
 						ui: "default",

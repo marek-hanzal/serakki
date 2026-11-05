@@ -75,39 +75,36 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: [
-					{
-						uid: "blocked",
-						title: "Blocked",
-						description: "Blocked work",
-						input: [
-							material,
-						],
-						available:
-							blocker === "rule"
-								? "condition:fixture:fixture:0:enable"
-								: "condition:daytime",
-					},
-					{
-						uid: "ready",
-						title: "Ready",
-						description: "Ready work",
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "blocked",
-							lineUid: "blocked",
+							line: {
+								uid: "blocked",
+								title: "Blocked",
+								description: "Blocked work",
+								input: [
+									material,
+								],
+							},
+							available:
+								blocker === "rule"
+									? "condition:fixture:fixture:0:enable"
+									: "condition:daytime",
 							runtimeMs: 1_000,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "ready",
-							lineUid: "ready",
+							line: {
+								uid: "ready",
+								title: "Ready",
+								description: "Ready work",
+								input: [],
+							},
 							runtimeMs: 1_000,
 							default: false,
 							ui: "default",

@@ -93,19 +93,17 @@ const config = GameConfigSchema.parse({
 				scale: 1,
 				materialUid: "owner-art",
 			},
-			lines: [
-				{
-					uid: "work",
-					title: "Work",
-					input: [],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
-						lineUid: "work",
+						line: {
+							uid: "work",
+							title: "Work",
+							input: [],
+						},
 						runtimeMs: 5000,
 						default: false,
 						ui: "default",
@@ -182,7 +180,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 			});
 			const selected = yield* selectImmediateLineFx({
 				definitions: config.items.owner,
-				candidates: runtime.items[0].item.lines.map((line) => ({
+				candidates: runtime.items[0].item.production!.lines.map(({ line }) => ({
 					line,
 					weight: 1,
 					executionUid: line.uid,

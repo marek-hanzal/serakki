@@ -140,37 +140,35 @@ it("rejects global line collisions and changed broken Space references while all
 	const missingSpaceItem = ItemSchema.parse({
 		...creation.config.items.water,
 		uid: "unfinished",
-		lines: [
-			createLine({
-				uid: "unfinished-line",
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "space-reset",
-											spaceUid: "not-authored",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			}),
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "unfinished-line",
-					lineUid: "unfinished-line",
+					line: createLine({
+						uid: "unfinished-line",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "not-authored",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -232,41 +230,39 @@ it("rejects global line collisions and changed broken Space references while all
 			expectedRevision: project.revision,
 			item: {
 				...requireConfigItem(project.config, "water"),
-				lines: [
-					createLine({
-						uid: "shared",
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "space-reset",
-													spaceUid: "initial",
-												},
-												{
-													type: "playlist",
-													playlistUid: "ambient",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "shared",
-							lineUid: "shared",
+							line: createLine({
+								uid: "shared",
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															spaceUid: "initial",
+														},
+														{
+															type: "playlist",
+															playlistUid: "ambient",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -336,37 +332,35 @@ it("rejects global line collisions and changed broken Space references while all
 				item: {
 					...requireConfigItem(first.config, "water"),
 					uid: "bad-playlist",
-					lines: [
-						createLine({
-							uid: "bad-playlist-line",
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "playlist",
-														playlistUid: "missing",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "bad-playlist-line",
-								lineUid: "bad-playlist-line",
+								line: createLine({
+									uid: "bad-playlist-line",
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "playlist",
+																playlistUid: "missing",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

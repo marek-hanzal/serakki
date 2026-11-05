@@ -34,33 +34,36 @@ it("does not announce a queued job erased by another job's template outcome in t
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...forge.lines[0],
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "space-reset",
-													spaceUid: "empty",
-												},
-											],
-										},
-									],
-								},
-							],
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						line: {
+							...forge.production!.lines[0].line,
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space-reset",
+														spaceUid: "empty",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
-					},
-				],
-				production: forge.production,
+					})),
+				},
 			},
 		},
 	});
@@ -105,7 +108,6 @@ it("does not announce a queued job erased by another job's template outcome in t
 					{
 						id: "job:b",
 						ownerItemId: "owner:b",
-						lineUid: "line:forge:run",
 						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",

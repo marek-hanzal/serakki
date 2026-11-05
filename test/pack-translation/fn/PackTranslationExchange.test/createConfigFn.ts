@@ -33,31 +33,28 @@ export const createConfigFn = () => {
 			first: {
 				...createSimpleItem("first"),
 				title: "Shared",
-				lines: [
-					{
-						...createLine({
-							uid: "line:first",
-						}),
-						title: "Shared",
-						available: "condition:first",
-					},
-					createLine({
-						uid: "line:second",
-					}),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:first",
-							lineUid: "line:first",
+							line: {
+								...createLine({
+									uid: "line:first",
+								}),
+								title: "Shared",
+							},
+							available: "condition:first",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "line:second",
-							lineUid: "line:second",
+							line: createLine({
+								uid: "line:second",
+							}),
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

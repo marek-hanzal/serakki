@@ -369,7 +369,6 @@ it("resolves held identities through physical ownership without making them Boar
 			{
 				id: "job",
 				ownerItemId: "local",
-				lineUid: "line",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",

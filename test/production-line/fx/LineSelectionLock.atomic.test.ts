@@ -137,7 +137,8 @@ describe("atomic Line selection locks", () => {
 				spawnFn("output:a", 14),
 			],
 		});
-		if (failure === "unavailable") config.items.source.lines[1].available = "not-permitted";
+		if (failure === "unavailable")
+			config.items.source.interval!.lines[1].available = "not-permitted";
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

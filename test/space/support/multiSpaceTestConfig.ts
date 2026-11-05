@@ -157,21 +157,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [
-				{
-					uid: "line:worker:run",
-					title: "Run",
-					description: "Produces one log.",
-					input: [],
-					outcome: guaranteedOutput("log"),
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker:run",
-						lineUid: "line:worker:run",
+						line: {
+							uid: "line:worker:run",
+							title: "Run",
+							description: "Produces one log.",
+							input: [],
+							outcome: guaranteedOutput("log"),
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

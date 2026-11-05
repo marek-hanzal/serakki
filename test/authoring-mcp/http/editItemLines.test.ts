@@ -23,7 +23,7 @@ const setupFn = async () => {
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
 	const first = {
-		...config.items.forge.lines[0]!,
+		...config.items.forge.production!.lines[0].line,
 	};
 	const projectId = "batch-lines";
 	await Effect.runPromise(
@@ -43,6 +43,7 @@ const setupFn = async () => {
 					...config.items,
 					forge: {
 						...config.items.forge,
+						production: undefined,
 						lines: [
 							first,
 						],

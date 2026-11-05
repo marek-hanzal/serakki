@@ -32,21 +32,19 @@ it("captures nested input ancestry before removal without requiring that identit
 				...timeConditions,
 				...base.items.reward,
 				uid: "outer",
-				lines: [
-					{
-						uid: "outer-line",
-						title: "Outer",
-						input: [
-							materialFn("inner"),
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "outer-line",
-							lineUid: "outer-line",
+							line: {
+								uid: "outer-line",
+								title: "Outer",
+								input: [
+									materialFn("inner"),
+								],
+							},
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -58,21 +56,19 @@ it("captures nested input ancestry before removal without requiring that identit
 				...timeConditions,
 				...base.items.reward,
 				uid: "inner",
-				lines: [
-					{
-						uid: "inner-line",
-						title: "Inner",
-						input: [
-							materialFn("payload"),
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "inner-line",
-							lineUid: "inner-line",
+							line: {
+								uid: "inner-line",
+								title: "Inner",
+								input: [
+									materialFn("payload"),
+								],
+							},
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

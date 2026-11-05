@@ -160,32 +160,7 @@ export const createConfigFn = (
 					},
 				],
 				lines: [
-					...[
-						LineSchema.parse({
-							uid: "move",
-							title: "Move",
-							input: [],
-							outcome: OutcomeTableSchema.parse({
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "move",
-													},
-												],
-											},
-										],
-									},
-								],
-							}),
-						}),
-					],
+					...[],
 					{
 						uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
 						title: "target Apply/Receive",
@@ -241,7 +216,30 @@ export const createConfigFn = (
 					lines: [
 						{
 							uid: "move",
-							lineUid: "move",
+							line: LineSchema.parse({
+								uid: "move",
+								title: "Move",
+								input: [],
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "move",
+														},
+													],
+												},
+											],
+										},
+									],
+								}),
+							}),
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

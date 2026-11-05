@@ -75,6 +75,16 @@ export const readSpaceAuthoringIssuesFn = (
 			message: diagnostic.message,
 		});
 	}
-	issues.push(...readLineOutcomePositionIssuesFn(space.lines, candidate));
+	for (const [index, line] of space.lines.entries())
+		issues.push(
+			...readLineOutcomePositionIssuesFn({
+				line,
+				path: [
+					"lines",
+					index,
+				],
+				config: candidate,
+			}),
+		);
 	return issues;
 };

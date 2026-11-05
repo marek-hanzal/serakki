@@ -33,6 +33,22 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 								}),
 					})),
 				}),
+		...(item.production === undefined
+			? {}
+			: {
+					production: {
+						...item.production,
+						lines: item.production.lines.map((production) => ({
+							...production,
+							line: {
+								...production.line,
+								description: production.line.description?.trim()
+									? production.line.description
+									: undefined,
+							},
+						})),
+					},
+				}),
 		...((keywords?.trim() ?? "") === ""
 			? {}
 			: {

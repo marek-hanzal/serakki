@@ -3,6 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -34,7 +35,10 @@ export const createItemAuthoringValidatorFn = (
 	);
 	const lineOwners = new Map<IdSchema.Type, Set<IdSchema.Type>>();
 	for (const owner of config.itemById.values())
-		for (const line of owner.lines) {
+		for (const { line } of readItemLineEntriesFn({
+			itemUid: owner.uid,
+			item: owner,
+		})) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
 			owners.add(
 				JSON.stringify([
@@ -57,13 +61,26 @@ export const createItemAuthoringValidatorFn = (
 		}
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
-		issues.push(...readLineOutcomePositionIssuesFn(item.lines, config));
+		const entries = readItemLineEntriesFn({
+			itemUid: item.uid,
+			item,
+		}).map(({ line, path }) => ({
+			line,
+			path: path.slice(2),
+		}));
+		for (const entry of entries)
+			issues.push(
+				...readLineOutcomePositionIssuesFn({
+					...entry,
+					config,
+				}),
+			);
 		for (const conflict of readItemDefaultProductionConflictsFn(item.uid, item))
 			issues.push({
 				path: conflict.path.slice(2),
 				message: conflict.message,
 			});
-		for (const [index, line] of item.lines.entries()) {
+		for (const { line, path } of entries) {
 			const owners = lineOwners.get(line.uid);
 			if (
 				owners !== undefined &&
@@ -77,8 +94,7 @@ export const createItemAuthoringValidatorFn = (
 			)
 				issues.push({
 					path: [
-						"lines",
-						index,
+						...path,
 						"uid",
 					],
 					message: "Line UID is already owned by another Item or Space.",

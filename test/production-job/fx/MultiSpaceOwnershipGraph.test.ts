@@ -86,35 +86,41 @@ const createConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								roll: [
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
+						line: {
+							...production.line,
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										chance: 1,
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "ingot",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "ingot",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+														placement: "drop",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				})),
+						},
+					})),
+				},
 
 				...localLogic,
 			},

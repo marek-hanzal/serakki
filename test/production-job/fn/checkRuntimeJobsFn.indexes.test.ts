@@ -28,7 +28,6 @@ const owner: RuntimeItemSchema.Type = {
 const job: JobSchema.Type = {
 	id: "job",
 	ownerItemId: owner.id,
-	lineUid: "line:forge:run",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:forge:run",
@@ -91,10 +90,7 @@ describe("job checker snapshot indexes", () => {
 				{
 					id: job.id,
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: job.lineUid,
-					}),
+					executionUid: job.executionUid,
 				},
 			],
 		});
@@ -138,7 +134,7 @@ describe("job checker snapshot indexes", () => {
 					reason: "remaining-exceeds-duration",
 				}),
 			),
-			...owner.item.lines[0].input.flatMap((input, inputIndex) =>
+			...owner.item.production!.lines[0].line.input.flatMap((input, inputIndex) =>
 				input.type === "materials"
 					? [
 							{
@@ -171,10 +167,7 @@ describe("job checker snapshot indexes", () => {
 			location: {
 				scope: "input",
 				ownerItemId: consumed.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: job.lineUid,
-				}),
+				executionUid: job.executionUid,
 				inputIndex: 0,
 			},
 		};
@@ -207,10 +200,7 @@ describe("job checker snapshot indexes", () => {
 					location: {
 						scope: "input",
 						ownerItemId: nestedMaterial.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: job.lineUid,
-						}),
+						executionUid: job.executionUid,
 						inputIndex: 0,
 					},
 				},
@@ -227,18 +217,12 @@ describe("job checker snapshot indexes", () => {
 				{
 					id: "nested-request",
 					ownerItemId: nestedMaterial.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: job.lineUid,
-					}),
+					executionUid: job.executionUid,
 				},
 				{
 					id: "root-request",
 					ownerItemId: consumed.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: job.lineUid,
-					}),
+					executionUid: job.executionUid,
 				},
 			],
 		});
@@ -351,10 +335,7 @@ describe("job checker snapshot indexes", () => {
 				jobs.map((active) => ({
 					id: `request:${active.id}`,
 					ownerItemId: active.ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: active.lineUid,
-					}),
+					executionUid: active.executionUid,
 				})),
 			),
 		});

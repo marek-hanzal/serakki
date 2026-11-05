@@ -58,6 +58,7 @@ export const compileGraphAuditFn = (
 					"rule-counter",
 					"counter-influence",
 					"line-condition",
+					"interaction-condition",
 					"reaction-condition",
 					"line-influence",
 					"outcome-set-condition",

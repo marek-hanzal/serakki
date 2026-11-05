@@ -12,7 +12,7 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-it("blocks deleting a generated-room space referenced by a Line, interaction output and receiver transport", () => {
+it("blocks deleting a generated-room space referenced by Production, interaction output and receiver transport", () => {
 	const space = {
 		type: "inventory",
 		spaceUid: "interior",
@@ -49,7 +49,10 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 					lines: [
 						{
 							uid: "line:test",
-							lineUid: "line:test",
+							line: createLine({
+								uid: "line:production",
+								outcome,
+							}),
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -78,11 +81,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 					},
 				],
 				lines: [
-					...[
-						createLine({
-							outcome,
-						}),
-					],
 					...[
 						{
 							uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
@@ -153,8 +151,10 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 			[
 				"items",
 				"A",
+				"production",
 				"lines",
 				0,
+				"line",
 				"outcome",
 				"sets",
 				0,
@@ -169,7 +169,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 				"items",
 				"A",
 				"lines",
-				1,
+				0,
 				"outcome",
 				"sets",
 				0,
@@ -184,7 +184,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 				"items",
 				"A",
 				"lines",
-				2,
+				1,
 				"outcome",
 				"sets",
 				0,

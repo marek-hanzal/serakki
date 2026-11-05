@@ -161,14 +161,16 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 						],
 					},
 				],
-				lines: source.lines.map((line) =>
-					line.uid === draggedLine
-						? {
-								...line,
-								available: "condition:receiver",
-							}
-						: line,
-				),
+				interactions: source.interactions?.map((interaction) => ({
+					...interaction,
+					dragged: interaction.dragged?.map((reference) => ({
+						...reference,
+						available:
+							reference.lineUid === draggedLine
+								? "condition:receiver"
+								: reference.available,
+					})),
+				})),
 			},
 		},
 	});

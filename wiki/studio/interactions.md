@@ -17,7 +17,7 @@
 
 ## Configure both participants
 
-Open **Item → Behavior → Apply** to select a target with **Apply to**, or **Item → Behavior → Receive** to select an incoming Item with **Receive from**. Each page has its own collection, details and Edit view; new rules take the page’s direction. Both selectors offer **Item**, **Group** and explicit **Any**. Under **Lines**, select **Dragged Item** or **Target Item** and use **+** to add a weighted reference to a local Line.
+Open **Item → Behavior → Apply** to select a target with **Apply to**, or **Item → Behavior → Receive** to select an incoming Item with **Receive from**. Each page has its own collection, details and Edit view; new rules take the page’s direction. Both selectors offer **Item**, **Group** and explicit **Any**. Use optional **Available** on the interaction to gate the whole selected rule against its owning Item: the dragged Item for Apply, or the target Item for Receive. A failed Condition rejects that selected rule without falling through. Under **Lines**, select **Dragged Item** or **Target Item** and use **+** to add a weighted reference to a local Line.
 
 - Both branches select Lines defined on the Item that authors this binding.
 - **Self** means the actual participant of that branch. In a Hammer-authored Target branch, it means Foundation, not Hammer.
@@ -25,7 +25,7 @@ Open **Item → Behavior → Apply** to select a target with **Apply to**, or **
 - A reference’s trash removes only that reference, keeping the local Line definition. Removing the last reference turns off that participant’s branch; the other participant’s Lines stay unchanged.
 - An **unconfigured** participant runs no Line of its own. To turn off a configured branch, remove its Line references.
 - Editing or disabling Apply keeps Receive unchanged, and vice versa. Save keeps the changes; Discard restores the saved rules.
-- When several Lines are eligible, Weight chooses one. A blocked result does not reroll another Line.
+- Each reference owns optional **Available** and **Weight**. Available is checked for that branch’s actual participant; unset means no extra Condition. Ready Inputs and Available filter candidates before Weight chooses one. No eligible candidate rejects the configured branch, and a blocked result does not reroll another Line.
 
 [Build a house with a hammer](examples/hammer-house.md) · [Store a dragged Item inside a chest](inventories.md#put-a-fruit-into-it)
 

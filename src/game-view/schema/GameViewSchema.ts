@@ -212,20 +212,6 @@ const lineSchema = z
 	})
 	.strict();
 
-const detachedJobSchema = z
-	.object({
-		jobId: IdSchema,
-		executionUid: IdSchema,
-		lineUid: IdSchema,
-		durationMs: TimeSchema,
-		remainingMs: TimeSchema,
-		status: workStatusSchema,
-		ruleDisabled: z.boolean(),
-		canCancel: z.boolean(),
-		inputs: z.array(inputSchema),
-	})
-	.strict();
-
 const reactionInputSchema = z.discriminatedUnion("type", [
 	z
 		.object({
@@ -317,7 +303,6 @@ const detailSchema = z
 		defaultLine: lineSchema.nullable(),
 		canMake: z.boolean(),
 		lines: z.array(lineSchema),
-		detachedJobs: z.array(detachedJobSchema),
 		reactions: z.array(reactionSchema),
 	})
 	.strict();
@@ -525,7 +510,6 @@ export namespace GameViewSchema {
 	export type Detail = z.infer<typeof detailSchema>;
 	export type DetailLine = z.infer<typeof lineSchema>;
 	export type DetailInput = z.infer<typeof inputSchema>;
-	export type DetachedJob = z.infer<typeof detachedJobSchema>;
 	export type Reaction = z.infer<typeof reactionSchema>;
 	export type ReactionInput = z.infer<typeof reactionInputSchema>;
 	export type Interaction = z.infer<typeof interactionSchema>;

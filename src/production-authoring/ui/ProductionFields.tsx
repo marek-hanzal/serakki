@@ -1,58 +1,60 @@
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { Star, StarOff } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionControl";
-import { LineReferenceControl } from "~/production-authoring/ui/LineReferenceControl";
+import { LineFields } from "~/production-authoring/ui/LineFields";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-const defaultProduction: ProductionSchema.Type = {
+const defaultProduction: ProductionDraft.Production = {
 	uid: "",
-	lineUid: "",
+	line: {
+		uid: "",
+		title: "",
+		description: "",
+		input: [],
+	},
 	runtimeMs: 0,
 	default: false,
 	ui: "default",
+	available: undefined,
 	visible: undefined,
 };
 const defaultProps: {
-	readonly lines: readonly ProductionDraft.Line[];
 	readonly onDefaultChangeFn: (value: boolean) => void;
 } = {
-	lines: [],
 	onDefaultChangeFn: () => {
 		throw new Error("Production Default handler is missing.");
 	},
 };
 
-/** Authors one manual use of a local Line; the definition remains in the Lines tab. */
+/** Authors Production settings and its owned recipe in the same draft. */
 export const ProductionFields = StudioForm.withFieldGroup({
 	defaultValues: defaultProduction,
 	props: defaultProps,
-	render: ({ group, lines, onDefaultChangeFn }) => (
+	render: ({ group, onDefaultChangeFn }) => (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
 		>
+			<group.AppField name="line">
+				{(field) => (
+					<LineFields
+						value={field.state.value}
+						label={null}
+						name="production.line"
+						onChangeFn={field.handleChange}
+					/>
+				)}
+			</group.AppField>
 			<StudioFormCard>
 				<StudioFormSectionDivider title="Production" />
-				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="lineUid">
-						{(field) => (
-							<LineReferenceControl
-								value={field.state.value}
-								lines={lines}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
+				<div className="grid gap-4">
 					<group.AppField name="artwork">
 						{(field) => (
 							<ResourceReferenceControl
@@ -137,6 +139,19 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				</group.Subscribe>
 			</StudioFormCard>
 			<StudioFormCard>
+				<group.AppField name="available">
+					{(field) => (
+						<ConditionControl
+							label="Available"
+							optional
+							value={field.state.value}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+							description="Admit and continue this Production only when the selected Condition passes. Without a Condition it is always available."
+						/>
+					)}
+				</group.AppField>
 				<group.AppField name="visible">
 					{(field) => (
 						<ConditionControl
@@ -146,7 +161,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
-							description="Show this Production only when the selected Condition passes. Without a Condition it is always visible. The Line's Available Condition independently controls whether it can run."
+							description="Show this Production only when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
 						/>
 					)}
 				</group.AppField>

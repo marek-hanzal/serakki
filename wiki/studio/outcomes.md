@@ -49,7 +49,7 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 
 ## Keep a Line selected
 
-**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The Line’s own Available Condition and Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
+**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The selected reference’s Available Condition and the Line’s Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
 
 Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
 
@@ -65,7 +65,7 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 - Add Outcomes in the order they should run.
 - Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
 - Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
-- Lines, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
+- Productions, weighted Line references, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, but returning unused ingredients and reserved tools still needs space.
 

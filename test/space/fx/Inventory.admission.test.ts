@@ -12,66 +12,62 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 
 it("room destruction during first material admission discards later allocations and terminates the producer start", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		LineSchema.parse({
-			uid: "consume-buffers",
-			title: "Consume",
-			description: "Consume",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "upgrade",
-						},
-					},
-					quantity: 2,
-				},
-			],
-		}),
-	];
+	config.items.token!.lines = [];
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
 				uid: "consume-buffers",
-				lineUid: "consume-buffers",
+				line: LineSchema.parse({
+					uid: "consume-buffers",
+					title: "Consume",
+					description: "Consume",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "upgrade",
+								},
+							},
+							quantity: 2,
+						},
+					],
+				}),
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
 			},
 		],
 	};
-	config.items.upgrade!.lines = [
-		LineSchema.parse({
-			uid: "stash",
-			title: "Stash",
-			description: "Stash",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-					quantity: 1,
-				},
-			],
-		}),
-	];
+	config.items.upgrade!.lines = [];
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
 				uid: "stash",
-				lineUid: "stash",
+				line: LineSchema.parse({
+					uid: "stash",
+					title: "Stash",
+					description: "Stash",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "warehouse",
+								},
+							},
+							quantity: 1,
+						},
+					],
+				}),
 				runtimeMs: 100,
 				default: false,
 				ui: "default",

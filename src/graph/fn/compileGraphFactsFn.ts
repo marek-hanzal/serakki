@@ -77,6 +77,7 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				lineUid: reference.lineUid,
 				sourceUid: reference.lineUid,
 				weight: reference.weight,
+				available: reference.available,
 			});
 	for (const reaction of space.reactions ?? [])
 		for (const reference of reaction.lines)
@@ -92,6 +93,7 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				lineUid: reference.lineUid,
 				sourceUid: reaction.uid,
 				weight: reference.weight,
+				available: reference.available,
 				conditionUid: reaction.conditionUid,
 				reactionTitle: reaction.title,
 			});
@@ -429,7 +431,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						type: P.union("reaction", "interaction"),
 					},
 				},
-				({ executionSource }) => executionSource?.slice(0, -2),
+				({ executionSource }) =>
+					executionSource?.every((part, index) => source[index] === part)
+						? executionSource
+						: executionSource?.slice(0, -2),
 			)
 			.with(
 				{
@@ -1351,10 +1356,32 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			data: line,
 			execution,
 			executionSource,
+			interactionAvailableConditionUid: interaction?.available,
 			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
 
 		if (interaction !== undefined) {
+			if (interaction.available !== undefined) {
+				const conditionSource = [
+					...base,
+					"interactions",
+					authoredItem?.interactions?.findIndex(({ uid }) => uid === interaction.uid) ??
+						-1,
+					"available",
+				];
+				edgeFn(
+					owner,
+					logicNodeFn(
+						"condition",
+						definition.uid,
+						interaction.available,
+						conditionSource,
+					),
+					"interaction-condition",
+					conditionSource,
+					id,
+				);
+			}
 			const selectorPath = selectorSourceFn(interaction.selector, [
 				...base,
 				"interactions",
@@ -1469,10 +1496,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					selector: input.query.selector,
 				});
 		}
-		if (line.available !== undefined) {
+		if (execution?.available !== undefined) {
 			const conditionField = "available";
 			const conditionSource = [
-				...source,
+				...(executionSource ?? source),
 				conditionField,
 			];
 			edgeFn(
@@ -1480,7 +1507,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				logicNodeFn(
 					"condition",
 					definition.uid,
-					line[conditionField],
+					execution.available,
 					conditionSource,
 					ownerKind,
 				),
@@ -1590,6 +1617,28 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					base,
 				});
 		}
+		for (const [index, production] of (item.production?.lines ?? []).entries()) {
+			const execution = executions.find(
+				(use) => use.type === "production" && use.sourceUid === production.uid,
+			);
+			compileLineUseFactsFn({
+				authored: {
+					kind: "item",
+					definition: item,
+				},
+				line: production.line,
+				execution,
+				source: [
+					...base,
+					"production",
+					"lines",
+					index,
+					"line",
+				],
+				owner,
+				base,
+			});
+		}
 	};
 
 	const compileItemInteractionFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
@@ -1611,6 +1660,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				source,
 				data: interaction,
 			});
+			if (interaction.available !== undefined) {
+				const conditionSource = [
+					...source,
+					"available",
+				];
+				edgeFn(
+					owner,
+					logicNodeFn("condition", item.uid, interaction.available, conditionSource),
+					"interaction-condition",
+					conditionSource,
+					id,
+				);
+			}
 			const selectorPath = selectorSourceFn(interaction.selector, [
 				...source,
 				"selector",

@@ -23,15 +23,13 @@ export const definition = ItemSchema.parse({
 		scale: 1,
 		materialUid: "art",
 	},
-	lines: [
-		line,
-	],
+	lines: [],
 	production: {
 		maxQueueSize: 3,
 		lines: [
 			{
 				uid: "line",
-				lineUid: "line",
+				line: line,
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
@@ -118,26 +116,20 @@ export const identityRuntimeFn = () => {
 	};
 	const first = itemFn("owner", board, {
 		...definition,
-		lines: [
-			firstLine,
-			{
-				...line,
-				title: "Second configured line",
-			},
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "line",
-					lineUid: "line",
+					line: firstLine,
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
 				},
 				{
 					uid: "line",
-					lineUid: "line",
+					line: firstLine,
 					runtimeMs: 0,
 					default: true,
 					ui: "default",

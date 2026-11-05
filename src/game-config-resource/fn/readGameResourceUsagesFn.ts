@@ -292,7 +292,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				ownerId: itemUid,
 				ownerUid: item.uid,
 				ownerLabel: item.title,
-				roleLabel: `Production artwork: ${item.lines.find((line) => line.uid === production.lineUid)?.title ?? production.uid}`,
+				roleLabel: `Production artwork: ${production.line.title}`,
 				path: [
 					"items",
 					itemUid,

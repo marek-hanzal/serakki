@@ -76,16 +76,14 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			},
 		],
 	};
-	const lines = config.items.forge.lines.map((line) => ({
-		...line,
-		available: "local-ready",
-	}));
+	const lines = config.items.forge.lines;
 	const originalProduction = config.items.forge.production;
 	if (originalProduction === undefined) throw new Error("Missing Production fixture.");
 	const production = {
 		...originalProduction,
 		lines: originalProduction.lines.map((line) => ({
 			...line,
+			available: "local-ready",
 			influences: [
 				{
 					uid: "local-speed",

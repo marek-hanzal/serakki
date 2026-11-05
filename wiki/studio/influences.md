@@ -4,7 +4,7 @@
 
 | Add it to | Supported changes | Use it for |
 | --- | --- | --- |
-| **Production binding → Influences** | **Multiply duration**, **Add time** | Tired workers, faster work in sunlight, a slow damaged machine. |
+| **Production → Influences** | **Multiply duration**, **Add time** | Tired workers, faster work in sunlight, a slow damaged machine. |
 | **Counter → Influences** | **Multiply minimum / maximum**, **Adjust minimum / maximum** | An injury lowers maximum Health; a nearby power source raises capacity. |
 
 Use **+** in that Production’s or Counter’s **Influences** section to choose a supported change. Each entry belongs to that Production or Counter; other entries can share its Condition.
@@ -12,8 +12,8 @@ Use **+** in that Production’s or Counter’s **Influences** section to choose
 ## Make fatigue slow work
 
 1. Give the worker a [Fatigue Counter](counters.md): Name `fatigue`, Initial **0**, Minimum **0**, Maximum **10**.
-2. Create **Work** and **Rest** Lines. Work adds **2** Fatigue; Rest subtracts **3**. Bind both under **Behavior → Production** with a nonzero duration. Set **Item → Item interface → Production** so both actions are shown.
-3. In the **Work** Production binding, choose **Influences → + → Multiply duration**. Name it **Tired work**, open its Condition and choose **Create condition → Tired**.
+2. Under **Behavior → Production**, create **Work** and **Rest** Productions with a nonzero duration. Give Work a Counter Outcome adding **2** Fatigue and Rest one subtracting **3**. Set **Item → Item interface → Production** so both actions are shown.
+3. In the **Work** Production, choose **Influences → + → Multiply duration**. Name it **Tired work**, open its Condition and choose **Create condition → Tired**.
 4. Open **View rule groups**, create and name a group, then use **View rules → Create rule → Counter Value — Self**. Choose **Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Return to the Influence and set its multiplier to **2**.
 5. Leave Rest without this change. Save.
 

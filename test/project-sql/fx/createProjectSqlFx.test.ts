@@ -22,10 +22,12 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						lines: [
 							{
 								lineUid: "shared",
+								available: "condition:daytime",
 								weight: 3,
 							},
 							{
 								lineUid: "unused",
+								available: "condition:daytime",
 								weight: 5,
 							},
 						],
@@ -85,7 +87,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				})),
 				lines: [
 					lineFn("shared", {
-						available: "condition:daytime",
 						input: [
 							{
 								type: "counter",
@@ -114,7 +115,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						outcome: outputFn("B"),
 					}),
 					lineFn("unused", {
-						available: "condition:daytime",
 						outcome: outputFn("B"),
 					}),
 				],
@@ -133,12 +133,68 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 									},
 								},
 							],
-							lineUid: "shared",
+							line: lineFn("shared:production:energy", {
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										cost: 0.1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "B",
+												},
+												distance: "close",
+											},
+										},
+										counterUid: "energy",
+										cost: 0.25,
+									},
+								],
+								outcome: outputFn("B"),
+							}),
+							available: "condition:daytime",
 							runtimeMs: 100,
 						},
 						{
 							uid: "second",
-							lineUid: "shared",
+							line: lineFn("shared:production:second", {
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										cost: 0.1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "B",
+												},
+												distance: "close",
+											},
+										},
+										counterUid: "energy",
+										cost: 0.25,
+									},
+								],
+								outcome: outputFn("B"),
+							}),
+							available: "condition:daytime",
 							runtimeMs: 200,
 						},
 					],
@@ -146,9 +202,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			}),
 			B: itemFn("B", {
 				lines: [
-					lineFn("b-reaction", {
-						available: "condition:daytime",
-					}),
+					lineFn("b-reaction", {}),
 				],
 				reactions: [
 					{
@@ -158,6 +212,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						lines: [
 							{
 								lineUid: "b-reaction",
+								available: "condition:daytime",
 								weight: 1,
 							},
 						],
@@ -227,19 +282,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
-			(SELECT count(*) FROM lines l JOIN conditions c ON c.owner_item_uid=l.item_uid AND c.uid=l.available_condition_uid) AS qualified_gates,
+			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
 		expect(JSON.parse(rows)).toMatchObject({
 			uid: "A",
-			definitions: 2,
+			definitions: 4,
 			uses: 4,
 			leaves: 4,
 			minimum: 4,
 			conditions: 4,
 			condition_uids: 2,
-			qualified_gates: 3,
+			qualified_gates: 5,
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const raw = await Effect.runPromise(
@@ -298,7 +353,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
-				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid ORDER BY i.input_index`,
+				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid WHERE i.line_uid='shared' ORDER BY i.input_index`,
 			}),
 		);
 		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([

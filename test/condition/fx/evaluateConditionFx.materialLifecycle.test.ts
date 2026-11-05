@@ -66,30 +66,28 @@ it.each([
 				...inputRuntimeTestConfig.items,
 				workshop: {
 					...inputRuntimeTestConfig.items.workshop,
-					lines: [
-						{
-							uid: "build",
-							title: "Build",
-							input: [
-								{
-									type: "materials",
-									mode,
-									query: {
-										...query,
-										distance: "far",
-									},
-									quantity: 1,
-								},
-							],
-							available: "condition:material-present",
-						},
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "build",
-								lineUid: "build",
+								line: {
+									uid: "build",
+									title: "Build",
+									input: [
+										{
+											type: "materials",
+											mode,
+											query: {
+												...query,
+												distance: "far",
+											},
+											quantity: 1,
+										},
+									],
+								},
+								available: "condition:material-present",
 								runtimeMs: 1000,
 								default: false,
 								ui: "default",

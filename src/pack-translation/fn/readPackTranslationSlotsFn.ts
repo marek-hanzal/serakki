@@ -60,7 +60,10 @@ export const readPackTranslationSlotsFn = (
 				`${itemRef} / ${fieldLabels[field]}`,
 				item[field],
 			);
-		for (const line of item.lines) {
+		for (const line of [
+			...item.lines,
+			...(item.production?.lines ?? []).map(({ line }) => line),
+		]) {
 			const lineRef = `${itemRef} / Line: ${line.title} (${JSON.stringify(line.uid)})`;
 			for (const field of [
 				"title",

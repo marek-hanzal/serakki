@@ -9,6 +9,7 @@ import { evaluateLineFx } from "./evaluateLineFx";
 export namespace selectImmediateLineFx {
 	export interface Candidate {
 		readonly line: LineSchema.Type;
+		readonly available?: string;
 		readonly weight: number;
 		readonly executionUid: string;
 	}
@@ -45,6 +46,7 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 		const evaluated = yield* evaluateLineFx({
 			definitions,
 			line: candidate.line,
+			available: candidate.available,
 			ownerItemId: subjectItemId,
 			executionUid: candidate.executionUid,
 			origin,

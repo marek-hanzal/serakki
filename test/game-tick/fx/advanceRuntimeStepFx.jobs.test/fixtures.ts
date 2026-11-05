@@ -25,18 +25,15 @@ export const config = GameConfigSchema.parse({
 		workshop: {
 			...timeConditions,
 			...workshop,
-			lines: [
-				{
-					...workshop.lines[0]!,
-					input: [],
-				},
-			],
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
-						uid: workshop.lines[0]!.uid,
-						lineUid: workshop.lines[0]!.uid,
+						uid: workshop.production!.lines[0]!.line.uid,
+						line: {
+							...workshop.production!.lines[0]!.line,
+							input: [],
+						},
 						runtimeMs: 500000,
 						default: false,
 						ui: "default",
@@ -50,7 +47,6 @@ export const config = GameConfigSchema.parse({
 export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 	id: `job:${index}`,
 	ownerItemId: `owner:${index}`,
-	lineUid: "line:workshop:build",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:workshop:build",

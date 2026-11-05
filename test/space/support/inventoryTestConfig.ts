@@ -148,36 +148,7 @@ export const inventoryTestConfigFn = () =>
 					},
 				],
 				lines: [
-					...[
-						{
-							uid: "enter",
-							title: "Enter",
-							description: "Enter",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "space",
-														space: {
-															type: "inventory",
-															spaceUid: "room",
-														},
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-					],
+					...[],
 					{
 						uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
 						title: "dragged Apply/Receive",
@@ -217,7 +188,34 @@ export const inventoryTestConfigFn = () =>
 					lines: [
 						{
 							uid: "enter",
-							lineUid: "enter",
+							line: {
+								uid: "enter",
+								title: "Enter",
+								description: "Enter",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space",
+															space: {
+																type: "inventory",
+																spaceUid: "room",
+															},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

@@ -97,22 +97,21 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				...base.items.source,
 				lines: [
 					...base.items.source.lines,
-					LineSchema.parse({
-						uid: "wander",
-						title: "Wander",
-						input: [],
-						outcome: tableFn([
-							move,
-							move,
-						]),
-					}),
 				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "wander",
-							lineUid: "wander",
+							line: LineSchema.parse({
+								uid: "wander",
+								title: "Wander",
+								input: [],
+								outcome: tableFn([
+									move,
+									move,
+								]),
+							}),
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

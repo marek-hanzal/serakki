@@ -46,37 +46,35 @@ const blueprintItem = ({
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [
-			{
-				uid: lineUid,
-				title: lineUid,
-				description: lineUid,
-				input: reserveTool
-					? [
-							{
-								type: "materials" as const,
-
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item" as const,
-										itemUid: "item:tool",
-									},
-								},
-								mode: "reserve" as const,
-								quantity: 1,
-							},
-						]
-					: [],
-				outcome,
-			},
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: lineUid,
-					lineUid: lineUid,
+					line: {
+						uid: lineUid,
+						title: lineUid,
+						description: lineUid,
+						input: reserveTool
+							? [
+									{
+										type: "materials" as const,
+
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item" as const,
+												itemUid: "item:tool",
+											},
+										},
+										mode: "reserve" as const,
+										quantity: 1,
+									},
+								]
+							: [],
+						outcome,
+					},
 					runtimeMs: 200,
 					default: false,
 					ui: "default",

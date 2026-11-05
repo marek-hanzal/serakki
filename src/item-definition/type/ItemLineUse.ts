@@ -9,6 +9,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 	readonly uid: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
 	readonly sourceUid: IdSchema.Type;
+	readonly available?: IdSchema.Type;
 	readonly influences?: ProductionSchema.Type["influences"];
 } & (
 		| {

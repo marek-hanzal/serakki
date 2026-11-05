@@ -79,7 +79,11 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			lines: [
 				{
 					uid: "own-production",
-					lineUid: "missing-line",
+					line: {
+						uid: "production-line",
+						title: "",
+						input: [],
+					},
 					runtimeMs: 100,
 					default: false,
 					ui: "default",
@@ -94,12 +98,15 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				"production",
 				"lines",
 				0,
-				"lineUid",
+				"line",
+				"title",
 			],
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("production.lines[0].lineUid", "own-line"));
+	await act(async () =>
+		readFn().form.setFieldValue("production.lines[0].line.title", "Owned recipe"),
+	);
 	expect(readFn().validationIssues).toEqual([]);
 	const appearanceCondition = {
 		uid: "condition:appearance-only",
@@ -222,7 +229,10 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	]);
 	expect(saved.production?.lines[0]).toMatchObject({
 		uid: "own-production",
-		lineUid: "own-line",
+		line: {
+			uid: "production-line",
+			title: "Owned recipe",
+		},
 	});
 	expect(saved.artwork.alternatives).toEqual([
 		{

@@ -246,19 +246,17 @@ it("retains every authored resource identity and field path without inventing op
 					...studioTestConfig.items.water.artwork,
 					materialUid: "surface:base",
 				},
-				lines: [
-					{
-						uid: "gather",
-						title: "Gather",
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "gather",
-							lineUid: "gather",
+							line: {
+								uid: "gather",
+								title: "Gather",
+								input: [],
+							},
 							artwork: "line-art",
 							runtimeMs: 0,
 							default: false,

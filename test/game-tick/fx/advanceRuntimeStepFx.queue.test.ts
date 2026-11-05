@@ -72,7 +72,6 @@ describe("Tick queue progress priority", () => {
 		expect(result.bypassed.runtime.jobs).toMatchObject([
 			{
 				ownerItemId: "owner:a",
-				lineUid: "line:later",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:later",
@@ -103,7 +102,6 @@ describe("Tick queue progress priority", () => {
 		expect(result.restored.jobs).toMatchObject([
 			{
 				ownerItemId: "owner:a",
-				lineUid: "line:older",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:older",

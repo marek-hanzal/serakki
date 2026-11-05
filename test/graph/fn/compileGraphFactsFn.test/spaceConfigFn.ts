@@ -30,7 +30,6 @@ export const spaceConfigFn = () =>
 				],
 				lines: [
 					lineFn("item-line", {
-						available: "gate",
 						outcome: outputFn("B"),
 					}),
 				],
@@ -88,7 +87,6 @@ export const spaceConfigFn = () =>
 					],
 					lines: [
 						lineFn("space-line", {
-							available: "gate",
 							input: [
 								{
 									type: "materials",
@@ -117,6 +115,7 @@ export const spaceConfigFn = () =>
 							lines: [
 								{
 									lineUid: "space-line",
+									available: "gate",
 									weight: 3,
 								},
 							],
@@ -127,6 +126,7 @@ export const spaceConfigFn = () =>
 						lines: [
 							{
 								lineUid: "space-line",
+								available: "gate",
 								weight: 5,
 							},
 						],
@@ -136,6 +136,7 @@ export const spaceConfigFn = () =>
 						lines: [
 							{
 								lineUid: "space-line",
+								available: "gate",
 								weight: 7,
 							},
 						],

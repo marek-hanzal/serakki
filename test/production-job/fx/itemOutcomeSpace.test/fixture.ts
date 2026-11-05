@@ -36,58 +36,56 @@ export const fixtureFn = () => {
 		lines: [
 			{
 				uid: "produce",
-				lineUid: "produce",
+				line: LineSchema.parse({
+					uid: "produce",
+					title: "Produce",
+					description: "Produce",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "upgrade",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "token",
+												destination: {
+													type: "space",
+													spaceUid: "room",
+												},
+												quantity: {
+													min: 2,
+													max: 2,
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
 			},
 		],
 	};
-	config.items.warehouse!.lines = [
-		LineSchema.parse({
-			uid: "produce",
-			title: "Produce",
-			description: "Produce",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "upgrade",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-									},
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "token",
-										destination: {
-											type: "space",
-											spaceUid: "room",
-										},
-										quantity: {
-											min: 2,
-											max: 2,
-										},
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		}),
-	];
+	config.items.warehouse!.lines = [];
 	const state = inventoryStateFn([
 		{
 			id: "first",

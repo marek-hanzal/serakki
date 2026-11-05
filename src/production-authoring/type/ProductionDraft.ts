@@ -6,6 +6,7 @@ import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
@@ -33,6 +34,10 @@ export namespace ProductionDraft {
 
 	export type Line = Omit<LineSchema.Type, "outcome"> & {
 		readonly outcome?: OutcomeTable;
+	};
+
+	export type Production = Omit<ProductionSchema.Type, "line"> & {
+		readonly line: Line;
 	};
 
 	export type Interaction = InteractionSchema.Type;

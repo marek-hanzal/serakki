@@ -404,11 +404,6 @@ const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
 							...item.lines.map((line) =>
 								[
 									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-									...(line.available === undefined
-										? []
-										: [
-												`  Available Condition: ${JSON.stringify(line.available)}`,
-											]),
 								].join("\n"),
 							),
 						]),

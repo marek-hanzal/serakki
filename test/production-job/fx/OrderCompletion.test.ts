@@ -13,13 +13,15 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	const config = configFn();
 	const source = config.items.water;
 	source.reactions = undefined;
-	source.lines[0]!.input = [];
+	const orderLine = source.lines[0]!;
+	orderLine.input = [];
+	source.lines = [];
 	source.production = {
 		maxQueueSize: 1,
 		lines: [
 			{
 				uid: "source:order",
-				lineUid: "order-line",
+				line: orderLine,
 				runtimeMs: 0,
 				default: true,
 				ui: "default",

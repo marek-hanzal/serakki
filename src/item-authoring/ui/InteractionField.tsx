@@ -10,6 +10,7 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 
 /** Participant selection changes only presentation; removing its final Line disables that branch. */
 export const InteractionField = ({
@@ -54,6 +55,21 @@ export const InteractionField = ({
 						onChangeFn({
 							...interaction,
 							selector,
+						})
+					}
+				/>
+			</StudioFormCard>
+			<StudioFormCard>
+				<ConditionControl
+					label="Available"
+					optional
+					value={interaction.available}
+					error={readStudioFormValidationErrorFn(issues, "available")}
+					description="Allow this entire interaction only when the selected Condition passes for its owning Item. A failed Condition rejects the selected interaction without trying another rule."
+					onChangeFn={(available) =>
+						onChangeFn({
+							...interaction,
+							available,
 						})
 					}
 				/>

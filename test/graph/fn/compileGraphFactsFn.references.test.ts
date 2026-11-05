@@ -413,14 +413,18 @@ it("retains independent current and assigned Start space provenance", () => {
 	]);
 });
 
-it("retains Line availability and Production visibility occurrences and keeps Item queries under their RuleSets", () => {
+it("retains Production availability and visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
 	config.items.A!.production = {
 		maxQueueSize: 1,
 		lines: [
 			{
 				uid: "A-production",
-				lineUid: "A-L",
+				line: {
+					...config.items.A!.lines[0]!,
+					uid: "A-L:production",
+				},
+				available: "available",
 				runtimeMs: 0,
 				default: false,
 				ui: "default",
@@ -457,6 +461,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			source: [
 				"items",
 				"A",
+				"production",
 				"lines",
 				0,
 				"available",
@@ -590,8 +595,10 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
+					"line",
 					"outcome",
 					"sets",
 					0,
@@ -613,8 +620,10 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
+					"line",
 					"outcome",
 					"sets",
 					0,
@@ -670,7 +679,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		outcomeGates.some((edge) => edge.id === id),
 	);
 	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
-	expect(reordered.every(({ source }) => source[3] === owner.lines.length - 1)).toBe(true);
+	expect(
+		reordered.every(
+			({ source }) => source[2] === "production" && source[4] === 0 && source[5] === "line",
+		),
+	).toBe(true);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
@@ -683,7 +696,6 @@ it("retains unresolved authoring references and self output without importing ru
 							...[
 								expiryLineFn("A-expiry", outputFn("missing")),
 								lineFn("L", {
-									available: "missing-condition",
 									outcome: outputFn("A"),
 								}),
 							],
@@ -723,6 +735,7 @@ it("retains unresolved authoring references and self output without importing ru
 						interactions: [
 							{
 								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
+								available: "missing-condition",
 								on: "apply" as const,
 								selector: {
 									type: "item",
@@ -732,6 +745,7 @@ it("retains unresolved authoring references and self output without importing ru
 									{
 										lineUid:
 											"interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										available: "missing-condition",
 										weight: 1,
 									},
 								],
@@ -772,6 +786,22 @@ it("retains unresolved authoring references and self output without importing ru
 		"item:missing",
 		"space:missing",
 		"space:room-99",
+	]);
+	const interactionGates = facts.edges.filter(({ kind }) => kind === "interaction-condition");
+	expect(interactionGates).toHaveLength(2);
+	expect(
+		interactionGates.every(
+			({ source }) => source.join(".") === "items.A.interactions.0.available",
+		),
+	).toBe(true);
+	expect(facts.edges.find(({ kind }) => kind === "line-condition")?.source).toEqual([
+		"items",
+		"A",
+		"interactions",
+		0,
+		"dragged",
+		0,
+		"available",
 	]);
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
@@ -899,7 +929,10 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		lines: [
 			{
 				uid: boundUid,
-				lineUid: l,
+				line: {
+					...config.items[a]!.lines[0]!,
+					uid: `${l}:production:${boundUid}`,
+				},
 				runtimeMs: 1000,
 				default: true,
 				ui: "default",
@@ -907,7 +940,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			},
 			{
 				uid: "P2",
-				lineUid: "second",
+				line: lineFn("second:production:P2", {
+					outcome: outputFn("B"),
+				}),
 				runtimeMs: 2000,
 				default: false,
 				ui: "default",
@@ -1111,7 +1146,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	expect(before.operations.find(({ id }) => id === boundOperationId)).toMatchObject({
 		kind: "line",
 		data: {
-			uid: l,
+			uid: `${l}:production:${boundUid}`,
 		},
 		execution: {
 			sourceUid: boundUid,

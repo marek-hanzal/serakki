@@ -9,6 +9,7 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { Markdown } from "~/ui/ui/Markdown";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 
 interface LineReferencesControlProps {
 	readonly value: readonly LineReferenceSchema.Type[];
@@ -96,6 +97,25 @@ export const LineReferencesControl = ({
 									value: {
 										...value[index],
 										lineUid,
+									},
+								}),
+							)
+						}
+					/>
+					<ConditionControl
+						label="Available"
+						optional
+						value={value[index].available}
+						error={readStudioFormValidationErrorFn(issues, index, "available")}
+						description="Include this candidate only when the selected Condition passes. Without a Condition it is always available. Inputs must still be ready."
+						onChangeFn={(available) =>
+							onChangeFn(
+								editStudioCollectionFn(value, {
+									type: "replace",
+									index,
+									value: {
+										...value[index],
+										available,
 									},
 								}),
 							)

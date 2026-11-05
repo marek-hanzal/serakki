@@ -5,6 +5,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const LineReferenceSchema = z
 	.strictObject({
 		lineUid: IdSchema.describe("The exact local Line definition in this candidate pool."),
+		available: IdSchema.optional().describe(
+			"Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+		),
 		weight: z
 			.number()
 			.int()

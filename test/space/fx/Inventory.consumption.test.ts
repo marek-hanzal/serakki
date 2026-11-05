@@ -79,7 +79,62 @@ it("consuming a container destroys its interior producer and detached job reserv
 		lines: [
 			{
 				uid: "consume-container",
-				lineUid: "consume-container",
+				line: LineSchema.parse({
+					uid: "consume-container:production:consume-container",
+					title: "Consume",
+					description: "Consume",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "warehouse",
+								},
+							},
+							quantity: 1,
+						},
+						{
+							type: "materials",
+							mode: "reserve",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "upgrade",
+								},
+							},
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "token",
+												placement: "drop",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
@@ -106,7 +161,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 		{
 			id: "work",
 			ownerItemId: "producer",
-			lineUid: "consume-container",
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "consume-container",
@@ -217,30 +271,28 @@ it("consuming a container destroys its interior producer and detached job reserv
 
 it("removing a container releases its passive input but destroys the room after the owner was temporarily detached", () => {
 	const config = inventoryTestConfigFn();
-	config.items.warehouse!.lines.push(
-		LineSchema.parse({
-			uid: "storage",
-			title: "Storage",
-			description: "Storage",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "token",
-						},
+	const storage = LineSchema.parse({
+		uid: "storage",
+		title: "Storage",
+		description: "Storage",
+		input: [
+			{
+				type: "materials",
+				mode: "consume",
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "token",
 					},
-					quantity: 1,
 				},
-			],
-		}),
-	);
+				quantity: 1,
+			},
+		],
+	});
 	config.items.warehouse!.production!.lines.push({
 		uid: "storage",
-		lineUid: "storage",
+		line: storage,
 		runtimeMs: 0,
 		default: false,
 		ui: "default",

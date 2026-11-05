@@ -136,10 +136,7 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		jobId: job.id,
 		ownerItemId: job.ownerItemId,
 		itemUid: "workshop",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: job.lineUid,
-		}),
+		executionUid: job.executionUid,
 	}));
 	expect(result.facts).toEqual([
 		...completed,

@@ -138,25 +138,22 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 		]),
 	});
 	const active = yield* Effect.forEach(
-		allActive.filter(
-			(job) =>
-				visibleWorkLineUids.has(job.executionUid) ||
-				!boundLines.some(
-					(line) => line.uid === job.executionUid && line.lineUid === job.lineUid,
-				),
-		),
+		allActive.filter((job) => visibleWorkLineUids.has(job.executionUid)),
 		(job) =>
-			resolveActiveJobStatusFx({
-				job,
-				runtime,
-			}).pipe(
-				Effect.map((status) => ({
+			Effect.gen(function* () {
+				const line = boundLines.find((line) => line.uid === job.executionUid);
+				if (line === undefined)
+					return yield* Effect.die(new Error(`Job ${job.id} Production is missing.`));
+				return {
 					jobId: job.id,
 					executionUid: job.executionUid,
-					lineUid: job.lineUid,
-					status,
-				})),
-			),
+					lineUid: line.lineUid,
+					status: yield* resolveActiveJobStatusFx({
+						job,
+						runtime,
+					}),
+				};
+			}),
 	);
 	const requests = allRequests.flatMap((request) => {
 		const line = boundLines.find((line) => line.uid === request.executionUid);

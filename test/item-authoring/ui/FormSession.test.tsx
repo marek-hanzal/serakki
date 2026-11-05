@@ -460,6 +460,7 @@ describe("item section form session", () => {
 			interactions: [
 				{
 					uid: "apply-first",
+					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
@@ -469,6 +470,7 @@ describe("item section form session", () => {
 						{
 							lineUid: "shared-line",
 							weight: 5,
+							available: "condition:daytime",
 						},
 					],
 				},
@@ -487,6 +489,7 @@ describe("item section form session", () => {
 				},
 				{
 					uid: "apply-last",
+					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
@@ -619,7 +622,6 @@ describe("item section form session", () => {
 			...item,
 			lines: [
 				{
-					available: "condition:daytime",
 					uid: "line",
 					title: "Existing",
 					input: [],
@@ -845,7 +847,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			{
 				uid: "line:original",
 				title: "Original",
-				available: "condition:daytime",
 				input: [],
 			},
 		],
@@ -854,7 +855,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			lines: [
 				{
 					uid: "production:original",
-					lineUid: "line:original",
+					available: "condition:daytime",
+					line: {
+						uid: "line:production-original",
+						title: "Original",
+						input: [],
+					},
 					runtimeMs: 1_000,
 					default: true,
 				},
@@ -999,11 +1005,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
 	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
 
-	const openEnable = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition available"]',
+	await renderSection(<Probe section="production" />, "production");
+	const openAvailable = container.querySelector<HTMLButtonElement>(
+		'[data-ui="ProductionFields"] [data-action="edit condition available"]',
 	);
-	if (openEnable === null) throw new Error("Missing Line Available editor.");
-	await act(async () => openEnable.click());
+	if (openAvailable === null) throw new Error("Missing Production Available editor.");
+	await act(async () => openAvailable.click());
 	expect(
 		container.querySelector('[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"]'),
 	).not.toBeNull();
@@ -1026,8 +1033,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	if (sharedName === null) throw new Error("Missing shared Condition.");
 	await changeInput(sharedName, "Shared permission");
 	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(session?.form.state.values.lines?.map((line) => line.available)).toEqual([
-		"condition:daytime",
+	expect(
+		session?.form.state.values.production?.lines.map((production) => production.available),
+	).toEqual([
 		"condition:daytime",
 	]);
 	expect(session?.form.state.values.conditions[0].uid).toBe(configured.conditions[0].uid);
@@ -1069,20 +1077,20 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		]),
 	);
 	expect(state.saveItem).not.toHaveBeenCalled();
-	expect(session?.form.state.values.lines?.[1].available).toBe(conditionUid);
-	expect(session?.form.state.values.lines?.[0].available).toBe("condition:daytime");
-	await renderSection(<Probe />, "lines");
+	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
+	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioLinesCollection"] [data-action="edit original"]',
+				'[data-ui="ProductionFields"] [data-action="clear condition available"]',
 			)!
 			.click(),
 	);
+	expect(session?.form.state.values.production?.lines[0].available).toBeUndefined();
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition available"]',
+				'[data-ui="ProductionFields"] [data-action="edit condition available"]',
 			)!
 			.click(),
 	);
@@ -1091,7 +1099,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (option === null) throw new Error("Missing unsaved local Condition row.");
 	await act(async () => option.click());
-	expect(session?.form.state.values.lines?.[0].available).toBe(conditionUid);
+	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
 	expect(state.saveItem).not.toHaveBeenCalled();
 	await renderSection(<Probe section="counters" />, "counters");
 	const addCounter = container.querySelector<HTMLButtonElement>(
@@ -1230,6 +1238,25 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		if (option === null) throw new Error(`Missing unsaved Reaction option ${action}.`);
 		await act(async () => option.click());
 	}
+	const weight = container.querySelector<HTMLInputElement>(
+		'[data-ui="ReactionFields"] [data-ui="StudioLineReferencesCollection"] input[type="number"]',
+	);
+	if (weight === null) throw new Error("Missing Reaction candidate weight.");
+	await changeInput(weight, "4");
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ReactionFields"] [data-ui="StudioLineReferencesCollection"] [data-action="edit condition available"]',
+			)!
+			.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
+			)!
+			.click(),
+	);
 	expect(session.form.state.values.reactions).toEqual([
 		{
 			uid: reactionUid,
@@ -1238,7 +1265,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			lines: [
 				{
 					lineUid: duplicateUid,
-					weight: 1,
+					weight: 4,
+					available: conditionUid,
 				},
 			],
 		},
@@ -1255,10 +1283,22 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(productionUid).toBeTruthy();
 	expect(productionUid).not.toBe("production:original");
 	expect(productionUid).not.toBe(duplicateUid);
+	const productionLineUid = session?.form.state.values.production?.lines[1].line.uid;
+	expect(productionLineUid).toBeTruthy();
+	expect(productionLineUid).not.toBe("line:production-original");
+	expect(productionLineUid).not.toBe(productionUid);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
-		lineUid: "line:original",
+		line: {
+			title: "Original",
+		},
 		default: false,
 	});
+	const recipeTitle = container.querySelector<HTMLInputElement>(
+		'input[name="production.line.title"]',
+	);
+	if (recipeTitle === null) throw new Error("Missing embedded recipe editor.");
+	await changeInput(recipeTitle, "Copied recipe");
+	expect(session?.form.state.values.production?.lines[0].line.title).toBe("Original");
 	const setDefault = container.querySelector<HTMLButtonElement>(
 		'button[data-action="choose default"]',
 	);
@@ -1280,13 +1320,17 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
 	expect(saved.lines[1].uid).toBe(duplicateUid);
-	expect(saved.lines[0].available).toBe(conditionUid);
+	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
 	).toBe("Draft permission");
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
-		lineUid: "line:original",
+		available: conditionUid,
+		line: {
+			uid: productionLineUid,
+			title: "Copied recipe",
+		},
 		default: true,
 		runtimeMs: 1_000,
 	});
@@ -1312,7 +1356,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			lines: [
 				{
 					lineUid: duplicateUid,
-					weight: 1,
+					weight: 4,
+					available: conditionUid,
 				},
 			],
 		},

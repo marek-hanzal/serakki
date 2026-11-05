@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
-import { readBoardJobLineFx } from "~/production-job/fx/readBoardJobLineFx";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -20,13 +20,14 @@ export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 	job,
 	runtime,
 }: readJobRunBlockersFx.Props) {
-	const { line, owner } = yield* readBoardJobLineFx({
-		job,
+	const { owner, line } = yield* readBoardItemLineFx({
+		ownerItemId: job.ownerItemId,
+		executionUid: job.executionUid,
 		runtime,
 	});
 	return yield* resolveLiveJobRulesFx({
 		definitions: owner.item,
-		line,
+		available: line.available,
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

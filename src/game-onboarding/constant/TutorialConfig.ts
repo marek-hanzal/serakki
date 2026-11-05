@@ -419,61 +419,59 @@ const items = {
 				{
 					uid: "production:prepare-campfire",
 					artwork: "fire-art",
-					lineUid: "prepare-campfire",
+					line: {
+						uid: "prepare-campfire",
+						title: "Make a campfire",
+
+						input: [
+							{
+								type: "materials",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: ItemUid.wood,
+									},
+									distance: "far",
+								},
+								mode: "consume",
+								quantity: 1,
+							},
+							{
+								type: "materials",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: ItemUid.stone,
+									},
+									distance: "far",
+								},
+								mode: "consume",
+								quantity: 1,
+							},
+						],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									subject: "item",
+									type: "item",
+									itemUid: ItemUid.fire,
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							],
+						},
+					},
 					runtimeMs: 5000,
 					default: false,
 					ui: "default",
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "prepare-campfire",
-				title: "Make a campfire",
-
-				input: [
-					{
-						type: "materials",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: ItemUid.wood,
-							},
-							distance: "far",
-						},
-						mode: "consume",
-						quantity: 1,
-					},
-					{
-						type: "materials",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: ItemUid.stone,
-							},
-							distance: "far",
-						},
-						mode: "consume",
-						quantity: 1,
-					},
-				],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							subject: "item",
-							type: "item",
-							itemUid: ItemUid.fire,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 	},
 	[ItemUid.woodlandPortal]: {
 		...logic,
@@ -492,33 +490,31 @@ const items = {
 			lines: [
 				{
 					uid: "production:visit-woodland",
-					lineUid: "visit-woodland",
+					line: {
+						uid: "visit-woodland",
+						title: "Go to the clearing",
+
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "space",
+									space: {
+										type: "space",
+										spaceUid: TutorialPortal.woodlandSpaceUid,
+									},
+								},
+							],
+						},
+					},
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "visit-woodland",
-				title: "Go to the clearing",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "space",
-							space: {
-								type: "space",
-								spaceUid: TutorialPortal.woodlandSpaceUid,
-							},
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 	},
 	[ItemUid.returnPortal]: {
 		...logic,
@@ -537,33 +533,31 @@ const items = {
 			lines: [
 				{
 					uid: "production:return-to-campfire",
-					lineUid: "return-to-campfire",
+					line: {
+						uid: "return-to-campfire",
+						title: "Return to the campfire",
+
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "space",
+									space: {
+										type: "space",
+										spaceUid: TutorialPortal.campSpaceUid,
+									},
+								},
+							],
+						},
+					},
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "return-to-campfire",
-				title: "Return to the campfire",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "space",
-							space: {
-								type: "space",
-								spaceUid: TutorialPortal.campSpaceUid,
-							},
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 	},
 	[ItemUid.fawn]: {
 		...logic,

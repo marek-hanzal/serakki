@@ -37,17 +37,16 @@ export const configFn = () => {
 			},
 		],
 	] as const) {
-		owner.lines.push({
-			...owner.lines[0],
-			uid,
-			outcome: tableFn([
-				spaceFn(space),
-			]),
-		});
 		production.lines.push({
 			...production.lines[0],
 			uid,
-			lineUid: uid,
+			line: {
+				...production.lines[0].line,
+				uid,
+				outcome: tableFn([
+					spaceFn(space),
+				]),
+			},
 			default: false,
 		});
 	}
@@ -55,35 +54,33 @@ export const configFn = () => {
 		...owner,
 		uid: "producer",
 		title: "Producer",
-		lines: [
-			{
-				...owner.lines[0],
-				uid: "reserve-work",
-				title: "Reserve owner",
-				outcome: undefined,
-				input: [
-					{
-						type: "materials",
-						mode: "reserve",
-						quantity: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "owner",
-							},
-							distance: "far",
-						},
-					},
-				],
-			},
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					...production.lines[0],
 					uid: "reserve-work",
-					lineUid: "reserve-work",
+					line: {
+						...production.lines[0].line,
+						uid: "reserve-work",
+						title: "Reserve owner",
+						outcome: undefined,
+						input: [
+							{
+								type: "materials",
+								mode: "reserve",
+								quantity: 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "owner",
+									},
+									distance: "far",
+								},
+							},
+						],
+					},
 					runtimeMs: 2000,
 				},
 			],
@@ -96,7 +93,7 @@ export const configFn = () => {
 		ui: "detail",
 		lines: [
 			{
-				...owner.lines[0],
+				...production.lines[0].line,
 				uid: "receiver-previous",
 				title: "Receiver Previous",
 				input: [],

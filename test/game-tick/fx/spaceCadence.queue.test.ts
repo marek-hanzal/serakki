@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -39,12 +40,12 @@ it("leaves a request queued when a preceding placement interaction moves its own
 					},
 		),
 	});
-	const productionFn = (uid: string, runtimeMs: number) => ({
+	const productionFn = (line: LineSchema.Type, runtimeMs: number) => ({
 		maxQueueSize: 1,
 		lines: [
 			{
-				uid,
-				lineUid: uid,
+				uid: line.uid,
+				line,
 				runtimeMs,
 				default: false,
 				ui: "default",
@@ -59,6 +60,8 @@ it("leaves a request queued when a preceding placement interaction moves its own
 				...base.items.source,
 				lines: [
 					...base.items.source.lines,
+				],
+				production: productionFn(
 					{
 						uid: "send",
 						title: "Send",
@@ -67,19 +70,20 @@ it("leaves a request queued when a preceding placement interaction moves its own
 							dropFn(),
 						]),
 					},
-				],
-				production: productionFn("send", 0),
+					0,
+				),
 			},
 			target: {
 				...base.items.target,
-				lines: [
+				lines: [],
+				production: productionFn(
 					{
 						uid: "work",
 						title: "Work",
 						input: [],
 					},
-				],
-				production: productionFn("work", 100),
+					100,
+				),
 			},
 		},
 	});

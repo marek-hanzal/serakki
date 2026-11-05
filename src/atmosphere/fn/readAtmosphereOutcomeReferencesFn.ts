@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { isMatching } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 /** Exact Item/Space Line leaves; an unbound Line still owns a guarded authored reference. */
 export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphereUid: string) => {
@@ -17,8 +17,21 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 			owner,
 		})),
 	];
-	return owners.flatMap(({ ownerKind, owner }) =>
-		owner.lines.flatMap((line) =>
+	return owners.flatMap(({ ownerKind, owner }) => {
+		const lines = match(owner)
+			.with(
+				{
+					production: {
+						lines: P.select(),
+					},
+				},
+				(productions) => [
+					...owner.lines,
+					...productions.map(({ line }) => line),
+				],
+			)
+			.otherwise(() => owner.lines);
+		return lines.flatMap((line) =>
 			readOutcomeSetsFn(line.outcome).flatMap((set, setIndex) =>
 				readOutcomeRollsFn(set).flatMap((roll, rollIndex) =>
 					roll.outcome.flatMap((outcome, outcomeIndex) =>
@@ -48,6 +61,6 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 					),
 				),
 			),
-		),
-	);
+		);
+	});
 };

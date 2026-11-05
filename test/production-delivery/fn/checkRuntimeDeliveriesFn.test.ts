@@ -83,7 +83,6 @@ describe("delivery invariant snapshot indexes", () => {
 			{
 				id: "job",
 				ownerItemId: closed.id,
-				lineUid: "line",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
@@ -160,20 +159,13 @@ describe("delivery invariant snapshot indexes", () => {
 		const slot = targetFn("a|b", "c", 1);
 		const other = targetFn("a|b", "other");
 		const owner = ownerFn(a.ownerItemId, "c");
-		owner.item = {
-			...owner.item,
-			lines: [
-				...owner.item.lines,
-				{
-					...owner.item.lines[0]!,
-					uid: "other",
-				},
-			],
-		};
 		owner.item.production!.lines.push({
 			...owner.item.production!.lines[0]!,
 			uid: "other",
-			lineUid: "other",
+			line: {
+				...owner.item.production!.lines[0]!.line,
+				uid: "other",
+			},
 		});
 		const storedStone = {
 			...storedFn("stored:a", a),

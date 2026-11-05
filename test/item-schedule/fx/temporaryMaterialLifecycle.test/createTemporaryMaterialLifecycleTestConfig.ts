@@ -85,34 +85,32 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			owner: {
 				...timeConditions,
 				...baseItem("owner"),
-				lines: [
-					{
-						uid: "line:owner",
-						title: "Temporary material",
-						description: "Consumes the required temporary materials.",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "temporary",
-									},
-								},
-								quantity: quantity,
-								mode: "consume",
-							},
-						],
-						outcome: guaranteedOutput("product"),
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "line:owner",
-							lineUid: "line:owner",
+							line: {
+								uid: "line:owner",
+								title: "Temporary material",
+								description: "Consumes the required temporary materials.",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "temporary",
+											},
+										},
+										quantity: quantity,
+										mode: "consume",
+									},
+								],
+								outcome: guaranteedOutput("product"),
+							},
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",

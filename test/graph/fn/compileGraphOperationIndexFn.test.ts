@@ -227,16 +227,24 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 			prepareGameConfigFn(
 				configFn({
 					owner: itemFn("owner", {
+						production: {
+							lines: [
+								{
+									uid: "use:disabled",
+									line: lineFn("disabled", {
+										outcome: outputFn("product"),
+									}),
+									available: "condition:nighttime",
+									runtimeMs: 0,
+								},
+							],
+						},
 						lines: [
 							lineFn("active", {
 								input: [
 									input,
 									input,
 								],
-								outcome: outputFn("product"),
-							}),
-							lineFn("disabled", {
-								available: "condition:nighttime",
 								outcome: outputFn("product"),
 							}),
 							lineFn("outputless"),

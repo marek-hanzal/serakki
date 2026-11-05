@@ -205,18 +205,18 @@ const readPaymentFindingsFn = (
 ): readItemDiagnosticsFn.Finding[] => {
 	const findings: readItemDiagnosticsFn.Finding[] = [];
 	for (const [productionIndex, production] of (item.production?.lines ?? []).entries()) {
-		const lineIndex = item.lines.findIndex(({ uid }) => uid === production.lineUid);
-		const line = item.lines[lineIndex];
-		if (line === undefined) continue;
+		const line = production.line;
 		for (const [inputIndex, input] of line.input.entries()) {
 			if (input.type !== "counter") continue;
 			const payer = readTargetFn(item.uid, input.target);
 			const counterItem = config.itemById.get(payer.itemUid);
 			const counter = counterItem?.counters?.find(({ uid }) => uid === input.counterUid);
 			if (counterItem === undefined || counter === undefined) continue;
-			if (line.available !== undefined) {
+			if (production.available !== undefined) {
 				const gate = "available";
-				const conditionIndex = item.conditions.findIndex(({ uid }) => uid === line[gate]);
+				const conditionIndex = item.conditions.findIndex(
+					({ uid }) => uid === production[gate],
+				);
 				const condition = item.conditions[conditionIndex];
 				if (condition === undefined) continue;
 				const dependencies = readPaymentDependenciesFn(item, input, condition);
@@ -235,7 +235,7 @@ const readPaymentFindingsFn = (
 					detail: `Production ${production.uid} uses Line ${line.title} and pays ${input.cost} ${counter.title} from ${counterItem.title} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
 					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${condition.title} combines RuleSets with OR; Rules use AND, with occurrence and group NOT preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
 					recommendation:
-						"If this gate only checks affordability, remove the redundant balance requirement through normal Line/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
+						"If this gate only checks affordability, remove the redundant balance requirement through normal Production/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
 					sources: [
 						readSourceFn(
 							item,
@@ -250,26 +250,29 @@ const readPaymentFindingsFn = (
 						),
 						readSourceFn(
 							item,
-							"lines",
+							"production",
 							`Line ${line.title} (${line.uid}), Counter Input ${inputIndex + 1}`,
 							[
+								"production",
 								"lines",
-								lineIndex,
+								productionIndex,
+								"line",
 								"input",
 								inputIndex,
 							],
-							line.uid,
+							production.uid,
 						),
 						readSourceFn(
 							item,
-							"lines",
-							`Line Available binding`,
+							"production",
+							`Production Available binding`,
 							[
+								"production",
 								"lines",
-								lineIndex,
+								productionIndex,
 								gate,
 							],
-							line.uid,
+							production.uid,
 						),
 						readSourceFn(
 							item,

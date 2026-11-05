@@ -25,11 +25,20 @@ it("validates the addressed Space's exact local references without blocking an u
 	const peer = {
 		...candidate,
 		uid: "unfinished",
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					lineUid: "line:unfinished",
+					weight: 1,
+					available: "not-finished",
+				},
+			],
+		},
 		lines: [
 			{
 				...candidate.lines[0],
 				uid: "line:unfinished",
-				available: "not-finished",
 			},
 		],
 	};
@@ -70,7 +79,6 @@ it("validates the addressed Space's exact local references without blocking an u
 			lines: [
 				{
 					...candidate.lines[0],
-					available: "missing-condition",
 					input: [
 						{
 							type: "counter",
@@ -95,6 +103,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				lines: [
 					{
 						lineUid: "missing-line",
+						available: "missing-condition",
 						weight: 1,
 					},
 				],
@@ -105,6 +114,7 @@ it("validates the addressed Space's exact local references without blocking an u
 	expect(issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
+				"lifetime",
 				"lines",
 				0,
 				"available",

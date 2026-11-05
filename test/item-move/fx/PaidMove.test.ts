@@ -34,51 +34,49 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		},
 	});
 	delete config.items.source.interactions;
-	config.items.source.lines = [
-		LineSchema.parse({
-			uid: "burn",
-			title: "Paid step",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					quantity: 1,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "output",
-						},
-						distance: "far",
-					},
-				},
-			],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "move",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		}),
-	];
+	config.items.source.lines = [];
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [
 			ProductionSchema.parse({
 				uid: "burn-use",
-				lineUid: "burn",
+				line: LineSchema.parse({
+					uid: "burn",
+					title: "Paid step",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							quantity: 1,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "output",
+								},
+								distance: "far",
+							},
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "move",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				runtimeMs: 100,
 			}),
 		],

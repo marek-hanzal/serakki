@@ -122,7 +122,7 @@ describe("forceDeleteFx", () => {
 				lines: [
 					{
 						uid: "production:clock",
-						lineUid: "expiry:clock",
+						line: createExpiryLine(waterOutput, "production:clock:recipe"),
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

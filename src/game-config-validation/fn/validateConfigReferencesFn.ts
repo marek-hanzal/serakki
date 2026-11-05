@@ -195,16 +195,7 @@ const validateLineReferencesFn = ({
 					});
 				}
 	}
-	return [
-		...inputDiagnostics,
-		...validateConditionReferencesFn({
-			item,
-			available: line.available,
-			label: `Line ${line.title}`,
-			path,
-			source,
-		}),
-	];
+	return inputDiagnostics;
 };
 
 const validateConditionReferencesFn = ({
@@ -840,8 +831,9 @@ const validateItemLineUsesFn = ({
 					"receiver",
 				] as const
 			).flatMap((branch) =>
-				(interaction[branch] ?? []).map(({ lineUid }, index) => ({
+				(interaction[branch] ?? []).map(({ lineUid, available }, index) => ({
 					lineUid,
+					available,
 					path: [
 						"items",
 						itemUid,
@@ -855,8 +847,9 @@ const validateItemLineUsesFn = ({
 			),
 		),
 		...(item.reactions ?? []).flatMap(({ lines }, reactionIndex) =>
-			lines.map(({ lineUid }, index) => ({
+			lines.map(({ lineUid, available }, index) => ({
 				lineUid,
+				available,
 				path: [
 					"items",
 					itemUid,
@@ -868,25 +861,16 @@ const validateItemLineUsesFn = ({
 				] satisfies DiagnosticPathSchema.Type,
 			})),
 		),
-		...(item.production?.lines ?? []).map((production, index) => ({
-			lineUid: production.lineUid,
-			path: [
-				"items",
-				itemUid,
-				"production",
-				"lines",
-				index,
-				"lineUid",
-			] satisfies DiagnosticPathSchema.Type,
-		})),
+
 		...(
 			[
 				"interval",
 				"lifetime",
 			] as const
 		).flatMap((field) =>
-			(item[field]?.lines ?? []).map(({ lineUid }, index) => ({
+			(item[field]?.lines ?? []).map(({ lineUid, available }, index) => ({
 				lineUid,
+				available,
 				path: [
 					"items",
 					itemUid,
@@ -899,6 +883,15 @@ const validateItemLineUsesFn = ({
 		),
 	];
 	for (const reference of references) {
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				available: reference.available,
+				label: `Line use ${reference.lineUid}`,
+				path: reference.path.slice(0, -1),
+				source,
+			}),
+		);
 		if (definitionUids.has(reference.lineUid)) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -910,7 +903,37 @@ const validateItemLineUsesFn = ({
 			referenceId: reference.lineUid,
 		});
 	}
+	for (const [index, interaction] of (item.interactions ?? []).entries())
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				available: interaction.available,
+				label: `Interaction ${interaction.uid}`,
+				path: [
+					"items",
+					itemUid,
+					"interactions",
+					index,
+				],
+				source,
+			}),
+		);
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				available: production.available,
+				label: `Production ${production.uid}`,
+				path: [
+					"items",
+					itemUid,
+					"production",
+					"lines",
+					index,
+				],
+				source,
+			}),
+		);
 		if (
 			production.visible !== undefined &&
 			!item.conditions.some(({ uid }) => uid === production.visible)
@@ -1146,24 +1169,24 @@ const validateSpaceReferencesFn = ({
 			})),
 		),
 	];
-	for (const reference of references)
+	for (const reference of references) {
+		conditionFn(reference.available, [
+			...reference.path.slice(0, -1),
+			"available",
+		]);
 		if (!space.lines.some(({ uid }) => uid === reference.lineUid))
 			missingFn(
 				DiagnosticRecordEntityEnumSchema.enum.Line,
 				reference.lineUid,
 				reference.path,
 			);
+	}
 	for (const [lineIndex, line] of space.lines.entries()) {
 		const linePath = [
 			...path,
 			"lines",
 			lineIndex,
 		];
-		conditionFn(line.available, [
-			"lines",
-			lineIndex,
-			"available",
-		]);
 		for (const [inputIndex, input] of line.input.entries()) {
 			const inputPath = [
 				...linePath,

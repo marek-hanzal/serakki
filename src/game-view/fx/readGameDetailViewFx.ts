@@ -297,10 +297,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;
-		const status = statuses.find(
-			(candidate) =>
-				candidate.executionUid === line.uid && candidate.lineUid === line.lineUid,
-		);
+		const status = statuses.find((candidate) => candidate.executionUid === line.uid);
 		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
 		const requests =
 			live === undefined
@@ -348,69 +345,6 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	return lines;
 });
 
-/** A detached accepted Job keeps its captured input buckets after its authored Production use disappears. */
-const readDetachedJobsFx = Effect.fnUntraced(function* ({
-	live,
-	item,
-	runtime,
-	statuses,
-	activeJobs,
-	productionLines,
-}: {
-	readonly live?: RuntimeItemSchema.Type;
-	readonly item: ItemSchema.Type;
-	readonly runtime: RuntimeSchema.Type;
-	readonly statuses: readonly readItemLineStatusesFn.Status[];
-	readonly activeJobs: readonly JobSchema.Type[];
-	readonly productionLines: readonly ItemLineUse[];
-}) {
-	const detachedJobs: GameViewSchema.DetachedJob[] = [];
-	if (live !== undefined && item.ui === "production") {
-		for (const job of activeJobs) {
-			if (
-				productionLines.some(
-					(line) => line.uid === job.executionUid && line.lineUid === job.lineUid,
-				)
-			)
-				continue;
-			const line = item.lines.find(({ uid }) => uid === job.lineUid);
-			if (line === undefined) continue;
-			const enabled =
-				live.location.scope === "board" &&
-				(yield* evaluateConditionGateFx({
-					definitions: item,
-					conditionUid: line.available,
-					origin: live.location,
-					subjectItemId: live.id,
-					runtime,
-				})).active;
-			const inputs = yield* readItemLineInputsFx({
-				ownerItemId: live.id,
-				ownerItemUid: item.uid,
-				line: {
-					uid: job.executionUid,
-					lineUid: job.lineUid,
-					input: line.input,
-				},
-				runtime,
-			});
-			detachedJobs.push({
-				jobId: job.id,
-				executionUid: job.executionUid,
-				lineUid: job.lineUid,
-				durationMs: job.durationMs,
-				remainingMs: job.remainingMs,
-				status: statuses.find((status) => status.jobId === job.id)?.state ?? "paused",
-				ruleDisabled: !enabled,
-				canCancel: enabled,
-				inputs: inputs.map((input) => projectInputFn(input, false)),
-			});
-		}
-	}
-	return detachedJobs;
-});
-
-/** The publication boundary evaluates one complete Detail from one pinned canonical snapshot. */
 export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 	runtime,
 	watchId,
@@ -441,7 +375,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				defaultLine: null,
 				canMake: false,
 				lines: [],
-				detachedJobs: [],
 				reactions: [],
 			} satisfies GameViewSchema.Detail;
 		const target: GameViewSchema.DetailTarget = match(subject)
@@ -530,14 +463,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			activeJobs,
 			defaultExecutionUid: defaultLine?.uid,
 		});
-		const detachedJobs = yield* readDetachedJobsFx({
-			live,
-			item,
-			runtime,
-			statuses,
-			activeJobs,
-			productionLines,
-		});
+
 		const canMake =
 			live?.location.scope === "board" && displayed.length > 0
 				? (yield* resolveJobQueueFx({
@@ -617,7 +543,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			lines: displayed.flatMap((state) =>
 				lines.filter((line) => line.executionUid === state.line.uid),
 			),
-			detachedJobs,
 			reactions: reactions.map(projectReactionFn),
 		} satisfies GameViewSchema.Detail;
 	}).pipe(

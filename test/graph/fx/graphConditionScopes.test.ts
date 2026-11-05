@@ -74,7 +74,38 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 					lines: [
 						{
 							uid: "production:produce",
-							lineUid: "produce",
+							line: lineFn("produce", {
+								input: [
+									{
+										type: "materials",
+										query: queryFn("marker", "any"),
+										quantity: 1,
+										mode: "consume",
+									},
+								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("result").sets[0],
+											available: "global",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															...outputFn("result").sets[0].roll[0]
+																.outcome[0],
+															available: "global",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+							available: "global",
 							runtimeMs: 30000,
 							visible: "local",
 							influences: [
@@ -91,41 +122,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 						},
 					],
 				},
-				lines: [
-					lineFn("produce", {
-						available: "global",
-
-						input: [
-							{
-								type: "materials",
-								query: queryFn("marker", "any"),
-								quantity: 1,
-								mode: "consume",
-							},
-						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									...outputFn("result").sets[0],
-									available: "global",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													...outputFn("result").sets[0].roll[0]
-														.outcome[0],
-													available: "global",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-				],
+				lines: [],
 			}),
 			marker: itemFn("marker"),
 			result: itemFn("result"),

@@ -66,19 +66,16 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 const createJobFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
-	lineUid,
 	durationMs,
 }: {
 	readonly ownerItemId: IdSchema.Type;
 	readonly executionUid: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
 	readonly durationMs: TimeSchema.Type;
 }) {
 	return {
 		id: yield* createJobIdFx(),
 		ownerItemId,
 		executionUid,
-		lineUid,
 		durationMs,
 		remainingMs: durationMs,
 	} satisfies JobSchema.Type;
@@ -153,7 +150,6 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	const job = yield* createJobFx({
 		ownerItemId,
 		executionUid,
-		lineUid: plan.lineUid,
 		durationMs: plan.runtimeMs,
 	});
 	const jobRuntime = {

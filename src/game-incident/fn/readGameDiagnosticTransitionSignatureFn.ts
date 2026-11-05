@@ -19,9 +19,8 @@ export const readGameDiagnosticTransitionSignatureFn = (
 					]
 				: [],
 		),
-		jobs: transition.runtime.jobs.map(({ id, lineUid, executionUid, ownerItemId }) => ({
+		jobs: transition.runtime.jobs.map(({ id, executionUid, ownerItemId }) => ({
 			id,
-			lineUid,
 			executionUid,
 			ownerItemId,
 		})),

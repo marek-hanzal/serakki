@@ -5,6 +5,9 @@ import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSch
 
 const BranchesSchema = z.object({
 	uid: IdSchema,
+	available: IdSchema.optional().describe(
+		"Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+	),
 	dragged: LineReferencesSchema.optional().describe(
 		"Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
 	),

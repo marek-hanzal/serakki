@@ -27,8 +27,13 @@ export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
 		readonly selfItemUid?: string | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production"> & {
-			readonly lines?: readonly Pick<LineSchema.Type, "uid" | "title">[];
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
+			readonly production?: {
+				readonly lines: readonly {
+					readonly uid: string;
+					readonly line: Pick<LineSchema.Type, "uid" | "title">;
+				}[];
+			};
 		};
 		readonly items?: GameConfig["itemById"];
 		readonly conditions: readonly ConditionSchema.Type[];
@@ -83,7 +88,7 @@ export const readOutcomePresentationFn = ({
 				const production = item?.production?.lines.find(
 					({ uid }) => uid === value.productionUid,
 				);
-				const line = item?.lines?.find(({ uid }) => uid === production?.lineUid);
+				const line = production?.line;
 				const target = match(value.target)
 					.with(
 						{

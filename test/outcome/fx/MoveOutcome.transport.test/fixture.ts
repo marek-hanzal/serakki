@@ -48,17 +48,13 @@ export const createConfigFn = (
 			owner: {
 				...timeConditions,
 				...base.items.owner,
-				lines: [
-					{
-						...base.items.owner.lines[0],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: base.items.owner.lines[0].uid,
-							lineUid: base.items.owner.lines[0].uid,
+							uid: base.items.owner.production!.lines[0]!.line.uid,
+							line: base.items.owner.production!.lines[0]!.line,
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

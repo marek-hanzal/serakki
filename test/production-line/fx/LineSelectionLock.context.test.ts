@@ -45,7 +45,10 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 		lines: [
 			{
 				uid: "production:a",
-				lineUid: "a",
+				line: {
+					...config.items.source.lines[0],
+					uid: "a:production",
+				},
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
@@ -63,7 +66,8 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 					"production",
 					"lines",
 					0,
-					"lineUid",
+					"line",
+					"outcome",
 				],
 				message: expect.stringContaining("weighted Line pool"),
 			}),

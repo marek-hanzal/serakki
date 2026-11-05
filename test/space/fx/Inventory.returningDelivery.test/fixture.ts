@@ -36,30 +36,26 @@ const materialLineFn = (uid: string, itemUid: string) =>
 
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		materialLineFn("work", "upgrade"),
-	];
+	config.items.token!.lines = [];
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
 				uid: "work",
-				lineUid: "work",
+				line: materialLineFn("work", "upgrade"),
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",
 			},
 		],
 	};
-	config.items.upgrade!.lines = [
-		materialLineFn("hold", "token"),
-	];
+	config.items.upgrade!.lines = [];
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
 				uid: "hold",
-				lineUid: "hold",
+				line: materialLineFn("hold", "token"),
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",

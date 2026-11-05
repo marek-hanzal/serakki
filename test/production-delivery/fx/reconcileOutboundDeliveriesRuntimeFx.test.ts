@@ -31,24 +31,21 @@ const config = GameConfigSchema.parse({
 				].map((uid) => ({
 					...workshop.production!.lines[0],
 					uid,
-					lineUid: uid,
+					line: {
+						...workshop.production!.lines[0]!.line,
+						uid,
+						input: workshop.production!.lines[0]!.line.input.map((input) =>
+							input.type === "materials"
+								? {
+										...input,
+										quantity: 1,
+									}
+								: input,
+						),
+					},
 				})),
 			},
-			lines: [
-				"b:c",
-				"c",
-			].map((id) => ({
-				...workshop.lines[0],
-				uid: id,
-				input: workshop.lines[0].input.map((input) =>
-					input.type === "materials"
-						? {
-								...input,
-								quantity: 1,
-							}
-						: input,
-				),
-			})),
+			lines: [],
 		},
 	},
 });

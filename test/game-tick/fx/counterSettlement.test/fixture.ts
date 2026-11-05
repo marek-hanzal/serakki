@@ -143,51 +143,49 @@ export const createCounterSettlementConfigFn = () => {
 			...base.items,
 			source: {
 				...influencedItemFn(base.items.source, "target", 8, 3),
-				lines: [
-					{
-						uid: "charge",
-						title: "Charge the other Item",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "counter",
-													counterUid: "energy",
-													operation: "add",
-													amount: 8,
-													target: {
-														type: "query",
-														query: {
-															selector: {
-																type: "item",
-																itemUid: "target",
-															},
-															distance: "far",
-														},
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "charge",
-							lineUid: "charge",
+							line: {
+								uid: "charge",
+								title: "Charge the other Item",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "counter",
+															counterUid: "energy",
+															operation: "add",
+															amount: 8,
+															target: {
+																type: "query",
+																query: {
+																	selector: {
+																		type: "item",
+																		itemUid: "target",
+																	},
+																	distance: "far",
+																},
+															},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

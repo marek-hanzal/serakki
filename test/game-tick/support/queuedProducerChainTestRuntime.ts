@@ -86,26 +86,24 @@ const producer = ({
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
 	},
-	lines: [
-		{
-			uid: `line:${id}:run`,
-			title: "Run",
-			description: "Run",
-			input:
-				input === null
-					? []
-					: [
-							input,
-						],
-			outcome: outcome(outputItemId),
-		},
-	],
+	lines: [],
 	production: {
 		maxQueueSize: 4,
 		lines: [
 			{
 				uid: `line:${id}:run`,
-				lineUid: `line:${id}:run`,
+				line: {
+					uid: `line:${id}:run`,
+					title: "Run",
+					description: "Run",
+					input:
+						input === null
+							? []
+							: [
+									input,
+								],
+					outcome: outcome(outputItemId),
+				},
 				runtimeMs: 100,
 				default: false,
 				ui: "default",

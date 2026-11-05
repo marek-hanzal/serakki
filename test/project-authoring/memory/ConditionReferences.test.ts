@@ -43,11 +43,25 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					lines: [
 						{
 							uid: "production:water",
-							lineUid: "line:water",
+							line: {
+								...createLine({
+									uid: "line:water-production",
+								}),
+								outcome: {
+									type: "sequence",
+									outcome: [
+										{
+											type: "remove",
+											available: "has-water",
+										},
+									],
+								},
+							},
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 							visible: "has-water",
+							available: "has-water",
 							influences: [
 								{
 									uid: "water-speed",
@@ -68,7 +82,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							...createLine({
 								uid: "line:water",
 							}),
-							available: "has-water",
 							outcome: {
 								type: "roll-set",
 								sets: [
@@ -95,7 +108,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					{
 						uid: "interaction-line:4551bc04345cdc344e262198:dragged",
 						title: "dragged Apply/Receive",
-						available: "has-water",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -150,6 +162,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						dragged: [
 							{
 								lineUid: "interaction-line:4551bc04345cdc344e262198:dragged",
+								available: "has-water",
 								weight: 1,
 							},
 						],
@@ -391,12 +404,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	for (const { linePatch, path } of [
 		{
 			linePatch: {
-				available: "missing-condition",
-			},
-			path: "available",
-		},
-		{
-			linePatch: {
 				outcome: {
 					type: "roll-set",
 					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
@@ -449,6 +456,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		);
 	}
 	for (const { productionPatch, path } of [
+		{
+			productionPatch: {
+				available: "missing-condition",
+			},
+			path: "available",
+		},
 		{
 			productionPatch: {
 				visible: "missing-condition",

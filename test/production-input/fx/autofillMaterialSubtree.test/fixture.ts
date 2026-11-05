@@ -28,17 +28,16 @@ export const configFn = (mode: "reserve" | "consume") => {
 						{
 							...workshop.production!.lines[0],
 							uid: "line:workshop:alternate",
-							lineUid: "line:workshop:alternate",
+							line: {
+								...workshop.production!.lines[0].line,
+								uid: "line:workshop:alternate",
+							},
 						},
 					],
 				},
 				lines: [
 					{
-						...workshop.lines[0],
-					},
-					{
-						...workshop.lines[0],
-						uid: "line:workshop:alternate",
+						...workshop.production!.lines[0].line,
 					},
 				],
 			},
@@ -46,33 +45,31 @@ export const configFn = (mode: "reserve" | "consume") => {
 				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [
-					{
-						...workshop.lines[0],
-						uid: "recycle",
-						input: [
-							{
-								type: "materials",
-								mode,
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "workshop",
-									},
-								},
-								quantity: 1,
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					...workshop.production,
 					lines: [
 						{
 							...workshop.production!.lines[0],
 							uid: "recycle",
-							lineUid: "recycle",
+							line: {
+								...workshop.production!.lines[0].line,
+								uid: "recycle",
+								input: [
+									{
+										type: "materials",
+										mode,
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "workshop",
+											},
+										},
+										quantity: 1,
+									},
+								],
+							},
 						},
 					],
 				},

@@ -20,6 +20,7 @@ import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelecti
 export namespace attemptImmediateLineFx {
 	export interface Candidate {
 		readonly line: LineSchema.Type;
+		readonly available?: string;
 		readonly weight: number;
 		readonly executionUid: string;
 	}

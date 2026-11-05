@@ -25,7 +25,7 @@ it("commits a production template reset without resurrecting captured reserved m
 			board: [],
 		},
 	];
-	config.items.forge!.lines[0]!.outcome = {
+	config.items.forge!.production!.lines[0]!.line.outcome = {
 		type: "roll-set",
 		sets: [
 			{

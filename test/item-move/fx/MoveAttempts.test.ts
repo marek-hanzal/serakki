@@ -165,32 +165,30 @@ describe("Move Outcome routing and atomic attempts", () => {
 
 	it("treats another Item's in-flight delivery origin as claimed until delivery settles", () => {
 		const config = configFn(3);
-		config.items.target.lines = [
-			LineSchema.parse({
-				uid: "receive-fuel",
-				title: "Receive fuel",
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						quantity: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "output",
-							},
-							distance: "close",
-						},
-					},
-				],
-			}),
-		];
+		config.items.target.lines = [];
 		config.items.target.production = {
 			maxQueueSize: 1,
 			lines: [
 				ProductionSchema.parse({
 					uid: "receive-fuel-use",
-					lineUid: "receive-fuel",
+					line: LineSchema.parse({
+						uid: "receive-fuel",
+						title: "Receive fuel",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								quantity: 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "output",
+									},
+									distance: "close",
+								},
+							},
+						],
+					}),
 					runtimeMs: 100,
 				}),
 			],

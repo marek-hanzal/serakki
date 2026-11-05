@@ -20,42 +20,40 @@ export const searchProjectFn = () => {
 				title: "Digest Food",
 			}),
 		),
-		LineSchema.parse(
-			lineFn("b", {
-				title: "Digest",
-				available: "condition:daytime",
-
-				outcome: outputFn("B"),
-			}),
-		),
-		LineSchema.parse(
-			lineFn("c", {
-				title: "Plague Exposure",
-				available: "condition:nighttime",
-
-				input: [
-					{
-						type: "materials",
-						query: queryFn("B"),
-						mode: "reserve",
-						quantity: 1,
-					},
-				],
-			}),
-		),
 	];
 	requireConfigItem(project.config, "A").production = {
 		maxQueueSize: 1,
 		lines: [
 			ProductionSchema.parse({
 				uid: "production:b",
-				lineUid: "b",
+				line: LineSchema.parse(
+					lineFn("b", {
+						title: "Digest",
+
+						outcome: outputFn("B"),
+					}),
+				),
+				available: "condition:daytime",
 				runtimeMs: 2000,
 				visible: "condition:nighttime",
 			}),
 			ProductionSchema.parse({
 				uid: "production:c",
-				lineUid: "c",
+				line: LineSchema.parse(
+					lineFn("c", {
+						title: "Plague Exposure",
+
+						input: [
+							{
+								type: "materials",
+								query: queryFn("B"),
+								mode: "reserve",
+								quantity: 1,
+							},
+						],
+					}),
+				),
+				available: "condition:nighttime",
 				runtimeMs: 3000,
 			}),
 		],

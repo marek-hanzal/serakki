@@ -18,9 +18,6 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	const config = createClockConfig({
 		lines: [
 			createLine({
-				uid: "work",
-			}),
-			createLine({
 				uid: "pulse",
 			}),
 			createLine({
@@ -37,7 +34,9 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			lines: [
 				{
 					uid: "work",
-					lineUid: "work",
+					line: createLine({
+						uid: "work",
+					}),
 					runtimeMs: 300,
 					default: false,
 					ui: "default",
@@ -106,14 +105,20 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	);
 	expect(result.fired.jobs).toMatchObject([
 		{
-			lineUid: "work",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "work",
+			}),
 			remainingMs: 300,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
-			lineUid: "work",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "work",
+			}),
 			remainingMs: 300,
 		},
 	]);

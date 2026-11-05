@@ -117,7 +117,7 @@ export const config = GameConfigSchema.parse({
 	},
 });
 export const preparedConfig = prepareGameConfigFn(config);
-export const line = config.items.forge.lines[0];
+export const line = config.items.forge.production!.lines[0].line;
 export const board = {
 	scope: "board",
 	space: readSpaceInstanceIdFn({
@@ -131,7 +131,6 @@ export const board = {
 export const job: JobSchema.Type = {
 	id: "job:z",
 	ownerItemId: "owner",
-	lineUid: line.uid,
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: line.uid,
@@ -229,10 +228,11 @@ export const runRunnablePathsFn = (
 export const liveOwnerFn = () =>
 	itemFn("owner", {
 		...config.items.forge,
-		lines: [
-			{
-				...line,
+		production: {
+			...config.items.forge.production!,
+			lines: config.items.forge.production!.lines.map((production) => ({
+				...production,
 				available: "condition:runnable:ready",
-			},
-		],
+			})),
+		},
 	});

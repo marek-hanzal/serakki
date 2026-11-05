@@ -80,20 +80,18 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:producer",
 			},
-			lines: [
-				{
-					uid: "line:produce",
-					title: "Produce",
-					description: "Produce one resource.",
-					input: [],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:produce",
-						lineUid: "line:produce",
+						line: {
+							uid: "line:produce",
+							title: "Produce",
+							description: "Produce one resource.",
+							input: [],
+						},
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",
@@ -119,7 +117,7 @@ const config = GameConfigSchema.parse({
 });
 
 describe("readRuntimeItemPrimaryActionFx", () => {
-	it("admits default production only when the Common item has lines", () => {
+	it("admits default production only when the Common item owns Production", () => {
 		const item = config.items.producer;
 		if (item === undefined) throw new Error("Expected Common fixture.");
 		for (const active of [
@@ -155,7 +153,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 								producer: {
 									...timeConditions,
 									...item,
-									lines: active ? item.lines : [],
+									production: active ? item.production : undefined,
 								},
 							},
 						}),

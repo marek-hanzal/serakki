@@ -62,20 +62,18 @@ describe("compiled Item catalog admission", () => {
 					],
 				},
 			],
-			lines: [
-				{
-					uid: "assist",
-					title: "Assist",
-					input: [],
-					available: "water-ready",
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "assist",
-						lineUid: "assist",
+						line: {
+							uid: "assist",
+							title: "Assist",
+							input: [],
+						},
+						available: "water-ready",
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

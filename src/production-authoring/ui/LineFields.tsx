@@ -7,7 +7,6 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
-import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { useMemo } from "react";
@@ -79,21 +78,6 @@ export const LineFields = ({
 						}
 					/>
 				</div>
-			</StudioFormCard>
-			<StudioFormCard>
-				<ConditionControl
-					label="Available"
-					optional
-					value={value.available}
-					error={readStudioFormValidationErrorFn(issues, "available")}
-					description="Admit and continue this Line only when the selected Condition passes. Without a Condition it is always available."
-					onChangeFn={(available) =>
-						onChangeFn({
-							...value,
-							available,
-						})
-					}
-				/>
 			</StudioFormCard>
 			<LineAuthoringContext value={lineAuthoring}>
 				<StudioRootCard

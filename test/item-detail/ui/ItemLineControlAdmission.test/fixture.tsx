@@ -109,12 +109,10 @@ export const board = (boardEpoch: number): GameViewSchema.Board => ({
 export const setup = async ({
 	ui = "production",
 	lineUi = "default",
-	retarget = false,
 	detail: initialDetail,
 }: {
 	readonly ui?: "simple-production" | "production";
 	readonly lineUi?: "default" | "simple";
-	readonly retarget?: boolean;
 	readonly detail?: GameViewSchema.Detail;
 } = {}) => {
 	const config = prepareGameConfigFn(
@@ -141,60 +139,57 @@ export const setup = async ({
 						lines: [
 							{
 								uid: "production:main",
-								lineUid: retarget ? "alternate" : "main",
+								line: {
+									uid: "main",
+									title: "Main",
+									input: [
+										{
+											type: "materials",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "water",
+												},
+												distance: "any",
+											},
+											quantity: 1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "charge",
+											cost: 2,
+										},
+									],
+								},
 								ui: lineUi,
 								default: true,
 								runtimeMs: 1000,
 							},
 							{
 								uid: "production:alternate",
-								lineUid: "alternate",
+								line: {
+									uid: "alternate",
+									title: "Alternate",
+									input: [
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "charge",
+											cost: 7,
+										},
+									],
+								},
 								ui: lineUi,
 								runtimeMs: 1000,
 							},
 						],
 					},
-					lines: [
-						{
-							uid: "main",
-							title: "Main",
-							input: [
-								{
-									type: "materials",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "any",
-									},
-									quantity: 1,
-								},
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "charge",
-									cost: 2,
-								},
-							],
-						},
-						{
-							uid: "alternate",
-							title: "Alternate",
-							input: [
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "charge",
-									cost: 7,
-								},
-							],
-						},
-					],
+					lines: [],
 				},
 			},
 		}),

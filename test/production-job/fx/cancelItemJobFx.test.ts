@@ -36,20 +36,26 @@ it("cancels exact active work without refunding consumed material or cancelling 
 						max: 2,
 					},
 				],
-				lines: base.items.forge.lines.map((line) => ({
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 1,
+				production: {
+					...base.items.forge.production!,
+					lines: base.items.forge.production!.lines.map((production) => ({
+						...production,
+						line: {
+							...production.line,
+							input: [
+								...production.line.input,
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
 						},
-					],
-				})),
+					})),
+				},
 			},
 		},
 	});
@@ -108,10 +114,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 				itemUid: owner.item.uid,
 				jobId: job.id,
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: job.lineUid,
-				}),
+				executionUid: job.executionUid,
 				reason: "player-cancelled",
 			});
 			expect(transition.events.some((event) => event.type === "job:completed")).toBe(false);

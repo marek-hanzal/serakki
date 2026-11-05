@@ -94,8 +94,8 @@ const projectOutcomeFn = (
 				return {
 					...outcome,
 					productionOwnerItemUid,
-					lineUid: production?.lineUid,
-					title: owner?.lines.find(({ uid }) => uid === production?.lineUid)?.title,
+					lineUid: production?.line.uid,
+					title: production?.line.title,
 					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
 					activeRuleHints: [],
 				};

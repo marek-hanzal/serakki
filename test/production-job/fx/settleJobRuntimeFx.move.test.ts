@@ -78,7 +78,7 @@ it("returns reservations across Spaces to a surviving owner while Item outcomes 
 		readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0],
 	)[0];
 	transport.outcome.splice(1);
-	current.items.walker.lines[0].outcome = tableFn([
+	current.items.walker.production!.lines[0].line.outcome = tableFn([
 		{
 			type: "move",
 		},

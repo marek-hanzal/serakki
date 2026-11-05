@@ -97,16 +97,14 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:producer",
-						lineUid: "line:producer",
+						line: makeLine("line:producer"),
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
 					},
 				],
 			},
-			lines: [
-				makeLine("line:producer"),
-			],
+			lines: [],
 		},
 	},
 	spaces: [

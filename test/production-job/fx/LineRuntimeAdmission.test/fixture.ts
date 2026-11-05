@@ -16,34 +16,32 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 		const owner = ItemSchema.parse({
 			...timeConditions,
 			...createSimpleItem("owner"),
-			lines: [
-				{
-					...createLine({
-						uid: "line:bounded",
-					}),
-					available: modifiesDuration ? undefined : "condition:unblocked",
-					input: [
-						{
-							type: "materials",
-							mode: "consume",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
 						uid: "line:bounded",
-						lineUid: "line:bounded",
+						line: {
+							...createLine({
+								uid: "line:bounded",
+							}),
+							input: [
+								{
+									type: "materials",
+									mode: "consume",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									quantity: 1,
+								},
+							],
+						},
+						available: modifiesDuration ? undefined : "condition:unblocked",
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

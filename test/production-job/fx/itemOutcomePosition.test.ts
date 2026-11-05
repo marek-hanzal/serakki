@@ -91,7 +91,7 @@ it.each([
 			};
 		}
 		const output = readOutcomeRollsFn(
-			readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
 		)[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
@@ -193,7 +193,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	});
 	state.items = state.items.filter(({ id }) => id === "first");
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
 	)[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;

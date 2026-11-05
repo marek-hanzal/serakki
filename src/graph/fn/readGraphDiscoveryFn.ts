@@ -358,6 +358,14 @@ export const readGraphDiscoveryFn = (
 	}
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
+		if (operation.kind === "interaction" && operation.availableConditionUid !== undefined)
+			nodeIds.add(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: operation.owner.slice("item:".length),
+					uid: operation.availableConditionUid,
+				}),
+			);
 		if (operation.kind === "line") {
 			const logicOwner = operation.owner.startsWith("space:")
 				? {
@@ -377,6 +385,7 @@ export const readGraphDiscoveryFn = (
 				);
 			for (const uid of [
 				operation.visibleConditionUid,
+				operation.interactionAvailableConditionUid,
 				operation.availableConditionUid,
 			])
 				if (uid !== undefined)

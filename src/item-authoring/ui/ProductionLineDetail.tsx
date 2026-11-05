@@ -6,10 +6,6 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { FactList } from "~/ui/ui/FactList";
-import { Fact } from "~/ui/ui/Fact";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
@@ -21,13 +17,14 @@ export const ProductionLineDetail = ({
 	item,
 	line,
 	executionUid,
+	productionUid,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
 	readonly executionUid?: string;
+	readonly productionUid?: string;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const subjects = readItemLineSubjectsFn({
 		item,
 		lineUid: line.uid,
@@ -50,7 +47,8 @@ export const ProductionLineDetail = ({
 								dataUi="StudioProductionLineDetailEditLink"
 								itemUid={item.uid}
 								lineUid={line.uid}
-								sectionId="lines"
+								productionUid={productionUid}
+								sectionId={productionUid === undefined ? "lines" : "production"}
 							>
 								{line.title}
 								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
@@ -105,36 +103,6 @@ export const ProductionLineDetail = ({
 					outcome={line.outcome}
 				/>
 			</div>
-			<section data-ui="StudioLineConditionsDetail">
-				<FactList>
-					<Fact
-						label="Available"
-						value={
-							line.available === undefined ? (
-								"Always"
-							) : (
-								<ButtonLink
-									data-action={`open condition ${line.available}`}
-									from={studioEntry}
-									to="./items/$itemUid/detail/$sectionId"
-									params={{
-										projectId: project.projectId,
-										itemUid: item.uid,
-										sectionId: "conditions",
-									}}
-									search={{
-										conditionUid: line.available,
-									}}
-									className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
-								>
-									{item.conditions.find(({ uid }) => uid === line.available)
-										?.title ?? "Condition not found."}
-								</ButtonLink>
-							)
-						}
-					/>
-				</FactList>
-			</section>
 		</StudioRootCard>
 	);
 };

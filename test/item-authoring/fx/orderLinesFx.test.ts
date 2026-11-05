@@ -13,7 +13,10 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 
 const fixtureFn = () => {
 	const config = createJobTestConfig();
-	const first = config.items.forge.lines[0]!;
+	const first = {
+		...config.items.forge.production!.lines[0]!.line,
+		uid: "standalone",
+	};
 	const lines = [
 		first,
 		{

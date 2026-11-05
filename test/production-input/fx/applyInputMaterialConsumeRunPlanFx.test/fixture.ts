@@ -18,19 +18,17 @@ export const createConsumeFixtureFn = () => {
 			water: {
 				...timeConditions,
 				...inputRuntimeTestConfig.items.water,
-				lines: [
-					{
-						uid: "line:water:idle",
-						title: "Idle",
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:water:idle",
-							lineUid: "line:water:idle",
+							line: {
+								uid: "line:water:idle",
+								title: "Idle",
+								input: [],
+							},
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -103,7 +101,6 @@ export const createConsumeFixtureFn = () => {
 	const job = {
 		id: "job",
 		ownerItemId: owner.id,
-		lineUid: "line:workshop:build",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",

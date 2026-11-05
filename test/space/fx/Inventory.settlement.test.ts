@@ -16,46 +16,44 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 describe("Inventory settlement", () => {
 	it("discards active interior work without settling its output on later ticks", () => {
 		const config = inventoryTestConfigFn();
-		config.items.token!.lines = [
-			LineSchema.parse({
-				...config.items.warehouse!.lines[0]!,
-				uid: "work",
-				title: "Work",
-				description: "Work",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "token",
-											placement: "drop",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			}),
-		];
+		config.items.token!.lines = [];
 		config.items.token!.production = {
 			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 			lines: [
 				{
 					uid: "work",
-					lineUid: "work",
+					line: LineSchema.parse({
+						...config.items.warehouse!.production!.lines[0]!.line,
+						uid: "work",
+						title: "Work",
+						description: "Work",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "token",
+													placement: "drop",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					runtimeMs: 1000,
 					default: true,
 					ui: "default",

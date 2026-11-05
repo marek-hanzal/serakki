@@ -15,24 +15,22 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
-		lines: [
-			{
-				...createLine({
-					uid: "a",
-					outcome: createOutput([
-						{
-							itemUid: "clock",
-						},
-					]),
-				}),
-			},
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "a",
-					lineUid: "a",
+					line: {
+						...createLine({
+							uid: "a",
+							outcome: createOutput([
+								{
+									itemUid: "clock",
+								},
+							]),
+						}),
+					},
 					runtimeMs: 100,
 					default: true,
 					ui: "default",
@@ -74,18 +72,17 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 					uid: "automatic",
 				}),
 			},
-			{
-				...createLine({
-					uid: "manual",
-				}),
-			},
 		],
 		production: {
 			maxQueueSize: 2,
 			lines: [
 				{
 					uid: "manual",
-					lineUid: "manual",
+					line: {
+						...createLine({
+							uid: "manual",
+						}),
+					},
 					runtimeMs: 700,
 					default: false,
 					ui: "default",
@@ -150,7 +147,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
-			lineUid: "manual",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "manual",
+			}),
 			remainingMs: 400,
 		},
 	]);
@@ -168,7 +168,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	});
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
-			lineUid: "manual",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "manual",
+			}),
 			remainingMs: 700,
 		},
 	]);

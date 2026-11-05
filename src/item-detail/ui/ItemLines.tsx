@@ -70,7 +70,6 @@ interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
 	executionUid,
-	lineUid,
 	artworkId,
 	colorAvailable,
 	ruleDisabled,
@@ -79,7 +78,6 @@ const ItemLineProgressBackdrop = ({
 	const { progress } = useItemLineProgress({
 		ownerItemId,
 		executionUid,
-		lineUid,
 	});
 	return (
 		<ItemLineBackdrop
@@ -152,7 +150,6 @@ const ItemLine = ({
 						<ItemLineProgressBackdrop
 							ownerItemId={props.ownerItemId}
 							executionUid={line.uid}
-							lineUid={line.lineUid}
 							artworkId={line.artwork}
 							colorAvailable={colorAvailable}
 							ruleDisabled={ruleDisabled}
@@ -256,76 +253,8 @@ const ItemLine = ({
 	);
 };
 
-/** Accepted work retains only its captured identity and controls; it is not a new Production binding. */
-const DetachedJob = ({
-	job,
-	ownerItemId,
-	ownerItemUid,
-	disabled,
-	status,
-}: {
-	readonly job: useItemDetailSceneController.DetachedJob;
-	readonly ownerItemId?: IdSchema.Type;
-	readonly ownerItemUid: IdSchema.Type;
-	readonly disabled: boolean;
-	readonly status?: readItemLineStatusesFn.Status;
-}) => {
-	const present = useIsPresent();
-	return (
-		<motion.div
-			{...linePresenceMotion}
-			layout="position"
-			className="overflow-hidden border-t border-line first:border-t-0"
-			data-ui="ItemDetachedJob"
-			inert={!present}
-		>
-			<ItemProductionRow
-				line={{
-					...job.line,
-					uid: job.executionUid,
-					lineUid: job.line.uid,
-					ui: "default",
-				}}
-				disabled
-				pending={false}
-				colorAvailable={!job.ruleDisabled}
-				ruleDisabled={job.ruleDisabled}
-				inputs={
-					<ItemLineInputs
-						layout="strip"
-						alignment="start"
-						ownerItemId={ownerItemId}
-						ownerItemUid={ownerItemUid}
-						line={{
-							uid: job.executionUid,
-							lineUid: job.line.uid,
-							input: job.line.input,
-						}}
-						disabled
-						ruleDisabled={job.ruleDisabled}
-					/>
-				}
-				actions={
-					<ItemLineWorkControls
-						canActivate={false}
-						playReady={false}
-						runtimeMs={job.durationMs}
-						ownerItemId={ownerItemId}
-						executionUid={job.executionUid}
-						jobId={job.jobId}
-						queued={0}
-						running={status?.state === "running"}
-						disabled={disabled || !present || job.ruleDisabled}
-					/>
-				}
-			/>
-		</motion.div>
-	);
-};
-
 export const ItemLines = ({
 	lines,
-	detachedJobs,
 	allowDefaultSelection,
 	disabledLineUids,
 	lineRuntimeMs,
@@ -339,7 +268,6 @@ export const ItemLines = ({
 	makeDisabled,
 }: {
 	readonly lines: useItemDetailSceneController.Detail["lines"];
-	readonly detachedJobs: readonly useItemDetailSceneController.DetachedJob[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
 	readonly lineRuntimeMs: Readonly<Record<string, ItemLineUse["runtimeMs"] | undefined>>;
@@ -374,27 +302,10 @@ export const ItemLines = ({
 						ownerItemId={ownerItemId}
 						disabled={disabled}
 						makeDisabled={makeDisabled}
-						status={statuses.find(
-							(status) =>
-								status.executionUid === line.uid && status.lineUid === line.lineUid,
-						)}
+						status={statuses.find((status) => status.executionUid === line.uid)}
 					/>
 				))}
-				{detachedJobs.map((job) => (
-					<DetachedJob
-						key={`job:${job.jobId}`}
-						job={job}
-						status={statuses.find(
-							(status) =>
-								status.executionUid === job.executionUid &&
-								status.jobId === job.jobId,
-						)}
-						ownerItemId={ownerItemId}
-						ownerItemUid={ownerItemUid}
-						disabled={disabled}
-					/>
-				))}
-				{lines.length > 0 || detachedJobs.length > 0 ? (
+				{lines.length > 0 ? (
 					<motion.div
 						key="end"
 						{...linePresenceMotion}

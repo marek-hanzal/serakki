@@ -15,9 +15,6 @@ import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMa
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
 export namespace useItemDetailSceneController {
-	export interface DetachedJob extends GameViewSchema.DetachedJob {
-		readonly line: LineSchema.Type;
-	}
 	export type ReactionCandidate = GameViewSchema.Reaction["candidates"][number] & {
 		readonly line: LineSchema.Type & {
 			readonly lineUid: string;
@@ -47,7 +44,6 @@ export namespace useItemDetailSceneController {
 				type: "production";
 			}
 		>[];
-		readonly detachedJobs: readonly DetachedJob[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
@@ -83,17 +79,16 @@ const readLineFx = (
 	>
 > =>
 	Effect.sync(() => {
-		const line = item.lines.find(({ uid }) => uid === projected.lineUid);
 		const production = item.production?.lines.find(
 			({ uid }) => uid === projected.productionUid,
 		);
-		if (line === undefined || production === undefined)
+		if (production === undefined)
 			throw new Error("Detail projection references an unavailable Production definition.");
 		return {
-			...line,
+			...production.line,
 			...production,
 			uid: projected.executionUid,
-			lineUid: projected.lineUid,
+			lineUid: production.line.uid,
 			sourceUid: production.uid,
 			type: "production",
 			trigger: "manual",
@@ -151,15 +146,6 @@ export const useItemDetailSceneController = ({
 				title: item.counters?.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid,
 			})),
 			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
-			detachedJobs: projection.detachedJobs.map((job) => {
-				const line = item.lines.find(({ uid }) => uid === job.lineUid);
-				if (line === undefined)
-					throw new Error("Detail job references an unavailable Line definition.");
-				return {
-					...job,
-					line,
-				};
-			}),
 			reactions: projection.reactions.map((reaction) => {
 				const authored = item.reactions?.find(({ uid }) => uid === reaction.uid);
 				if (authored === undefined)
@@ -188,12 +174,14 @@ export const useItemDetailSceneController = ({
 								uid: candidate.executionUid,
 								lineUid: line.uid,
 								weight: reference.weight,
+								available: reference.available,
 							},
 							availableTitle:
-								line.available === undefined
+								reference.available === undefined
 									? undefined
-									: (item.conditions.find(({ uid }) => uid === line.available)
-											?.title ?? line.available),
+									: (item.conditions.find(
+											({ uid }) => uid === reference.available,
+										)?.title ?? reference.available),
 						};
 					}),
 				};

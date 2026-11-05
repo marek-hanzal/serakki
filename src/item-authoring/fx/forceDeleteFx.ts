@@ -11,6 +11,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
 	readonly lineIndexes: Set<number>;
+	readonly productionIndexes: Set<number>;
 }
 
 export namespace forceDeleteFx {
@@ -45,6 +46,7 @@ export namespace forceDeleteFx {
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
 	lineIndexes: new Set(),
+	productionIndexes: new Set(),
 });
 
 /** Removes supported direct uses of one Item; Item references inside Condition Rules always block deletion. */
@@ -78,6 +80,12 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 						`Invalid interaction reference path ${blocker.path.join(".")}.`,
 					);
 				cleanup.interactionIndexes.add(fourth);
+			})
+			.with("production", () => {
+				const index = blocker.path[4];
+				if (fourth !== "lines" || typeof index !== "number" || blocker.path[5] !== "line")
+					throw new Error(`Invalid Production reference path ${blocker.path.join(".")}.`);
+				cleanup.productionIndexes.add(index);
 			})
 			.with("lines", () => {
 				if (typeof fourth !== "number")
@@ -153,11 +161,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 								},
 							];
 				});
-			if (owner.production !== undefined)
-				candidate.production = {
-					...owner.production,
-					lines: owner.production.lines.filter(({ lineUid }) => retained.has(lineUid)),
-				};
 			for (const type of [
 				"lifetime",
 				"interval",
@@ -169,6 +172,23 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					};
 			for (const index of cleanup.lineIndexes) {
 				const line = owner.lines?.[index];
+				if (line !== undefined)
+					removedLines.push({
+						ownerItemUid,
+						lineUid: line.uid,
+						title: line.title,
+					});
+			}
+		}
+		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {
+			candidate.production = {
+				...owner.production,
+				lines: owner.production.lines.filter(
+					(_production, index) => !cleanup.productionIndexes.has(index),
+				),
+			};
+			for (const index of cleanup.productionIndexes) {
+				const line = owner.production.lines[index]?.line;
 				if (line !== undefined)
 					removedLines.push({
 						ownerItemUid,

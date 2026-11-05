@@ -1,12 +1,12 @@
 # Actions and timing
 
-A **Line** says what an action needs and what it does. The place you assign it decides **when it runs**.
+A **Line** says what an action needs and what it does. Production owns its complete recipe; other triggers select standalone Lines and decide **when they run**.
 
 ## Choose a trigger
 
 | Use | When it runs | A good fit |
 | --- | --- | --- |
-| **Production** | The player starts a job. The binding supplies its duration. | Cook food or craft a tool. |
+| **Production** | The player starts a job. Production owns its recipe and duration. | Cook food or craft a tool. |
 | **Interval** | Repeated attempts, separated by the chosen duration. | Grow fruit or make a creature wander. |
 | **Lifetime** | One attempt when its countdown reaches zero. | Turn a burning torch into ash. |
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
@@ -34,14 +34,15 @@ Open the Item’s **Logic → Lines**, use **+**, and set:
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.
-- **Available:** an optional Condition that must pass for the Line to run.
 - **Outcomes:** the changes it makes.
 
-A Line can be reused by several triggers. Production owns its work duration; a Reaction runs its chosen Line immediately.
+A standalone Line can be reused by timers, Reactions, and Apply / Receive. Each weighted reference owns its optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
+
+Create a Production’s recipe directly in **Behavior → Production**. Production owns **Available**, **Visible**, and its work duration; it does not select a shared Line. Available controls admission and continued work, while Visible only controls display. Leaving either Condition unset permits it.
 
 > **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
 
-The same Line can wait, retry, or lose its attempt depending on its trigger. A ready Production retains earned work; a blocked Lifetime spends its one event. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
+A blocked action can wait, retry, or lose its attempt depending on its trigger. A ready Production retains earned work; a blocked Lifetime spends its one event. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
 
 ## Present the action to the player
 
@@ -54,9 +55,9 @@ In the Item’s **Item** section, choose **Item interface**:
 | **Simple Production** | The visible **Default** Production action. |
 | **Production** | The full visible set of Production choices. |
 
-**Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production binding; use the full Production interface when players need several choices.
+**Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production; use the full Production interface when players need several choices.
 
-Each binding has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Visible** controls visibility; the Line’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+Each Production has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Visible** controls visibility; that Production’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
 
 [Restrict a workbench to the workshop.](examples/workshop-only.md)
 

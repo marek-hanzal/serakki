@@ -11,11 +11,10 @@ import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOp
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 
-/** Each slot has its own identity and settings while choosing an existing local definition. */
+/** Each Production owns its recipe; copying replaces both immutable identities. */
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
 	const ownerItem = useStore(form.store, ({ values }) => values);
-	const lines = ownerItem.lines ?? [];
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
 	return (
@@ -36,44 +35,48 @@ export const ProductionBindingsControl = () => {
 						productions.findIndex(({ uid }) => uid === productionUid),
 					)}
 					itemLabelFn={(index) =>
-						lines.find(({ uid }) => uid === productions[index].lineUid)?.title ||
-						`Production ${index + 1}`
+						productions[index].line.title || `Production ${index + 1}`
 					}
 					itemSearchTermsFn={(index) => [
 						productions[index].uid,
-						productions[index].lineUid,
+						productions[index].line.uid,
 					]}
-					renderItemContentFn={(index, label) => {
-						const line = lines.find(({ uid }) => uid === productions[index].lineUid);
-						return line === undefined ? (
-							label
-						) : (
-							<ProductionLineOption
-								ownerItem={ownerItem}
-								line={line}
-								label={label}
-								items={project.config.itemById}
-							/>
-						);
-					}}
+					renderItemContentFn={(index, label) => (
+						<ProductionLineOption
+							ownerItem={ownerItem}
+							line={productions[index].line}
+							label={label}
+							items={project.config.itemById}
+						/>
+					)}
 					onAddFn={() =>
 						field.pushValue(
 							createProductionFn(
 								RendererRuntime.runSync(
 									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 								),
+								RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
 							),
 						)
 					}
-					onDuplicateFn={(index) =>
+					onDuplicateFn={(index) => {
+						const copy = structuredClone(productions[index]);
 						field.insertValue(index + 1, {
-							...structuredClone(productions[index]),
+							...copy,
 							uid: RendererRuntime.runSync(
 								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 							),
+							line: {
+								...copy.line,
+								uid: RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
+							},
 							default: false,
-						})
-					}
+						});
+					}}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
 					onRemoveFn={(index) => field.removeValue(index)}
 				>
@@ -81,7 +84,6 @@ export const ProductionBindingsControl = () => {
 						<ProductionFields
 							form={form}
 							fields={`production.lines[${index}]`}
-							lines={lines}
 							onDefaultChangeFn={(value) =>
 								form.setFieldValue(
 									"production.lines",

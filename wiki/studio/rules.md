@@ -1,10 +1,10 @@
 # Rules and Conditions
 
-**Rules check facts. Outcomes make changes.** A Condition connects those checks to a Line, Reaction, or other behavior.
+**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, a weighted Line reference, a Reaction, or other behavior.
 
 ## Build a requirement
 
-1. Open a Condition where it is used, such as a Line’s **Available**. Choose **Create condition** and name it.
+1. Open a Condition where it is used, such as a Production’s or weighted Line reference’s **Available**. Choose **Create condition** and name it.
 2. Open **View rule groups**, choose **Create rule group**, and name one alternative.
 3. Open **View rules** and choose **Create rule**. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
 4. Add more groups when **any one complete alternative** may pass: this is **OR**.

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 
 /** One authored timed use of a Line. The definition and each use have separate identities. */
 export const ProductionSchema = z
@@ -9,7 +10,10 @@ export const ProductionSchema = z
 		uid: IdSchema.describe(
 			"The immutable UID of this Production, distinct from its referenced Line.",
 		),
-		lineUid: IdSchema.describe("The exact Line definition used by this Production."),
+		line: LineSchema.describe("The Line owned and executed exclusively by this Production."),
+		available: IdSchema.optional().describe(
+			"Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
+		),
 		artwork: IdSchema.optional().describe("Optional Artwork shown for this Production."),
 		runtimeMs: TimeSchema.describe(
 			"Work time in milliseconds before the Line delivers its result; zero adds no work delay.",

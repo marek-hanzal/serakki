@@ -114,17 +114,17 @@ describe("active-job pinned snapshot resolution", () => {
 			},
 		},
 		{
-			name: "missing line",
+			name: "missing Production",
 			items: [
 				itemFn("owner", {
 					...config.items.forge,
-					lines: [],
+					production: undefined,
 				}),
 			],
 			error: {
-				_tag: "LineNotFoundError",
+				_tag: "ItemLineUseNotFoundError",
 				itemId: "owner",
-				lineUid: line.uid,
+				executionUid: job.executionUid,
 			},
 		},
 	])("preserves the canonical $name failure before later batch failures", ({ items, error }) => {
@@ -189,12 +189,13 @@ describe("active-job pinned snapshot resolution", () => {
 				itemFn(),
 				itemFn("blocked", {
 					...config.items.forge,
-					lines: [
-						{
-							...line,
+					production: {
+						...config.items.forge.production!,
+						lines: config.items.forge.production!.lines.map((production) => ({
+							...production,
 							available: "condition:nighttime",
-						},
-					],
+						})),
+					},
 				}),
 			],
 			[
@@ -231,24 +232,25 @@ describe("active-job pinned snapshot resolution", () => {
 	});
 
 	it("keeps ready-job status distinct from fixed-step earnings", () => {
-		const readyJob = {
-			...job,
-			remainingMs: 0,
-		};
 		for (const enable of [
 			true,
 			false,
 		]) {
+			const readyJob = {
+				...job,
+				remainingMs: 0,
+			};
 			const runtime = runtimeFn(
 				[
 					itemFn("owner", {
 						...config.items.forge,
-						lines: [
-							{
-								...line,
+						production: {
+							...config.items.forge.production!,
+							lines: config.items.forge.production!.lines.map((production) => ({
+								...production,
 								available: enable ? "condition:daytime" : "condition:nighttime",
-							},
-						],
+							})),
+						},
 					}),
 				],
 				[
@@ -301,6 +303,9 @@ describe("active-job pinned snapshot resolution", () => {
 
 	it("rebuilds each batch from its exact runtime while unchanged owners see nearby and held changes", () => {
 		const owner = liveOwnerFn();
+		const selectedJob = {
+			...job,
+		};
 		const nearWater = itemFn("water", config.items.water, {
 			...board,
 			position: {
@@ -327,35 +332,50 @@ describe("active-job pinned snapshot resolution", () => {
 			}),
 			inputIndex: 0,
 		});
-		const enabled = runtimeFn([
-			owner,
-			nearWater,
-		]);
-		const moved = runtimeFn([
-			owner,
-			farWater,
-		]);
-		const disabled = runtimeFn([
-			owner,
-			nearWater,
-			hiddenTool,
-		]);
-		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
+		const enabled = runtimeFn(
+			[
+				owner,
+				nearWater,
+			],
+			[
+				selectedJob,
+			],
+		);
+		const moved = runtimeFn(
+			[
+				owner,
+				farWater,
+			],
+			[
+				selectedJob,
+			],
+		);
+		const disabled = runtimeFn(
+			[
+				owner,
+				nearWater,
+				hiddenTool,
+			],
+			[
+				selectedJob,
+			],
+		);
+		expect(runRunnablePathsFn(enabled, selectedJob, disabled)).toEqual([
 			true,
 			true,
 			true,
 		]);
-		expect(runRunnablePathsFn(moved, job, enabled)).toEqual([
+		expect(runRunnablePathsFn(moved, selectedJob, enabled)).toEqual([
 			false,
 			false,
 			false,
 		]);
-		expect(runRunnablePathsFn(disabled, job, enabled)).toEqual([
+		expect(runRunnablePathsFn(disabled, selectedJob, enabled)).toEqual([
 			false,
 			false,
 			false,
 		]);
-		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
+		expect(runRunnablePathsFn(enabled, selectedJob, disabled)).toEqual([
 			true,
 			true,
 			true,

@@ -102,16 +102,6 @@ const readItemSidesFn = (
 				},
 			)
 			.exhaustive();
-	inputs.push(
-		...readConditionSelectorsFn(
-			line.available === undefined
-				? []
-				: [
-						line.available,
-					],
-			ownerItem,
-		),
-	);
 	for (const set of readOutcomeSetsFn(line.outcome)) {
 		outputs.push(
 			...match(set)

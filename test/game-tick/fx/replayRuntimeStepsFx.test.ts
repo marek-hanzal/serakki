@@ -39,33 +39,38 @@ describe("replayRuntimeStepsFx", () => {
 				forge: {
 					...timeConditions,
 					...queueConfig.items.forge,
-					lines: queueConfig.items.forge!.lines.map((line) =>
-						line.uid === "line:later"
-							? {
-									...line,
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
+					production: {
+						...queueConfig.items.forge!.production!,
+						lines: queueConfig.items.forge!.production!.lines.map((production) => ({
+							...production,
+							line:
+								production.line.uid === "line:later"
+									? {
+											...production.line,
+											outcome: {
+												type: "roll-set",
+												sets: [
 													{
-														chance: 1,
-														outcome: [
+														type: "roll",
+														weight: 1,
+														roll: [
 															{
-																type: "space-reset",
-																spaceUid: "empty",
+																chance: 1,
+																outcome: [
+																	{
+																		type: "space-reset",
+																		spaceUid: "empty",
+																	},
+																],
 															},
 														],
 													},
 												],
 											},
-										],
-									},
-								}
-							: line,
-					),
+										}
+									: production.line,
+						})),
+					},
 				},
 			},
 		});
@@ -92,7 +97,6 @@ describe("replayRuntimeStepsFx", () => {
 								{
 									id: "job:b",
 									ownerItemId: "owner:b",
-									lineUid: "line:later",
 									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:later",

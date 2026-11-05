@@ -194,6 +194,8 @@ describe("interaction Line selection locks", () => {
 				spawnFn("output", 20),
 			]),
 		];
+		delete config.items.source.interactions![0].dragged![0].available;
+		delete config.items.source.interactions![0].receiver![0].available;
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

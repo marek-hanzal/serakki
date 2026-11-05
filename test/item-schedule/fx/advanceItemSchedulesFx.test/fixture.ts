@@ -39,7 +39,6 @@ const pulseLine = {
 			},
 		]),
 	}),
-	available: "condition:clock:permit",
 };
 
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
@@ -53,6 +52,7 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			lines: [
 				{
 					lineUid: "pulse",
+					available: "condition:clock:permit",
 					weight: 1,
 				},
 			],

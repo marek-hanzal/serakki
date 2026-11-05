@@ -58,45 +58,43 @@ export const createFixedStepTestConfig = () => {
 				uid: "enabler",
 				title: "Enabler",
 				description: "Produces the permit at the end of one step.",
-				lines: [
-					{
-						uid: "line:enabler:run",
-						title: "Enable",
-						description: "Produce one permit.",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item" as const,
-													itemUid: "permit",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:enabler:run",
-							lineUid: "line:enabler:run",
+							line: {
+								uid: "line:enabler:run",
+								title: "Enable",
+								description: "Produce one permit.",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															subject: "item" as const,
+															type: "item" as const,
+															itemUid: "permit",
+															quantity: {
+																min: 1,
+																max: 1,
+															},
+															placement: "drop",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							runtimeMs: 200,
 							default: false,
 							ui: "default",
@@ -112,21 +110,19 @@ export const createFixedStepTestConfig = () => {
 				uid: "dependent",
 				title: "Dependent",
 				description: "Runs only while the permit exists.",
-				lines: [
-					{
-						uid: "line:dependent:run",
-						title: "Depend",
-						description: "Wait for the permit.",
-						input: [],
-						available: "condition:fixture:fixedStepTestRuntime:0:enable",
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:dependent:run",
-							lineUid: "line:dependent:run",
+							line: {
+								uid: "line:dependent:run",
+								title: "Depend",
+								description: "Wait for the permit.",
+								input: [],
+							},
+							available: "condition:fixture:fixedStepTestRuntime:0:enable",
 							runtimeMs: 400,
 							default: false,
 							ui: "default",

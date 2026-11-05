@@ -97,37 +97,7 @@ const portalConfig = GameConfigSchema.parse({
 				},
 			],
 			lines: [
-				...[
-					{
-						uid: "travel",
-						title: "Travel",
-						description: "Travel",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "space",
-													space: {
-														type: "space",
-														spaceUid: "room-7",
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				...[],
 				{
 					uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
 					title: "dragged Apply/Receive",
@@ -158,7 +128,35 @@ const portalConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "travel",
-						lineUid: "travel",
+						line: {
+							uid: "travel",
+							title: "Travel",
+							description: "Travel",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space: {
+															type: "space",
+															spaceUid: "room-7",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						runtimeMs: 0,
 						default: true,
 						ui: "default",

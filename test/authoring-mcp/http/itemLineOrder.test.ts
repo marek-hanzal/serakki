@@ -30,7 +30,7 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 		notifyFn,
 	);
 	const config = createJobTestConfig();
-	const first = config.items.forge.lines[0]!;
+	const first = config.items.forge.production!.lines[0].line;
 	const second = {
 		...first,
 		uid: "second",
@@ -53,6 +53,7 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 					...config.items,
 					forge: {
 						...config.items.forge,
+						production: undefined,
 						lines: [
 							first,
 							second,

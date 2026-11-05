@@ -20,7 +20,7 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 
 describe("startLineRuntimeFx", () => {
-	it("keeps two Production uses of one recipe isolated through start, delivery and unassigned completion", () => {
+	it("keeps two owned Production recipes isolated through start, delivery and completion", () => {
 		const base = createJobTestConfig(4);
 		const production = base.items.forge.production;
 		const first = production?.lines[0];
@@ -29,6 +29,10 @@ describe("startLineRuntimeFx", () => {
 		const slow = {
 			...first,
 			uid: "production:slow",
+			line: {
+				...first.line,
+				uid: "line:forge:slow",
+			},
 			runtimeMs: 3000,
 		};
 		const slowExecutionUid = readItemLineUseUidFn({
@@ -98,7 +102,7 @@ describe("startLineRuntimeFx", () => {
 					}),
 					runtime: before,
 				});
-				const withoutBinding = {
+				const readyRuntime = {
 					...runtime,
 					jobs: runtime.jobs.map((candidate) =>
 						candidate.id === job.id
@@ -108,28 +112,12 @@ describe("startLineRuntimeFx", () => {
 								}
 							: candidate,
 					),
-					items: runtime.items.map((item) =>
-						item.id === "runtime:forge"
-							? {
-									...item,
-									item: {
-										...item.item,
-										production: {
-											...production,
-											lines: [
-												slow,
-											],
-										},
-									},
-								}
-							: item,
-					),
 				};
 				const itemIndex = yield* createRuntimeItemIndexFx();
-				itemIndex.readPopulationFn(withoutBinding.items);
+				itemIndex.readPopulationFn(readyRuntime.items);
 				const completed = yield* completeJobTransitionFx({
 					jobId: job.id,
-					runtime: withoutBinding,
+					runtime: readyRuntime,
 				}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex));
 				let delivered = completed.runtime;
 				for (let step = 0; step < 10 && delivered.jobs.length === 0; step++)
@@ -156,7 +144,6 @@ describe("startLineRuntimeFx", () => {
 			result.job,
 		]);
 		expect(result.job).toMatchObject({
-			lineUid: first.lineUid,
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: first.uid,
@@ -191,7 +178,6 @@ describe("startLineRuntimeFx", () => {
 		]);
 		expect(result.delivered.jobs).toHaveLength(1);
 		expect(result.delivered.jobs[0]).toMatchObject({
-			lineUid: first.lineUid,
 			executionUid: slowExecutionUid,
 			durationMs: 3000,
 		});

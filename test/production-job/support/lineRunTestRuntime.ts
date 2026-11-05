@@ -202,33 +202,31 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 		workshop: {
 			...timeConditions,
 			...itemFn("workshop"),
-			lines: [
-				{
-					uid: "line:workshop:build",
-					title: "Build",
-					description: "Build something.",
-					available: "condition:ready",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 3,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
 						uid: "line:workshop:build",
-						lineUid: "line:workshop:build",
+						line: {
+							uid: "line:workshop:build",
+							title: "Build",
+							description: "Build something.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									quantity: 3,
+								},
+							],
+						},
+						available: "condition:ready",
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

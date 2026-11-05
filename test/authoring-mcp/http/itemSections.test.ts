@@ -150,15 +150,11 @@ it("admits forward local references and removes bindings plus definitions in one
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
-			operation: "bind-line",
-			lineUid: "line:forge:run",
-			available: "ready",
-		},
-		{
 			operation: "replace",
 			section: "production.lines",
 			value: {
 				...production,
+				available: "ready",
 				default: true,
 				influences: [
 					speed,
@@ -228,6 +224,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			lines: [
 				{
 					...production,
+					available: "ready",
 					default: true,
 					influences: [
 						speed,
@@ -254,10 +251,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			],
 		},
 	});
-	expect(after.config.itemById.get("forge")?.lines[0]).toEqual({
-		...original?.lines[0],
-		available: "ready",
-	});
+	expect(after.config.itemById.get("forge")?.lines[0]).toEqual(original?.lines[0]);
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
@@ -276,6 +270,7 @@ it("admits forward local references and removes bindings plus definitions in one
 		uid: production.uid,
 		value: {
 			...production,
+			available: "ready",
 			default: true,
 			influences: [
 				speed,
@@ -293,11 +288,6 @@ it("admits forward local references and removes bindings plus definitions in one
 				operation: "delete",
 				section: "reactions",
 				uid: "reaction",
-			},
-			{
-				operation: "bind-line",
-				lineUid: "line:forge:run",
-				available: null,
 			},
 			{
 				operation: "replace",
@@ -363,9 +353,12 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	const invalidBatches = [
 		[
 			{
-				operation: "bind-line",
-				lineUid: "line:forge:run",
-				available: "ready",
+				operation: "replace",
+				section: "production.lines",
+				value: {
+					...before.config.itemById.get("forge")?.production?.lines[0],
+					available: "ready",
+				},
 			},
 		], // Exists only on water.
 		[
@@ -398,9 +391,12 @@ it("rejects invalid final references, capability violations, bounds, identity an
 		], // Embedded Rule references still require real target definitions.
 		[
 			{
-				operation: "bind-line",
-				lineUid: "line:forge:run",
-				available: "condition:daytime",
+				operation: "replace",
+				section: "production.lines",
+				value: {
+					...before.config.itemById.get("forge")?.production?.lines[0],
+					available: "condition:daytime",
+				},
 			},
 			{
 				operation: "delete",

@@ -61,32 +61,30 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "workshop",
 			}),
-			lines: [
-				{
-					uid: "line:workshop:build",
-					title: "Build",
-					description: "Build something.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 3,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:workshop:build",
-						lineUid: "line:workshop:build",
+						line: {
+							uid: "line:workshop:build",
+							title: "Build",
+							description: "Build something.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									quantity: 3,
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

@@ -11,6 +11,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 
 import { releaseJobReservationsFx } from "./releaseJobReservationsFx";
 
@@ -51,6 +52,14 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 	)
 		return yield* Effect.die(new Error(`Job ${jobId} owner has no grid origin.`));
 	const jobOwner = runtimeOwner;
+	const line = readItemLineUseFn({
+		item: jobOwner.item,
+		executionUid: job.executionUid,
+	});
+	if (line?.type !== "production")
+		return yield* Effect.die(
+			new Error(`Job ${jobId} Production ${job.executionUid} is missing.`),
+		);
 	const space = (yield* readItemPhysicalContextFx({
 		item: jobOwner,
 		runtime,
@@ -107,6 +116,7 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 	}
 	const released = yield* makeJobSettlementRandomFx({
 		job,
+		lineUid: line.lineUid,
 		program: releaseJobReservationsFx({
 			ownershipRuntime: runtime,
 			origin: (yield* readItemPhysicalContextFx({

@@ -56,56 +56,52 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [
-					{
-						uid: "timed",
-						title: "Timed",
-						input: [],
-						available: "condition:timed-available",
-					},
-					{
-						uid: "instant",
-						title: "Instant",
-						input: [],
-					},
-					{
-						uid: "material",
-						title: "Material",
-						input: [
-							{
-								type: "materials",
-								quantity: 1,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "supply",
-									},
-								},
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 3,
 					lines: [
 						{
 							uid: "timed",
-							lineUid: "timed",
+							line: {
+								uid: "timed",
+								title: "Timed",
+								input: [],
+							},
+							available: "condition:timed-available",
 							runtimeMs: 1000,
 							default: true,
 							ui: "default",
 						},
 						{
 							uid: "instant",
-							lineUid: "instant",
+							line: {
+								uid: "instant",
+								title: "Instant",
+								input: [],
+							},
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "material",
-							lineUid: "material",
+							line: {
+								uid: "material",
+								title: "Material",
+								input: [
+									{
+										type: "materials",
+										quantity: 1,
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "supply",
+											},
+										},
+									},
+								],
+							},
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

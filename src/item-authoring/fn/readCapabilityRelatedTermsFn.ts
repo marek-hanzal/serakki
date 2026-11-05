@@ -3,7 +3,6 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
@@ -16,8 +15,9 @@ export const readCapabilityRelatedTermsFn = (
 	logic: Pick<ItemSchema.Type, "conditions"> & {
 		readonly lines?: readonly ProductionDraft.Line[];
 	},
-	items: GameConfig["itemById"] = config.itemById,
+	useConditionUids: readonly string[] = [],
 ): readonly string[] => {
+	const items = config.itemById;
 	const definitions = [
 		...items.values(),
 	];
@@ -90,11 +90,23 @@ export const readCapabilityRelatedTermsFn = (
 		readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
 	);
 	const conditionUids = new Set([
-		...lines.flatMap((line) =>
-			line.available === undefined
+		...useConditionUids,
+		...match(capability)
+			.with(
+				{
+					on: P.union("apply", "receive"),
+					available: P.string,
+				},
+				({ available }) => [
+					available,
+				],
+			)
+			.otherwise(() => []),
+		...references.flatMap(({ available }) =>
+			available === undefined
 				? []
 				: [
-						line.available,
+						available,
 					],
 		),
 		...sets.flatMap((set) =>
@@ -145,7 +157,6 @@ export const readCapabilityRelatedTermsFn = (
 	const ids = new Set([
 		...target,
 		...lines.flatMap((line) => [
-			...readLineConditionItemUidsFn(line, logic, definitions),
 			...line.input.flatMap((input) =>
 				match(input)
 					.with(
@@ -170,25 +181,7 @@ export const readCapabilityRelatedTermsFn = (
 		]),
 		...readConditionItemUidsFn(
 			[
-				...sets.flatMap((set) =>
-					match(set)
-						.with(
-							{
-								available: P.string,
-							},
-							({ available }) => [
-								available,
-							],
-						)
-						.otherwise(() => []),
-				),
-				...outcomes.flatMap((outcome) =>
-					outcome.available === undefined
-						? []
-						: [
-								outcome.available,
-							],
-				),
+				...conditionUids,
 			],
 			logic,
 			definitions,

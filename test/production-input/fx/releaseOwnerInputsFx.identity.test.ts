@@ -85,27 +85,25 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "outer",
 			}),
-			lines: [
-				{
-					uid: "line:outer",
-					title: "Outer",
-					description: "Outer",
-					input: [
-						materialInput("worker"),
-						materialInput("worker"),
-						{
-							...materialInput("material"),
-							quantity: 3,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:outer",
-						lineUid: "line:outer",
+						line: {
+							uid: "line:outer",
+							title: "Outer",
+							description: "Outer",
+							input: [
+								materialInput("worker"),
+								materialInput("worker"),
+								{
+									...materialInput("material"),
+									quantity: 3,
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
@@ -118,22 +116,20 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [
-				{
-					uid: "line:worker",
-					title: "Worker",
-					description: "Worker",
-					input: [
-						materialInput("payload"),
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker",
-						lineUid: "line:worker",
+						line: {
+							uid: "line:worker",
+							title: "Worker",
+							description: "Worker",
+							input: [
+								materialInput("payload"),
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

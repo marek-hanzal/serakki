@@ -112,7 +112,7 @@ const editDefinitionsFn = (
 	operation: Exclude<
 		EditItemSectionsInputSchema.Operation,
 		{
-			readonly operation: "configure" | "clear" | "bind-line";
+			readonly operation: "configure" | "clear";
 		}
 	>,
 ): Result<ItemSchema.Type> => {
@@ -300,49 +300,12 @@ const applyOperationFn = (
 							},
 						},
 		)
-		.with(
-			{
-				operation: "bind-line",
-			},
-			({ lineUid, available }) =>
-				item.lines.some((line) => line.uid === lineUid)
-					? {
-							success: true as const,
-							value: {
-								...item,
-								lines: item.lines.map((line) =>
-									line.uid === lineUid
-										? {
-												...line,
-												available: available ?? undefined,
-											}
-										: line,
-								),
-							},
-						}
-					: {
-							success: false as const,
-							message: `Line ${lineUid} does not exist on this Item.`,
-						},
-		)
 		.otherwise((operation) => editDefinitionsFn(item, operation));
 
 const readChangeFn = (
 	operation: EditItemSectionsInputSchema.Operation,
 ): ItemSectionMutationReceiptSchema.Type["changes"][number] =>
 	match(operation)
-		.with(
-			{
-				operation: "bind-line",
-			},
-			({ operation, lineUid }) => ({
-				operation,
-				section: "lines" as const,
-				uids: [
-					lineUid,
-				],
-			}),
-		)
 		.with(
 			{
 				operation: P.union("configure", "clear"),

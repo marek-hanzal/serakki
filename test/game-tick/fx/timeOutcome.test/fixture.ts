@@ -128,9 +128,12 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			forge: {
 				...base.items.forge,
 				...logic,
-				lines: [
-					clockLine,
-				],
+				lines:
+					path === "job"
+						? []
+						: [
+								clockLine,
+							],
 				production:
 					path === "job"
 						? {
@@ -138,7 +141,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								lines: [
 									{
 										uid: "set-time",
-										lineUid: clockLine.uid,
+										line: clockLine,
 										runtimeMs: 100,
 										default: true,
 										ui: "default",
@@ -230,19 +233,17 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 			tool: {
 				...base.items.tool,
-				lines: [
-					{
-						uid: "work",
-						title: "Work",
-						input: [],
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "work",
-							lineUid: "work",
+							line: {
+								uid: "work",
+								title: "Work",
+								input: [],
+							},
 							runtimeMs: 10000,
 							default: true,
 							ui: "default",

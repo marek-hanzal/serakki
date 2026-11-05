@@ -27,7 +27,6 @@ export const createDetailProjectionFn = (
 	defaultLine: null,
 	canMake: false,
 	lines: [],
-	detachedJobs: [],
 	reactions: [],
 });
 

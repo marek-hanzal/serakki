@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -99,6 +100,20 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			payer: self,
 		},
 	];
+	const lines = rows.map(
+		(row): LineSchema.Type => ({
+			uid: row.uid,
+			title: row.uid,
+			input: [
+				{
+					type: "counter",
+					counterUid: "energy",
+					target: row.payer,
+					cost: 1,
+				},
+			],
+		}),
+	);
 	const item = ItemSchema.parse({
 		...base.items.forge,
 		counters: [
@@ -169,31 +184,24 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				],
 			},
 		],
-		lines: rows.map((row) => ({
-			uid: row.uid,
-			title: row.uid,
-			available: row.available,
-			input: [
-				{
-					type: "counter",
-					counterUid: "energy",
-					target: row.payer,
-					cost: 1,
-				},
-			],
-		})),
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
-				...rows.map((row) => ({
+				...rows.map((row, index) => ({
 					uid: `use:${row.uid}`,
-					lineUid: row.uid,
+					line: lines[index],
+					available: row.available,
 					runtimeMs: 1000,
 					visible: "balance",
 				})),
 				{
 					uid: "second-use",
-					lineUid: "paid",
+					line: {
+						...lines[0],
+						uid: "paid-second",
+					},
+					available: "balance",
 					runtimeMs: 2000,
 				},
 			],
@@ -231,7 +239,9 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
-	expect(paid?.sources.map(({ path }) => path)).toContain("/items/forge/lines/0/input/0");
+	expect(paid?.sources.map(({ path }) => path)).toContain(
+		"/items/forge/production/lines/0/line/input/0",
+	);
 	expect(paid?.sources.map(({ path }) => path)).toContain(
 		"/items/forge/conditions/2/ruleSets/0/rules/0",
 	);
@@ -261,6 +271,9 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			forge: {
 				...item,
 				production: undefined,
+				lines: [
+					lines[0],
+				],
 				reactions: [
 					{
 						uid: "reaction",
@@ -269,6 +282,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 						lines: [
 							{
 								lineUid: "paid",
+								available: "balance",
 								weight: 1,
 							},
 						],

@@ -1,5 +1,5 @@
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
@@ -106,9 +106,9 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					jobId: job.id,
 					executionUid: job.executionUid,
 					lineTitle:
-						readItemLineFn({
+						readItemLineUseFn({
 							item: owner.item,
-							lineUid: job.lineUid,
+							executionUid: job.executionUid,
 						})?.title ?? null,
 					durationMs: job.durationMs,
 					remainingMs: job.remainingMs,
@@ -138,7 +138,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				runtime,
 			});
 			const ruleBlockers = readLineRuleBlockersFn({
-				line,
+				conditionUid: line.available,
 				gate: start.run.availability,
 			});
 			const open = isLineAdmissionOpenFn({

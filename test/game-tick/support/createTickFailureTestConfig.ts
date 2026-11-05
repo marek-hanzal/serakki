@@ -6,7 +6,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 export const createTickFailureTestConfig = () => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0].line;
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -23,43 +23,40 @@ export const createTickFailureTestConfig = () => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...line,
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item" as const,
-													itemUid: "completionOutput",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: line.uid,
-							lineUid: line.uid,
+							line: {
+								...line,
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															subject: "item" as const,
+															type: "item" as const,
+															itemUid: "completionOutput",
+															quantity: {
+																min: 1,
+																max: 1,
+															},
+															placement: "drop",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							runtimeMs: 200,
 							default: false,
 							ui: "default",

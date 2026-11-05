@@ -58,14 +58,13 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 				...base.items.source,
 				lines: [
 					...base.items.source.lines,
-					send,
 				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "send",
-							lineUid: "send",
+							line: send,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -76,15 +75,13 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			target: {
 				...timeConditions,
 				...base.items.target,
-				lines: [
-					work,
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "work",
-							lineUid: "work",
+							line: work,
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -95,15 +92,13 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			blocker: {
 				...timeConditions,
 				...base.items.blocker,
-				lines: [
-					independent,
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "independent",
-							lineUid: "independent",
+							line: independent,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

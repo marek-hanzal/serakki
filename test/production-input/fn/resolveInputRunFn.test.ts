@@ -9,7 +9,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 
 const workshop = inputRuntimeTestConfig.items.workshop;
-const workshopLine = workshop.lines[0];
+const workshopLine = workshop.production!.lines[0].line;
 
 const owner = {
 	id: "runtime:workshop",

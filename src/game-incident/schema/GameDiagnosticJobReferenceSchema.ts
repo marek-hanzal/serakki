@@ -4,7 +4,7 @@ import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDi
 export const GameDiagnosticJobReferenceSchema = z
 	.object({
 		jobId: IdSchema,
-		lineUid: IdSchema,
+		lineUid: IdSchema.optional(),
 		executionUid: IdSchema,
 		owner: GameDiagnosticItemReferenceSchema,
 	})

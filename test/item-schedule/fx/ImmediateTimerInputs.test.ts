@@ -190,31 +190,29 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 				max: 5,
 			},
 		],
-		lines: [
-			createLine({
-				uid: "store",
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "clock",
-							},
-							distance: "far",
-						},
-						quantity: 1,
-					},
-				],
-			}),
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "store",
-					lineUid: "store",
+					line: createLine({
+						uid: "store",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "clock",
+									},
+									distance: "far",
+								},
+								quantity: 1,
+							},
+						],
+					}),
 					runtimeMs: 1000,
 					default: false,
 					ui: "default",

@@ -31,7 +31,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const line = {
-		...readLineAuthoringFn(config.items.forge.lines[0]!),
+		...readLineAuthoringFn(config.items.forge.production!.lines[0].line),
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
@@ -54,7 +54,10 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			lines: [
 				{
 					uid: "receipt:production",
-					lineUid: "receipt:first-line",
+					line: {
+						...line,
+						uid: "receipt:owned-line",
+					},
 					default: true,
 					runtimeMs: 0,
 					ui: "simple",
@@ -138,7 +141,9 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	expect(withDefault?.config.itemById.get(itemUid)?.production?.lines).toMatchObject([
 		{
 			uid: "receipt:production",
-			lineUid: firstLineUid,
+			line: {
+				uid: "receipt:owned-line",
+			},
 			default: true,
 		},
 	]);

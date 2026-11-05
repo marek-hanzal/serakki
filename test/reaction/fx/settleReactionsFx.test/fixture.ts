@@ -726,14 +726,6 @@ export const createTickReactionConfigFn = () => {
 			],
 			lines: [
 				{
-					uid: "charge",
-					title: "Charge",
-					input: [],
-					outcome: outcomeTableFn([
-						addCounterFn("energy"),
-					]),
-				},
-				{
 					uid: "react",
 					title: "React",
 					input: [],
@@ -763,7 +755,14 @@ export const createTickReactionConfigFn = () => {
 				lines: [
 					{
 						uid: "charge",
-						lineUid: "charge",
+						line: {
+							uid: "charge",
+							title: "Charge",
+							input: [],
+							outcome: outcomeTableFn([
+								addCounterFn("energy"),
+							]),
+						},
 						runtimeMs: 0,
 						default: true,
 						ui: "default",

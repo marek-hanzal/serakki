@@ -110,59 +110,56 @@ const lifecycleConfig = GameConfigSchema.parse({
 		"producer:trader": {
 			...timeConditions,
 			...base("producer:trader"),
-			lines: [
-				{
-					uid: "line:trader:trade",
-					title: "Trade",
-					description: "Trade once.",
-					input: [
-						{
-							type: "materials",
-
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: "item:material",
-								},
-							},
-							quantity: 1,
-						},
-					],
-					outcome: removingOutcome,
-				},
-				{
-					uid: "line:trader:stored",
-					title: "Stored material",
-					description: "Hold material for another trade.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: "item:material",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:trader:trade",
-						lineUid: "line:trader:trade",
+						line: {
+							uid: "line:trader:trade",
+							title: "Trade",
+							description: "Trade once.",
+							input: [
+								{
+									type: "materials",
+
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "item:material",
+										},
+									},
+									quantity: 1,
+								},
+							],
+							outcome: removingOutcome,
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:trader:stored",
-						lineUid: "line:trader:stored",
+						line: {
+							uid: "line:trader:stored",
+							title: "Stored material",
+							description: "Hold material for another trade.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "item:material",
+										},
+									},
+									quantity: 1,
+								},
+							],
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -254,7 +251,6 @@ describe("job completion removal", () => {
 				{
 					id: "job:trader",
 					ownerItemId: "runtime:trader",
-					lineUid: "line:trader:trade",
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:trader:trade",

@@ -136,6 +136,11 @@ const operationDetailsFn = (
 					: [
 							`available Condition=${labelFn(readConditionIdFn(line.owner, line.availableConditionUid))}`,
 						]),
+				...(line.interactionAvailableConditionUid === undefined
+					? []
+					: [
+							`interaction available Condition=${labelFn(readConditionIdFn(line.owner, line.interactionAvailableConditionUid))}`,
+						]),
 				`outcomes=${line.hasOutcomes}`,
 				...(line.outcomeForm === undefined
 					? []
@@ -150,6 +155,11 @@ const operationDetailsFn = (
 			},
 			(interaction) => [
 				`on=${interaction.on}`,
+				...(interaction.availableConditionUid === undefined
+					? []
+					: [
+							`available Condition=${labelFn(readConditionIdFn(interaction.owner, interaction.availableConditionUid))}`,
+						]),
 				`draggedLines=${interaction.draggedLineCount}`,
 				`targetLines=${interaction.targetLineCount}`,
 				`ownership=${interaction.ownership}`,

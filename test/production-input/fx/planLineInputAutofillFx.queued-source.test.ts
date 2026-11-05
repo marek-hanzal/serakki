@@ -26,32 +26,30 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [
-					{
-						...workshop.lines[0],
-						uid: "recycle",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "workshop",
-									},
-								},
-								quantity: 2,
-							},
-						],
-					},
-				],
+				lines: [],
 				production: {
 					...workshop.production!,
 					lines: [
 						{
 							...workshop.production!.lines[0],
 							uid: "recycle",
-							lineUid: "recycle",
+							line: {
+								...workshop.production!.lines[0].line,
+								uid: "recycle",
+								input: [
+									{
+										type: "materials",
+										query: {
+											distance: "far" as const,
+											selector: {
+												type: "item",
+												itemUid: "workshop",
+											},
+										},
+										quantity: 2,
+									},
+								],
+							},
 						},
 					],
 				},

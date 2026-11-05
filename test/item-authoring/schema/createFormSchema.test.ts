@@ -19,7 +19,7 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 });
 
 describe("createFormSchema", () => {
-	it("admits a material recipe shared by Production and immediate timers at Save", () => {
+	it("admits independent material recipes for Production and immediate timers at Save", () => {
 		const material = createSimpleItem("timber");
 		const producer = createProducerItem({
 			id: "sawmill",
@@ -48,7 +48,15 @@ describe("createFormSchema", () => {
 			} satisfies GameConfigSchema.Type),
 		};
 		const schema = createFormSchema(project, producer.uid);
-		const values = readFormValues(producer);
+		const values = readFormValues({
+			...producer,
+			lines: [
+				{
+					...producer.production!.lines[0].line,
+					uid: "line:timer",
+				},
+			],
+		});
 		expect(schema.safeParse(values).success).toBe(true);
 
 		const result = schema.safeParse({
@@ -57,7 +65,7 @@ describe("createFormSchema", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "line:test",
+						lineUid: "line:timer",
 						weight: 1,
 					},
 				],
@@ -66,7 +74,7 @@ describe("createFormSchema", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "line:test",
+						lineUid: "line:timer",
 						weight: 1,
 					},
 				],

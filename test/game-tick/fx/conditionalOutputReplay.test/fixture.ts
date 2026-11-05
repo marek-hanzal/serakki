@@ -38,7 +38,7 @@ const outcome = (itemId: string, conditional = false) => ({
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
 	const producer = base.items.producer;
-	const line = producer.lines[0];
+	const line = producer.production!.lines[0].line;
 	const localLogic = {
 		conditions: [
 			...timeConditions.conditions,
@@ -147,17 +147,15 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					lines: [
 						{
 							...producer.production!.lines[0],
+							line: {
+								...line,
+								input: [],
+								outcome: path === "line" ? outcome("result", true) : undefined,
+							},
 							runtimeMs: 600,
 						},
 					],
 				},
-				lines: [
-					{
-						...line,
-						input: [],
-						outcome: path === "line" ? outcome("result", true) : undefined,
-					},
-				],
 
 				...localLogic,
 			},

@@ -31,9 +31,15 @@ CREATE TABLE behavior_owners AS SELECT 'item:'||i.uid AS owner_id, i.uid AS owne
  UNION ALL SELECT 'space:'||s.uid, NULL, s.uid, json_array('spaces',s.space_index), s.json FROM spaces s;
 CREATE UNIQUE INDEX behavior_owners_id ON behavior_owners(owner_id);
 CREATE TABLE lines AS SELECT i.owner_item_uid AS item_uid, i.owner_space_uid, i.owner_id, l.key AS line_index,
+ NULL AS production_uid, json_insert(i.source_json,'$[#]','lines','$[#]',l.key) AS source_json,
  json_extract(l.value,'$.uid') AS uid, json_extract(l.value,'$.title') AS title,
- json_extract(l.value,'$.available') AS available_condition_uid, json_extract(l.value,'$.outcome.type') AS outcome_form, l.value AS json
- FROM behavior_owners i, json_each(i.json,'$.lines') l;
+ json_extract(l.value,'$.outcome.type') AS outcome_form, l.value AS json
+ FROM behavior_owners i, json_each(i.json,'$.lines') l
+ UNION ALL SELECT i.uid,NULL,'item:'||i.uid,p.key,json_extract(p.value,'$.uid'),
+ json_array('items',i.uid,'production','lines',p.key,'line'),
+ json_extract(p.value,'$.line.uid'),json_extract(p.value,'$.line.title'),
+ json_extract(p.value,'$.line.outcome.type'),json_extract(p.value,'$.line')
+ FROM items i,json_each(i.json,'$.production.lines') p;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,
@@ -47,6 +53,7 @@ CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(
  json_extract(json,'$.execution.weight') AS weight,
  json_extract(json,'$.execution.default') AS is_default,
  json_extract(json,'$.execution.visible') AS visible_condition_uid,
+ json_extract(json,'$.execution.available') AS available_condition_uid,
  json_extract(json,'$.executionSource') AS source_json,
  json_extract(json,'$.execution') AS json
  FROM graph_operations WHERE execution_uid IS NOT NULL;
@@ -62,7 +69,7 @@ CREATE TABLE reactions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id
 CREATE UNIQUE INDEX reactions_owner_uid ON reactions(owner_id,uid);
 CREATE TABLE reaction_lines AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.uid AS reaction_uid,
  l.key AS line_index, json_extract(l.value,'$.lineUid') AS line_uid,
- json_extract(l.value,'$.weight') AS weight,
+ json_extract(l.value,'$.weight') AS weight, json_extract(l.value,'$.available') AS available_condition_uid,
  json_insert(r.source_json,'$[#]','lines','$[#]',l.key) AS source_json, l.value AS json
  FROM reactions r,json_each(r.json,'$.lines') l;
 CREATE UNIQUE INDEX reaction_lines_owner_uid ON reaction_lines(owner_id,reaction_uid,line_uid);
@@ -84,6 +91,7 @@ CREATE INDEX line_inputs_line ON line_inputs(line_uid);
 CREATE INDEX line_inputs_item ON line_inputs(item_uid);
 CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_index,
  json_extract(m.value,'$.uid') AS uid, json_extract(m.value,'$.on') AS interaction_on,
+ json_extract(m.value,'$.available') AS available_condition_uid,
  json_extract(m.value,'$.selector.type') AS selector_type,
  json_extract(m.value,'$.selector.itemUid') AS selector_item_uid,
  json_extract(m.value,'$.selector.group') AS selector_group_name,
@@ -92,7 +100,7 @@ CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_inde
 CREATE UNIQUE INDEX interactions_owner_uid ON interactions(item_uid,uid);
 CREATE TABLE interaction_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS interaction_uid,
  b.value AS branch, l.key AS line_index, json_extract(l.value,'$.lineUid') AS line_uid,
- json_extract(l.value,'$.weight') AS weight,
+ json_extract(l.value,'$.weight') AS weight, json_extract(l.value,'$.available') AS available_condition_uid,
  json_insert(m.source_json,'$[#]',b.value,'$[#]',l.key) AS source_json
  FROM interactions m,json_each('["dragged","receiver"]') b,json_each(m.json,'$.'||b.value) l;
 CREATE UNIQUE INDEX interaction_lines_owner_branch_uid ON interaction_lines(owner_item_uid,interaction_uid,branch,line_uid);
@@ -192,21 +200,21 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One authored Item-definition membership, keyed by (item_uid,group_name). group_name is a trimmed case-sensitive project-derived name, not a UID entity. membership_index/source_json retain the exact authored occurrence. Join group selectors to group_name to inspect concrete definition members; no runtime instances or availability are projected.",
 		behavior_owners:
 			"One authored Item or Space definition owning local behavior. owner_id is the exact namespaced graph node; owner_item_uid and owner_space_uid are mutually exclusive. source_json is the exact canonical owner path. Join shared local logic on owner_id plus local UID; no runtime owner or execution is projected.",
-		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. available_condition_uid -> conditions.uid together with owner_id. owner_id joins behavior_owners and qualifies local Condition references for both Item and Space; owner_space_uid is set only for Space Lines. No duration or selection weight belongs to this definition.",
+		lines: "One atemporal Line definition, standalone or embedded in a Production. uid is project-unique; item_uid -> items.uid. production_uid is NULL for standalone definitions, otherwise the exact embedding Production UID; source_json identifies the actual nested body. owner_id joins behavior_owners and qualifies local Condition references for both Item and Space; owner_space_uid is set only for Space Lines. No availability, duration or selection weight belongs to this definition.",
 		line_uses:
-			"owner_id qualifies the authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. Space uses have no Self Item, work duration, UI, Default or termination; Lifetime uses trigger=space-lifetime. One bound use of a Line: production, interval, lifetime, reaction or interaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the Reaction/Interaction header UID for those uses, the Production UID for Production, or the referenced Line UID for Interval/Lifetime. owner_id qualifies local gate/Reaction references; Item-only owner_item_uid -> items.uid qualifies optional visible and Influence references; artwork_uid belongs only to Production. Interaction uses expose interaction_on, interaction_branch and candidate weight; Reaction uses expose reaction_title, reaction_condition_uid and candidate weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items or spaces according to owner_id. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
+			"owner_id qualifies the authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. Space uses have no Self Item, work duration, UI, Default or termination; Lifetime uses trigger=space-lifetime. One bound use of a Line: production, interval, lifetime, reaction or interaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the Reaction/Interaction header UID for those uses, the Production UID for Production, or the referenced Line UID for Interval/Lifetime. owner_id qualifies optional available and Reaction references; Item-only owner_item_uid -> items.uid qualifies optional visible and Influence references; artwork_uid belongs only to Production. Interaction uses expose interaction_on, interaction_branch and candidate weight; Reaction uses expose reaction_title, reaction_condition_uid and candidate weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items or spaces according to owner_id. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
 		reactions:
 			"One Item- or Space-local Reaction header, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. condition_uid joins conditions on BOTH owner_id and uid. Candidates live in reaction_lines, never a fabricated scalar line_uid on the header. source_json is the exact authored occurrence. A true activation remains waiting until success/noop; unavailable candidates or blocked Outcomes keep it pending, and false cancels/rearms it. No work duration, queue, Job or runtime pending state is projected.",
 		reaction_lines:
-			"One ordered weighted candidate in a Reaction, keyed by (owner_id,reaction_uid,line_uid); line_index is its zero-based position. Join reactions on owner_id + reaction_uid=uid and lines on owner_id + line_uid=uid. Match line_uses on use_type='reaction' AND owner_id AND source_uid=reaction_uid AND line_uid. weight is authored relative selection weight, not a normalized probability. source_json points to reactions[index].lines[line_index]; it never implies that this candidate ran.",
+			"One ordered weighted candidate in a Reaction, keyed by (owner_id,reaction_uid,line_uid); line_index is its zero-based position. Join reactions on owner_id + reaction_uid=uid and lines on owner_id + line_uid=uid. Match line_uses on use_type='reaction' AND owner_id AND source_uid=reaction_uid AND line_uid. weight is authored relative selection weight, not a normalized probability. available_condition_uid is this candidate's optional owner-local Condition. source_json points to reactions[index].lines[line_index]; it never implies that this candidate ran.",
 		line_use_subjects:
 			"One statically known possible Self definition per Line operation. Join on operation_id; subject_item_uid + a Self Counter UID joins counters. Apply Target and Receive Dragged branches expand their actual selector, including Any over the accepted definitions; Self never substitutes the definition author. This projects authored possibilities, not runtime eligibility. Ordinary consumers bind their owner; counterparty branches expand their Item/Group/Any selector. Conditions still belong to owner_item_uid.",
 		line_inputs:
 			"owner_id qualifies the exact authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_id is the exact authored Line owner. type distinguishes materials and counter. Material selector_type='item' uses item_uid -> items.uid; selector_type='group' uses group_name -> item_groups.group_name and leaves item_uid NULL. selector_type='any' leaves both item_uid and group_name NULL. This row is not multiplied by selector expansion; graph_edges line-material expands concrete members with the original selector provenance. Materials retain distance, mode and exact positive quantity. Queried Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters. Self leaves counter_owner_item_uid NULL because its namespace binds through each Line use and Interaction subject; with counter_target_type, optional counter_distance and counter_cost. Counter queries remain exact-Item only. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
 		interactions:
-			"One atomic Apply/Receive header keyed by (item_uid,uid), with interaction_index retaining authored priority. interaction_on is apply or receive. First matching Apply on the source precedes first matching Receive on the target; selected rejection never retries. The definition owner claims inputs and applies Outcomes first: dragged for Apply, target for Receive. selector_type is item, group or any; selector_item_uid and selector_group_name are NULL for any. Outcomes belong to referenced branch Lines, never the header.",
+			"One atomic Apply/Receive header keyed by (item_uid,uid), with interaction_index retaining authored priority. interaction_on is apply or receive. First matching Apply on the source precedes first matching Receive on the target; selected rejection never retries. The definition owner claims inputs and applies Outcomes first: dragged for Apply, target for Receive. selector_type is item, group or any; selector_item_uid and selector_group_name are NULL for any. available_condition_uid is the optional author-local gate for the whole selected interaction, evaluated with author Self. Outcomes belong to referenced branch Lines, never the header.",
 		interaction_lines:
-			"One weighted Line candidate per exact (owner_item_uid,interaction_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is interaction_uid. No Job, timer or duration is implied.",
+			"One weighted Line candidate per exact (owner_item_uid,interaction_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is interaction_uid. available_condition_uid is the candidate's optional author-local Condition, evaluated with its branch Self. No Job, timer or duration is implied.",
 		outcome_sets:
 			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One alternative set per graph operation, keyed by (operation_id,set_index). Direct sequence roots have no set row; direct roll roots retain implicit set_index 0 with weight 1. json.type distinguishes sequence from roll payloads within a weighted set. operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_id qualifies their optional available reference into conditions.",
 		outcome_rolls:

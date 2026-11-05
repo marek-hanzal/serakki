@@ -15,7 +15,7 @@ export const freeCompletionOwnerId = "runtime:free-forge";
 export const createBlockedCompletionTestConfig = () => {
 	const base = createJobTestConfig(2);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0].line;
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -51,41 +51,39 @@ export const createBlockedCompletionTestConfig = () => {
 						{
 							...forge.production!.lines[0],
 							uid: "line:blocked-forge:run",
-							lineUid: "line:blocked-forge:run",
-						},
-					],
-				},
-				lines: [
-					{
-						...line,
-						uid: "line:blocked-forge:run",
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
+							line: {
+								...line,
+								uid: "line:blocked-forge:run",
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											chance: 1,
-											outcome: [
+											type: "roll",
+											roll: [
 												{
-													subject: "item" as const,
-													type: "item" as const,
-													itemUid: "ingot",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
+													chance: 1,
+													outcome: [
+														{
+															subject: "item" as const,
+															type: "item" as const,
+															itemUid: "ingot",
+															quantity: {
+																min: 1,
+																max: 1,
+															},
+															placement: "drop",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
+							},
 						},
-					},
-				],
+					],
+				},
+				lines: [],
 			},
 			freeForge: {
 				...timeConditions,
@@ -93,21 +91,19 @@ export const createBlockedCompletionTestConfig = () => {
 				uid: "freeForge",
 				title: "Free forge",
 				description: "Completes without delivery placement.",
-				lines: [
-					{
-						...line,
-						uid: "line:free-forge:run",
-						input: [],
-						outcome: undefined,
-					},
-				],
+				lines: [],
 				production: {
 					...forge.production,
 					lines: [
 						{
 							...forge.production!.lines[0],
 							uid: "line:free-forge:run",
-							lineUid: "line:free-forge:run",
+							line: {
+								...line,
+								uid: "line:free-forge:run",
+								input: [],
+								outcome: undefined,
+							},
 						},
 					],
 				},

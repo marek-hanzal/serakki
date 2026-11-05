@@ -83,22 +83,20 @@ const config = GameConfigSchema.parse({
 		"producer:employer": {
 			...timeConditions,
 			...base("producer:employer"),
-			lines: [
-				{
-					uid: "line:employer:run",
-					title: "Run",
-					description: "Reserve one worker.",
-					input: [
-						reserveInput("producer:worker"),
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:employer:run",
-						lineUid: "line:employer:run",
+						line: {
+							uid: "line:employer:run",
+							title: "Run",
+							description: "Reserve one worker.",
+							input: [
+								reserveInput("producer:worker"),
+							],
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -113,22 +111,20 @@ const config = GameConfigSchema.parse({
 				durationMs: 10000,
 				lines: [],
 			},
-			lines: [
-				{
-					uid: "line:worker:reserve",
-					title: "Reserve",
-					description: "Reserve one payload.",
-					input: [
-						reserveInput("item:payload"),
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker:reserve",
-						lineUid: "line:worker:reserve",
+						line: {
+							uid: "line:worker:reserve",
+							title: "Reserve",
+							description: "Reserve one payload.",
+							input: [
+								reserveInput("item:payload"),
+							],
+						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

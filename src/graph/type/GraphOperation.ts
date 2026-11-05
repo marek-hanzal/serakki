@@ -14,6 +14,7 @@ export type GraphOperation = {
 			readonly kind: "line";
 			readonly data: LineSchema.Type;
 			readonly execution?: GraphLineUse;
+			readonly interactionAvailableConditionUid?: string;
 			readonly executionSource?: readonly (string | number)[];
 			/** Possible authored Self namespaces selected by the concrete use, independently of the author. */
 			readonly selfItemUids?: readonly string[];

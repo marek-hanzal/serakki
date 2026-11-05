@@ -62,7 +62,7 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 			itemId = "first";
 			break;
 		case "outbound-origin":
-			config.items.warehouse!.lines[0]!.input = [
+			config.items.warehouse!.production!.lines[0]!.line.input = [
 				{
 					type: "materials",
 					mode: "consume",

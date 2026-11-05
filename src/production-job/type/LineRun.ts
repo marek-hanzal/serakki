@@ -8,7 +8,6 @@ export namespace LineRun {
 	export interface Plan {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
 		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Plan[];
 	}

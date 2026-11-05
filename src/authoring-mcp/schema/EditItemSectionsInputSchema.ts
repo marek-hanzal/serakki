@@ -7,7 +7,6 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
@@ -94,14 +93,6 @@ const operation = z.discriminatedUnion("operation", [
 	z.strictObject({
 		operation: z.literal("clear"),
 		section: capabilitySection,
-	}),
-	z.strictObject({
-		operation: z.literal("bind-line"),
-		lineUid: IdSchema,
-		available: LineSchema.shape.available
-			.unwrap()
-			.nullable()
-			.describe("The availability Condition UID; null clears the binding."),
 	}),
 ]);
 

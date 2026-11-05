@@ -30,6 +30,7 @@ export const LineReferencesDetail = ({
 	readonly value: readonly {
 		readonly lineUid: LineReferenceSchema.Type["lineUid"];
 		readonly weight?: LineReferenceSchema.Type["weight"];
+		readonly available?: LineReferenceSchema.Type["available"];
 	}[];
 }) => {
 	const project = useStudioProject();
@@ -62,13 +63,24 @@ export const LineReferencesDetail = ({
 			itemLabelFn={(index) => lines[index]?.title ?? "Line not found."}
 			itemSearchTermsFn={(index) => [
 				value[index].lineUid,
+				value[index].available ?? "",
+				item.conditions.find(({ uid }) => uid === value[index].available)?.title ?? "",
 				lines[index]?.description ?? "",
 			]}
 			itemRelatedSearchTermsFn={(index) => {
 				const line = lines[index];
 				return line === undefined
 					? []
-					: readCapabilityRelatedTermsFn(line, project.config, item);
+					: readCapabilityRelatedTermsFn(
+							line,
+							project.config,
+							item,
+							value[index].available === undefined
+								? []
+								: [
+										value[index].available,
+									],
+						);
 			}}
 			renderItemContentFn={(index, label) => {
 				const line = lines[index];
@@ -91,6 +103,16 @@ export const LineReferencesDetail = ({
 					<div className="grid gap-[var(--ak-viewport-gap)]">
 						{value[index].weight === undefined ? null : (
 							<FactList>
+								<Fact
+									label="Available"
+									value={
+										value[index].available === undefined
+											? "Always"
+											: (item.conditions.find(
+													({ uid }) => uid === value[index].available,
+												)?.title ?? "Condition not found.")
+									}
+								/>
 								<Fact
 									label="Weight"
 									value={value[index].weight}

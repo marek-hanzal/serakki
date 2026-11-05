@@ -1,11 +1,11 @@
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 
-/** The authored Default selects one binding, not its reusable Line definition. */
+/** Default selects one Production without changing its owned recipe. */
 export const setProductionDefaultFn = (
-	productions: readonly ProductionSchema.Type[],
+	productions: readonly ProductionDraft.Production[],
 	index: number,
 	value: boolean,
-): ProductionSchema.Type[] =>
+): ProductionDraft.Production[] =>
 	productions.map((production, productionIndex) => ({
 		...production,
 		default: productionIndex === index ? value : !value && production.default,

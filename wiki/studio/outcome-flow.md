@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Line’s Available or the Reaction’s Condition instead of only gating its results.
+> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the weighted Line reference’s Available, or the Reaction’s Condition instead of only gating its results.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 

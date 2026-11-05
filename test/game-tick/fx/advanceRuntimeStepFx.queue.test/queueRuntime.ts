@@ -19,72 +19,68 @@ export const queueConfig = GameConfigSchema.parse({
 		forge: {
 			...timeConditions,
 			...forge,
-			lines: [
-				{
-					uid: "line:older",
-					title: "Older",
-					description: "Wait for two tools.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-							},
-							quantity: 2,
-							mode: "consume",
-						},
-					],
-				},
-				{
-					uid: "line:later",
-					title: "Later",
-					description: "Run without materials.",
-					input: [],
-				},
-				{
-					uid: "line:water",
-					title: "Water",
-					description: "Compete for the shared water.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 1,
-							mode: "consume",
-						},
-					],
-				},
-			],
+			lines: [],
 			production: {
 				maxQueueSize: base.items.forge.production!.maxQueueSize,
 				lines: [
 					{
 						uid: "line:older",
-						lineUid: "line:older",
+						line: {
+							uid: "line:older",
+							title: "Older",
+							description: "Wait for two tools.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+									},
+									quantity: 2,
+									mode: "consume",
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:later",
-						lineUid: "line:later",
+						line: {
+							uid: "line:later",
+							title: "Later",
+							description: "Run without materials.",
+							input: [],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:water",
-						lineUid: "line:water",
+						line: {
+							uid: "line:water",
+							title: "Water",
+							description: "Compete for the shared water.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									quantity: 1,
+									mode: "consume",
+								},
+							],
+						},
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

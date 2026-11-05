@@ -64,7 +64,7 @@ it("remote output drops around the destination center while navigation and rules
 	});
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
 	)[0]!.outcome;
 	output.unshift({
 		type: "space",
@@ -143,7 +143,7 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		},
 	];
 	const positioned = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
 	)[0]!.outcome[1]!;
 	if (positioned.type !== "item") throw new Error("Expected Item outcome");
 	positioned.position = {
@@ -251,7 +251,7 @@ it("places random output on the addressed Board after navigation while rules kee
 	const { config, state } = fixtureFn();
 	state.items = state.items.filter(({ id }) => id === "first");
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
 	)[0]!.outcome;
 	output.shift();
 	const remote = output[0]!;
