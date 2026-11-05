@@ -90,7 +90,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `tile-presentation` | Semantic visible actor values | [`src/tile-presentation/fx/readTileActorsFx.ts`](../../../src/tile-presentation/fx/readTileActorsFx.ts) |
-| `tile-rendering` | Pixi application, native actors, visuals and animation channels | [`src/tile-rendering/fx/createApplicationOwnerFx.ts`](../../../src/tile-rendering/fx/createApplicationOwnerFx.ts) |
+| `tile-rendering` | Three.js WebGPU application, native actors, visuals and animation channels | [`src/tile-rendering/fx/createApplicationOwnerFx.ts`](../../../src/tile-rendering/fx/createApplicationOwnerFx.ts) |
 | `tile-interaction` | Pointer gestures, drop execution and command admission | [`src/tile-interaction/fx/createMainDragControllerFx.ts`](../../../src/tile-interaction/fx/createMainDragControllerFx.ts) |
 | `game-scene` | Concrete Board scene, transition sequencing and feedback requests | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
 | `item-detail-read` | Shared framework-neutral detail reads | [`src/item-detail-read/fx/readItemDetailQueueFx.ts`](../../../src/item-detail-read/fx/readItemDetailQueueFx.ts) |
