@@ -392,13 +392,13 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 										cell.x + 1,
 										cell.y + 1,
 									],
-								]) {
+								] as const) {
 									segments.set(`${x0},${y0}:${x1},${y1}`, [
-										x0! * layout.cellSize,
-										y0! * layout.cellSize,
+										x0 * layout.cellSize,
+										y0 * layout.cellSize,
 										0.5,
-										x1! * layout.cellSize,
-										y1! * layout.cellSize,
+										x1 * layout.cellSize,
+										y1 * layout.cellSize,
 										0.5,
 									]);
 								}

@@ -5,6 +5,7 @@ import type { Group } from "three/webgpu";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export namespace MainInteractionSurface {
@@ -29,16 +30,7 @@ export interface MainInteractionSurface {
 		readonly y: number;
 	}) => Effect.Effect<TileActor | null>;
 	readonly transientActorLayer: Group;
-	readonly readActorPoseFx: (item: TileActorItem) => Effect.Effect<
-		{
-			readonly layer: Group;
-			readonly size: number;
-			readonly x: number;
-			readonly y: number;
-		} | null,
-		never,
-		never
-	>;
+	readonly readActorPoseFx: (item: TileActorItem) => Effect.Effect<ActorPose | null>;
 	readonly readTargetFactsFx: (
 		x: number,
 		y: number,

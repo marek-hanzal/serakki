@@ -554,9 +554,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					if (previous !== undefined && equalValuesFn(previous, key)) continue;
 					for (const copy of copies) copy.mesh.visible = false;
 					let used = 0;
-					for (const [index, caster] of frame.casters.entries()) {
+					for (const sampled of samples) {
+						const { caster } = sampled;
 						if (caster.alpha <= 0 || source?.ownerId === caster.ownerId) continue;
-						const sampled = samples[index]!;
 						const fill =
 							source === undefined ? 0 : (sampled.fills.get(source.ownerId) ?? 0);
 						if (fill >= 1) continue;

@@ -556,6 +556,18 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
+			const artworkSurface = match({
+				sources: artworkSources,
+				settings: surfaceSettings,
+			})
+				.with(
+					{
+						sources: P.not(undefined),
+						settings: P.not(undefined),
+					},
+					(surface) => surface,
+				)
+				.otherwise(() => undefined);
 			for (const { visual, x, y, ownerId, scale } of faces) {
 				const illumination = sampleFn(
 					(x * layout.cellSize - layout.x) / layout.width,
@@ -568,10 +580,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				};
 				let saturation = illumination.saturation;
 				const definition = visual.item.material.definition;
-				const needsFlatLighting =
-					artworkSources === undefined ||
-					!usesMaterialSurfaceFn(definition, surfaceSettings);
-				if (needsFlatLighting) {
+				const useArtworkSurface =
+					artworkSurface !== undefined &&
+					usesMaterialSurfaceFn(definition, artworkSurface.settings);
+				if (!useArtworkSurface) {
 					const lighting = readPointLightingFn({
 						x,
 						y,
@@ -615,11 +627,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						maxBrightness: illumination.maxBrightness,
 					}) ?? Effect.void,
 				);
-				if (
-					artworkSources === undefined ||
-					surfaceSettings === undefined ||
-					!usesMaterialSurfaceFn(definition, surfaceSettings)
-				) {
+				if (!useArtworkSurface) {
 					runSyncFn(
 						owner.updateFx({
 							...input,
@@ -661,12 +669,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							sourceIndex: sourceIndex?.frame,
 							normal,
 							surface: packed,
-							lights: artworkSources,
-							settings: surfaceSettings,
+							lights: artworkSurface.sources,
+							settings: artworkSurface.settings,
 							material: definition,
 							emissive,
 							ambientSaturation: illumination.saturation,
-							owner: artworkSources.owners.get(ownerId) ?? -1,
+							owner: artworkSurface.sources.owners.get(ownerId) ?? -1,
 							origin: [
 								x +
 									Math.SQRT1_2 * imageOffsetX -

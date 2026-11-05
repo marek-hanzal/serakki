@@ -23,15 +23,16 @@ export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function
 			"emissive",
 			"glow",
 		] as const,
-		(channel) =>
-			recipe.inputs[channel] === undefined
-				? Effect.succeed(undefined)
-				: readSourceFx(recipe.inputs[channel]!).pipe(
-						Effect.map((bytes) => ({
-							channel,
-							bytes,
-						})),
-					),
+		(channel) => {
+			const uid = recipe.inputs[channel];
+			if (uid === undefined) return Effect.succeed(undefined);
+			return readSourceFx(uid).pipe(
+				Effect.map((bytes) => ({
+					channel,
+					bytes,
+				})),
+			);
+		},
 	);
 	const processing = yield* ImageProcessing;
 	const result = yield* processing.bakeMaterialFx({

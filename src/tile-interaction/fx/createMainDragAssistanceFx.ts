@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -19,15 +20,25 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 	const readHintFx = Effect.sync((): ReadonlySet<string> | null => {
 		const interactionId = readInteractionIdFn();
 		const interaction = game.getViewFn().view.interaction;
-		return interactionId !== null &&
-			interaction?.interactionId === interactionId &&
-			interaction.state === "active" &&
-			interaction.assistance.enabled
-			? new Set([
-					interaction.sourceItemId,
-					...interaction.assistance.candidateItemIds,
-				])
-			: null;
+		if (interactionId === null) return null;
+		return match(interaction)
+			.with(
+				{
+					interactionId,
+					state: "active",
+					assistance: {
+						enabled: true,
+						candidateItemIds: P.select("candidateItemIds"),
+					},
+					sourceItemId: P.select("sourceItemId"),
+				},
+				({ candidateItemIds, sourceItemId }) =>
+					new Set([
+						sourceItemId,
+						...candidateItemIds,
+					]),
+			)
+			.otherwise(() => null);
 	});
 	const applyFx = (actor: TileActor, hint: ReadonlySet<string> | null, animated: boolean) =>
 		Effect.gen(function* () {

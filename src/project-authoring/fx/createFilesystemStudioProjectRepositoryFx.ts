@@ -1,4 +1,5 @@
 import { Cause, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
+import { match, P } from "ts-pattern";
 
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -87,19 +88,25 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										// Native delivery must serve the accepted bytes before asynchronous autosave reaches the project tree.
 										for (const resource of prepared.resources) {
 											const source = sources.get(resource.uid);
-											if (
-												resource.type !== "material" ||
-												source === undefined ||
-												!("resource" in source.source)
-											)
-												continue;
+											if (resource.type !== "material") continue;
+											const generated = match(source)
+												.with(
+													{
+														source: P.select({
+															resource: P._,
+														}),
+													},
+													(inner) => inner,
+												)
+												.otherwise(() => undefined);
+											if (generated === undefined) continue;
 											const directory = yield* fileSystem.makeTempDirectory({
 												directory: stagingRoot,
 											});
 											const target = path.join(directory, resource.uid);
 											yield* fileSystem.writeFile(
 												target,
-												source.source.resource.bytes,
+												generated.resource.bytes,
 											);
 											sources.set(resource.uid, {
 												source: {
@@ -248,28 +255,29 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 												identity.resourceUid === resourceUid &&
 												identity.version === resource.version,
 										);
-										let target: string;
+										let packType: "artwork" | "image" | undefined;
 										if (body === "pack") {
-											if (
-												resource.type !== "artwork" &&
-												resource.type !== "image"
-											)
-												return null;
-											const admitted = source?.pack;
-											target =
-												admitted !== undefined && "path" in admitted
-													? admitted.path
-													: yield* state.paths.resourcePackFileFx({
-															uid: resource.uid,
-															type: resource.type,
-														});
-										} else {
-											const admitted = source?.source;
-											target =
-												admitted !== undefined && "path" in admitted
-													? admitted.path
-													: yield* state.paths.resourceFileFx(resource);
+											const type = resource.type;
+											if (type !== "artwork" && type !== "image") return null;
+											packType = type;
 										}
+										const admitted =
+											body === "pack" ? source?.pack : source?.source;
+										const target = yield* match(admitted)
+											.with(
+												{
+													path: P.select(),
+												},
+												(filePath) => Effect.succeed(filePath),
+											)
+											.otherwise(() =>
+												packType === undefined
+													? state.paths.resourceFileFx(resource)
+													: state.paths.resourcePackFileFx({
+															uid: resource.uid,
+															type: packType,
+														}),
+											);
 										const stagingRelative = path.relative(stagingRoot, target);
 										const staged =
 											stagingRelative !== "" &&
