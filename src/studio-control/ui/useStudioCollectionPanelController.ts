@@ -53,7 +53,6 @@ export namespace useStudioCollectionPanelController {
 		readonly creating: boolean;
 		readonly choiceOptions: readonly ActionMenuOption[];
 		readonly choiceTitle?: string;
-		readonly backChoiceFn?: () => void;
 		readonly target: HTMLDivElement | null;
 		readonly childTarget: HTMLDivElement | null;
 		readonly childRef: RefObject<HTMLElement | null>;
@@ -345,15 +344,6 @@ export const useStudioCollectionPanelController = ({
 		creating,
 		choiceOptions: choices.options,
 		choiceTitle: choices.title,
-		backChoiceFn: choices.canGoBack
-			? () => {
-					chooseRef.current = undefined;
-					choices.resetFn();
-					childRef.current?.focus({
-						preventScroll: true,
-					});
-				}
-			: undefined,
 		target,
 		childTarget,
 		childRef,

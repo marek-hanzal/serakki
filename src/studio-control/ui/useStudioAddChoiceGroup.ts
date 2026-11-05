@@ -11,7 +11,6 @@ export namespace useStudioAddChoiceGroup {
 		readonly options: readonly ActionMenuOption[];
 		readonly title?: string;
 		readonly choosingGroup: boolean;
-		readonly canGoBack: boolean;
 		readonly resetFn: () => void;
 	}
 }
@@ -35,7 +34,6 @@ export const useStudioAddChoiceGroup = ({
 				: (group?.options ?? options),
 		title: group?.label,
 		choosingGroup: groups !== undefined && group === undefined,
-		canGoBack: group !== undefined,
 		resetFn,
 	};
 };

@@ -269,7 +269,7 @@ it("cannot mutate the old form while another route waits to replace it", async (
 	}
 });
 
-it("keeps creation categories inside one opening and retires abandoned leaf callbacks before returning", async () => {
+it("keeps creation categories inside one opening and retires abandoned leaf callbacks on cancellation", async () => {
 	const appendFn = vi.fn();
 	const plain = optionFn(
 		"plain",
@@ -312,14 +312,15 @@ it("keeps creation categories inside one opening and retires abandoned leaf call
 	expect(appendFn).not.toHaveBeenCalled();
 	const abandoned = choiceFn("conditional");
 	await act(async () => {
-		const back = document.querySelector<HTMLButtonElement>(
-			'[data-action="back to creation choices"]',
+		const cancel = document.querySelector<HTMLButtonElement>(
+			'[data-action="cancel add choice"]',
 		);
-		if (back === null) throw new Error("Missing category return.");
-		back.click();
+		if (cancel === null) throw new Error("Missing creation cancellation.");
+		cancel.click();
 		abandoned.click();
 	});
 	expect(appendFn).not.toHaveBeenCalled();
+	await fixture.openFn();
 	await keyFn("1");
 	expect(appendFn).not.toHaveBeenCalled();
 	await act(async () => choiceFn("plain").click());

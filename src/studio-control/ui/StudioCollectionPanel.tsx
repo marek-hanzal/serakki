@@ -1,6 +1,6 @@
 import { Button } from "~/ui/ui/Button";
 import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
-import { ArrowLeft, List, Plus, type LucideIcon } from "lucide-react";
+import { List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import "./studio-form-panels.css";
@@ -459,23 +459,10 @@ export const StudioCollectionPanel = ({
 												}
 											/>
 											{controller.creating ? (
-												<div className="grid gap-3">
-													{controller.backChoiceFn ===
-													undefined ? null : (
-														<LinkButton
-															data-action="back to creation choices"
-															onClick={controller.backChoiceFn}
-															className="flex w-fit items-center gap-2 text-sm text-muted"
-														>
-															<ArrowLeft className="size-4 text-accent" />{" "}
-															Back to choices
-														</LinkButton>
-													)}
-													<StudioAddChoiceOptions
-														options={controller.choiceOptions}
-														onChooseFn={controller.chooseFn}
-													/>
-												</div>
+												<StudioAddChoiceOptions
+													options={controller.choiceOptions}
+													onChooseFn={controller.chooseFn}
+												/>
 											) : null}
 											{!controller.creating && activeIndex !== undefined ? (
 												<div key={selectionKey}>

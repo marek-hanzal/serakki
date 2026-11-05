@@ -120,13 +120,10 @@ it("chooses the Outcome capability before appending, resets abandoned creation, 
 		expect(changes).not.toHaveBeenCalled();
 		const abandoned = buttonFn('[data-ui-id="conditional-drop-local"]');
 		await act(async () => {
-			buttonFn('[data-action="back to creation choices"]').click();
+			buttonFn('[data-action="return to line"]').click();
 			abandoned.click();
 		});
 		expect(changes).not.toHaveBeenCalled();
-		await chooseFn("outcome");
-		expect(changes).not.toHaveBeenCalled();
-		await clickFn('[data-action="return to line"]');
 		await createFn();
 		expect(document.querySelector('[data-ui-id="conditional-outcome"]')).not.toBeNull();
 		await chooseFn("outcome");

@@ -27,7 +27,6 @@ export namespace useStudioAddChoiceController {
 					readonly chooseFn: (option: ActionMenuOption) => void;
 					readonly options: readonly ActionMenuOption[];
 					readonly title?: string;
-					readonly backFn?: () => void;
 					readonly closeFn: () => void;
 					readonly restoreFocusFn: () => void;
 			  }
@@ -160,12 +159,6 @@ export const useStudioAddChoiceController = ({
 						chooseFn,
 						options: choices.options,
 						title: choices.title,
-						backFn: choices.canGoBack
-							? () => {
-									committedChooseRef.current = undefined;
-									choices.resetFn();
-								}
-							: undefined,
 						closeFn,
 						restoreFocusFn,
 					},
