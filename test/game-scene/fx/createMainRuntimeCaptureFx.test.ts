@@ -4,6 +4,7 @@ import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerError
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	applicationControl,
 	captureControl,
 	closeControl,
 	createFx,
@@ -62,7 +63,7 @@ describe("settled Board capture", () => {
 		expect(diagnostics).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("settles a capture before blocked scene cleanup can discard its real frame callback", async () => {
+	it("retires captures and cancels drawing before blocked scene cleanup", async () => {
 		const scheduled = useCaptureFramesFn();
 		const entered = Effect.runSync(Deferred.make<void>());
 		const release = Effect.runSync(Deferred.make<void>());
@@ -71,7 +72,13 @@ describe("settled Board capture", () => {
 		);
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);
+		const prepareFn = vi.fn();
+		const afterRenderFn = vi.fn();
+		Effect.runSync(applicationControl.frames.addBeforeRenderListenerFx(prepareFn));
+		Effect.runSync(applicationControl.frames.scheduleAfterRenderFx(afterRenderFn));
 		expect(scheduled.callbacks.size).toBe(1);
+		const staleFrameFn = scheduled.callbacks.values().next().value;
+		if (staleFrameFn === undefined) throw new Error("No frame is queued.");
 		const closer = Effect.runFork(runtime.closeFx);
 		try {
 			await Effect.runPromise(Deferred.await(entered));
@@ -85,13 +92,23 @@ describe("settled Board capture", () => {
 					message: "The visible Board canvas is unavailable.",
 				},
 			});
-			scheduled.runNextFn();
-			expect(scheduled.callbacks.size).toBe(0);
+			const queuedFrames = scheduled.callbacks.size;
+			staleFrameFn(0);
+			expect({
+				queuedFrames,
+				preparations: prepareFn.mock.calls.length,
+				renderedFrames: afterRenderFn.mock.calls.length,
+			}).toEqual({
+				queuedFrames: 0,
+				preparations: 0,
+				renderedFrames: 0,
+			});
 			expect(state.captureExtract).not.toHaveBeenCalled();
 		} finally {
 			Effect.runSync(Deferred.succeed(release, undefined));
 			await Effect.runPromise(Fiber.join(closer));
 		}
+		expect(state.closed).toContain("application");
 	});
 	it("interrupts only its exact pending capture while a sibling still captures the rendered frame", async () => {
 		const scheduled = useCaptureFramesFn();

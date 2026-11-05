@@ -99,6 +99,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const scope = yield* Scope.make();
 	let closed = false;
 	let closeCaptureFx: Effect.Effect<void> = Effect.void;
+	let closeFramesFx: Effect.Effect<void> = Effect.void;
 	const rollbackEffects: Effect.Effect<void>[] = [];
 	const registerRollbackFn = (closeFx: Effect.Effect<void>) => {
 		rollbackEffects.unshift(closeFx);
@@ -116,8 +117,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const closeExitFx = yield* Effect.cached(
 		Effect.suspend(() => {
 			closed = true;
-			// Keep capture retirement in this synchronous phase, before native cleanup can yield.
-			return runSyncExitFn(closeCaptureFx);
+			// Retire capture requests and their frame source before native cleanup can yield.
+			return runSyncExitFn(closeCaptureFx.pipe(Effect.ensuring(closeFramesFx)));
 		}).pipe(
 			Effect.ensuring(Scope.close(scope, Exit.void)),
 			Effect.exit,
@@ -176,12 +177,21 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			config: game.config,
 			environment: latestTransition.board.environment,
 		});
-		const application = yield* acquireOwnerFx(
-			createApplicationOwnerFx({
-				host,
-				reportCriticalFailureFn,
-				clipBoardGlow: true,
-			}),
+		const application = yield* Effect.uninterruptibleMask((restoreFx) =>
+			restoreFx(
+				createApplicationOwnerFx({
+					host,
+					reportCriticalFailureFn,
+					clipBoardGlow: true,
+				}),
+			).pipe(
+				Effect.tap((application) =>
+					Effect.sync(() => {
+						registerRollbackFn(application.closeFx);
+						closeFramesFx = application.frames.closeFx;
+					}),
+				),
+			),
 		);
 		if (reveal) application.canvas.style.opacity = "0";
 		yield* application.setRenderingSuspendedFx(true, initialLoadingOwner);
