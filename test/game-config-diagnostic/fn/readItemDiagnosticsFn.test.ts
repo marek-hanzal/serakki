@@ -34,10 +34,12 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		maximum = false,
 		not = false,
 	) => ({
+		type: "group" as const,
+		operator: "and" as const,
 		uid,
 		title: uid,
 		not: false,
-		rules: [
+		children: [
 			{
 				type: "counter",
 				target,
@@ -124,64 +126,62 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			{
 				uid: "balance",
 				title: "Balance or alternate",
-				ruleSets: [
-					ruleSetFn("positive", self),
-					ruleSetFn("positive:second", self),
-					{
-						uid: "balance:otherwise",
-						title: "Never",
-						not: true,
-						rules: [
-							{
-								type: "time",
-								min: 600,
-								max: 900,
-								not: false,
-							},
-						],
-					},
-				],
+				root: {
+					type: "group",
+					uid: "balance" + ":alternatives",
+					title: "",
+					operator: "or",
+					children: [
+						ruleSetFn("positive", self),
+						ruleSetFn("positive:second", self),
+						{
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "balance:otherwise",
+							title: "Never",
+							not: true,
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+								},
+							],
+						},
+					],
+				},
 			},
 			{
 				uid: "other",
 				title: "Other Item balance",
-				ruleSets: [
-					ruleSetFn("other", queryFn("water", "near-close")),
-				],
+				root: ruleSetFn("other", queryFn("water", "near-close")),
 			},
 			{
 				uid: "distant",
 				title: "Distant balance",
-				ruleSets: [
-					ruleSetFn("distant", queryFn("water", "near")),
-				],
+				root: ruleSetFn("distant", queryFn("water", "near")),
 			},
 			{
 				uid: "empty",
 				title: "Empty",
-				ruleSets: [
-					ruleSetFn("empty", self, true),
-				],
+				root: ruleSetFn("empty", self, true),
 			},
 			{
 				uid: "not-empty",
 				title: "Not empty",
-				ruleSets: [
-					{
-						...ruleSetFn("not-empty", self, true),
-						not: true,
-					},
-				],
+				root: {
+					...ruleSetFn("not-empty", self, true),
+					not: true,
+				},
 			},
 			{
 				uid: "double-not",
 				title: "Double NOT",
-				ruleSets: [
-					{
-						...ruleSetFn("negative", self, false, true),
-						not: true,
-					},
-				],
+				root: {
+					...ruleSetFn("negative", self, false, true),
+					not: true,
+				},
 			},
 		],
 
@@ -243,7 +243,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		"/items/forge/production/lines/0/line/input/0",
 	);
 	expect(paid?.sources.map(({ path }) => path)).toContain(
-		"/items/forge/conditions/2/ruleSets/0/rules/0",
+		"/items/forge/conditions/2/root/children/0/children/0",
 	);
 	expect(paid?.evidence).toContain("Exact self dependency");
 	expect(paid?.evidence).toContain("does not prove");
@@ -330,38 +330,38 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 			{
 				uid: "night",
 				title: "Night",
-				ruleSets: [
-					{
-						uid: "night",
-						title: "Night",
-						rules: [
-							{
-								type: "time",
-								min: 0,
-								max: 100,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "night",
+					title: "Night",
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 100,
+						},
+					],
+					not: false,
+				},
 			},
 			{
 				uid: "day",
 				title: "Not Night",
-				ruleSets: [
-					{
-						uid: "night:2:0",
-						title: "Night",
-						rules: [
-							{
-								type: "time",
-								min: 0,
-								max: 100,
-							},
-						],
-						not: true,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "night:2:0",
+					title: "Night",
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 100,
+						},
+					],
+					not: true,
+				},
 			},
 		],
 		counters: [

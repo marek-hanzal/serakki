@@ -16,7 +16,7 @@ On **Water source**, open **Explore → Group**. Under **Groups**, type **water-
 
 ## Set it up
 
-1. Edit **Dry pipe → Behavior → Reactions**, add **Fill when supplied**, then open its Condition and choose **Create condition → Water at inlet**, add and name a rule group, then add a **Pattern** Rule.
+1. Edit **Dry pipe → Behavior → Reactions**, add **Fill when supplied**, then open its **Condition** and choose **Pattern**.
 2. Select the **Left** cell. Set **Requirement → Item**, then **Select → Group → water-fed**. Leave every other cell ignored.
 3. In **Fill when supplied**, choose **View lines → Create Line**. Name it **Fill**, keep **Weight → 1** and leave Inputs empty. Choose **Outcomes → Direct outcomes → Replace**, then select **Item → Wet pipe**. Save.
 

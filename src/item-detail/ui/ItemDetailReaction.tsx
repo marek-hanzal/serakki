@@ -258,7 +258,7 @@ const ReactionCandidate = ({
 			)}
 			{hint === undefined ? null : (
 				<p className="text-sm text-muted">
-					{translateHintFn(itemUid, hint.ruleSetUid, hint.hint)}
+					{translateHintFn(itemUid, hint.conditionUid, hint.hint)}
 				</p>
 			)}
 			<ReactionInputs
@@ -353,7 +353,7 @@ export const ItemDetailReaction = ({
 								<p className="text-sm text-muted">
 									{translateHintFn(
 										detail.itemUid,
-										reaction.observation.hint.ruleSetUid,
+										reaction.observation.hint.conditionUid,
 										reaction.observation.hint.hint,
 									)}
 								</p>

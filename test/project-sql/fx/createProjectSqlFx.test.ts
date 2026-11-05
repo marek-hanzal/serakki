@@ -85,34 +85,36 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				],
 				conditions: timeConditions.conditions.map((condition) => ({
 					...condition,
-					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:daytime"
-							? {
-									...set,
-									rules: [
-										...set.rules,
-										{
-											type: "counter",
-											target: {
-												type: "query",
-												query: {
-													selector: {
-														type: "item",
-														itemUid: "B",
+					root:
+						condition.root.type === "group"
+							? ((set: typeof condition.root) =>
+									set.uid === "ruleset:daytime"
+										? {
+												...set,
+												children: [
+													...set.children,
+													{
+														type: "counter",
+														target: {
+															type: "query",
+															query: {
+																selector: {
+																	type: "item",
+																	itemUid: "B",
+																},
+																distance: "any",
+															},
+														},
+														counterUid: "energy",
+														min: 1,
+														minInclusive: false,
+														maxInclusive: true,
+														not: false,
 													},
-													distance: "any",
-												},
-											},
-											counterUid: "energy",
-											min: 1,
-											minInclusive: false,
-											maxInclusive: true,
-											not: false,
-										},
-									],
-								}
-							: set,
-					),
+												],
+											}
+										: set)(condition.root)
+							: condition.root,
 				})),
 
 				production: {
@@ -222,21 +224,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				],
 				conditions: timeConditions.conditions.map((condition) => ({
 					...condition,
-					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:daytime"
-							? {
-									...set,
-									rules: [
-										{
-											type: "time",
-											min: 600,
-											max: 900,
-											not: true,
-										},
-									],
-								}
-							: set,
-					),
+					root:
+						condition.root.type === "group"
+							? ((set: typeof condition.root) =>
+									set.uid === "ruleset:daytime"
+										? {
+												...set,
+												children: [
+													{
+														type: "time",
+														min: 600,
+														max: 900,
+														not: true,
+													},
+												],
+											}
+										: set)(condition.root)
+							: condition.root,
 				})),
 			}),
 		}),
@@ -311,7 +315,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT owner_item_uid,json_extract(json,'$.rules[0].not') AS negated,source_json FROM rule_sets WHERE uid='ruleset:daytime' ORDER BY owner_item_uid",
+				query: "SELECT owner_item_uid,json_extract(json,'$.children[0].not') AS negated,source_json FROM rule_sets WHERE uid='ruleset:daytime' ORDER BY owner_item_uid",
 			}),
 		);
 		expect(scoped.split("\n").map((row) => JSON.parse(row))).toEqual([
@@ -323,8 +327,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
-					0,
+					"root",
 				]),
 			},
 			{
@@ -335,8 +338,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					"B",
 					"conditions",
 					0,
-					"ruleSets",
-					0,
+					"root",
 				]),
 			},
 		]);

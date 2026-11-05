@@ -11,21 +11,21 @@ export const spaceConfigFn = () =>
 					{
 						uid: "gate",
 						title: "Item gate",
-						ruleSets: [
-							{
-								uid: "gate",
-								title: "Item facts",
-								rules: [
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: true,
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "gate",
+							title: "Item facts",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: true,
+								},
+							],
+							not: false,
+						},
 					},
 				],
 				production: {
@@ -74,24 +74,24 @@ export const spaceConfigFn = () =>
 						{
 							uid: "gate",
 							title: "Space gate",
-							ruleSets: [
-								{
-									uid: "gate",
-									title: "Space facts",
-									rules: [
-										{
-											type: "counter",
-											target: {
-												type: "query",
-												query: queryFn("B", "any"),
-											},
-											counterUid: "energy",
-											min: 1,
+							root: {
+								type: "group" as const,
+								operator: "and" as const,
+								uid: "gate",
+								title: "Space facts",
+								children: [
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											query: queryFn("B", "any"),
 										},
-									],
-									not: false,
-								},
-							],
+										counterUid: "energy",
+										min: 1,
+									},
+								],
+								not: false,
+							},
 						},
 					],
 

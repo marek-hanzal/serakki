@@ -1,4 +1,4 @@
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
 
 import { useAtomValue } from "@effect/atom-react";
@@ -116,21 +116,11 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	const appearanceCondition = {
 		uid: "condition:appearance-only",
 		title: "Appearance only",
-		ruleSets: [
-			RuleSetSchema.parse({
-				uid: "ruleset:appearance-only",
-				title: "Always",
-				not: false,
-				rules: [
-					{
-						type: "time",
-						min: 600,
-						max: 900,
-						not: false,
-					},
-				],
-			}),
-		],
+		root: RuleSchema.parse({
+			type: "time",
+			min: 600,
+			max: 900,
+		}),
 	};
 	await act(async () =>
 		readFn().form.setFieldValue("conditions", [

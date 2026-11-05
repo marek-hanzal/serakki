@@ -4,6 +4,7 @@ import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
 import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
 import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
+import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
@@ -37,8 +38,9 @@ const optimizeInteractionsFn = (
 			];
 };
 
-/** Simplifies authored results while preserving every Item/Line identity and unrelated capability. */
+/** Simplifies authored logic while preserving Item, Line and Condition identities. */
 export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
+	const conditions = optimizeConditionsFn(item.conditions);
 	const reactions = optimizeReactionsFn(item.reactions);
 	const productions = item.production?.lines.map((production) => {
 		const line = optimizeLineFn(production.line);
@@ -61,7 +63,8 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const interactions = optimizeInteractionsFn(item.interactions);
 	const interval = optimizeTimerFn(item.interval);
 	const lifetime = optimizeTimerFn(item.lifetime);
-	return interval === item.interval &&
+	return conditions === item.conditions &&
+		interval === item.interval &&
 		lifetime === item.lifetime &&
 		reactions === item.reactions &&
 		production === item.production &&
@@ -69,6 +72,7 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 		? item
 		: {
 				...item,
+				conditions,
 				reactions,
 				production,
 				interactions,

@@ -7,7 +7,7 @@ import {
 	ownerDefinition,
 	inputFn,
 } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -134,20 +134,20 @@ export const readPatternFx = ({
 					{
 						uid: "pattern",
 						title: "Pattern",
-						ruleSets: [
-							RuleSetSchema.parse({
-								uid: "pattern",
-								title: "Pattern",
-								rules: [
-									{
-										type: "pattern",
-										cells: expected,
-										hint: "Not aligned",
-									},
-								],
-								not: false,
-							}),
-						],
+						root: ConditionSchema.shape.root.parse({
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "pattern",
+							title: "Pattern",
+							children: [
+								{
+									type: "pattern",
+									cells: expected,
+									hint: "Not aligned",
+								},
+							],
+							not: false,
+						}),
 					},
 				],
 			},

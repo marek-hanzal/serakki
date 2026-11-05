@@ -27,7 +27,7 @@ it.each([
 				blocker === "unavailable"
 					? {
 							hint: "Find the missing flag first.",
-							ruleSetUid: "hint",
+							conditionUid: "hint",
 						}
 					: undefined,
 		};

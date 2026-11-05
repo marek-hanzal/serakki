@@ -38,6 +38,7 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 	});
 	if (line?.type !== "production") return false;
 	return (yield* evaluateConditionGateFx({
+		explain: false,
 		definitions: owner.item,
 		conditionUid: line.available,
 

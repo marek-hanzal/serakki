@@ -46,41 +46,41 @@ it("selects each live face in priority order from committed facts without changi
 			{
 				uid: "sick",
 				title: "Sick",
-				ruleSets: [
-					{
-						uid: "sick",
-						title: "Sick",
-						rules: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "health",
-								max: 2,
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "sick",
+					title: "Sick",
+					children: [
+						{
+							type: "counter",
+							target: {
+								type: "self",
 							},
-						],
-						not: false,
-					},
-				],
+							counterUid: "health",
+							max: 2,
+						},
+					],
+					not: false,
+				},
 			},
 			{
 				uid: "night",
 				title: "Night",
-				ruleSets: [
-					{
-						uid: "night",
-						title: "Night",
-						rules: [
-							{
-								type: "time",
-								min: 1100,
-								max: 300,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "night",
+					title: "Night",
+					children: [
+						{
+							type: "time",
+							min: 1100,
+							max: 300,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	});

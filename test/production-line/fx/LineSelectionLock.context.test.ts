@@ -100,39 +100,50 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 	const config = configFn();
 	const permit = config.items.source.conditions.find(({ uid }) => uid === "permit");
 	if (permit === undefined) throw new Error("Expected dynamic Unlock fixture.");
-	permit.ruleSets.push(
-		{
-			uid: "self-ready",
-			title: "Self ready",
-			not: false,
-			rules: [
-				{
-					type: "counter",
-					target: {
-						type: "self",
+	permit.root = {
+		type: "group",
+		uid: "permit:alternatives",
+		title: "",
+		operator: "or",
+		children: [
+			permit.root,
+			{
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "self-ready",
+				title: "Self ready",
+				not: false,
+				children: [
+					{
+						type: "counter",
+						target: {
+							type: "self",
+						},
+						counterUid: "count",
+						min: 1,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
 					},
-					counterUid: "count",
-					min: 1,
-					minInclusive: true,
-					maxInclusive: true,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "later",
-			title: "Later",
-			not: false,
-			rules: [
-				{
-					type: "time",
-					min: 800,
-					max: 900,
-					not: false,
-				},
-			],
-		},
-	);
+				],
+			},
+			{
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "later",
+				title: "Later",
+				not: false,
+				children: [
+					{
+						type: "time",
+						min: 800,
+						max: 900,
+						not: false,
+					},
+				],
+			},
+		],
+	};
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();

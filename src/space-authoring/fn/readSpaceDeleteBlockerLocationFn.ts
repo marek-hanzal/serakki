@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -230,18 +231,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					itemPath[0] === "conditions" && typeof itemPath[1] === "number"
 						? item.conditions[itemPath[1]]
 						: undefined;
-				const ruleSet =
-					condition !== undefined &&
-					itemPath[2] === "ruleSets" &&
-					typeof itemPath[3] === "number"
-						? condition.ruleSets[itemPath[3]]
-						: undefined;
-				const ruleIndex =
-					ruleSet !== undefined &&
-					itemPath[4] === "rules" &&
-					typeof itemPath[5] === "number"
-						? itemPath[5]
-						: undefined;
+				const rule =
+					condition === undefined
+						? undefined
+						: readConditionNodesFn(condition.root).find(
+								({ node, path }) =>
+									node.type !== "group" &&
+									path.every((part, index) => part === itemPath[index + 2]),
+							);
+				const ruleSet = rule?.parent;
+				const ruleIndex = rule?.index;
 				const readIndexFn = (name: string) => {
 					const position = itemPath.indexOf(name);
 					const value = itemPath[position + 1];
@@ -263,7 +262,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					...(ruleSet === undefined
 						? []
 						: [
-								ruleSet.title,
+								ruleSet.title || ruleSet.operator.toUpperCase(),
 							]),
 					...(ruleIndex === undefined
 						? []

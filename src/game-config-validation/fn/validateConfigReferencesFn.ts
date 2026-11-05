@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
@@ -5,7 +6,7 @@ import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
+import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -600,132 +601,118 @@ const validateItemLogicReferencesFn = ({
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	for (const [conditionIndex, condition] of item.conditions.entries())
-		for (const [setIndex, ruleSet] of condition.ruleSets.entries()) {
-			for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-				if (
-					isMatching(
-						{
-							type: "counter",
-						},
-						rule,
-					)
+		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
+			if (
+				isMatching(
+					{
+						type: "counter",
+					},
+					rule,
 				)
-					diagnostics.push(
-						...validateCounterReferenceFn({
-							config,
-							item,
-							target: rule.target,
-							selfItems: readItemRuleSetSubjectsFn({
-								item,
-								items: [
-									...config.itemById.values(),
-								],
-								ruleSetUid: ruleSet.uid,
-							}),
-							counterUid: rule.counterUid,
-							path: [
-								"items",
-								itemUid,
-								"conditions",
-								conditionIndex,
-								"ruleSets",
-								setIndex,
-								"rules",
-								ruleIndex,
-							],
-							source,
-						}),
-					);
-				match(rule)
-					.with(
-						{
-							type: "time-fact",
-						},
-						({ atmosphereUid }) => {
-							if (config.atmospheres.some(({ uid }) => uid === atmosphereUid)) return;
-							diagnostics.push({
-								code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-								severity: DiagnosticSeverityEnumSchema.enum.Error,
-								path: [
-									"items",
-									itemUid,
-									"conditions",
-									conditionIndex,
-									"ruleSets",
-									setIndex,
-									"rules",
-									ruleIndex,
-									"atmosphereUid",
-								],
-								source,
-								message: `RuleSet ${ruleSet.title} references missing Atmosphere ${atmosphereUid}.`,
-								reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-								referenceId: atmosphereUid,
-							});
-						},
-					)
-					.with(
-						{
-							type: "pattern",
-						},
-						(rule) => {
-							for (const [cellIndex, cell] of rule.cells.entries())
-								match(cell.expect)
-									.with("empty", "occupied", () => undefined)
-									.otherwise((selector) => {
-										diagnostics.push(
-											...validateSelectorReferenceFn({
-												config,
-												selector,
-												path: [
-													"items",
-													itemUid,
-													"conditions",
-													conditionIndex,
-													"ruleSets",
-													setIndex,
-													"rules",
-													ruleIndex,
-													"cells",
-													cellIndex,
-													"expect",
-												],
-												source,
-											}),
-										);
-									});
-						},
-					)
-					.otherwise(() => undefined);
-				if (
-					!isMatching(
-						{
-							query: P.any,
-						},
-						rule,
-					)
-				)
-					continue;
+			)
 				diagnostics.push(
-					...validateSelectorReferenceFn({
+					...validateCounterReferenceFn({
 						config,
-						selector: rule.query.selector,
+						item,
+						target: rule.target,
+						selfItems: readItemConditionSubjectsFn({
+							item,
+							items: [
+								...config.itemById.values(),
+							],
+							conditionUid: condition.uid,
+						}),
+						counterUid: rule.counterUid,
 						path: [
 							"items",
 							itemUid,
 							"conditions",
 							conditionIndex,
-							"ruleSets",
-							setIndex,
-							"rules",
-							ruleIndex,
-							"query",
-							"selector",
+							...nodePath,
 						],
 						source,
 					}),
 				);
-			}
+			match(rule)
+				.with(
+					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => {
+						if (config.atmospheres.some(({ uid }) => uid === atmosphereUid)) return;
+						diagnostics.push({
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								"items",
+								itemUid,
+								"conditions",
+								conditionIndex,
+								...nodePath,
+								"atmosphereUid",
+							],
+							source,
+							message: `Condition ${condition.title} references missing Atmosphere ${atmosphereUid}.`,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+							referenceId: atmosphereUid,
+						});
+					},
+				)
+				.with(
+					{
+						type: "pattern",
+					},
+					(rule) => {
+						for (const [cellIndex, cell] of rule.cells.entries())
+							match(cell.expect)
+								.with("empty", "occupied", () => undefined)
+								.otherwise((selector) => {
+									diagnostics.push(
+										...validateSelectorReferenceFn({
+											config,
+											selector,
+											path: [
+												"items",
+												itemUid,
+												"conditions",
+												conditionIndex,
+												...nodePath,
+												"cells",
+												cellIndex,
+												"expect",
+											],
+											source,
+										}),
+									);
+								});
+					},
+				)
+				.otherwise(() => undefined);
+			if (
+				!isMatching(
+					{
+						query: P.any,
+					},
+					rule,
+				)
+			)
+				continue;
+			diagnostics.push(
+				...validateSelectorReferenceFn({
+					config,
+					selector: rule.query.selector,
+					path: [
+						"items",
+						itemUid,
+						"conditions",
+						conditionIndex,
+						...nodePath,
+						"query",
+						"selector",
+					],
+					source,
+				}),
+			);
 		}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
 	for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
@@ -1002,99 +989,92 @@ const validateSpaceReferencesFn = ({
 			missingFn(DiagnosticRecordEntityEnumSchema.enum.Condition, uid, relativePath);
 	};
 	for (const [conditionIndex, condition] of space.conditions.entries())
-		for (const [setIndex, set] of condition.ruleSets.entries())
-			for (const [ruleIndex, rule] of set.rules.entries()) {
-				const rulePath = [
-					...path,
-					"conditions",
-					conditionIndex,
-					"ruleSets",
-					setIndex,
-					"rules",
-					ruleIndex,
-				];
-				match(rule)
-					.with(
-						{
-							type: "time-fact",
-						},
-						({ atmosphereUid }) => {
-							if (!config.atmospheres.some(({ uid }) => uid === atmosphereUid))
-								missingFn(
-									DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-									atmosphereUid,
-									[
-										"conditions",
-										conditionIndex,
-										"ruleSets",
-										setIndex,
-										"rules",
-										ruleIndex,
-										"atmosphereUid",
-									],
+		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
+			const rulePath = [
+				...path,
+				"conditions",
+				conditionIndex,
+				...nodePath,
+			];
+			match(rule)
+				.with(
+					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => {
+						if (!config.atmospheres.some(({ uid }) => uid === atmosphereUid))
+							missingFn(
+								DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+								atmosphereUid,
+								[
+									"conditions",
+									conditionIndex,
+									...nodePath,
+									"atmosphereUid",
+								],
+							);
+					},
+				)
+				.with(
+					{
+						type: "counter",
+					},
+					(rule) =>
+						diagnostics.push(
+							...validateCounterReferenceFn({
+								config,
+								target: rule.target,
+								counterUid: rule.counterUid,
+								path: rulePath,
+								source,
+							}),
+						),
+				)
+				.with(
+					{
+						type: "range",
+					},
+					({ query }) =>
+						diagnostics.push(
+							...validateSelectorReferenceFn({
+								config,
+								selector: query.selector,
+								path: [
+									...rulePath,
+									"query",
+									"selector",
+								],
+								source,
+							}),
+						),
+				)
+				.with(
+					{
+						type: "pattern",
+					},
+					({ cells }) => {
+						for (const [cellIndex, cell] of cells.entries())
+							match(cell.expect)
+								.with("empty", "occupied", () => undefined)
+								.otherwise((selector) =>
+									diagnostics.push(
+										...validateSelectorReferenceFn({
+											config,
+											selector,
+											path: [
+												...rulePath,
+												"cells",
+												cellIndex,
+												"expect",
+											],
+											source,
+										}),
+									),
 								);
-						},
-					)
-					.with(
-						{
-							type: "counter",
-						},
-						(rule) =>
-							diagnostics.push(
-								...validateCounterReferenceFn({
-									config,
-									target: rule.target,
-									counterUid: rule.counterUid,
-									path: rulePath,
-									source,
-								}),
-							),
-					)
-					.with(
-						{
-							type: "range",
-						},
-						({ query }) =>
-							diagnostics.push(
-								...validateSelectorReferenceFn({
-									config,
-									selector: query.selector,
-									path: [
-										...rulePath,
-										"query",
-										"selector",
-									],
-									source,
-								}),
-							),
-					)
-					.with(
-						{
-							type: "pattern",
-						},
-						({ cells }) => {
-							for (const [cellIndex, cell] of cells.entries())
-								match(cell.expect)
-									.with("empty", "occupied", () => undefined)
-									.otherwise((selector) =>
-										diagnostics.push(
-											...validateSelectorReferenceFn({
-												config,
-												selector,
-												path: [
-													...rulePath,
-													"cells",
-													cellIndex,
-													"expect",
-												],
-												source,
-											}),
-										),
-									);
-						},
-					)
-					.otherwise(() => undefined);
-			}
+					},
+				)
+				.otherwise(() => undefined);
+		}
 	for (const [index, reaction] of (space.reactions ?? []).entries())
 		conditionFn(reaction.conditionUid, [
 			"reactions",

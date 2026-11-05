@@ -83,21 +83,21 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								},
 							].map((condition) => ({
 								...condition,
-								ruleSets: [
-									{
-										uid: `ruleset:${condition.uid}`,
-										title: "Nighttime",
-										not: false,
-										rules: [
-											{
-												type: "time",
-												min: 600,
-												max: 900,
-												not: true,
-											},
-										],
-									},
-								],
+								root: {
+									type: "group" as const,
+									operator: "and" as const,
+									uid: `ruleset:${condition.uid}`,
+									title: "Nighttime",
+									not: false,
+									children: [
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: true,
+										},
+									],
+								},
 							})),
 						],
 					}),

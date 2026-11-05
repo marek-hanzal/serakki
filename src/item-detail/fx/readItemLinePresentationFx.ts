@@ -53,6 +53,7 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	)
 		return false;
 	return (yield* evaluateConditionGateFx({
+		explain: false,
 		definitions: owner.item,
 		conditionUid: line.visible,
 

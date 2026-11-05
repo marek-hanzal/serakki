@@ -41,6 +41,7 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	if (
 		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			origin,
 			contextRuntime,

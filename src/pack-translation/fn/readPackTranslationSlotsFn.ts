@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -18,7 +19,7 @@ export namespace readPackTranslationSlotsFn {
 	}
 }
 
-/** Current authored player text only. A hint's English value survives rule reorder within its RuleSet. */
+/** Current authored player text only. A hint retains its identity while moved within its Condition. */
 export const readPackTranslationSlotsFn = (
 	config: GameConfig,
 ): readonly readPackTranslationSlotsFn.Slot[] => {
@@ -81,24 +82,24 @@ export const readPackTranslationSlotsFn = (
 					line[field],
 				);
 		}
-		for (const condition of item.conditions)
-			for (const ruleSet of condition.ruleSets) {
-				const hints = new Set<string>();
-				for (const { hint } of ruleSet.rules) {
-					if (hint === undefined || hints.has(hint)) continue;
-					hints.add(hint);
-					addFn(
-						{
-							type: "ruleset",
-							ownerItemUid: itemUid,
-							ruleSetUid: ruleSet.uid,
-							field: "hint",
-						},
-						`${itemRef} / Condition: ${condition.title} / Group: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
-						hint,
-					);
-				}
+		for (const condition of item.conditions) {
+			const hints = new Set<string>();
+			for (const { node } of readConditionNodesFn(condition.root)) {
+				if (node.type === "group" || node.hint === undefined || hints.has(node.hint))
+					continue;
+				hints.add(node.hint);
+				addFn(
+					{
+						type: "condition",
+						ownerItemUid: itemUid,
+						conditionUid: condition.uid,
+						field: "hint",
+					},
+					`${itemRef} / Condition: ${condition.title} (${JSON.stringify(condition.uid)}) / Hint`,
+					node.hint,
+				);
 			}
+		}
 		for (const counter of item.counters ?? [])
 			addFn(
 				{

@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -130,22 +131,19 @@ export const readCapabilityRelatedTermsFn = (
 	]);
 	const spaceTerms = logic.conditions
 		.filter(({ uid }) => conditionUids.has(uid))
-		.flatMap(({ ruleSets }) =>
-			ruleSets.flatMap(({ rules }) =>
-				rules.flatMap((rule) =>
-					match(rule)
-						.with(
-							{
-								type: "in-space",
-							},
-							({ spaceUid }) => [
-								spaceUid,
-								config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
-									spaceUid,
-							],
-						)
-						.otherwise(() => []),
-				),
+		.flatMap(({ root }) =>
+			readConditionNodesFn(root).flatMap(({ node: rule }) =>
+				match(rule)
+					.with(
+						{
+							type: "in-space",
+						},
+						({ spaceUid }) => [
+							spaceUid,
+							config.spaces.find(({ uid }) => uid === spaceUid)?.title ?? spaceUid,
+						],
+					)
+					.otherwise(() => []),
 			),
 		);
 	const ids = new Set([

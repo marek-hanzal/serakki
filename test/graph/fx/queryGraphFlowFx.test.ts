@@ -49,20 +49,20 @@ it("keeps each production input bound to its own outputs and never follows owner
 					{
 						uid: "marker-condition",
 						title: "Marker condition",
-						ruleSets: [
-							{
-								uid: "marker-guard",
-								title: "Marker guard",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "marker-guard",
+							title: "Marker guard",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker"),
+								},
+							],
+							not: false,
+						},
 					},
 				],
 

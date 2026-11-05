@@ -36191,10 +36191,10 @@
 				},
 				{
 					"target": {
-						"type": "ruleset",
+						"type": "condition",
 						"ownerItemUid": "feqctfdabkhffi5kl4whr1pv",
-						"ruleSetUid": "62f67543-b87f-566d-b9e5-91c227cb7830",
-						"field": "hint"
+						"field": "hint",
+						"conditionUid": "734ca05c-2469-5f5f-be6d-3b78b4bd770e"
 					},
 					"value": "An open water valve supplies the pump.",
 					"translation": "Pumpu zásobuje otevřený vodní ventil."
@@ -52421,10 +52421,10 @@
 				},
 				{
 					"target": {
-						"type": "ruleset",
+						"type": "condition",
 						"ownerItemUid": "feqctfdabkhffi5kl4whr1pv",
-						"ruleSetUid": "62f67543-b87f-566d-b9e5-91c227cb7830",
-						"field": "hint"
+						"field": "hint",
+						"conditionUid": "734ca05c-2469-5f5f-be6d-3b78b4bd770e"
 					},
 					"value": "An open water valve supplies the pump.",
 					"translation": "打开的水阀会给水泵供水。"
@@ -53241,27 +53241,18 @@
 					{
 						"uid": "99504656-0918-5a7d-b6ce-16d722c68740",
 						"title": "Pumpkin Crate — Request Pumpkin Seeds availability",
-						"ruleSets": [
-							{
-								"uid": "3826df14-ba52-566b-b9f5-29b241e2fc9f",
-								"title": "Pumpkin Crate — Request Pumpkin Seeds requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nk992hmqcwqgyi63h0t1bkja"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "nk992hmqcwqgyi63h0t1bkja"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"production": {
@@ -53622,102 +53613,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "abaf2aa9-9ed9-5882-b335-a44896533749",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "3abdb8ae-dedf-56b9-96b7-05a98aed98ec",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "401419cd-4d2a-5628-ac20-9157d7e29a26",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "194ecdb8-5894-567b-9b84-89d75bfcc8bb",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -54591,102 +54546,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "b6326291-7663-5ca7-8539-93fbe426f0ef",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "bb4f635b-dedf-58d1-a82f-647bff69cd6a",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "c5d25cde-74a1-5737-8134-e33f13f8f28e",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "ef81956a-4127-5c7a-8c31-ab9feb78442b",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -56261,27 +56180,18 @@
 					{
 						"uid": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88",
 						"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour availability",
-						"ruleSets": [
-							{
-								"uid": "8d8bc651-18a7-5b25-86a4-48b5d8e49880",
-								"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"interactions": [
@@ -58241,52 +58151,34 @@
 					{
 						"uid": "37147f38-45fa-5a16-a82a-aa4a047dabe0",
 						"title": "Gilded Suit Of Armour — Shield The Visor availability",
-						"ruleSets": [
-							{
-								"uid": "871cd9cc-e51c-5ee3-a4f2-5f318b1913b2",
-								"title": "Gilded Suit Of Armour — Shield The Visor requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "b94efa09-dfab-5735-8601-afcd21ed2a63",
 						"title": "Haunt The Vestibule available",
-						"ruleSets": [
-							{
-								"uid": "4b596efd-a02f-5aec-9577-c5061865c688",
-								"title": "Haunt The Vestibule available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -61660,52 +61552,34 @@
 					{
 						"uid": "37147f38-45fa-5a16-a82a-aa4a047dabe0",
 						"title": "Gilded Suit Of Armour — Shield The Visor availability",
-						"ruleSets": [
-							{
-								"uid": "871cd9cc-e51c-5ee3-a4f2-5f318b1913b2",
-								"title": "Gilded Suit Of Armour — Shield The Visor requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "24be3989-d125-5fcb-89a0-04f71f50a183",
 						"title": "Haunt The Vestibule available",
-						"ruleSets": [
-							{
-								"uid": "574f186e-2279-5922-8de3-98ace913f474",
-								"title": "Haunt The Vestibule available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -62456,102 +62330,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "798d0af6-90a9-5fc8-8a24-656aa1e31c7e",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "3bb323ac-bae9-530a-a539-558907f9e5a9",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "e419568c-f21f-551c-bdff-cff267c9a021",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "fd62cd8d-e44c-5906-9865-fd437b929403",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -65248,28 +65086,19 @@
 					{
 						"uid": "734ca05c-2469-5f5f-be6d-3b78b4bd770e",
 						"title": "Hand Water Pump — Fill A Bucket availability",
-						"ruleSets": [
-							{
-								"uid": "62f67543-b87f-566d-b9e5-91c227cb7830",
-								"title": "Hand Water Pump — Fill A Bucket requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ajzb7ihve9l95rel2mtnkpsa"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false,
-										"hint": "An open water valve supplies the pump."
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ajzb7ihve9l95rel2mtnkpsa"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false,
+							"hint": "An open water valve supplies the pump."
+						}
 					}
 				],
 				"production": {
@@ -65418,133 +65247,122 @@
 					{
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220",
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
-						"ruleSets": [
-							{
-								"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+						"root": {
+							"type": "group",
+							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "1d06f39b-464a-5b31-a959-b91d4f90f495",
 						"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-						"ruleSets": [
-							{
-								"uid": "f81e92d4-87bc-5047-8b7f-fe230329a85a",
-								"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "ebf4db56-e825-5678-8ad6-8fa6af02b544",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "49532169-27d4-5918-81db-9382a48deab9",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "49532169-27d4-5918-81db-9382a48deab9",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "9ca75cd1-289b-5037-b3dd-6e27e35e94b2",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "8044f9f4-1896-5565-984e-cdd0cd435801",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"production": {
@@ -66127,102 +65945,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "da4cb4bf-ab56-57a8-9825-d7b0ab341333",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "d8478d7c-b068-5b57-bfdf-033e1f2cb7e4",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "deab2a83-7fab-55b9-8e16-be4f36e300f2",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "c3d1a855-3cbc-5edf-8d4d-9d27e979d79b",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -69789,27 +69571,18 @@
 					{
 						"uid": "5f71c3ad-6a26-4e67-a099-91a70557830f",
 						"title": "An Apple?",
-						"ruleSets": [
-							{
-								"uid": "bc6f0d86-7033-4844-8e0f-8dbbd436d07e",
-								"title": "An Apple?",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"interactions": [
@@ -70988,27 +70761,18 @@
 					{
 						"uid": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88",
 						"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour availability",
-						"ruleSets": [
-							{
-								"uid": "8d8bc651-18a7-5b25-86a4-48b5d8e49880",
-								"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"interactions": [
@@ -72817,52 +72581,34 @@
 					{
 						"uid": "23bdd859-c70e-5206-87be-7e1fce5afcce",
 						"title": "Outcome veto: Reconciled Medal Keeper present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "6d21a3f5-dc4e-5f5d-96ca-bcf65cf61a3b",
-								"title": "Reconciled Medal Keeper present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "h3r1zjq02rwehh4mykbnkmq4"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h3r1zjq02rwehh4mykbnkmq4"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "a6b4e353-9ade-5be9-b8c7-fda63aa03807",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "e1230856-6450-54fe-a5ab-5c24dbdb6625",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "h3r1zjq02rwehh4mykbnkmq4"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h3r1zjq02rwehh4mykbnkmq4"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -73024,1138 +72770,1030 @@
 					{
 						"uid": "ef299fca-b208-52e9-9b1c-a861166fee3a",
 						"title": "Archaeologist — Trace The Western Observatory show",
-						"ruleSets": [
-							{
-								"uid": "2998edfd-7a53-5757-b380-38302efae9f2",
-								"title": "Archaeologist — Trace The Western Observatory show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pz24h2xjelsaayvwauha3bsq"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pz24h2xjelsaayvwauha3bsq"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "99953d3d-5427-5d6b-8e99-9827cbcc194c",
 						"title": "Archaeologist — Trace The Western Observatory hide",
-						"ruleSets": [
-							{
-								"uid": "7f863ac7-e432-56cf-b042-26be556fed9e",
-								"title": "Archaeologist — Trace The Western Observatory hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pajqk8h3a7ormf8no4dnie3d"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pajqk8h3a7ormf8no4dnie3d"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "59feecc6-06a0-5319-8de6-47377bdae8a5",
 						"title": "Archaeologist — Trace The Overgrown Shrine show",
-						"ruleSets": [
-							{
-								"uid": "63e8c0ef-93f3-5be1-9827-25089989945e",
-								"title": "Archaeologist — Trace The Overgrown Shrine show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pnnmvoacojy2a5z31fz4m13u"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pnnmvoacojy2a5z31fz4m13u"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "6143957c-d50b-50c0-91d7-b8bc7c85a682",
 						"title": "Archaeologist — Trace The Overgrown Shrine hide",
-						"ruleSets": [
-							{
-								"uid": "cbae78fd-589b-5385-ae22-294c91f54b6a",
-								"title": "Archaeologist — Trace The Overgrown Shrine hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "q0lku9x86y32q801n8cm8mwj"
+						"root": {
+							"type": "group",
+							"uid": "6143957c-d50b-50c0-91d7-b8bc7c85a682:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "cbae78fd-589b-5385-ae22-294c91f54b6a",
+									"title": "Archaeologist — Trace The Overgrown Shrine hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "q0lku9x86y32q801n8cm8mwj"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "f7eb835c-433a-53fe-b78d-dcc9dbdf8293",
-								"title": "Archaeologist — Trace The Overgrown Shrine hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "f7eb835c-433a-53fe-b78d-dcc9dbdf8293",
+									"title": "Archaeologist — Trace The Overgrown Shrine hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "048972e1-ca77-50a6-aeaf-206e70ce46b8",
-								"title": "Archaeologist — Trace The Overgrown Shrine hide 3",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "048972e1-ca77-50a6-aeaf-206e70ce46b8",
+									"title": "Archaeologist — Trace The Overgrown Shrine hide 3",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "d2669de2-8f17-5ba1-963d-dad1f896a7d0",
 						"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token show",
-						"ruleSets": [
-							{
-								"uid": "18e64f82-4b1e-5436-853c-10eb7f84266f",
-								"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jitv527kiwjyym0f8tzsnka1"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jitv527kiwjyym0f8tzsnka1"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "1f22d7e4-95fe-5d07-9108-5e122f8e6b31",
 						"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token hide",
-						"ruleSets": [
-							{
-								"uid": "6a25c4a8-3d29-590c-923a-4d1c3f59d8ed",
-								"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "kqvmlurf1rvr5s476uwa1jma"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "kqvmlurf1rvr5s476uwa1jma"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "a8ab0394-5706-5277-9136-ca47a2069a10",
 						"title": "Archaeologist — Trace The Abandoned Mine show",
-						"ruleSets": [
-							{
-								"uid": "e7176799-bfd3-5369-a333-6ad43544c346",
-								"title": "Archaeologist — Trace The Abandoned Mine show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "wyhrb29r7pxsu51zeowewzwk"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "wyhrb29r7pxsu51zeowewzwk"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "886a4c35-223e-562c-8fdd-1b33075da9bb",
 						"title": "Archaeologist — Trace The Abandoned Mine hide",
-						"ruleSets": [
-							{
-								"uid": "5a17a6ef-7b4c-5875-bdb7-6becac4d1fbb",
-								"title": "Archaeologist — Trace The Abandoned Mine hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "zsphlpeasn7zdjijechhq66l"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "zsphlpeasn7zdjijechhq66l"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "cd8af12b-d131-5434-a575-222b18591696",
 						"title": "Archaeologist — Trace The Forgotten Library — Mine Token show",
-						"ruleSets": [
-							{
-								"uid": "8469832a-ed1b-5ea9-98bb-e875d5a52643",
-								"title": "Archaeologist — Trace The Forgotten Library — Mine Token show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "c4cdbfb0-5acd-5126-a35a-55f9ef927884",
 						"title": "Archaeologist — Trace The Forgotten Library — Mine Token hide",
-						"ruleSets": [
-							{
-								"uid": "76c8f957-6606-55b3-add0-9b55f53c8343",
-								"title": "Archaeologist — Trace The Forgotten Library — Mine Token hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "9cd8fa07-1853-5ecf-ac51-478dcc1f7798",
 						"title": "Archaeologist — Trace The Haunted Castle show",
-						"ruleSets": [
-							{
-								"uid": "9c771840-944d-588a-97a3-4c6782852f74",
-								"title": "Archaeologist — Trace The Haunted Castle show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "umz6u56az3xyx4lhjt6doks1"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "umz6u56az3xyx4lhjt6doks1"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "f464930a-11f1-515f-958d-ad03f4881bcf",
 						"title": "Archaeologist — Trace The Haunted Castle hide",
-						"ruleSets": [
-							{
-								"uid": "4be3b985-156a-5866-9e25-7cafb90a2625",
-								"title": "Archaeologist — Trace The Haunted Castle hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "njlpjy4rrbdxi07ersu508b0"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "njlpjy4rrbdxi07ersu508b0"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "71a6b363-7258-5886-853b-f4d9288ab7db",
 						"title": "Archaeologist — Trace The Courtyard Cistern — Scorched Token show",
-						"ruleSets": [
-							{
-								"uid": "49655ef8-3a9c-5f3b-a7b6-d131140742ce",
-								"title": "Archaeologist — Trace The Courtyard Cistern — Scorched Token show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "otjpdkdjtej8seuwp74npy7b"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "otjpdkdjtej8seuwp74npy7b"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "42320aa5-3017-5e61-9c1c-e8595956a503",
 						"title": "Archaeologist — Trace The Forgotten Library — Sooty Mine Token show",
-						"ruleSets": [
-							{
-								"uid": "90010896-9c6d-50ea-9068-10295c3eb15f",
-								"title": "Archaeologist — Trace The Forgotten Library — Sooty Mine Token show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "dg4vygy4tv28a946htvjr7hp"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "dg4vygy4tv28a946htvjr7hp"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "7e1c6463-4b8e-5aac-b326-c5623f00b92d",
 						"title": "Archaeologist — Survey The Homeward Crossing show",
-						"ruleSets": [
-							{
-								"uid": "35f4ebe6-04db-595e-9efd-a6cade96f9bb",
-								"title": "Archaeologist — Survey The Homeward Crossing show",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "f8781955-6cf1-594f-817f-e8475fb2db27",
 						"title": "Archaeologist — Survey The Homeward Crossing hide",
-						"ruleSets": [
-							{
-								"uid": "496e4ab6-ffb5-5f31-a483-b1f04039e392",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "b6hbnsr7xodr1h8gw2j242dp"
+						"root": {
+							"type": "group",
+							"uid": "f8781955-6cf1-594f-817f-e8475fb2db27:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "496e4ab6-ffb5-5f31-a483-b1f04039e392",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "b6hbnsr7xodr1h8gw2j242dp"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "4bbf5b4f-d9fa-5c69-940a-b961322ca1f1",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "kyp9usamqq2rmwqboium41je"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "4bbf5b4f-d9fa-5c69-940a-b961322ca1f1",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "kyp9usamqq2rmwqboium41je"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "670e98d2-879b-52b5-8975-045bc7be574b",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 3",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "irtun70tbr5jgjtmwx41vzem"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "670e98d2-879b-52b5-8975-045bc7be574b",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 3",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "irtun70tbr5jgjtmwx41vzem"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "d200a710-696e-5638-9cb2-7d8a8eb51728",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 4",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "bm083dzykqy4ybf53sasm6dr"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "d200a710-696e-5638-9cb2-7d8a8eb51728",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 4",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "bm083dzykqy4ybf53sasm6dr"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "521fc07a-936b-58a0-9727-1f2ed1d434fb",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 5",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "xw8n2tooyjtyys72m7ffo7jn"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "521fc07a-936b-58a0-9727-1f2ed1d434fb",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 5",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "xw8n2tooyjtyys72m7ffo7jn"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "be4aadda-d48c-5723-b868-7567d41f2a64",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 6",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "rvbl9iyskluwif6mea5iwaai"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "be4aadda-d48c-5723-b868-7567d41f2a64",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 6",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "rvbl9iyskluwif6mea5iwaai"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "76806cc4-d2b1-52a6-b01c-df88f0e09525",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 7",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "76806cc4-d2b1-52a6-b01c-df88f0e09525",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 7",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "62ca2b63-c872-5769-94a1-52cde086a9a3",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 8",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "msxm1bdc866rv731ifgwbe2z"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "62ca2b63-c872-5769-94a1-52cde086a9a3",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 8",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "msxm1bdc866rv731ifgwbe2z"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "db2b6beb-3943-52bf-85c4-8aff7b0c505d",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 9",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "q5jl4ha0fcinio79j5jf8a73"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "db2b6beb-3943-52bf-85c4-8aff7b0c505d",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 9",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "q5jl4ha0fcinio79j5jf8a73"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "34cd2930-4cd2-5712-bcfe-af7f0296da1f",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 10",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "bvo5mqsl3owzwjodwx7h76jv"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "34cd2930-4cd2-5712-bcfe-af7f0296da1f",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 10",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "bvo5mqsl3owzwjodwx7h76jv"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "de42d6e6-2eae-53ad-86a8-15b7dcccec94",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 11",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "x4zj5bimv72806z1w0fq1gcq"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "de42d6e6-2eae-53ad-86a8-15b7dcccec94",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 11",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "x4zj5bimv72806z1w0fq1gcq"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "6a31aa44-f8ff-5197-8e37-e5f1ad35454d",
-								"title": "Archaeologist — Survey The Homeward Crossing hide 12",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "yiajypo51akghh2ju6f3cjqf"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "6a31aa44-f8ff-5197-8e37-e5f1ad35454d",
+									"title": "Archaeologist — Survey The Homeward Crossing hide 12",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "yiajypo51akghh2ju6f3cjqf"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3",
 						"title": "Archaeologist — Trace The Western Observatory show visible",
-						"ruleSets": [
-							{
-								"uid": "168e62c9-0d3c-5442-8c02-4a8b64fa0b83",
-								"title": "Archaeologist — Trace The Western Observatory show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pz24h2xjelsaayvwauha3bsq"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "168e62c9-0d3c-5442-8c02-4a8b64fa0b83",
+							"title": "Archaeologist — Trace The Western Observatory show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "pz24h2xjelsaayvwauha3bsq"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pajqk8h3a7ormf8no4dnie3d"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "pajqk8h3a7ormf8no4dnie3d"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a",
 						"title": "Archaeologist — Trace The Overgrown Shrine show visible",
-						"ruleSets": [
-							{
-								"uid": "c8b8cde0-0ec1-5c04-8dbf-5f6fa4b7edae",
-								"title": "Archaeologist — Trace The Overgrown Shrine show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "pnnmvoacojy2a5z31fz4m13u"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "c8b8cde0-0ec1-5c04-8dbf-5f6fa4b7edae",
+							"title": "Archaeologist — Trace The Overgrown Shrine show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "pnnmvoacojy2a5z31fz4m13u"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "q0lku9x86y32q801n8cm8mwj"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "q0lku9x86y32q801n8cm8mwj"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b",
 						"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token show visible",
-						"ruleSets": [
-							{
-								"uid": "3f519c8f-771a-59af-b80c-8cad562105cc",
-								"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jitv527kiwjyym0f8tzsnka1"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "3f519c8f-771a-59af-b80c-8cad562105cc",
+							"title": "Archaeologist — Trace The Courtyard Cistern — Blooming Token show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "jitv527kiwjyym0f8tzsnka1"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "kqvmlurf1rvr5s476uwa1jma"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "kqvmlurf1rvr5s476uwa1jma"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "d5f014b4-b4a6-5382-97ab-fd726960ee8a",
 						"title": "Archaeologist — Trace The Abandoned Mine show visible",
-						"ruleSets": [
-							{
-								"uid": "9df9f1a2-de08-53d2-8b96-1f614b2a359d",
-								"title": "Archaeologist — Trace The Abandoned Mine show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "wyhrb29r7pxsu51zeowewzwk"
-											},
-											"distance": "any"
+						"root": {
+							"type": "group",
+							"uid": "9df9f1a2-de08-53d2-8b96-1f614b2a359d",
+							"title": "Archaeologist — Trace The Abandoned Mine show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "wyhrb29r7pxsu51zeowewzwk"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "any"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "zsphlpeasn7zdjijechhq66l"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "zsphlpeasn7zdjijechhq66l"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "fc97bdc6-d201-574e-bda9-17dc40e3093a",
 						"title": "Archaeologist — Trace The Forgotten Library — Mine Token show visible",
-						"ruleSets": [
-							{
-								"uid": "f677bf5a-3a56-5746-9ebe-d991a213bbec",
-								"title": "Archaeologist — Trace The Forgotten Library — Mine Token show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "f677bf5a-3a56-5746-9ebe-d991a213bbec",
+							"title": "Archaeologist — Trace The Forgotten Library — Mine Token show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "473fdfee-c625-5c7a-9ffc-5d15f16ed354",
 						"title": "Archaeologist — Trace The Haunted Castle show visible",
-						"ruleSets": [
-							{
-								"uid": "14bec60a-110c-58f9-8652-5e10a2a0685d",
-								"title": "Archaeologist — Trace The Haunted Castle show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "umz6u56az3xyx4lhjt6doks1"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "14bec60a-110c-58f9-8652-5e10a2a0685d",
+							"title": "Archaeologist — Trace The Haunted Castle show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "umz6u56az3xyx4lhjt6doks1"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "njlpjy4rrbdxi07ersu508b0"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "njlpjy4rrbdxi07ersu508b0"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "f0122754-5cc5-5535-a138-30ca6a619786",
 						"title": "Archaeologist — Trace The Courtyard Cistern — Scorched Token show visible",
-						"ruleSets": [
-							{
-								"uid": "537e8924-189a-532b-940b-13e2c15b95e5",
-								"title": "Archaeologist — Trace The Courtyard Cistern — Scorched Token show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "otjpdkdjtej8seuwp74npy7b"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "537e8924-189a-532b-940b-13e2c15b95e5",
+							"title": "Archaeologist — Trace The Courtyard Cistern — Scorched Token show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "otjpdkdjtej8seuwp74npy7b"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "kqvmlurf1rvr5s476uwa1jma"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "kqvmlurf1rvr5s476uwa1jma"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "93332c4e-af4e-5a38-bd17-31c1216a6756",
 						"title": "Archaeologist — Trace The Forgotten Library — Sooty Mine Token show visible",
-						"ruleSets": [
-							{
-								"uid": "5204a32c-3422-59c5-962e-b3599252aae9",
-								"title": "Archaeologist — Trace The Forgotten Library — Sooty Mine Token show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "dg4vygy4tv28a946htvjr7hp"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "5204a32c-3422-59c5-962e-b3599252aae9",
+							"title": "Archaeologist — Trace The Forgotten Library — Sooty Mine Token show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "dg4vygy4tv28a946htvjr7hp"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "d2fee078-e90f-56d4-9e8e-db0816b6b956",
 						"title": "Archaeologist — Survey The Homeward Crossing show visible",
-						"ruleSets": [
-							{
-								"uid": "e7250ff6-e500-53a8-9a54-39fd2e7bd87d",
-								"title": "Archaeologist — Survey The Homeward Crossing show visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
-											},
-											"distance": "spaces"
+						"root": {
+							"type": "group",
+							"uid": "e7250ff6-e500-53a8-9a54-39fd2e7bd87d",
+							"title": "Archaeologist — Survey The Homeward Crossing show visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
 										},
-										"type": "range",
-										"min": 1,
-										"not": false
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "b6hbnsr7xodr1h8gw2j242dp"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": false
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "b6hbnsr7xodr1h8gw2j242dp"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "kyp9usamqq2rmwqboium41je"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "kyp9usamqq2rmwqboium41je"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "irtun70tbr5jgjtmwx41vzem"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "irtun70tbr5jgjtmwx41vzem"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "bm083dzykqy4ybf53sasm6dr"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bm083dzykqy4ybf53sasm6dr"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "xw8n2tooyjtyys72m7ffo7jn"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "xw8n2tooyjtyys72m7ffo7jn"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "rvbl9iyskluwif6mea5iwaai"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "rvbl9iyskluwif6mea5iwaai"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "msxm1bdc866rv731ifgwbe2z"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "msxm1bdc866rv731ifgwbe2z"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "q5jl4ha0fcinio79j5jf8a73"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "q5jl4ha0fcinio79j5jf8a73"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "bvo5mqsl3owzwjodwx7h76jv"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bvo5mqsl3owzwjodwx7h76jv"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "x4zj5bimv72806z1w0fq1gcq"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "x4zj5bimv72806z1w0fq1gcq"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "yiajypo51akghh2ju6f3cjqf"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "yiajypo51akghh2ju6f3cjqf"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "spaces"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					}
 				],
 				"production": {
@@ -77699,52 +77337,34 @@
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "467692bd-422a-513f-97bd-bce90afc03af",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "807e363e-1f13-5a72-8a74-f1843ea19bfb",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"lifetime": {
@@ -81821,52 +81441,34 @@
 					{
 						"uid": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88",
 						"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour availability",
-						"ruleSets": [
-							{
-								"uid": "8d8bc651-18a7-5b25-86a4-48b5d8e49880",
-								"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "0993a98c-ecdc-5c24-a433-9424b7bad8e9",
 						"title": "Hop With The Bouquet available",
-						"ruleSets": [
-							{
-								"uid": "44f0f023-f352-5485-ac78-17203dcba1d2",
-								"title": "Hop With The Bouquet available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -84492,102 +84094,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "01e937ce-a923-5bff-8b30-99e95e9def7a",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "1e2e0021-d817-5ccf-88f6-9b1041ad825c",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "eda78311-7c4a-58d6-b5a2-ee644709d591",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "d916e67f-cf84-546b-8371-4723ee2ae3ed",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -88568,28 +88134,19 @@
 					{
 						"uid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
 						"title": "Lamplight",
-						"ruleSets": [
-							{
-								"uid": "2cd86d0c-7578-462b-8da7-52f59276f72e",
-								"title": "Lamplight",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "j2s3ybtzeu7i52ol04odok5r"
-											},
-											"distance": "near-close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false,
-										"hint": "Bring a lit reading lamp closer."
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j2s3ybtzeu7i52ol04odok5r"
+								},
+								"distance": "near-close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false,
+							"hint": "Bring a lit reading lamp closer."
+						}
 					}
 				],
 				"production": {
@@ -94118,52 +93675,34 @@
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "7a7c83d2-14f8-522f-bad7-93e674a417ba",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "b12658d0-2236-533b-acf5-c8388d99c7ee",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"lifetime": {
@@ -94323,214 +93862,210 @@
 					{
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220",
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
-						"ruleSets": [
-							{
-								"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+						"root": {
+							"type": "group",
+							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "1d06f39b-464a-5b31-a959-b91d4f90f495",
 						"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-						"ruleSets": [
-							{
-								"uid": "f81e92d4-87bc-5047-8b7f-fe230329a85a",
-								"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249",
 						"title": "Ancient Architect Restored — Build Foundry hide",
-						"ruleSets": [
-							{
-								"uid": "3a7b658c-4e82-5fb7-9bd5-4649d7623a3b",
-								"title": "Ancient Architect Restored — Build Foundry hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ns81fbze4lebi0ngvfyaoyao"
+						"root": {
+							"type": "group",
+							"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "3a7b658c-4e82-5fb7-9bd5-4649d7623a3b",
+									"title": "Ancient Architect Restored — Build Foundry hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ns81fbze4lebi0ngvfyaoyao"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "1e6d842c-367d-57ec-bdb3-f80bf82eac85",
-								"title": "Ancient Architect Restored — Build Foundry hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "1e6d842c-367d-57ec-bdb3-f80bf82eac85",
+									"title": "Ancient Architect Restored — Build Foundry hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "8d9a393a-38e8-5f2b-af95-aab831ff1873",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "798afad3-aebe-54d5-96dc-c4ee800d51f6",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "798afad3-aebe-54d5-96dc-c4ee800d51f6",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "3d9e5c8a-3c6a-57cf-a18e-9fecad8d243e",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "5f196fb0-108b-55ec-be4d-76decdd6274e",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "9115c951-aa33-58c8-ac33-70e42fb7bb9d",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "f1e2e621-3731-50e8-aced-011eb060d170",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ns81fbze4lebi0ngvfyaoyao"
-											},
-											"distance": "spaces"
+						"root": {
+							"type": "group",
+							"uid": "f1e2e621-3731-50e8-aced-011eb060d170",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ns81fbze4lebi0ngvfyaoyao"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "spaces"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					}
 				],
 				"production": {
@@ -95391,52 +94926,34 @@
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "7913a4f0-6548-59a2-9c5c-ea1198d9b6ce",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "1fbfab6a-84ef-5d0e-9f59-d23c51dd00b3",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -97150,52 +96667,34 @@
 					{
 						"uid": "37147f38-45fa-5a16-a82a-aa4a047dabe0",
 						"title": "Gilded Suit Of Armour — Shield The Visor availability",
-						"ruleSets": [
-							{
-								"uid": "871cd9cc-e51c-5ee3-a4f2-5f318b1913b2",
-								"title": "Gilded Suit Of Armour — Shield The Visor requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "869ad268-3d16-547d-89b0-1e08b4d1941b",
 						"title": "Haunt The Vestibule available",
-						"ruleSets": [
-							{
-								"uid": "63c757ec-70e6-5dac-bfa4-7640af007aac",
-								"title": "Haunt The Vestibule available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -97659,133 +97158,122 @@
 					{
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220",
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
-						"ruleSets": [
-							{
-								"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+						"root": {
+							"type": "group",
+							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "1d06f39b-464a-5b31-a959-b91d4f90f495",
 						"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-						"ruleSets": [
-							{
-								"uid": "f81e92d4-87bc-5047-8b7f-fe230329a85a",
-								"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "b291dddc-fe5e-5498-a637-de342fa28ec2",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "9ba5e433-e2ca-5c50-8594-4706d4f4d7a5",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "9ba5e433-e2ca-5c50-8594-4706d4f4d7a5",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "3d9af392-7773-59e4-b381-d12a4c192219",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "aac043e6-e55e-5ce4-b92e-f3eaaedf1841",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"production": {
@@ -98169,214 +97657,210 @@
 					{
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220",
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
-						"ruleSets": [
-							{
-								"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+						"root": {
+							"type": "group",
+							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "15604561-8dd0-5fbc-b099-9686b120396d",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
-								"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "0930f4b9-5507-5dce-a819-64fd94f30164",
+									"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
+												},
+												"distance": "far"
 											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "1d06f39b-464a-5b31-a959-b91d4f90f495",
 						"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-						"ruleSets": [
-							{
-								"uid": "f81e92d4-87bc-5047-8b7f-fe230329a85a",
-								"title": "Ancient Architect Restoration II — Build Archaeologist hide",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249",
 						"title": "Ancient Architect Restored — Build Foundry hide",
-						"ruleSets": [
-							{
-								"uid": "3a7b658c-4e82-5fb7-9bd5-4649d7623a3b",
-								"title": "Ancient Architect Restored — Build Foundry hide 1",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ns81fbze4lebi0ngvfyaoyao"
+						"root": {
+							"type": "group",
+							"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249:alternatives",
+							"title": "",
+							"operator": "or",
+							"children": [
+								{
+									"type": "group",
+									"uid": "3a7b658c-4e82-5fb7-9bd5-4649d7623a3b",
+									"title": "Ancient Architect Restored — Build Foundry hide 1",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "ns81fbze4lebi0ngvfyaoyao"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							},
-							{
-								"uid": "1e6d842c-367d-57ec-bdb3-f80bf82eac85",
-								"title": "Ancient Architect Restored — Build Foundry hide 2",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								},
+								{
+									"type": "group",
+									"uid": "1e6d842c-367d-57ec-bdb3-f80bf82eac85",
+									"title": "Ancient Architect Restored — Build Foundry hide 2",
+									"operator": "and",
+									"children": [
+										{
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
+												},
+												"distance": "spaces"
 											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+											"type": "range",
+											"min": 1,
+											"not": false
+										}
+									]
+								}
+							]
+						}
 					},
 					{
 						"uid": "7a1b3079-0fd9-5953-8dcd-59f20ede819f",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "31a9c8f6-1bd6-5127-b41d-cb9358e36bb8",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
-											},
-											"distance": "far"
+						"root": {
+							"type": "group",
+							"uid": "31a9c8f6-1bd6-5127-b41d-cb9358e36bb8",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "far"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
-											},
-											"distance": "far"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "far"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					},
 					{
 						"uid": "5d883ae2-3989-5667-97ca-a0b7e41e6ad8",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "3e491088-5517-52a7-bba8-bf13e89ba4a1",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "iszn1fip4o7hp3555zedw80g"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "iszn1fip4o7hp3555zedw80g"
+								},
+								"distance": "far"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "441d13e0-9c35-524f-9aff-07e3bea07a67",
 						"title": "Always visible",
-						"ruleSets": [
-							{
-								"uid": "f05fc1c4-61c8-5f17-ba4e-bcf0ea34c7ae",
-								"title": "Always visible",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ns81fbze4lebi0ngvfyaoyao"
-											},
-											"distance": "spaces"
+						"root": {
+							"type": "group",
+							"uid": "f05fc1c4-61c8-5f17-ba4e-bcf0ea34c7ae",
+							"title": "Always visible",
+							"operator": "and",
+							"children": [
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "ns81fbze4lebi0ngvfyaoyao"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
+										"distance": "spaces"
 									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
-											},
-											"distance": "spaces"
+									"type": "range",
+									"min": 1,
+									"not": true
+								},
+								{
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
 										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+										"distance": "spaces"
+									},
+									"type": "range",
+									"min": 1,
+									"not": true
+								}
+							]
+						}
 					}
 				],
 				"production": {
@@ -98588,51 +98072,33 @@
 					{
 						"uid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
 						"title": "Weary hands",
-						"ruleSets": [
-							{
-								"uid": "f71851a7-c52b-5f5e-af43-6c4a836ec4a2",
-								"title": "Weary hands",
-								"not": false,
-								"rules": [
-									{
-										"min": 5,
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
-										"minInclusive": true,
-										"maxInclusive": true,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"min": 5,
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+							"minInclusive": true,
+							"maxInclusive": true,
+							"not": false
+						}
 					},
 					{
 						"uid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
 						"title": "Campfire comfort",
-						"ruleSets": [
-							{
-								"uid": "c3331752-a257-535c-a72e-780881de2c24",
-								"title": "Campfire comfort",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "tp2czz8817ofrev1taxyho6f"
-											},
-											"distance": "near-close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "tp2czz8817ofrev1taxyho6f"
+								},
+								"distance": "near-close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"reactions": [
@@ -100201,102 +99667,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "e61fa606-f2fc-5db8-845b-4d91b9691c42",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "697b882e-8720-51c4-b732-355c31a09915",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "881ac4e5-c2a0-5a84-9668-99a097702a53",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "034ffeda-6b34-5234-a2b5-43fc5048e280",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -100796,52 +100226,34 @@
 					{
 						"uid": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88",
 						"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour availability",
-						"ruleSets": [
-							{
-								"uid": "8d8bc651-18a7-5b25-86a4-48b5d8e49880",
-								"title": "Laughing Ghost-Possessed Suit Of Armour — Out Of The Armour requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "94c976f6-82c3-5059-8514-637a49bca90d",
 						"title": "Hop With The Bouquet available",
-						"ruleSets": [
-							{
-								"uid": "97071911-35ec-577b-bce2-d4ad20cb1f30",
-								"title": "Hop With The Bouquet available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "jbzza2z56exma9ab7uibvcps"
-											},
-											"distance": "any"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -102372,52 +101784,34 @@
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "d9afe5de-a497-5b10-b358-662cb6bb9389",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "36fb0e33-2749-5e2c-92e2-4a69599056be",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -105785,52 +105179,34 @@
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "53e798f4-bf29-5408-a42c-34777789cf68",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "0235cfe6-6859-5018-8da5-e278f1e4de78",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -109454,52 +108830,34 @@
 					{
 						"uid": "37147f38-45fa-5a16-a82a-aa4a047dabe0",
 						"title": "Gilded Suit Of Armour — Shield The Visor availability",
-						"ruleSets": [
-							{
-								"uid": "871cd9cc-e51c-5ee3-a4f2-5f318b1913b2",
-								"title": "Gilded Suit Of Armour — Shield The Visor requirements",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "02b9a205-a0d9-5c98-be1d-79c87a2a8f5c",
 						"title": "Haunt The Vestibule available",
-						"ruleSets": [
-							{
-								"uid": "601c66aa-0ac8-542c-b5f6-3cdb4108f32a",
-								"title": "Haunt The Vestibule available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vhue4sj67wlczds0zze5x4mu"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "vhue4sj67wlczds0zze5x4mu"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -114276,102 +113634,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "0be499da-666d-57f6-9c83-6b6894c32e58",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "b9001817-40f5-5099-b50b-ddb331b4ddb5",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "6992ba24-7d3a-5156-912e-fc50c1da1c63",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "591538bc-e267-5418-aee6-85b450c41691",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -115287,102 +114609,66 @@
 					{
 						"uid": "8cfcfbac-469e-5583-aa87-71c753050d70",
 						"title": "Outcome veto: Reconciled Grim present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "5d4fc0d9-ea64-571a-8f08-8a89d2c0c8af",
-								"title": "Reconciled Grim present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "52463e8a-ab43-5af5-ab9c-dc9ff1c8209c",
 						"title": "Outcome veto: Magpie Memorial present across all Spaces",
-						"ruleSets": [
-							{
-								"uid": "42760c64-32bb-5ac9-96bf-a580d2e6c492",
-								"title": "Magpie Memorial present across all Spaces",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					},
 					{
 						"uid": "9eb79d44-9eb4-55d7-bdc6-814595d809a5",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "4908e851-e8d5-5cd1-8fb4-1abf4d8e1443",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "npc99xurvptsdbvyk2mup1ky"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "npc99xurvptsdbvyk2mup1ky"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					},
 					{
 						"uid": "d11cf5a6-8f87-5b2b-b4cf-996b46ac7982",
 						"title": "Always available",
-						"ruleSets": [
-							{
-								"uid": "53455c3a-bf63-5e7d-98b3-717f5149b37f",
-								"title": "Always available",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"min": 1,
-										"not": true
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+								},
+								"distance": "spaces"
+							},
+							"type": "range",
+							"min": 1,
+							"not": true
+						}
 					}
 				],
 				"interactions": [
@@ -115947,27 +115233,18 @@
 					{
 						"uid": "99798374-65a7-459f-9a88-a2302a53af43",
 						"title": "Ticket beside the desk",
-						"ruleSets": [
-							{
-								"uid": "be65c3f3-7eb3-45ab-ac95-996988e8e1c6",
-								"title": "Ticket beside the desk",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"reactions": [
@@ -116107,27 +115384,18 @@
 					{
 						"uid": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
 						"title": "Ready Sign beside the oven",
-						"ruleSets": [
-							{
-								"uid": "915e59c2-2941-479e-b897-f6769c3fd1db",
-								"title": "Ready Sign beside the oven",
-								"not": false,
-								"rules": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44"
-											},
-											"distance": "close"
-										},
-										"type": "range",
-										"min": 1,
-										"not": false
-									}
-								]
-							}
-						]
+						"root": {
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44"
+								},
+								"distance": "close"
+							},
+							"type": "range",
+							"min": 1,
+							"not": false
+						}
 					}
 				],
 				"production": {

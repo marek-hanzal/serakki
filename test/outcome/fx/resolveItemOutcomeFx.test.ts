@@ -51,57 +51,57 @@ const definitions = {
 		].map(({ uid, excluded }) => ({
 			uid,
 			title: uid,
-			ruleSets: [
-				{
-					uid: `group:${uid}`,
-					title: uid,
-					not: false,
-					rules: [
-						{
-							...sourceExistsWhen,
-							not: false,
-						},
-						{
-							...excluded,
-							not: true,
-						},
-					],
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: `group:${uid}`,
+				title: uid,
+				not: false,
+				children: [
+					{
+						...sourceExistsWhen,
+						not: false,
+					},
+					{
+						...excluded,
+						not: true,
+					},
+				],
+			},
 		})),
 		{
 			uid: "condition:permit",
 			title: "Permit nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:permit",
-					title: "Permit nearby",
-					rules: [
-						{
-							...missingPermitWhen,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:permit",
+				title: "Permit nearby",
+				children: [
+					{
+						...missingPermitWhen,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:source",
 			title: "Source present",
-			ruleSets: [
-				{
-					uid: "ruleset:source",
-					title: "Source present",
-					rules: [
-						{
-							...sourceExistsWhen,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:source",
+				title: "Source present",
+				children: [
+					{
+						...sourceExistsWhen,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;

@@ -30,19 +30,19 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			{
 				uid: "condition:fixture:fixture:0:enable",
 				title: "enable gate",
-				ruleSets: [
-					{
-						uid: "ruleset:fixture:fixture:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								...existsWhen("permit"),
-								not: false,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:fixture:fixture:0:enable",
+					title: "enable gate",
+					children: [
+						{
+							...existsWhen("permit"),
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;

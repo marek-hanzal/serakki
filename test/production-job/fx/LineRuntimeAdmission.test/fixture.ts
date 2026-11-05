@@ -69,54 +69,54 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				{
 					uid: "condition:unblocked",
 					title: "No nearby blocker",
-					ruleSets: [
-						{
-							uid: "ruleset:unblocked",
-							title: "No nearby blocker",
-							not: false,
-							rules: [
-								{
-									type: "range",
-									max: 0,
-									not: false,
-									hint: "Remove the blocker.",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "modifier",
-										},
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:unblocked",
+						title: "No nearby blocker",
+						not: false,
+						children: [
+							{
+								type: "range",
+								max: 0,
+								not: false,
+								hint: "Remove the blocker.",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "modifier",
 									},
 								},
-							],
-						},
-					],
+							},
+						],
+					},
 				},
 				{
 					uid: "condition:blocked",
 					title: "Blocker nearby",
-					ruleSets: [
-						{
-							uid: "ruleset:blocked",
-							title: "Blocker nearby",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									hint: "Remove the blocker.",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "modifier",
-										},
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:blocked",
+						title: "Blocker nearby",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								hint: "Remove the blocker.",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "modifier",
 									},
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 			],
 		});

@@ -125,27 +125,27 @@ export const queueConfig = prepareGameConfigFn(
 					].map(({ uid, title, not }) => ({
 						uid,
 						title,
-						ruleSets: [
-							{
-								uid: `ruleset:${uid}`,
-								title,
-								not,
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "blocker",
-											},
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: `ruleset:${uid}`,
+							title,
+							not,
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "blocker",
 										},
-										not: false,
 									},
-								],
-							},
-						],
+									not: false,
+								},
+							],
+						},
 					})),
 				],
 			},

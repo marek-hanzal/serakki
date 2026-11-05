@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -21,49 +22,46 @@ const readConditionSelectorsFn = (
 ): readonly SelectorSchema.Type[] =>
 	[
 		...new Set(conditionUids),
-	].flatMap(
-		(conditionUid) =>
-			catalog.conditions
-				.find(({ uid }) => uid === conditionUid)
-				?.ruleSets.flatMap(({ rules }) =>
-					rules.flatMap((rule) =>
-						match(rule)
-							.with(
-								{
-									query: P.select(),
-								},
-								({ selector }) => [
+	].flatMap((conditionUid) => {
+		const condition = catalog.conditions.find(({ uid }) => uid === conditionUid);
+		if (condition === undefined) return [];
+		return readConditionNodesFn(condition.root).flatMap(({ node }) =>
+			match(node)
+				.with(
+					{
+						query: P.select(),
+					},
+					({ selector }) => [
+						selector,
+					],
+				)
+				.with(
+					{
+						type: "pattern",
+					},
+					({ cells }) =>
+						cells.flatMap(({ expect }) =>
+							match(expect)
+								.with("empty", "occupied", () => [])
+								.otherwise((selector) => [
 									selector,
-								],
-							)
-							.with(
-								{
-									type: "pattern",
-								},
-								({ cells }) =>
-									cells.flatMap(({ expect }) =>
-										match(expect)
-											.with("empty", "occupied", () => [])
-											.otherwise((selector) => [
-												selector,
-											]),
-									),
-							)
-							.with(
-								{
-									type: "counter",
-									target: {
-										type: "query",
-									},
-								},
-								({ target }) => [
-									target.query.selector,
-								],
-							)
-							.otherwise(() => []),
-					),
-				) ?? [],
-	);
+								]),
+						),
+				)
+				.with(
+					{
+						type: "counter",
+						target: {
+							type: "query",
+						},
+					},
+					({ target }) => [
+						target.query.selector,
+					],
+				)
+				.otherwise(() => []),
+		);
+	});
 
 /** Keeps each side's authored references without enumerating selector matches. */
 const readItemSidesFn = (

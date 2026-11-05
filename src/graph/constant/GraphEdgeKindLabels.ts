@@ -33,7 +33,7 @@ export const GraphEdgeKindLabels = {
 	"space-atmosphere": "Space atmosphere",
 	"background-material": "Background Material",
 	"start-space": "Starting space",
-	"condition-ruleset": "Condition alternative",
+	"condition-ruleset": "Condition group",
 	"influence-condition": "Influence condition",
 	"item-counter": "Item Counter",
 	"counter-influence": "Counter influence",

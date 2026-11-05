@@ -100,7 +100,7 @@ export const readDeleteBlockersFn = ({
 								P.string,
 								"conditions",
 								P.number,
-								"ruleSets",
+								"root",
 								...P.array(),
 							],
 						},

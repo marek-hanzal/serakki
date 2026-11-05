@@ -1,4 +1,6 @@
-import { useCallback, useMemo, type PropsWithChildren } from "react";
+import { useCallback, useMemo, useRef, type PropsWithChildren } from "react";
+import { isConditionReferencedFn } from "~/condition/fn/isConditionReferencedFn";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { useStore } from "@tanstack/react-form";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
@@ -20,6 +22,7 @@ export const FormProvider = ({
 }: PropsWithChildren<{
 	readonly value: FormContext.Session;
 }>) => {
+	const conditionRuleKeys = useRef(new WeakMap<RuleSchema.Type, object>()).current;
 	const values = useStore(value.form.store, (state) => state.values);
 	const submissionAttempts = useStore(value.form.store, (state) => state.submissionAttempts);
 	const onConditionChangeFn = useCallback(
@@ -37,6 +40,20 @@ export const FormProvider = ({
 			value.form,
 		],
 	);
+	const onConditionClearFn = useCallback(
+		(uid: string) => {
+			const draft = value.form.state.values;
+			const saved = value.form.options.defaultValues?.conditions;
+			if (saved?.some((entry) => entry.uid === uid) || isConditionReferencedFn(draft, uid))
+				return;
+			value.form.setFieldValue("conditions", (current) =>
+				current.filter((entry) => entry.uid !== uid),
+			);
+		},
+		[
+			value.form,
+		],
+	);
 	const authoring = useMemo<LineAuthoringContext.Value>(
 		() => ({
 			definitions: values,
@@ -46,6 +63,8 @@ export const FormProvider = ({
 			submissionAttempts,
 			selection: value,
 			onConditionChangeFn,
+			onConditionClearFn,
+			conditionRuleKeys,
 			renderCounterPickerFn,
 		}),
 		[
@@ -53,6 +72,8 @@ export const FormProvider = ({
 			value,
 			submissionAttempts,
 			onConditionChangeFn,
+			onConditionClearFn,
+			conditionRuleKeys,
 		],
 	);
 	return (

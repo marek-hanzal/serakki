@@ -24,68 +24,78 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					{
 						uid: "available",
 						title: "Available",
-						ruleSets: [
-							{
-								uid: "nearby",
-								title: "Nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("A"),
-										not: true,
-										hint: "Bring A closer.",
-									},
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: false,
-									},
-									{
-										type: "illumination",
-										min: 0,
-										max: 3,
-									},
-									{
-										type: "time",
-										min: 1320,
-										max: 300,
-									},
-								],
-								not: false,
-							},
-							{
-								uid: "nearby:0:1",
-								title: "Nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("A"),
-										not: true,
-										hint: "Bring A closer.",
-									},
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: false,
-									},
-									{
-										type: "illumination",
-										min: 0,
-										max: 3,
-									},
-									{
-										type: "time",
-										min: 1320,
-										max: 300,
-									},
-								],
-								not: true,
-							},
-						],
+						root: {
+							type: "group",
+							uid: "available" + ":alternatives",
+							title: "",
+							operator: "or",
+							children: [
+								{
+									type: "group" as const,
+									operator: "and" as const,
+									uid: "nearby",
+									title: "Nearby",
+									children: [
+										{
+											type: "range",
+											min: 1,
+											query: queryFn("A"),
+											not: true,
+											hint: "Bring A closer.",
+										},
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: false,
+										},
+										{
+											type: "illumination",
+											min: 0,
+											max: 3,
+										},
+										{
+											type: "time",
+											min: 1320,
+											max: 300,
+										},
+									],
+									not: false,
+								},
+								{
+									type: "group" as const,
+									operator: "and" as const,
+									uid: "nearby:0:1",
+									title: "Nearby",
+									children: [
+										{
+											type: "range",
+											min: 1,
+											query: queryFn("A"),
+											not: true,
+											hint: "Bring A closer.",
+										},
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: false,
+										},
+										{
+											type: "illumination",
+											min: 0,
+											max: 3,
+										},
+										{
+											type: "time",
+											min: 1320,
+											max: 300,
+										},
+									],
+									not: true,
+								},
+							],
+						},
 					},
 				],
 				counters: [
@@ -114,20 +124,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					{
 						uid: "available",
 						title: "B available",
-						ruleSets: [
-							{
-								uid: "nearby",
-								title: "B nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("B"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "nearby",
+							title: "B nearby",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("B"),
+								},
+							],
+							not: false,
+						},
 					},
 				],
 				counters: [
@@ -188,9 +198,10 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					0,
-					"rules",
+					"children",
 					0,
 					"query",
 					"selector",
@@ -215,7 +226,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					0,
 				],
 				not: false,
@@ -237,7 +249,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					1,
 				],
 				not: true,
@@ -270,8 +283,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			},
 		]),
 	);
-	expect(logic).toHaveLength(5);
-	expect(new Set(logic.map((edge) => edge.id)).size).toBe(5);
+	expect(logic).toHaveLength(6);
+	expect(new Set(logic.map((edge) => edge.id)).size).toBe(6);
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -339,9 +352,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			"B",
 			"conditions",
 			0,
-			"ruleSets",
-			0,
-			"rules",
+			"root",
+			"children",
 			0,
 			"query",
 			"selector",
@@ -493,7 +505,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			edge.source[0] === "items" &&
 			edge.source[1] === "A" &&
 			edge.source[2] === "conditions" &&
-			edge.source[4] === "ruleSets",
+			edge.source[4] === "root",
 	);
 	expect(
 		rules.map(({ from, to, annotations }) => [

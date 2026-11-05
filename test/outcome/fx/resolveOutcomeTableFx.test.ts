@@ -39,19 +39,19 @@ const definitions = {
 		{
 			uid: "condition:permit",
 			title: "Permit nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:permit",
-					title: "Permit nearby",
-					rules: [
-						{
-							...missingPermitWhen,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:permit",
+				title: "Permit nearby",
+				children: [
+					{
+						...missingPermitWhen,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;

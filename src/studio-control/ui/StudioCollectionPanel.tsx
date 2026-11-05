@@ -28,6 +28,7 @@ export namespace StudioCollectionPanel {
 		readonly createLabel?: string;
 		readonly icon?: LucideIcon;
 		readonly initialOpen?: boolean;
+		readonly initialOpenToList?: boolean;
 	} & (
 		| {
 				readonly root: true;
@@ -58,6 +59,10 @@ interface StudioCollectionPanelProps
 	readonly onMoveFn?: (from: number, to: number) => void;
 	readonly removeDisabledFn?: (index: number) => boolean;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
+	readonly renderRowsFn?: (
+		editFn: (index: number) => void,
+		canNavigateFn: () => boolean,
+	) => ReactNode;
 	readonly children: (index: number) => ReactNode;
 }
 
@@ -113,6 +118,7 @@ const CollectionList = ({
 	onMoveFn,
 	removeDisabledFn,
 	renderItemContentFn,
+	renderRowsFn,
 	controller,
 	activeIndex,
 	options,
@@ -127,6 +133,7 @@ const CollectionList = ({
 	| "onMoveFn"
 	| "removeDisabledFn"
 	| "renderItemContentFn"
+	| "renderRowsFn"
 > & {
 	readonly controller: useStudioCollectionPanelController.Output;
 	readonly activeIndex: number | undefined;
@@ -175,7 +182,7 @@ const CollectionList = ({
 									)
 								}
 								action={
-									options.length === 0 ||
+									(options.length === 0 && renderRowsFn === undefined) ||
 									content.createLabel === undefined ? undefined : (
 										<LinkButton
 											data-action="open collection add options"
@@ -191,7 +198,7 @@ const CollectionList = ({
 									)
 								}
 							/>
-							{options.length === 0 ? null : (
+							{options.length === 0 || renderRowsFn !== undefined ? null : (
 								<SearchInput
 									className={StudioInputClassName}
 									placeholder={`Search ${content.title.toLowerCase()}…`}
@@ -205,95 +212,104 @@ const CollectionList = ({
 							className="relative min-h-0 flex-1"
 							data-ui="StudioCollectionPanelList"
 						>
-							<div className="relative grid min-w-0 auto-rows-fr gap-2">
-								<AnimatePresence
-									initial={false}
-									mode="popLayout"
-								>
-									{controller.matchingOptions.map((option) => {
-										const index = Number(option.id);
-										return (
-											<motion.div
-												key={rowKeys[index]}
-												layout="position"
-												initial={{
-													opacity: 0,
-													y: 8,
-												}}
-												animate={{
-													opacity: 1,
-													y: 0,
-												}}
-												exit={{
-													opacity: 0,
-													y: -8,
-												}}
-												transition={{
-													duration: 0.25,
-												}}
-												className="min-w-0"
-											>
-												<StudioPanelControls
-													scope={controller.listScope}
-													className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
-													{...readDataUiFn({
-														dataUi: "StudioCollectionPanelOption",
-														state: {
-															index,
-															selected: index === activeIndex,
-														},
-													})}
+							{renderRowsFn !== undefined ? (
+								renderRowsFn(controller.editFn, controller.canNavigateFn)
+							) : (
+								<div className="relative grid min-w-0 auto-rows-fr gap-2">
+									<AnimatePresence
+										initial={false}
+										mode="popLayout"
+									>
+										{controller.matchingOptions.map((option) => {
+											const index = Number(option.id);
+											return (
+												<motion.div
+													key={rowKeys[index]}
+													layout="position"
+													initial={{
+														opacity: 0,
+														y: 8,
+													}}
+													animate={{
+														opacity: 1,
+														y: 0,
+													}}
+													exit={{
+														opacity: 0,
+														y: -8,
+													}}
+													transition={{
+														duration: 0.25,
+													}}
+													className="min-w-0"
 												>
-													{/* The edit hit area spans the card; row actions stay above it. */}
-													<Button
-														data-action={`edit ${option.label.toLowerCase()}`}
-														className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
-														onClick={() => controller.editFn(index)}
+													<StudioPanelControls
+														scope={controller.listScope}
+														className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
+														{...readDataUiFn({
+															dataUi: "StudioCollectionPanelOption",
+															state: {
+																index,
+																selected: index === activeIndex,
+															},
+														})}
 													>
-														{renderItemContentFn(index, option.label)}
-													</Button>
-													<div className="relative z-10 justify-self-end">
-														<StudioCollectionActions
-															index={index}
-															count={options.length}
-															onDuplicateFn={
-																onDuplicateFn === undefined
-																	? undefined
-																	: () => {
-																			controller.duplicateFn(
-																				index,
-																			);
-																		}
-															}
-															onRemoveFn={
-																onRemoveFn === undefined
-																	? undefined
-																	: () =>
-																			controller.removeFn(
-																				index,
-																			)
-															}
-															onMoveFn={
-																onMoveFn === undefined
-																	? undefined
-																	: (direction) =>
-																			controller.moveFn(
-																				index,
-																				direction,
-																			)
-															}
-															removeAvailable={
-																removeDisabledFn?.(index) !== true
-															}
-														/>
-													</div>
-												</StudioPanelControls>
-											</motion.div>
-										);
-									})}
-								</AnimatePresence>
-							</div>
-							{controller.matchingOptions.length !== 0 ? null : (
+														{/* The edit hit area spans the card; row actions stay above it. */}
+														<Button
+															data-action={`edit ${option.label.toLowerCase()}`}
+															className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
+															onClick={() => controller.editFn(index)}
+														>
+															{renderItemContentFn(
+																index,
+																option.label,
+															)}
+														</Button>
+														<div className="relative z-10 justify-self-end">
+															<StudioCollectionActions
+																index={index}
+																count={options.length}
+																onDuplicateFn={
+																	onDuplicateFn === undefined
+																		? undefined
+																		: () => {
+																				controller.duplicateFn(
+																					index,
+																				);
+																			}
+																}
+																onRemoveFn={
+																	onRemoveFn === undefined
+																		? undefined
+																		: () =>
+																				controller.removeFn(
+																					index,
+																				)
+																}
+																onMoveFn={
+																	onMoveFn === undefined
+																		? undefined
+																		: (direction) =>
+																				controller.moveFn(
+																					index,
+																					direction,
+																				)
+																}
+																removeAvailable={
+																	removeDisabledFn?.(index) !==
+																	true
+																}
+															/>
+														</div>
+													</StudioPanelControls>
+												</motion.div>
+											);
+										})}
+									</AnimatePresence>
+								</div>
+							)}
+							{renderRowsFn !== undefined ||
+							controller.matchingOptions.length !== 0 ? null : (
 								<motion.div
 									initial={{
 										opacity: 0,
@@ -356,6 +372,7 @@ export const StudioCollectionPanel = ({
 	onMoveFn,
 	removeDisabledFn,
 	renderItemContentFn = (_index, label) => <span className="min-w-0 flex-1">{label}</span>,
+	renderRowsFn,
 	children,
 	...props
 }: StudioCollectionPanelProps) => {
@@ -370,6 +387,7 @@ export const StudioCollectionPanel = ({
 		root: content.root === true,
 		inline: content.inline === true,
 		initialOpen: content.initialOpen,
+		initialOpenToList: content.initialOpenToList,
 	});
 	const Icon = content.icon ?? List;
 	const { activeIndex, options, appendOptions } = props;
@@ -389,6 +407,7 @@ export const StudioCollectionPanel = ({
 			onMoveFn={onMoveFn}
 			removeDisabledFn={removeDisabledFn}
 			renderItemContentFn={renderItemContentFn}
+			renderRowsFn={renderRowsFn}
 			controller={controller}
 			activeIndex={activeIndex}
 			options={options}

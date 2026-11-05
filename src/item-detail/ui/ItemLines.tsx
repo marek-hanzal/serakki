@@ -239,7 +239,7 @@ const ItemLine = ({
 									<span className="whitespace-pre-wrap">
 										{translateHintFn(
 											props.ownerItemUid,
-											blockingHint.ruleSetUid,
+											blockingHint.conditionUid,
 											blockingHint.hint,
 										)}
 									</span>

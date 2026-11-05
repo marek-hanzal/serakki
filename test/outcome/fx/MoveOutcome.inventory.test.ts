@@ -102,39 +102,39 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	current.items.target.conditions.push({
 		uid: "condition:target-not-close",
 		title: "Target not one tile away",
-		ruleSets: [
-			{
-				uid: "ruleset:target-close",
-				title: "Target not one tile away",
-				rules: [
-					{
-						type: "illumination",
-						min: 0,
-						max: 0,
-						not: false,
-					},
-					{
-						type: "light-color",
-						color: "#000000",
-						tolerance: 0,
-						not: false,
-					},
-					{
-						type: "range",
-						min: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
-							distance: "close",
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid: "ruleset:target-close",
+			title: "Target not one tile away",
+			children: [
+				{
+					type: "illumination",
+					min: 0,
+					max: 0,
+					not: false,
+				},
+				{
+					type: "light-color",
+					color: "#000000",
+					tolerance: 0,
+					not: false,
+				},
+				{
+					type: "range",
+					min: 1,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "target",
 						},
-						not: false,
+						distance: "close",
 					},
-				],
-				not: true,
-			},
-		],
+					not: false,
+				},
+			],
+			not: true,
+		},
 	});
 	current.items.target.interactions![0].dragged![0].line.outcome = tableFn([
 		{

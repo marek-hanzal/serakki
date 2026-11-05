@@ -59,21 +59,21 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			].map(({ uid, min, max }) => ({
 				uid,
 				title: uid,
-				ruleSets: [
-					{
-						uid,
-						title: uid,
-						not: false,
-						rules: [
-							{
-								type: "time",
-								min,
-								max,
-								not: false,
-							},
-						],
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid,
+					title: uid,
+					not: false,
+					children: [
+						{
+							type: "time",
+							min,
+							max,
+							not: false,
+						},
+					],
+				},
 			})),
 		],
 	};

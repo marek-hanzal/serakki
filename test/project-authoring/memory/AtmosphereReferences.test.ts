@@ -5,7 +5,7 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 // A saved Rule-only calendar reference must block deletion even without a Space assignment.
@@ -15,10 +15,12 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 		"space",
 	] as const) {
 		const source = structuredClone(studioTestPayload.config);
-		const ruleSet = RuleSetSchema.parse({
+		const ruleSet = ConditionSchema.shape.root.parse({
+			type: "group" as const,
+			operator: "and" as const,
 			uid: "calendar",
 			title: "Calendar",
-			rules: [
+			children: [
 				{
 					type: "time-fact",
 					atmosphereUid: "calendar",
@@ -36,9 +38,7 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 			source.items.water.conditions.push({
 				uid: "condition:calendar",
 				title: "Calendar",
-				ruleSets: [
-					ruleSet,
-				],
+				root: ruleSet,
 			});
 		else {
 			const space = source.spaces?.[0];
@@ -46,9 +46,7 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 			space.conditions.push({
 				uid: "condition:calendar",
 				title: "Calendar",
-				ruleSets: [
-					ruleSet,
-				],
+				root: ruleSet,
 			});
 		}
 		const config = GameConfigSchema.parse(source);
@@ -74,8 +72,8 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 		};
 		const path =
 			ownerKind === "item"
-				? `items.water.conditions.${source.items.water.conditions.length - 1}.ruleSets.0.rules.0.atmosphereUid`
-				: "spaces.0.conditions.0.ruleSets.0.rules.0.atmosphereUid";
+				? `items.water.conditions.${source.items.water.conditions.length - 1}.root.children.0.atmosphereUid`
+				: "spaces.0.conditions.0.root.children.0.atmosphereUid";
 		await expect(
 			Effect.runPromise(
 				repository.replaceConfigFx({
@@ -101,21 +99,21 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 								{
 									uid: "condition:" + "bad",
 									title: "Bad",
-									ruleSets: [
-										{
-											title: "Bad",
-											uid: "bad",
-											rules: [
-												{
-													type: "time-fact",
-													atmosphereUid: "absent",
-													fact: "night",
-													not: false,
-												},
-											],
-											not: false,
-										},
-									],
+									root: {
+										type: "group" as const,
+										operator: "and" as const,
+										title: "Bad",
+										uid: "bad",
+										children: [
+											{
+												type: "time-fact",
+												atmosphereUid: "absent",
+												fact: "night",
+												not: false,
+											},
+										],
+										not: false,
+									},
 								},
 							],
 						},

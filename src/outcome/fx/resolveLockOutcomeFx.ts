@@ -44,6 +44,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 	if (
 		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			origin,
 			subjectItemId,
@@ -54,7 +55,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		})).active
 	)
 		return undefined;
-	// Permission/veto still execute first. A retained Lock proves only this exact Unlock read.
+	// Availability still executes first. A retained Lock proves only this exact Unlock read.
 	const { unlockEvaluation } = selection;
 	const alreadyEvaluated =
 		unlockEvaluation !== undefined &&
@@ -71,6 +72,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		outcome.unlock !== undefined &&
 		!alreadyEvaluated &&
 		(yield* evaluateConditionFx({
+			explain: false,
 			definitions,
 			origin,
 			subjectItemId,

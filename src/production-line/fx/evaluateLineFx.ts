@@ -21,6 +21,7 @@ export namespace evaluateLineFx {
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly subject?: evaluateConditionGateFx.Props["subject"];
+		readonly explain?: boolean;
 	}
 	export interface Result {
 		readonly availability: evaluateConditionGateFx.Result;
@@ -45,10 +46,12 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 	conditionRuntime,
 	conditionOrigin,
 	subject,
+	explain,
 }: evaluateLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
 		definitions,
 		conditionUid: available,
+		explain,
 
 		origin: conditionOrigin ?? origin,
 		subjectItemId: ownerItemId,

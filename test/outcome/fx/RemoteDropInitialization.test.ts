@@ -138,27 +138,27 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 					{
 						uid: "condition:receiver",
 						title: "Receiver nearby",
-						ruleSets: [
-							{
-								uid: "ruleset:receiver",
-								title: "Receiver nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										not: false,
-										query: {
-											selector: {
-												type: "group",
-												group: "receiver",
-											},
-											distance: "close",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:receiver",
+							title: "Receiver nearby",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									not: false,
+									query: {
+										selector: {
+											type: "group",
+											group: "receiver",
 										},
+										distance: "close",
 									},
-								],
-								not: false,
-							},
-						],
+								},
+							],
+							not: false,
+						},
 					},
 				],
 				interactions: source.interactions?.map((interaction) => ({

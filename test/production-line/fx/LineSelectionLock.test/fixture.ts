@@ -128,27 +128,27 @@ export const configFn = ({
 		].map(({ uid, itemUid, not = false }) => ({
 			uid,
 			title: uid,
-			ruleSets: [
-				{
-					uid: `group:${uid}`,
-					title: uid,
-					not: false,
-					rules: [
-						{
-							type: "range" as const,
-							min: 1,
-							not,
-							query: {
-								selector: {
-									type: "item" as const,
-									itemUid,
-								},
-								distance: "far" as const,
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: `group:${uid}`,
+				title: uid,
+				not: false,
+				children: [
+					{
+						type: "range" as const,
+						min: 1,
+						not,
+						query: {
+							selector: {
+								type: "item" as const,
+								itemUid,
 							},
+							distance: "far" as const,
 						},
-					],
-				},
-			],
+					},
+				],
+			},
 		})),
 	];
 	config.items.source = {

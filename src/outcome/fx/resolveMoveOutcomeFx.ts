@@ -35,6 +35,7 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	if (
 		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			subjectItemId,
 			subject,

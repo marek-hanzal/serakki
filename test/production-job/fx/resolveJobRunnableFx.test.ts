@@ -128,14 +128,14 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "condition:visibility",
 					title: "Visibility",
-					ruleSets: [
-						{
-							uid: "ruleset:visibility",
-							title: "Visibility",
-							rules: facts,
-							not: false,
-						},
-					],
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:visibility",
+						title: "Visibility",
+						children: facts,
+						not: false,
+					},
 				},
 			],
 		},

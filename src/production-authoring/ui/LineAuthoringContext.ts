@@ -2,6 +2,7 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { createContext, type ReactNode } from "react";
 import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { FormValues } from "~/item-authoring/type/FormValues";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 
@@ -15,6 +16,9 @@ export namespace LineAuthoringContext {
 			onSelectFn: (uid: string) => void,
 		) => ReactNode;
 		readonly onConditionChangeFn?: (condition: ConditionSchema.Type) => void;
+		readonly onConditionClearFn?: (uid: string) => void;
+		/** A Rule can be edited in more than one panel over the same Item draft. */
+		readonly conditionRuleKeys?: WeakMap<RuleSchema.Type, object>;
 		readonly values: object;
 		readonly validationIssues: readonly StudioFormValidationIssue[];
 		readonly submissionAttempts: number;

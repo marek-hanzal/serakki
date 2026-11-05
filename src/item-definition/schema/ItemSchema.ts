@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnumSchema";
@@ -162,15 +163,15 @@ export const ItemSchema = z
 	.superRefine((item, context) => {
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
-			for (const [groupIndex, group] of condition.ruleSets.entries()) {
+			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
+				if (group.type !== "group") continue;
 				if (groups.has(group.uid))
 					context.addIssue({
 						code: "custom",
 						path: [
 							"conditions",
 							conditionIndex,
-							"ruleSets",
-							groupIndex,
+							...path,
 							"uid",
 						],
 						message: "Rule group UIDs must be unique within this Item.",

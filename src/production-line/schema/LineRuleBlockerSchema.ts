@@ -7,7 +7,7 @@ export const LineRuleBlockerSchema = z
 	.strictObject({
 		type: z.literal("availability-unmet"),
 		conditionUid: IdSchema,
-		ruleSetUid: IdSchema,
+		ruleSetUid: IdSchema.optional(),
 		ruleIndex: NonNegativeIntegerSchema,
 		hint: z.string().optional(),
 	})

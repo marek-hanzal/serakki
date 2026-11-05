@@ -38,6 +38,7 @@ export const selectOutcomeSetFx = Effect.fnUntraced(function* ({
 	for (const candidate of set) {
 		if (
 			(yield* evaluateConditionGateFx({
+				explain: false,
 				definitions,
 				origin,
 				conditionUid: candidate.available,

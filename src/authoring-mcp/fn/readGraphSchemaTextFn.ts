@@ -16,7 +16,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"background-material":
 		"Atmosphere → visual Material. Each exact phase assignment is a reference with its config source path, never gameplay material consumption or a light source.",
 	"rule-space":
-		"Item-owned RuleSet → selected Space definition. Retains exact Rule occurrence and NOT, with no Item dependency, runtime instance, operation or gameplay evaluation.",
+		"Item-owned group or primitive-root Condition → selected Space definition. Retains exact Rule occurrence and NOT, with no Item dependency, runtime instance, operation or gameplay evaluation.",
 	"atmosphere-outcome":
 		"Line owner → selected Atmosphere definition. Reference participants retain operation/set/roll/leaf provenance; the exact runtime target is the captured physical-origin instance, never a produced resource or flow output.",
 	"line-material":
@@ -50,11 +50,11 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"interaction-selector":
 		"Apply owner → each selected target; Receive selected incoming definition → owner. Item/Group/Any selector provenance and source/target role are retained. Distinct from produced-item edges and never a second operation.",
 	"rule-reference":
-		"RuleSet → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
+		"Group or primitive-root Condition → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
 	"rule-atmosphere":
-		"RuleSet → the exact Atmosphere selected by a time-fact Rule. Each occurrence retains the fact, NOT and exact atmosphereUid source path. This is an authored calendar reference independent of Space assignment, not an operation or evaluated phase.",
+		"Group or primitive-root Condition → the exact Atmosphere selected by a time-fact Rule. Each occurrence retains the fact, NOT and exact atmosphereUid source path. This is an authored calendar reference independent of Space assignment, not an operation or evaluated phase.",
 	"condition-ruleset":
-		"Condition → embedded RuleSet; each group retains its whole-group negation and exact nested source path.",
+		"Condition → each embedded group, with its whole-group negation and exact nested source path.",
 	"influence-condition":
 		"Influence → its gating Condition; Graph does not evaluate runtime activity.",
 	"item-counter":
@@ -62,7 +62,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"counter-influence":
 		"Counter → an ordered local Influence reference. This is an authored bound adjustment, not a computed effective limit.",
 	"rule-counter":
-		"RuleSet → the selected Item-local Counter. The exact primitive, comparison, target context, NOT and source occurrence remain inspectable; no runtime value is evaluated.",
+		"Group or primitive-root Condition → the selected Item-local Counter. The exact primitive, comparison, target context, NOT and source occurrence remain inspectable; no runtime value is evaluated.",
 	"counter-outcome":
 		"Outcome owner → the Counter modified on the exact self or queried Item instances. This changes existing state and never produces an Item or an acquisition-flow output.",
 	"space-outcome": "Outcome owner → affected space.",
@@ -88,7 +88,7 @@ export const readGraphSchemaTextFn = () =>
 			item: "item:<exact item UID>",
 			space: "space:<exact space UID>",
 			atmosphere: "atmosphere:<exact atmosphere UID>",
-			ruleset: "ruleset:[owner Item UID,local RuleSet UID] (JSON tuple)",
+			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			influence:
 				"influence:[owner Item UID,consumer type,consumer UID,local Influence UID] (JSON tuple)",
@@ -179,7 +179,7 @@ export const readGraphSchemaTextFn = () =>
 			aggregation:
 				"graph_operations.aggregate selects {mode: count} or {mode: group, by: kind|owner|on|first|ownership|lineTitle}. The same kind/owner/participant/role/Fuse/scalar filters apply before aggregation. Count returns no operation records. Grouping counts the whole filtered index before applying limit to groups, sorted by count descending then exact group key. Owner groups include title and exact node ID; absent properties form a Not applicable group. Complete counts remain exact even when group pages are truncated. Expansion/timeout interruption yields only explicit lower bounds, no definitive total or stable ranked continuation: retry the original query with larger bounds. Completed grouped scans return snapshot-bound cursors for remaining groups. Aggregation is available unchanged in graph_batch.",
 			participants:
-				"Owner always identifies the definition author. Source identifies the dragged participant and target the receiving participant for both interaction headers and their bound Line uses: Apply author is source, Receive author is target, and the opposite role expands the explicit Item/Group/Any selector. Inputs identify material providers, outputs identify authored outcome participation, and reference identifies a RuleSet Item query, a definition Condition, a Production Condition/Influence or an Outcome set/leaf Condition. An output match may be Move of an existing instance, not production; inspect its edge kind before answering how to obtain an Item. Participant/role filters include occurrence-level match evidence: titled input with quantity, consume/reserve, distance; output with quantity or Move step/contact; named Move reference with actual Self owner and local UID; source, target or reference with its exact relationship kind and gate field. Repeated and alternative outcomes remain separate; exclusive outcomes are never summed.",
+				"Owner always identifies the definition author. Source identifies the dragged participant and target the receiving participant for both interaction headers and their bound Line uses: Apply author is source, Receive author is target, and the opposite role expands the explicit Item/Group/Any selector. Inputs identify material providers, outputs identify authored outcome participation, and reference identifies a Condition Rule query, a definition Condition, a Production Condition/Influence or an Outcome set/leaf Condition. An output match may be Move of an existing instance, not production; inspect its edge kind before answering how to obtain an Item. Participant/role filters include occurrence-level match evidence: titled input with quantity, consume/reserve, distance; output with quantity or Move step/contact; named Move reference with actual Self owner and local UID; source, target or reference with its exact relationship kind and gate field. Repeated and alternative outcomes remain separate; exclusive outcomes are never summed.",
 			path: "graph_path requires from and to. It finds structural/topological paths, not gameplay recipes or proof of runtime feasibility. With direction both (default), a path can pass through a shared producer, consumer or owner. Ordered steps preserve authored edge direction even when traversed backwards. maxDepth counts relationship hops; kinds applies at every hop. A same-node query returns only the zero-hop identity, never a return cycle.",
 			flow: "graph_flow requires from and to. Each directed step binds sources and output occurrences to the same authored operation. Bound Line steps add the owner Interval period or Lifetime duration with a snapshot-bound operation reference when configured. Production uses expose their own authored duration. operationKinds selects line, interaction, lifetime or interval; maxDepth counts operation steps. Rule references, shared-owner proximity and reversed production edges are not steps. Disabled operations, zero-chance rolls, zero-quantity outcomes and missing references remain inspectable. No availability, inventory, consumption, co-product compatibility or rule evaluation occurs. Facts expose actual scoped rules and conditions, flags, inputs/costs, selected set weight and alternative position, roll type/chance and output quantity/placement. Values are authored, not a computed path probability. Other branches can be hydrated using the operation reference. Paths are shortest first with stable occurrence order, never repeat a node and have no continuation cursor. Same-node queries return zero steps. Space and Space-reset outputs are terminal steps; Start/space placement and receiver-to-space transport are not transformations. No match after complete exploration means no simple authored path in the selected scope; interrupted absence remains unknown. It says nothing about gameplay feasibility.",
 			traverse:

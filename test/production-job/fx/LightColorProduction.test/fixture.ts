@@ -139,21 +139,21 @@ export const config = GameConfigSchema.parse({
 				{
 					uid: "blue",
 					title: "Blue",
-					ruleSets: [
-						{
-							uid: "blue",
-							title: "Blue light",
-							rules: [
-								{
-									type: "light-color",
-									color: "#0000FF",
-									tolerance: 0.02,
-									hint: "Wrong light",
-								},
-							],
-							not: false,
-						},
-					],
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "blue",
+						title: "Blue light",
+						children: [
+							{
+								type: "light-color",
+								color: "#0000FF",
+								tolerance: 0.02,
+								hint: "Wrong light",
+							},
+						],
+						not: false,
+					},
 				},
 			],
 

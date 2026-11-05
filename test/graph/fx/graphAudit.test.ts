@@ -106,29 +106,29 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 								{
 									uid: "condition:" + "catalog-references",
 									title: "Catalog references",
-									ruleSets: [
-										{
-											uid: "catalog-references",
-											title: "Catalog references",
-											rules: [
-												"forgotten",
-												"material",
-												"root",
-											].map((itemUid) => ({
-												type: "range" as const,
-												min: 1,
-												query: {
-													selector: {
-														type: "item" as const,
-														itemUid,
-													},
-													distance: "far" as const,
+									root: {
+										type: "group" as const,
+										operator: "and" as const,
+										uid: "catalog-references",
+										title: "Catalog references",
+										children: [
+											"forgotten",
+											"material",
+											"root",
+										].map((itemUid) => ({
+											type: "range" as const,
+											min: 1,
+											query: {
+												selector: {
+													type: "item" as const,
+													itemUid,
 												},
-												not: false,
-											})),
+												distance: "far" as const,
+											},
 											not: false,
-										},
-									],
+										})),
+										not: false,
+									},
 								},
 							],
 						},

@@ -147,24 +147,24 @@ describe("createFormSchema", () => {
 											{
 												uid: "space:stock",
 												title: "Has stock",
-												ruleSets: [
-													{
-														uid: "space:stock:rules",
-														title: "Stock rule",
-														not: false,
-														rules: [
-															{
-																type: "counter",
-																target,
-																counterUid: "stock",
-																min: 1,
-																minInclusive: true,
-																maxInclusive: true,
-																not: false,
-															},
-														],
-													},
-												],
+												root: {
+													type: "group" as const,
+													operator: "and" as const,
+													uid: "space:stock:rules",
+													title: "Stock rule",
+													not: false,
+													children: [
+														{
+															type: "counter",
+															target,
+															counterUid: "stock",
+															min: 1,
+															minInclusive: true,
+															maxInclusive: true,
+															not: false,
+														},
+													],
+												},
 											},
 										],
 									}),

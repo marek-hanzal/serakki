@@ -71,7 +71,7 @@ const notifyHome = {
 
 ## An actor retires when that marker arrives
 
-Schemas: `ReactionSchema`, `LineSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`, `RemoveOutcomeSchema`. The actor observes the marker through a Condition; this does not consume or change the marker. Bind that Condition and the retirement Line in the actor's `reactions`. Preserve its other fields. The marker must be on the actor's Board at a positive distance.
+Schemas: `ReactionSchema`, `LineSchema`, `ConditionSchema`, `QuerySchema`, `RemoveOutcomeSchema`. The actor observes the marker through a Condition; this does not consume or change the marker. Bind that Condition and the retirement Line in the actor's `reactions`. Preserve its other fields. The marker must be on the actor's Board at a positive distance.
 
 ```js
 const noticeQuery = { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' };

@@ -27,27 +27,27 @@ const createConfig = () => {
 			{
 				uid: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 				title: "enable gate",
-				ruleSets: [
-					{
-						uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								type: "range",
-								min: 1,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "permit",
-									},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+					title: "enable gate",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "permit",
 								},
-								not: false,
 							},
-						],
-						not: false,
-					},
-				],
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;

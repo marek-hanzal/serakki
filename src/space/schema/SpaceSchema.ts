@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -56,14 +57,14 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 		}
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of space.conditions.entries())
-			for (const [groupIndex, group] of condition.ruleSets.entries()) {
+			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
+				if (group.type !== "group") continue;
 				if (groups.has(group.uid))
 					rejectFn(
 						[
 							"conditions",
 							conditionIndex,
-							"ruleSets",
-							groupIndex,
+							...path,
 							"uid",
 						],
 						"Rule group UIDs must be unique within this Space.",

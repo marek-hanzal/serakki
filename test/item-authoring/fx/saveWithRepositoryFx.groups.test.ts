@@ -16,26 +16,26 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 			{
 				uid: "condition:" + "resource-presence",
 				title: "Resource presence",
-				ruleSets: [
-					{
-						uid: "resource-presence",
-						title: "Resource presence",
-						rules: [
-							{
-								type: "range",
-								min: 1,
-								query: {
-									distance: "any",
-									selector: {
-										type: "group",
-										group: "Resources",
-									},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "resource-presence",
+					title: "Resource presence",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							query: {
+								distance: "any",
+								selector: {
+									type: "group",
+									group: "Resources",
 								},
 							},
-						],
-						not: false,
-					},
-				],
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	});

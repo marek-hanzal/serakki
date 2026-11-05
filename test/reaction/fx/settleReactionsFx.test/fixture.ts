@@ -46,16 +46,16 @@ export const conditionFn = (rule: RuleSchema.Type, uid = "sensor") => ({
 	condition: {
 		uid,
 		title: uid,
-		ruleSets: [
-			{
-				uid,
-				title: uid,
-				not: false,
-				rules: [
-					rule,
-				],
-			},
-		],
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid,
+			title: uid,
+			not: false,
+			children: [
+				rule,
+			],
+		},
 	},
 });
 

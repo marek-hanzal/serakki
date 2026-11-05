@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match } from "ts-pattern";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
@@ -163,34 +164,33 @@ const readPaymentDependenciesFn = (
 	const sources = new Map<string, readItemDiagnosticsFn.Source>();
 	let possible = false;
 	const conditionIndex = item.conditions.findIndex(({ uid }) => uid === condition.uid);
-	for (const [ruleSetIndex, ruleSet] of condition.ruleSets.entries()) {
-		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			if (rule.type !== "counter") continue;
-			// A decrease can falsify a minimum or satisfy a maximum. Negations reverse that direction.
-			const needsMinimum = ruleSet.not === rule.not;
-			if ((needsMinimum ? rule.min : rule.max) === undefined) continue;
-			const overlap = readPaymentOverlapFn(item.uid, input, rule);
-			if (overlap === undefined) continue;
-			possible ||= overlap === "possible";
-			sources.set(
-				readFindingIdFn(ruleSet.uid, String(ruleIndex), String(ruleSet.not)),
-				readSourceFn(
-					item,
+	const negated = new Map<ConditionSchema.Group, boolean>();
+	for (const { node, parent, index, path } of readConditionNodesFn(condition.root)) {
+		const inverted =
+			(parent === undefined ? false : (negated.get(parent) ?? false)) !== (node.not ?? false);
+		if (node.type === "group") negated.set(node, inverted);
+		if (node.type !== "counter") continue;
+		// A decrease can falsify a minimum or satisfy a maximum; NOT reverses the direction.
+		if ((inverted ? node.max : node.min) === undefined) continue;
+		const overlap = readPaymentOverlapFn(item.uid, input, node);
+		if (overlap === undefined) continue;
+		possible ||= overlap === "possible";
+		sources.set(
+			readFindingIdFn(condition.uid, JSON.stringify(path), String(inverted)),
+			readSourceFn(
+				item,
+				"conditions",
+				`${parent === undefined ? condition.title : `Group ${parent.title} (${parent.uid})`}, ${inverted ? "NOT " : ""}Counter Rule ${index + 1}`,
+				[
 					"conditions",
-					`${ruleSet.not ? "NOT " : ""}RuleSet ${ruleSet.title} (${ruleSet.uid}), ${rule.not ? "NOT " : ""}Counter Rule ${ruleIndex + 1}`,
-					[
-						"conditions",
-						conditionIndex,
-						"ruleSets",
-						ruleSetIndex,
-						"rules",
-						ruleIndex,
-					],
-					condition.uid,
-				),
-			);
-		}
+					conditionIndex,
+					...path,
+				],
+				condition.uid,
+			),
+		);
 	}
+
 	return {
 		sources: [
 			...sources.values(),
@@ -481,7 +481,7 @@ export const readItemDiagnosticsFn = ({
 		}),
 		coverage: [
 			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus live Enable/Disable Counter Rules; invalid Counter-bound activation scenarios.",
-			"Payment checks follow local Condition → RuleSet → Rule references and exact Counter namespaces, retaining OR/AND/NOT/veto uncertainty and query overlap. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate or future duration Influences.",
+			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining OR/AND/NOT/veto uncertainty and query overlap. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate or future duration Influences.",
 			"Bounds checks use canonical arithmetic for the first 32 distinct selected Conditions alone (UID order) and for all selected Conditions together. Other activation combinations, dependency triggers and reachability are not analyzed. Conditions sharing a UID switch together; equivalent or contradictory Conditions are not solved.",
 			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content, advance a Board or replace release validation of all used bounds combinations.",
 		],

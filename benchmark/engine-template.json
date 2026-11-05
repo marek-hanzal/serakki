@@ -51,225 +51,162 @@
 				{
 					"uid": "phase-off",
 					"title": "phase-off",
-					"ruleSets": [
-						{
-							"uid": "phase-off",
-							"title": "phase-off",
-							"not": false,
-							"rules": [
-								{
-									"min": 0,
-									"max": 0,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 0,
+						"max": 0,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "phase-on",
 					"title": "phase-on",
-					"ruleSets": [
-						{
-							"uid": "phase-on",
-							"title": "phase-on",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "space-ready",
 					"title": "space-ready",
-					"ruleSets": [
-						{
-							"uid": "space-ready",
-							"title": "space-ready",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "spaceGate",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "spaceGate",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "extra-ready:0",
 					"title": "phase-on",
-					"ruleSets": [
-						{
-							"uid": "extra-ready:0:rules:0",
-							"title": "phase-on",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "extra-ready:1",
 					"title": "phase-on",
-					"ruleSets": [
-						{
-							"uid": "extra-ready:1:rules:0",
-							"title": "phase-on",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "extra-ready:2",
 					"title": "phase-on",
-					"ruleSets": [
-						{
-							"uid": "extra-ready:2:rules:0",
-							"title": "phase-on",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "extra-ready:3",
 					"title": "phase-on",
-					"ruleSets": [
-						{
-							"uid": "extra-ready:3:rules:0",
-							"title": "phase-on",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				}
 			],
 			"reactions": [
@@ -837,26 +774,17 @@
 				{
 					"uid": "gate",
 					"title": "gate",
-					"ruleSets": [
-						{
-							"uid": "gate",
-							"title": "gate",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "gate",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"type": "counter",
+						"target": {
+							"type": "self"
+						},
+						"counterUid": "gate",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				}
 			],
 			"interval": {
@@ -1094,33 +1022,24 @@
 				{
 					"uid": "phase",
 					"title": "phase",
-					"ruleSets": [
-						{
-							"uid": "phase",
-							"title": "phase",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
-									},
-									"counterUid": "phase",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"type": "counter",
+						"target": {
+							"type": "query",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:clock"
+								},
+								"distance": "far"
+							}
+						},
+						"counterUid": "phase",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				}
 			],
 			"production": {
@@ -1261,52 +1180,34 @@
 				{
 					"uid": "left",
 					"title": "left",
-					"ruleSets": [
-						{
-							"uid": "left",
-							"title": "left",
-							"not": false,
-							"rules": [
-								{
-									"min": 0,
-									"max": 0,
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "direction",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 0,
+						"max": 0,
+						"type": "counter",
+						"target": {
+							"type": "self"
+						},
+						"counterUid": "direction",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				},
 				{
 					"uid": "right",
 					"title": "right",
-					"ruleSets": [
-						{
-							"uid": "right",
-							"title": "right",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"max": 1,
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "direction",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"max": 1,
+						"type": "counter",
+						"target": {
+							"type": "self"
+						},
+						"counterUid": "direction",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				}
 			],
 			"interactions": [
@@ -1493,26 +1394,17 @@
 				{
 					"uid": "gate",
 					"title": "gate",
-					"ruleSets": [
-						{
-							"uid": "gate",
-							"title": "gate",
-							"not": false,
-							"rules": [
-								{
-									"min": 1,
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "gate",
-									"minInclusive": true,
-									"maxInclusive": true,
-									"not": false
-								}
-							]
-						}
-					]
+					"root": {
+						"min": 1,
+						"type": "counter",
+						"target": {
+							"type": "self"
+						},
+						"counterUid": "gate",
+						"minInclusive": true,
+						"maxInclusive": true,
+						"not": false
+					}
 				}
 			],
 			"interval": {

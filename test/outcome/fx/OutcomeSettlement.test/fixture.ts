@@ -66,27 +66,27 @@ const definitions = {
 		{
 			uid: "condition:reward",
 			title: "Reward nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:reward",
-					title: "Reward nearby",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "reward",
-								},
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:reward",
+				title: "Reward nearby",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "reward",
 							},
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
@@ -97,27 +97,27 @@ const localLogic = {
 		{
 			uid: "condition:reward",
 			title: "Reward nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:reward",
-					title: "Reward nearby",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "reward",
-								},
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:reward",
+				title: "Reward nearby",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "reward",
 							},
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "conditions">;

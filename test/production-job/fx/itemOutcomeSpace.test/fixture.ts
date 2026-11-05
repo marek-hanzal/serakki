@@ -8,27 +8,27 @@ export const fixtureFn = () => {
 	config.items.warehouse.conditions.push({
 		uid: "condition:warehouse-at-origin",
 		title: "Warehouse at the physical source",
-		ruleSets: [
-			{
-				uid: "ruleset:warehouse-at-origin",
-				title: "Warehouse at the physical source",
-				rules: [
-					{
-						type: "range",
-						min: 1,
-						query: {
-							distance: "self",
-							selector: {
-								type: "item",
-								itemUid: "warehouse",
-							},
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid: "ruleset:warehouse-at-origin",
+			title: "Warehouse at the physical source",
+			children: [
+				{
+					type: "range",
+					min: 1,
+					query: {
+						distance: "self",
+						selector: {
+							type: "item",
+							itemUid: "warehouse",
 						},
-						not: false,
 					},
-				],
-				not: false,
-			},
-		],
+					not: false,
+				},
+			],
+			not: false,
+		},
 	});
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.production = {

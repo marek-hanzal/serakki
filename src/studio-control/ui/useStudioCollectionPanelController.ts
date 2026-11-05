@@ -32,6 +32,7 @@ export namespace useStudioCollectionPanelController {
 		readonly root?: boolean;
 		readonly inline?: boolean;
 		readonly initialOpen?: boolean;
+		readonly initialOpenToList?: boolean;
 		readonly onAddFn?: () => void;
 		readonly options: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
@@ -55,6 +56,7 @@ export namespace useStudioCollectionPanelController {
 		readonly matchingOptions: readonly StudioSearchOption[];
 		readonly query: string;
 		readonly setQueryFn: (query: string) => void;
+		readonly canNavigateFn: () => boolean;
 		readonly openFn: () => void;
 		readonly createFn: () => void;
 		readonly editFn: (index: number) => void;
@@ -78,6 +80,7 @@ export const useStudioCollectionPanelController = ({
 	root = false,
 	inline = false,
 	initialOpen = false,
+	initialOpenToList = false,
 	onAddFn,
 	options,
 	appendOptions,
@@ -193,9 +196,10 @@ export const useStudioCollectionPanelController = ({
 	const initialized = useRef(false);
 	useLayoutEffect(() => {
 		if (initialized.current || !initialOpen) return;
-		if (navigateToFn("entry")) initialized.current = true;
+		if (navigateToFn(initialOpenToList ? "list" : "entry")) initialized.current = true;
 	}, [
 		initialOpen,
+		initialOpenToList,
 		navigateToFn,
 	]);
 	useLayoutEffect(
@@ -339,6 +343,7 @@ export const useStudioCollectionPanelController = ({
 		matchingOptions,
 		query,
 		setQueryFn,
+		canNavigateFn,
 		openFn: () => {
 			if (canNavigateFn()) navigateToFn("list");
 		},

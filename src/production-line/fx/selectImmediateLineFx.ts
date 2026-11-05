@@ -47,6 +47,7 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 			definitions,
 			line: candidate.line,
 			available: candidate.available,
+			explain: false,
 			ownerItemId: subjectItemId,
 			executionUid: candidate.executionUid,
 			origin,

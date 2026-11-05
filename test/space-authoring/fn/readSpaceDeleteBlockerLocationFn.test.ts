@@ -130,9 +130,11 @@ it.each([
 
 it("opens the exact RuleSet containing a Space deletion blocker", () => {
 	const ruleSet = {
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "workshop",
 		title: "Workshop requirement",
-		rules: [
+		children: [
 			{
 				type: "in-space" as const,
 				spaceUid: "initial",
@@ -152,12 +154,10 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 						{
 							uid: "condition:workshop",
 							title: "Workshop",
-							ruleSets: [
-								{
-									...ruleSet,
-									not: false,
-								},
-							],
+							root: {
+								...ruleSet,
+								not: false,
+							},
 						},
 					],
 				},
@@ -172,9 +172,8 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 				"water",
 				"conditions",
 				item.conditions.length,
-				"ruleSets",
-				0,
-				"rules",
+				"root",
+				"children",
 				0,
 				"spaceUid",
 			],

@@ -28,89 +28,89 @@ export const config = GameConfigSchema.parse({
 				{
 					uid: "condition:runnable:ready",
 					title: "Water without tool",
-					ruleSets: [
-						{
-							uid: "ruleset:runnable:ready",
-							title: "Water without tool",
-							not: false,
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "close",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:ready",
+						title: "Water without tool",
+						not: false,
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
+									distance: "close",
 								},
-								{
-									type: "range",
-									min: 1,
-									not: true,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
-										distance: "any",
+							},
+							{
+								type: "range",
+								min: 1,
+								not: true,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "tool",
 									},
+									distance: "any",
 								},
-							],
-						},
-					],
+							},
+						],
+					},
 				},
 				{
 					uid: "condition:runnable:water",
 					title: "Nearby water",
-					ruleSets: [
-						{
-							uid: "ruleset:runnable:water",
-							title: "Nearby water",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "close",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:water",
+						title: "Nearby water",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
+									distance: "close",
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 				{
 					uid: "condition:runnable:tool",
 					title: "Tool exists",
-					ruleSets: [
-						{
-							uid: "ruleset:runnable:tool",
-							title: "Tool exists",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
-										distance: "any",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:tool",
+						title: "Tool exists",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "tool",
 									},
+									distance: "any",
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 			],
 		},

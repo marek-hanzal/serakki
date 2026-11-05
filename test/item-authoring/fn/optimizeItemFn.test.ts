@@ -283,41 +283,67 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 	item.conditions.push({
 		uid: "mixed",
 		title: "Mixed",
-		ruleSets: [
+		root: {
+			type: "group",
+			uid: "mixed" + ":alternatives",
+			title: "",
+			operator: "or",
+			children: [
+				{
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "true",
+					title: "True",
+					not: true,
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 360,
+							not: true,
+							hint: "Wait until dawn",
+						},
+					],
+				},
+				{
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "self",
+					title: "Needs Self",
+					not: false,
+					children: [
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "health",
+							minInclusive: true,
+							maxInclusive: true,
+							min: 1,
+							not: false,
+						},
+					],
+				},
+			],
+		},
+	});
+	const optimized = optimizeItemFn(item);
+	expect(optimized.conditions.find(({ uid }) => uid === "mixed")?.root).toMatchObject({
+		type: "group",
+		operator: "or",
+		children: [
 			{
-				uid: "true",
-				title: "True",
+				type: "time",
 				not: false,
-				rules: [
-					{
-						type: "time",
-						min: 0,
-						max: 360,
-						not: false,
-					},
-				],
+				hint: "Wait until dawn",
 			},
 			{
-				uid: "self",
-				title: "Needs Self",
+				type: "counter",
 				not: false,
-				rules: [
-					{
-						type: "counter",
-						target: {
-							type: "self",
-						},
-						counterUid: "health",
-						minInclusive: true,
-						maxInclusive: true,
-						min: 1,
-						not: false,
-					},
-				],
 			},
 		],
 	});
-	const optimized = optimizeItemFn(item);
 	expect(optimized.reactions?.[0].lines.map(({ line }) => line.outcome)).toEqual([
 		{
 			type: "sequence",

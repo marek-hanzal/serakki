@@ -62,26 +62,26 @@ describe("interaction Line selection locks", () => {
 				{
 					uid: "full",
 					title: "Full",
-					ruleSets: [
-						{
-							uid: "group:full",
-							title: "Full",
-							not: false,
-							rules: [
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "count",
-									min: 2,
-									minInclusive: true,
-									maxInclusive: true,
-									not: false,
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "group:full",
+						title: "Full",
+						not: false,
+						children: [
+							{
+								type: "counter",
+								target: {
+									type: "self",
 								},
-							],
-						},
-					],
+								counterUid: "count",
+								min: 2,
+								minInclusive: true,
+								maxInclusive: true,
+								not: false,
+							},
+						],
+					},
 				},
 			];
 			author.interactions = [

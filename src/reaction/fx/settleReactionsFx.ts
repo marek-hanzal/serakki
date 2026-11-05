@@ -327,6 +327,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 			let active = answers.get(reaction.conditionUid);
 			if (active === undefined) {
 				active = (yield* evaluateConditionFx({
+					explain: false,
 					conditionUid: reaction.conditionUid,
 					definitions: owner.definitions,
 					subjectItemId: owner.subjectItemId,

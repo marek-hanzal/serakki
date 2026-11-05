@@ -17,7 +17,7 @@ const fields = {
 	),
 };
 
-/** Anonymous boolean facts; reusable identity belongs to the enclosing RuleSet. */
+/** Anonymous boolean facts; the enclosing Condition owns their reuse. */
 export const RuleSchema = z
 	.discriminatedUnion("type", [
 		z

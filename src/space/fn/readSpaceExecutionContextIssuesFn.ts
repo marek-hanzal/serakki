@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -34,40 +35,36 @@ export const readSpaceExecutionContextIssuesFn = (
 		});
 	};
 	for (const [conditionIndex, condition] of definition.conditions.entries())
-		for (const [setIndex, set] of condition.ruleSets.entries())
-			for (const [ruleIndex, rule] of set.rules.entries()) {
-				const issue = match(rule)
-					.with(
-						{
-							type: "in-space",
+		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
+			const issue = match(rule)
+				.with(
+					{
+						type: "in-space",
+					},
+					() =>
+						"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
+				)
+				.with(
+					{
+						type: "counter",
+						target: {
+							type: "self",
 						},
-						() =>
-							"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
-					)
-					.with(
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-						},
-						() => "Space Conditions have no Self Item; Self Counters are unavailable.",
-					)
-					.otherwise(() => undefined);
-				if (issue !== undefined)
-					addFn(
-						[
-							"conditions",
-							conditionIndex,
-							"ruleSets",
-							setIndex,
-							"rules",
-							ruleIndex,
-						],
-						issue,
-						"unsupported-rule",
-					);
-			}
+					},
+					() => "Space Conditions have no Self Item; Self Counters are unavailable.",
+				)
+				.otherwise(() => undefined);
+			if (issue !== undefined)
+				addFn(
+					[
+						"conditions",
+						conditionIndex,
+						...nodePath,
+					],
+					issue,
+					"unsupported-rule",
+				);
+		}
 	for (const { line, path } of readSpaceLineEntriesFn(definition)) {
 		for (const [inputIndex, input] of line.input.entries())
 			if (

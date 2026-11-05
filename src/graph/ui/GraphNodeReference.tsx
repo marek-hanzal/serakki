@@ -1,10 +1,21 @@
 import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
+
+const groupsFn = ({ root }: ConditionSchema.Type) =>
+	readConditionNodesFn(root).flatMap(({ node }) =>
+		node.type === "group"
+			? [
+					node,
+				]
+			: [],
+	);
 
 /** Navigates canonical entities; missing references and spaces remain visible graph nodes. */
 export const GraphNodeReference = ({
@@ -54,8 +65,10 @@ export const GraphNodeReference = ({
 						conditionUid:
 							node.kind === "condition"
 								? node.localUid
-								: owner.conditions.find(({ ruleSets }) =>
-										ruleSets.some(({ uid }) => uid === node.localUid),
+								: owner.conditions.find((condition) =>
+										groupsFn(condition).some(
+											({ uid }) => uid === node.localUid,
+										),
 									)?.uid,
 					}}
 				>
@@ -106,7 +119,7 @@ export const GraphNodeReference = ({
 			(node) => {
 				const owner = project.config.itemById.get(node.ownerItemUid);
 				const entries = match(node.kind)
-					.with("ruleset", () => owner?.conditions.flatMap(({ ruleSets }) => ruleSets))
+					.with("ruleset", () => owner?.conditions.flatMap(groupsFn))
 					.with("condition", () => owner?.conditions)
 					.with("counter", () => owner?.counters)
 					.exhaustive();
@@ -130,8 +143,8 @@ export const GraphNodeReference = ({
 		const search = match(logic.node.kind)
 			.with("ruleset", () => ({
 				ruleSetUid: logic.entry.uid,
-				conditionUid: logic.owner.conditions.find(({ ruleSets }) =>
-					ruleSets.some(({ uid }) => uid === logic.entry.uid),
+				conditionUid: logic.owner.conditions.find((condition) =>
+					groupsFn(condition).some(({ uid }) => uid === logic.entry.uid),
 				)?.uid,
 			}))
 			.with("condition", () => ({

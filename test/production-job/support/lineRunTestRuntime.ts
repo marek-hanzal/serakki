@@ -105,58 +105,58 @@ const localLogic = {
 		{
 			uid: "condition:permit",
 			title: "Permit",
-			ruleSets: [
-				{
-					uid: "ruleset:permit",
-					title: "Permit",
-					rules: [
-						{
-							...factFn("permit"),
-							hint: "Bring a permit.",
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:permit",
+				title: "Permit",
+				children: [
+					{
+						...factFn("permit"),
+						hint: "Bring a permit.",
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:blocker",
 			title: "Blocker",
-			ruleSets: [
-				{
-					uid: "ruleset:blocker",
-					title: "Blocker",
-					rules: [
-						{
-							...factFn("blocker"),
-							hint: "Remove the blocker.",
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:blocker",
+				title: "Blocker",
+				children: [
+					{
+						...factFn("blocker"),
+						hint: "Remove the blocker.",
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:ready",
 			title: "Permit without blocker",
-			ruleSets: [
-				{
-					uid: "ruleset:ready",
-					title: "Permit without blocker",
-					not: false,
-					rules: [
-						{
-							...factFn("blocker"),
-							not: true,
-							hint: "Remove the blocker.",
-						},
-						{
-							...factFn("permit"),
-							hint: "Bring a permit.",
-						},
-					],
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:ready",
+				title: "Permit without blocker",
+				not: false,
+				children: [
+					{
+						...factFn("blocker"),
+						not: true,
+						hint: "Remove the blocker.",
+					},
+					{
+						...factFn("permit"),
+						hint: "Bring a permit.",
+					},
+				],
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "conditions">;

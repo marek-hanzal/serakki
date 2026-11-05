@@ -70,6 +70,7 @@ it("permits omitted availability without invented facts and retains real Conditi
 		),
 	).toEqual({
 		active: false,
+		conditionUid: "fail",
 		ruleSetUid: "fail",
 		ruleIndex: 1,
 		hint: "Observed true",

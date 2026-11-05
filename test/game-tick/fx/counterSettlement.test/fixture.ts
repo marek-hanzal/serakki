@@ -55,39 +55,39 @@ const influencedItemFn = (
 		{
 			uid: "pressure",
 			title: "Other Item has energy",
-			ruleSets: [
-				{
-					uid: "pressure",
-					title: "Other Item has energy after the clock advances",
-					rules: [
-						{
-							type: "counter",
-							counterUid: "energy",
-							not: false,
-							target: {
-								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: otherUid,
-									},
-									distance: "far",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "pressure",
+				title: "Other Item has energy after the clock advances",
+				children: [
+					{
+						type: "counter",
+						counterUid: "energy",
+						not: false,
+						target: {
+							type: "query",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: otherUid,
 								},
+								distance: "far",
 							},
-							min: 5,
-							minInclusive: false,
-							maxInclusive: true,
 						},
-						{
-							type: "time",
-							min: 720.0375,
-							max: 1439,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+						min: 5,
+						minInclusive: false,
+						maxInclusive: true,
+					},
+					{
+						type: "time",
+						min: 720.0375,
+						max: 1439,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 	],
 });

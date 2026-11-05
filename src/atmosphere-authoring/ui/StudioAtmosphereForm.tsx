@@ -300,8 +300,8 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									match(reference.ownerKind)
 										.with("item", () => (
 											<ButtonLink
-												key={`item:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
-												data-action={`edit item ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
+												key={`item:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? ""}:${reference.ruleIndex}`}
+												data-action={`edit item condition ${reference.ownerUid} ${reference.conditionUid}`}
 												from={studioEntry}
 												to="./items/$itemUid/form/$sectionId"
 												params={{
@@ -321,8 +321,8 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 										))
 										.with("space", () => (
 											<ButtonLink
-												key={`space:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
-												data-action={`edit space ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
+												key={`space:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? ""}:${reference.ruleIndex}`}
+												data-action={`edit space condition ${reference.ownerUid} ${reference.conditionUid}`}
 												from={studioEntry}
 												to="./spaces/$spaceUid/form/$sectionId"
 												params={{

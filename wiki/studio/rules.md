@@ -4,28 +4,19 @@
 
 ## Build a requirement
 
-1. Open a Condition where it is used, such as a Production’s or weighted Line reference’s **Available**. Choose **Create condition** and name it.
-2. Open **View rule groups**, choose **Create rule group**, and name one alternative.
-3. Open **View rules** and choose **Create rule**. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
-4. Add more groups when **any one complete alternative** may pass: this is **OR**.
-5. The new Condition is already assigned to that field. **Save** the Item.
+1. Open a field such as a Production’s **Available** to go straight to its Rules.
+2. Choose a Rule type in the panel and set up the fact to check. One Rule is enough.
+3. Add more Rules as needed. Click **AND** or **OR** between members to set how that group combines.
+4. Use the right square to indent a row. Indent the next adjacent row to put it into the same group. Use the left square to take a row back out one level.
+5. Save the Item or Space. The field already selects the new Condition.
 
-Choose **Must not be met** to require the opposite. Use the optional **Hint** to explain why this requirement blocks progress.
+Conditions stay in their owning Item or Space. Editing a shared Condition updates every place that selects it.
 
-Space fields use the same panel flow. Conditions stay in the owning Item or Space’s central registry; editing a Condition updates every place that uses it. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
+## Negate a rule or group
 
-## Negate a group
+Click **NOT** on a Rule to require the opposite. Click **NOT** on a group to reverse its combined result. For **Warm and dry**, this accepts **cold OR wet**. Negating the individual Rules would require both cold and wet.
 
-**This group… → Must not be met** reverses the result after all its Rules combine. For **Warm and dry**, it accepts **cold OR wet**. At least one check must fail; both may fail. An individual Rule's own negation is applied first.
-
-| Warm Rule passes | Dry Rule passes | Must be met | Must not be met |
-| --- | --- | --- | --- |
-| Yes | Yes | Yes | No |
-| Yes | No | No | Yes |
-| No | Yes | No | Yes |
-| No | No | No | Yes |
-
-Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating each Rule inside an ordinary group means `(NOT A) AND (NOT B)`, which requires both to fail. The selected blocking Rule keeps its single authored Hint through either negation.
+Use the optional **Hint** on a Rule to explain why it blocks progress. If the Condition fails, the first applicable blocking hint follows the authored order.
 
 ## Choose the fact
 

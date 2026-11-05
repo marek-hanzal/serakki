@@ -20,78 +20,78 @@ const localLogic = {
 		{
 			uid: "condition:clock:not-self",
 			title: "No Self",
-			ruleSets: [
-				{
-					uid: "ruleset:clock:not-self",
-					title: "No Self",
-					not: false,
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: true,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "clock",
-								},
-								distance: "self",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:not-self",
+				title: "No Self",
+				not: false,
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: true,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "clock",
 							},
+							distance: "self",
 						},
-					],
-				},
-			],
+					},
+				],
+			},
 		},
 		...timeConditions.conditions,
 		{
 			uid: "condition:clock:permit",
 			title: "Permit exists",
-			ruleSets: [
-				{
-					uid: "ruleset:clock:permit",
-					title: "Permit exists",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "permit",
-								},
-								distance: "far",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:permit",
+				title: "Permit exists",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "permit",
 							},
+							distance: "far",
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:clock:self",
 			title: "Clock is present",
-			ruleSets: [
-				{
-					uid: "ruleset:clock:self",
-					title: "Clock is present",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "clock",
-								},
-								distance: "self",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:self",
+				title: "Clock is present",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "clock",
 							},
+							distance: "self",
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "conditions">;

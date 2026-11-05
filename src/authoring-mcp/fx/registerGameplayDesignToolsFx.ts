@@ -219,7 +219,7 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 			lines.push(`- ${blocker.path.join(".")}: ${blocker.message}`);
 	}
 	if (impact === null) {
-		lines.push("Force delete unavailable: remove this Item from its RuleSets first.");
+		lines.push("Force delete unavailable: remove the Condition references to this Item first.");
 		return lines.join("\n");
 	}
 	lines.push(

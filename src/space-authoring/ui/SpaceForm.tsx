@@ -7,6 +7,7 @@ import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { Image, ArrowRight } from "lucide-react";
 import { Button } from "~/ui/ui/Button";
+import { isConditionReferencedFn } from "~/condition/fn/isConditionReferencedFn";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { SpaceExecutionFields } from "~/space-authoring/ui/SpaceExecutionFields";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -79,6 +80,23 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 		[
 			setValueFn,
 			touchFieldFn,
+		],
+	);
+	const onConditionClearFn = useCallback(
+		(uid: string) => {
+			if (space?.conditions.some((entry) => entry.uid === uid)) return;
+			setValueFn((current) =>
+				isConditionReferencedFn(current, uid)
+					? current
+					: {
+							...current,
+							conditions: current.conditions.filter((entry) => entry.uid !== uid),
+						},
+			);
+		},
+		[
+			setValueFn,
+			space,
 		],
 	);
 	const [conditionRepair, setConditionRepairFn] = useState<{
@@ -450,6 +468,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 				value={{
 					definitions: value,
 					onConditionChangeFn,
+					onConditionClearFn,
 					values: value,
 					validationIssues: issues,
 					submissionAttempts: 0,

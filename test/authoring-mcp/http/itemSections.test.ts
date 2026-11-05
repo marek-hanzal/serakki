@@ -67,7 +67,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			],
 		},
 	]);
-	expect(response.isError).not.toBe(true);
+	expect(response.isError, textFn(response)).not.toBe(true);
 	const receipt = receiptFn(response);
 	expect(receipt).toEqual({
 		status: "success",
@@ -223,7 +223,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			},
 		},
 	]);
-	expect(response.isError).not.toBe(true);
+	expect(response.isError, textFn(response)).not.toBe(true);
 	const receipt = receiptFn(response);
 	const after = await readFn();
 	expect(after.revision).toBeGreaterThan(before.revision);
@@ -381,25 +381,23 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "conditions",
 				value: {
 					...condition,
-					ruleSets: [
-						{
-							...ruleSet,
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "missing-rule-item",
-										},
-										distance: "any",
+					root: {
+						...ruleSet,
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "missing-rule-item",
 									},
+									distance: "any",
 								},
-							],
-						},
-					],
+							},
+						],
+					},
 				},
 			},
 		], // Embedded Rule references still require real target definitions.

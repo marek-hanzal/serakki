@@ -45,27 +45,27 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			{
 				uid: "condition:blocker",
 				title: "Blocker present",
-				ruleSets: [
-					{
-						uid: "ruleset:blocker",
-						title: "Blocker present",
-						rules: [
-							{
-								type: "range",
-								min: 1,
-								not: false,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "blocker",
-									},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:blocker",
+					title: "Blocker present",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							not: false,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "blocker",
 								},
 							},
-						],
-						not: false,
-					},
-				],
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;

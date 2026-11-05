@@ -57,22 +57,22 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			{
 				uid: "local-ready",
 				title: "Local ready",
-				ruleSets: [
-					{
-						uid: "local-ready",
-						title: "Local ready",
-						rules: [
-							{
-								type: "time",
-								min: 600,
-								max: 900,
-								not: false,
-								hint: "Ready.",
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "local-ready",
+					title: "Local ready",
+					children: [
+						{
+							type: "time",
+							min: 600,
+							max: 900,
+							not: false,
+							hint: "Ready.",
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	};

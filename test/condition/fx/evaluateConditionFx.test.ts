@@ -4,7 +4,7 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import {
 	evaluateFx,
 	logicConfig,
@@ -34,28 +34,33 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 	expect(results).toEqual([
 		{
 			active: true,
+			conditionUid: "pass",
 			ruleSetUid: "pass",
 			ruleIndex: 0,
 		},
 		{
 			active: false,
+			conditionUid: "fail",
 			hint: "Observed true",
 			ruleSetUid: "fail",
 			ruleIndex: 1,
 		},
 		{
 			active: true,
+			conditionUid: "or-success",
 			ruleSetUid: "fail",
 			ruleIndex: 1,
 		},
 		{
 			active: false,
+			conditionUid: "or-failure",
 			hint: "Observed false",
 			ruleSetUid: "pass",
 			ruleIndex: 0,
 		},
 		{
 			active: true,
+			conditionUid: "no-fallback",
 			ruleSetUid: "silent",
 			ruleIndex: 0,
 		},
@@ -74,21 +79,23 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 			uid: "water",
 			conditions: logicDefinitions.conditions.map((condition) => ({
 				...condition,
-				ruleSets: condition.ruleSets.map((ruleSet) =>
-					ruleSet.uid === "pass"
-						? RuleSetSchema.parse({
-								...ruleSet,
-								rules: [
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: false,
-									},
-								],
-							})
-						: ruleSet,
-				),
+				root:
+					condition.root.type === "group"
+						? ((ruleSet: typeof condition.root) =>
+								ruleSet.uid === "pass"
+									? ConditionSchema.shape.root.parse({
+											...ruleSet,
+											children: [
+												{
+													type: "time",
+													min: 600,
+													max: 900,
+													not: false,
+												},
+											],
+										})
+									: ruleSet)(condition.root)
+						: condition.root,
 			})),
 		},
 	];
@@ -167,6 +174,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 	);
 	expect(result).toEqual({
 		active: true,
+		conditionUid: "world",
 		ruleSetUid: "world",
 		ruleIndex: 0,
 	});
@@ -221,6 +229,91 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 		true,
 		false,
 	]);
+});
+
+it("selects an ordered blocking hint through nested NOT while boolean consumers stop at the silent blocker", () => {
+	const at = snapshot.time;
+	const condition = ConditionSchema.parse({
+		uid: "nested",
+		title: "Nested availability",
+		root: {
+			type: "group",
+			uid: "all",
+			title: "",
+			operator: "and",
+			children: [
+				{
+					type: "time",
+					min: at,
+					max: at,
+					not: true,
+				},
+				{
+					type: "group",
+					uid: "neither",
+					title: "",
+					operator: "or",
+					not: true,
+					children: [
+						{
+							type: "time",
+							min: at,
+							max: at,
+						},
+						{
+							type: "group",
+							uid: "pair",
+							title: "",
+							operator: "and",
+							children: [
+								{
+									type: "time",
+									min: at,
+									max: at,
+									hint: "First blocker",
+								},
+								{
+									type: "time",
+									min: at,
+									max: at,
+									hint: "Second blocker",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	});
+	const checkFn = (explain: boolean) =>
+		Effect.runSync(
+			evaluateFx(
+				{
+					conditionUid: condition.uid,
+					definitions: {
+						uid: "owner",
+						conditions: [
+							condition,
+						],
+					},
+					explain,
+				},
+				logicConfig,
+			),
+		);
+	expect(checkFn(true)).toEqual({
+		active: false,
+		conditionUid: "nested",
+		ruleSetUid: "pair",
+		ruleIndex: 0,
+		hint: "First blocker",
+	});
+	expect(checkFn(false)).toEqual({
+		active: false,
+		conditionUid: "nested",
+		ruleSetUid: "all",
+		ruleIndex: 0,
+	});
 });
 
 it("rejects missing context and references in later alternatives even when the first alternative passes", () => {

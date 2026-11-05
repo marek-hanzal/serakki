@@ -177,35 +177,35 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					{
 						uid: "has-water",
 						title: "Has water",
-						ruleSets: [
-							{
-								uid: "water-present",
-								title: "Water present",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "water",
-											},
-											distance: "any",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "water-present",
+							title: "Water present",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
 										},
+										distance: "any",
 									},
-									{
-										type: "illumination",
-										min: 1.2,
-									},
-									{
-										type: "time",
-										min: 480,
-										max: 1020,
-									},
-								],
-								not: false,
-							},
-						],
+								},
+								{
+									type: "illumination",
+									min: 1.2,
+								},
+								{
+									type: "time",
+									min: 480,
+									max: 1020,
+								},
+							],
+							not: false,
+						},
 					},
 					...[
 						"outcome-only",
@@ -214,35 +214,35 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					].map((uid) => ({
 						uid,
 						title: uid,
-						ruleSets: [
-							{
-								uid: `water-present:${uid}`,
-								title: "Water present",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "water",
-											},
-											distance: "any",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: `water-present:${uid}`,
+							title: "Water present",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
 										},
+										distance: "any",
 									},
-									{
-										type: "illumination",
-										min: 1.2,
-									},
-									{
-										type: "time",
-										min: 480,
-										max: 1020,
-									},
-								],
-								not: false,
-							},
-						],
+								},
+								{
+									type: "illumination",
+									min: 1.2,
+								},
+								{
+									type: "time",
+									min: 480,
+									max: 1020,
+								},
+							],
+							not: false,
+						},
 					})),
 				],
 			},
@@ -265,55 +265,55 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			{
 				uid: "condition:" + "water-present",
 				title: "Water arrangement",
-				ruleSets: [
-					{
-						uid: "water-present",
-						title: "Water arrangement",
-						rules: [
-							{
-								type: "pattern",
-								not: false,
-								cells: [
-									{
-										dx: -1,
-										dy: 0,
-										expect: {
-											type: "item",
-											itemUid: "water",
-										},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "water-present",
+					title: "Water arrangement",
+					children: [
+						{
+							type: "pattern",
+							not: false,
+							cells: [
+								{
+									dx: -1,
+									dy: 0,
+									expect: {
+										type: "item",
+										itemUid: "water",
 									},
-									{
-										dx: 1,
-										dy: 0,
-										expect: {
-											type: "item",
-											itemUid: "water",
-										},
+								},
+								{
+									dx: 1,
+									dy: 0,
+									expect: {
+										type: "item",
+										itemUid: "water",
 									},
-									{
-										dx: 0,
-										dy: -1,
-										expect: {
-											type: "group",
-											group: "Water",
-										},
+								},
+								{
+									dx: 0,
+									dy: -1,
+									expect: {
+										type: "group",
+										group: "Water",
 									},
-									{
-										dx: -1,
-										dy: -1,
-										expect: "empty",
-									},
-									{
-										dx: 1,
-										dy: -1,
-										expect: "occupied",
-									},
-								],
-							},
-						],
-						not: false,
-					},
-				],
+								},
+								{
+									dx: -1,
+									dy: -1,
+									expect: "empty",
+								},
+								{
+									dx: 1,
+									dy: -1,
+									expect: "occupied",
+								},
+							],
+						},
+					],
+					not: false,
+				},
 			},
 		],
 		groups: undefined,
@@ -346,7 +346,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				},
 			}),
 		),
-	).rejects.toThrow("items.observer.conditions.2.ruleSets.0.rules.0.cells.0.expect.itemUid");
+	).rejects.toThrow("items.observer.conditions.2.root.children.0.cells.0.expect.itemUid");
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
@@ -537,15 +537,15 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			})),
 	).toEqual([
 		{
-			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.0.expect.itemUid",
+			path: "items.observer.conditions.2.root.children.0.cells.0.expect.itemUid",
 			forceDeletable: false,
 		},
 		{
-			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.1.expect.itemUid",
+			path: "items.observer.conditions.2.root.children.0.cells.1.expect.itemUid",
 			forceDeletable: false,
 		},
 		{
-			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.2.expect.group",
+			path: "items.observer.conditions.2.root.children.0.cells.2.expect.group",
 			forceDeletable: false,
 		},
 	]);
@@ -562,7 +562,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					force,
 				}),
 			),
-		).rejects.toThrow(force ? "force delete does not remove RuleSets" : "still referenced");
+		).rejects.toThrow(
+			force ? "force delete does not remove Condition Rules" : "still referenced",
+		);
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
 	const observerRemoved = await Effect.runPromise(
 		repository.deleteItemFx({

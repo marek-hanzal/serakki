@@ -4,7 +4,6 @@ import { createJobTestConfig, jobTestResources } from "~test/production-job/supp
 import { createMcpHarness, connectMcpClient, jsonToolInputFn } from "../support/createMcpHarness";
 import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
 export const counter = CounterSchema.parse({
@@ -14,10 +13,12 @@ export const counter = CounterSchema.parse({
 	min: 0,
 	max: 10,
 });
-export const ruleSet = RuleSetSchema.parse({
+export const ruleSet = ConditionSchema.shape.root.parse({
+	type: "group" as const,
+	operator: "and" as const,
 	uid: "ready",
 	title: "Ready",
-	rules: [
+	children: [
 		{
 			type: "time",
 			min: 600,
@@ -29,21 +30,21 @@ export const ruleSet = RuleSetSchema.parse({
 export const condition = ConditionSchema.parse({
 	uid: "ready",
 	title: "Ready",
-	ruleSets: [
-		{
-			uid: "ready",
-			title: "Ready",
-			rules: [
-				{
-					type: "time",
-					min: 600,
-					max: 900,
-					not: false,
-				},
-			],
-			not: false,
-		},
-	],
+	root: {
+		type: "group" as const,
+		operator: "and" as const,
+		uid: "ready",
+		title: "Ready",
+		children: [
+			{
+				type: "time",
+				min: 600,
+				max: 900,
+				not: false,
+			},
+		],
+		not: false,
+	},
 });
 
 export const textFn = (result: { content: unknown }) => {
@@ -75,7 +76,10 @@ export const setupFn = async () => {
 		},
 	];
 
-	config.items.water.conditions.push(condition);
+	config.items.water.conditions = [
+		...config.items.water.conditions,
+		condition,
+	];
 	config.items.forge.interval = {
 		intervalMs: 1000,
 		lines: [

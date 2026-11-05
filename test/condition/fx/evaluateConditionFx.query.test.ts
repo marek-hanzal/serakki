@@ -10,7 +10,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { z } from "zod";
 
@@ -121,16 +121,16 @@ const evaluateQueryFx = ({
 				{
 					uid: "query",
 					title: "Query",
-					ruleSets: [
-						RuleSetSchema.parse({
-							uid: "query",
-							title: "Query",
-							rules: [
-								rule,
-							],
-							not: false,
-						}),
-					],
+					root: ConditionSchema.shape.root.parse({
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "query",
+						title: "Query",
+						children: [
+							rule,
+						],
+						not: false,
+					}),
 				},
 			],
 		},

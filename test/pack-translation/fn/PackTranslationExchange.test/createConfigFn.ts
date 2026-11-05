@@ -66,56 +66,56 @@ export const createConfigFn = () => {
 					{
 						uid: "condition:first",
 						title: "First requirement",
-						ruleSets: [
-							{
-								uid: "ruleset:first",
-								title: "First requirements",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("first"),
-										not: false,
-										hint: "Find water",
-									},
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("second"),
-										not: true,
-										hint: "Find water",
-									},
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("second"),
-										not: false,
-										hint: "Find a tool",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:first",
+							title: "First requirements",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("first"),
+									not: false,
+									hint: "Find water",
+								},
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("second"),
+									not: true,
+									hint: "Find water",
+								},
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("second"),
+									not: false,
+									hint: "Find a tool",
+								},
+							],
+							not: false,
+						},
 					},
 					{
-						uid: "condition:" + "ruleset:second",
+						uid: "condition:ruleset:second",
 						title: "Unused requirements",
-						ruleSets: [
-							{
-								uid: "ruleset:second",
-								title: "Unused requirements",
-								rules: [
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: false,
-										hint: "Find water",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:second",
+							title: "Unused requirements",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+									hint: "Find water",
+								},
+							],
+							not: false,
+						},
 					},
 				],
 			},
@@ -125,24 +125,24 @@ export const createConfigFn = () => {
 				conditions: [
 					...timeConditions.conditions,
 					{
-						uid: "condition:" + "ruleset:first",
+						uid: "condition:first",
 						title: "Second local requirements",
-						ruleSets: [
-							{
-								uid: "ruleset:first",
-								title: "Second local requirements",
-								rules: [
-									{
-										type: "time",
-										min: 600,
-										max: 900,
-										not: false,
-										hint: "Find water",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:first",
+							title: "Second local requirements",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+									hint: "Find water",
+								},
+							],
+							not: false,
+						},
 					},
 				],
 			},

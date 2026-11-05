@@ -16,20 +16,20 @@ const referenceCatalog = {
 		{
 			uid: "reference-guard",
 			title: "Reference guard",
-			ruleSets: [
-				{
-					uid: "reference-guard",
-					title: "Reference guard",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							query: queryFn("reference"),
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "reference-guard",
+				title: "Reference guard",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						query: queryFn("reference"),
+					},
+				],
+				not: false,
+			},
 		},
 	],
 };

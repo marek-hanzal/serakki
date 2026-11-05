@@ -336,27 +336,27 @@ describe("interaction interaction origin", () => {
 		config.items.source.conditions.push({
 			uid: "condition:target-at-origin",
 			title: "Receiver at the captured origin",
-			ruleSets: [
-				{
-					uid: "ruleset:target-at-origin",
-					title: "Receiver at the captured origin",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							query: {
-								distance: "self",
-								selector: {
-									type: "item",
-									itemUid: "source",
-								},
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:target-at-origin",
+				title: "Receiver at the captured origin",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						query: {
+							distance: "self",
+							selector: {
+								type: "item",
+								itemUid: "source",
 							},
-							not: false,
 						},
-					],
-					not: false,
-				},
-			],
+						not: false,
+					},
+				],
+				not: false,
+			},
 		});
 		const runtime = Effect.runSync(runInteractionFx(rule, config));
 		expect(runtime.items.find((item) => item.id === "receiver")).toBeUndefined();

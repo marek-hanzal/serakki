@@ -63,27 +63,27 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "condition:fixture:defaultLineVisibility:0:visible",
 					title: "Visibility gate",
-					ruleSets: [
-						{
-							uid: "ruleset:fixture:defaultLineVisibility:0:visible",
-							title: "Visibility gate",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:fixture:defaultLineVisibility:0:visible",
+						title: "Visibility gate",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									not: false,
 								},
-							],
-							not: true,
-						},
-					],
+								not: false,
+							},
+						],
+						not: true,
+					},
 				},
 			],
 		},

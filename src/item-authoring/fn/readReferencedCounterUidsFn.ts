@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
@@ -5,7 +6,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
+import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -22,7 +23,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 	const referenced = new Set<string>();
 	if (remaining.size === 0) return referenced;
 
-	const items: readItemRuleSetSubjectsFn.Definition[] = [
+	const items: readItemConditionSubjectsFn.Definition[] = [
 		draft,
 	];
 	for (const item of config.itemById.values()) {
@@ -71,19 +72,18 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 	};
 	const readRulesFn = (
 		conditions: readonly ConditionSchema.Type[],
-		isSelfFn: (ruleSetUid: string) => boolean,
+		isSelfFn: (conditionUid: string) => boolean,
 	) => {
-		for (const { ruleSets } of conditions)
-			for (const { uid, rules } of ruleSets)
-				for (const rule of rules)
-					if (rule.type === "counter") markFn(rule, () => isSelfFn(uid));
+		for (const { uid, root } of conditions)
+			for (const { node: rule } of readConditionNodesFn(root))
+				if (rule.type === "counter") markFn(rule, () => isSelfFn(uid));
 	};
 	for (const item of items) {
-		readRulesFn(item.conditions, (ruleSetUid) =>
-			readItemRuleSetSubjectsFn({
+		readRulesFn(item.conditions, (conditionUid) =>
+			readItemConditionSubjectsFn({
 				item,
 				items,
-				ruleSetUid,
+				conditionUid,
 			}).some(({ uid }) => uid === draft.uid),
 		);
 		for (const use of readItemLineUsesFn({

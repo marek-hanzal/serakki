@@ -19,20 +19,20 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			{
 				uid: "condition:" + "item-context",
 				title: "Unused",
-				ruleSets: [
-					{
-						uid: "item-context",
-						title: "Unused",
-						rules: [
-							{
-								type: "in-space",
-								spaceUid: "space",
-								not: false,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "item-context",
+					title: "Unused",
+					children: [
+						{
+							type: "in-space",
+							spaceUid: "space",
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 		interval: {
@@ -86,9 +86,8 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			[
 				"conditions",
 				2,
-				"ruleSets",
-				0,
-				"rules",
+				"root",
+				"children",
 				0,
 			],
 			[

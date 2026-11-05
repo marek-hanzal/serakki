@@ -40,26 +40,26 @@ it("gates the selected interaction with its author's Self without falling throug
 				ConditionSchema.parse({
 					uid: "author",
 					title: "Author",
-					ruleSets: [
-						{
-							uid: "author-group",
-							title: "Author",
-							rules: [
-								{
-									type: "range",
-									min: blocked ? 2 : 1,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "source",
-										},
-										distance: "self",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "author-group",
+						title: "Author",
+						children: [
+							{
+								type: "range",
+								min: blocked ? 2 : 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "source",
 									},
-									hint: "Author gate blocks.",
+									distance: "self",
 								},
-							],
-						},
-					],
+								hint: "Author gate blocks.",
+							},
+						],
+					},
 				}),
 			);
 			const observed = Effect.runSync(

@@ -229,7 +229,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Time-fact Rules using this atmosphere: ${rules.length}`,
 						...rules.map(
 							(entry) =>
-								`- ${entry.ownerKind} ${entry.ownerTitle} [${entry.ownerUid}], RuleSet ${entry.ruleSetTitle} [${entry.ruleSetUid}], Rule ${entry.ruleIndex + 1}`,
+								`- ${entry.ownerKind} ${entry.ownerTitle} [${entry.ownerUid}], ${entry.ruleSetUid === undefined ? "Condition" : "Group"} ${entry.ruleSetTitle} [${entry.ruleSetUid ?? entry.conditionUid}], Rule ${entry.ruleIndex + 1}`,
 						),
 					].join("\n");
 				}),

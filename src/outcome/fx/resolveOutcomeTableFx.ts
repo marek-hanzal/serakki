@@ -88,6 +88,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 				},
 				(block) =>
 					evaluateConditionGateFx({
+						explain: false,
 						definitions,
 						origin,
 						conditionUid: block.available,
@@ -193,6 +194,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 									if (
 										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
 											conditionUid: outcome.available,
@@ -276,6 +278,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 									if (
 										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
 											conditionUid: outcome.available,
@@ -336,6 +339,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 									if (
 										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
 											conditionUid: outcome.available,

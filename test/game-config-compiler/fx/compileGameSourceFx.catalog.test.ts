@@ -24,42 +24,42 @@ describe("compiled Item catalog admission", () => {
 				{
 					uid: "water-ready",
 					title: "Water ready",
-					ruleSets: [
-						{
-							uid: "missing-water",
-							title: "Missing water",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "any",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "missing-water",
+						title: "Missing water",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									not: true,
-									hint: "Water is ready.",
+									distance: "any",
 								},
-								{
-									type: "illumination",
-									min: 0.15,
-									max: 2.5,
-									not: false,
-									hint: "Bring a lamp closer.",
-								},
-								{
-									type: "time",
-									min: 1320,
-									max: 300,
-									not: true,
-									hint: "Daylight has returned.",
-								},
-							],
-							not: true,
-						},
-					],
+								not: true,
+								hint: "Water is ready.",
+							},
+							{
+								type: "illumination",
+								min: 0.15,
+								max: 2.5,
+								not: false,
+								hint: "Bring a lamp closer.",
+							},
+							{
+								type: "time",
+								min: 1320,
+								max: 300,
+								not: true,
+								hint: "Daylight has returned.",
+							},
+						],
+						not: true,
+					},
 				},
 			],
 

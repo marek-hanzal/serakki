@@ -1048,85 +1048,20 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		'[data-ui="ProductionFields"] [data-action="edit condition available"]',
 	);
 	if (openAvailable === null) throw new Error("Missing Production Available editor.");
-	await act(async () => openAvailable.click());
-	expect(
-		container.querySelector('[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"]'),
-	).not.toBeNull();
-	expect(
-		container.querySelector(
-			'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"]',
-		),
-	).toBeNull();
-	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-ui-index="0"] [data-action^="edit"]',
-			)!
-			.click(),
-	);
-	const sharedName = container.querySelector<HTMLInputElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"] input',
-	);
-	if (sharedName === null) throw new Error("Missing shared Condition.");
-	await changeInput(sharedName, "Shared permission");
-	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(
-		session?.form.state.values.production?.lines.map((production) => production.available),
-	).toEqual([
-		"condition:daytime",
-	]);
-	expect(session?.form.state.values.conditions[0].uid).toBe(configured.conditions[0].uid);
-	const addCondition = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-ui="StudioCollectionAdd"]',
-	);
-	if (addCondition === null) throw new Error("Missing Create Condition.");
-	const staleSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-	if (staleSetter === undefined) throw new Error("Missing native input setter.");
-	await act(async () => {
-		addCondition.click();
-		staleSetter.call(sharedName, "Retired edit");
-		sharedName.dispatchEvent(
-			new Event("input", {
-				bubbles: true,
-			}),
+	const rulesPanel =
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Rules"] > fieldset[data-ui-present="true"]';
+	const chooseTimeRuleFn = async () => {
+		const choice = container.querySelector<HTMLButtonElement>(
+			`${rulesPanel} [data-action="choose time of day range"]`,
 		);
-	});
-	expect(session?.form.state.values.conditions[0].title).toBe("Shared permission");
-	expect(session?.form.state.values.conditions.at(-1)?.title).toBe("");
-	const conditionName = container.querySelector<HTMLInputElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"] input',
-	);
-	if (conditionName === null) throw new Error("Missing Condition name.");
-	await changeInput(conditionName, "Draft permission");
-	const conditions = session?.form.state.values.conditions;
-	const conditionIndex = (conditions?.length ?? 0) - 1;
-	const conditionUid = conditions?.[conditionIndex]?.uid;
-	if (session === undefined || conditionUid === undefined)
-		throw new Error("Missing draft Condition.");
-	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
-	await act(async () =>
-		session?.form.setFieldValue(`conditions[${conditionIndex}].ruleSets`, [
-			{
-				...structuredClone(configured.conditions[0].ruleSets[0]),
-				uid: "draft-permission-group",
-				not: false,
-			},
-		]),
-	);
-	expect(state.saveItem).not.toHaveBeenCalled();
-	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
-	await renderSection(<Probe section="production" />, "production");
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-action^="edit "]',
-			)!
-			.click(),
-	);
+		if (choice === null) throw new Error("Missing direct Rule creation.");
+		await act(async () => choice.click());
+	};
+	await act(async () => openAvailable.click());
+	expect(container.querySelector(`${rulesPanel} [data-ui="ConditionTree"]`)).not.toBeNull();
+	expect(container.querySelector('[data-ui-title="Conditions"]')).toBeNull();
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	expect(session?.form.state.values.production?.lines[0].available).toBe("condition:daytime");
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -1135,19 +1070,34 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			.click(),
 	);
 	expect(session?.form.state.values.production?.lines[0].available).toBeUndefined();
+	await act(async () => openAvailable.click());
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	await chooseTimeRuleFn();
+	const firstDraftUid = session?.form.state.values.production?.lines[0].available;
+	expect(firstDraftUid).toBeTruthy();
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="ProductionFields"] [data-action="edit condition available"]',
+				'[data-ui="ProductionFields"] [data-action="clear condition available"]',
 			)!
 			.click(),
 	);
-	const option = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
+	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
+		false,
 	);
-	if (option === null) throw new Error("Missing unsaved local Condition row.");
-	await act(async () => option.click());
-	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
+	await act(async () => openAvailable.click());
+	await chooseTimeRuleFn();
+	const conditionUid = session?.form.state.values.production?.lines[0].available;
+	if (session === undefined || conditionUid === undefined)
+		throw new Error("Missing draft Condition.");
+	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
+	expect(session.form.state.values.conditions.at(-1)).toMatchObject({
+		uid: conditionUid,
+		root: {
+			type: "time",
+		},
+	});
+	expect(container.querySelector('[data-ui="RuleFields"]')).not.toBeNull();
 	expect(state.saveItem).not.toHaveBeenCalled();
 	await renderSection(<ItemCountersControl />, "identity");
 	await act(async () =>
@@ -1189,42 +1139,26 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	}
 	expect((configured.counters ?? []).some(({ uid }) => uid === counterUid)).toBe(false);
 	await act(async () =>
-		session?.form.setFieldValue("conditions[0].ruleSets[0].rules", [
-			{
-				type: "counter",
-				target: {
-					type: "self",
-				},
-				counterUid: "",
-				min: 1,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
+		session?.form.setFieldValue("conditions[0].root", {
+			type: "counter",
+			target: {
+				type: "self",
 			},
-		]),
+			counterUid: "",
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+			not: false,
+		}),
 	);
 	await renderSection(<Probe section="conditions" />, "conditions");
-	for (const [action, title] of [
-		[
-			"open condition rule groups",
-			"Rule groups",
-		],
-		[
-			"open group rules",
-			"Rules",
-		],
-	]) {
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.click(),
-		);
-		await act(async () =>
-			container
-				.querySelector<HTMLButtonElement>(
-					`[data-ui="StudioCollectionPanel"][data-ui-title="${title}"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"] button[data-action^="edit "]`,
-				)!
-				.click(),
-		);
-	}
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ConditionTree"] [data-action^="edit counter"]',
+			)!
+			.click(),
+	);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>('[data-action="open counter selection"]')!
@@ -1235,7 +1169,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
-	expect(session.form.state.values.conditions[0].ruleSets[0].rules[0]).toMatchObject({
+	expect(session.form.state.values.conditions[0].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
@@ -1278,10 +1212,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(trash.disabled).toBe(true);
 	await act(async () => trash.click());
 	expect(session.form.state.values.counters[0]?.uid).toBe(counterUid);
-	const rules = session.form.state.values.conditions[0].ruleSets[0].rules;
-	await act(async () => session?.form.setFieldValue("conditions[0].ruleSets[0].rules", []));
+	const counterRule = session.form.state.values.conditions[0].root;
+	await act(async () =>
+		session?.form.setFieldValue("conditions[0].root", configured.conditions[0].root),
+	);
 	expect(trash.disabled).toBe(false);
-	await act(async () => session?.form.setFieldValue("conditions[0].ruleSets[0].rules", rules));
+	await act(async () => session?.form.setFieldValue("conditions[0].root", counterRule));
 	expect(trash.disabled).toBe(true);
 
 	await renderSection(<Probe section="reactions" />, "reactions");
@@ -1307,11 +1243,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			)!
 			.click(),
 	);
-	const reactionCondition = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
-	);
-	if (reactionCondition === null) throw new Error("Missing Reaction Condition row.");
-	await act(async () => reactionCondition.click());
+	await chooseTimeRuleFn();
+	const reactionConditionUid = session.form.state.values.reactions[0].conditionUid;
+	expect(reactionConditionUid).not.toBe(conditionUid);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -1344,23 +1278,19 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			)!
 			.click(),
 	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
-			)!
-			.click(),
-	);
+	await chooseTimeRuleFn();
+	const reactionLineConditionUid = session.form.state.values.reactions[0].lines[0].available;
+	expect(reactionLineConditionUid).not.toBe(reactionConditionUid);
 	expect(session.form.state.values.reactions).toEqual([
 		{
 			uid: reactionUid,
 			title: "Respond to permission",
-			conditionUid,
+			conditionUid: reactionConditionUid,
 			lines: [
 				{
 					line: reactionLine,
 					weight: 4,
-					available: conditionUid,
+					available: reactionLineConditionUid,
 				},
 			],
 		},
@@ -1420,7 +1350,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
-	).toBe("Draft permission");
+	).toBe("Time of day range");
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
 		available: conditionUid,
@@ -1441,7 +1371,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			max: 10,
 		}),
 	]);
-	expect(saved.conditions[0].ruleSets[0].rules[0]).toMatchObject({
+	expect(saved.conditions[0].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
@@ -1449,7 +1379,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		{
 			uid: reactionUid,
 			title: "Respond to permission",
-			conditionUid,
+			conditionUid: reactionConditionUid,
 			lines: [
 				{
 					line: {
@@ -1457,7 +1387,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 						description: undefined,
 					},
 					weight: 4,
-					available: conditionUid,
+					available: reactionLineConditionUid,
 				},
 			],
 		},

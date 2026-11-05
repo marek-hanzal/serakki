@@ -31,25 +31,23 @@ const readLineConditionUidsFn = (line: {
 		]),
 	].filter((uid) => uid !== undefined);
 
-export namespace readItemRuleSetSubjectsFn {
+export namespace readItemConditionSubjectsFn {
 	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
 		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters">;
 }
 
 /** A shared predicate may bind Self to several definitions; every authored use must be valid. */
-export const readItemRuleSetSubjectsFn = <Item extends readItemRuleSetSubjectsFn.Definition>({
+export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjectsFn.Definition>({
 	item,
 	items,
-	ruleSetUid,
+	conditionUid,
 }: {
 	readonly item: Item;
 	readonly items: readonly Item[];
-	readonly ruleSetUid: string;
+	readonly conditionUid: string;
 }): readonly Item[] => {
 	const subjects = new Map<string, Item>();
-	for (const condition of item.conditions.filter(({ ruleSets }) =>
-		ruleSets.some(({ uid }) => uid === ruleSetUid),
-	)) {
+	for (const condition of item.conditions.filter(({ uid }) => uid === conditionUid)) {
 		const bound: Item[] = [];
 		for (const use of readItemLineUsesFn({
 			item,

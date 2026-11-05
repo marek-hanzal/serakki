@@ -72,6 +72,7 @@ const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 		const visible =
 			line.type !== "production" ||
 			(yield* evaluateConditionGateFx({
+				explain: false,
 				definitions: owner.item,
 				conditionUid: line.visible,
 				origin,

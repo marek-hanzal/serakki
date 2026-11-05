@@ -25,60 +25,60 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				{
 					uid: "condition:" + "members",
 					title: "Members",
-					ruleSets: [
-						{
-							uid: "members",
-							title: "Members",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									query: {
-										selector,
-										distance: "spaces",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "members",
+						title: "Members",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								query: {
+									selector,
+									distance: "spaces",
+								},
+							},
+							{
+								type: "pattern",
+								not: true,
+								cells: [
+									{
+										dx: -1,
+										dy: 0,
+										expect: {
+											type: "item",
+											itemUid: "B",
+										},
 									},
-								},
-								{
-									type: "pattern",
-									not: true,
-									cells: [
-										{
-											dx: -1,
-											dy: 0,
-											expect: {
-												type: "item",
-												itemUid: "B",
-											},
+									{
+										dx: 1,
+										dy: 0,
+										expect: {
+											type: "item",
+											itemUid: "B",
 										},
-										{
-											dx: 1,
-											dy: 0,
-											expect: {
-												type: "item",
-												itemUid: "B",
-											},
-										},
-										{
-											dx: 0,
-											dy: -1,
-											expect: selector,
-										},
-										{
-											dx: -1,
-											dy: -1,
-											expect: "empty",
-										},
-										{
-											dx: 1,
-											dy: -1,
-											expect: "occupied",
-										},
-									],
-								},
-							],
-							not: false,
-						},
-					],
+									},
+									{
+										dx: 0,
+										dy: -1,
+										expect: selector,
+									},
+									{
+										dx: -1,
+										dy: -1,
+										expect: "empty",
+									},
+									{
+										dx: 1,
+										dy: -1,
+										expect: "occupied",
+									},
+								],
+							},
+						],
+						not: false,
+					},
 				},
 			],
 			production: {
@@ -237,25 +237,25 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	).toEqual([
 		{
 			to: "item:B",
-			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.0.expect.itemUid",
+			source: "items.A.conditions.0.root.children.1.cells.0.expect.itemUid",
 			dx: -1,
 			dy: 0,
 		},
 		{
 			to: "item:B",
-			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.1.expect.itemUid",
+			source: "items.A.conditions.0.root.children.1.cells.1.expect.itemUid",
 			dx: 1,
 			dy: 0,
 		},
 		{
 			to: "item:B",
-			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.2.expect.group",
+			source: "items.A.conditions.0.root.children.1.cells.2.expect.group",
 			dx: 0,
 			dy: -1,
 		},
 		{
 			to: "item:C",
-			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.2.expect.group",
+			source: "items.A.conditions.0.root.children.1.cells.2.expect.group",
 			dx: 0,
 			dy: -1,
 		},

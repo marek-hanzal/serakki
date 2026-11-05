@@ -24,48 +24,48 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 					{
 						uid: "global",
 						title: "Global marker",
-						ruleSets: [
-							{
-								uid: "scope",
-								title: "Marker scopes",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker", "spaces"),
-									},
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker", "any"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "scope",
+							title: "Marker scopes",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker", "spaces"),
+								},
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker", "any"),
+								},
+							],
+							not: false,
+						},
 					},
 					{
 						uid: "local",
 						title: "Local marker",
-						ruleSets: [
-							{
-								uid: "scope:2:0",
-								title: "Marker scopes",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker", "spaces"),
-									},
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker", "any"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "scope:2:0",
+							title: "Marker scopes",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker", "spaces"),
+								},
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker", "any"),
+								},
+							],
+							not: false,
+						},
 					},
 				],
 

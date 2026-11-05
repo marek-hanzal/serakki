@@ -13,7 +13,7 @@ export const createProjectFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	baseline: ProjectFormSchema.Type,
 ) =>
-	z.custom<ProjectFormSchema.Type>().transform((draftValue, context) => {
+	z.custom<ProjectFormSchema.Draft>().transform((draftValue, context) => {
 		const parsed = ProjectFormSchema.safeParse(draftValue);
 		if (!parsed.success) {
 			for (const issue of parsed.error.issues)

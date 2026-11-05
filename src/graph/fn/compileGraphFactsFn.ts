@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
@@ -9,7 +10,7 @@ import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
-import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
+import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -335,7 +336,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.exhaustive();
 	const logicNodeFn = (
-		kind: "ruleset" | "condition" | "counter",
+		kind: "condition" | "counter",
 		ownerUid: string,
 		uid: string,
 		source: Source,
@@ -356,27 +357,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		});
 		if (nodes.has(id)) return id;
 		const field = {
-			ruleset: "ruleSets",
 			condition: "conditions",
 			counter: "counters",
 		}[kind];
 		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
 		const definition = ownerKind === "space" ? spaces.get(ownerUid) : item;
 		const entries = match(kind)
-			.with("ruleset", () => definition?.conditions.flatMap(({ ruleSets }) => ruleSets))
 			.with("condition", () => definition?.conditions)
 			.with("counter", () => item?.counters)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
 		const entry = entries?.[index];
-		const conditionIndex =
-			definition?.conditions.findIndex(({ ruleSets }) =>
-				ruleSets.some((group) => group.uid === uid),
-			) ?? -1;
-		const ruleSetIndex =
-			definition?.conditions[conditionIndex]?.ruleSets.findIndex(
-				(group) => group.uid === uid,
-			) ?? -1;
 		nodes.set(id, {
 			id,
 			kind,
@@ -399,17 +390,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 										"items",
 										ownerUid,
 									]),
-							...(kind === "ruleset"
-								? [
-										"conditions",
-										conditionIndex,
-										"ruleSets",
-										ruleSetIndex,
-									]
-								: [
-										field,
-										index,
-									]),
+							field,
+							index,
 						],
 		});
 		return id;
@@ -1718,280 +1700,253 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 			}
 		}
-		for (const [conditionIndex, condition] of definition.conditions.entries())
-			for (const [index, ruleSet] of condition.ruleSets.entries()) {
-				const owner = logicNodeFn(
-					"ruleset",
-					definition.uid,
-					ruleSet.uid,
-					[
-						...base,
-						"conditions",
-						conditionIndex,
-						"ruleSets",
-						index,
-					],
-					ownerKind,
-				);
-				for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-					match(rule)
-						.with(
-							{
-								type: "in-space",
-							},
-							({ spaceUid, not }) => {
-								const source = [
-									...base,
-									"conditions",
-									conditionIndex,
-									"ruleSets",
-									index,
-									"rules",
-									ruleIndex,
-									"spaceUid",
-								];
-								edgeFn(
-									owner,
-									nodeFn("space", spaceUid, source),
-									"rule-space",
-									source,
-									undefined,
-									{
-										not,
-										ruleIndex,
-									},
-								);
-							},
-						)
-						.with(
-							{
-								type: "time-fact",
-							},
-							({ atmosphereUid, fact, not }) => {
-								const source = [
-									...base,
-									"conditions",
-									conditionIndex,
-									"ruleSets",
-									index,
-									"rules",
-									ruleIndex,
-									"atmosphereUid",
-								];
-								edgeFn(
-									owner,
-									nodeFn("atmosphere", atmosphereUid, source),
-									"rule-atmosphere",
-									source,
-									undefined,
-									{
-										not,
-										ruleIndex,
-										timeFact: fact,
-									},
-								);
-							},
-						)
-						.otherwise(() => undefined);
-					if (
-						isMatching(
-							{
-								type: "counter",
-							},
-							rule,
-						)
-					) {
-						const source = [
-							...base,
-							"conditions",
-							conditionIndex,
-							"ruleSets",
-							index,
-							"rules",
-							ruleIndex,
-						];
-						const counterOwnerUids = match(rule.target)
-							.with(
+		const ownerIdentity =
+			ownerKind === "space"
+				? {
+						ownerSpaceUid: definition.uid,
+					}
+				: {
+						ownerItemUid: definition.uid,
+					};
+		for (const [conditionIndex, condition] of definition.conditions.entries()) {
+			const conditionPath = [
+				...base,
+				"conditions",
+				conditionIndex,
+			];
+			const conditionNode = logicNodeFn(
+				"condition",
+				definition.uid,
+				condition.uid,
+				conditionPath,
+				ownerKind,
+			);
+			for (const {
+				node: rule,
+				path: nodePath,
+				parent,
+				index: ruleIndex,
+			} of readConditionNodesFn(condition.root)) {
+				const rulePath = [
+					...conditionPath,
+					...nodePath,
+				];
+				if (rule.type === "group") {
+					const groupId = readGraphLogicIdFn({
+						kind: "ruleset",
+						...ownerIdentity,
+						uid: rule.uid,
+					});
+					nodes.set(groupId, {
+						id: groupId,
+						kind: "ruleset",
+						...ownerIdentity,
+						localUid: rule.uid,
+						title: rule.title || rule.operator.toUpperCase(),
+						missing: false,
+						source: rulePath,
+					});
+					edgeFn(conditionNode, groupId, "condition-ruleset", rulePath, undefined, {
+						not: rule.not ?? false,
+					});
+					continue;
+				}
+				const owner =
+					parent === undefined
+						? conditionNode
+						: readGraphLogicIdFn({
+								kind: "ruleset",
+								...ownerIdentity,
+								uid: parent.uid,
+							});
+				match(rule)
+					.with(
+						{
+							type: "in-space",
+						},
+						({ spaceUid, not }) => {
+							const source = [
+								...rulePath,
+								"spaceUid",
+							];
+							edgeFn(
+								owner,
+								nodeFn("space", spaceUid, source),
+								"rule-space",
+								source,
+								undefined,
 								{
-									type: "self",
+									not,
+									ruleIndex,
 								},
-								() =>
-									authoredItem === undefined
-										? []
-										: readItemRuleSetSubjectsFn({
-												item: authoredItem,
-												items: [
-													...config.itemById.values(),
-												],
-												ruleSetUid: ruleSet.uid,
-											}).map(({ uid }) => uid),
-							)
-							.with(
+							);
+						},
+					)
+					.with(
+						{
+							type: "time-fact",
+						},
+						({ atmosphereUid, fact, not }) => {
+							const source = [
+								...rulePath,
+								"atmosphereUid",
+							];
+							edgeFn(
+								owner,
+								nodeFn("atmosphere", atmosphereUid, source),
+								"rule-atmosphere",
+								source,
+								undefined,
+								{
+									not,
+									ruleIndex,
+									timeFact: fact,
+								},
+							);
+						},
+					)
+					.otherwise(() => undefined);
+				if (
+					isMatching(
+						{
+							type: "counter",
+						},
+						rule,
+					)
+				) {
+					const source = [
+						...rulePath,
+					];
+					const counterOwnerUids = match(rule.target)
+						.with(
+							{
+								type: "self",
+							},
+							() =>
+								authoredItem === undefined
+									? []
+									: readItemConditionSubjectsFn({
+											item: authoredItem,
+											items: [
+												...config.itemById.values(),
+											],
+											conditionUid: condition.uid,
+										}).map(({ uid }) => uid),
+						)
+						.with(
+							{
+								type: "query",
+							},
+							({ query }) => [
+								query.selector.itemUid,
+							],
+						)
+						.exhaustive();
+					const counterSource = [
+						...source,
+						"counterUid",
+					];
+					for (const counterOwnerUid of counterOwnerUids) {
+						edgeFn(
+							owner,
+							logicNodeFn("counter", counterOwnerUid, rule.counterUid, counterSource),
+							"rule-counter",
+							counterSource,
+							undefined,
+							{
+								not: rule.not,
+								ruleIndex,
+								counterRule: rule,
+							},
+						);
+						if (
+							isMatching(
 								{
 									type: "query",
 								},
-								({ query }) => [
-									query.selector.itemUid,
-								],
+								rule.target,
 							)
-							.exhaustive();
-						const counterSource = [
-							...source,
-							"counterUid",
-						];
-						for (const counterOwnerUid of counterOwnerUids) {
+						) {
+							const querySource = [
+								...source,
+								"target",
+								"query",
+								"selector",
+								"itemUid",
+							];
 							edgeFn(
 								owner,
-								logicNodeFn(
-									"counter",
-									counterOwnerUid,
-									rule.counterUid,
-									counterSource,
-								),
-								"rule-counter",
-								counterSource,
+								nodeFn("item", counterOwnerUid, querySource),
+								"rule-reference",
+								querySource,
 								undefined,
 								{
 									not: rule.not,
 									ruleIndex,
 									counterRule: rule,
+									boardLocal: true,
 								},
 							);
-							if (
-								isMatching(
-									{
-										type: "query",
-									},
-									rule.target,
-								)
-							) {
-								const querySource = [
-									...source,
-									"target",
-									"query",
-									"selector",
-									"itemUid",
-								];
-								edgeFn(
-									owner,
-									nodeFn("item", counterOwnerUid, querySource),
-									"rule-reference",
-									querySource,
-									undefined,
-									{
-										not: rule.not,
-										ruleIndex,
-										counterRule: rule,
-										boardLocal: true,
-									},
-								);
-							}
 						}
-						continue;
 					}
-					match(rule)
-						.with(
-							{
-								type: "pattern",
-							},
-							(rule) => {
-								for (const [cellIndex, cell] of rule.cells.entries())
-									match(cell.expect)
-										.with("empty", "occupied", () => undefined)
-										.otherwise((selector) => {
-											const source = selectorSourceFn(selector, [
-												...base,
-												"conditions",
-												conditionIndex,
-												"ruleSets",
-												index,
-												"rules",
-												ruleIndex,
-												"cells",
-												cellIndex,
-												"expect",
-											]);
-											for (const selected of selectorNodesFn(
-												selector,
-												source,
-											))
-												edgeFn(
-													owner,
-													selected,
-													"rule-reference",
-													source,
-													undefined,
-													{
-														patternCell: cell,
-														selector,
-														not: rule.not,
-														ruleIndex,
-														boardLocal: true,
-													},
-												);
-										});
-							},
-						)
-						.otherwise(() => undefined);
-					if (
-						!isMatching(
-							{
-								query: P.any,
-							},
-							rule,
-						)
-					)
-						continue;
-					const source = selectorSourceFn(rule.query.selector, [
-						...base,
-						"conditions",
-						conditionIndex,
-						"ruleSets",
-						index,
-						"rules",
-						ruleIndex,
-						"query",
-						"selector",
-					]);
-					for (const selected of selectorNodesFn(rule.query.selector, source))
-						edgeFn(owner, selected, "rule-reference", source, undefined, {
-							condition: rule,
-							selector: rule.query.selector,
-							not: rule.not,
-							boardLocal: rule.query.distance !== "spaces",
-						});
+					continue;
 				}
-			}
-		for (const [index, condition] of definition.conditions.entries()) {
-			const owner = logicNodeFn(
-				"condition",
-				definition.uid,
-				condition.uid,
-				[
-					...base,
-					"conditions",
-					index,
-				],
-				ownerKind,
-			);
-			for (const [groupIndex, group] of condition.ruleSets.entries()) {
-				const source = [
-					...base,
-					"conditions",
-					index,
-					"ruleSets",
-					groupIndex,
-				];
-				edgeFn(
-					owner,
-					logicNodeFn("ruleset", definition.uid, group.uid, source, ownerKind),
-					"condition-ruleset",
-					source,
-					undefined,
-					{
-						not: group.not,
-					},
-				);
+				match(rule)
+					.with(
+						{
+							type: "pattern",
+						},
+						(rule) => {
+							for (const [cellIndex, cell] of rule.cells.entries())
+								match(cell.expect)
+									.with("empty", "occupied", () => undefined)
+									.otherwise((selector) => {
+										const source = selectorSourceFn(selector, [
+											...rulePath,
+											"cells",
+											cellIndex,
+											"expect",
+										]);
+										for (const selected of selectorNodesFn(selector, source))
+											edgeFn(
+												owner,
+												selected,
+												"rule-reference",
+												source,
+												undefined,
+												{
+													patternCell: cell,
+													selector,
+													not: rule.not,
+													ruleIndex,
+													boardLocal: true,
+												},
+											);
+									});
+						},
+					)
+					.otherwise(() => undefined);
+				if (
+					!isMatching(
+						{
+							query: P.any,
+						},
+						rule,
+					)
+				)
+					continue;
+				const source = selectorSourceFn(rule.query.selector, [
+					...rulePath,
+					"query",
+					"selector",
+				]);
+				for (const selected of selectorNodesFn(rule.query.selector, source))
+					edgeFn(owner, selected, "rule-reference", source, undefined, {
+						condition: rule,
+						selector: rule.query.selector,
+						not: rule.not,
+						boardLocal: rule.query.distance !== "spaces",
+					});
 			}
 		}
 	};

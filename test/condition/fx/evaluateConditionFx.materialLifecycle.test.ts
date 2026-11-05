@@ -99,21 +99,21 @@ it.each([
 						{
 							uid: "condition:material-present",
 							title: "enable gate",
-							ruleSets: [
-								{
-									uid: "ruleset:material-present",
-									title: "enable gate",
-									rules: [
-										{
-											type: "range",
-											min: 1,
-											query,
-											not: false,
-										},
-									],
-									not: false,
-								},
-							],
+							root: {
+								type: "group" as const,
+								operator: "and" as const,
+								uid: "ruleset:material-present",
+								title: "enable gate",
+								children: [
+									{
+										type: "range",
+										min: 1,
+										query,
+										not: false,
+									},
+								],
+								not: false,
+							},
 						},
 					],
 				},

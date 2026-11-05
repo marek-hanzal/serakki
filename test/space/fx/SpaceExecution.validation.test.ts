@@ -27,20 +27,20 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 					{
 						uid: "invalid",
 						title: "Invalid",
-						ruleSets: [
-							{
-								uid: "invalid",
-								title: "Invalid",
-								not: false,
-								rules: [
-									{
-										type: "in-space" as const,
-										spaceUid: "room",
-										not: false,
-									},
-								],
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "invalid",
+							title: "Invalid",
+							not: false,
+							children: [
+								{
+									type: "in-space" as const,
+									spaceUid: "room",
+									not: false,
+								},
+							],
+						},
 					},
 				],
 				interval: {
@@ -96,9 +96,8 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								definitionPath: [
 									"conditions",
 									original.conditions.length,
-									"ruleSets",
-									0,
-									"rules",
+									"root",
+									"children",
 									0,
 								],
 							}),

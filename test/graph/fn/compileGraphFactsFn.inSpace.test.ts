@@ -7,9 +7,11 @@ import { configFn, itemFn } from "./compileGraphFactsFn.test/fixtures";
 
 it("preserves repeated Item Rule definition references without creating Item dependencies or operations", () => {
 	const ruleSet = {
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "room",
 		title: "Room",
-		rules: [
+		children: [
 			{
 				type: "in-space",
 				spaceUid: "home",
@@ -28,9 +30,7 @@ it("preserves repeated Item Rule definition references without creating Item dep
 				{
 					uid: "condition:check",
 					title: "Check",
-					ruleSets: [
-						ruleSet,
-					],
+					root: ruleSet,
 				},
 			],
 		}),
@@ -49,7 +49,7 @@ it("preserves repeated Item Rule definition references without creating Item dep
 			],
 		],
 	] as const) {
-		for (const [ruleIndex, rule] of ruleSet.rules.entries())
+		for (const [ruleIndex, rule] of ruleSet.children.entries())
 			expect(references).toContainEqual(
 				expect.objectContaining({
 					from: readGraphLogicIdFn({
@@ -62,9 +62,8 @@ it("preserves repeated Item Rule definition references without creating Item dep
 						...prefix,
 						"conditions",
 						0,
-						"ruleSets",
-						0,
-						"rules",
+						"root",
+						"children",
 						ruleIndex,
 						"spaceUid",
 					],

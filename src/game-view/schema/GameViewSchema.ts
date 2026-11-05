@@ -100,7 +100,7 @@ const boardSchema = z
 const ruleHintSchema = z
 	.object({
 		hint: z.string(),
-		ruleSetUid: IdSchema,
+		conditionUid: IdSchema,
 	})
 	.strict();
 

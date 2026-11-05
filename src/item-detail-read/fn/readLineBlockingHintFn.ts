@@ -4,11 +4,11 @@ import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGa
 export namespace readLineBlockingHintFn {
 	export interface Result {
 		readonly hint: string;
-		readonly ruleSetUid: IdSchema.Type;
+		readonly conditionUid: IdSchema.Type;
 	}
 }
 
-/** Hidden Lines have no hint; an unmet availability Condition keeps its RuleSet identity. */
+/** Hidden Lines have no hint; an unmet availability Condition identifies its Condition. */
 export const readLineBlockingHintFn = ({
 	gate,
 	visible,
@@ -21,6 +21,6 @@ export const readLineBlockingHintFn = ({
 		? undefined
 		: {
 				hint: gate.hint,
-				ruleSetUid: gate.ruleSetUid,
+				conditionUid: gate.conditionUid,
 			};
 };

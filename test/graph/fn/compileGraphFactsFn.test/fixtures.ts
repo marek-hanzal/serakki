@@ -247,14 +247,14 @@ export const adversarialConfigFn = () => {
 					].map(({ uid, rules }) => ({
 						uid,
 						title: uid,
-						ruleSets: [
-							{
-								uid,
-								title: uid,
-								rules,
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid,
+							title: uid,
+							children: rules,
+							not: false,
+						},
 					})),
 				],
 

@@ -15,11 +15,11 @@ function jsonDocument(response) {
 
 ## Reusable logic catalogues
 
-Hint: item_section_read edit_item_sections ruleSets conditions embedded influences local owner UID
+Hint: item_section_read edit_item_sections root conditions embedded influences local owner UID
 
-Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, revision, section, uid?, value }`. Inspect registered `RuleSchema`, `RuleSetSchema`, `ConditionSchema` and `InfluenceSchema` with `schema`, then use `edit_item_sections` to change one local definition and its uses together; replace `counters` or `production.lines` records to edit their embedded Influences. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
+Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, revision, section, uid?, value }`. Inspect registered `RuleSchema`, `ConditionGroupSchema`, `ConditionSchema` and `InfluenceSchema` with `schema`, then use `edit_item_sections` to change one local definition and its uses together; replace `counters` or `production.lines` records to edit their embedded Influences. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
 
-Anonymous Rules combine with AND inside a named RuleSet. A named Condition embeds complete RuleSets with OR; each group has independent whole-group NOT after primitive NOT and AND. There is no Item/Space root RuleSet catalogue. Group UIDs are unique across the owner's Conditions, preserving existing Graph and hint identity. An Influence references a Condition on that same Item. Every gate resolves on its owning Item. Influence objects live inside one Production row or Counter, with UIDs local to that exact consumer; equal UIDs elsewhere are unrelated. Each Rule has one optional `hint` explaining a blocking requirement; primitive/group NOT uses that same authored hint. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
+A named Condition stores one `root` Rule or a group `{ type: "group", uid, title, operator, not?, children }`. A group combines ordered, nonempty children with `and` or `or`, and may contain further groups. Group and primitive NOT apply to their own results. Group UIDs are unique across the owner's Conditions. An Influence references a Condition on that same Item. Every gate resolves on its owning Item. Influence objects live inside one Production row or Counter, with UIDs local to that exact consumer; equal UIDs elsewhere are unrelated. Each Rule has one optional `hint` explaining a blocking requirement; primitive/group NOT uses that same authored hint. Rule queries may reference other Items. Missing local references reject before publication. A Rule on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
 
 ## Focused Item sections and atomic bindings
 
@@ -51,16 +51,14 @@ if (response.isError) throw new Error('Counter edit failed');
 const revision = response.structuredContent.revision;
 ```
 
-Create a Condition and its RuleSet and attach it to an existing Production in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item and bind `requiredItemUid` from the project. Production UIDs still follow canonical project uniqueness.
+Create a Condition and attach it to an existing Production in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item and bind `requiredItemUid` from the project. Production UIDs still follow canonical project uniqueness.
 
 ```js
 await edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations: [
   { operation: 'replace', section: 'production.lines', value: { ...production, available: 'condition:ready' } },
   { operation: 'create', section: 'conditions', value: {
-    uid: 'condition:ready', title: 'Ready', ruleSets: [{
-      uid: 'ruleset:ready', title: 'Ready', not: false,
-      rules: [{ type: 'range', query: { selector: { type: 'item', itemUid: requiredItemUid }, distance: 'any' }, min: 1, not: false }]
-    }]
+    uid: 'condition:ready', title: 'Ready',
+    root: { type: 'range', query: { selector: { type: 'item', itemUid: requiredItemUid }, distance: 'any' }, min: 1 }
   } }
 ] }) });
 ```

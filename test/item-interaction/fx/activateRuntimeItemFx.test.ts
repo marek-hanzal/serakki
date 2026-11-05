@@ -263,23 +263,26 @@ describe("activateRuntimeItemFx", () => {
 						},
 						conditions: invalid.items.forge.conditions.map((condition) => ({
 							...condition,
-							ruleSets: condition.ruleSets.map((ruleSet) => ({
-								...ruleSet,
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										not: false,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "missing-definition",
-											},
-											distance: "any",
-										},
-									},
-								],
-							})),
+							root:
+								condition.root.type === "group"
+									? ((ruleSet: typeof condition.root) => ({
+											...ruleSet,
+											children: [
+												{
+													type: "range",
+													min: 1,
+													not: false,
+													query: {
+														selector: {
+															type: "item",
+															itemUid: "missing-definition",
+														},
+														distance: "any",
+													},
+												},
+											],
+										}))(condition.root)
+									: condition.root,
 						})),
 					}),
 				}),

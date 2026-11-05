@@ -15,11 +15,13 @@ export namespace evaluateConditionGateFx {
 		readonly subject?: RuntimeItemSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
+		readonly explain?: boolean;
 	}
 	export type Result =
 		| evaluateConditionFx.Result
 		| {
 				readonly active: true;
+				readonly conditionUid?: never;
 				readonly ruleSetUid?: never;
 				readonly ruleIndex?: never;
 				readonly hint?: never;
@@ -35,6 +37,7 @@ export const evaluateConditionGateFx = Effect.fnUntraced(function* ({
 	subject,
 	origin,
 	subjectItemId,
+	explain,
 }: evaluateConditionGateFx.Props) {
 	if (conditionUid === undefined)
 		return {
@@ -47,6 +50,7 @@ export const evaluateConditionGateFx = Effect.fnUntraced(function* ({
 		subjectItemId,
 		contextRuntime,
 		subject,
+		explain,
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
 			read: Effect.succeed(runtime),

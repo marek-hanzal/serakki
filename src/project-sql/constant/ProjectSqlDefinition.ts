@@ -161,10 +161,20 @@ CREATE TABLE conditions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_i
  json_insert(i.source_json,'$[#]','conditions','$[#]',j.key) AS source_json, j.value AS json
  FROM behavior_owners i,json_each(i.json,'$.conditions') j;
 CREATE UNIQUE INDEX conditions_owner_uid ON conditions(owner_id,uid);
-CREATE TABLE rule_sets AS SELECT c.owner_item_uid, c.owner_space_uid, c.owner_id, c.uid AS condition_uid, j.key AS rule_set_index,
- json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.not') AS negated,
- json_insert(c.source_json,'$[#]','ruleSets','$[#]',j.key) AS source_json, j.value AS json
- FROM conditions c,json_each(c.json,'$.ruleSets') j;
+CREATE TABLE condition_nodes AS
+ WITH RECURSIVE nodes(owner_item_uid,owner_space_uid,owner_id,condition_uid,parent_uid,node_index,source_json,json) AS (
+  SELECT c.owner_item_uid,c.owner_space_uid,c.owner_id,c.uid,NULL,0,
+   json_insert(c.source_json,'$[#]','root'),json_extract(c.json,'$.root')
+  FROM conditions c
+  UNION ALL
+  SELECT n.owner_item_uid,n.owner_space_uid,n.owner_id,n.condition_uid,json_extract(n.json,'$.uid'),j.key,
+   json_insert(n.source_json,'$[#]','children','$[#]',j.key),j.value
+  FROM nodes n,json_each(n.json,'$.children') j
+ ) SELECT * FROM nodes;
+CREATE TABLE rule_sets AS SELECT n.owner_item_uid,n.owner_space_uid,n.owner_id,n.condition_uid,n.node_index AS rule_set_index,
+ json_extract(n.json,'$.uid') AS uid,json_extract(n.json,'$.title') AS title,coalesce(json_extract(n.json,'$.not'),0) AS negated,
+ json_extract(n.json,'$.operator') AS operator,n.parent_uid,n.source_json,n.json
+ FROM condition_nodes n WHERE json_extract(n.json,'$.type')='group';
 CREATE UNIQUE INDEX rule_sets_owner_uid ON rule_sets(owner_id,uid);
 CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
  json_extract(j.value,'$.uid') AS uid,
@@ -184,15 +194,15 @@ CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, 'production' AS consu
  json_insert(c.source_json,'$[#]','influences','$[#]',j.key), j.value
  FROM counters c,json_each(c.json,'$.influences') j;
 CREATE UNIQUE INDEX influences_consumer_uid ON influences(owner_item_uid,consumer_type,consumer_uid,uid);
-CREATE TABLE counter_rules AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.uid AS rule_set_uid, j.key AS rule_index,
- json_extract(j.value,'$.target.query.selector.itemUid') AS counter_owner_item_uid,
- json_extract(j.value,'$.counterUid') AS counter_uid, json_extract(j.value,'$.target.type') AS target_type,
- json_extract(j.value,'$.target.query.distance') AS distance,
- json_extract(j.value,'$.min') AS minimum, json_extract(j.value,'$.max') AS maximum,
- json_extract(j.value,'$.minInclusive') AS minimum_inclusive, json_extract(j.value,'$.maxInclusive') AS maximum_inclusive,
- json_extract(j.value,'$.not') AS is_negated,
- json_insert(r.source_json,'$[#]','rules','$[#]',j.key) AS source_json, j.value AS json
- FROM rule_sets r,json_each(r.json,'$.rules') j WHERE json_extract(j.value,'$.type')='counter';
+CREATE TABLE counter_rules AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.condition_uid, r.parent_uid AS rule_set_uid, r.node_index AS rule_index,
+ json_extract(r.json,'$.target.query.selector.itemUid') AS counter_owner_item_uid,
+ json_extract(r.json,'$.counterUid') AS counter_uid, json_extract(r.json,'$.target.type') AS target_type,
+ json_extract(r.json,'$.target.query.distance') AS distance,
+ json_extract(r.json,'$.min') AS minimum, json_extract(r.json,'$.max') AS maximum,
+ json_extract(r.json,'$.minInclusive') AS minimum_inclusive, json_extract(r.json,'$.maxInclusive') AS maximum_inclusive,
+ json_extract(r.json,'$.not') AS is_negated,
+ r.source_json, r.json AS json
+ FROM condition_nodes r WHERE json_extract(r.json,'$.type')='counter';
 CREATE INDEX counter_rules_target ON counter_rules(counter_owner_item_uid,counter_uid);
 CREATE TABLE materials AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
  FROM project p,json_each(p.config_json,'$.materials') j;
@@ -235,16 +245,18 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		spaces: "One Space definition, uid -> authored destinations; atmosphere_uid -> atmospheres.uid. lifetime_ms/interval_ms are authored schedules; origin_x/y are optional zero-based coordinates (NULL means conventional geometry center). No live room instances, timer phase or occupancy.",
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",
+		condition_nodes:
+			"One ordered tree node. Join its Condition on (owner_id,condition_uid); parent_uid identifies the immediate group and is NULL at the root. source_json retains each exact authored path.",
 		rule_sets:
-			"One embedded Condition AND group, keyed by (owner_id,uid); UIDs remain unique across all groups of that Item or Space. condition_uid joins its parent Condition on the SAME owner_id. negated reverses the whole AND result after primitive NOT. owner_item_uid and owner_space_uid are mutually exclusive. source_json is its exact authored path; json.rules retains primitives without runtime evaluation. Expand Pattern Rules with json_each(json,'$.rules'), then json_each(rule.value,'$.cells'): the rule/cell keys preserve occurrence indexes, and cell.value retains dx/dy/expect. Extend source_json with rules, rule key, cells and cell key for the exact authored cell path; Group expansion must not multiply these authored cell counts.",
+			"One embedded AND or OR group, keyed by (owner_id,uid); UIDs remain unique across all groups of that Item or Space. condition_uid joins its parent Condition on the SAME owner_id. negated reverses the whole group result after primitive NOT. owner_item_uid and owner_space_uid are mutually exclusive. parent_uid is NULL at the root; source_json is its exact authored path and json.children retains its ordered nodes.",
 		conditions:
-			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.ruleSets contains complete embedded AND groups, each with its own whole-group NOT flag; source_json preserves its exact authored position.",
+			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.root contains the complete tree; source_json preserves its exact authored position.",
 		influences:
 			"One embedded Influence, keyed by (owner_item_uid,consumer_type,consumer_uid,uid). consumer_type is production or counter; consumer_uid is that exact owner's raw UID. condition_uid resolves to conditions using BOTH owner_item_uid and uid. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
 		counters:
 			"One Item-local Counter definition, keyed by (owner_item_uid,uid). title stores its single English translatable Name, shared by Studio and player presentation. Names need not be unique and never transfer values; references use the immutable local UID. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
 		counter_rules:
-			"One Counter primitive occurrence, keyed by (owner_id,rule_set_uid,rule_index). The RuleSet resolves on owner_id; the selected Counter resolves on BOTH counter_owner_item_uid and counter_uid. Self leaves counter_owner_item_uid NULL: the caller subject owns that namespace. Resolve concrete occurrences through graph_edges rule-counter with its exact source_json and Counter-node owner; query selects instances of the exact target Item. minimum/maximum are comparison bounds, with explicit inclusivity and primitive NOT. These predicates are not material consumption or Counter mutations.",
+			"One Counter primitive occurrence, addressed by source_json. The enclosing Condition resolves on (owner_id,condition_uid); rule_set_uid is NULL for a primitive root; the selected Counter resolves on BOTH counter_owner_item_uid and counter_uid. Self leaves counter_owner_item_uid NULL: the caller subject owns that namespace. Resolve concrete occurrences through graph_edges rule-counter with its exact source_json and Counter-node owner; query selects instances of the exact target Item. minimum/maximum are comparison bounds, with explicit inclusivity and primitive NOT. These predicates are not material consumption or Counter mutations.",
 		materials:
 			"One reusable artwork Material definition, selected by Item json.artwork.materialUid fallback or ordered json.artwork.alternatives Condition/Material pairs. Graph item-material and artwork-condition edges retain alternative occurrences without evaluation. Image references remain exact resource UIDs in json.",
 		atmospheres:
@@ -261,7 +273,7 @@ Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for r
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
 RuleSet/Condition/Reaction UIDs are scoped to one authored Item or Space. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Counters remain Item-only, joined on owner_item_uid AND uid. Influence identity additionally requires consumer_type AND consumer_uid; join its Condition by owner_item_uid plus condition_uid=uid. A UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, adjustments and amounts use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
 Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or selector_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
-Pattern cells remain complete in rule_sets.json. json_each rule/cell keys and rule_sets.source_json preserve each exact occurrence, including empty/occupied literals and repeated Item selectors at different offsets. graph_edges rule-reference rows add json.annotations.patternCell and exact selector source_json; these are expected neighbors, never material supply or evaluated matches.
+Pattern cells remain complete in condition_nodes.json. For type=pattern expand json_each(json,'$.cells') and extend source_json with cells and the cell key. graph_edges rule-reference rows retain the exact selector source and patternCell annotation.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.
 Limits: 1000 rows, 256 KiB UTF-8 output, 5 seconds of SQL execution, 64 KiB SQL, 128 params, 16 MiB SQLite value length. Overflow/timeout is an error without partial results. Use aggregates or smaller LIMIT pages. JSONL is text, not transport streaming; no header, metadata rows or Markdown fences. Zero rows means empty text. Duplicate output column names require AS aliases. Large integers become exact decimal strings; BLOBs become lowercase hex strings; non-finite numbers are rejected (CAST AS TEXT to inspect them).
 Each call captures one accepted project snapshot; a publication/revision change rebuilds the entire database lazily. sql text identifies project/revision; JSONL rows contain only selected columns. To include freshness in JSONL, SELECT project_id,revision,... FROM project CROSS JOIN ... in that same query.
@@ -271,7 +283,7 @@ SELECT i.uid,i.title,COUNT(l.uid) AS definition_count FROM items i LEFT JOIN lin
 SELECT use_type,COUNT(*) AS uses FROM line_uses GROUP BY use_type ORDER BY use_type;
 SELECT o.operation_id,s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id WHERE o.type='move';
 SELECT g.group_name,i.uid,i.title FROM item_groups g JOIN items i ON i.uid=g.item_uid ORDER BY g.group_name,i.uid;
-SELECT r.owner_item_uid,r.uid AS rule_set_uid,q.key AS rule_index,c.key AS cell_index,json_extract(c.value,'$.dx') AS dx,json_extract(c.value,'$.dy') AS dy,json_extract(c.value,'$.expect') AS expectation FROM rule_sets r,json_each(r.json,'$.rules') q,json_each(q.value,'$.cells') c WHERE json_extract(q.value,'$.type')='pattern' ORDER BY r.owner_item_uid,r.uid,q.key,c.key;
+SELECT r.owner_item_uid,r.condition_uid,r.source_json,c.key AS cell_index,json_extract(c.value,'$.dx') AS dx,json_extract(c.value,'$.dy') AS dy,json_extract(c.value,'$.expect') AS expectation FROM condition_nodes r,json_each(r.json,'$.cells') c WHERE json_extract(r.json,'$.type')='pattern' ORDER BY r.owner_item_uid,r.condition_uid,r.source_json,c.key;
 SELECT kind,COUNT(*) AS occurrences FROM graph_edges GROUP BY kind ORDER BY occurrences DESC,kind;
 SELECT i.uid,i.title,json_extract(i.json,'$.artwork.materialUid') AS material_uid FROM items i ORDER BY i.uid LIMIT 10;
 SELECT o.item_uid,COUNT(*) AS authored_outputs FROM outcomes o JOIN graph_operations op ON op.id=o.operation_id WHERE op.execution_uid IS NOT NULL GROUP BY o.item_uid ORDER BY authored_outputs DESC LIMIT 20;

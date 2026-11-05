@@ -32,7 +32,7 @@ const readRuleHintFn = (value: evaluateConditionFx.Result): GameViewSchema.RuleH
 		? undefined
 		: {
 				hint: value.hint,
-				ruleSetUid: value.ruleSetUid,
+				conditionUid: value.conditionUid,
 			};
 
 const readBlockingHintFn = ({
