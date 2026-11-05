@@ -2295,7 +2295,7 @@
 				},
 				"outcome": {
 					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 				}
 			},
 			"required": [
@@ -2411,16 +2411,16 @@
 			"additionalProperties": false,
 			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
 		},
-		"OutcomeTableSchema": {
+		"OutcomePlanSchema": {
 			"oneOf": [
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSetSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
 				}
 			],
 			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
@@ -2431,6 +2431,9 @@
 				"type": {
 					"type": "string",
 					"const": "sequence"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"outcome": {
 					"type": "array",
@@ -3201,7 +3204,7 @@
 			"additionalProperties": false,
 			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
-		"OutcomeRollSchema": {
+		"OutcomeRollsSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
@@ -3215,11 +3218,11 @@
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
 					},
 					"minItems": 1,
 					"description": "One or more ordered groups, each sharing one probability check."
@@ -3232,7 +3235,7 @@
 			"additionalProperties": false,
 			"description": "Ordered rolls without alternative sets."
 		},
-		"RollSchema": {
+		"OutcomeRollSchema": {
 			"type": "object",
 			"properties": {
 				"chance": {
@@ -3262,7 +3265,7 @@
 			"additionalProperties": false,
 			"description": "An ordered group of outcomes sharing one probability check."
 		},
-		"OutcomeRollSetSchema": {
+		"WeightedOutcomesSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
@@ -3273,11 +3276,11 @@
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSetSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSetSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
 					},
 					"minItems": 1
 				}
@@ -3289,7 +3292,7 @@
 			"additionalProperties": false,
 			"description": "Weighted alternative sets of direct outcomes or ordered rolls."
 		},
-		"OutcomeSetSchema": {
+		"WeightedOutcomeSchema": {
 			"oneOf": [
 				{
 					"type": "object",
@@ -3297,6 +3300,9 @@
 						"type": {
 							"type": "string",
 							"const": "sequence"
+						},
+						"available": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"outcome": {
 							"type": "array",
@@ -3315,9 +3321,6 @@
 							"default": 1,
 							"description": "The positive relative weight used to select this outcome set.",
 							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						},
-						"available": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						}
 					},
 					"required": [
@@ -3340,11 +3343,11 @@
 							"type": "array",
 							"prefixItems": [
 								{
-									"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+									"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
 								}
 							],
 							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+								"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
 							},
 							"minItems": 1,
 							"description": "One or more ordered groups, each sharing one probability check."

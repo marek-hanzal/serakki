@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Array, Effect, Option, pipe, Random } from "effect";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
+import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -12,7 +12,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export namespace selectOutcomeSetFx {
 	export interface Props {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
-		readonly set: readonly OutcomeSetSchema.Type[];
+		readonly set: readonly WeightedOutcomeSchema.Type[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
@@ -34,7 +34,7 @@ export const selectOutcomeSetFx = Effect.fnUntraced(function* ({
 	subjectItemId,
 }: selectOutcomeSetFx.Props) {
 	const runtime = yield* readRuntimeFx();
-	const available: OutcomeSetSchema.Type[] = [];
+	const available: WeightedOutcomeSchema.Type[] = [];
 	for (const candidate of set) {
 		if (
 			(yield* evaluateConditionGateFx({

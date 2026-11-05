@@ -1,4 +1,4 @@
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
@@ -12,7 +12,7 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
-			readonly outcomeForm?: OutcomeTableSchema.Type["type"];
+			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;

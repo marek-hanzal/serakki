@@ -6,7 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { releaseJobReservationsFx } from "./releaseJobReservationsFx";
 
@@ -16,7 +16,7 @@ export namespace settleJobRuntimeFx {
 		/** Completion input retains the detached Job's material ancestry. */
 		readonly ownershipRuntime: RuntimeSchema.Type;
 		readonly owner: RuntimeItemSchema.Type;
-		readonly lineOutcome?: OutcomeTableSchema.Type;
+		readonly lineOutcome?: OutcomePlanSchema.Type;
 		readonly reservations: readonly ReservedRuntimeItemSchema.Type[];
 		readonly runtime: RuntimeSchema.Type;
 	}

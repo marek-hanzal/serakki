@@ -1,14 +1,14 @@
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export type TimeOutcomePath = "job" | "interval" | "lifetime" | "reaction";
 
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse({
+	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{

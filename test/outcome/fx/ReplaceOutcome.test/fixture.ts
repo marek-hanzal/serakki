@@ -6,7 +6,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export const replacement = {
@@ -27,7 +27,7 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 				definitions: config.items.forge,
 				ownerItemId: "near",
 				origin: locationFn(1),
-				outcome: OutcomeTableSchema.parse({
+				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: [
 						{

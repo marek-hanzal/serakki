@@ -24,7 +24,7 @@ import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubject
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
 
@@ -536,7 +536,7 @@ const validateOutcomeReferencesFn = ({
 }: {
 	config: GameConfig;
 	item: Pick<ItemSchema.Type, "conditions">;
-	outcome: OutcomeTableSchema.Type;
+	outcome: OutcomePlanSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
 	source?: string;

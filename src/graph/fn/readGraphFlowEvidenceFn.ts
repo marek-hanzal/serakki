@@ -268,41 +268,24 @@ export const readGraphFlowEvidenceFn = (
 		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
 	const set = table[setIndex ?? 0];
-	match(set)
-		.with(
-			{
-				available: P.string,
-			},
-			(group) => {
-				facts.push(
-					root?.type === "roll"
-						? "Rolls run when their root Conditions allow them"
-						: `Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${match(
-								group,
-							)
-								.with(
-									{
-										weight: P.number,
-									},
-									({ weight }) => weight,
-								)
-								.otherwise(
-									() => 1,
-								)}; weighted selection of one Condition-eligible set`,
-				);
-				facts.push(
-					`Output set ${(setIndex ?? 0) + 1} available Condition: ${labelFn(
-						nodes,
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid: group.available,
-						}),
-					)}`,
-				);
-			},
-		)
-		.otherwise(() => undefined);
+	if (root?.type === "roll-set" && set?.available !== undefined)
+		facts.push(
+			`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
+		);
+	if (set?.available !== undefined) {
+		const label =
+			root?.type === "roll-set" ? `Output set ${(setIndex ?? 0) + 1}` : "Outcome plan";
+		facts.push(
+			`${label} available Condition: ${labelFn(
+				nodes,
+				readGraphLogicIdFn({
+					kind: "condition",
+					...logicOwner,
+					uid: set.available,
+				}),
+			)}`,
+		);
+	}
 	match(set)
 		.with(
 			{

@@ -516,7 +516,11 @@ export const GraphEdgeRow = ({
 						) : null}
 						{[
 							{
-								label: "Output set",
+								label:
+									operation?.kind === "line" &&
+									operation.data.outcome?.type === "roll-set"
+										? "Output set"
+										: "Outcome plan",
 								conditionUid: setConditionUid,
 							},
 							{

@@ -8,14 +8,14 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
 
 it("keeps direct Move targets distinct from actual counterparty Self through admission, deletion, Graph and SQL", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
-		OutcomeTableSchema.parse({
+		OutcomePlanSchema.parse({
 			type: "roll-set",
 			sets: [
 				{

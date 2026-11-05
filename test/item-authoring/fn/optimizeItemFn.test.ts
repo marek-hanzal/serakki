@@ -317,5 +317,28 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			},
 		],
 	});
-	expect(optimizeItemFn(item)).toBe(item);
+	const optimized = optimizeItemFn(item);
+	expect(optimized.reactions?.[0].lines.map(({ line }) => line.outcome)).toEqual([
+		{
+			type: "sequence",
+			available: "mixed",
+			outcome: [
+				{
+					...move,
+					available: "mixed",
+				},
+			],
+		},
+		{
+			type: "sequence",
+			available: "mixed",
+			outcome: [
+				{
+					...move,
+					available: "mixed",
+				},
+			],
+		},
+	]);
+	expect(optimizeItemFn(optimized)).toBe(optimized);
 });

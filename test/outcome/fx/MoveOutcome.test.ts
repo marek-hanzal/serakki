@@ -12,7 +12,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const locationFn = (x: number, y: number) => ({
@@ -33,7 +33,7 @@ const tableFn = (
 		move,
 	],
 ) =>
-	OutcomeTableSchema.parse({
+	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{
@@ -629,7 +629,7 @@ describe("Move outcome", () => {
 							uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
 							title: "dragged Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 									...set,
@@ -972,7 +972,7 @@ describe("Move outcome", () => {
 										uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
 										title: "dragged Apply/Receive",
 										input: [],
-										outcome: OutcomeTableSchema.parse({
+										outcome: OutcomePlanSchema.parse({
 											type: "roll-set",
 											sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 												...set,

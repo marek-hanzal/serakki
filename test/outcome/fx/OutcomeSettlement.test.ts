@@ -1,4 +1,4 @@
-import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
@@ -259,7 +259,7 @@ describe("Outcome settlement", () => {
 				spaceUid: "remote",
 			}),
 		]);
-		const outcome = OutcomeRollSchema.parse({
+		const outcome = OutcomeRollsSchema.parse({
 			type: "roll",
 			roll: readOutcomeRollsFn(first),
 		});

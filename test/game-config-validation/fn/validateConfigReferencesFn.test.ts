@@ -1,6 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -700,7 +700,7 @@ describe("completed config reference validation", () => {
 							uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
 							title: "dragged Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: {
 									type: "roll-set",

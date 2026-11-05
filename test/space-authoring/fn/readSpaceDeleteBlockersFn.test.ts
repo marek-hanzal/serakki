@@ -2,7 +2,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
 import { readSpaceDeleteBlockersFn } from "~/space-authoring/fn/readSpaceDeleteBlockersFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -17,7 +17,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 		type: "inventory",
 		spaceUid: "interior",
 	};
-	const outcome = OutcomeTableSchema.parse({
+	const outcome = OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{
@@ -222,7 +222,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 				lines: [
 					createLine({
 						uid: "line:B",
-						outcome: OutcomeTableSchema.parse({
+						outcome: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: [
 								{

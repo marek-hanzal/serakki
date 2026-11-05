@@ -1,5 +1,5 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -83,7 +83,7 @@ describe("interaction interaction origin", () => {
 								uid: "interaction-line:699d61617eb609a046e2ddf5:dragged",
 								title: "dragged Apply/Receive",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput({
 										quantity: 3,
@@ -211,7 +211,7 @@ describe("interaction interaction origin", () => {
 								uid: "interaction-line:5ec78399d07dbea380a721ae:target",
 								title: "target Apply/Receive",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput().sets.map((set) => ({
 										...set,
@@ -271,7 +271,7 @@ describe("interaction interaction origin", () => {
 							uid: "interaction-line:8304509f9a82f34ed913489a:dragged",
 							title: "dragged Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: outcome.sets.map((set) => ({
 									...set,

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
@@ -19,7 +19,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			intervalMs: 100,
 			lines: [
 				createLine({
-					outcome: OutcomeTableSchema.parse({
+					outcome: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: [
 							{

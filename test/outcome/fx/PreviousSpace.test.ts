@@ -1,4 +1,4 @@
-import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
@@ -172,7 +172,7 @@ describe("Previous Space", () => {
 					}),
 					spaceFn("previous"),
 				]);
-				const mixed = OutcomeRollSchema.parse({
+				const mixed = OutcomeRollsSchema.parse({
 					type: "roll",
 					roll: readOutcomeRollsFn(first),
 				});

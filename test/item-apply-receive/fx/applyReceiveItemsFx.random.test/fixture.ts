@@ -1,5 +1,5 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -31,7 +31,7 @@ export const createConfigFn = (small = false) =>
 						uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
 						title: "dragged Apply/Receive",
 						input: [],
-						outcome: OutcomeTableSchema.parse({
+						outcome: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: weightedInteractionOutput().sets.map((set) => ({
 								...set,

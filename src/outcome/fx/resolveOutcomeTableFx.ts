@@ -1,4 +1,4 @@
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
@@ -16,8 +16,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { match, P } from "ts-pattern";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -40,7 +40,7 @@ export namespace resolveOutcomeTableFx {
 		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly outcome: OutcomeTableSchema.Type;
+		readonly outcome: OutcomePlanSchema.Type;
 		readonly selection?: LineSelection;
 	}
 	export interface Result {
@@ -70,28 +70,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 		const selected = yield* match(outcome)
 			.with(
 				{
-					type: "sequence",
-				},
-				(sequence) => Effect.succeed(sequence),
-			)
-			.with(
-				{
-					type: "roll",
-				},
-				(roll) =>
-					evaluateConditionGateFx({
-						definitions,
-						origin,
-						conditionUid: roll.available,
-
-						runtime,
-						subjectItemId: ownerItemId,
-						contextRuntime,
-						subject,
-					}).pipe(Effect.map(({ active }) => (active ? roll : undefined))),
-			)
-			.with(
-				{
 					type: "roll-set",
 				},
 				({ sets }) =>
@@ -104,16 +82,29 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 						subject,
 					}),
 			)
-			.exhaustive();
+			.with(
+				{
+					available: P.string,
+				},
+				(block) =>
+					evaluateConditionGateFx({
+						definitions,
+						origin,
+						conditionUid: block.available,
+						runtime,
+						subjectItemId: ownerItemId,
+						contextRuntime,
+						subject,
+					}).pipe(Effect.map(({ active }) => (active ? block : undefined))),
+			)
+			.otherwise((block) => Effect.succeed(block));
 		if (selected === undefined)
 			return {
 				roll: [],
 			} satisfies resolveOutcomeTableFx.Result;
-		const rolls: ResolvedOutcomeRoll[] = [];
-		for (const roll of readOutcomeRollsFn(selected)) {
-			const selectedOutcomes = yield* rollFx({
-				roll,
-			});
+		const resolveGroupFx = Effect.fnUntraced(function* (
+			selectedOutcomes: readonly OutcomeSchema.Type[],
+		) {
 			const results = yield* Effect.forEach(
 				selectedOutcomes,
 				(
@@ -371,12 +362,26 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 						)
 						.exhaustive(),
 			);
-			rolls.push({
+			return {
 				origin,
 				placementOrigin,
 				spaceExecution,
 				outcome: results.filter((result) => result !== undefined),
+			} satisfies ResolvedOutcomeRoll;
+		});
+		if (selected.type === "sequence")
+			return {
+				roll: [
+					yield* resolveGroupFx(selected.outcome),
+				],
+			} satisfies resolveOutcomeTableFx.Result;
+
+		const rolls: ResolvedOutcomeRoll[] = [];
+		for (const roll of selected.roll) {
+			const outcomes = yield* rollFx({
+				roll,
 			});
+			rolls.push(yield* resolveGroupFx(outcomes));
 		}
 		return {
 			roll: rolls,

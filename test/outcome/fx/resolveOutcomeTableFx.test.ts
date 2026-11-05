@@ -6,15 +6,16 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { match } from "ts-pattern";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import type { ItemOutcomeSchema as OutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomeSchema as AnyOutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
-import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
+import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -177,7 +178,7 @@ const createDrop = ({
 const guaranteedRoll = (
 	first: AnyOutcomeSchema.Type,
 	...outcome: AnyOutcomeSchema.Type[]
-): RollSchema.Type => {
+): OutcomeRollSchema.Type => {
 	return {
 		chance: 1,
 		outcome: [
@@ -193,7 +194,7 @@ const chanceRoll = ({
 }: {
 	chance: number;
 	outcome: OutcomeSchema.Type;
-}): RollSchema.Type => {
+}): OutcomeRollSchema.Type => {
 	return {
 		chance,
 		outcome: [
@@ -207,11 +208,11 @@ const createRollSet = ({
 	weight,
 	available,
 }: {
-	roll: RollSchema.Type;
+	roll: OutcomeRollSchema.Type;
 	weight?: number;
 	available?: string;
 }): Extract<
-	OutcomeSetSchema.Type,
+	WeightedOutcomeSchema.Type,
 	{
 		type: "roll";
 	}
@@ -357,7 +358,7 @@ describe("resolveOutcomeTableFx", () => {
 						position: origin.location.position,
 					},
 					outcome: match(form)
-						.returnType<OutcomeTableSchema.Type>()
+						.returnType<OutcomePlanSchema.Type>()
 						.with("sequence", () => ({
 							type: "sequence",
 							outcome: set.roll[0].outcome,
@@ -423,89 +424,128 @@ describe("resolveOutcomeTableFx", () => {
 	});
 
 	it.each([
-		false,
-		true,
-	])("filters unavailable sets before selection (all blocked: %s)", (allBlocked) => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const origin = yield* createOriginFx();
-				const table = yield* resolveOutcomeTableFx({
-					definitions: definitions,
-					ownerItemId: "test-outcome-owner",
-					origin: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: origin.location.position,
-					},
-					outcome: {
-						type: "roll-set",
-						sets: [
-							createRollSet({
-								weight: 1,
-								available: allBlocked ? "condition:permit" : "condition:daytime",
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:normal",
-									}),
-								),
+		[
+			false,
+			false,
+		],
+		[
+			true,
+			false,
+		],
+		[
+			false,
+			true,
+		],
+		[
+			true,
+			true,
+		],
+	])(
+		"gates outcomes before using randomness (blocked: %s, optimized sequence: %s)",
+		(allBlocked, direct) => {
+			const result = Effect.runSync(
+				Effect.gen(function* () {
+					const origin = yield* createOriginFx();
+					const table = yield* resolveOutcomeTableFx({
+						definitions: definitions,
+						ownerItemId: "test-outcome-owner",
+						origin: {
+							scope: "board",
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
 							}),
-							createRollSet({
-								weight: 99,
-								available: "condition:permit",
-								roll: chanceRoll({
-									chance: 0.5,
-									outcome: createDrop({
-										itemId: "item:blocked",
-										quantity: {
-											min: 1,
-											max: 4,
-										},
+							position: origin.location.position,
+						},
+						outcome: direct
+							? OutcomePlanSchema.parse(
+									optimizeOutcomeTableFn({
+										type: "roll-set",
+										sets: [
+											{
+												type: "sequence",
+												available: allBlocked
+													? "condition:permit"
+													: "condition:daytime",
+												weight: 5,
+												outcome: [
+													createDrop({
+														itemId: "item:normal",
+													}),
+												],
+											},
+										],
 									}),
-								}),
-							}),
-						],
-					},
-				});
-				return {
-					table,
-					nextRandom: yield* Random.next,
-				};
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.99,
-						0.25,
-					]),
+								)
+							: {
+									type: "roll-set",
+									sets: [
+										createRollSet({
+											weight: 1,
+											available: allBlocked
+												? "condition:permit"
+												: "condition:daytime",
+											roll: guaranteedRoll(
+												createDrop({
+													itemId: "item:normal",
+												}),
+											),
+										}),
+										createRollSet({
+											weight: 99,
+											available: "condition:permit",
+											roll: chanceRoll({
+												chance: 0.5,
+												outcome: createDrop({
+													itemId: "item:blocked",
+													quantity: {
+														min: 1,
+														max: 4,
+													},
+												}),
+											}),
+										}),
+									],
+								},
+					});
+					return {
+						table,
+						nextRandom: yield* Random.next,
+					};
+				}).pipe(
+					Effect.provideServiceEffect(
+						Random.Random,
+						makeFixedRandomFx([
+							0.99,
+							0.25,
+						]),
+					),
+					useGameFx({
+						config,
+					}),
 				),
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect({
-			table: {
-				outcome: result.table.roll.flatMap((roll) => roll.outcome),
-			},
-			nextRandom: result.nextRandom,
-		}).toEqual({
-			table: {
-				outcome: allBlocked
-					? []
-					: [
-							{
-								type: "item",
-								itemUid: "item:normal",
-								placement: "drop",
-								quantity: 1,
-							},
-						],
-			},
-			nextRandom: 0.99,
-		});
-	});
+			);
+			expect({
+				table: {
+					outcome: result.table.roll.flatMap((roll) => roll.outcome),
+				},
+				nextRandom: result.nextRandom,
+			}).toEqual({
+				table: {
+					outcome: allBlocked
+						? []
+						: [
+								{
+									type: "item",
+									itemUid: "item:normal",
+									placement: "drop",
+									quantity: 1,
+								},
+							],
+				},
+				nextRandom: 0.99,
+			});
+		},
+	);
 
 	it("does not evaluate unselected roll sets", () => {
 		const result = Effect.runSync(

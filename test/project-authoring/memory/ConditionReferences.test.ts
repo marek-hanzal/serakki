@@ -2,7 +2,7 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -126,7 +126,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									uid: "interaction-line:4551bc04345cdc344e262198:dragged",
 									title: "dragged Apply/Receive",
 									input: [],
-									outcome: OutcomeTableSchema.parse({
+									outcome: OutcomePlanSchema.parse({
 										type: "roll-set",
 										sets: {
 											type: "roll-set",

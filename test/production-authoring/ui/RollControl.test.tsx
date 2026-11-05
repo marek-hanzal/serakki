@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { RollSchema } from "~/outcome/schema/RollSchema";
+import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
@@ -20,7 +20,7 @@ Object.assign(globalThis, {
 
 it("preserves a fractional percent when authoring a rare outcome roll", async () => {
 	const percent = 0.125;
-	const initial = RollSchema.parse({
+	const initial = OutcomeRollSchema.parse({
 		chance: 0.5,
 		outcome: [
 			{
@@ -57,7 +57,7 @@ it("preserves a fractional percent when authoring a rare outcome roll", async ()
 				}),
 			);
 		});
-		const edited = RollSchema.parse(onChangeFn.mock.lastCall?.[0]);
+		const edited = OutcomeRollSchema.parse(onChangeFn.mock.lastCall?.[0]);
 		expect(edited.chance).toBe(percent / 100);
 		expect(edited.outcome).toEqual(initial.outcome);
 		await act(async () =>

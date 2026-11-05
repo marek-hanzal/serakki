@@ -1,7 +1,7 @@
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
@@ -132,7 +132,7 @@ export const targetOutcomeBindingFn = (
 			...candidate,
 			line: {
 				...line,
-				outcome: OutcomeTableSchema.parse({
+				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: readOutcomeSetsFn(outcome).map((set) => ({
 						type: "roll",
@@ -148,7 +148,7 @@ export const targetOutcomeBindingFn = (
 	},
 });
 export const draggedOutcomeBindingFn = (
-	outcome: OutcomeTableSchema.Type,
+	outcome: OutcomePlanSchema.Type,
 	target: SelectorSchema.Type,
 ): createInteractionTestConfig.Binding => ({
 	rule: {

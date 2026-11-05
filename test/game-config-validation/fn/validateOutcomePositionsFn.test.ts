@@ -5,7 +5,7 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import {
 	createLine,
 	createRootSource,
@@ -13,7 +13,7 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
-	const outcome = OutcomeTableSchema.parse({
+	const outcome = OutcomePlanSchema.parse({
 		type: "sequence",
 		outcome: [
 			{
@@ -182,7 +182,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 			intervalMs: 100,
 			lines: [
 				createLine({
-					outcome: OutcomeTableSchema.parse({
+					outcome: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: [
 							{

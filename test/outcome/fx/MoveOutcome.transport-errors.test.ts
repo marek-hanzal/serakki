@@ -15,7 +15,7 @@ import { DropDestinationUnavailableError } from "~/outcome/error/DropDestination
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -32,7 +32,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	});
 	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0]?.line;
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
-	const transport = OutcomeRollSchema.parse({
+	const transport = OutcomeRollsSchema.parse({
 		type: "roll",
 		roll: readOutcomeRollsFn(readOutcomeSetsFn(incomingLine.outcome)[0]),
 	});

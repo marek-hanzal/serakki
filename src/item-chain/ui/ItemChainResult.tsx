@@ -521,16 +521,7 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const setConditionUid = match(
-						setIndex === undefined ? undefined : readOutcomeSetsFn(table)[setIndex],
-					)
-						.with(
-							{
-								available: P.string,
-							},
-							({ available }) => available,
-						)
-						.otherwise(() => undefined);
+					const setConditionUid = readOutcomeSetsFn(table)[setIndex ?? 0]?.available;
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
 					return (
 						<div

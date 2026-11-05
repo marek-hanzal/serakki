@@ -8,7 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -207,7 +207,7 @@ export const createConfigFn = (
 								uid: "move",
 								title: "Move",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: [
 										{

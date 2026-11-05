@@ -62,6 +62,22 @@ const OutcomeTypeChoice = ({ options }: { readonly options: readonly ActionMenuO
 const OutcomeFields = ({ value, onChangeFn }: Props) => {
 	const { selection } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
+	const availability =
+		value === undefined || value.type === "roll-set" ? null : (
+			<ConditionControl
+				label="Available"
+				optional
+				value={value.available}
+				error={readStudioFormValidationErrorFn(issues, "available")}
+				description="Run this group of outcomes when the selected Condition passes."
+				onChangeFn={(available) =>
+					onChangeFn({
+						...value,
+						available,
+					})
+				}
+			/>
+		);
 	return match(value)
 		.with(undefined, () => (
 			<OutcomeTypeChoice
@@ -107,17 +123,20 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 				type: "sequence",
 			},
 			(root) => (
-				<OutcomeList
-					inline
-					value={root.outcome}
-					initialOutcomeIndex={selection.outcomeIndex}
-					onChangeFn={(outcome) =>
-						onChangeFn({
-							...root,
-							outcome,
-						})
-					}
-				/>
+				<section className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-4">
+					{availability}
+					<OutcomeList
+						inline
+						value={root.outcome}
+						initialOutcomeIndex={selection.outcomeIndex}
+						onChangeFn={(outcome) =>
+							onChangeFn({
+								...root,
+								outcome,
+							})
+						}
+					/>
+				</section>
 			),
 		)
 		.with(
@@ -149,19 +168,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 					className="grid content-start gap-4"
 					data-ui="StudioOutcomeRollFields"
 				>
-					<ConditionControl
-						label="Available"
-						optional
-						value={root.available}
-						error={readStudioFormValidationErrorFn(issues, "available")}
-						description="Run these rolls only when the selected Condition passes. Without a Condition they are always available."
-						onChangeFn={(available) =>
-							onChangeFn({
-								...root,
-								available,
-							})
-						}
-					/>
+					{availability}
 					<RollList
 						value={root.roll}
 						initialRollIndex={selection.outcomeRollIndex}

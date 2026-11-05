@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
@@ -16,7 +16,7 @@ export const outcomeTableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => ({
+): OutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{

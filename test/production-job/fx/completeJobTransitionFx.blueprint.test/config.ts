@@ -3,7 +3,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -30,7 +30,7 @@ const blueprintItem = ({
 }: {
 	id: string;
 	lineUid: string;
-	outcome?: z.input<typeof OutcomeTableSchema>;
+	outcome?: z.input<typeof OutcomePlanSchema>;
 	reserveTool?: boolean;
 }) =>
 	ItemSchema.parse({
@@ -89,7 +89,7 @@ const guaranteedOutput = (
 		placement?: "drop";
 	}>,
 ) =>
-	OutcomeTableSchema.parse({
+	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{

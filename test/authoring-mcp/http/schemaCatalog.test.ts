@@ -154,6 +154,6 @@ it("keeps named Item references small when another bundle registers the same sch
 	expect(
 		JSON.parse(await readSchemaFn(afterClient, "LineSchema")).properties.outcome,
 	).toMatchObject({
-		$ref: "OutcomeTableSchema",
+		$ref: "OutcomePlanSchema",
 	});
 });

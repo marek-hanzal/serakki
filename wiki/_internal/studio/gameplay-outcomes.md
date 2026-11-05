@@ -12,7 +12,7 @@ Conditions retain the branch's own origin; Apply/Receive placement uses captured
 
 Move (`{ type: "move", target? }`) advances actual Self. A missing target wanders among legal neighbors, while an Item/Group/Any target approaches the nearest reachable matching Board instance in the exact Space. Each invocation makes at most one neighboring step/contact; diagonal side cells must both be free. Occupancy, delivery leases, holes and masks apply. A contact uses one ordinary Apply/Receive with source-owned priority, without alternate retries. No legal route or rejected contact blocks the complete attempt. A held Self blocks before randomness. Retired exact Self is a no-op. Movement Conditions belong to the calling Line, Outcome set and Move Outcome. Each Move uses its own authored Destination/Target. A separate Lock Outcome keeps a weighted pool’s selected Line until its local unlock Condition passes; it is supported on Item and Space pools, with no Production use. No concrete runtime target or route is saved. See [movement](../../studio/movement.md).
 
-Direct Sequence (`type: "sequence", outcome[]`) skips both selection and rolls, with only Line and leaf gates. Rolls (`type: "roll"`) use one root optional availability Condition. Weighted sets (`type: "roll-set"`) retain alternative sets; one available weighted set is chosen; if none qualifies, nothing is emitted. Each set explicitly chooses `type: "sequence"` with `outcome[]` or `type: "roll"` with `roll[]`. Rolls resolve in authored order, each with one shared `chance` from 0 to 1; 1 always passes without a random draw. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+Direct Sequence (`type: "sequence", available?, outcome[]`) applies its outcomes in order. Sequences and Rolls (`type: "roll"`) share one optional availability Condition at the root or on a weighted alternative. Weighted sets (`type: "roll-set"`) retain alternative sets; one available weighted set is chosen; if none qualifies, nothing is emitted. Each set explicitly chooses `type: "sequence"` with `outcome[]` or `type: "roll"` with `roll[]`. Rolls resolve in authored order, each with one shared `chance` from 0 to 1; 1 always passes without a random draw. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
 ## Explicit removal
 
@@ -34,7 +34,7 @@ These JavaScript fragments are authored values. Bind symbolic UIDs from current 
 
 ## Weighted movement targets or one/two sequential hops
 
-Schemas: `OutcomeTableSchema`, `MoveOutcomeSchema`, `RollSchema`.
+Schemas: `OutcomePlanSchema`, `MoveOutcomeSchema`, `OutcomeRollSchema`.
 
 ```js
 const weightedMove = {

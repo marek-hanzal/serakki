@@ -1,4 +1,4 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -307,7 +307,7 @@ export const adversarialConfigFn = () => {
 									uid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
 									title: "dragged Apply/Receive",
 									input: [],
-									outcome: OutcomeTableSchema.parse({
+									outcome: OutcomePlanSchema.parse({
 										type: "roll-set",
 										sets: outputFn("B").sets.map((set) => ({
 											...set,
@@ -445,7 +445,7 @@ export const adversarialConfigFn = () => {
 									uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
 									title: "target Apply/Receive",
 									input: [],
-									outcome: OutcomeTableSchema.parse({
+									outcome: OutcomePlanSchema.parse({
 										type: "roll-set",
 										sets: outputFn("B").sets.map((set) => ({
 											...set,

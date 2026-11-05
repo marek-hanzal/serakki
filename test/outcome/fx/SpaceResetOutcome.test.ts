@@ -10,7 +10,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const config = {
@@ -86,7 +86,7 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 				},
 				ownerItemId: "test-outcome-owner",
 				origin,
-				outcome: OutcomeTableSchema.parse({
+				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: [
 						{

@@ -12,7 +12,7 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -133,7 +133,7 @@ export const config = GameConfigSchema.parse({
 						uid: "rot",
 						line: createLine({
 							uid: "rot:production:rot",
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: [
 									{
@@ -171,7 +171,7 @@ export const config = GameConfigSchema.parse({
 					{
 						line: createLine({
 							uid: "rot",
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: [
 									{

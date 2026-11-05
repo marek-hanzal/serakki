@@ -1,6 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -42,7 +42,7 @@ const base = createInteractionTestConfig({
 					uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
 					title: "dragged Apply/Receive",
 					input: [],
-					outcome: OutcomeTableSchema.parse({
+					outcome: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: readOutcomeSetsFn(
 							tableFn([

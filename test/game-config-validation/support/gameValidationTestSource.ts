@@ -3,7 +3,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -37,7 +37,7 @@ export const createLine = ({
 }: {
 	uid?: string;
 	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomeTableSchema.Type;
+	outcome?: OutcomePlanSchema.Type;
 }) =>
 	LineSchema.parse({
 		uid,
@@ -47,7 +47,7 @@ export const createLine = ({
 		outcome,
 	});
 
-export const createExpiryLine = (outcome: OutcomeTableSchema.Type, uid = "line:expiry") =>
+export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid = "line:expiry") =>
 	createLine({
 		uid,
 		input: [],
@@ -65,7 +65,7 @@ export const createProducerItem = ({
 }: {
 	id: string;
 	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomeTableSchema.Type;
+	outcome?: OutcomePlanSchema.Type;
 	lines?: ReadonlyArray<LineSchema.Type>;
 	production?: ItemSchema.Type["production"];
 	lifetime?: ItemSchema.Type["lifetime"];
@@ -115,7 +115,7 @@ export const createOutput = (
 		placement?: "drop" | "random";
 	}>,
 ) =>
-	OutcomeTableSchema.parse({
+	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{

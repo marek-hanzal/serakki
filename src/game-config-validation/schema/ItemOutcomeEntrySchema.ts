@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 
 export const ItemOutcomeEntrySchema = z
 	.object({
-		outcome: OutcomeTableSchema,
+		outcome: OutcomePlanSchema,
 		lineUid: IdSchema,
 		path: DiagnosticPathSchema,
 	})

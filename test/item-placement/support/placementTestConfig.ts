@@ -2,7 +2,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
@@ -166,5 +166,5 @@ export const configuredOutput = (
 				],
 			},
 		],
-	} satisfies OutcomeTableSchema.Type;
+	} satisfies OutcomePlanSchema.Type;
 };

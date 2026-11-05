@@ -1,4 +1,4 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -150,7 +150,7 @@ const factsFn = (count: number) =>
 										uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
 										title: "target Apply/Receive",
 										input: [],
-										outcome: OutcomeTableSchema.parse({
+										outcome: OutcomePlanSchema.parse({
 											type: "roll-set",
 											sets: {
 												type: "roll-set",

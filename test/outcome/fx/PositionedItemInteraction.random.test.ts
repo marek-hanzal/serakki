@@ -2,7 +2,7 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
 
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -32,7 +32,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 								uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
 								title: "dragged Apply/Receive",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: readOutcomeSetsFn(
 										tableFn([
@@ -99,7 +99,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 				},
 			},
 			draggedOutcomeBindingFn(
-				OutcomeTableSchema.parse({
+				OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: [
 						{

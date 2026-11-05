@@ -2,7 +2,7 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { projectAuthoredOutcomeFn } from "~/outcome/fn/projectAuthoredOutcomeFn";
 import { Outcomes } from "~/outcome/ui/Outcomes";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -77,7 +77,7 @@ export const OutcomeDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly selfItemUid?: string | null;
 	readonly emptyLabel?: string;
-	readonly outcome?: OutcomeTableSchema.Type;
+	readonly outcome?: OutcomePlanSchema.Type;
 	readonly title?: ReactNode;
 	readonly description?: ReactNode;
 }) => {

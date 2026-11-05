@@ -1,5 +1,5 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -404,7 +404,7 @@ describe("receiver-owned Space interaction", () => {
 										uid: "interaction-line:329baa2d2d75fa929bc6c954:target",
 										title: "target Apply/Receive",
 										input: [],
-										outcome: OutcomeTableSchema.parse({
+										outcome: OutcomePlanSchema.parse({
 											type: "roll-set",
 											sets: guaranteedInteractionOutput().sets.map((set) => ({
 												...set,
@@ -601,7 +601,7 @@ describe("receiver-owned Space interaction", () => {
 							uid: "interaction-line:fa6ba5c300e80f5710443b93:target",
 							title: "target Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: guaranteedInteractionOutput().sets.map((set) => ({
 									...set,
@@ -718,7 +718,7 @@ describe("receiver-owned Space interaction", () => {
 							uid: "interaction-line:965c3f1d98158adfc7502ee3:target",
 							title: "target Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: guaranteedInteractionOutput().sets.map((set) => ({
 									...set,
@@ -891,7 +891,7 @@ describe("receiver-owned Space interaction", () => {
 								uid: "interaction-line:57132342adc0ed50fac6e74a:target",
 								title: "target Apply/Receive",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput({
 										quantity: 9,
@@ -985,7 +985,7 @@ describe("receiver-owned Space interaction", () => {
 								uid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
 								title: "target Apply/Receive",
 								input: [],
-								outcome: OutcomeTableSchema.parse({
+								outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput().sets.map((set) => ({
 										...set,
@@ -1110,7 +1110,7 @@ describe("receiver-owned Space interaction", () => {
 							uid: "interaction-line:d5b8da35c6400ddea70ab460:dragged",
 							title: "dragged Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: guaranteedInteractionOutput({
 									quantity: 100,

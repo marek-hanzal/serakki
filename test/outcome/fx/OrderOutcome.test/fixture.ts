@@ -1,4 +1,4 @@
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -43,7 +43,7 @@ export const tableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => ({
+): OutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{

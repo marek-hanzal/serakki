@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { InputSchema } from "~/production-input/schema/InputSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -16,7 +16,7 @@ export const LineSchema = z
 		input: z
 			.array(InputSchema)
 			.describe("The inputs the caller validates and commits before executing this Line."),
-		outcome: OutcomeTableSchema.optional().describe(
+		outcome: OutcomePlanSchema.optional().describe(
 			"The optional result. A Line may consume its inputs without producing an outcome.",
 		),
 	})

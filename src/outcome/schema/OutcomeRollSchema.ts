@@ -1,26 +1,37 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { RollSchema } from "./RollSchema";
 
-/** One optionally conditional group of ordered rolls, without weighted alternatives. */
+import { OutcomeSchema } from "./OutcomeSchema";
+
+/**
+ * One probability check shared by an ordered group of outcomes.
+ */
 export const OutcomeRollSchema = z
-	.strictObject({
-		type: z.literal("roll"),
-		available: IdSchema.optional(),
-		roll: z
+	.object({
+		chance: z
+			.number()
+			.min(0)
+			.max(1)
+			.default(1)
+			.describe(
+				"Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+			),
+		outcome: z
 			.tuple(
 				[
-					RollSchema,
+					OutcomeSchema,
 				],
-				RollSchema,
+				OutcomeSchema,
 			)
-			.describe("One or more ordered groups, each sharing one probability check."),
+			.describe("One or more outcomes emitted when this roll succeeds."),
 	})
+	.strict()
 	.meta({
 		id: "OutcomeRollSchema",
-		description: "Ordered rolls without alternative sets.",
+		description: "An ordered group of outcomes sharing one probability check.",
 	});
+
 export type OutcomeRollSchema = typeof OutcomeRollSchema;
+
 export namespace OutcomeRollSchema {
 	export type Type = z.infer<OutcomeRollSchema>;
 }

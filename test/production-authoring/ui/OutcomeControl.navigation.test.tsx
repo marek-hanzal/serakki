@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -87,7 +87,7 @@ import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("keeps a set's outcomes and route-selected nested editors through Condition edits and moves", async () => {
-	const parsed = OutcomeTableSchema.parse({
+	const parsed = OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{

@@ -1,4 +1,4 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -89,7 +89,7 @@ describe("held item drop", () => {
 							uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
 							title: "dragged Apply/Receive",
 							input: [],
-							outcome: OutcomeTableSchema.parse({
+							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: {
 									type: "roll-set",

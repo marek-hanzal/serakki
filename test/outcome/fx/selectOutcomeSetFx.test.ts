@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
-import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
+import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import { selectOutcomeSetFx } from "~/outcome/fx/selectOutcomeSetFx";
 
 const origin = {
@@ -65,7 +65,7 @@ const config = GameConfigSchema.parse({
 	],
 });
 
-const createSet = (itemId: string, weight = 1): OutcomeSetSchema.Type => {
+const createSet = (itemId: string, weight = 1): WeightedOutcomeSchema.Type => {
 	return {
 		type: "roll",
 		weight,

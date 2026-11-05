@@ -1,10 +1,10 @@
-import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
-import type { OutcomeRollSetSchema } from "~/outcome/schema/OutcomeRollSetSchema";
+import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
+import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
-import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
+import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
@@ -14,7 +14,7 @@ import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
-	export type Roll = Omit<RollSchema.Type, "outcome"> & {
+	export type Roll = Omit<OutcomeRollSchema.Type, "outcome"> & {
 		readonly outcome: OutcomeSchema.Type[];
 	};
 
@@ -22,17 +22,17 @@ export namespace ProductionDraft {
 		readonly outcome: OutcomeSchema.Type[];
 	};
 
-	export type OutcomeRoll = Omit<OutcomeRollSchema.Type, "roll"> & {
+	export type OutcomeRoll = Omit<OutcomeRollsSchema.Type, "roll"> & {
 		readonly roll: Roll[];
 	};
 
 	export type OutcomeSet = (OutcomeSequence | OutcomeRoll) &
-		Pick<OutcomeSetSchema.Type, "weight" | "available">;
+		Pick<WeightedOutcomeSchema.Type, "weight" | "available">;
 
 	export type OutcomeTable =
 		| OutcomeSequence
 		| OutcomeRoll
-		| (Omit<OutcomeRollSetSchema.Type, "sets"> & {
+		| (Omit<WeightedOutcomesSchema.Type, "sets"> & {
 				readonly sets: OutcomeSet[];
 		  });
 

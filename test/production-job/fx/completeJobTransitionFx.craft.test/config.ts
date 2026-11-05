@@ -3,13 +3,13 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 type OutputInput = {
 	readonly type: "roll-set";
-	readonly sets: readonly (z.input<OutcomeRollSchema> & {
+	readonly sets: readonly (z.input<OutcomeRollsSchema> & {
 		readonly weight?: number;
 	})[];
 };
@@ -111,7 +111,7 @@ const craftItem = ({
 											type: "materials",
 										},
 									],
-						outcome: OutcomeTableSchema.parse({
+						outcome: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: (
 								outcome?.sets ?? [
