@@ -81,8 +81,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							channel: "pose",
 						},
 						(write) => {
-							write.actor.container.position.x = write.x;
-							write.actor.container.position.y = write.y;
+							write.actor.container.position.set(write.x, write.y, write.z ?? 0);
 							if (write.scale !== undefined)
 								write.actor.container.scale.setScalar(write.scale);
 						},
@@ -147,6 +146,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 
 						const fromX = actor.container.position.x;
 						const fromY = actor.container.position.y;
+						const fromZ = actor.container.position.z;
 						const fromScale = actor.container.scale.x;
 						const fromAlpha = actor.opacity;
 						const fromAssistanceAlpha = actor.assistanceOpacity;
@@ -249,6 +249,9 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 														fromY +
 															((animation.toY ?? fromY) - fromY) *
 																progress;
+													actor.container.position.z =
+														pose?.z ??
+														fromZ * Math.max(0, 1 - progress);
 													const scale =
 														pose?.scale ??
 														fromScale +

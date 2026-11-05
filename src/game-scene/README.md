@@ -97,9 +97,10 @@ authored Material or Engine state.
   Texture readiness, animated pose and alpha keep their existing owners.
 - Item `progress: "hidden"` omits Board progress from the actor projection; `"default"` shows it. Item Detail keeps its own progress and timer presentation.
 - Bounded `placement-origin` hints give new Board items a visible origin when that
-  origin has a live actor in the same Space at commit admission. They pop while moving away from
-  its captured pose, fly to their live destination, then settle, even when that commit removes
-  the origin. If the origin leaves the Board in that commit, an output in its
+  origin has a live actor in the same Space at commit admission. They pop from its captured pose,
+  arc to their live destination and settle, even when that commit removes the origin. Each toss
+  samples a small height and launch-angle variation once. Cast shadows follow the ground path,
+  and contact AO fades with height. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
   Lifetime expiry. Missing or different-Space origin actors use destination
   pops. Only surviving committed identities animate; immediate placement interactions do not recreate

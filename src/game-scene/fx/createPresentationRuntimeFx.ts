@@ -1,4 +1,4 @@
-import { Context, Effect } from "effect";
+import { Context, Effect, Random } from "effect";
 
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -13,6 +13,11 @@ interface ActiveActorRequest {
 	readonly slots: readonly string[];
 	detachReadyListenerFn?: () => boolean;
 	onRetireFn?: (replacementSlots: readonly string[]) => void;
+}
+
+interface SpawnToss {
+	readonly heightFactor: number;
+	readonly angle: number;
 }
 
 const enterDurationMs = 160;
@@ -63,6 +68,23 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 			) {
 				releaseFn(request);
 				for (const key of request.keys) yield* animator.cancelFx(key);
+				for (const actor of request.actors) {
+					const poseSlot = slotFn(actor, "pose");
+					if (
+						actor.closed ||
+						actor.container.position.z === 0 ||
+						!request.slots.includes(poseSlot) ||
+						replacementSlots.includes(poseSlot)
+					)
+						continue;
+					// A successor pose starts at the visible height; an unowned pose must be grounded.
+					yield* animator.setFx({
+						actor,
+						channel: "pose",
+						x: actor.container.position.x,
+						y: actor.container.position.y,
+					});
+				}
 				request.onRetireFn?.(replacementSlots);
 			});
 			const beginFx = Effect.fn("PresentationRuntime.beginFx")(function* (
@@ -148,6 +170,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				readTargetFn,
 				request,
 				target,
+				toss,
 			}: {
 				readonly actor: TileActor;
 				readonly onArriveFn: () => void;
@@ -155,6 +178,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				readonly readTargetFn: () => PresentationRuntime.Target | null;
 				readonly request: ActiveActorRequest;
 				readonly target: PresentationRuntime.Target;
+				readonly toss?: SpawnToss;
 			}) {
 				const readPoseFn = (): PresentationRuntime.Target & {
 					readonly scale: number;
@@ -167,7 +191,9 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						size: latest.size,
 					};
 				};
-				const startTravelFx = Effect.fn("PresentationRuntime.startTravelFx")(function* () {
+				const startTravelFx = Effect.fn("PresentationRuntime.startTravelFx")(function* (
+					arc?: SpawnToss,
+				) {
 					if (!ownsFn(request) || actor.closed) return;
 					const destination = readPoseFn();
 					const from = {
@@ -175,10 +201,12 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						x: actor.container.position.x,
 						y: actor.container.position.y,
 					};
+					const fromZ = actor.container.position.z;
 					if (
 						from.x === destination.x &&
 						from.y === destination.y &&
-						from.scale === destination.scale
+						from.scale === destination.scale &&
+						fromZ === 0
 					) {
 						onArriveFn();
 						return;
@@ -187,6 +215,12 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						from,
 						readTargetFn: readPoseFn,
 					});
+					const dx = destination.x - from.x;
+					const dy = destination.y - from.y;
+					const distance = Math.hypot(dx, dy);
+					const tile = Math.max(1, destination.size);
+					const peak = Math.min(0.32 * tile, 0.24 * distance);
+					const bend = Math.min(1, (2 * tile) / Math.max(1, distance)) / 4;
 					yield* animator.animateFx({
 						actor,
 						channel: "pose",
@@ -225,10 +259,25 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							runSyncFn(startTravelFx());
 						},
 						ownerKey,
-						readPoseFn: sampleFn,
+						readPoseFn:
+							arc === undefined
+								? sampleFn
+								: (progress) => {
+										const pose = sampleFn(progress);
+										const envelope = 4 * progress * (1 - progress);
+										const drift = Math.tan(arc.angle) * bend * envelope;
+										return {
+											scale: pose.scale,
+											x: pose.x - dy * drift,
+											y: pose.y + dx * drift,
+											z:
+												fromZ * (1 - progress) +
+												peak * arc.heightFactor * envelope,
+										};
+									},
 					});
 				});
-				yield* startWhenReadyFx(request, actor, startTravelFx);
+				yield* startWhenReadyFx(request, actor, () => startTravelFx(toss));
 			});
 
 			return {
@@ -333,6 +382,10 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 								readTargetFn,
 								request,
 								target,
+								toss: {
+									heightFactor: yield* Random.nextBetween(0.88, 1.12),
+									angle: yield* Random.nextBetween(-0.09, 0.09),
+								},
 							});
 						}),
 					);

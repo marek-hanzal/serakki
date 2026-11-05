@@ -6,6 +6,10 @@ import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistance
 /** The original blurred contact stays independent of physical light and source shadow masks. */
 export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: TileActor) {
 	const factor = Math.max(0, Math.min(1, actor.dragOcclusion));
+	const contact = Math.max(
+		0,
+		1 - Math.max(0, actor.container.position.z) / Math.max(1, actor.size * 0.1),
+	);
 	const assistance = Math.max(
 		0,
 		Math.min(
@@ -21,7 +25,7 @@ export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: TileAc
 			(visual.item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).slice(1),
 			16,
 		);
-		mesh.visible = !visual.closed && mask !== undefined && color !== 0xffffff;
+		mesh.visible = !visual.closed && mask !== undefined && color !== 0xffffff && contact > 0;
 		if (!mesh.visible || mask === undefined || artwork === undefined) continue;
 		mesh.material.color.setRGB(
 			((color >> 16) & 255) / 255,
@@ -29,7 +33,7 @@ export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: TileAc
 			(color & 255) / 255,
 		);
 		mesh.material.opacity =
-			0.8 * (1 - 0.45 * factor) * assistance * actor.opacity * visual.opacity;
+			0.8 * (1 - 0.45 * factor) * contact * assistance * actor.opacity * visual.opacity;
 		if (visual.occlusionPose?.artwork === artwork && visual.occlusionPose.factor === factor)
 			continue;
 		const spread = artwork.size * (0.02 + 0.04 * factor),

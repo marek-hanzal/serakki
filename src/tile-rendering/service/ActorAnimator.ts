@@ -30,6 +30,7 @@ export namespace ActorAnimator {
 		readonly scale?: number;
 		readonly x: number;
 		readonly y: number;
+		readonly z?: number;
 	}
 
 	export type Animation =
@@ -91,13 +92,10 @@ export namespace ActorAnimator {
 				readonly pivotX: number;
 				readonly pivotY: number;
 		  }
-		| {
+		| (Pose & {
 				readonly actor: TileActor;
 				readonly channel: "pose";
-				readonly scale?: number;
-				readonly x: number;
-				readonly y: number;
-		  };
+		  });
 }
 
 export interface ActorAnimator {

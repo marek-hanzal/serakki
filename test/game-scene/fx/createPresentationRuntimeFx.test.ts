@@ -262,7 +262,7 @@ describe("scene presentation requests", () => {
 		expect(completed).toHaveBeenCalledOnce();
 	});
 
-	it("pops while flying directly from origin and settles at the live target", () => {
+	it("lifts from the captured origin and lands on the retargeted cell at ground height", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:origin-output", false);
 		let target = {
@@ -300,6 +300,8 @@ describe("scene presentation requests", () => {
 		scene.tweens[0]?.updateFn(0.5);
 		scene.tweens[1]?.updateFn(0.5);
 		scene.tweens[2]?.updateFn(0.5);
+		expect(actor.container.position.z).toBeGreaterThan(0);
+		const airborne = actor.container.position.clone();
 		scene.tweens[0]?.updateFn(1);
 		scene.tweens[1]?.updateFn(1);
 		scene.tweens[0]?.completeFn();
@@ -311,9 +313,14 @@ describe("scene presentation requests", () => {
 			size: 100,
 		};
 		scene.tweens[2]?.updateFn(0.5);
+		expect(actor.container.position).toEqual(airborne);
 		scene.tweens[2]?.updateFn(1);
 		scene.tweens[2]?.completeFn();
-		expect(actor.container.position.x).toBe(140);
+		expect(actor.container.position).toMatchObject({
+			x: 140,
+			y: 50,
+			z: 0,
+		});
 		expect(scene.tweens).toHaveLength(4);
 		expect(actor.interactive).toBe(false);
 		scene.tweens[3]?.updateFn(1);
@@ -325,7 +332,7 @@ describe("scene presentation requests", () => {
 		expect(completed).toHaveBeenCalledOnce();
 	});
 
-	it("cancels an originated flight without publishing a late landing", () => {
+	it("hands airborne height to a successor pose and grounds it on cancellation", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:cancelled-output");
 		const completed = vi.fn();
@@ -352,9 +359,31 @@ describe("scene presentation requests", () => {
 		);
 		for (const tween of scene.tweens.slice(0, 2)) tween.completeFn();
 		scene.tweens[2]?.updateFn(0.5);
+		const airborne = actor.container.position.clone();
+		expect(airborne.z).toBeGreaterThan(0);
+		const target = {
+			x: 140,
+			y: 30,
+			size: 100,
+		};
+		const travelCompleted = vi.fn();
+		Effect.runSync(
+			scene.presentation.travelFx({
+				actor,
+				target,
+				readTargetFn: () => target,
+				onCompleteFn: travelCompleted,
+			}),
+		);
+		expect(actor.container.position).toEqual(airborne);
+		scene.tweens[3]?.updateFn(0.5);
+		expect(actor.container.position.z).toBeCloseTo(airborne.z / 2);
 		Effect.runSync(scene.presentation.cancelActorFx(actor));
+		expect(actor.container.position.z).toBe(0);
 		scene.tweens[2]?.completeFn();
-		expect(scene.tweens).toHaveLength(3);
+		scene.tweens[3]?.completeFn();
+		expect(scene.tweens).toHaveLength(4);
 		expect(completed).not.toHaveBeenCalled();
+		expect(travelCompleted).not.toHaveBeenCalled();
 	});
 });
