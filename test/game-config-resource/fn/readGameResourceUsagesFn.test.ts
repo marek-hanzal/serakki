@@ -256,7 +256,6 @@ it("retains every authored resource identity and field path without inventing op
 							input: [],
 							artwork: "line-art",
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 					],

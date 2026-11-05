@@ -173,13 +173,22 @@ const editDefinitionsFn = (
 							message:
 								"Production is absent; configure it before editing its bindings.",
 						}
-					: updateFn(production.lines, op, readUidFn, (lines) => ({
-							...item,
-							production: {
-								...production,
-								lines,
-							},
-						}));
+					: updateFn(production.lines, op, readUidFn, (lines) => {
+							const { defaultLineUid, ...settings } = production;
+							return {
+								...item,
+								production: {
+									...settings,
+									lines,
+									...(defaultLineUid === undefined ||
+									(op.operation === "delete" && op.uid === defaultLineUid)
+										? {}
+										: {
+												defaultLineUid,
+											}),
+								},
+							};
+						});
 			},
 		)
 		.with(

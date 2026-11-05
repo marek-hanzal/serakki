@@ -16,6 +16,7 @@ type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
 export namespace readItemLineUsesFn {
 	export interface Definition<Outcome> {
 		readonly production?: {
+			readonly defaultLineUid?: ProductionLineSchema.Type["uid"];
 			readonly lines: readonly OwnedLine<ProductionLineSchema.Type, Outcome>[];
 		};
 		readonly interval?: {
@@ -44,16 +45,18 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 	readonly item: readItemLineUsesFn.Definition<Outcome>;
 }) => {
 	const executions: ItemLineUse<Outcome>[] = [];
-	for (const production of item.production?.lines ?? []) {
+	const production = item.production;
+	for (const line of production?.lines ?? []) {
 		executions.push({
-			...production,
+			...line,
+			default: line.uid === production?.defaultLineUid,
 			uid: readItemLineUseUidFn({
 				type: "production",
-				uid: production.uid,
+				uid: line.uid,
 			}),
-			lineUid: production.uid,
+			lineUid: line.uid,
 			type: "production",
-			sourceUid: production.uid,
+			sourceUid: line.uid,
 			trigger: "manual",
 		});
 	}

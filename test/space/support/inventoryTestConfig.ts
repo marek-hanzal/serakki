@@ -179,6 +179,7 @@ export const inventoryTestConfigFn = () =>
 
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "enter",
 					lines: [
 						{
 							uid: "enter",
@@ -208,7 +209,6 @@ export const inventoryTestConfigFn = () =>
 								],
 							},
 							runtimeMs: 0,
-							default: true,
 							ui: "default",
 						},
 					],

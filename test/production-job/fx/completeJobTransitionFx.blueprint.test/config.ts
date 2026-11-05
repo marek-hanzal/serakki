@@ -72,7 +72,6 @@ const blueprintItem = ({
 							: [],
 					outcome,
 					runtimeMs: 200,
-					default: false,
 					ui: "default",
 				},
 			],

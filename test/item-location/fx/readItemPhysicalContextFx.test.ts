@@ -79,7 +79,6 @@ describe("readItemPhysicalContextFx", () => {
 								}),
 								uid: "buffer",
 								runtimeMs: 0,
-								default: false,
 								ui: "default",
 							},
 						],

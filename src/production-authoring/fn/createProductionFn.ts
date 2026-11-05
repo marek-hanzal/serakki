@@ -5,6 +5,5 @@ import { createLineFn } from "~/production-authoring/fn/createLineFn";
 export const createProductionFn = (uid: string): ProductionDraft.Production => ({
 	...createLineFn("", "", uid),
 	runtimeMs: 30_000,
-	default: false,
 	ui: "default",
 });

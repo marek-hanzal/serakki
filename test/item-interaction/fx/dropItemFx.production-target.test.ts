@@ -89,10 +89,7 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 			...workshopDefinition,
 			production: {
 				...workshopDefinition.production,
-				lines: workshopDefinition.production!.lines.map((line) => ({
-					...line,
-					default: true,
-				})),
+				defaultLineUid: workshopDefinition.production?.lines[0]?.uid,
 			},
 		},
 	},

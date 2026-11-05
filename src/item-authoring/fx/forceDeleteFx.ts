@@ -270,11 +270,18 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 						];
 			});
 		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {
+			const { defaultLineUid, ...production } = owner.production;
+			const lines = production.lines.filter(
+				(_production, index) => !cleanup.productionIndexes.has(index),
+			);
 			candidate.production = {
-				...owner.production,
-				lines: owner.production.lines.filter(
-					(_production, index) => !cleanup.productionIndexes.has(index),
-				),
+				...production,
+				lines,
+				...(lines.some(({ uid }) => uid === defaultLineUid)
+					? {
+							defaultLineUid,
+						}
+					: {}),
 			};
 			for (const index of cleanup.productionIndexes) {
 				const line = owner.production.lines[index];

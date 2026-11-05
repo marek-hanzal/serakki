@@ -152,7 +152,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 								itemId: "temporaryPlain",
 							}),
 							runtimeMs: 200,
-							default: false,
 							ui: "default",
 						},
 					],

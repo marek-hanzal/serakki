@@ -20,19 +20,6 @@ const lineDiagnostics = async (items: Record<string, unknown>) =>
 		)
 	).diagnostics.filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid);
 
-const selectionDiagnostics = async (items: Record<string, unknown>) =>
-	(
-		await Effect.runPromise(
-			compileGameSourceFx(
-				createRootSource({
-					items,
-				}),
-			),
-		)
-	).diagnostics.filter(
-		({ code }) => code === DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,
-	);
-
 describe("validateItemLineUidsFn", () => {
 	it("rejects duplicate line UIDs within one owner", async () => {
 		const owner = createProducerItem({
@@ -46,7 +33,6 @@ describe("validateItemLineUidsFn", () => {
 						}),
 						uid: "line:plank",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					},
 					{
@@ -55,7 +41,6 @@ describe("validateItemLineUidsFn", () => {
 						}),
 						uid: "line:plank",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					},
 				],
@@ -104,7 +89,6 @@ describe("validateItemLineUidsFn", () => {
 						}),
 						uid: "line:plank",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					},
 				],
@@ -166,74 +150,6 @@ describe("validateItemLineUidsFn", () => {
 		]);
 	});
 
-	it("rejects two authored Default Productions with both use identities", async () => {
-		const owner = createProducerItem({
-			id: "producer:sawmill",
-			lines: [
-				createLine({
-					uid: "line:plank",
-				}),
-				createLine({
-					uid: "line:beam",
-				}),
-			],
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						...createLine({
-							uid: "embedded-line:5",
-						}),
-						uid: "production:plank",
-						runtimeMs: 0,
-						default: true,
-						ui: "default",
-					},
-					{
-						...createLine({
-							uid: "embedded-line:6",
-						}),
-						uid: "production:beam",
-						runtimeMs: 0,
-						default: true,
-						ui: "default",
-					},
-				],
-			},
-		});
-		expect(
-			await selectionDiagnostics({
-				[owner.uid]: owner,
-			}),
-		).toEqual([
-			expect.objectContaining({
-				ownerItemUid: owner.uid,
-				productionUids: [
-					"production:plank",
-					"production:beam",
-				],
-				paths: [
-					[
-						"items",
-						owner.uid,
-						"production",
-						"lines",
-						0,
-						"default",
-					],
-					[
-						"items",
-						owner.uid,
-						"production",
-						"lines",
-						1,
-						"default",
-					],
-				],
-			}),
-		]);
-	});
-
 	it("accepts multiple weighted Clock lines", async () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
@@ -267,75 +183,58 @@ describe("validateItemLineUidsFn", () => {
 		expect(result.config).toBeDefined();
 		expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
 	});
+});
 
-	it("reports the authored-default conflict independently from duplicate line identity", async () => {
-		const owner = createProducerItem({
-			id: "producer:sawmill",
-			lines: [
-				createLine({
-					uid: "line:plank",
-				}),
-				createLine({
-					uid: "line:plank",
-				}),
-			],
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						...createLine({
-							uid: "embedded-line:7",
-						}),
-						uid: "line:plank",
-						runtimeMs: 0,
-						default: true,
-						ui: "default",
-					},
-					{
-						...createLine({
-							uid: "embedded-line:8",
-						}),
-						uid: "line:plank",
-						runtimeMs: 0,
-						default: true,
-						ui: "default",
-					},
-				],
-			},
-		});
-
-		expect(
-			await selectionDiagnostics({
-				[owner.uid]: owner,
-			}),
-		).toEqual([
-			expect.objectContaining({
-				ownerItemUid: owner.uid,
-				productionUids: [
-					"line:plank",
-					"line:plank",
-				],
-				paths: [
-					[
-						"items",
-						owner.uid,
-						"production",
-						"lines",
-						0,
-						"default",
-					],
-					[
-						"items",
-						owner.uid,
-						"production",
-						"lines",
-						1,
-						"default",
-					],
-				],
-			}),
-		]);
+it("rejects an authored Default UID that belongs to another Production", async () => {
+	const owner = createProducerItem({
+		id: "owner",
 	});
+	const other = createProducerItem({
+		id: "other",
+		lines: [
+			createLine({
+				uid: "line:other",
+			}),
+		],
+	});
+	const source = createRootSource({
+		items: {
+			owner,
+			other,
+		},
+	});
+	const result = await Effect.runPromise(
+		compileGameSourceFx({
+			...source,
+			value: {
+				...source.value,
+				items: {
+					...source.value.items,
+					owner: {
+						...owner,
+						production: {
+							maxQueueSize: 1,
+							lines: owner.production?.lines ?? [],
+							defaultLineUid: "line:other",
+						},
+					},
+				},
+			},
+		}),
+	);
+	expect(result.config).toBeUndefined();
+	expect(result.diagnostics).toEqual([
+		expect.objectContaining({
+			code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+			severity: "error",
+			path: [
+				"items",
+				"owner",
+				"production",
+				"defaultLineUid",
+			],
+		}),
+	]);
 });
 
 it("warns only for structural Default dependencies and keeps missing-Default Item configurations buildable", async () => {
@@ -399,10 +298,10 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 						trigger: "default-production",
 						production: {
 							...owner.production,
+							defaultLineUid: owner.production?.lines[0]?.uid,
 							lines: owner.production?.lines.map((line) => ({
 								...line,
 								available: "condition:daytime",
-								default: true,
 							})),
 						},
 					},

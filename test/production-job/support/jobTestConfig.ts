@@ -118,7 +118,6 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 									},
 								],
 							runtimeMs: runtimeMs,
-							default: false,
 							ui: "default",
 						},
 					],

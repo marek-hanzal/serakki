@@ -207,7 +207,6 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 					}),
 					uid: "store",
 					runtimeMs: 1000,
-					default: false,
 					ui: "default",
 				},
 			],

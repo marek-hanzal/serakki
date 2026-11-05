@@ -50,7 +50,6 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				input: candidate.input,
 				outcome: candidate.outcome,
 				runtimeMs: 100,
-				default: false,
 				ui: "default",
 			},
 		],

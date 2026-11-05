@@ -54,7 +54,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 							}),
 							uid: "line:test",
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 					],

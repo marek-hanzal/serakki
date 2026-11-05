@@ -135,7 +135,6 @@ const craftItem = ({
 						}),
 					title: `line:${id}`,
 					runtimeMs: 200,
-					default: false,
 					ui: "default",
 				},
 			],

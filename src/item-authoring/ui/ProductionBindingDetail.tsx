@@ -42,7 +42,9 @@ export const ProductionBindingDetail = ({
 						{line.title}
 						<ArrowUpRight className="size-4 shrink-0 text-muted" />
 					</LineEditLink>
-					<ProductionBadges production={production} />
+					<ProductionBadges
+						isDefault={item.production?.defaultLineUid === production.uid}
+					/>
 				</div>
 				<FactList>
 					<Fact

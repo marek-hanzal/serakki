@@ -45,7 +45,6 @@ export const createConfigFn = () => {
 							uid: "line:first",
 							available: "condition:first",
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 						{
@@ -54,7 +53,6 @@ export const createConfigFn = () => {
 							}),
 							uid: "line:second",
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 					],

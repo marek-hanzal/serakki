@@ -183,6 +183,7 @@ export const configFn = (
 
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "run",
 					lines: [
 						{
 							uid: "run",
@@ -191,7 +192,6 @@ export const configFn = (
 							input: [],
 							outcome,
 							runtimeMs: 0,
-							default: true,
 							ui: "default",
 						},
 					],

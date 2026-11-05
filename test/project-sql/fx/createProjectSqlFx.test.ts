@@ -148,6 +148,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				})),
 
 				production: {
+					defaultLineUid: "energy",
 					lines: [
 						{
 							influences: [
@@ -303,6 +304,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
+			(SELECT line_uid FROM line_uses WHERE owner_item_uid=i.uid AND is_default=1) AS authored_default,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
@@ -317,6 +319,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			conditions: 4,
 			condition_uids: 2,
 			qualified_gates: 5,
+			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const raw = await Effect.runPromise(

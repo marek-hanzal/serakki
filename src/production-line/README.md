@@ -7,7 +7,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 | Owner | Responsibility | Exact entrypoints |
 | --- | --- | --- |
 | `production-line` | Atemporal definitions and shared availability/input evaluation | [LineSchema](schema/LineSchema.ts), [WeightedLinesSchema](schema/WeightedLinesSchema.ts), [evaluateLineFx](fx/evaluateLineFx.ts) |
-| `production` | The Item capability owns a shared queue. Each timed Line owns its recipe, UID, duration, Default, Artwork, availability, visibility and Influences | [ProductionSchema](../production/schema/ProductionSchema.ts), [ProductionLineSchema](../production/schema/ProductionLineSchema.ts) |
+| `production` | The Item capability owns the queue and authored Default UID. Each timed Line owns its recipe, UID, duration, Artwork, availability, visibility and Influences | [ProductionSchema](../production/schema/ProductionSchema.ts), [ProductionLineSchema](../production/schema/ProductionLineSchema.ts) |
 | `item-definition` | Pure projection of each local Line use and its exact identity | [ItemLineUse](../item-definition/type/ItemLineUse.ts), [readItemLineUsesFn](../item-definition/fn/readItemLineUsesFn.ts) |
 | `production-job` | Production admission, queue, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [resolveJobQueueFx](../production-job/fx/resolveJobQueueFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
 | `condition` | Pinned optional Condition evaluation and exact blocking-hint provenance | [evaluateConditionGateFx](../condition/fx/evaluateConditionGateFx.ts) |
@@ -23,7 +23,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 ## Definitions, uses and identity
 
-Optional `Item.production` is a `ProductionSchema` with shared queue capacity and ordered `ProductionLineSchema` rows. Each row carries the Line fields and its timing and presentation settings directly. Copying a row assigns one fresh UID. At most one row is authored Default. Engine and player controls use that selection.
+Optional `Item.production` is a `ProductionSchema` with shared queue capacity and ordered `ProductionLineSchema` rows. Each row carries the Line fields and its timing and presentation settings directly. Copying a row assigns one fresh UID. The optional `defaultLineUid` selects a row in that Production. Copies get fresh UIDs and the selection follows the original row. Engine and player controls use that selection.
 
 Item and Space Interval and Lifetime each own a duration and an ordered pool. Reactions and Apply/Receive branches use the same pool schema. Each candidate carries its Line fields, weight and optional Available Condition together. Line UIDs are unique across the project. Missing available and visible permit execution and presentation. Supplied Condition UIDs remain owner-local.
 
@@ -31,7 +31,7 @@ Item and Space Reactions retain their own UID, title, Condition UID and nonempty
 
 The same Item owns its Condition trees. Each Production Line and Counter embeds its own Influences with consumer-local UIDs. Runtime callers supply the authored Item explicitly to evaluation and Outcome resolution, independently of the physical origin or subject. Studio opens Rules directly from the field that uses the Condition. Editing a shared Condition retains its UID. Influence changes remain at their consumer, within the same draft.
 
-[readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes source type and source UID as a JSON tuple. Production and timers use the selected authored Line UID. Production queues, input slots and delivery targets use `executionUid`. Jobs address the same immutable Production with `executionUid`; they store no recipe or duplicate Line identity. The Default map stores plain Production UIDs. These identities must never be substituted for one another.
+[readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes source type and source UID as a JSON tuple. Production and timers use the selected authored Line UID. Production queues, input slots and delivery targets use `executionUid`. Jobs address the same immutable Production with `executionUid`; they store no recipe or duplicate Line identity. The runtime override map stores plain Production Line UIDs. A missing override uses the authored Default, and explicit `null` disables it. These identities must never be substituted for one another.
 
 [ItemLineUse](../item-definition/type/ItemLineUse.ts) is an ephemeral projection, not a second catalogue or persisted execution model. Jobs and pending requests belong only to Production.
 

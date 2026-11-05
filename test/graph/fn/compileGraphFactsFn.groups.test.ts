@@ -95,7 +95,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					...line,
 					uid: line.uid,
 					runtimeMs: 0,
-					default: false,
 					ui: "default",
 				})),
 			},

@@ -86,7 +86,6 @@ it.each([
 								],
 								available: "condition:material-present",
 								runtimeMs: 1000,
-								default: false,
 								ui: "default",
 							},
 						],

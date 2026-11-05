@@ -40,7 +40,6 @@ it("retains authored group selectors separately from expanded definition members
 						...line,
 						uid: line.uid,
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					})),
 				},

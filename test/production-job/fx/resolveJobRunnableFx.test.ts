@@ -102,7 +102,6 @@ const config = GameConfigSchema.parse({
 						title: "Work",
 						input: [],
 						runtimeMs: 5000,
-						default: false,
 						ui: "default",
 						visible: "condition:visibility",
 						influences: [

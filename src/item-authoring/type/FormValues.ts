@@ -20,8 +20,7 @@ export type FormValues = Omit<
 	readonly conditions: ConditionDraft[];
 	readonly description: string;
 	readonly keywords: string;
-	readonly production?: {
-		readonly maxQueueSize: NonNullable<ItemSchema.Type["production"]>["maxQueueSize"];
+	readonly production?: Omit<NonNullable<ItemSchema.Type["production"]>, "lines"> & {
 		readonly lines: ProductionDraft.Production[];
 	};
 	readonly interval?: ProductionDraft.Interval;

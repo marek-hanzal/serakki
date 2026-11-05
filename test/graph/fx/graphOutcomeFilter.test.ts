@@ -24,7 +24,6 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	const initialOwner = project.config.itemById.get("A")!;
 	initialOwner.production!.lines.push({
 		runtimeMs: 0,
-		default: false,
 		ui: "default",
 		...LineSchema.parse(
 			lineFn("A-move", {

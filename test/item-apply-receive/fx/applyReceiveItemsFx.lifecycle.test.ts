@@ -71,7 +71,6 @@ const producerItem = ({
 					},
 				],
 				runtimeMs: 1_000,
-				default: false,
 				ui: "default",
 			},
 		],

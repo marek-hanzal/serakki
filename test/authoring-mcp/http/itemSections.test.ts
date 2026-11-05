@@ -155,7 +155,6 @@ it("admits forward local references and removes bindings plus definitions in one
 			value: {
 				...production,
 				available: "ready",
-				default: true,
 				influences: [
 					speed,
 				],
@@ -225,11 +224,11 @@ it("admits forward local references and removes bindings plus definitions in one
 	expect(after.config.itemById.get("forge")).toMatchObject({
 		production: {
 			maxQueueSize: 8,
+			defaultLineUid: production.uid,
 			lines: [
 				{
 					...production,
 					available: "ready",
-					default: true,
 					influences: [
 						speed,
 					],
@@ -275,7 +274,6 @@ it("admits forward local references and removes bindings plus definitions in one
 		value: {
 			...production,
 			available: "ready",
-			default: true,
 			influences: [
 				speed,
 			],
@@ -339,6 +337,25 @@ it("admits forward local references and removes bindings plus definitions in one
 	).toBe(true);
 	expect(await readFn()).toEqual(removed);
 	expect(writeSpy).toHaveBeenCalledTimes(2);
+
+	const deleteDefault = await callFn(
+		[
+			{
+				operation: "delete",
+				section: "production.lines",
+				uid: production.uid,
+			},
+		],
+		removed.revision,
+	);
+	expect(deleteDefault.isError, textFn(deleteDefault)).not.toBe(true);
+	const withoutDefault = await readFn();
+	expect(withoutDefault.revision).toBe(receiptFn(deleteDefault).revision);
+	expect(withoutDefault.config.itemById.get("forge")?.production).toStrictEqual({
+		maxQueueSize: 8,
+		lines: [],
+	});
+	expect(writeSpy).toHaveBeenCalledTimes(3);
 });
 
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {

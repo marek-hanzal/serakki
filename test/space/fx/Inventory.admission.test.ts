@@ -15,6 +15,7 @@ it("room destruction during first material admission discards later allocations 
 
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		defaultLineUid: "consume-buffers",
 		lines: [
 			{
 				...LineSchema.parse({
@@ -38,7 +39,6 @@ it("room destruction during first material admission discards later allocations 
 				}),
 				uid: "consume-buffers",
 				runtimeMs: 100,
-				default: true,
 				ui: "default",
 			},
 		],
@@ -69,7 +69,6 @@ it("room destruction during first material admission discards later allocations 
 				}),
 				uid: "stash",
 				runtimeMs: 100,
-				default: false,
 				ui: "default",
 			},
 		],

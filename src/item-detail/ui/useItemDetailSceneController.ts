@@ -86,6 +86,7 @@ const readLineFx = (
 			throw new Error("Detail projection references an unavailable Production definition.");
 		return {
 			...production,
+			default: item.production?.defaultLineUid === production.uid,
 			uid: projected.executionUid,
 			lineUid: production.uid,
 			sourceUid: production.uid,

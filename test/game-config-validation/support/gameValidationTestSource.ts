@@ -89,7 +89,6 @@ export const createProducerItem = ({
 								}),
 								uid: "line:test",
 								runtimeMs: 0,
-								default: false,
 								ui: "default",
 							},
 						],
@@ -101,7 +100,6 @@ export const createProducerItem = ({
 							...lines.map((line) => ({
 								...line,
 								runtimeMs: 0,
-								default: false,
 								ui: "default",
 							})),
 						],

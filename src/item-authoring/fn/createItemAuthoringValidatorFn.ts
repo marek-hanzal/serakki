@@ -2,7 +2,6 @@ import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
@@ -76,11 +75,6 @@ export const createItemAuthoringValidatorFn = (
 					config,
 				}),
 			);
-		for (const conflict of readItemDefaultProductionConflictsFn(item.uid, item))
-			issues.push({
-				path: conflict.path.slice(2),
-				message: conflict.message,
-			});
 		for (const { line, path } of entries) {
 			const owners = lineOwners.get(line.uid);
 			if (

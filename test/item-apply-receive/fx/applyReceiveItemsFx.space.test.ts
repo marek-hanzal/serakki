@@ -766,7 +766,6 @@ describe("receiver-owned Space interaction", () => {
 							},
 						],
 					runtimeMs: 1_000,
-					default: false,
 					ui: "default",
 				},
 			],

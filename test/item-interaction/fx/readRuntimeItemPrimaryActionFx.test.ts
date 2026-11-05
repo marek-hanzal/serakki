@@ -83,6 +83,7 @@ const config = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:produce",
 				lines: [
 					{
 						uid: "line:produce",
@@ -90,7 +91,6 @@ const config = GameConfigSchema.parse({
 						description: "Produce one resource.",
 						input: [],
 						runtimeMs: 1_000,
-						default: true,
 						ui: "default",
 					},
 				],

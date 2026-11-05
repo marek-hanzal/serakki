@@ -43,7 +43,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						...line,
 						uid: line.uid,
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					})),
 				},

@@ -125,12 +125,12 @@ describe("forceDeleteFx", () => {
 			},
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "production:clock",
 				lines: [
 					{
 						...createExpiryLine(waterOutput, "production:clock:recipe"),
 						uid: "production:clock",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 					},
 				],
@@ -209,6 +209,7 @@ describe("forceDeleteFx", () => {
 				lines: [],
 			},
 		});
+		expect(result.config.itemById.get("clock")?.production?.defaultLineUid).toBeUndefined();
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({

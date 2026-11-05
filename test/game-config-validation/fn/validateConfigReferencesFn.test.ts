@@ -389,6 +389,7 @@ describe("completed config reference validation", () => {
 			},
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:test",
 				lines: [
 					{
 						...createLine({
@@ -396,7 +397,6 @@ describe("completed config reference validation", () => {
 						}),
 						uid: "line:test",
 						runtimeMs: 0,
-						default: true,
 						ui: "default",
 					},
 				],
@@ -481,7 +481,6 @@ describe("completed config reference validation", () => {
 						}),
 						uid: "line:first",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					},
 					{
@@ -490,7 +489,6 @@ describe("completed config reference validation", () => {
 						}),
 						uid: "line:second",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 						visible: "condition:missing",
 						influences: [

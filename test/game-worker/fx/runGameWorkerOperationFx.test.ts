@@ -56,13 +56,13 @@ const config = GameConfigSchema.parse({
 			trigger: "default-production",
 			production: {
 				maxQueueSize: 8,
+				defaultLineUid: "line:forge:run",
 				lines: [
 					{
 						...originalLine,
 						input: [],
 						uid: "line:forge:run",
 						runtimeMs: 1000,
-						default: true,
 						ui: "default",
 					},
 					{
@@ -72,7 +72,6 @@ const config = GameConfigSchema.parse({
 						},
 						uid: "production:second",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 					},
 					{
@@ -82,7 +81,6 @@ const config = GameConfigSchema.parse({
 						},
 						uid: "production:hidden",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 						visible: "condition:nighttime",
 					},
@@ -92,7 +90,6 @@ const config = GameConfigSchema.parse({
 						uid: "production:disabled",
 						available: "condition:nighttime",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 					},
 				],

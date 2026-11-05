@@ -3975,6 +3975,10 @@
 					"description": "Maximum accepted active and queued work for this Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				},
+				"defaultLineUid": {
+					"description": "UID of the authored Default Line within this Production. Omission leaves no authored Default.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
 				"lines": {
 					"default": [],
 					"description": "Timed Lines owned by this Production.",
@@ -3985,6 +3989,9 @@
 				}
 			},
 			"additionalProperties": false,
+			"x-serakki-canonical-validation": [
+				"default-line-owned-by-production"
+			],
 			"description": "An Item capability with timed Lines and shared queue capacity."
 		},
 		"ProductionLineSchema": {
@@ -4024,11 +4031,6 @@
 				"runtimeMs": {
 					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"default": {
-					"default": false,
-					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
-					"type": "boolean"
 				},
 				"ui": {
 					"default": "default",

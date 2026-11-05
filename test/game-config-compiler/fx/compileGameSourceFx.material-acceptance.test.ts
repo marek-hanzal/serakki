@@ -58,7 +58,6 @@ it.each([
 								}),
 								uid: `line:${id}`,
 								runtimeMs: 0,
-								default: false,
 								ui: "default",
 							},
 						],

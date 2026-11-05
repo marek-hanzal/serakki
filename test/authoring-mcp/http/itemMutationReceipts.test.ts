@@ -55,7 +55,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 				{
 					...line,
 					uid: "receipt:production",
-					default: true,
 					runtimeMs: 0,
 					ui: "simple",
 				},
@@ -67,6 +66,8 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(firstLineUid).toBe("receipt:production");
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	const createdProduction = created?.config.itemById.get(itemUid)?.production;
+	if (createdProduction === undefined) throw new Error("Missing created Production.");
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.uid).toBe(firstLineUid);
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
@@ -77,6 +78,10 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		patch: {
 			title: "Edited",
 			ui: "reaction",
+			production: {
+				...createdProduction,
+				defaultLineUid: firstLineUid,
+			},
 		},
 	});
 	expect(receipt.itemUids).toEqual([
@@ -86,8 +91,13 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
 			itemUid,
-		)?.ui,
-	).toBe("reaction");
+		),
+	).toMatchObject({
+		ui: "reaction",
+		production: {
+			defaultLineUid: firstLineUid,
+		},
+	});
 	receipt = await callFn("edit_items", {
 		revision: receipt.revision,
 		items: [

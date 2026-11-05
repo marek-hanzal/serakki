@@ -18,6 +18,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 	const config = inventoryTestConfigFn();
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		defaultLineUid: "consume-container",
 		lines: [
 			{
 				...LineSchema.parse({
@@ -78,7 +79,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 				}),
 				uid: "consume-container",
 				runtimeMs: 100,
-				default: true,
 				ui: "default",
 			},
 		],
@@ -236,7 +236,6 @@ it("removing a container releases its passive input but destroys the room after 
 		...storage,
 		uid: "storage",
 		runtimeMs: 0,
-		default: false,
 		ui: "default",
 	});
 	config.items.upgrade!.interactions = [

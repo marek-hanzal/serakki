@@ -136,6 +136,7 @@ export const createCounterSettlementConfigFn = () => {
 
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "charge",
 					lines: [
 						{
 							uid: "charge",
@@ -168,7 +169,6 @@ export const createCounterSettlementConfigFn = () => {
 								],
 							},
 							runtimeMs: 0,
-							default: true,
 							ui: "default",
 						},
 					],

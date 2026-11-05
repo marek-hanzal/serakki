@@ -128,12 +128,12 @@ export const configFn = () => {
 
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "switch",
 					lines: [
 						{
 							...line,
 							uid: "switch",
 							runtimeMs: 0,
-							default: true,
 							ui: "default",
 						},
 					],

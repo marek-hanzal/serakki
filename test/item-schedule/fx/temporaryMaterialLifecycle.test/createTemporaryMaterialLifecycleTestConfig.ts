@@ -109,7 +109,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 							],
 							outcome: guaranteedOutput("product"),
 							runtimeMs: runtimeMs,
-							default: false,
 							ui: "default",
 						},
 					],

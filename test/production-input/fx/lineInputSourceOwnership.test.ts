@@ -92,7 +92,6 @@ const config = GameConfigSchema.parse({
 						description: "Run without material.",
 						input: [],
 						runtimeMs: 1_000,
-						default: false,
 						ui: "default",
 					},
 					{
@@ -113,7 +112,6 @@ const config = GameConfigSchema.parse({
 							},
 						],
 						runtimeMs: 1_000,
-						default: false,
 						ui: "default",
 					},
 				],
@@ -144,7 +142,6 @@ const config = GameConfigSchema.parse({
 							},
 						],
 						runtimeMs: 1_000,
-						default: false,
 						ui: "default",
 					},
 				],

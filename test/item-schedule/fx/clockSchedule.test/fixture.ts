@@ -147,6 +147,7 @@ export const createClockConfig = (
 
 				production: {
 					maxQueueSize: 3,
+					defaultLineUid: "b",
 					lines: [
 						{
 							...createLine({
@@ -159,7 +160,6 @@ export const createClockConfig = (
 							}),
 							uid: "b",
 							runtimeMs: 100,
-							default: true,
 							ui: "default",
 						},
 					],

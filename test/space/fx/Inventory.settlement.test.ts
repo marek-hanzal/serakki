@@ -20,6 +20,7 @@ describe("Inventory settlement", () => {
 
 		config.items.token!.production = {
 			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+			defaultLineUid: "work",
 			lines: [
 				{
 					...ProductionLineSchema.parse({
@@ -56,7 +57,6 @@ describe("Inventory settlement", () => {
 					}),
 					uid: "work",
 					runtimeMs: 1000,
-					default: true,
 					ui: "default",
 				},
 			],

@@ -58,7 +58,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 							...line,
 							uid: line.uid,
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						})),
 					},

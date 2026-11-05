@@ -115,6 +115,7 @@ const portalConfig = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "travel",
 				lines: [
 					{
 						uid: "travel",
@@ -145,7 +146,6 @@ const portalConfig = GameConfigSchema.parse({
 							],
 						},
 						runtimeMs: 0,
-						default: true,
 						ui: "default",
 					},
 				],

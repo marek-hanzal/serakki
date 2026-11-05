@@ -61,18 +61,20 @@ const runFx = Effect.gen(function* () {
 				undefined,
 				{
 					...runtime,
-					jobQueue: runtime.items.flatMap((item) =>
-						(item.item.production?.lines ?? [])
-							.filter((line) => line.default)
-							.map((line) => ({
+					jobQueue: runtime.items.flatMap((item) => {
+						const uid = item.item.production?.defaultLineUid;
+						if (uid === undefined) return [];
+						return [
+							{
 								id: `benchmark:queue:${item.id}`,
 								ownerItemId: item.id,
 								executionUid: readItemLineUseUidFn({
 									type: "production",
-									uid: line.uid,
+									uid,
 								}),
-							})),
-					),
+							},
+						];
+					}),
 				},
 			] as const),
 		);

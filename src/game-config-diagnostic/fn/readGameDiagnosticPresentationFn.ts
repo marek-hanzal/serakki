@@ -15,7 +15,6 @@ const diagnosticTitles = {
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
-	"production:multiple-selections": "Multiple Default Productions",
 	"item:missing-default-production": "Missing Default Production",
 	"config:key-uid-mismatch": "Item key and UID differ",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
@@ -34,12 +33,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			},
 			(diagnostic) =>
 				`${diagnostic.ownerItemUid ?? diagnostic.ownerSpaceUid} · ${diagnostic.lineUid}`,
-		)
-		.with(
-			{
-				code: "production:multiple-selections",
-			},
-			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUids.join(" / ")}`,
 		)
 		.with(
 			{

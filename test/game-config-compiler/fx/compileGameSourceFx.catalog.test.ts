@@ -72,7 +72,6 @@ describe("compiled Item catalog admission", () => {
 						input: [],
 						available: "water-ready",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 						visible: "water-ready",
 						influences: [

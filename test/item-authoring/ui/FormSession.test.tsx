@@ -863,6 +863,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:original",
 			lines: [
 				{
 					uid: "production:original",
@@ -870,14 +871,17 @@ it("keeps duplicated identities and unsaved local references together through Sa
 					title: "Original",
 					input: [],
 					runtimeMs: 1_000,
-					default: true,
 				},
 			],
 		},
 	});
 	state.persisted = configured;
 	setFixtureItem(configured);
-	state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+	state.saveItem.mockImplementation(async ({ item: saved }) => {
+		state.persisted = saved;
+		setFixtureItem(saved);
+		return saved;
+	});
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe />, "interval");
 	await act(async () =>
@@ -1295,8 +1299,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(productionUid).not.toBe(duplicateUid);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
 		title: "Original",
-		default: false,
 	});
+	expect(session?.form.state.values.production?.defaultLineUid).toBe("production:original");
 	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
 	if (recipeTitle === null) throw new Error("Missing Production Line editor.");
 	await changeInput(recipeTitle, "Copied recipe");
@@ -1311,12 +1315,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (defaultYes === null) throw new Error("Missing Default Yes option.");
 	await act(async () => defaultYes.click());
-	expect(
-		session?.form.state.values.production?.lines.map(({ default: selected }) => selected),
-	).toEqual([
-		false,
-		true,
-	]);
+	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
@@ -1330,10 +1329,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		uid: productionUid,
 		available: conditionUid,
 		title: "Copied recipe",
-		default: true,
 		runtimeMs: 1_000,
 	});
-	expect(saved.production.lines[0].default).toBe(false);
+	expect(saved.production.defaultLineUid).toBe(productionUid);
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
@@ -1362,6 +1360,25 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			],
 		},
 	]);
+
+	await renderSection(<Probe section="production" />, "production");
+	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
+	const removeProduction = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-index="1"] [data-ui="StudioCollectionRemove"]',
+	);
+	if (removeProduction === null) throw new Error("Missing remove Production control.");
+	await act(async () => removeProduction.click());
+	expect(session?.form.state.values.production?.lines.map(({ uid }) => uid)).toEqual([
+		"production:original",
+	]);
+	expect(session?.form.state.values.production?.defaultLineUid).toBeUndefined();
+	await act(async () => {
+		expect(await session?.saveFn()).toBe(true);
+	});
+	expect(state.saveItem.mock.lastCall?.[0].item.production.defaultLineUid).toBeUndefined();
 });
 
 beforeAll(() => {

@@ -17,6 +17,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 
 	source.production = {
 		maxQueueSize: 1,
+		defaultLineUid: "source:order",
 		lines: [
 			{
 				uid: "source:order",
@@ -24,7 +25,6 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				input: [],
 				outcome,
 				runtimeMs: 0,
-				default: true,
 				ui: "default",
 			},
 		],

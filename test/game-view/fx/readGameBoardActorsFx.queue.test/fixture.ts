@@ -59,6 +59,7 @@ export const queueConfig = prepareGameConfigFn(
 
 				production: {
 					maxQueueSize: 3,
+					defaultLineUid: "timed",
 					lines: [
 						{
 							uid: "timed",
@@ -66,7 +67,6 @@ export const queueConfig = prepareGameConfigFn(
 							input: [],
 							available: "condition:timed-available",
 							runtimeMs: 1000,
-							default: true,
 							ui: "default",
 						},
 						{
@@ -74,7 +74,6 @@ export const queueConfig = prepareGameConfigFn(
 							title: "Instant",
 							input: [],
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 						{
@@ -94,7 +93,6 @@ export const queueConfig = prepareGameConfigFn(
 								},
 							],
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						},
 					],

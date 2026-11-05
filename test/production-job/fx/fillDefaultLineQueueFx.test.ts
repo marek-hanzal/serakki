@@ -31,10 +31,7 @@ const createDefaultLineConfig = (capacity: number) => {
 				production: {
 					...forge.production,
 					maxQueueSize: capacity,
-					lines: forge.production?.lines.map((production) => ({
-						...production,
-						default: production.uid === lineUid,
-					})),
+					defaultLineUid: lineUid,
 				},
 			},
 		},

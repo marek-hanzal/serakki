@@ -103,7 +103,6 @@ const factsFn = (count: number) =>
 							...line,
 							uid: line.uid,
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						})),
 					},

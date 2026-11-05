@@ -23,7 +23,6 @@ export const configFn = (mode: "reserve" | "consume") => {
 					lines: [
 						{
 							...workshop.production!.lines[0],
-							default: true,
 						},
 						{
 							...workshop.production!.lines[0],

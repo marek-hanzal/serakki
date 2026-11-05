@@ -84,7 +84,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 					title: "",
 					input: [],
 					runtimeMs: 100,
-					default: false,
 					ui: "default",
 				},
 			],

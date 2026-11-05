@@ -55,7 +55,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							},
 							uid: "production:water",
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 							visible: "has-water",
 							available: "has-water",

@@ -92,19 +92,18 @@ const config = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:first",
 				lines: [
 					{
 						...line("line:first", "First"),
 						uid: "line:first",
 						runtimeMs: 1000,
-						default: true,
 						ui: "default",
 					},
 					{
 						...line("line:second", "Second"),
 						uid: "line:second",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 					},
 				],

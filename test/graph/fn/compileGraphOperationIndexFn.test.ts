@@ -38,7 +38,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							...line,
 							uid: line.uid,
 							runtimeMs: 0,
-							default: false,
 							ui: "default",
 						})),
 					},

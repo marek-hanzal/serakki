@@ -7,7 +7,7 @@ import { Factory } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { createProductionFn } from "~/production-authoring/fn/createProductionFn";
-import { setProductionDefaultFn } from "~/production-authoring/fn/setProductionDefaultFn";
+import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import { ProductionFields } from "~/production-authoring/ui/ProductionFields";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
@@ -72,18 +72,29 @@ export const ProductionBindingsControl = () => {
 							),
 						)
 					}
-					onDuplicateFn={(index) => {
-						const copy = structuredClone(productions[index]);
-						field.insertValue(index + 1, {
-							...copy,
-							uid: RendererRuntime.runSync(
-								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+					onDuplicateFn={(index) =>
+						field.insertValue(
+							index + 1,
+							duplicateLineFn(
+								productions[index],
+								RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
 							),
-							default: false,
-						});
-					}}
+						)
+					}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
-					onRemoveFn={(index) => field.removeValue(index)}
+					onRemoveFn={(index) => {
+						const uid = form.getFieldValue("production.lines")?.[index]?.uid;
+						if (
+							uid !== undefined &&
+							form.getFieldValue("production.defaultLineUid") === uid
+						)
+							form.setFieldValue("production.defaultLineUid", undefined, {
+								dontValidate: true,
+							});
+						field.removeValue(index);
+					}}
 				>
 					{(index) => {
 						const line = productions[index];
@@ -92,6 +103,7 @@ export const ProductionBindingsControl = () => {
 								form={form}
 								fields={`production.lines[${index}]`}
 								line={line}
+								isDefault={ownerItem.production?.defaultLineUid === line.uid}
 								onLineChangeFn={(change) =>
 									form.setFieldValue(`production.lines[${index}]`, (current) =>
 										current?.uid === line.uid
@@ -103,10 +115,10 @@ export const ProductionBindingsControl = () => {
 									)
 								}
 								onDefaultChangeFn={(value) =>
-									form.setFieldValue(
-										"production.lines",
-										setProductionDefaultFn(productions, index, value),
-									)
+									form.setFieldValue("production.defaultLineUid", (current) => {
+										if (value) return line.uid;
+										return current === line.uid ? undefined : current;
+									})
 								}
 							/>
 						);

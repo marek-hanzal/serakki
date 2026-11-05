@@ -159,6 +159,7 @@ export const config = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "work",
 				lines: [
 					{
 						uid: "work",
@@ -199,7 +200,6 @@ export const config = GameConfigSchema.parse({
 						},
 						available: "blue",
 						runtimeMs: 300,
-						default: true,
 						ui: "default",
 					},
 				],

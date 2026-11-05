@@ -2956,7 +2956,6 @@
 								]
 							},
 							"runtimeMs": 4000,
-							"default": true,
 							"ui": "default",
 							"artwork": "qud54xyf49cxjosjci8qos91",
 							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
@@ -2988,10 +2987,10 @@
 								]
 							},
 							"runtimeMs": 5000,
-							"default": false,
 							"ui": "default"
 						}
-					]
+					],
+					"defaultLineUid": "f7b46c60-f586-45de-8ae1-0521b0cb3470"
 				},
 				"conditions": [
 					{
@@ -3343,7 +3342,6 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": true,
 							"ui": "default",
 							"artwork": "lumber-camp"
 						},
@@ -3393,11 +3391,11 @@
 								]
 							},
 							"runtimeMs": 4000,
-							"default": false,
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
-					]
+					],
+					"defaultLineUid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63"
 				},
 				"conditions": []
 			},
@@ -3769,11 +3767,11 @@
 								]
 							},
 							"runtimeMs": 0,
-							"default": true,
 							"ui": "default",
 							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
 						}
-					]
+					],
+					"defaultLineUid": "68ed17b7-e348-4da1-aaeb-f8948da5f988"
 				},
 				"conditions": []
 			},
@@ -3875,11 +3873,11 @@
 								]
 							},
 							"runtimeMs": 5000,
-							"default": true,
 							"ui": "default",
 							"artwork": "paper"
 						}
-					]
+					],
+					"defaultLineUid": "a809fe5e-b436-45fa-8244-acd5fd7e272a"
 				},
 				"conditions": []
 			},
@@ -4120,11 +4118,11 @@
 								]
 							},
 							"runtimeMs": 0,
-							"default": true,
 							"ui": "default",
 							"artwork": "svdp9jh1bebxypwt1zty9447"
 						}
-					]
+					],
+					"defaultLineUid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3"
 				},
 				"conditions": []
 			},
@@ -4191,11 +4189,11 @@
 								]
 							},
 							"runtimeMs": 0,
-							"default": true,
 							"ui": "default",
 							"artwork": "f6we97er19p92doqfom7j3ao"
 						}
-					]
+					],
+					"defaultLineUid": "7ef5626c-476c-4696-96ed-28a649911a2e"
 				},
 				"conditions": []
 			},
@@ -4504,7 +4502,6 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": false,
 							"ui": "default",
 							"influences": [
 								{
@@ -4555,7 +4552,6 @@
 								]
 							},
 							"runtimeMs": 1000,
-							"default": false,
 							"ui": "default",
 							"artwork": "teddy-bear",
 							"available": "ac3e98f3-7076-5070-bb88-74e03904af52"
@@ -4810,11 +4806,11 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": true,
 							"ui": "default",
 							"artwork": "wood"
 						}
-					]
+					],
+					"defaultLineUid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331"
 				},
 				"conditions": []
 			},
@@ -4880,12 +4876,12 @@
 								]
 							},
 							"runtimeMs": 2500,
-							"default": true,
 							"ui": "default",
 							"artwork": "hzgy418nxmqmapwtgw8yfit9",
 							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
 						}
-					]
+					],
+					"defaultLineUid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7"
 				},
 				"conditions": [
 					{
@@ -5131,12 +5127,12 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": true,
 							"ui": "default",
 							"artwork": "z1pya02t17lubxl4q8uvdjca",
 							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
 						}
-					]
+					],
+					"defaultLineUid": "414db96f-d5df-4832-bbbb-ce858683a131"
 				},
 				"conditions": [
 					{
@@ -5781,11 +5777,11 @@
 								]
 							},
 							"runtimeMs": 4000,
-							"default": true,
 							"ui": "default",
 							"artwork": "stone"
 						}
-					]
+					],
+					"defaultLineUid": "4e904418-b1c7-476e-845f-529c8c4ead68"
 				},
 				"conditions": []
 			},
@@ -6014,12 +6010,12 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": true,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"available": "984fcfc7-41db-520d-a12b-2f94d364580c"
 						}
-					]
+					],
+					"defaultLineUid": "16daaf17-c3c1-445b-bc13-b5e8026a1322"
 				},
 				"conditions": [
 					{
@@ -6171,12 +6167,12 @@
 								]
 							},
 							"runtimeMs": 5000,
-							"default": true,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"available": "6007fb56-75f5-5855-abfd-8b60421a265d"
 						}
-					]
+					],
+					"defaultLineUid": "1b233525-3ff2-441c-ba07-2efef347662e"
 				},
 				"conditions": [
 					{
@@ -6299,7 +6295,6 @@
 								]
 							},
 							"runtimeMs": 3000,
-							"default": true,
 							"ui": "default",
 							"artwork": "lumber-camp"
 						},
@@ -6349,11 +6344,11 @@
 								]
 							},
 							"runtimeMs": 4000,
-							"default": false,
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
-					]
+					],
+					"defaultLineUid": "864e162a-687c-41b3-b48c-9fbf084e942a"
 				},
 				"conditions": []
 			},
@@ -6760,11 +6755,11 @@
 								]
 							},
 							"runtimeMs": 700,
-							"default": true,
 							"ui": "default",
 							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
 						}
-					]
+					],
+					"defaultLineUid": "932c6cbf-076d-4138-b640-05cd41bb317c"
 				},
 				"conditions": [
 					{
@@ -6939,11 +6934,11 @@
 								]
 							},
 							"runtimeMs": 700,
-							"default": true,
 							"ui": "default",
 							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549"
 						}
-					]
+					],
+					"defaultLineUid": "fe06032b-f032-4af6-9589-4462a972fd5a"
 				},
 				"conditions": [
 					{
@@ -7087,11 +7082,11 @@
 								]
 							},
 							"runtimeMs": 1200,
-							"default": true,
 							"ui": "default",
 							"available": "834d9956-68ce-5021-b734-b28ce04586d0"
 						}
-					]
+					],
+					"defaultLineUid": "178bfe48-2683-44ef-a8c8-145e519d9b01"
 				},
 				"conditions": [
 					{
@@ -7309,11 +7304,11 @@
 								]
 							},
 							"runtimeMs": 1500,
-							"default": true,
 							"ui": "default",
 							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
 						}
-					]
+					],
+					"defaultLineUid": "61bbceda-98c2-461c-a84b-31e97222aaaa"
 				},
 				"conditions": [
 					{
@@ -7505,11 +7500,11 @@
 								]
 							},
 							"runtimeMs": 1600,
-							"default": true,
 							"ui": "default",
 							"available": "e7efa191-a2be-5133-85db-789386b071ef"
 						}
-					]
+					],
+					"defaultLineUid": "c3d536d9-ddaf-4032-a0d4-11786727df04"
 				},
 				"conditions": [
 					{

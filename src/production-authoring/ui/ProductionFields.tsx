@@ -17,17 +17,18 @@ const defaultProduction: ProductionDraft.Production = {
 	description: "",
 	input: [],
 	runtimeMs: 0,
-	default: false,
 	ui: "default",
 	available: undefined,
 	visible: undefined,
 };
 const defaultProps: {
 	readonly line: ProductionDraft.Line;
+	readonly isDefault: boolean;
 	readonly onLineChangeFn: (change: LineFields.Change) => void;
 	readonly onDefaultChangeFn: (value: boolean) => void;
 } = {
 	line: defaultProduction,
+	isDefault: false,
 	onLineChangeFn: () => {
 		throw new Error("Production Line handler is missing.");
 	},
@@ -40,7 +41,7 @@ const defaultProps: {
 export const ProductionFields = StudioForm.withFieldGroup({
 	defaultValues: defaultProduction,
 	props: defaultProps,
-	render: ({ group, line, onLineChangeFn, onDefaultChangeFn }) => (
+	render: ({ group, line, isDefault, onLineChangeFn, onDefaultChangeFn }) => (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
@@ -111,31 +112,27 @@ export const ProductionFields = StudioForm.withFieldGroup({
 						)}
 					</group.AppField>
 				</div>
-				<group.Subscribe selector={(state) => state.values.default}>
-					{(isDefault) => (
-						<StudioChoiceControl
-							label="Default"
-							description="Only one Production Line on this Item can be Default."
-							value={isDefault ? "yes" : "no"}
-							onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
-							options={[
-								{
-									value: "yes",
-									label: "Yes",
-									icon: Star,
-									description: "Use this as the Item's main Production.",
-								},
-								{
-									value: "no",
-									label: "No",
-									icon: StarOff,
-									description:
-										"Keep this Production available without making it the default.",
-								},
-							]}
-						/>
-					)}
-				</group.Subscribe>
+				<StudioChoiceControl
+					label="Default"
+					description="Only one Production Line on this Item can be Default."
+					value={isDefault ? "yes" : "no"}
+					onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
+					options={[
+						{
+							value: "yes",
+							label: "Yes",
+							icon: Star,
+							description: "Use this as the Item's main Production.",
+						},
+						{
+							value: "no",
+							label: "No",
+							icon: StarOff,
+							description:
+								"Keep this Production available without making it the default.",
+						},
+					]}
+				/>
 			</StudioFormCard>
 			<StudioFormCard>
 				<group.AppField name="available">

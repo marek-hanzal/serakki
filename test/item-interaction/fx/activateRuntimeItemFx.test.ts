@@ -25,10 +25,7 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 				trigger: "default-production",
 				production: {
 					...forge.production,
-					lines: forge.production?.lines.map((line) => ({
-						...line,
-						default: true,
-					})),
+					defaultLineUid: forge.production?.lines[0]?.uid,
 				},
 				...patch,
 			},

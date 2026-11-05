@@ -41,7 +41,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						uid: "line:bounded",
 						available: modifiesDuration ? undefined : "condition:unblocked",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 						influences: modifiesDuration
 							? [

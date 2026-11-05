@@ -32,13 +32,13 @@ const config = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 4,
+				defaultLineUid: "line:fallback",
 				lines: [
 					{
 						uid: "line:fallback",
 						title: "Fallback",
 						input: [],
 						runtimeMs: 1_000,
-						default: true,
 						ui: "default",
 					},
 					{
@@ -46,7 +46,6 @@ const config = GameConfigSchema.parse({
 						title: "Selected",
 						input: [],
 						runtimeMs: 1_000,
-						default: false,
 						ui: "default",
 						visible: "condition:fixture:defaultLineVisibility:0:visible",
 					},

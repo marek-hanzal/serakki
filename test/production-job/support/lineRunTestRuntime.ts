@@ -225,7 +225,6 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 							],
 						available: "condition:ready",
 						runtimeMs: 1000,
-						default: false,
 						ui: "default",
 						visible: "condition:ready",
 						influences: lineRunInfluences.slice(0, 4),

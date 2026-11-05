@@ -27,10 +27,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 				trigger: "default-production",
 				production: {
 					...base.items.forge.production,
-					lines: base.items.forge.production?.lines.map((line) => ({
-						...line,
-						default: true,
-					})),
+					defaultLineUid: base.items.forge.production?.lines[0]?.uid,
 				},
 			},
 		},

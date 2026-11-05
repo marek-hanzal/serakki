@@ -165,7 +165,6 @@ export const config = GameConfigSchema.parse({
 						}),
 						uid: "walk",
 						runtimeMs: 0,
-						default: false,
 						ui: "default",
 					},
 				],

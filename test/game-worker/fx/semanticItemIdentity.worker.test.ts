@@ -31,13 +31,13 @@ const configFn = () => {
 
 				production: {
 					maxQueueSize: 2,
+					defaultLineUid: "make",
 					lines: [
 						{
 							uid: "make",
 							title: "Make",
 							input: [],
 							runtimeMs: 0,
-							default: true,
 							ui: "default",
 						},
 					],

@@ -7,7 +7,6 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
-import { readItemDefaultProductionConflictsFn } from "./readItemDefaultProductionConflictsFn";
 import { readMissingDefaultProductionDiagnosticsFn } from "~/game-config-diagnostic/fn/readMissingDefaultProductionDiagnosticsFn";
 
 export namespace validateItemLineUidsFn {
@@ -24,16 +23,6 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 	for (const [ownerItemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(ownerItemUid);
 		diagnostics.push(...readMissingDefaultProductionDiagnosticsFn(ownerItemUid, item, source));
-		for (const conflict of readItemDefaultProductionConflictsFn(ownerItemUid, item)) {
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				...conflict,
-				source,
-				selection: "default",
-				ownerItemUid,
-			});
-		}
 		for (const entry of readItemLineEntriesFn({
 			itemUid: ownerItemUid,
 			item,

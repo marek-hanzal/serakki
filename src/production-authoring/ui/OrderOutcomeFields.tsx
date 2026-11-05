@@ -159,7 +159,7 @@ export const OrderOutcomeFields = ({
 				options={productions.map((production) => ({
 					id: production.uid,
 					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
-					meta: `${production.uid} · ${production.ui}${production.default ? " · Default" : ""}`,
+					meta: `${production.uid} · ${production.ui}${targetItem?.production?.defaultLineUid === production.uid ? " · Default" : ""}`,
 					terms: [
 						production.uid,
 						production.title,

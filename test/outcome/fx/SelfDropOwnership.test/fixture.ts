@@ -43,7 +43,6 @@ export const configFn = () => {
 			outcome: tableFn([
 				spaceFn(space),
 			]),
-			default: false,
 		});
 	}
 	config.items.producer = {
@@ -53,6 +52,7 @@ export const configFn = () => {
 
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "reserve-work",
 			lines: [
 				{
 					...production.lines[0],

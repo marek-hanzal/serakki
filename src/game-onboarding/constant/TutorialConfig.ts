@@ -422,7 +422,6 @@ const items = {
 						],
 					},
 					runtimeMs: 5000,
-					default: false,
 					ui: "default",
 				},
 			],
@@ -442,6 +441,7 @@ const items = {
 		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:visit-woodland",
 			lines: [
 				{
 					uid: "production:visit-woodland",
@@ -460,7 +460,6 @@ const items = {
 						],
 					},
 					runtimeMs: 0,
-					default: true,
 					ui: "default",
 				},
 			],
@@ -480,6 +479,7 @@ const items = {
 		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:return-to-campfire",
 			lines: [
 				{
 					uid: "production:return-to-campfire",
@@ -498,7 +498,6 @@ const items = {
 						],
 					},
 					runtimeMs: 0,
-					default: true,
 					ui: "default",
 				},
 			],

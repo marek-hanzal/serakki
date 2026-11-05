@@ -12,7 +12,7 @@ For visible Production rows on a `default` UI Item, choose fitting Artwork for t
 
 Production `ui` is independent of Item `ui`. Default shows inputs; Simple hides that panel while retaining all requirements and normal work controls. The definition supplies its title, description, inputs and Outcomes; the Production row supplies Artwork.
 
-Mark a Production row Default when it is the intended engine selection. The Default Production trigger follows that effective selection. At most one row is authored Default.
+Select **Default** on the intended Production Line. Studio sets `production.defaultLineUid` to that row’s UID and clears it if the row is removed. The Default Production trigger follows the effective selection, including any live override.
 
 Only Production owns Jobs, queued requests, material buffers and Autofill deliveries. Its requests can wait for missing materials, and `production.maxQueueSize` counts active and pending work across the owner. A zero-duration Production still uses normal dispatch and settlement. Timer consumers instead select input-ready Lines and pay their immediate inputs atomically with Outcomes. An unavailable or blocked Interval attempt consumes that pulse; it never creates a waiting request, Job, buffer or delivery. Lifetime fires once at positive-to-zero and does not remove its owner or retry at zero. Explicit Outcomes decide what that reaction changes.
 

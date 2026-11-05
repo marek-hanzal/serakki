@@ -136,6 +136,7 @@ export const setup = async ({
 					],
 					production: {
 						maxQueueSize: 5,
+						defaultLineUid: "production:main",
 						lines: [
 							{
 								uid: "production:main",
@@ -162,7 +163,6 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
-								default: true,
 								runtimeMs: 1000,
 							},
 							{

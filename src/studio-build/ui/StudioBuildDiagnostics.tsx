@@ -48,9 +48,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 			{
 				code: "line:duplicate-uid",
 			},
-			{
-				code: "production:multiple-selections",
-			},
 			(diagnostic) => {
 				return diagnostic.ownerItemUid === undefined
 					? []
@@ -81,9 +78,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionId | undefined => {
 	return match(diagnostic.code)
 		.returnType<SectionId | undefined>()
-		.with("production:multiple-selections", () => {
-			return "production";
-		})
 		.with("resource:missing", () => {
 			return "artwork";
 		})

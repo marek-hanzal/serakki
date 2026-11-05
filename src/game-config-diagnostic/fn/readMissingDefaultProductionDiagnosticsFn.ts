@@ -9,7 +9,7 @@ export const readMissingDefaultProductionDiagnosticsFn = (
 	item: ItemSchema.Type,
 	source?: string,
 ): MissingDefaultProductionDiagnosticSchema.Type[] => {
-	if (item.production?.lines.some((line) => line.default)) return [];
+	if (item.production?.defaultLineUid !== undefined) return [];
 	const diagnostics: MissingDefaultProductionDiagnosticSchema.Type[] = [];
 	for (const [purpose, required] of [
 		[

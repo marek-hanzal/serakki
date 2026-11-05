@@ -13,12 +13,6 @@ export const ProductionLineSchema = LineSchema.extend({
 	runtimeMs: TimeSchema.describe(
 		"Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
 	),
-	default: z
-		.boolean()
-		.default(false)
-		.describe(
-			"The owner's authored Default Production, used by engine consumers as well as player controls.",
-		),
 	ui: z
 		.enum([
 			"default",

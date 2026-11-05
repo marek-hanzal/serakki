@@ -17,6 +17,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 	const config = createClockConfig({
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "a",
 			lines: [
 				{
 					...createLine({
@@ -29,7 +30,6 @@ it("does not age a Clock created by a job completion until the next simulation b
 					}),
 					uid: "a",
 					runtimeMs: 100,
-					default: true,
 					ui: "default",
 				},
 			],
@@ -72,7 +72,6 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 					}),
 					uid: "manual",
 					runtimeMs: 700,
-					default: false,
 					ui: "default",
 				},
 			],

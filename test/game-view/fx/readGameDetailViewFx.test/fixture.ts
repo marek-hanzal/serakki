@@ -33,12 +33,12 @@ export const producer = ItemSchema.parse({
 
 	production: {
 		maxQueueSize: 4,
+		defaultLineUid: "hidden-default",
 		lines: [
 			{
 				...materialLineFn("material:hidden-default"),
 				uid: "hidden-default",
 				runtimeMs: 1000,
-				default: true,
 				ui: "simple",
 				visible: "condition:nighttime",
 			},

@@ -86,12 +86,12 @@ export const configFn = (material = false) => {
 				],
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "recipe:fast",
 					lines: [
 						{
 							...forge.production?.lines[0],
 							...recipe,
 							runtimeMs: 100,
-							default: true,
 							uid: "recipe:fast",
 						},
 						{

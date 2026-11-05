@@ -61,6 +61,8 @@ export const setupFn = async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
+	const production = config.items.forge.production!;
+	production.defaultLineUid = production.lines[0].uid;
 	config.items.forge.counters = [
 		counter,
 		{

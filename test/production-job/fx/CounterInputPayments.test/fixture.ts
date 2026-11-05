@@ -130,7 +130,6 @@ export const createCounterPaymentConfigFn = () => {
 						...line,
 						uid: line.uid,
 						runtimeMs: 100,
-						default: false,
 						ui: "default",
 					})),
 				},

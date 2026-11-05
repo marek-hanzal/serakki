@@ -33,6 +33,7 @@ export const fixtureFn = () => {
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.production = {
 		maxQueueSize: 1,
+		defaultLineUid: "produce",
 		lines: [
 			{
 				...LineSchema.parse({
@@ -80,7 +81,6 @@ export const fixtureFn = () => {
 				}),
 				uid: "produce",
 				runtimeMs: 0,
-				default: true,
 				ui: "default",
 			},
 		],

@@ -435,7 +435,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 				uid: "A-production",
 				available: "available",
 				runtimeMs: 0,
-				default: false,
 				ui: "default",
 				visible: "visible",
 			},
@@ -711,7 +710,6 @@ it("retains unresolved authoring references and self output without importing ru
 								...line,
 								uid: line.uid,
 								runtimeMs: 0,
-								default: false,
 								ui: "default",
 							})),
 						},
@@ -938,6 +936,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	};
 	config.items[a]!.production = {
 		maxQueueSize: 2,
+		defaultLineUid: boundUid,
 		lines: [
 			{
 				...lineFn(l, {
@@ -945,7 +944,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				}),
 				uid: boundUid,
 				runtimeMs: 1000,
-				default: true,
 				ui: "default",
 				influences,
 			},
@@ -955,7 +953,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				}),
 				uid: "P2",
 				runtimeMs: 2000,
-				default: false,
 				ui: "default",
 				influences: [
 					{
@@ -1285,7 +1282,6 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 					...line,
 					uid: line.uid,
 					runtimeMs: 0,
-					default: false,
 					ui: "default",
 				})),
 			},

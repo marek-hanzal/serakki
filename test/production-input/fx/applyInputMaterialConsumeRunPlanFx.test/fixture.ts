@@ -27,7 +27,6 @@ export const createConsumeFixtureFn = () => {
 							title: "Idle",
 							input: [],
 							runtimeMs: 100,
-							default: false,
 							ui: "default",
 						},
 					],

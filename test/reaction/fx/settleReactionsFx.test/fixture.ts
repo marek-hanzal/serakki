@@ -727,6 +727,7 @@ export const createTickReactionConfigFn = () => {
 			})),
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "charge",
 				lines: [
 					{
 						uid: "charge",
@@ -736,7 +737,6 @@ export const createTickReactionConfigFn = () => {
 							addCounterFn("energy"),
 						]),
 						runtimeMs: 0,
-						default: true,
 						ui: "default",
 					},
 				],

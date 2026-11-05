@@ -171,7 +171,6 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 										...line,
 										uid: line.uid,
 										runtimeMs: 0,
-										default: false,
 										ui: "default",
 									})),
 								},
