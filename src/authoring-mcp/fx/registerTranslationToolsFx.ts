@@ -45,8 +45,8 @@ const ExportTranslationsInputSchema = z
 		],
 	})
 	.meta({
+		// An explicit $id here would rebase refs inside the definition emitted by tools/list.
 		id: "urn:serakki:schema:mcp:export-translations-input",
-		$id: "urn:serakki:schema:mcp:export-translations-input",
 		title: "Export translations tool input",
 		description:
 			"Export a complete language or a bounded batch of missing translations from current English source.",

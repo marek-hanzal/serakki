@@ -1,3 +1,4 @@
+import type { Client } from "@modelcontextprotocol/client";
 import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -12,11 +13,31 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
+const expectCompilableToolInputs = async (client: Client) => {
+	let page = await client.listTools();
+	expect(page.tools.length).toBeGreaterThan(0);
+	for (;;) {
+		for (const { name, inputSchema } of page.tools) {
+			// Tool inputs are standalone documents and may reuse the same schema ID.
+			const ajv = new Ajv2020({
+				strict: false,
+				validateFormats: false,
+			});
+			expect(() => ajv.compile(inputSchema), name).not.toThrow();
+		}
+		if (page.nextCursor === undefined) break;
+		page = await client.listTools({
+			cursor: page.nextCursor,
+		});
+	}
+};
+
 describe("Studio MCP authoring schema registry", () => {
-	it("serves the complete authoring schema graph by exact registry ID", async () => {
+	it("publishes compilable tool inputs and serves the authoring schema graph by exact ID", async () => {
 		const { ownership, port } = await createMcpHarness();
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
+		await expectCompilableToolInputs(client);
 		const schemasById = new Map<string, Record<string, unknown>>();
 		const readSchemaDetail = async (id: string) => {
 			const cached = schemasById.get(id);
