@@ -496,7 +496,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 									const context = target.getContext("2d");
 									if (context === null)
 										throw new Error("The preview canvas is unavailable.");
-									// Flush and copy in one synchronous turn before compositing clears WebGL.
+									// Flush and copy in the same turn before another frame can replace it.
 									runSyncFn(application.frames.flushFx);
 									const source = application.canvas;
 									target.width = source.width;

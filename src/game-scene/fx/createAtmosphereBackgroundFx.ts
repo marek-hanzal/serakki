@@ -166,10 +166,10 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		createArtworkLightingFx(sprite),
 		(owner) => owner.closeFx,
 	);
-	const optical = yield* Effect.acquireRelease(
-		createArtworkGlowFx(sprite),
-		(owner) => owner.closeFx,
-	);
+	const optical =
+		(opticalMaterial.glow?.intensity ?? 0) > 0
+			? yield* Effect.acquireRelease(createArtworkGlowFx(sprite), (owner) => owner.closeFx)
+			: undefined;
 	sprite.material.map = loaded.albedo;
 	const color = Number.parseInt(background.illumination.color.slice(1), 16);
 	const lights = yield* sources.updateFx(
@@ -235,13 +235,13 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 			],
 		},
 	});
-	yield* optical.updateFx({
+	yield* optical?.updateFx({
 		glow: opticalMaterial.glow,
 		texture: loaded.glow,
 		bloom: loaded.glowBloom,
 		size: target.width,
 		maxBrightness: background.maxBrightness,
-	});
+	}) ?? Effect.void;
 	const padding = Math.ceil(
 		Math.max(
 			definition.emissive?.bloom.radius ?? 0,
