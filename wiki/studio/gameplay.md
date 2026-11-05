@@ -16,7 +16,7 @@ On **Items** and **Spaces**, Interval and Lifetime can use Lines with Inputs. Th
 
 ## Let the Space act
 
-A Space has its own **Lines, Reactions, Interval, and Lifetime**, with its own Conditions. Open a Condition from the field where it is used; there is no separate Conditions catalogue. Use these for wildlife, room-wide puzzles, or events without a helper Item.
+A Space can run **Reactions, Interval, and Lifetime**, each with its own recipes. Open a Space Condition from the field where it is used. Use these triggers for wildlife, room-wide puzzles, or events without a helper Item.
 
 | Trigger | Space behavior |
 | --- | --- |
@@ -30,7 +30,7 @@ Space Lines can consume Board materials or pay Counters on selected Items. They 
 
 ## Configure a Line
 
-For a Reaction recipe, open **Behavior → Reactions**, select the Reaction, then choose **View lines → Create Line**. To author a timer recipe, open **Interval** or **Lifetime**, set the duration, then choose **View lines → Create Line**. Set these fields in the Line editor.
+Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its Condition, then choose **View lines → Create Line**. To author a timer recipe, open **Interval** or **Lifetime**, set the duration, then choose **View lines → Create Line**. Set these fields in the Line editor.
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.

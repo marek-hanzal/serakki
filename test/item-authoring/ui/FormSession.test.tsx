@@ -1241,9 +1241,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 
 	await renderSection(<Probe section="reactions" />, "reactions");
 	const addReaction = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemReactionsCollection"] [data-ui="StudioCollectionAdd"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Reactions"] [data-action="create collection entry"]',
 	);
-	if (addReaction === null) throw new Error("Missing Add Reaction.");
+	if (addReaction === null) throw new Error("Missing Create reaction action.");
 	await act(async () => addReaction.click());
 	const reactionUid = session.form.state.values.reactions[0]?.uid;
 	if (reactionUid === undefined) throw new Error("Missing draft Reaction.");

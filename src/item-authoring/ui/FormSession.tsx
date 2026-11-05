@@ -163,7 +163,7 @@ export const FormSession = ({
 		itemUid: initialItem.uid,
 	};
 	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
-	const rootList = sectionId === "apply" || sectionId === "receive";
+	const rootList = sectionId === "apply" || sectionId === "receive" || sectionId === "reactions";
 	const sectionHeading = (
 		<StudioFormSectionDivider
 			title={sectionTitle}
