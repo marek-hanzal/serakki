@@ -38,9 +38,9 @@ Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a
 
 Each timer or Reaction candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
 
-Create a Production’s recipe directly in **Behavior → Production**. Each Production owns its recipe, **Available**, **Visible**, and work duration. Available controls admission and continued work, while Visible only controls display. Leaving either Condition unset permits it.
+Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, work duration, **Available** and **Visible**. Available controls admission and continued work. Visible controls display. Leaving either Condition unset permits it.
 
-Set the shared Queue capacity on the Production page. **View production** opens the list in a separate pane; select a row to open its recipe and work settings in the next pane. Create, duplicate, remove, and reorder Productions from the list.
+Set the shared **Queue capacity** on the Production page. **View Production Lines** opens the list in a separate pane. Select a row to open its recipe and work settings. Create, duplicate, remove and reorder Production Lines from the list.
 
 > **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
 

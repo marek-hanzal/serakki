@@ -29,21 +29,21 @@ export const ProductionBindingsControl = () => {
 			{(field) => (
 				<StudioCollectionSelector
 					dataUi="StudioProductionBindingsCollection"
-					label="Production"
+					label="Production Lines"
 					panel={
 						panels === undefined
 							? undefined
 							: {
 									initialOpen: productionUid !== undefined,
 									title: "Production",
-									openLabel: "View production",
+									openLabel: "View Production Lines",
 									openAction: "open production list",
-									entryTitle: "Production",
-									createLabel: "Create production",
+									entryTitle: "Production Line",
+									createLabel: "Create Production Line",
 									icon: Factory,
 								}
 					}
-					addChoiceTitle="Create production"
+					addChoiceTitle="Create Production Line"
 					count={productions.length}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
 					focusRequest={focusRequest}
@@ -51,7 +51,9 @@ export const ProductionBindingsControl = () => {
 						0,
 						productions.findIndex(({ uid }) => uid === productionUid),
 					)}
-					itemLabelFn={(index) => productions[index].title || `Production ${index + 1}`}
+					itemLabelFn={(index) =>
+						productions[index].title || `Production Line ${index + 1}`
+					}
 					itemSearchTermsFn={(index) => [
 						productions[index].uid,
 					]}

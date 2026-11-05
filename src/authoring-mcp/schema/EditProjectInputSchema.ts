@@ -21,7 +21,7 @@ export const EditProjectInputSchema = z
 						"Complete replacement metadata. The stable game ID cannot be changed.",
 					),
 				resources: RolesSchema.optional().describe(
-					"Complete replacement of every named non-item resource role.",
+					"Complete replacement of the Resource roles for Hero, project icon and About avatars. These fields assign UIDs from the project’s media inventory.",
 				),
 				cursors: GameConfigSchema.shape.cursors
 					.optional()

@@ -22,11 +22,11 @@
 					"minLength": 1
 				},
 				"meta": {
-					"description": "Core metadata and player-available layouts for this game.",
+					"description": "Game metadata and the authoring size used when creating a Space definition.",
 					"$ref": "urn:serakki:schema:project#/$defs/MetaSchema"
 				},
 				"resources": {
-					"description": "Explicit non-item resource roles used by the game shell.",
+					"description": "Resource roles for the hero image, preview icon and avatars. Resource inventories live in project.json.resources and pack.json.resources.",
 					"$ref": "urn:serakki:schema:project#/$defs/resource.RolesSchema"
 				},
 				"cursors": {
@@ -44,7 +44,7 @@
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/MaterialSchema"
 					},
-					"description": "Reusable Materials selected by Item artwork compositions.",
+					"description": "Reusable visual Materials that reference Artwork maps and define the appearance of Items and Board backgrounds.",
 					"x-serakki-canonical-validation": [
 						"unique-material-uids"
 					]
@@ -81,7 +81,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationsSchema"
 				},
 				"start": {
-					"description": "The initial Board contents created for a new game.",
+					"description": "Initial game time, the home Space shown first, and the global Spaces initialized at game start. The initial Board contents come from each Space definition’s board field.",
 					"$ref": "urn:serakki:schema:project#/$defs/StartSchema"
 				},
 				"items": {
@@ -139,7 +139,8 @@
 					"type"
 				],
 				"additionalProperties": false
-			}
+			},
+			"description": "Inventory of the project’s typed media files and their metadata. Resource roles in config reference entries by UID."
 		},
 		"notes": {
 			"type": "object",
@@ -251,7 +252,7 @@
 					"type": "string"
 				},
 				"defaultSpaceSize": {
-					"description": "Authoring defaults for the dimensions of a newly created Space definition.",
+					"description": "Initial dimensions for a newly created Space definition. Existing Spaces keep their own dimensions.",
 					"$ref": "urn:serakki:schema:project#/$defs/grid.SizeSchema"
 				}
 			},
@@ -267,7 +268,7 @@
 			"type": "object",
 			"properties": {
 				"hero": {
-					"description": "The explicit resource ID used by the game splash hero.",
+					"description": "The Image UID used as the game splash hero.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"icon": {
@@ -303,7 +304,7 @@
 				"hero"
 			],
 			"additionalProperties": false,
-			"description": "Named non-item resource references required by the game."
+			"description": "Resource roles assign the hero Image, optional preview icon Artwork and optional avatar Images. The media inventories are stored separately."
 		},
 		"game.CursorSlotEnumSchema": {
 			"type": "string",
@@ -677,7 +678,7 @@
 				"artworkUid"
 			],
 			"additionalProperties": false,
-			"description": "A reusable Artwork material with surface maps, emission, independent Glow and material-owned bloom."
+			"description": "A reusable visual Material built from Artwork maps, surface settings, emission, independent Glow and bloom."
 		},
 		"AtmosphereSchema": {
 			"type": "object",
@@ -1533,7 +1534,7 @@
 				"project-unique-line-uids",
 				"space-local-consumer-references"
 			],
-			"description": "A named Space owning its Board geometry, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities."
+			"description": "A named Space definition that owns its Board geometry, initial Board contents, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities."
 		},
 		"SpaceMaskSchema": {
 			"type": "array",
@@ -2326,15 +2327,15 @@
 					"enum": [
 						"materials"
 					],
-					"description": "Identifies this input as a directly delivered material item."
+					"description": "Identifies a Line Input that consumes or reserves matching Item instances."
 				},
 				"query": {
-					"description": "The required item and search scope. Production uses it for automatic delivery; Reaction selects available Board items immediately. Manual Production delivery uses only the selector.",
+					"description": "The Item selector and search area. Production uses both for automatic delivery and only the selector for manual delivery. Immediate Lines select available Board Items directly.",
 					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
 				},
 				"mode": {
 					"default": "consume",
-					"description": "Consume spends the selected items. Production reserves retain and return them after work; an immediate Reaction reserve checks presence and leaves them in place. Defaults to consume.",
+					"description": "Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
 					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
 				},
 				"quantity": {
@@ -2348,7 +2349,7 @@
 				"quantity"
 			],
 			"additionalProperties": false,
-			"description": "A directly delivered material item required by a product line."
+			"description": "A material Line Input that requires matching Item instances."
 		},
 		"QuerySchema": {
 			"type": "object",
@@ -2545,7 +2546,7 @@
 				"productionUid"
 			],
 			"additionalProperties": false,
-			"description": "Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
+			"description": "Enqueue one exact Production Line through ordinary player queue admission. Self uses the captured execution subject while it exists. A query tries Board Items of the selected definition within reach, nearest first. Queued work can wait for material inputs. Counter costs are checked for affordability when ordering and paid at work start. If no candidate accepts, the owning attempt is blocked."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -3009,7 +3010,7 @@
 					]
 				},
 				"playlistUid": {
-					"description": "The named playlist selected for the whole Game; omission restores the global Music playlist.",
+					"description": "UID of the named background playlist for the whole game. Omit it to select the global playlist.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3516,7 +3517,7 @@
 				"initialSpaceUids"
 			],
 			"additionalProperties": false,
-			"description": "Initial game time, global Space instances and current Space."
+			"description": "Initial game time, the home Space shown first and the list of global Spaces to initialize. The board field on each Space definition supplies its starting Items."
 		},
 		"ItemSchema": {
 			"type": "object",
@@ -3935,7 +3936,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"available": {
-					"description": "Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+					"description": "Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"dragged": {
@@ -3943,7 +3944,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				},
 				"receiver": {
-					"description": "Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
+					"description": "Weighted Lines that run with the target Item instance as Self in both Apply and Receive. Conditions resolve from the Item that defines the interaction.",
 					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				},
 				"on": {
@@ -3952,10 +3953,10 @@
 						"apply",
 						"receive"
 					],
-					"description": "Apply selects the target from the dragged Item and runs dragged first; Receive selects the incoming Item from the target and runs target first. First matching Apply wins before Receive; selected rejection never falls through. Both branches commit together."
+					"description": "The dragged Item defines Apply and runs its branch first. The target Item defines Receive and runs the receiver branch first. A matching Apply takes precedence over Receive. Rejection of the selected interaction never falls through. Both branches commit together."
 				},
 				"selector": {
-					"description": "The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
+					"description": "Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
 			},
@@ -3976,12 +3977,12 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				},
 				"defaultLineUid": {
-					"description": "UID of the authored Default Line within this Production. Omission leaves no authored Default.",
+					"description": "UID of the authored default Production Line. It must identify a Line in this Production. Omission leaves the authored selection unset. A player selection may override the authored default at runtime.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"lines": {
 					"default": [],
-					"description": "Timed Lines owned by this Production.",
+					"description": "Timed Production Lines that use this capability’s queue.",
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/ProductionLineSchema"
@@ -3992,7 +3993,7 @@
 			"x-serakki-canonical-validation": [
 				"default-line-owned-by-production"
 			],
-			"description": "An Item capability with timed Lines and shared queue capacity."
+			"description": "An Item capability that owns the queue, timed Production Lines and an optional authored default."
 		},
 		"ProductionLineSchema": {
 			"type": "object",
@@ -4021,20 +4022,20 @@
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 				},
 				"available": {
-					"description": "Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
+					"description": "Optional Item-local Condition required to admit or continue work on this Production Line. Omission permits availability.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"artwork": {
-					"description": "Optional Artwork shown for this Production.",
+					"description": "Optional Artwork shown for this Production Line.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
-					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+					"description": "Work time in milliseconds before this Production Line delivers its result. Zero adds no work delay.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"ui": {
 					"default": "default",
-					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
+					"description": "The Default interface shows the input panel. The Simple interface hides it and retains the same execution requirements.",
 					"type": "string",
 					"enum": [
 						"default",
@@ -4042,11 +4043,11 @@
 					]
 				},
 				"visible": {
-					"description": "Optional owner-local Condition required for visibility; omission shows this Production.",
+					"description": "Optional Item-local Condition required to show this Production Line. Omission makes the Line visible.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"influences": {
-					"description": "Ordered inline duration Influences evaluated when this Production starts.",
+					"description": "Ordered duration Influences evaluated when work on this Production Line starts.",
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/ProductionInfluenceSchema"
@@ -4061,7 +4062,7 @@
 				"runtimeMs"
 			],
 			"additionalProperties": false,
-			"description": "One timed Line owned by an Item's Production capability."
+			"description": "One timed action in a Production capability."
 		},
 		"ProductionInfluenceSchema": {
 			"type": "object",

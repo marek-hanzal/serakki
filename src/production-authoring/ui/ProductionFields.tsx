@@ -53,7 +53,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				onChangeFn={onLineChangeFn}
 			/>
 			<StudioFormCard>
-				<StudioFormSectionDivider title="Production" />
+				<StudioFormSectionDivider title="Production Line" />
 				<div className="grid gap-4">
 					<group.AppField name="artwork">
 						{(field) => (
@@ -114,7 +114,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				</div>
 				<StudioChoiceControl
 					label="Default"
-					description="Only one Production Line on this Item can be Default."
+					description="Select the authored Default for this Item. Players can override it on a live Item."
 					value={isDefault ? "yes" : "no"}
 					onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
 					options={[
@@ -122,14 +122,13 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							value: "yes",
 							label: "Yes",
 							icon: Star,
-							description: "Use this as the Item's main Production.",
+							description: "Use this as the Item's authored Default Line.",
 						},
 						{
 							value: "no",
 							label: "No",
 							icon: StarOff,
-							description:
-								"Keep this Production available without making it the default.",
+							description: "Leave this Line outside the authored Default selection.",
 						},
 					]}
 				/>
@@ -144,7 +143,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
-							description="Admit and continue this Production only when the selected Condition passes. Without a Condition it is always available."
+							description="Admit and continue work on this Line when the selected Condition passes. Without a Condition it is always available."
 						/>
 					)}
 				</group.AppField>
@@ -157,7 +156,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
-							description="Show this Production only when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
+							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
 						/>
 					)}
 				</group.AppField>
@@ -168,7 +167,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					description={
 						<Markdown>
 							{
-								"Open **View influences**, then **Create influence** to add a duration change to this Production. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
+								"Open **View influences**, then **Create influence** to add a duration change to this Line. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
 							}
 						</Markdown>
 					}

@@ -113,7 +113,7 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 			"space-local-consumer-references",
 		],
 		description:
-			"A named Space owning its Board geometry, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities.",
+			"A named Space definition that owns its Board geometry, initial Board contents, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities.",
 	});
 
 export type SpaceSchema = typeof SpaceSchema;

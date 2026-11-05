@@ -4,14 +4,14 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
-/** One timed Line with the shared authored identity and Production's execution options. */
+/** A Production Line defines one timed action. Its Production owns the queue. */
 export const ProductionLineSchema = LineSchema.extend({
 	available: IdSchema.optional().describe(
-		"Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
+		"Optional Item-local Condition required to admit or continue work on this Production Line. Omission permits availability.",
 	),
-	artwork: IdSchema.optional().describe("Optional Artwork shown for this Production."),
+	artwork: IdSchema.optional().describe("Optional Artwork shown for this Production Line."),
 	runtimeMs: TimeSchema.describe(
-		"Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+		"Work time in milliseconds before this Production Line delivers its result. Zero adds no work delay.",
 	),
 	ui: z
 		.enum([
@@ -20,10 +20,10 @@ export const ProductionLineSchema = LineSchema.extend({
 		])
 		.default("default")
 		.describe(
-			"Default shows the input panel; Simple hides it while retaining the same execution requirements.",
+			"The Default interface shows the input panel. The Simple interface hides it and retains the same execution requirements.",
 		),
 	visible: IdSchema.optional().describe(
-		"Optional owner-local Condition required for visibility; omission shows this Production.",
+		"Optional Item-local Condition required to show this Production Line. Omission makes the Line visible.",
 	),
 	influences: z
 		.array(ProductionInfluenceSchema)
@@ -34,12 +34,14 @@ export const ProductionLineSchema = LineSchema.extend({
 			uniqueItems: true,
 		})
 		.optional()
-		.describe("Ordered inline duration Influences evaluated when this Production starts."),
+		.describe(
+			"Ordered duration Influences evaluated when work on this Production Line starts.",
+		),
 })
 	.strict()
 	.meta({
 		id: "ProductionLineSchema",
-		description: "One timed Line owned by an Item's Production capability.",
+		description: "One timed action in a Production capability.",
 	});
 export type ProductionLineSchema = typeof ProductionLineSchema;
 export namespace ProductionLineSchema {

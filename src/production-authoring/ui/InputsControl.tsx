@@ -70,14 +70,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		{
 			id: "materials-consume",
 			label: "Materials — Consume",
-			description: "Spend matching material items.",
+			description: "Consume matching Item instances as ingredients.",
 			icon: <Flame className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.materials),
 		},
 		{
 			id: "materials-reserve",
 			label: "Materials — Reserve",
-			description: "Require matching items without spending them.",
+			description: "Require matching Item instances as ingredients without consuming them.",
 			icon: <LockKeyhole className="size-5" />,
 			onSelectFn: () =>
 				addInputFn({

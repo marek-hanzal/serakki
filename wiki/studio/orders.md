@@ -10,9 +10,9 @@ In a recipe, add **Outcomes → Direct outcomes → Order**:
 | --- | --- |
 | **Target → Self** | Request work on this branch’s actual Item. |
 | **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. Available on Space Lines too. |
-| **Production** | Select an exact Production, independently of Default or its interface. |
+| **Production Line** | Select an exact timed Line independently of Default or its interface. |
 
-Each Production owns its recipe and has its own identity, even when recipes have the same name. Groups cannot select a shared Production action, and held ingredients are not candidates.
+Each Production Line has its own recipe and UID, even when two Lines share a title. Groups cannot select a shared Production action, and held ingredients are not candidates.
 
 ## Dispatch tickets to a machine
 

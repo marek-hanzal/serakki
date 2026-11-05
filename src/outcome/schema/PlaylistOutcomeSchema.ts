@@ -9,7 +9,7 @@ export const PlaylistOutcomeSchema = z
 			"Playlist",
 		]),
 		playlistUid: IdSchema.optional().describe(
-			"The named playlist selected for the whole Game; omission restores the global Music playlist.",
+			"UID of the named background playlist for the whole game. Omit it to select the global playlist.",
 		),
 	})
 	.strict()

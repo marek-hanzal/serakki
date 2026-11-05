@@ -76,7 +76,7 @@ export const InteractionField = ({
 					optional
 					value={interaction.available}
 					error={readStudioFormValidationErrorFn(issues, "available")}
-					description="Allow this entire interaction when the selected Condition passes for its owning Item. A failed Condition rejects the selected interaction."
+					description="Allow this entire interaction when the selected Condition passes with the rule's author as Self. A failed Condition rejects the selected interaction."
 					onChangeFn={(available) =>
 						onChangeFn({
 							...interaction,

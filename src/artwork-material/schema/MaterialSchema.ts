@@ -127,7 +127,7 @@ export const MaterialSchema = z
 	.meta({
 		id: "MaterialSchema",
 		description:
-			"A reusable Artwork material with surface maps, emission, independent Glow and material-owned bloom.",
+			"A reusable visual Material built from Artwork maps, surface settings, emission, independent Glow and bloom.",
 	});
 
 export type MaterialSchema = typeof MaterialSchema;

@@ -151,11 +151,11 @@ export const OrderOutcomeFields = ({
 				)
 				.exhaustive()}
 			<StudioSearchCombobox
-				label="Production"
+				label="Production Line"
 				clearLabel="Clear"
 				value={value.productionUid}
 				error={readStudioFormValidationErrorFn(issues, "productionUid")}
-				description="Choose one exact Production. Its recipe and duration belong to that Production. Renaming it keeps this reference."
+				description="Choose one timed Line from the target's Production. Renaming the Line keeps this reference."
 				options={productions.map((production) => ({
 					id: production.uid,
 					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
@@ -167,10 +167,10 @@ export const OrderOutcomeFields = ({
 				}))}
 				displaySelectedLabel
 				required
-				placeholder="Choose a Production…"
-				emptyLabel="No Productions on this target."
+				placeholder="Choose a Production Line…"
+				emptyLabel="No Production Lines on this target."
 				emptyIcon={ListOrdered}
-				emptyDescription="Choose an Item with Production, or add one in that Item’s Behavior → Production section."
+				emptyDescription="Choose an Item with Production Lines, or add a Line under Behavior → Production."
 				renderPreviewFn={() => <ListOrdered className="size-4 shrink-0 text-accent" />}
 				onChangeFn={(productionUid) =>
 					onChangeFn({

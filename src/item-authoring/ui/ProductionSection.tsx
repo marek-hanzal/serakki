@@ -20,7 +20,7 @@ export const ProductionSection = () => {
 						<StudioCapabilityStatus
 							icon={Factory}
 							title="No Production configured"
-							summary="Create the Production recipes players can run on this Item."
+							summary="Enable a shared queue and add Production Lines players can run on this Item."
 							size="large"
 							actionLabel="Enable"
 							onEnableFn={enableProductionFn}

@@ -237,7 +237,7 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, tok
 		`Game ID: ${project.config.meta.id}`,
 		`Game version: ${formatVersionFn(project.version)}`,
 		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
-		`Hero artwork: ${project.config.resources.hero}`,
+		`Hero image: ${project.config.resources.hero}`,
 		...(avatarResourceUids.length === 0
 			? []
 			: [
@@ -1098,7 +1098,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"create_item",
 									{
 										annotations: StudioToolAnnotations.create,
-										description: `Create a saved Item with generated Item UID and Studio defaults. Supplied Line definitions retain their explicit UIDs for local Production and timer references; duplicate identities, multiple Default Productions or invalid references reject. Input schema: ${JSON.stringify(schemaId)}.`,
+										description: `Create a saved Item with generated Item UID and Studio defaults. Supply an explicit UID for every owned Line. The optional production.defaultLineUid must select one Line in that Production. Input schema: ${JSON.stringify(schemaId)}.`,
 										inputSchema:
 											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 									},

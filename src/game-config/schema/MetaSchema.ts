@@ -5,7 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 
 /**
- * Core metadata that defines the game and the layouts available to the player.
+ * Game metadata and the default dimensions used when authoring a new Space definition.
  */
 export const MetaSchema = z
 	.object({
@@ -27,7 +27,7 @@ export const MetaSchema = z
 		 * Default dimensions for newly created Space definitions.
 		 */
 		defaultSpaceSize: SizeSchema.describe(
-			"Authoring defaults for the dimensions of a newly created Space definition.",
+			"Initial dimensions for a newly created Space definition. Existing Spaces keep their own dimensions.",
 		),
 	})
 	.strict()

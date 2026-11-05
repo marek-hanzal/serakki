@@ -13,11 +13,15 @@ export const GamePackSchema = z
 		serakki: SerakkiVersionSchema,
 		projectRevision: z.number().int().nonnegative(),
 		config: GameConfigSchema,
-		resources: z.array(
-			ProjectResourceSchema.extend({
-				version: z.string().regex(/^[a-f0-9]{64}$/),
-			}),
-		),
+		resources: z
+			.array(
+				ProjectResourceSchema.extend({
+					version: z.string().regex(/^[a-f0-9]{64}$/),
+				}),
+			)
+			.describe(
+				"Inventory of the compiled pack’s media files, including their content versions.",
+			),
 	})
 	.superRefine((pack, context) => {
 		if (pack.projectId !== pack.config.meta.id)

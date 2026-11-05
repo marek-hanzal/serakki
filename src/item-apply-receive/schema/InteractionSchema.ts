@@ -6,13 +6,13 @@ import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchem
 const BranchesSchema = z.object({
 	uid: IdSchema,
 	available: IdSchema.optional().describe(
-		"Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+		"Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
 	),
 	dragged: WeightedLinesSchema.optional().describe(
 		"Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
 	),
 	receiver: WeightedLinesSchema.optional().describe(
-		"Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
+		"Weighted Lines that run with the target Item instance as Self in both Apply and Receive. Conditions resolve from the Item that defines the interaction.",
 	),
 });
 export const InteractionSchema = BranchesSchema.extend({
@@ -22,10 +22,10 @@ export const InteractionSchema = BranchesSchema.extend({
 			"receive",
 		])
 		.describe(
-			"Apply selects the target from the dragged Item and runs dragged first; Receive selects the incoming Item from the target and runs target first. First matching Apply wins before Receive; selected rejection never falls through. Both branches commit together.",
+			"The dragged Item defines Apply and runs its branch first. The target Item defines Receive and runs the receiver branch first. A matching Apply takes precedence over Receive. Rejection of the selected interaction never falls through. Both branches commit together.",
 		),
 	selector: SelectorSchema.describe(
-		"The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
+		"Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target.",
 	),
 })
 	.strict()

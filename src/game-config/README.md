@@ -17,6 +17,8 @@ This map separates authored values, portable source, diagnostics, semantic valid
 | `game-config-validation` | Completed-config semantic validation and blocking diagnostics | [`../game-config-validation/fx/validateGameConfigFx.ts`](../game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Complete snapshot admission, validation orchestration and compilation result | [`../game-config-compiler/fx/compileGameDirectoryFx.ts`](../game-config-compiler/fx/compileGameDirectoryFx.ts) |
 
+Game Config owns metadata and resource roles. Its start settings select the initial time and global Spaces. The initial Board layout belongs to each Space definition. Portable projects and compiled packs each carry their own media inventory.
+
 Studio Build and CLI compile private authoring sources through this pipeline. [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes a flat pack.json plus media. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) reads only that compiled pack; [`admitGamePackFx`](../game-pack/fx/admitGamePackFx.ts) reuses semantic and typed-reference validation without source discovery or compilation. Game never opens a Studio project.
 
 ## Dependency shape
@@ -25,7 +27,7 @@ The foundational schema direction is explicit:
 
 - `game-value` imports only Zod. It owns scalar meaning, not an aggregate, role, lifecycle or behavior.
 - Config, Item, Location, Production, queries and other authored contracts may compose those exact scalars directly.
-- `game-config → item-definition + artwork-material + game-start + space + game-value + item-location + sfx-event` because `GameConfigSchema` is the completed authored aggregate, `MetaSchema` composes Board layout schema, and SFX assignments use the exact shared event vocabulary.
+- `game-config → item-definition + artwork-material + game-start + space + game-value + item-location + sfx-event` because `GameConfigSchema` is the completed authored aggregate, `MetaSchema` stores the default dimensions for new Space definitions, and SFX assignments use the exact shared event vocabulary.
 - `item-definition → production-line + production + outcome + item-schedule + item-apply-receive + game-value` because Item capabilities embed those authored contracts.
 - Production behavior reads Item definitions, so that domain-level pair still crosses schema composition in one direction and behavior in the other.
 

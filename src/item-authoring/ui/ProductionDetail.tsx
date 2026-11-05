@@ -53,10 +53,12 @@ export const ProductionDetail = ({
 					0,
 					production.lines.findIndex(({ uid }) => uid === selectedUid),
 				)}
-				label="Production"
+				label="Production Lines"
 				navigationCard
 				count={production.lines.length}
-				itemLabelFn={(index) => production.lines[index].title || `Production ${index + 1}`}
+				itemLabelFn={(index) =>
+					production.lines[index].title || `Production Line ${index + 1}`
+				}
 				itemSearchTermsFn={(index) => [
 					production.lines[index].uid,
 					production.lines[index].available ?? "",
