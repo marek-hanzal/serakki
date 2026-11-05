@@ -144,7 +144,7 @@ describe("Clock lifetime boundaries", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [

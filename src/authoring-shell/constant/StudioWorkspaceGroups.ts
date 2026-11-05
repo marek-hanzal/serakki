@@ -9,7 +9,7 @@ export const StudioWorkspaceGroups = [
 		links: [
 			{
 				id: "items",
-				description: "Objects, Lines & interactions",
+				description: "Objects, recipes & interactions",
 			},
 			{
 				id: "spaces",

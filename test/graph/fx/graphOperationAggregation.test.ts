@@ -206,13 +206,19 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 it("groups repeated line titles and keeps inapplicable properties distinct without dropping authored operations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	requireConfigItem(project.config, "B").lines = [
-		LineSchema.parse(
-			lineFn("digest-b", {
-				title: "Digest",
-			}),
-		),
-	];
+	requireConfigItem(project.config, "B").interval = {
+		intervalMs: 1000,
+		lines: [
+			{
+				line: LineSchema.parse(
+					lineFn("digest-b", {
+						title: "Digest",
+					}),
+				),
+				weight: 1,
+			},
+		],
+	};
 	const titles = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -261,11 +267,11 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		),
 	);
 	expect(action.aggregation).toMatchObject({
-		count: 7,
+		count: 8,
 		groups: [
 			{
 				key: null,
-				count: 6,
+				count: 7,
 			},
 			{
 				key: "apply",

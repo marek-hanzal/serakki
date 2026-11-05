@@ -28,6 +28,5 @@ export const createDraftFn = ({
 			scale: 1,
 			materialUid: material?.uid ?? "",
 		},
-		lines: [],
 	};
 };

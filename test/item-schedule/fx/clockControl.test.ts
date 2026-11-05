@@ -15,7 +15,6 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
-		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -66,13 +65,6 @@ it("does not age a Clock created by a job completion until the next simulation b
 
 it("runs a manually chosen line ahead of the next pulse without shifting cadence", () => {
 	const config = createClockConfig({
-		lines: [
-			{
-				...createLine({
-					uid: "automatic",
-				}),
-			},
-		],
 		production: {
 			maxQueueSize: 2,
 			lines: [

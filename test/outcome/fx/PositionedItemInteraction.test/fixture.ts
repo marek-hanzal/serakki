@@ -121,7 +121,6 @@ export const replaceRule = {
 			},
 		],
 	},
-	lines: [],
 } satisfies createInteractionTestConfig.Binding;
 export const targetOutcomeBindingFn = (
 	outcome: OutcomeSequenceSchema.Type,
@@ -168,9 +167,6 @@ export const draggedOutcomeBindingFn = (
 			},
 		],
 	},
-	lines: [
-		...replaceRule.lines,
-	],
 });
 export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 	rule: {
@@ -198,9 +194,6 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 			},
 		],
 	},
-	lines: [
-		...replaceRule.lines,
-	],
 };
 export const configFn = (
 	binding:
@@ -231,16 +224,6 @@ export const configFn = (
 		rule: [
 			bindings[0].rule,
 			...bindings.slice(1).map(({ rule }) => rule),
-		],
-		lines: [
-			...new Map(
-				bindings
-					.flatMap(({ lines }) => lines)
-					.map((line) => [
-						line.uid,
-						line,
-					]),
-			).values(),
 		],
 	});
 };

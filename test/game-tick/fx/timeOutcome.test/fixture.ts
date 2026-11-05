@@ -95,7 +95,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 	};
 	const references = [
 		{
-			lineUid: clockLine.uid,
+			line: clockLine,
 			weight: 1,
 		},
 	];
@@ -128,12 +128,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			forge: {
 				...base.items.forge,
 				...logic,
-				lines:
-					path === "reaction"
-						? [
-								clockLine,
-							]
-						: [],
 				production:
 					path === "job"
 						? {
@@ -209,24 +203,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						],
 					},
 				],
-				lines: [
-					{
-						uid: "observe",
-						title: "Observe noon",
-						input: [],
-						outcome: tableFn([
-							{
-								type: "counter",
-								counterUid: "seen",
-								target: {
-									type: "self",
-								},
-								operation: "add",
-								amount: 1,
-							},
-						]),
-					},
-				],
+
 				reactions: [
 					{
 						uid: "on-noon",
@@ -234,7 +211,22 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						conditionUid: "noon",
 						lines: [
 							{
-								lineUid: "observe",
+								line: {
+									uid: "observe",
+									title: "Observe noon",
+									input: [],
+									outcome: tableFn([
+										{
+											type: "counter",
+											counterUid: "seen",
+											target: {
+												type: "self",
+											},
+											operation: "add",
+											amount: 1,
+										},
+									]),
+								},
 								weight: 1,
 							},
 						],
@@ -243,7 +235,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 			tool: {
 				...base.items.tool,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

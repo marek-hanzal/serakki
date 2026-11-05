@@ -1,4 +1,4 @@
-import { isMatching, match, P } from "ts-pattern";
+import { isMatching, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
@@ -31,7 +31,6 @@ import type { OwnedStudioProjectRepository } from "~/project-authoring/type/Owne
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
 import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
@@ -45,22 +44,14 @@ import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
-import { EditItemLinesInputSchema } from "~/authoring-mcp/schema/EditItemLinesInputSchema";
-import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
 import { EditItemsInputSchema } from "~/authoring-mcp/schema/EditItemsInputSchema";
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
-import { CreateItemLineInputSchema } from "~/authoring-mcp/schema/CreateItemLineInputSchema";
-import { DeleteItemLineInputSchema } from "~/authoring-mcp/schema/DeleteItemLineInputSchema";
-import { ReplaceItemLineInputSchema } from "~/authoring-mcp/schema/ReplaceItemLineInputSchema";
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
-import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
-import { ItemLineOrderInputSchema } from "~/authoring-mcp/schema/ItemLineOrderInputSchema";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
-import { mutateItemLineFx } from "~/authoring-mcp/fx/mutateItemLineFx";
 import { readArtworkCollectionTextFn } from "~/authoring-mcp/fn/readArtworkCollectionTextFn";
 import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
@@ -173,72 +164,6 @@ const ItemReadInputSchema = z
 		$id: "urn:serakki:schema:mcp:item-read-input",
 		title: "Item read tool input",
 		description: "Read an Item overview or its complete canonical configuration.",
-	});
-
-const ItemLineJsonInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
-		lineUid: IdSchema.describe(
-			"The exact line UID returned by item_lines or item_read (format json).",
-		),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-line-json-input",
-		title: "Item line configuration tool input",
-		description: "The item and production-line identities whose canonical config is requested.",
-	});
-
-const ItemLinesInputSchema = z
-	.object({
-		itemUid: IdSchema,
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-lines-input",
-		title: "Item line summaries tool input",
-		description: "Read authored line identities and behavior in their existing order.",
-	});
-
-interface ItemLineReference {
-	readonly itemUid: string;
-	readonly lineUid: string;
-}
-
-const lineReferenceKeyFn = ({ itemUid, lineUid }: ItemLineReference) =>
-	JSON.stringify([
-		itemUid,
-		lineUid,
-	]);
-
-const readAppliedLineUidFn = (operation: editLinesFx.AppliedOperation) =>
-	match(operation)
-		.with(
-			{
-				operation: "create",
-			},
-			({ line }) => line.uid,
-		)
-		.otherwise(({ lineUid }) => lineUid);
-
-const ItemLinesJsonInputSchema = z
-	.object({
-		lines: z
-			.array(z.object(ItemLineJsonInputSchema.shape).strict())
-			.min(1)
-			.refine(
-				(lines) => new Set(lines.map(lineReferenceKeyFn)).size <= 50,
-				"Request at most 50 unique item and line pairs.",
-			)
-			.describe(
-				"Up to 50 unique item and line pairs; duplicates are read once in request order.",
-			),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-lines-json-input",
-		title: "Item line configurations tool input",
-		description: "Read canonical line configurations from one project snapshot and revision.",
 	});
 
 const ItemsJsonInputSchema = z
@@ -369,93 +294,6 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 			});
 		}),
 );
-
-const readItemLineJsonFx = Effect.fn("readItemLineJsonFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string, lineUid: string) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			const line = item.lines.find(({ uid }) => uid === lineUid);
-			if (line === undefined)
-				return yield* Effect.fail(
-					new Error(`Line ${lineUid} does not exist on item ${itemUid}.`),
-				);
-			return JSON.stringify({
-				revision: project.revision,
-				itemUid,
-				line,
-			});
-		}),
-);
-
-const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			return [
-				`Project ID: ${project.projectId}`,
-				`Revision: ${project.revision}`,
-				`Item: ${JSON.stringify(item.title)} [item:${JSON.stringify(item.uid)}]`,
-				...(item.lines.length === 0
-					? [
-							"No authored lines.",
-						]
-					: [
-							`Lines (${item.lines.length}, authored order):`,
-							...item.lines.map((line) =>
-								[
-									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-								].join("\n"),
-							),
-						]),
-			].join("\n");
-		}),
-);
-
-const readItemLinesJsonFn = (
-	project: ProjectPayloadSchema.Type,
-	references: ReadonlyArray<ItemLineReference>,
-) => {
-	const seen = new Set<string>();
-	const lines: Array<{
-		itemUid: string;
-		line: LineSchema.Type;
-	}> = [];
-	const issues: Array<
-		ItemLineReference & {
-			reason: "item-not-found" | "line-not-found";
-		}
-	> = [];
-	for (const reference of references) {
-		const key = lineReferenceKeyFn(reference);
-		if (seen.has(key)) continue;
-		seen.add(key);
-		const item = project.config.itemById.get(reference.itemUid);
-		if (item === undefined) {
-			issues.push({
-				...reference,
-				reason: "item-not-found",
-			});
-			continue;
-		}
-		const line = item.lines.find(({ uid }) => uid === reference.lineUid);
-		if (line === undefined) {
-			issues.push({
-				...reference,
-				reason: "line-not-found",
-			});
-			continue;
-		}
-		lines.push({
-			itemUid: reference.itemUid,
-			line,
-		});
-	}
-	return JSON.stringify({
-		revision: project.revision,
-		lines,
-		issues,
-	});
-};
 
 const readItemsJsonFn = (project: ProjectPayloadSchema.Type, itemUids: ReadonlyArray<string>) => {
 	const uniqueItemUids = [
@@ -1260,171 +1098,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 							);
 
-							const lineTools = [
-								{
-									name: "create_item_line",
-									annotations: StudioToolAnnotations.guardedCreate,
-									schema: CreateItemLineInputSchema,
-									description:
-										"Append a complete standalone Line from the current project revision. Omit uid; a fresh UID is generated. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "create" as const,
-											})),
-										),
-								},
-								{
-									name: "replace_item_line",
-									annotations: StudioToolAnnotations.guardedReplace,
-									schema: ReplaceItemLineInputSchema,
-									description:
-										"Replace one complete standalone Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(
-											input,
-											ReplaceItemLineInputSchema,
-										).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "replace" as const,
-											})),
-										),
-								},
-								{
-									name: "delete_item_line",
-									annotations: StudioToolAnnotations.guardedReplace,
-									schema: DeleteItemLineInputSchema,
-									description:
-										"Delete one exact Line using item_line_json revision; a missing UID rejects. Other values/order stay.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(input, DeleteItemLineInputSchema).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "delete" as const,
-											})),
-										),
-								},
-							];
-							for (const {
-								name,
-								schema,
-								description,
-								annotations,
-								decodeFx,
-							} of lineTools) {
-								server.registerTool(
-									name,
-									{
-										annotations,
-										description: `${description} Input schema ${JSON.stringify(yield* resolveSchemaIdFx(schema))}.`,
-										inputSchema:
-											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
-									},
-									async ({ input }) => {
-										const commandFx: Effect.Effect<
-											mutateItemLineFx.Command,
-											unknown
-										> = decodeFx(input);
-										return runToolFn(
-											commandFx.pipe(
-												Effect.flatMap((command) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															mutateItemLineFx({
-																input: command,
-																notifyProjectChangedFn,
-																project,
-															}),
-														),
-													),
-												),
-											),
-										);
-									},
-								);
-							}
-
-							server.registerTool(
-								"edit_item_lines",
-								{
-									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Apply 1–20 complete standalone Line edits with one revision, commit and Board reset. Omit config uid. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
-									inputSchema:
-										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
-								},
-								async ({ input }) =>
-									runToolFn(
-										Effect.gen(function* () {
-											const decoded = yield* parseToolInputJsonFx(
-												input,
-												EditItemLinesInputSchema,
-											);
-											const project = yield* readProjectFx();
-											const { commit, operations } = yield* editLinesFx({
-												...decoded,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: operations.map(({ itemUid }) => itemUid),
-												lineUids: operations.map(readAppliedLineUidFn),
-												text: [
-													`Edited ${decoded.operations.length} item lines.`,
-													`Revision: ${commit.revision}`,
-													...operations.map(
-														(operation, index) =>
-															`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${readAppliedLineUidFn(operation)}`,
-													),
-												].join("\n"),
-											});
-										}),
-									),
-							);
-
-							server.registerTool(
-								"item_line_order",
-								{
-									annotations: StudioToolAnnotations.guardedReplace,
-									description:
-										"Reorder existing Lines using every line UID exactly once and the current project revision from item_lines or another saved-config read. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLineOrderInputSchema),
-								},
-								async (input) =>
-									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const { commit } = yield* orderLinesFx({
-												...input,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: [
-													input.itemUid,
-												],
-												lineUids: input.lineUids,
-												text: [
-													"Reordered item lines.",
-													`Item UID: ${input.itemUid}`,
-													`Line UIDs: ${input.lineUids.join(", ")}`,
-													`Revision: ${commit.revision}`,
-												].join("\n"),
-											});
-										}),
-									),
-							);
-
 							yield* restoreFx(
 								registerGameplayDesignToolsFx({
 									notifyProjectChangedFn,
@@ -1819,7 +1492,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and revision: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section/definition or item_line_json for one Line.",
+										"Read one Item and revision: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section or consumer.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
@@ -1848,60 +1521,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 										readProjectFx().pipe(
 											Effect.map((project) =>
 												readItemsJsonFn(project, itemUids),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_lines",
-								{
-									description:
-										"Read compact authored Line identities/behavior in stored order with project revision. Values are authored, not evaluated runtime availability. Use item_lines_json for complete configs.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLinesInputSchema),
-									annotations: StudioToolAnnotations.readOnly,
-								},
-								async ({ itemUid }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												readItemLinesTextFx(project, itemUid),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_lines_json",
-								{
-									description:
-										"Read selected complete Lines from one revision: {revision,lines,issues}. Deduplicates Item/Line pairs in first-request order; issues distinguish missing Item/Line. Use returned revision for writes.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLinesJsonInputSchema),
-									annotations: StudioToolAnnotations.readOnly,
-								},
-								async ({ lines }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.map((project) =>
-												readItemLinesJsonFn(project, lines),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_line_json",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read one complete saved Line and project revision before replacement. Preserve unchanged authoring values and omit immutable uid from the replacement config.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLineJsonInputSchema),
-								},
-								async ({ itemUid, lineUid }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												readItemLineJsonFx(project, itemUid, lineUid),
 											),
 										),
 									),

@@ -82,7 +82,7 @@ const config = GameConfigSchema.parse({
 		[workerItemId]: {
 			...timeConditions,
 			...baseItem(workerItemId),
-			lines: [],
+
 			production: {
 				maxQueueSize: 2,
 				lines: [
@@ -128,7 +128,7 @@ const config = GameConfigSchema.parse({
 		[upgradeItemId]: {
 			...timeConditions,
 			...baseItem(upgradeItemId),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -162,7 +162,6 @@ const config = GameConfigSchema.parse({
 		[fuelItemId]: {
 			...timeConditions,
 			...baseItem(fuelItemId),
-			lines: [],
 		},
 	},
 	spaces: [

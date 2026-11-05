@@ -63,7 +63,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
-			lines: [],
 		},
 	},
 	spaces: [

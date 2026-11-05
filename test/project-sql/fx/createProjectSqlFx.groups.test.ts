@@ -17,8 +17,9 @@ it("retains authored group selectors separately from expanded definition members
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
-				lines: [
-					...[
+				production: {
+					maxQueueSize: 1,
+					lines: [
 						lineFn("L", {
 							input: [
 								{
@@ -35,8 +36,14 @@ it("retains authored group selectors separately from expanded definition members
 								roll: outputFn("D").sets[0].roll,
 							},
 						}),
-					],
-				],
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 				interactions: [
 					{
 						uid: "interaction:f80e11681e372cb23b14dcc7",

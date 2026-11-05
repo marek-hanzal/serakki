@@ -97,7 +97,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 						},
 					],
 				},
-				lines: [],
 			},
 			draggedOutcomeBindingFn(
 				OutcomeTableSchema.parse({

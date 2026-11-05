@@ -15,12 +15,7 @@ export const ItemMutationReceiptSchema = z
 			.describe(
 				"Distinct created or addressed Item UIDs in first occurrence order, including deleted targets.",
 			),
-		lineUids: z
-			.array(IdSchema)
-			.optional()
-			.describe(
-				"Distinct created or addressed Line UIDs. Single-Line writes return only the exact target without changing Production defaults; batches use operation order and Item creation uses authored order. Present for Line operations and newly created Items; omitted for whole-Item edits.",
-			),
+		lineUids: z.array(IdSchema).optional().describe("Owned Line UIDs on newly created Items."),
 	})
 	.meta({
 		id: "urn:serakki:schema:mcp:item-mutation-receipt",

@@ -4,7 +4,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import type { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import type { LineSelectionStateIssueSchema } from "~/production-line/schema/LineSelectionStateIssueSchema";
 
@@ -25,15 +24,12 @@ export const checkLineSelectionStatesFn = ({
 		owner: LineSelectionStateIssueSchema.Type["owner"],
 		definition: Pick<
 			ItemSchema.Type,
-			"lines" | "conditions" | "interval" | "lifetime" | "reactions" | "interactions"
+			"conditions" | "interval" | "lifetime" | "reactions" | "interactions"
 		>,
 		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
 	) => {
 		if (locks === undefined) return;
 		const pools = new Map<string, readonly IdSchema.Type[]>();
-		const standaloneUids = new Set(definition.lines.map(({ uid }) => uid));
-		const resolveReferencesFn = (references: readonly LineReferenceSchema.Type[]) =>
-			references.map(({ lineUid }) => lineUid).filter((uid) => standaloneUids.has(uid));
 		for (const type of [
 			"interval",
 			"lifetime",
@@ -53,7 +49,7 @@ export const checkLineSelectionStatesFn = ({
 					type: "reaction",
 					uid: reaction.uid,
 				}),
-				resolveReferencesFn(reaction.lines),
+				reaction.lines.map(({ line }) => line.uid),
 			);
 		for (const interaction of definition.interactions ?? []) {
 			if (interaction.dragged !== undefined)

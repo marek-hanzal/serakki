@@ -23,7 +23,7 @@ describe("Clock schedule boundaries", () => {
 				intervalMs: 250,
 				lines: [],
 			},
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -118,7 +118,6 @@ describe("Clock schedule boundaries", () => {
 					},
 				],
 			},
-			lines: [],
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {

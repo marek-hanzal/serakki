@@ -28,11 +28,21 @@ export const projectAtom = StudioProjectAtom("form-validation");
 export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
 		...studioTestConfig.items.water,
-		lines: [
+		reactions: [
 			{
-				uid: "own-line",
-				title: "Produce",
-				input: [],
+				uid: "watch",
+				title: "Watch",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						weight: 1,
+						line: {
+							uid: "own-line",
+							title: "Produce",
+							input: [],
+						},
+					},
+				],
 			},
 		],
 	});

@@ -26,7 +26,7 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [],
+
 				production: {
 					...workshop.production!,
 					lines: [

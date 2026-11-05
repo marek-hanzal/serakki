@@ -83,7 +83,6 @@ export const createBlockedCompletionTestConfig = () => {
 						},
 					],
 				},
-				lines: [],
 			},
 			freeForge: {
 				...timeConditions,
@@ -91,7 +90,7 @@ export const createBlockedCompletionTestConfig = () => {
 				uid: "freeForge",
 				title: "Free forge",
 				description: "Completes without delivery placement.",
-				lines: [],
+
 				production: {
 					...forge.production,
 					lines: [

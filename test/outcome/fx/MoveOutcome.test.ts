@@ -145,7 +145,6 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -262,7 +261,6 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -363,7 +361,6 @@ describe("Move outcome", () => {
 
 	it("prefers the mover's explicit interaction over receiver-owned transport", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -491,7 +488,6 @@ describe("Move outcome", () => {
 
 	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -616,7 +612,6 @@ describe("Move outcome", () => {
 
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -680,9 +675,8 @@ describe("Move outcome", () => {
 			},
 		});
 		config.items.target.interactions = config.items.source.interactions;
-		config.items.target.lines = config.items.source.lines;
 		delete config.items.source.interactions;
-		config.items.source.lines = [];
+
 		config.items.result.interactions = [
 			{
 				uid: "interaction:f0d742404f098741c987776b",
@@ -783,7 +777,6 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 2,
 							height: 1,
@@ -884,7 +877,6 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -963,7 +955,6 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 3,
 							height: 3,

@@ -78,7 +78,6 @@ const cascadeConfigFn = (moves = false) =>
 					},
 				],
 			},
-			lines: [],
 		},
 		3,
 	);

@@ -7,6 +7,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	conditions: "Conditions",
+	reactions: "Reactions",
 	production: "Production",
 	interval: "Interval",
 	lifetime: "Lifetime",
@@ -27,7 +28,8 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
-				readonly sectionId: "lines" | "interval" | "lifetime";
+				readonly sectionId: "general" | "reactions" | "interval" | "lifetime";
+				readonly reactionUid?: string;
 				readonly lineUid?: string;
 				readonly location: string;
 		  }
@@ -42,6 +44,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly conditionUid?: string;
 					readonly lineUid?: string;
 					readonly productionUid?: string;
+					readonly reactionUid?: string;
 					readonly interaction?: number;
 					readonly outcomeSet?: number;
 					readonly outcomeRoll?: number;
@@ -95,14 +98,21 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				const recipe = match(path.slice(2))
 					.with(
 						[
+							"reactions",
+							P.number,
 							"lines",
 							P.number,
+							"line",
 							...P.array(),
 						],
-						([, index]) => ({
-							line: space.lines[index],
-							sectionId: "lines" as const,
-						}),
+						([, reactionIndex, , index]) => {
+							const reaction = space.reactions?.[reactionIndex];
+							return {
+								line: reaction?.lines[index]?.line,
+								sectionId: "reactions" as const,
+								reactionUid: reaction?.uid,
+							};
+						},
 					)
 					.with(
 						[
@@ -115,17 +125,20 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						([kind, , index]) => ({
 							line: space[kind]?.lines[index]?.line,
 							sectionId: kind,
+							reactionUid: undefined,
 						}),
 					)
 					.otherwise(() => ({
 						line: undefined,
-						sectionId: "lines" as const,
+						sectionId: "general" as const,
+						reactionUid: undefined,
 					}));
 				return {
 					kind: "space",
 					space,
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
+					reactionUid: recipe.reactionUid,
 					location: recipe.line?.title ?? "Space",
 				};
 			},
@@ -143,14 +156,20 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
 					.with(
 						{
-							0: "lines",
-							1: P.select("index", P.number),
+							0: "reactions",
+							1: P.select("reactionIndex", P.number),
+							2: "lines",
+							3: P.select("index", P.number),
+							4: "line",
 						},
-						({ index }) => ({
-							label: item.lines[index]?.title || `Line ${index + 1}`,
-							lineUid: item.lines[index]?.uid,
-							productionUid: undefined,
-						}),
+						({ reactionIndex, index }) => {
+							const line = item.reactions?.[reactionIndex]?.lines[index]?.line;
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
 					)
 					.with(
 						{
@@ -289,6 +308,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						conditionUid: condition?.uid,
 						lineUid: recipe?.lineUid,
 						productionUid: recipe?.productionUid,
+						reactionUid:
+							itemPath[0] === "reactions" && typeof itemPath[1] === "number"
+								? item.reactions?.[itemPath[1]]?.uid
+								: undefined,
 						interaction: interactionIndex,
 						outcomeSet,
 						outcomeRoll,

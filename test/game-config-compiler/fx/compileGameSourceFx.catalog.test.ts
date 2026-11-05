@@ -62,7 +62,7 @@ describe("compiled Item catalog admission", () => {
 					],
 				},
 			],
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [

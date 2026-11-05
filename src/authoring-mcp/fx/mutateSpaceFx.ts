@@ -193,7 +193,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					mask: input.mask,
 					origin: input.origin,
 					conditions: input.conditions,
-					lines: input.lines,
 					reactions: input.reactions,
 					interval: input.interval,
 					lifetime: input.lifetime,

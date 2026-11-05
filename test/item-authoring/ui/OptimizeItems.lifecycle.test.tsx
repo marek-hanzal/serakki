@@ -42,27 +42,33 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 				...template,
 				uid,
 				title: uid,
-				lines: [
-					{
-						uid: `${uid}-line`,
-						title: "Time",
-						input: [],
-						outcome: {
-							type: "roll",
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "time",
-											time: 720,
-										},
-									],
-								},
-							],
+				interval: {
+					intervalMs: 100,
+					lines: [
+						{
+							uid: `${uid}-line`,
+							title: "Time",
+							input: [],
+							outcome: {
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "time",
+												time: 720,
+											},
+										],
+									},
+								],
+							},
 						},
-					},
-				],
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
+				},
 			}),
 		);
 	}
@@ -119,13 +125,15 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 		await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 		expect(writeFn.mock.calls[0]?.[0].expectedRevision).toBe(source.revision);
 		const candidate = GameConfigSchema.parse(writeFn.mock.calls[0]?.[0].config);
-		expect(candidate.items.water.lines[0]?.outcome?.type).toBe("sequence");
-		expect(candidate.items.stone.lines[0]?.outcome?.type).toBe("sequence");
+		expect(candidate.items.water.interval?.lines[0].line.outcome?.type).toBe("sequence");
+		expect(candidate.items.stone.interval?.lines[0].line.outcome?.type).toBe("sequence");
 		expect(candidate.spaces).toEqual(original.config.spaces);
 		await f.navigateFn("/desktop/studio/view-a/project");
 		await act(async () => gate.resolve());
 		await vi.waitFor(() => expect(readProjectFn().revision).toBe(source.revision + 1));
-		expect(readProjectFn().config.itemById.get("stone")?.lines[0]?.uid).toBe("stone-line");
+		expect(readProjectFn().config.itemById.get("stone")?.interval?.lines[0].line.uid).toBe(
+			"stone-line",
+		);
 		expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/project");
 		await f.navigateFn("/desktop/studio/view-a/items/list?query=water");
 		await act(async () => optimizeFn());

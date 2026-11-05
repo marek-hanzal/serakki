@@ -79,8 +79,8 @@ export const createProjectSqlFx = Effect.fn("createProjectSqlFx")(function* () {
 												},
 												({ data, execution }) => ({
 													lineUid: data.uid,
-													executionUid: execution?.uid ?? null,
-													executionType: execution?.type ?? null,
+													executionUid: execution.uid,
+													executionType: execution.type,
 												}),
 											)
 											.otherwise(() => ({

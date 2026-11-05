@@ -33,11 +33,6 @@ const FormSections = [
 	},
 
 	{
-		id: "lines",
-		label: "Lines",
-		shortcut: "l",
-	},
-	{
 		id: "apply",
 		label: "Apply",
 		shortcut: "m",

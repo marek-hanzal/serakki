@@ -23,7 +23,7 @@ const readSchedulerFn = (
 	operation: GraphOperation,
 	schedulers: ReadonlyMap<string, GraphOperation>,
 ): GraphOperation | undefined => {
-	if (operation.kind !== "line" || operation.execution === undefined) return undefined;
+	if (operation.kind !== "line") return undefined;
 	const kind = match(operation.execution)
 		.with(
 			{

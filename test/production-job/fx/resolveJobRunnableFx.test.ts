@@ -93,7 +93,7 @@ const config = GameConfigSchema.parse({
 				scale: 1,
 				materialUid: "owner-art",
 			},
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [

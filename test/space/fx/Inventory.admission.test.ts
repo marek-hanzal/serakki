@@ -12,7 +12,7 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 
 it("room destruction during first material admission discards later allocations and terminates the producer start", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [];
+
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
@@ -43,7 +43,7 @@ it("room destruction during first material admission discards later allocations 
 			},
 		],
 	};
-	config.items.upgrade!.lines = [];
+
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [

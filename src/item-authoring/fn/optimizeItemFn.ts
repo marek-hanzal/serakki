@@ -2,6 +2,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
 import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 
 const optimizeInteractionsFn = (
@@ -38,7 +39,7 @@ const optimizeInteractionsFn = (
 
 /** Simplifies authored results while preserving every Item/Line identity and unrelated capability. */
 export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
-	const lines = item.lines.map(optimizeLineFn);
+	const reactions = optimizeReactionsFn(item.reactions);
 	const productions = item.production?.lines.map((production) => {
 		const line = optimizeLineFn(production.line);
 		return line === production.line
@@ -62,13 +63,13 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const lifetime = optimizeTimerFn(item.lifetime);
 	return interval === item.interval &&
 		lifetime === item.lifetime &&
-		lines.every((line, index) => line === item.lines[index]) &&
+		reactions === item.reactions &&
 		production === item.production &&
 		interactions === item.interactions
 		? item
 		: {
 				...item,
-				lines,
+				reactions,
 				production,
 				interactions,
 				interval,

@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
@@ -11,7 +12,7 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
+const toolReturnLineFn = (uid: string): LineSchema.Type => ({
 	uid,
 	title: "Dragged interaction",
 
@@ -62,7 +63,7 @@ const items = {
 			scale: 1,
 			materialUid: "axe-art",
 		},
-		lines: [],
+
 		interactions: [
 			{
 				uid: "interaction:cb70162a8ae3194597d9d417",
@@ -112,7 +113,6 @@ const items = {
 			scale: 1,
 			materialUid: "log-art",
 		},
-		lines: [],
 	},
 	[ItemUid.wood]: {
 		...logic,
@@ -126,7 +126,6 @@ const items = {
 			scale: 1,
 			materialUid: "wood-art",
 		},
-		lines: [],
 	},
 	[ItemUid.flint]: {
 		...logic,
@@ -140,7 +139,7 @@ const items = {
 			scale: 1,
 			materialUid: "flint-art",
 		},
-		lines: [],
+
 		interactions: [
 			{
 				uid: "interaction:11f39633032b9647763d383b",
@@ -190,7 +189,6 @@ const items = {
 			scale: 1,
 			materialUid: "camp-art",
 		},
-		lines: [],
 	},
 	[ItemUid.fire]: {
 		...logic,
@@ -204,7 +202,6 @@ const items = {
 			scale: 1,
 			materialUid: "fire-art",
 		},
-		lines: [],
 	},
 	[ItemUid.puppy]: {
 		...logic,
@@ -240,7 +237,6 @@ const items = {
 				},
 			],
 		},
-		lines: [],
 	},
 	[ItemUid.pillow]: {
 		...logic,
@@ -254,9 +250,7 @@ const items = {
 			scale: 1,
 			materialUid: "pillow-art",
 		},
-		lines: [
-			...[],
-		],
+
 		interactions: [
 			{
 				uid: "interaction:c03080739c523d3eaea168ba",
@@ -358,7 +352,6 @@ const items = {
 				},
 			],
 		},
-		lines: [],
 	},
 	[ItemUid.fluff]: {
 		...logic,
@@ -372,7 +365,6 @@ const items = {
 			scale: 1,
 			materialUid: "fluff-art",
 		},
-		lines: [],
 	},
 	[ItemUid.stone]: {
 		...logic,
@@ -386,7 +378,6 @@ const items = {
 			scale: 1,
 			materialUid: "stone-art",
 		},
-		lines: [],
 	},
 	[ItemUid.workshop]: {
 		...logic,
@@ -458,7 +449,6 @@ const items = {
 				},
 			],
 		},
-		lines: [],
 	},
 	[ItemUid.woodlandPortal]: {
 		...logic,
@@ -501,7 +491,6 @@ const items = {
 				},
 			],
 		},
-		lines: [],
 	},
 	[ItemUid.returnPortal]: {
 		...logic,
@@ -544,7 +533,6 @@ const items = {
 				},
 			],
 		},
-		lines: [],
 	},
 	[ItemUid.fawn]: {
 		...logic,
@@ -558,7 +546,6 @@ const items = {
 			scale: 1,
 			materialUid: "fawn-art",
 		},
-		lines: [],
 	},
 } satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;
 
@@ -593,7 +580,7 @@ const config = {
 	spaces: [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "axe-example" as const,
@@ -615,7 +602,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "fire-example" as const,
@@ -637,7 +624,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-example" as const,
@@ -654,7 +641,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-play-example" as const,
@@ -676,7 +663,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "production-example" as const,
@@ -703,7 +690,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.campSpaceUid,
@@ -725,7 +712,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.woodlandSpaceUid,

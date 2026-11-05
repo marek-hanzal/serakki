@@ -28,13 +28,7 @@ const config = GameConfigSchema.parse({
 		...multiSpaceTestConfig.items,
 		worker: {
 			...multiSpaceTestConfig.items.worker,
-			lines: [
-				{
-					uid: "line:worker:run",
-					title: "Work",
-					input: [],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -59,7 +53,11 @@ const config = GameConfigSchema.parse({
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "line:worker:run",
+							line: {
+								uid: "line:worker:run",
+								title: "Work",
+								input: [],
+							},
 							weight: 1,
 						},
 					],
@@ -94,13 +92,7 @@ const config = GameConfigSchema.parse({
 			: {
 					...space,
 					...timeConditions,
-					lines: [
-						{
-							uid: "space:noop",
-							title: "Watch",
-							input: [],
-						},
-					],
+
 					interval: {
 						intervalMs: 100,
 						lines: [],
@@ -116,7 +108,11 @@ const config = GameConfigSchema.parse({
 							conditionUid: "condition:daytime",
 							lines: [
 								{
-									lineUid: "space:noop",
+									line: {
+										uid: "space:noop",
+										title: "Watch",
+										input: [],
+									},
 									weight: 1,
 								},
 							],

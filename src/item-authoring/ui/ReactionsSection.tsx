@@ -14,7 +14,7 @@ import { Status } from "~/ui/ui/Status";
 
 /** Reactions share the Item draft and its submitted validation feedback. */
 export const ReactionsSection = () => {
-	const { form, reactionUid, lineUid } = useFormSession();
+	const { form, reactionUid } = useFormSession();
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const values = ownerItem.reactions;
 	const issues = useFormValidationIssues(values);
@@ -50,10 +50,9 @@ export const ReactionsSection = () => {
 								ownerItem.conditions.find(
 									({ uid }) => uid === reaction.conditionUid,
 								)?.title ?? "",
-								...reaction.lines.flatMap(({ lineUid }) => [
-									lineUid,
-									ownerItem.lines?.find(({ uid }) => uid === lineUid)?.title ??
-										"",
+								...reaction.lines.flatMap(({ line }) => [
+									line.uid,
+									line.title,
 								]),
 							];
 						}}
@@ -67,8 +66,15 @@ export const ReactionsSection = () => {
 						}
 						onDuplicateFn={(index) =>
 							field.insertValue(index + 1, {
-								...structuredClone(values[index]),
+								...values[index],
 								uid: freshUidFn(),
+								lines: values[index].lines.map((candidate) => ({
+									...candidate,
+									line: {
+										...structuredClone(candidate.line),
+										uid: freshUidFn(),
+									},
+								})),
 							})
 						}
 						onMoveFn={(from, to) => field.moveValue(from, to)}
@@ -77,8 +83,6 @@ export const ReactionsSection = () => {
 						{(index) => (
 							<ReactionFields
 								value={values[index]}
-								lines={ownerItem.lines ?? []}
-								initialLineUid={lineUid}
 								validationIssues={readStudioFormValidationIssuesFn(issues, [
 									index,
 								])}

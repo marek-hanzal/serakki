@@ -205,7 +205,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	project.config.spaces = [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "first",
@@ -222,7 +222,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "second",
@@ -239,7 +239,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "isolated",

@@ -86,7 +86,6 @@ const config = GameConfigSchema.parse({
 		material: {
 			...timeConditions,
 			...baseItem("material"),
-			lines: [],
 		},
 		producer: {
 			...timeConditions,
@@ -104,7 +103,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			lines: [],
 		},
 	},
 	spaces: [

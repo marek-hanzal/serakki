@@ -15,14 +15,23 @@ it("bounds node-owned operation results", async () => {
 		config: prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lines: [
-						lineFn("first-line", {
-							outcome: outputFn("B"),
-						}),
-						lineFn("second-line", {
-							outcome: outputFn("C"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("first-line", {
+								outcome: outputFn("B"),
+							}),
+							lineFn("second-line", {
+								outcome: outputFn("C"),
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				B: itemFn("B"),
 				C: itemFn("C"),

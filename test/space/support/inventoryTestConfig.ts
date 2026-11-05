@@ -23,7 +23,6 @@ const itemFn = (uid: string) => ({
 		scale: 0.8,
 		materialUid: `artwork:${uid}`,
 	},
-	lines: [],
 });
 
 export const inventoryTestConfigFn = () =>
@@ -179,9 +178,7 @@ export const inventoryTestConfigFn = () =>
 						],
 					},
 				],
-				lines: [
-					...[],
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -294,7 +291,6 @@ export const inventoryTestConfigFn = () =>
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 	});

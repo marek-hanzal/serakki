@@ -31,7 +31,6 @@ const runInteractionFx = (
 			height: 3,
 		},
 		rule: binding.rule,
-		lines: binding.lines,
 	}),
 ) =>
 	Effect.gen(function* () {
@@ -139,7 +138,6 @@ describe("interaction interaction origin", () => {
 						},
 					],
 				},
-				lines: [],
 			}),
 		);
 		const output = runtime.items.filter((item) => item.item.uid === "output");
@@ -236,7 +234,6 @@ describe("interaction interaction origin", () => {
 						},
 					],
 				},
-				lines: [],
 			}),
 		);
 		expect(runtime.items.find((item) => item.id === "tool")).toBeUndefined();
@@ -327,7 +324,6 @@ describe("interaction interaction origin", () => {
 					},
 				],
 			},
-			lines: [],
 		} satisfies createInteractionTestConfig.Binding;
 		const config = createInteractionTestConfig({
 			board: {

@@ -5,5 +5,5 @@ export class ReactionEvaluationError extends Data.TaggedError("ReactionEvaluatio
 	readonly itemId?: string;
 	readonly space?: string;
 	readonly reactionUid: string;
-	readonly reason: "missing-state" | "missing-line";
+	readonly reason: "missing-state";
 }> {}

@@ -85,7 +85,7 @@ const craftItem = ({
 		progress: "default",
 		title: id,
 		uid: id,
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -158,7 +158,6 @@ const simpleItem = (id: string) =>
 		progress: "default",
 		title: id,
 		uid: id,
-		lines: [],
 	}) satisfies z.input<typeof ItemSchema>;
 
 /** One canonical parse owns every compact authored fixture builder above. */

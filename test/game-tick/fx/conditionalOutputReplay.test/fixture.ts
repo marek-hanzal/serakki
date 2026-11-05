@@ -94,7 +94,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			temporaryPlain: {
 				...timeConditions,
 				...base.items.temporaryPlain,
-				lines: [],
+
 				lifetime: {
 					durationMs: markerDuration,
 					lines: [
@@ -116,7 +116,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			temporaryOutput: {
 				...timeConditions,
 				...base.items.temporaryOutput,
-				lines: [],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [

@@ -15,29 +15,38 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	const config = configFn(
 		{
 			A: itemFn("A", {
-				lines: [
-					lineFn("entry", {
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "space",
-													space,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("entry", {
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						}),
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 			}),
 			B: itemFn("B", {
 				interactions: [
@@ -84,10 +93,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						],
 					},
 				],
-				lines: [],
 			}),
 			C: itemFn("C", {
-				lines: [],
 				interactions: [
 					{
 						uid: "interaction:b98c46884837e6d111a44184",
@@ -182,8 +189,10 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
+					"line",
 					"outcome",
 					"sets",
 					0,

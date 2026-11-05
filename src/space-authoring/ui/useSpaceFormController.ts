@@ -60,6 +60,10 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 	return {
 		...value,
 		board: readSpaceSaveBoardFn(value),
+		reactions: value.reactions?.map((reaction) => ({
+			...reaction,
+			lines: linesFn(reaction.lines),
+		})),
 		interval:
 			value.interval === undefined
 				? undefined
@@ -96,7 +100,6 @@ export const useSpaceFormController = ({
 			...project.config.meta.board,
 			board: [],
 			mask: [],
-			lines: [],
 			conditions: [],
 		},
 	}));

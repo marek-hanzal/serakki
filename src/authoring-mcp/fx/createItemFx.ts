@@ -1,3 +1,4 @@
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -28,7 +29,6 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		item: {
 			...draft,
 			...input,
-			lines: input.lines ?? [],
 		},
 		projectId: project.projectId,
 	});
@@ -38,7 +38,10 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		itemUids: [
 			item.uid,
 		],
-		lineUids: item.lines.map(({ uid }) => uid),
+		lineUids: readItemLineEntriesFn({
+			item,
+			itemUid: item.uid,
+		}).map(({ line }) => line.uid),
 		text: [
 			"Created item.",
 			`UID: ${item.uid}`,

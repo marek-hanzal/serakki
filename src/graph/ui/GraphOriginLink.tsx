@@ -16,30 +16,12 @@ const readLineOriginFn = (
 			readonly kind: "line";
 		}
 	>,
-	source: GraphEdge["source"],
 ): {
 	readonly sectionId: SectionId;
 	readonly productionUid?: string;
 	readonly reactionUid?: string;
 	readonly interaction?: number;
 } => {
-	const executionRoot = match(operation)
-		.with(
-			{
-				execution: {
-					type: P.union("reaction", "interaction"),
-				},
-			},
-			({ executionSource }) => executionSource?.slice(0, -2),
-		)
-		.otherwise(({ executionSource }) => executionSource);
-	if (
-		executionRoot === undefined ||
-		!executionRoot.every((segment, index) => source[index] === segment)
-	)
-		return {
-			sectionId: "lines",
-		};
 	return match(operation.execution)
 		.returnType<{
 			readonly sectionId: SectionId;
@@ -79,7 +61,7 @@ const readLineOriginFn = (
 			},
 			({ interactionOn }) => ({
 				sectionId: interactionOn,
-				interaction: Number(executionRoot[3]),
+				interaction: Number(operation.source[3]),
 			}),
 		)
 		.with(
@@ -90,9 +72,7 @@ const readLineOriginFn = (
 				sectionId: "lifetime",
 			}),
 		)
-		.otherwise(() => ({
-			sectionId: "lines",
-		}));
+		.exhaustive();
 };
 
 /** Authored occurrence coordinates become a Studio destination, never a printed config path. */
@@ -145,11 +125,11 @@ export const GraphOriginLink = ({
 							kind: "line",
 						},
 						(line) =>
-							match(readLineOriginFn(line, edge.source).sectionId)
+							match(readLineOriginFn(line).sectionId)
 								.with("reactions", "interval", "lifetime", (section) => section)
-								.otherwise(() => "lines" as const),
+								.otherwise(() => "general" as const),
 					)
-					.otherwise(() => "lines" as const);
+					.otherwise(() => "general" as const);
 				return (
 					<ButtonLink
 						data-action={`edit space ${space.uid} ${sectionId}`}
@@ -193,7 +173,7 @@ export const GraphOriginLink = ({
 						{
 							kind: "line",
 						},
-						(line) => readLineOriginFn(line, edge.source),
+						(line) => readLineOriginFn(line),
 					)
 					.with(
 						{

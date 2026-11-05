@@ -174,11 +174,6 @@ describe("Line selection lock lifecycle", () => {
 		const config = configFn();
 		const home = config.spaces.find(({ uid }) => uid === "home")!;
 		home.conditions = config.items.target.conditions;
-		home.lines = [
-			lineFn("space:lock", [
-				lockFn("condition:nighttime"),
-			]),
-		];
 		home.interval = {
 			intervalMs: 100,
 			lines: [

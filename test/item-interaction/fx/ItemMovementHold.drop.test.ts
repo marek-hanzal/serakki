@@ -72,7 +72,6 @@ describe("held item drop", () => {
 
 	it("releases before a use-drop's nested Move runs", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 4,
 				height: 1,

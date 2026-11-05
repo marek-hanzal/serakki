@@ -165,7 +165,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 
 	it("treats another Item's in-flight delivery origin as claimed until delivery settles", () => {
 		const config = configFn(3);
-		config.items.target.lines = [];
+
 		config.items.target.production = {
 			maxQueueSize: 1,
 			lines: [

@@ -32,7 +32,7 @@ it("captures nested input ancestry before removal without requiring that identit
 				...timeConditions,
 				...base.items.reward,
 				uid: "outer",
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -56,7 +56,7 @@ it("captures nested input ancestry before removal without requiring that identit
 				...timeConditions,
 				...base.items.reward,
 				uid: "inner",
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

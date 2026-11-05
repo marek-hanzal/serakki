@@ -9,6 +9,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
@@ -45,6 +46,10 @@ export namespace ProductionDraft {
 
 	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "line"> & {
 		readonly line: Line;
+	};
+
+	export type Reaction = Omit<ReactionSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
 	};
 
 	export type Interval = Omit<IntervalSchema.Type, "lines"> & {

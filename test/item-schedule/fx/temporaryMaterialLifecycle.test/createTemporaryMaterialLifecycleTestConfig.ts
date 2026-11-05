@@ -85,7 +85,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			owner: {
 				...timeConditions,
 				...baseItem("owner"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [
@@ -121,7 +121,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			temporary: {
 				...timeConditions,
 				...baseItem("temporary"),
-				lines: [],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [
@@ -155,17 +155,14 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			residue: {
 				...timeConditions,
 				...baseItem("residue"),
-				lines: [],
 			},
 			product: {
 				...timeConditions,
 				...baseItem("product"),
-				lines: [],
 			},
 			blocker: {
 				...timeConditions,
 				...baseItem("blocker"),
-				lines: [],
 			},
 		},
 		spaces: [

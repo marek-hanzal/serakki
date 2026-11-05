@@ -13,8 +13,9 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 					lifetime: {
 						durationMs: 1000,
 					},
-					lines: [
-						...[
+					production: {
+						maxQueueSize: 1,
+						lines: [
 							lineFn("line", {
 								input: [
 									{
@@ -33,8 +34,14 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									],
 								},
 							}),
-						],
-					],
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 					interactions: [
 						{
 							uid: "interaction:ea8a83bb65401990e94b62f9",
@@ -169,8 +176,11 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"line",
-				"line",
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"line",
+				]),
 			]),
 		),
 	).toEqual([
@@ -236,16 +246,22 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 								},
 							],
 						},
-						lines: [
-							lineFn("active", {
-								input: [
-									input,
-									input,
-								],
-								outcome: outputFn("product"),
-							}),
-							lineFn("outputless"),
-						],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								lineFn("active", {
+									input: [
+										input,
+										input,
+									],
+									outcome: outputFn("product"),
+								}),
+								lineFn("outputless"),
+							].map((line) => ({
+								line,
+								weight: 1,
+							})),
+						},
 					}),
 					provider: itemFn("provider"),
 					product: itemFn("product"),

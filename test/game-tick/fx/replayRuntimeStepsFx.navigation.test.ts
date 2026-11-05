@@ -118,7 +118,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			outward: {
 				...timeConditions,
 				...base("outward"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -138,7 +138,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			inward: {
 				...timeConditions,
 				...base("inward"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

@@ -109,7 +109,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			lines: [],
 		},
 	},
 });

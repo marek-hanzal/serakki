@@ -202,7 +202,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 		workshop: {
 			...timeConditions,
 			...itemFn("workshop"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 2,
 				lines: [
@@ -241,21 +241,18 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 		water: {
 			...timeConditions,
 			...itemFn("water"),
-			lines: [],
 
 			...localLogic,
 		},
 		permit: {
 			...timeConditions,
 			...itemFn("permit"),
-			lines: [],
 
 			...localLogic,
 		},
 		blocker: {
 			...timeConditions,
 			...itemFn("blocker"),
-			lines: [],
 
 			...localLogic,
 		},

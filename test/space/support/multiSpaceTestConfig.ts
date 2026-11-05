@@ -87,14 +87,12 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "log",
 			}),
-			lines: [],
 		},
 		blocker: {
 			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),
-			lines: [],
 		},
 		interactionSource: {
 			...timeConditions,
@@ -140,23 +138,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [
-				...[],
-			],
 		},
 		interactionTarget: {
 			...timeConditions,
 			...baseItem({
 				id: "interactionTarget",
 			}),
-			lines: [],
 		},
 		worker: {
 			...timeConditions,
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -181,7 +175,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "temporary",
 			}),
-			lines: [],
+
 			lifetime: {
 				durationMs: 600,
 				lines: [

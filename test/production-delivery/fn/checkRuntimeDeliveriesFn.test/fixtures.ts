@@ -35,7 +35,7 @@ export const ownerFn = (id = "owner", lineUid = "line", quantity = 2): RuntimeIt
 		location: workshopLocation,
 		item: {
 			...base,
-			lines: [],
+
 			production: {
 				...base.production!,
 				lines: [

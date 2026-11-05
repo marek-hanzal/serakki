@@ -8,7 +8,6 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import type { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 
@@ -80,16 +79,7 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 						}),
 					);
 		const candidates: readItemReactionsFx.Candidate[] = [];
-		for (const { lineUid } of reaction.lines) {
-			const line = uses.find(
-				(line) => line.sourceUid === reaction.uid && line.lineUid === lineUid,
-			);
-			if (line === undefined)
-				return yield* new ReactionEvaluationError({
-					itemId: owner?.id ?? item.uid,
-					reactionUid: reaction.uid,
-					reason: "missing-line",
-				});
+		for (const line of uses.filter(({ sourceUid }) => sourceUid === reaction.uid)) {
 			candidates.push({
 				line,
 				availableTitle:

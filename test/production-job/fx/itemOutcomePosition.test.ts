@@ -181,7 +181,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	];
 	config.spaces!.push({
 		conditions: [],
-		lines: [],
+
 		atmosphereUid: "atmosphere:default",
 		uid: "small",
 		mask: [],

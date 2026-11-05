@@ -231,7 +231,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 
 	it("rolls back source consumption when optional output cannot fit completely", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 3,
 				height: 1,

@@ -61,7 +61,7 @@ const config = prepareGameConfigFn(
 			origin: {
 				...timeConditions,
 				...placementTestConfig.items.origin,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -78,7 +78,7 @@ const config = prepareGameConfigFn(
 			log: {
 				...timeConditions,
 				...placementTestConfig.items.log,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

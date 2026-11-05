@@ -21,7 +21,7 @@ export const boardSpaceProject = {
 		spaces: [
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "first",
@@ -38,7 +38,7 @@ export const boardSpaceProject = {
 			},
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "second",

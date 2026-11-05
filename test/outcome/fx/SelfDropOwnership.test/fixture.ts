@@ -54,7 +54,7 @@ export const configFn = () => {
 		...owner,
 		uid: "producer",
 		title: "Producer",
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -91,7 +91,7 @@ export const configFn = () => {
 		uid: "portal",
 		title: "Portal",
 		ui: "detail",
-		lines: [],
+
 		interactions: [
 			{
 				uid: "receive-previous",

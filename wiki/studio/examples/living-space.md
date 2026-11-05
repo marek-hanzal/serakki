@@ -17,9 +17,8 @@ Create **Rabbit** and **Beacon** Items, a roomy **Meadow** Space, and a visibly 
 ## Let a beacon bring a storm
 
 1. In Meadow’s **Conditions**, create **Beacon present**, add and name a rule group, then add **Item exists → Beacon**, **Search area → Any**.
-2. In **Lines**, add **Bring storm**, leaving Inputs empty. Add **Direct outcomes → Atmosphere** and select **Storm**.
-3. In **Reactions**, add **Beacon brings storm**, select Condition **Beacon present**, and add Line **Bring storm**, Weight **1**. Save.
-4. In the Space’s **Board** editor, paint a Beacon and Save. Open the live Board: Meadow blends into Storm over one game minute.
+2. In **Reactions**, add **Beacon brings storm** and select Condition **Beacon present**. Choose **View lines → Create Line**, name it **Bring storm**, and leave Inputs empty. Add **Direct outcomes → Atmosphere** and select **Storm**. Save.
+3. In the Space’s **Board** editor, paint a Beacon and Save. Open the live Board: Meadow blends into Storm over one game minute.
 
 Removing the Beacon does not undo the change. To restore the original atmosphere, add an opposite Condition using **Must not be met** and a second Reaction selecting that Atmosphere.
 

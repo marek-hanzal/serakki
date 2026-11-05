@@ -347,47 +347,53 @@ describe("completed config reference validation", () => {
 	it("reports material selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
 			...createItemBase("item:portal"),
-			lines: [
-				createLine({
-					input: [
-						materialInput("item:missing-material"),
-					],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 0,
-										outcome: [
-											{
-												type: "space",
-												space: {
-													type: "space",
-													spaceUid: "remote",
-												},
-												available: "condition:missing-leaf",
-											},
-											{
-												type: "item",
-												subject: "item",
-												itemUid: "item:missing-output",
-												placement: "drop",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-											},
-										],
-									},
-								],
-							},
+			interval: {
+				intervalMs: 100,
+				lines: [
+					createLine({
+						input: [
+							materialInput("item:missing-material"),
 						],
-					},
-				}),
-			],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 0,
+											outcome: [
+												{
+													type: "space",
+													space: {
+														type: "space",
+														spaceUid: "remote",
+													},
+													available: "condition:missing-leaf",
+												},
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "item:missing-output",
+													placement: "drop",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
+				].map((line) => ({
+					line,
+					weight: 1,
+				})),
+			},
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -427,8 +433,10 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						portal.uid,
+						"interval",
 						"lines",
 						0,
+						"line",
 						"outcome",
 						"sets",
 						0,
@@ -445,8 +453,10 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						portal.uid,
+						"interval",
 						"lines",
 						0,
+						"line",
 						"outcome",
 						"sets",
 						0,
@@ -465,9 +475,6 @@ describe("completed config reference validation", () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
-				createLine({
-					uid: "line:first",
-				}),
 				{
 					...createLine({
 						uid: "line:second",
@@ -530,7 +537,9 @@ describe("completed config reference validation", () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "line:first",
+								line: createLine({
+									uid: "line:first",
+								}),
 								weight: 1,
 							},
 						],
@@ -541,11 +550,19 @@ describe("completed config reference validation", () => {
 						conditionUid: "condition:missing-reaction",
 						lines: [
 							{
-								lineUid: "line:first",
+								line: {
+									...createLine({
+										uid: "line:first",
+									}),
+									uid: "line:first:reaction:missing",
+								},
 								weight: 2,
 							},
 							{
-								lineUid: "line:missing-reaction",
+								line: createLine({
+									uid: "line:reaction-second",
+								}),
+								available: "condition:missing-candidate",
 								weight: 3,
 							},
 						],
@@ -605,8 +622,8 @@ describe("completed config reference validation", () => {
 				"condition:missing-reaction",
 			],
 			[
-				"lineUid",
-				"line:missing-reaction",
+				"available",
+				"condition:missing-candidate",
 			],
 		] as const)
 			expect(result.diagnostics).toContainEqual(
@@ -618,7 +635,7 @@ describe("completed config reference validation", () => {
 						producer.uid,
 						"reactions",
 						1,
-						...(field === "lineUid"
+						...(field === "available"
 							? [
 									"lines",
 									1,
@@ -633,7 +650,7 @@ describe("completed config reference validation", () => {
 			);
 	});
 
-	it("preserves set and leaf Condition reference paths across standalone and Apply/Receive-bound Lines", async () => {
+	it("preserves set and leaf Condition reference paths across Production and Apply/Receive Lines", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
@@ -738,8 +755,10 @@ describe("completed config reference validation", () => {
 				path: [
 					"items",
 					producer.uid,
+					"production",
 					"lines",
 					0,
+					"line",
 					"outcome",
 					"sets",
 					0,

@@ -60,11 +60,9 @@ const makeConfig = (
 				},
 			],
 		},
-		lines: [],
 	},
 ) => {
 	const config = createInteractionTestConfig({
-		lines: [],
 		rule: {
 			uid: "interaction:8b7094a5340c2ff01d84ffc2",
 			on: "apply" as const,
@@ -107,7 +105,6 @@ const makeConfig = (
 	config.items.target.interactions = [
 		binding.rule,
 	];
-	config.items.target.lines.push(...binding.lines);
 	return config;
 };
 
@@ -430,7 +427,6 @@ describe("receiver-owned Space interaction", () => {
 								},
 							],
 						},
-						lines: [],
 					}),
 					state: makeState(),
 				}),
@@ -493,7 +489,6 @@ describe("receiver-owned Space interaction", () => {
 					},
 				],
 			},
-			lines: [],
 		});
 		config.meta.board = {
 			width: 8,
@@ -629,7 +624,6 @@ describe("receiver-owned Space interaction", () => {
 					},
 				],
 			},
-			lines: [],
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(
@@ -746,7 +740,6 @@ describe("receiver-owned Space interaction", () => {
 					},
 				],
 			},
-			lines: [],
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(
@@ -772,7 +765,7 @@ describe("receiver-owned Space interaction", () => {
 
 	it("preserves buffered material ownership and queued production when its owner travels", () => {
 		const config = makeConfig();
-		config.items.source.lines = [];
+
 		config.items.source.production = {
 			maxQueueSize: config.items.source.production?.maxQueueSize ?? 1,
 			lines: [
@@ -923,7 +916,6 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				lines: [],
 			});
 			const result = Effect.runSync(
 				attemptFx().pipe(
@@ -1016,7 +1008,6 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				lines: [],
 			});
 			const state = {
 				...makeState(),

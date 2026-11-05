@@ -90,9 +90,9 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				uid: readItemLineUseUidFn({
 					type: "reaction",
 					uid: reaction.uid,
-					lineUid: reference.lineUid,
+					lineUid: reference.line.uid,
 				}),
-				lineUid: reference.lineUid,
+				lineUid: reference.line.uid,
 				sourceUid: reaction.uid,
 				weight: reference.weight,
 				available: reference.available,
@@ -1197,7 +1197,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	}: {
 		authored: DefinitionOwner;
 		line: LineSchema.Type;
-		execution: GraphLineUse | undefined;
+		execution: GraphLineUse;
 		source: Source;
 		owner: string;
 		base: Source;
@@ -1231,18 +1231,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				)
 				.with(
 					{
-						ownerKind: "space",
-						execution: undefined,
-					},
-					() => [
-						"line",
-						"space",
-						definition.uid,
-						line.uid,
-					],
-				)
-				.with(
-					{
 						execution: {
 							type: P.union("reaction", "interaction"),
 						},
@@ -1253,23 +1241,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						execution.uid,
 					],
 				)
-				.with(
-					{
-						execution: undefined,
-					},
-					() => [
-						"line",
-						line.uid,
-					],
-				)
 				.otherwise(({ execution }) => [
 					"line-execution",
-					execution?.uid ?? line.uid,
+					execution.uid,
 				]),
 		);
 		const executionSource = match(execution)
-			.returnType<Source | undefined>()
-			.with(undefined, () => undefined)
+			.returnType<Source>()
 			.with(
 				{
 					type: "interaction",
@@ -1317,7 +1295,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						index,
 						"lines",
 						definition.reactions?.[index]?.lines.findIndex(
-							(reference) => reference.lineUid === lineUid,
+							(reference) => reference.line.uid === lineUid,
 						) ?? -1,
 					];
 				},
@@ -1348,7 +1326,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						items: [
 							...config.itemById.values(),
 						],
-						executionUid: execution?.uid,
+						executionUid: execution.uid,
 					}).map(({ uid }) => `item:${uid}`);
 		operationFn({
 			id,
@@ -1498,10 +1476,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					selector: input.query.selector,
 				});
 		}
-		if (execution?.available !== undefined) {
+		if (execution.available !== undefined) {
 			const conditionField = "available";
 			const conditionSource = [
-				...(executionSource ?? source),
+				...executionSource,
 				conditionField,
 			];
 			edgeFn(
@@ -1521,15 +1499,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 			);
 		}
-		if (
-			isMatching(
-				{
-					type: "production",
-				},
-				execution,
-			) &&
-			executionSource !== undefined
-		)
+		if (execution.type === "production")
 			if (execution.visible !== undefined) {
 				const conditionField = "visible";
 				const conditionSource = [
@@ -1553,10 +1523,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 			}
 
-		for (const [influenceIndex, influence] of (execution?.influences ?? []).entries()) {
-			if (execution === undefined) continue;
+		for (const [influenceIndex, influence] of (execution.influences ?? []).entries()) {
 			const influenceSource = [
-				...(executionSource ?? source),
+				...executionSource,
 				"influences",
 				influenceIndex,
 			];
@@ -1600,11 +1569,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			itemUid: item.uid,
 		})) {
 			const uses = executions.filter((execution) => execution.lineUid === line.uid);
-			for (const execution of uses.length === 0
-				? [
-						undefined,
-					]
-				: uses)
+			for (const execution of uses)
 				compileLineUseFactsFn({
 					authored: {
 						kind: "item",
@@ -2126,11 +2091,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const executions = readSpaceLineUsesFn(space);
 		for (const { line, path } of readSpaceLineEntriesFn(space)) {
 			const uses = executions.filter((use) => use.lineUid === line.uid);
-			for (const execution of uses.length === 0
-				? [
-						undefined,
-					]
-				: uses)
+			for (const execution of uses)
 				compileLineUseFactsFn({
 					authored: {
 						kind: "space",

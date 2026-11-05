@@ -85,7 +85,7 @@ export const fixtureFn = () => {
 			},
 		],
 	};
-	config.items.warehouse!.lines = [];
+
 	const state = inventoryStateFn([
 		{
 			id: "first",

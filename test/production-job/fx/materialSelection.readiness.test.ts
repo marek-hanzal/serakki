@@ -21,8 +21,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			const initial = yield* readRuntimeFx();
 			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0]
 				?.line;
-			const lineUid = line?.uid;
-			if (lineUid === undefined) throw new Error("Expected the owner's authored Line.");
+			if (line === undefined) throw new Error("Expected the owner's authored Line.");
 			const reactionOnly = {
 				...initial,
 				items: initial.items.map((item) =>
@@ -32,9 +31,6 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 								item: {
 									...item.item,
 									production: undefined,
-									lines: [
-										line!,
-									],
 									reactions: [
 										{
 											uid: "observe",
@@ -42,7 +38,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 											conditionUid: "condition:daytime",
 											lines: [
 												{
-													lineUid,
+													line,
 													weight: 1,
 												},
 											],

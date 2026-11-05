@@ -84,13 +84,7 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-		lines: [
-			{
-				uid: "line:original",
-				title: "Line",
-				input: [],
-			},
-		],
+
 		reactions: [
 			{
 				uid: "reaction",
@@ -98,7 +92,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: "line:original",
+						line: {
+							uid: "line:original",
+							title: "Line",
+							input: [],
+						},
 						weight: 2,
 					},
 				],
@@ -133,26 +131,23 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 	});
 	let previous = original;
 	const lineUids = new Set([
-		original.lines[0].uid,
+		original.reactions![0].lines[0].line.uid,
 	]);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		const lineUid = copied.lines[0].uid;
+		const lineUid = copied.reactions![0].lines[0].line.uid;
 		expect(lineUids.has(lineUid)).toBe(false);
 		expect(lineUid.length).toBeLessThan(128);
-		expect(copied.lines).toEqual([
-			{
-				...original.lines[0],
-				uid: lineUid,
-			},
-		]);
 		expect(copied.conditions).toEqual(original.conditions);
 		expect(copied.reactions).toEqual([
 			{
 				...original.reactions?.[0],
 				lines: [
 					{
-						lineUid,
+						line: {
+							...original.reactions![0].lines[0].line,
+							uid: lineUid,
+						},
 						weight: 2,
 					},
 				],
@@ -182,5 +177,5 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		lineUids.add(lineUid);
 		previous = copied;
 	}
-	expect(original.lines[0].uid).toBe("line:original");
+	expect(original.reactions![0].lines[0].line.uid).toBe("line:original");
 });

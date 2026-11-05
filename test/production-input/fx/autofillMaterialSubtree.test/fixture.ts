@@ -35,17 +35,12 @@ export const configFn = (mode: "reserve" | "consume") => {
 						},
 					],
 				},
-				lines: [
-					{
-						...workshop.production!.lines[0].line,
-					},
-				],
 			},
 			recycler: {
 				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [],
+
 				production: {
 					...workshop.production,
 					lines: [

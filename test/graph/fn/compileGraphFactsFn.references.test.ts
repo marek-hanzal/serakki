@@ -421,7 +421,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			{
 				uid: "A-production",
 				line: {
-					...config.items.A!.lines[0]!,
+					...config.items.A!.production!.lines[0].line,
 					uid: "A-L:production",
 				},
 				available: "available",
@@ -674,7 +674,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 	}
 	const owner = config.items.A;
 	if (owner === undefined) throw new Error("Missing graph fixture owner.");
-	owner.lines.reverse();
+	owner.production!.lines.reverse();
 	const reordered = compileGraphFactsFn(prepareGameConfigFn(config)).edges.filter(({ id }) =>
 		outcomeGates.some((edge) => edge.id === id),
 	);
@@ -692,14 +692,21 @@ it("retains unresolved authoring references and self output without importing ru
 			configFn(
 				{
 					A: itemFn("A", {
-						lines: [
-							...[
+						production: {
+							maxQueueSize: 1,
+							lines: [
 								expiryLineFn("A-expiry", outputFn("missing")),
 								lineFn("L", {
 									outcome: outputFn("A"),
 								}),
-							],
-						],
+							].map((line) => ({
+								uid: line.uid,
+								line,
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+							})),
+						},
 						lifetime: {
 							durationMs: 100,
 						},
@@ -852,22 +859,8 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	];
 	const config = configFn(
 		{
-			[a]: itemFn(a, {
-				lines: [
-					lineFn(l, {
-						outcome: outputFn("B"),
-					}),
-					lineFn("second", {
-						outcome: outputFn("B"),
-					}),
-				],
-			}),
+			[a]: itemFn(a),
 			B: itemFn("B", {
-				lines: [
-					lineFn(`B:${l}`, {
-						outcome: outputFn(a),
-					}),
-				],
 				reactions: [
 					{
 						uid: "R",
@@ -875,7 +868,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: `B:${l}`,
+								line: lineFn(`B:${l}`, {
+									outcome: outputFn(a),
+								}),
 								weight: 1,
 							},
 						],
@@ -893,11 +888,15 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			conditionUid: "condition:daytime",
 			lines: [
 				{
-					lineUid: l,
+					line: lineFn(l, {
+						outcome: outputFn("B"),
+					}),
 					weight: 3,
 				},
 				{
-					lineUid: "second",
+					line: lineFn("second", {
+						outcome: outputFn("B"),
+					}),
 					weight: 7,
 				},
 			],
@@ -908,7 +907,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					lineUid: l,
+					line: lineFn(`${l}:R2`, {
+						outcome: outputFn("B"),
+					}),
 					weight: 1,
 				},
 			],
@@ -918,17 +919,24 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"production",
 		boundUid,
 	]);
-	config.items[a]!.lines.push({
-		...config.items[a]!.lines[0]!,
-		uid: collisionUid,
-	});
+	config.items[a]!.interval = {
+		intervalMs: 100,
+		lines: [
+			{
+				line: lineFn(collisionUid, {
+					outcome: outputFn("B"),
+				}),
+				weight: 1,
+			},
+		],
+	};
 	config.items[a]!.production = {
 		maxQueueSize: 2,
 		lines: [
 			{
 				uid: boundUid,
 				line: {
-					...config.items[a]!.lines[0]!,
+					...config.items[a]!.reactions![0].lines[0].line,
 					uid: `${l}:production:${boundUid}`,
 				},
 				runtimeMs: 1000,
@@ -986,9 +994,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 							...reaction.lines,
 						].reverse(),
 					})),
-				lines: [
-					...config.items[a]!.lines,
-				].reverse(),
 				production: {
 					...config.items[a]!.production!,
 					lines: [
@@ -1155,8 +1160,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			({ id }) =>
 				id ===
 				JSON.stringify([
-					"line",
-					collisionUid,
+					"line-execution",
+					JSON.stringify([
+						"interval",
+						collisionUid,
+					]),
 				]),
 		),
 	).toMatchObject({
@@ -1171,14 +1179,16 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		before.edges.map((edge) => edge.id).sort(),
 	);
 	const original = before.edges.find(
-		(edge) =>
-			edge.kind === "line-item-outcome" && edge.from === `item:${a}` && edge.source[3] === 0,
+		(edge) => edge.kind === "line-item-outcome" && edge.operationId === reactionOperationIds[0],
 	)!;
 	expect(after.edges.find((edge) => edge.id === original.id)?.source).toEqual([
 		"items",
 		a,
+		"reactions",
+		1,
 		"lines",
-		2,
+		1,
+		"line",
 		"outcome",
 		"sets",
 		0,
@@ -1254,25 +1264,34 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 it("changing one selector retargets only its occurrence and leaves the earlier snapshot intact", () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				lineFn("L", {
-					input: [
-						{
-							type: "materials",
-							query: queryFn("B"),
-							quantity: 1,
-						},
-					],
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("L", {
+						input: [
+							{
+								type: "materials",
+								query: queryFn("B"),
+								quantity: 1,
+							},
+						],
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					uid: line.uid,
+					line,
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B"),
 		C: itemFn("C"),
 	});
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
-	const input = edited.items.A!.lines[0]!.input[0];
+	const input = edited.items.A!.production!.lines[0].line.input[0];
 	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
 	input.query.selector = {
 		type: "item",

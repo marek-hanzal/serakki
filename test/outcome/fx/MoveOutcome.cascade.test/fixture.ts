@@ -92,9 +92,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			source: {
 				...timeConditions,
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [

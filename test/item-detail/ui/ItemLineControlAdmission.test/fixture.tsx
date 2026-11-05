@@ -189,7 +189,6 @@ export const setup = async ({
 							},
 						],
 					},
-					lines: [],
 				},
 			},
 		}),

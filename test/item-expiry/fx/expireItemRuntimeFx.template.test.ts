@@ -15,7 +15,7 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 		...config.spaces,
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			mask: [],

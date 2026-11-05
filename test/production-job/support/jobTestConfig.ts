@@ -83,7 +83,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				...baseItem({
 					id: "forge",
 				}),
-				lines: [],
+
 				production: {
 					maxQueueSize,
 					lines: [
@@ -132,14 +132,12 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				...baseItem({
 					id: "water",
 				}),
-				lines: [],
 			},
 			tool: {
 				...timeConditions,
 				...baseItem({
 					id: "tool",
 				}),
-				lines: [],
 			},
 		},
 		spaces: [

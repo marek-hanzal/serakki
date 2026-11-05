@@ -182,7 +182,6 @@ it("never interactions a newly placed identity with itself even when its selecto
 				},
 			],
 		},
-		lines: [],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -347,7 +346,6 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 	});

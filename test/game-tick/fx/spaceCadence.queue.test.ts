@@ -60,9 +60,6 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			...base.items,
 			source: {
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
-				],
 				production: productionFn(
 					{
 						uid: "send",
@@ -77,7 +74,7 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			},
 			target: {
 				...base.items.target,
-				lines: [],
+
 				production: productionFn(
 					{
 						uid: "work",

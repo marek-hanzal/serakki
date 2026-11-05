@@ -14,10 +14,20 @@ const config = prepareGameConfigFn({
 		water: {
 			...timeConditions,
 			...item,
-			lines: [
-				createLine({
-					uid: "line:expired",
-				}),
+			reactions: [
+				{
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
+						createLine({
+							uid: "line:expired",
+						}),
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
+				},
 			],
 			production: {
 				maxQueueSize: 1,
@@ -84,8 +94,11 @@ it.each([
 							"line",
 						]
 					: [
+							"reactions",
+							0,
 							"lines",
 							0,
+							"line",
 						]),
 				"outcome",
 				"sets",
@@ -99,10 +112,11 @@ it.each([
 		});
 		expect(target).toMatchObject({
 			kind: "item",
-			sectionId: production ? "production" : "lines",
+			sectionId: production ? "production" : "reactions",
 			search: {
 				lineUid: production ? "line:production-expired" : "line:expired",
 				productionUid: production ? "line:expired" : undefined,
+				reactionUid: production ? undefined : "react",
 				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,

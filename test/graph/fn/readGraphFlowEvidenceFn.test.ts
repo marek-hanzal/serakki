@@ -100,8 +100,6 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								],
 							})),
 						],
-
-						lines: [],
 					}),
 					input: itemFn("input"),
 					plague: itemFn("plague", {

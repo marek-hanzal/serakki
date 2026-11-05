@@ -155,7 +155,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -266,7 +265,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						board: {
 							width: 2,
 							height: 1,
@@ -334,7 +332,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [],
 						rule: {
 							uid: "interaction:2613b79e1b72d04c76f61410",
 							on: "apply" as const,
@@ -419,7 +416,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			rule: [
 				{
 					uid: "interaction:f6b0b7ee3ce8cfa29a1987f3",
@@ -588,7 +584,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("rejects same identity and stale source or target revisions without changing runtime", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			rule: {
 				uid: "interaction:51335f50d0255b2bc1c7294f",
 				on: "apply" as const,

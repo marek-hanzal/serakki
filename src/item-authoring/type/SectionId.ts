@@ -7,7 +7,6 @@ const SectionIds = [
 	"receive",
 	"conditions",
 	"counters",
-	"lines",
 	"production",
 	"interval",
 	"lifetime",

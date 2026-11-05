@@ -3,7 +3,6 @@ export type SpaceSection =
 	| "general"
 	| "board"
 	| "atmosphere"
-	| "lines"
 	| "conditions"
 	| "reactions"
 	| "interval"

@@ -56,7 +56,6 @@ export const configInput = {
 				scale: 0.8,
 				materialUid: "artwork:water",
 			},
-			lines: [],
 		},
 		stone: {
 			ui: "simple-production",
@@ -70,7 +69,6 @@ export const configInput = {
 				scale: 0.8,
 				materialUid: "artwork:stone",
 			},
-			lines: [],
 		},
 	},
 	spaces: [
@@ -145,7 +143,6 @@ export const interactionConfig = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [],
 		},
 	},
 });

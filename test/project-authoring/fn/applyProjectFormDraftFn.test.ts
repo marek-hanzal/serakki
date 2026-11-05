@@ -102,7 +102,7 @@ describe("applyProjectFormDraftFn", () => {
 			})),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -146,7 +146,7 @@ describe("applyProjectFormDraftFn", () => {
 		expect(result.config.spaces).toEqual([
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
@@ -168,7 +168,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
@@ -194,7 +194,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -223,7 +223,7 @@ describe("applyProjectFormDraftFn", () => {
 			...draft.spaces.filter(({ uid }) => uid !== "first"),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "local",
@@ -244,7 +244,7 @@ describe("applyProjectFormDraftFn", () => {
 			...(canonical.spaces ?? []),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "agent",

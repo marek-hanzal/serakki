@@ -18,7 +18,6 @@ const simpleItem = ({ id }: { id: string }) => {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
 	} as const;
 };
 

@@ -30,35 +30,32 @@ import {
 
 // Later Outcomes must see earlier acknowledgements, including the terminal removal snapshot.
 it("acknowledges a no-op before the next Reaction removes its owner", () => {
+	const lines = [
+		{
+			uid: "ack",
+			title: "Acknowledge",
+			input: [],
+		},
+		{
+			uid: "retire",
+			title: "Retire",
+			input: [],
+			outcome: outcomeTableFn([
+				{
+					type: "remove",
+				},
+			]),
+		},
+	];
 	const config = createReactionConfigFn({
 		source: {
-			lines: [
-				{
-					uid: "ack",
-					title: "Acknowledge",
-					input: [],
-				},
-				{
-					uid: "retire",
-					title: "Retire",
-					input: [],
-					outcome: outcomeTableFn([
-						{
-							type: "remove",
-						},
-					]),
-				},
-			],
-			reactions: [
-				"ack",
-				"retire",
-			].map((uid) => ({
-				uid,
-				title: uid,
+			reactions: lines.map((line) => ({
+				uid: line.uid,
+				title: line.title,
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: uid,
+						line,
 						weight: 1,
 					},
 				],
@@ -394,7 +391,7 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "react",
+							line: createReactionConfigFn().items.source.reactions![0].lines[0].line,
 							weight: 1,
 						},
 					],

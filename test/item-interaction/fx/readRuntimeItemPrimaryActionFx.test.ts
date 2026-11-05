@@ -80,7 +80,7 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:producer",
 			},
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -111,7 +111,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:resource",
 			},
-			lines: [],
 		},
 	},
 });

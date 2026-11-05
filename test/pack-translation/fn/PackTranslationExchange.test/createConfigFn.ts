@@ -33,7 +33,7 @@ export const createConfigFn = () => {
 			first: {
 				...createSimpleItem("first"),
 				title: "Shared",
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

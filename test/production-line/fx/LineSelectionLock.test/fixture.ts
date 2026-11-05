@@ -163,14 +163,7 @@ export const configFn = ({
 				max: 100,
 			},
 		],
-		lines: [
-			{
-				...lineFn("reaction:a", a),
-			},
-			{
-				...lineFn("reaction:b", b),
-			},
-		],
+
 		interval: {
 			intervalMs: 100,
 			lines: [
@@ -210,12 +203,16 @@ export const configFn = ({
 			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					lineUid: "reaction:a",
+					line: {
+						...lineFn(uid === "r1" ? "reaction:a" : "reaction:r2:a", a),
+					},
 					available: "unblocked",
 					weight: 1,
 				},
 				{
-					lineUid: "reaction:b",
+					line: {
+						...lineFn(uid === "r1" ? "reaction:b" : "reaction:r2:b", b),
+					},
 					available: "blocked",
 					weight: 1,
 				},

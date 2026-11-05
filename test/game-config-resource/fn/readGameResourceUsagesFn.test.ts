@@ -246,7 +246,7 @@ it("retains every authored resource identity and field path without inventing op
 					...studioTestConfig.items.water.artwork,
 					materialUid: "surface:base",
 				},
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

@@ -21,44 +21,53 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		prepareGameConfigFn(
 			configFn({
 				wolf: itemFn("wolf", {
-					lines: [
-						lineFn("act", {
-							input: [
-								{
-									type: "counter",
-									counterUid: "energy",
-									cost: 0.25,
-									target,
-								},
-							],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("act", {
+								input: [
 									{
-										type: "roll",
-										available: "guard",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-													{
-														type: "counter",
-														counterUid: "energy",
-														operation: "subtract",
-														amount: 0.5,
-														target,
-													},
-												],
-											},
-										],
+										type: "counter",
+										counterUid: "energy",
+										cost: 0.25,
+										target,
 									},
 								],
-							},
-						}),
-					],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											available: "guard",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+														{
+															type: "counter",
+															counterUid: "energy",
+															operation: "subtract",
+															amount: 0.5,
+															target,
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				fed: itemFn("fed", {
 					counters: [
@@ -112,8 +121,10 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
+			"line",
 			"outcome",
 			"sets",
 			0,
@@ -136,8 +147,10 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
+			"line",
 			"outcome",
 			"sets",
 			0,
@@ -162,8 +175,10 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
+			"line",
 			"outcome",
 			"sets",
 			0,

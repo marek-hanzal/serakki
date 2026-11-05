@@ -48,7 +48,7 @@ export const createConfigFn = (
 			owner: {
 				...timeConditions,
 				...base.items.owner,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -118,7 +118,6 @@ export const createConfigFn = (
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 		spaces: [

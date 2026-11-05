@@ -6,9 +6,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import { LineFields } from "~/production-authoring/ui/LineFields";
 import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
-import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
@@ -110,36 +108,6 @@ export const SpaceExecutionFields = ({
 		selection.conditionUid ?? value.conditions[0]?.uid ?? "",
 	);
 	return match(section)
-		.with("lines", () => (
-			<DefinitionsCollection
-				label="Lines"
-				values={value.lines}
-				initialUid={selection.lineUid}
-				createFn={(uid) => createLineFn("", "", uid)}
-				onChangeFn={(lines) =>
-					onChangeFn({
-						...value,
-						lines,
-					})
-				}
-			>
-				{(line, index) => (
-					<LineFields
-						value={line}
-						name={`lines[${index}]`}
-						label={null}
-						onChangeFn={(next) =>
-							onChangeFn({
-								...value,
-								lines: value.lines.map((line, position) =>
-									position === index ? next : line,
-								),
-							})
-						}
-					/>
-				)}
-			</DefinitionsCollection>
-		))
 		.with("conditions", () => (
 			<ConditionControl
 				label="Condition"
@@ -153,6 +121,18 @@ export const SpaceExecutionFields = ({
 				label="Reactions"
 				values={value.reactions ?? []}
 				initialUid={selection.reactionUid}
+				duplicateFn={(reaction) => ({
+					...reaction,
+					lines: reaction.lines.map((candidate) => ({
+						...candidate,
+						line: {
+							...structuredClone(candidate.line),
+							uid: RendererRuntime.runSync(
+								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+							),
+						},
+					})),
+				})}
 				createFn={(uid) => ({
 					uid,
 					title: "",
@@ -169,7 +149,6 @@ export const SpaceExecutionFields = ({
 				{(reaction, index) => (
 					<ReactionFields
 						value={reaction}
-						lines={value.lines}
 						validationIssues={readStudioFormValidationIssuesFn(issues, [
 							"reactions",
 							index,

@@ -15,7 +15,6 @@ const itemFn = (uid: string) =>
 			materialUid: "art",
 		},
 		...timeConditions,
-		lines: [],
 	});
 const lampFn = (uid: string, color: string, intensity: number) =>
 	ItemSchema.parse({
@@ -157,7 +156,7 @@ export const config = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [

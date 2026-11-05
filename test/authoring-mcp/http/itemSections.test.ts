@@ -170,7 +170,11 @@ it("admits forward local references and removes bindings plus definitions in one
 				conditionUid: "ready",
 				lines: [
 					{
-						lineUid: "pulse",
+						line: {
+							uid: "pulse",
+							title: "Pulse",
+							input: [],
+						},
 						weight: 2,
 					},
 				],
@@ -196,7 +200,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			section: "interval.lines",
 			value: {
 				line: {
-					...original!.lines[0],
+					...original!.interval!.lines[0].line,
 					uid: "pulse:interval",
 				},
 				weight: 3,
@@ -212,7 +216,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			section: "lifetime.lines",
 			value: {
 				line: {
-					...original!.lines[0],
+					...original!.interval!.lines[0].line,
 					uid: "pulse:lifetime",
 				},
 				weight: 4,
@@ -261,7 +265,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			],
 		},
 	});
-	expect(after.config.itemById.get("forge")?.lines[0]).toEqual(original?.lines[0]);
+	expect(after.config.itemById.get("forge")?.reactions?.[0].lines[0].line.uid).toBe("pulse");
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();

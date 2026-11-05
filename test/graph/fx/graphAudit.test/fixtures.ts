@@ -41,42 +41,69 @@ export const auditProjectFn = () => ({
 			{
 				root: itemFn("root", {
 					...referenceCatalog,
-					lines: [
-						lineFn("grow", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										...outputFn("middle").sets[0],
-										available: "reference-guard",
-									},
-								],
-							},
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("grow", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("middle").sets[0],
+											available: "reference-guard",
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				middle: itemFn("middle", {
-					lines: [
-						lineFn("finish", {
-							outcome: outputFn("finished"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("finish", {
+								outcome: outputFn("finished"),
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				finished: itemFn("finished"),
 				factory: itemFn("factory", {
-					lines: [
-						lineFn("build", {
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									query: queryFn("material"),
-									quantity: 1,
-								},
-							],
-							outcome: outputFn("product"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("build", {
+								input: [
+									{
+										type: "materials",
+										mode: "consume",
+										query: queryFn("material"),
+										quantity: 1,
+									},
+								],
+								outcome: outputFn("product"),
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				material: itemFn("material"),
 				product: itemFn("product"),
@@ -96,18 +123,36 @@ export const auditProjectFn = () => ({
 				forgottenOther: itemFn("forgottenOther"),
 				templateOnly: itemFn("templateOnly"),
 				cycleA: itemFn("cycleA", {
-					lines: [
-						lineFn("cycle-a", {
-							outcome: outputFn("cycleB"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("cycle-a", {
+								outcome: outputFn("cycleB"),
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				cycleB: itemFn("cycleB", {
-					lines: [
-						lineFn("cycle-b", {
-							outcome: outputFn("cycleA"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("cycle-b", {
+								outcome: outputFn("cycleA"),
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 			},
 			{
@@ -169,14 +214,32 @@ export const factualAuditProjectFn = () => ({
 					},
 				}),
 				emptyLine: itemFn("emptyLine", {
-					lines: [
-						lineFn("empty"),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("empty"),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				activeClock: itemFn("activeClock", {
-					lines: [
-						expiryLineFn("activeClock-expiry", outputFn("product")),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							expiryLineFn("activeClock-expiry", outputFn("product")),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 					lifetime: {
 						durationMs: 100,
 					},
@@ -241,7 +304,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				templateOnly: itemFn("templateOnly"),
 				interactionSource: itemFn("interactionSource", {
-					lines: [],
 					interactions: [
 						{
 							uid: "interaction:6f94c3f46e9cf1747a900628",
@@ -286,7 +348,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				interactionTarget: itemFn("interactionTarget"),
 				receiver: itemFn("receiver", {
-					lines: [],
 					interactions: [
 						{
 							uid: "interaction:d4255aaced5772b59784e2ce",

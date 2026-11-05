@@ -83,7 +83,7 @@ const config = GameConfigSchema.parse({
 		"producer:employer": {
 			...timeConditions,
 			...base("producer:employer"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -111,7 +111,7 @@ const config = GameConfigSchema.parse({
 				durationMs: 10000,
 				lines: [],
 			},
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -135,12 +135,10 @@ const config = GameConfigSchema.parse({
 		"item:payload": {
 			...timeConditions,
 			...base("item:payload"),
-			lines: [],
 		},
 		"item:blocker": {
 			...timeConditions,
 			...base("item:blocker"),
-			lines: [],
 		},
 	},
 	spaces: [

@@ -229,7 +229,6 @@ const OperationSummary = ({
 									},
 									({ weight }) => `When Lifetime ends · Weight ${weight}`,
 								)
-								.with(P.nullish, () => "Unbound Line definition")
 								.with(
 									{
 										type: "interaction",

@@ -92,7 +92,7 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 					{
 						...timeConditions,
 						uid,
-						lines: [],
+
 						counters: [
 							{
 								uid: "fuel",
@@ -297,6 +297,13 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					0,
 				],
 				data: line,
+				executionSource: [
+					"items",
+					"A",
+					"production",
+					"lines",
+					0,
+				],
 				execution: {
 					...line,
 					uid: "production:recipe",
@@ -585,6 +592,12 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 									available: "condition:daytime",
 								},
 					owner: owner.id,
+					executionSource: [
+						...owner.source,
+						owner.kind === "space" ? "interval" : "production",
+						"lines",
+						0,
+					],
 					source: [
 						...owner.source,
 						"lines",

@@ -107,10 +107,8 @@ export const config = GameConfigSchema.parse({
 					),
 				],
 			},
-			lines: [],
 		}),
 		walker: itemFn("walker", {
-			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -142,7 +140,6 @@ export const config = GameConfigSchema.parse({
 			},
 		}),
 		portal: itemFn("portal", {
-			lines: [],
 			interactions: [
 				{
 					uid: "interaction:69b7e306616b7af114d99da2",
@@ -231,8 +228,6 @@ export const config = GameConfigSchema.parse({
 					},
 				],
 			},
-
-			lines: [],
 		}),
 		inner: itemFn("inner", {
 			production: {
@@ -250,10 +245,8 @@ export const config = GameConfigSchema.parse({
 					),
 				],
 			},
-			lines: [],
 		}),
 		kept: itemFn("kept", {
-			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [

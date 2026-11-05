@@ -1,11 +1,21 @@
 import { z } from "zod";
-import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
-const CandidateSchema = LineReferenceSchema.omit({
-	lineUid: true,
-}).extend({
+const CandidateSchema = z.strictObject({
 	line: LineSchema,
+	available: IdSchema.optional().describe(
+		"Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+	),
+	weight: z
+		.number()
+		.int()
+		.min(1)
+		.max(999)
+		.default(1)
+		.describe(
+			"Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+		),
 });
 
 /** An ordered pool of complete Lines, with availability and weight at the point of selection. */

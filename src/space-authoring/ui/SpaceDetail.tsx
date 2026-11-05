@@ -99,6 +99,7 @@ const SpaceDeleteBlockerLink = ({
 					}}
 					search={{
 						lineUid: target.lineUid,
+						reactionUid: target.reactionUid,
 					}}
 					className={className}
 					data-ui="SpaceDeleteBlocker"
@@ -108,7 +109,7 @@ const SpaceDeleteBlockerLink = ({
 						<span className="block font-semibold">
 							{target.space.title} ·{" "}
 							{SpaceSectionOptions.find(({ value }) => value === target.sectionId)
-								?.label ?? "Lines"}
+								?.label ?? "Space"}
 						</span>
 						<span className="block text-xs text-muted">{target.location}</span>
 					</span>
@@ -358,7 +359,7 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
-					.with("lines", "conditions", "reactions", "interval", "lifetime", (section) => (
+					.with("conditions", "reactions", "interval", "lifetime", (section) => (
 						<SpaceExecutionDetail
 							conditionUid={search.conditionUid}
 							space={space}

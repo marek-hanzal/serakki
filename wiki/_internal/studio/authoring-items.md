@@ -12,13 +12,13 @@ Bounds advice reuses canonical arithmetic for the first 32 distinct selected Con
 
 Page defaults to 1, limit to 10 (1–25). Copy both `revision` and `snapshotId` into later page requests to reject stale content, including same-revision external Refresh. Read the displayed range/total and next-page instruction. A paged finding shows up to eight source paths with an explicit omitted count; export from Studio for all sources. Pages exceeding 32 KiB fail without partial output; lower the limit or use that export. Relevant accepted edits and Refresh produce a fresh report; gameplay and unsaved drafts are not analyzed. No supported findings means only that this catalogue found no pitfalls, not that gameplay is safe or complete. Fixes use normal revision-guarded authoring; Diagnostics never fixes content, blocks Save/Build or advances the Board.
 
-## Chaining committed Item and Line writes
+## Chaining committed Item writes
 
-Hint: structuredContent receipt revision create_item edit_item edit_items rename_item delete_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order generated UID
+Hint: structuredContent receipt revision create_item edit_item edit_items rename_item delete_item generated UID
 
-Item/Line writes return both readable text and `structuredContent: { status: "success", revision, itemUids, lineUids? }`. This covers `create_item`, `edit_item`, `edit_items`, `rename_item`, `delete_item`, all three focused Line writes, `edit_item_lines` and `item_line_order`. Copy the committed `revision` directly into the next write; no text parsing or extra read is needed just to obtain it. Read current content when preparing replacements, and reread after a stale rejection. A receipt belongs to its completed commit, not a lock on future writers.
+Item/Line writes return both readable text and `structuredContent: { status: "success", revision, itemUids, lineUids? }`. This covers `create_item`, `edit_item`, `edit_items`, `rename_item` and `delete_item`. Copy the committed `revision` directly into the next write; no text parsing or extra read is needed just to obtain it. Read current content when preparing replacements, and reread after a stale rejection. A receipt belongs to its completed commit, not a lock on future writers.
 
-`itemUids` contains distinct created/addressed Items in first-request order; deletion includes its target. `lineUids` is present for Line tools and Item creation. Focused writes return their exact target, without changing Production defaults. Batches preserve operation order with duplicate result UIDs removed. Item creation preserves supplied definition UIDs in authored order. Whole-Item patches, rename and deletion omit `lineUids`.
+`itemUids` lists distinct created or addressed Item UIDs in request order. `create_item` also returns the UIDs of its owned Lines.
 
 ```js
 const response = await edit_item({ input: JSON.stringify({
@@ -34,11 +34,11 @@ await edit_items({ input: JSON.stringify({
 
 Check `isError` on every call. Errors have no success receipt or revision to chain; success confirms the accepted memory commit; background persistence has its own pending/error status and retry. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`. Other saved-write tools retain their current text/timestamp acknowledgement.
 
-## Item identities, shared Lines and Production
+## Item identities and owned Lines
 
-Hint: create_item edit_item edit_items rename_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order Default lineUid UID revision replacement
+Hint: create_item edit_item edit_items rename_item Default lineUid UID revision replacement
 
-`create_item` generates the Item UID. Supply explicit immutable UIDs for each standalone or embedded Line. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one, and only one Production row may be Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
+`create_item` generates the Item UID. Supply explicit immutable UIDs for each owned Line. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one, and only one Production row may be Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
 
 `edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. For a small change, read only the relevant section/definition with `item_section_read` and use its revision. Read complete Item JSON when preparing broad replacements. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
 
@@ -64,23 +64,19 @@ Lines, root Rolls, weighted Outcome sets and individual Outcomes each support on
 
 Item `ui` and `trigger` are required in canonical JSON. UI is `detail`, `reaction`, `simple-production` or `production`; trigger is `open` or `default-production`. The latter enqueues the effective Default through ordinary Production and falls back to the selected UI if missing or unavailable. Accepted queued work can wait for material/Autofill. Reference-open never runs Production. Creation can seed explicit `simple-production` + `open`; patches can omit unchanged fields. Missing authored Default warns for Simple Production UI and Default Production trigger, never blocks Save/Build. Full Production UI with Open needs no Default. UI and trigger do not gate timers, Reactions, Conditions, Apply/Receive or SFX.
 
-Item `production` is optional and owns `maxQueueSize` plus its `lines` binding array. Each row owns `uid`, local `lineUid`, `runtimeMs`, `default`, `ui: "default" | "simple"`, optional `visible` and optional `influences`. Give each binding its own immutable UID; it is not the referenced definition UID. Simple hides the input panel while retaining its requirements and work controls. None of these settings belongs to the standalone Line definition. Disabling Production removes its settings and bindings while preserving the definitions.
+Item `production` owns queue capacity and a list of Productions. Each has its own UID and complete `line`, plus work duration, Default, interface, optional Artwork, Available, Visible and Influences. Simple hides the input panel while retaining its requirements and controls. Removing a Production removes its recipe.
 
 `interval: { intervalMs, lines: [{ line, weight, available? }, ...] }` and `lifetime: { durationMs, lines: [{ line, weight, available? }, ...] }` each own a duration and an ordered pool of embedded Lines. Each candidate owns its weight and optional Available Condition. Timer Lines may pay immediate Board Material and Counter inputs; staging, held reservations and delivery remain Production capabilities. An Interval pulse executes one eligible Line atomically or skips that pulse if it is unavailable or blocked. It creates no request, Job, material buffer or delivery. Lifetime is a one-shot positive-to-zero event, not automatic death: it attempts its pool once, then remains at zero without retrying or closing Production/Interval. A blocked timer attempt consumes the event without partially applying that Line. Add `{ type: "remove", available? }` to a reaction when the exact owner should disappear. There are no termination modes, initial Lifetime enable flag, inline rules or conditional pause.
 
 For movement, author `{ type: "move", target?, available? }` directly in a Line Outcome. Target uses the ordinary Item/Group/Any selector; omission is Wander. The calling Line owns inputs and timing; Outcome sets and rolls own weights and chance. Each invocation advances actual Self by one neighboring step/contact. Apply/Receive counterparty Self remains the explicit participant. Each invocation uses its own authored destination and finds a concrete candidate anew. Add `{ type: "lock", unlock?, available? }` to keep the selected Line in this weighted pool until its optional local unlock Condition passes; omission makes the Lock permanent. Other pools remain independent. Production cannot use Lock. There is no Move catalogue or profile UID. Target references use the ordinary guarded Item/Group admission and deletion rules.
 
-For world changes, use Item `reactions: [{ uid, title, conditionUid, lines: [{ lineUid, weight }] }, ...]` instead of a polling Interval. Inspect `ReactionSchema`; the Condition and every candidate Line must resolve on that same Item. Give the pool at least one unique Line reference. Its own UID identifies the stimulus, and each candidate use combines that UID with its Line UID. The Condition opens an armed activation; each candidate still checks its optional availability Condition and inputs before weighted selection. Success or no-op completes it. Missing candidates or a blocked Outcome leave it waiting for a later fixed step, using the same activation seed. False cancels/rearms it; a completed Reaction stays settled while true. Fresh instances start armed, and loading restores saved state without dispatch. Reactions can consume eligible direct Board materials, check Reserve presence and pay Counter costs atomically, without Production buffers, delivery, queue, work duration or Jobs. Use `item_section_read`/`edit_item_sections` to change one Reaction without resending peers; whole-array replacements must retain their peers.
-
-`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed Item/Line pair appears once; creation generates a new definition UID. Completed Items validate before one revision-guarded commit. Definitions, their uses and Default remain separate: transfer Default by replacing the affected `production.lines` rows in one `edit_item_sections` batch.
-
-`item_line_order` requires the complete exact permutation of current Line UIDs and current revision. Unknown, duplicate or missing UIDs reject before writing. It changes order while preserving identities and configs.
+For world changes, use Item `reactions: [{ uid, title, conditionUid, lines: [{ line, weight, available? }] }, ...]` instead of a polling Interval. Inspect `ReactionSchema`; the Condition resolves on that Item. Author at least one candidate recipe in the pool. Its own UID identifies the stimulus, and each candidate use combines that UID with its Line UID. The Condition opens an armed activation; each candidate still checks its optional availability Condition and inputs before weighted selection. Success or no-op completes it. Missing candidates or a blocked Outcome leave it waiting for a later fixed step, using the same activation seed. False cancels/rearms it; a completed Reaction stays settled while true. Fresh instances start armed, and loading restores saved state without dispatch. Reactions can consume eligible direct Board materials, check Reserve presence and pay Counter costs atomically, without Production buffers, delivery, queue, work duration or Jobs. Use `item_section_read`/`edit_item_sections` to change one Reaction without resending peers; whole-array replacements must retain their peers.
 
 ## Item deletion and force cleanup
 
 Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
 
-Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Line definitions, Apply/Receive selector rules and Space placements. When cleanup removes a Line definition, it also removes its candidate references from both Apply/Receive branches, Reactions, Production and Lifetime/Interval pools, retaining other candidates, weights and settings. Cleanup omits an emptied interaction branch so it remains neutral while its rule keeps the authored selector priority. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
+Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Line definitions, Apply/Receive selector rules and Space placements. Cleanup removes the affected owned recipes. Other candidates retain their order, weights and settings. A Reaction is removed if cleanup removes its final candidate. Cleanup omits an emptied interaction branch so it remains neutral while its rule keeps the authored selector priority. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
 
 ## Remove and Replace authoring
 
@@ -113,33 +109,8 @@ await edit_item({ input: JSON.stringify({
 }) });
 ```
 
-**Pitfall:** patches replace complete top-level values. Omitted fields stay unchanged; `null` clears optional fields. If editing `interactions` or `lines`, preserve the entire current array and alter only the intended branch; never reconstruct unrelated behavior from memory.
+**Pitfall:** patches replace complete top-level values. Omitted fields stay unchanged; `null` clears optional fields. If editing `interactions` or `reactions`, preserve the entire current array and alter only the intended branch; never reconstruct unrelated behavior from memory.
 
-## Replace several Lines from one revision snapshot
+## Replace one Reaction recipe
 
-Schema: `urn:serakki:schema:mcp:edit-item-lines-input`; complete replacement config: `CompleteItemLineSchema`. Let `selections` contain the exact `{ itemUid, lineUid }` pairs discovered from the intended Interval pools. The referenced definitions may use immediate inputs; preserve their existing requirements.
-
-```js
-const snapshot = jsonDocument(await items_json({
-  itemUids: [...new Set(selections.map(selection => selection.itemUid))]
-}));
-if (snapshot.missingItemUids.length) throw new Error('Missing selected Item');
-const operations = selections.map(({ itemUid, lineUid }) => {
-  const oldLine = snapshot.items.find(item => item.uid === itemUid)
-    ?.lines.find(line => line.uid === lineUid);
-  if (!oldLine) throw new Error('Missing selected Line');
-  const { uid, ...line } = oldLine;
-  return {
-    operation: 'replace', itemUid, lineUid: uid,
-    line: {
-      ...line,
-      outcome: { type: 'sequence', outcome: [
-    { type: 'move' }
-  ] }
-    }
-  };
-});
-await edit_item_lines({ input: JSON.stringify({ revision: snapshot.revision, operations }) });
-```
-
-**Pitfall:** each item/line pair may appear only once; the batch accepts 1–20 operations. Preserve the complete old Line and replace only `outcome`; every use of that definition sees this change. To edit a timer’s recipe, replace its candidate through `edit_item_sections`. Focused creation and replacement omit config `uid`: creation assigns it, replacement preserves the addressed `lineUid`. Admission validates the batch before one revision-guarded memory commit; autosave persists the accepted snapshot.
+Read the Reaction by its UID with `item_section_read({ itemUid, section: "reactions", uid })`. Use the returned revision in `edit_item_sections` and replace the complete Reaction. Edit only the intended `lines[index].line` within that record, preserving other candidates, conditions, weights and UIDs.

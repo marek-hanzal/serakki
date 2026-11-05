@@ -37,7 +37,7 @@ const openProjectFn = async () => {
 	config.spaces = [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [
 				{
@@ -97,51 +97,7 @@ it("rejects invalid Space creation before publication", async () => {
 			y: 0,
 		},
 		conditions: timeConditions.conditions,
-		lines: [
-			{
-				uid: "mcp-space-line",
-				title: "Rain",
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "water",
-							},
-							distance: "any",
-						},
-						quantity: 1,
-					},
-				],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "item",
-											itemUid: "water",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			},
-		],
+
 		interval: {
 			intervalMs: 100,
 			lines: [
@@ -251,7 +207,49 @@ it("rejects invalid Space creation before publication", async () => {
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: "mcp-space-line",
+						line: {
+							uid: "mcp-space-line",
+							title: "Rain",
+							input: [
+								{
+									type: "materials",
+									mode: "consume",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "any",
+									},
+									quantity: 1,
+								},
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "item",
+														itemUid: "water",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 3,
 					},
 				],
@@ -353,7 +351,7 @@ it("rejects invalid Space creation before publication", async () => {
 		{
 			fields: {
 				...behavior,
-				lines: [],
+
 				interval: {
 					intervalMs: 100,
 					lines: [

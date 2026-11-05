@@ -22,29 +22,6 @@ export const SpaceExecutionDetail = ({
 	readonly conditionUid?: string;
 }) => {
 	const { config } = useStudioProject();
-	const linesFn = (
-		lines: readonly {
-			readonly uid: string;
-			readonly title: string;
-			readonly weight: number;
-			readonly available?: string;
-		}[],
-	) =>
-		lines.length === 0 ? (
-			<p className="text-muted">No Lines configured.</p>
-		) : (
-			<ul className="grid gap-2">
-				{lines.map(({ uid, title, weight, available }) => (
-					<li key={uid}>
-						{title} · weight {weight} · Available:{" "}
-						{available === undefined
-							? "Always"
-							: (space.conditions.find(({ uid }) => uid === available)?.title ??
-								available)}
-					</li>
-				))}
-			</ul>
-		);
 	const lineDetail = (
 		line: LineSchema.Type,
 		candidate?: {
@@ -139,7 +116,6 @@ export const SpaceExecutionDetail = ({
 		</StudioRootCard>
 	);
 	const content = match(section)
-		.with("lines", () => space.lines.map((line) => lineDetail(line)))
 		.with("conditions", () =>
 			space.conditions
 				.filter(({ uid }) => uid === conditionUid)
@@ -165,13 +141,7 @@ export const SpaceExecutionDetail = ({
 						{space.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ??
 							reaction.conditionUid}
 					</p>
-					{linesFn(
-						reaction.lines.map(({ lineUid, ...candidate }) => ({
-							...candidate,
-							uid: lineUid,
-							title: space.lines.find(({ uid }) => uid === lineUid)?.title ?? lineUid,
-						})),
-					)}
+					{reaction.lines.map((candidate) => lineDetail(candidate.line, candidate))}
 				</StudioRootCard>
 			)),
 		)

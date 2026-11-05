@@ -27,11 +27,10 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 	} = candidate;
 	const canonical = {
 		...item,
-		...(item.lines === undefined
-			? {}
-			: {
-					lines: item.lines.map(normalizeLineDraftFn),
-				}),
+		reactions: item.reactions.map((reaction) => ({
+			...reaction,
+			lines: normalizeWeightedLinesFn(reaction.lines),
+		})),
 		...(item.production === undefined
 			? {}
 			: {

@@ -21,12 +21,41 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "shared",
+								line: lineFn("shared", {
+									input: [
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "energy",
+											cost: 0.1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "B",
+													},
+													distance: "close",
+												},
+											},
+											counterUid: "energy",
+											cost: 0.25,
+										},
+									],
+									outcome: outputFn("B"),
+								}),
 								available: "condition:daytime",
 								weight: 3,
 							},
 							{
-								lineUid: "unused",
+								line: lineFn("unused", {
+									outcome: outputFn("B"),
+								}),
 								available: "condition:daytime",
 								weight: 5,
 							},
@@ -85,39 +114,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							: set,
 					),
 				})),
-				lines: [
-					lineFn("shared", {
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 0.1,
-							},
-							{
-								type: "counter",
-								target: {
-									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "B",
-										},
-										distance: "close",
-									},
-								},
-								counterUid: "energy",
-								cost: 0.25,
-							},
-						],
-						outcome: outputFn("B"),
-					}),
-					lineFn("unused", {
-						outcome: outputFn("B"),
-					}),
-				],
+
 				production: {
 					lines: [
 						{
@@ -201,9 +198,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				},
 			}),
 			B: itemFn("B", {
-				lines: [
-					lineFn("b-reaction", {}),
-				],
 				reactions: [
 					{
 						uid: "edge",
@@ -211,7 +205,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "b-reaction",
+								line: lineFn("b-reaction", {}),
 								available: "condition:daytime",
 								weight: 1,
 							},

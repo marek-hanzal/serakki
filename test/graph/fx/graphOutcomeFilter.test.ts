@@ -21,8 +21,13 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 			},
 		},
 	};
-	project.config.itemById.get("A")!.lines.push(
-		LineSchema.parse(
+	const initialOwner = project.config.itemById.get("A")!;
+	initialOwner.production!.lines.push({
+		uid: "A-move",
+		runtimeMs: 0,
+		default: false,
+		ui: "default",
+		line: LineSchema.parse(
 			lineFn("A-move", {
 				outcome: {
 					type: "roll-set",
@@ -52,7 +57,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 				},
 			}),
 		),
-	);
+	});
 	const listFn = async (outcomeType: "item" | "move" | "space" | "space-reset" | "playlist") =>
 		Effect.runPromise(
 			graph.publishFx(project).pipe(
@@ -126,8 +131,10 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 		"A-L",
 	]);
 	const owner = project.config.itemById.get("A")!;
-	const line = owner.lines.find(({ uid }) => uid === "A-L")!;
-	owner.lines = owner.lines.filter(({ uid }) => uid !== line.uid);
+	const line = owner.production!.lines.find(({ line }) => line.uid === "A-L")!.line;
+	owner.production!.lines = owner.production!.lines.filter(
+		(production) => production.line.uid !== line.uid,
+	);
 	owner.interval = {
 		intervalMs: 100,
 		lines: [

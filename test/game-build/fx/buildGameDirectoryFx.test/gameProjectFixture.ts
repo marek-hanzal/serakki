@@ -114,7 +114,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 					materialUid: "item-water",
 					scale: 0.65,
 				},
-				lines: [],
 			},
 		},
 	});

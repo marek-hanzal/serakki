@@ -56,11 +56,17 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				],
 			},
 		],
-		lines: [
-			createLine({
-				outcome,
-			}),
-		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				createLine({
+					outcome,
+				}),
+			].map((line) => ({
+				line,
+				weight: 1,
+			})),
+		},
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -86,7 +92,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				spaces: [
 					{
 						conditions: [],
-						lines: [],
+
 						atmosphereUid: "atmosphere:default",
 						mask: [],
 						uid: "target",
@@ -117,10 +123,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 	).toEqual(
 		[
 			[
-				"lines",
-				0,
-			],
-			[
 				"production",
 				"lines",
 				0,
@@ -130,6 +132,12 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"interactions",
 				0,
 				"dragged",
+				0,
+				"line",
+			],
+			[
+				"interval",
+				"lines",
 				0,
 				"line",
 			],
@@ -170,42 +178,48 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 it("rejects a missing named destination instead of applying the project dimension preset", async () => {
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
-		lines: [
-			createLine({
-				outcome: OutcomeTableSchema.parse({
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "producer",
-											quantity: {
-												min: 1,
-												max: 1,
+		interval: {
+			intervalMs: 100,
+			lines: [
+				createLine({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "producer",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												destination: {
+													type: "space",
+													spaceUid: "target",
+												},
+												position: {
+													x: 2,
+													y: 2,
+												},
 											},
-											destination: {
-												type: "space",
-												spaceUid: "target",
-											},
-											position: {
-												x: 2,
-												y: 2,
-											},
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					}),
 				}),
-			}),
-		],
+			].map((line) => ({
+				line,
+				weight: 1,
+			})),
+		},
 		production: {
 			maxQueueSize: 1,
 			lines: [

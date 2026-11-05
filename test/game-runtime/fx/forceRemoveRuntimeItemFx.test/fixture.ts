@@ -38,9 +38,6 @@ export const fixtureFn = (width = 2) => {
 			forge: {
 				...timeConditions,
 				...base.items.forge,
-				lines: [
-					base.items.forge.production!.lines[0].line,
-				],
 				production: {
 					...base.items.forge.production!,
 					lines: [
@@ -106,7 +103,6 @@ export const fixtureFn = (width = 2) => {
 				...timeConditions,
 				...base.items.forge,
 				uid: "holder",
-				lines: base.items.forge.lines,
 			},
 		},
 	});

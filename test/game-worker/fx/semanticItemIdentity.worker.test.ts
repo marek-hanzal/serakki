@@ -28,7 +28,7 @@ const configFn = () => {
 						initial: 0,
 					},
 				],
-				lines: [],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [

@@ -19,7 +19,7 @@ interface ItemCleanup {
 			receiver: Set<number>;
 		}
 	>;
-	readonly lineIndexes: Set<number>;
+	readonly reactionLines: Map<number, Set<number>>;
 	readonly productionIndexes: Set<number>;
 	readonly timerIndexes: Record<"interval" | "lifetime", Set<number>>;
 }
@@ -56,7 +56,7 @@ export namespace forceDeleteFx {
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
 	interactionLines: new Map(),
-	lineIndexes: new Set(),
+	reactionLines: new Map(),
 	productionIndexes: new Set(),
 	timerIndexes: {
 		interval: new Set(),
@@ -185,11 +185,19 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				[
 					"items",
 					P.select("owner", P.string),
+					"reactions",
+					P.select("reaction", P.number),
 					"lines",
 					P.select("index", P.number),
+					"line",
 					...P.array(),
 				],
-				({ owner, index }) => cleanupForFn(owner).lineIndexes.add(index),
+				({ owner, reaction, index }) => {
+					const { reactionLines } = cleanupForFn(owner);
+					const indexes = reactionLines.get(reaction) ?? new Set<number>();
+					indexes.add(index);
+					reactionLines.set(reaction, indexes);
+				},
 			)
 			.with(
 				[
@@ -240,34 +248,31 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					ruleNumber,
 				});
 		}
-		if (cleanup.lineIndexes.size > 0) {
-			const lines = (owner.lines ?? []).filter(
-				(_line, index) => !cleanup.lineIndexes.has(index),
-			);
-			candidate.lines = lines;
-			const retained = new Set(lines.map(({ uid }) => uid));
-			if (owner.reactions !== undefined)
-				candidate.reactions = owner.reactions.flatMap((reaction) => {
-					const lines = reaction.lines.filter(({ lineUid }) => retained.has(lineUid));
-					return lines.length === 0
-						? []
-						: [
-								{
-									...reaction,
-									lines,
-								},
-							];
-				});
-			for (const index of cleanup.lineIndexes) {
-				const line = owner.lines?.[index];
-				if (line !== undefined)
+		if (cleanup.reactionLines.size > 0 && owner.reactions !== undefined)
+			candidate.reactions = owner.reactions.flatMap((reaction, index) => {
+				const indexes = cleanup.reactionLines.get(index);
+				if (indexes === undefined)
+					return [
+						reaction,
+					];
+				const lines = reaction.lines.filter(({ line }, candidateIndex) => {
+					if (!indexes.has(candidateIndex)) return true;
 					removedLines.push({
 						ownerItemUid,
 						lineUid: line.uid,
 						title: line.title,
 					});
-			}
-		}
+					return false;
+				});
+				return lines.length === 0
+					? []
+					: [
+							{
+								...reaction,
+								lines,
+							},
+						];
+			});
 		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {
 			candidate.production = {
 				...owner.production,

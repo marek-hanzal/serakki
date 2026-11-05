@@ -82,15 +82,19 @@ describe("validateItemLineUidsFn", () => {
 					[
 						"items",
 						owner.uid,
+						"production",
 						"lines",
-						0,
+						2,
+						"line",
 						"uid",
 					],
 					[
 						"items",
 						owner.uid,
+						"production",
 						"lines",
-						1,
+						3,
+						"line",
 						"uid",
 					],
 				],
@@ -158,23 +162,29 @@ describe("validateItemLineUidsFn", () => {
 				path: [
 					"items",
 					second.uid,
+					"production",
 					"lines",
-					0,
+					1,
+					"line",
 					"uid",
 				],
 				paths: [
 					[
 						"items",
 						first.uid,
+						"production",
 						"lines",
-						0,
+						1,
+						"line",
 						"uid",
 					],
 					[
 						"items",
 						second.uid,
+						"production",
 						"lines",
-						0,
+						1,
+						"line",
 						"uid",
 					],
 				],
@@ -270,7 +280,6 @@ describe("validateItemLineUidsFn", () => {
 					},
 				],
 			},
-			lines: [],
 		});
 		const result = await Effect.runPromise(
 			compileGameSourceFx(
@@ -375,7 +384,6 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 						ui: "production",
 						trigger: "open",
 						production: undefined,
-						lines: [],
 					},
 				},
 			}),
@@ -415,7 +423,6 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 						...owner,
 						ui: "simple-production",
 						trigger: "default-production",
-						lines: owner.lines,
 						production: {
 							...owner.production,
 							lines: owner.production?.lines.map((line) => ({

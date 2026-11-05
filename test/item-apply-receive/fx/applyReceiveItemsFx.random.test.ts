@@ -179,7 +179,6 @@ describe("interaction random stream lifecycle", () => {
 							],
 						},
 					],
-					lines: [],
 				},
 			},
 		});

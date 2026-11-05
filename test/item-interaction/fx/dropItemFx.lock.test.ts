@@ -117,7 +117,6 @@ describe("interaction Line selection locks", () => {
 				delete config.items.source.interval;
 				delete config.items.source.lifetime;
 				delete config.items.source.reactions;
-				config.items.source.lines = [];
 			}
 			Effect.runSync(
 				Effect.gen(function* () {

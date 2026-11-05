@@ -25,7 +25,10 @@ describe("delivery invariant snapshot indexes", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "line",
+							line: {
+								...owner.item.production!.lines[0].line,
+								uid: "reaction-line",
+							},
 							weight: 1,
 						},
 					],
@@ -43,7 +46,7 @@ describe("delivery invariant snapshot indexes", () => {
 			executionUid: readItemLineUseUidFn({
 				type: "reaction",
 				uid: "reaction:line",
-				lineUid: "line",
+				lineUid: "reaction-line",
 			}),
 		});
 		const slot = deliveryFn("slot-invalid", targetFn(owner.id, "line", 9));
@@ -178,7 +181,6 @@ describe("delivery invariant snapshot indexes", () => {
 				...owner,
 				item: {
 					...owner.item,
-					lines: [],
 				},
 			},
 			deliveryFn("a:first", a),

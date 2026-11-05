@@ -151,7 +151,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 				],
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -240,7 +240,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 				],
-				lines: [],
 			},
 			paired: {
 				...base.items.tool,

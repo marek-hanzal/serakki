@@ -23,7 +23,7 @@ export const definition = ItemSchema.parse({
 		scale: 1,
 		materialUid: "art",
 	},
-	lines: [],
+
 	production: {
 		maxQueueSize: 3,
 		lines: [
@@ -116,7 +116,7 @@ export const identityRuntimeFn = () => {
 	};
 	const first = itemFn("owner", board, {
 		...definition,
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [

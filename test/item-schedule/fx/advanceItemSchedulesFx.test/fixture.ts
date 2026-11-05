@@ -44,7 +44,7 @@ const pulseLine = {
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 	const base = createClockConfig({
 		production: undefined,
-		lines: [],
+
 		interval: {
 			intervalMs: 100,
 			lines: [

@@ -1,8 +1,6 @@
-import { DropHelp } from "~/production-authoring/ui/DropHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { CounterHelp } from "~/counter/ui/CounterHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
-import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -57,26 +55,12 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	reactions: ReactionHelp,
-	lines: {
-		title: "Lines",
-		content: (
-			<>
-				<Markdown>
-					{
-						"Lines are reusable definitions owned by this Item. Each one defines a name, ingredients and optional outcomes. A definition does not start by itself.\n\nFor example, **Cook fish** can consume Raw fish and create Cooked fish. Put an optional **Available** Condition on each use of that Line. Without one, that use needs only its inputs to be ready.\n\nSelect the definition in **Reactions**. Each Reaction candidate has its own optional **Available** Condition and **Weight**. Production, Interval, Lifetime, and Apply / Receive own their recipes.\n\nInputs can consume materials, reserve them for the action, or charge a Counter cost. Counter costs are checked when queued and paid once when work starts; cancelling work does not refund them. A query chooses one Item that can pay the full cost above its current minimum. Timers pay ready inputs immediately with Outcomes, without a Job or delivery. Consume spends Board materials; Reserve leaves them in place. A blocked attempt spends nothing. Outcomes can create Items or perform other actions. **Remove** removes the exact Item running the outcome, wherever it is at that moment. It has no target selector. Lifetime reaching zero does not remove an Item by itself. Each weighted outcome set and individual result may have its own optional Available Condition: sets qualify before weighted selection, while individual results qualify after their roll succeeds. A failed result Condition skips that result without a replacement roll. If an admitted Outcome cannot settle, the whole attempt rolls back.\n\nDuplicate creates a new definition with a fresh identity. Removing a definition still referenced by this Item must be resolved before Save. Disabling a Reaction keeps its standalone definitions."
-					}
-				</Markdown>
-				<DropHelp />
-				<OrderHelp />
-			</>
-		),
-	},
 	production: {
 		title: "Production",
 		content: (
 			<Markdown>
 				{
-					"Production owns recipes as jobs the player can start. Enable Production and use **+** to create one, then edit its name, inputs and outcomes directly here. Each Production has its own availability, duration, artwork, interface and visibility. Standalone Lines remain for other consumers.\n\nFor example, create **Cook fish** with its ingredients, result and a 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** selects the main binding used by the Item's Simple or Direct interface. Only one binding can be Default.\n- **Available** must pass for admission and continued work. **Visible** independently controls display and never pauses work. Leaving either Condition empty permits it.\n- **Default** interface shows ingredients; **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Influences** change this binding's duration when their Conditions pass. Multipliers combine first, followed by fixed time changes. The resulting duration is captured when a job starts.\n\nDuplicate copies a Production and its recipe under fresh identities. Removing a Production removes its owned recipe. Save keeps your changes; Discard restores the saved configuration."
+					"Production owns recipes as jobs the player can start. Enable Production and use **+** to create one, then edit its name, inputs and outcomes directly here. Each Production has its own availability, duration, artwork, interface and visibility.\n\nFor example, create **Cook fish** with its ingredients, result and a 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** selects the main binding used by the Item's Simple or Direct interface. Only one binding can be Default.\n- **Available** must pass for admission and continued work. **Visible** independently controls display and never pauses work. Leaving either Condition empty permits it.\n- **Default** interface shows ingredients; **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Influences** change this binding's duration when their Conditions pass. Multipliers combine first, followed by fixed time changes. The resulting duration is captured when a job starts.\n\nDuplicate copies a Production and its recipe under fresh identities. Removing a Production removes its owned recipe. Save keeps your changes; Discard restores the saved configuration."
 				}
 			</Markdown>
 		),

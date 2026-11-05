@@ -18,8 +18,7 @@ Follow [Studio setup](../overview.md), then create four Items with distinct Artw
 1. Edit **Lever off → Behavior → Production**, click **Enable**, and add **Pull**. Leave its Inputs empty. Under **Outcomes**, choose **Direct outcomes → Replace** and select **Item → Lever on**.
 2. On Pull, set **Duration (seconds)** to **0.1** and select **Default**. In the **Item** section, set **Primary activation → Default Production**.
 3. Edit **Closed door → Behavior → Reactions**. Create **Open when pulled**, open its Condition and choose **Create condition → Lever pulled**, add and name a rule group, then add an **Item exists** Rule: **Item → Lever on**, **Search area → Any**.
-4. In **Logic → Lines**, add **Open** with a **100%** Replace → Open door** outcome.
-5. Return to **Open when pulled** in **Behavior → Reactions** and add Line **Open**, Weight **1**. Save all Items.
+4. In **Open when pulled**, choose **View lines → Create Line**. Name it **Open**, keep **Weight → 1**, and choose **Outcomes → Direct outcomes → Replace**. Select **Item → Open door**. Save all Items.
 
 ## Try it
 

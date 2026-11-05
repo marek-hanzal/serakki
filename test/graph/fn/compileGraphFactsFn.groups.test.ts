@@ -81,8 +81,9 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					],
 				},
 			],
-			lines: [
-				...[
+			production: {
+				maxQueueSize: 1,
+				lines: [
 					lineFn("L", {
 						input: [
 							input,
@@ -90,8 +91,14 @@ it("keeps every group member and repeated occurrence without multiplying operati
 						],
 						outcome: outputFn("D"),
 					}),
-				],
-			],
+				].map((line) => ({
+					uid: line.uid,
+					line,
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+				})),
+			},
 			interactions: [
 				{
 					uid: "interaction:d3e8856d50dba86feb7e4110",

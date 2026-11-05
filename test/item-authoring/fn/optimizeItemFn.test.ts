@@ -27,13 +27,23 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 			scale: 1,
 		},
 		conditions: [],
-		lines: outcomes.map((outcome, index) => ({
-			uid: `line:${index}`,
-			title: `Line ${index}`,
+		reactions: [
+			{
+				uid: "reaction",
+				title: "Reaction",
+				conditionUid: "condition:daytime",
+				lines: outcomes.map((outcome, index) => ({
+					weight: 1,
+					line: {
+						uid: `line:${index}`,
+						title: `Line ${index}`,
 
-			input: [],
-			outcome,
-		})),
+						input: [],
+						outcome,
+					},
+				})),
+			},
+		],
 	});
 
 it("simplifies certain outcomes without changing identity, weighted alternatives or stochastic draws", () => {
@@ -137,7 +147,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			dragged: [
 				{
 					line: {
-						...item.lines[0],
+						...item.reactions![0].lines.map(({ line }) => line)[0],
 						uid: "embedded",
 					},
 					weight: 2,
@@ -147,7 +157,9 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
-	expect(optimized.lines.map(({ outcome }) => outcome)).toEqual([
+	expect(
+		optimized.reactions![0].lines.map(({ line }) => line).map(({ outcome }) => outcome),
+	).toEqual([
 		{
 			type: "sequence",
 			outcome: [
@@ -208,7 +220,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					weight: 2,
 					line: {
-						...item.lines[0],
+						...item.reactions![0].lines.map(({ line }) => line)[0],
 						uid: "embedded",
 						outcome: {
 							type: "sequence",
@@ -224,7 +236,9 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	expect(item).toEqual(baseline);
 	expect(optimized.uid).toBe(item.uid);
-	expect(optimized.lines.map(({ uid }) => uid)).toEqual(item.lines.map(({ uid }) => uid));
+	expect(optimized.reactions![0].lines.map(({ line }) => line).map(({ uid }) => uid)).toEqual(
+		item.reactions![0].lines.map(({ line }) => line).map(({ uid }) => uid),
+	);
 	expect(optimized.artwork).toBe(item.artwork);
 	expect(optimized.conditions).toBe(item.conditions);
 	expect(optimizeItemFn(optimized)).toBe(optimized);

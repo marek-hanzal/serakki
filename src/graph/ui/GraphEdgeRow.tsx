@@ -23,7 +23,7 @@ const ConditionFact = ({
 	owner,
 	nodes,
 }: {
-	readonly field: "available" | "visible";
+	readonly field: "available" | "visible" | "trigger";
 	readonly conditionUid?: string;
 	readonly owner: string;
 	readonly nodes: readonly GraphNode[];
@@ -42,7 +42,7 @@ const ConditionFact = ({
 	});
 	return (
 		<DetailFact
-			label={`${field === "available" ? "Available" : "Visible"} Condition`}
+			label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
 			value={
 				<GraphNodeReference
 					id={id}
@@ -168,30 +168,11 @@ const GraphOperationDetails = ({
 										label="When it runs"
 										value="When its Condition becomes true; waits until a Line settles"
 									/>
-									<DetailFact
-										label="Trigger Condition"
-										value={
-											<GraphNodeReference
-												id={readGraphLogicIdFn({
-													kind: "condition",
-													ownerItemUid: operation.owner.slice(
-														"item:".length,
-													),
-													uid: reaction.conditionUid,
-												})}
-												node={nodes.find(
-													(node) =>
-														node.id ===
-														readGraphLogicIdFn({
-															kind: "condition",
-															ownerItemUid: operation.owner.slice(
-																"item:".length,
-															),
-															uid: reaction.conditionUid,
-														}),
-												)}
-											/>
-										}
+									<ConditionFact
+										field="trigger"
+										conditionUid={reaction.conditionUid}
+										owner={operation.owner}
+										nodes={nodes}
 									/>
 								</>
 							),
@@ -207,12 +188,6 @@ const GraphOperationDetails = ({
 								/>
 							),
 						)
-						.with(P.nullish, () => (
-							<DetailFact
-								label="Use"
-								value="Unbound Line definition"
-							/>
-						))
 						.exhaustive()}
 					<ConditionFact
 						field="available"

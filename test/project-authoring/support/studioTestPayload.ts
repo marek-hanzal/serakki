@@ -118,7 +118,6 @@ export const studioTestConfig = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "item-water",
 			},
-			lines: [],
 		},
 	},
 });

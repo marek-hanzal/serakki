@@ -197,9 +197,7 @@ export const createConfigFn = (
 						],
 					},
 				],
-				lines: [
-					...[],
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

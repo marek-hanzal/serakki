@@ -30,7 +30,7 @@ const materialLineFn = (uid: string) => ({
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
-	lines: [],
+
 	production: {
 		maxQueueSize: 4,
 		lines: [

@@ -59,7 +59,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				owner: {
 					...timeConditions,
 					...baseFn("owner"),
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
@@ -93,7 +93,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				material: {
 					...timeConditions,
 					...baseFn("material"),
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
@@ -114,7 +114,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				filler: {
 					...timeConditions,
 					...baseFn("filler"),
-					lines: [],
 				},
 			},
 			spaces: [

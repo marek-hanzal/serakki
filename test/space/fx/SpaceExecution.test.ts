@@ -348,7 +348,6 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 					},
 					lifetime: undefined,
 					reactions: [],
-					lines: [],
 				}),
 			}),
 		),
@@ -360,14 +359,24 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 		board: [],
 		interval: undefined,
 		lifetime: undefined,
-		lines: [
+		reactions: [
 			{
-				uid: "space:fog",
-				title: "Spawn actor",
-				input: [],
-				outcome: tableFn([
-					spawnFn("producer"),
-				]),
+				uid: "weather",
+				title: "Weather",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						line: {
+							uid: "space:fog",
+							title: "Spawn actor",
+							input: [],
+							outcome: tableFn([
+								spawnFn("producer"),
+							]),
+						},
+						weight: 1,
+					},
+				],
 			},
 		],
 	});
@@ -378,19 +387,7 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 			producer: {
 				...base.items.producer,
 				production: undefined,
-				lines: [
-					{
-						uid: "producer:reset",
-						title: "Reset",
-						input: [],
-						outcome: tableFn([
-							{
-								type: "space-reset",
-								spaceUid: "room",
-							},
-						]),
-					},
-				],
+
 				reactions: [
 					{
 						uid: "reset",
@@ -398,7 +395,17 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "producer:reset",
+								line: {
+									uid: "producer:reset",
+									title: "Reset",
+									input: [],
+									outcome: tableFn([
+										{
+											type: "space-reset",
+											spaceUid: "room",
+										},
+									]),
+								},
 								weight: 1,
 							},
 						],
@@ -471,7 +478,6 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 				},
 			})),
 		},
-		lines: [],
 	});
 	let ordinal = 0;
 	Effect.runSync(

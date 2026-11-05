@@ -62,7 +62,7 @@ it("binds SQL discovery and JSONL to accepted repository publications and reject
 				arguments: {},
 			}),
 		),
-	).toContain("One bound use of a Line");
+	).toContain("One execution of an owned Line");
 	const arguments_ = {
 		query: "SELECT p.project_id,p.revision,i.uid,i.title FROM project p CROSS JOIN items i ORDER BY i.uid",
 	};

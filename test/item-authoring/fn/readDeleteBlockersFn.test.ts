@@ -48,7 +48,6 @@ describe("readDeleteBlockersFn", () => {
 					},
 				],
 			},
-			lines: [],
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,
@@ -62,7 +61,6 @@ describe("readDeleteBlockersFn", () => {
 				water: {
 					...timeConditions,
 					...studioTestConfig.items.water,
-					lines: interaction.lines,
 					interactions: [
 						interaction.rule,
 					],
@@ -72,7 +70,6 @@ describe("readDeleteBlockersFn", () => {
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",
-					lines: interaction.lines,
 					interactions: [
 						interaction.rule,
 					],

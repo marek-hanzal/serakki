@@ -70,7 +70,6 @@ const portalConfig = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [],
 		},
 		portal: {
 			...timeConditions,
@@ -117,9 +116,7 @@ const portalConfig = GameConfigSchema.parse({
 					],
 				},
 			],
-			lines: [
-				...[],
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [

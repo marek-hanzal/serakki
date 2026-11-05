@@ -76,7 +76,6 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 				},
 			],
 		},
-		lines: [],
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

@@ -18,17 +18,19 @@ it("discovers indexed operations without a root, including owners with no relati
 			"B",
 		],
 	]);
-	requireConfigItem(project.config, "A").lines = [
-		LineSchema.parse({
-			uid: "idle",
-			title: "Idle",
-			description: "Idle operation",
-
-			input: [],
-		}),
-	];
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
+		lines: [
+			{
+				line: LineSchema.parse({
+					uid: "idle",
+					title: "Idle",
+					description: "Idle operation",
+					input: [],
+				}),
+				weight: 1,
+			},
+		],
 	});
 	const operations = await Effect.runPromise(
 		graph.publishFx(project).pipe(

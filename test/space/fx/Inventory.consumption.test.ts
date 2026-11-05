@@ -16,64 +16,6 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 
 it("consuming a container destroys its interior producer and detached job reservations without output or returns", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		LineSchema.parse({
-			uid: "consume-container",
-			title: "Consume",
-			description: "Consume",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-					quantity: 1,
-				},
-				{
-					type: "materials",
-					mode: "reserve",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "upgrade",
-						},
-					},
-					quantity: 1,
-				},
-			],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "token",
-										placement: "drop",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		}),
-	];
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [

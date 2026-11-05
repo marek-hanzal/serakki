@@ -1,6 +1,6 @@
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 
 /** Rebind only authored identity strings; canonical parsing admits the completed fixture at the caller. */
@@ -50,7 +50,7 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
 			const courier = structuredClone(template.items["stress:courier:0"]);
-			for (const line of courier.lines)
+			for (const { line } of courier.production?.lines ?? [])
 				for (const set of readOutcomeSetsFn(line.outcome))
 					for (const roll of readOutcomeRollsFn(set))
 						for (const outcome of roll.outcome)
@@ -120,7 +120,6 @@ export const createEngineBenchmarkConfigFn = (
 			board,
 			interval: enabled ? rebound.interval : undefined,
 			reactions: enabled ? rebound.reactions : [],
-			lines: enabled ? rebound.lines : [],
 		};
 	});
 	return {

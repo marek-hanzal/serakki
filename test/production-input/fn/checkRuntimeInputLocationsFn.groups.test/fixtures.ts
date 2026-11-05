@@ -41,7 +41,7 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 		location: workshopLocation,
 		item: {
 			...base,
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -82,7 +82,7 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 		revision: "second-owner",
 		item: {
 			...base,
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -126,7 +126,6 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				...firstOwner,
 				item: {
 					...base,
-					lines: [],
 				},
 			},
 			materialFn("a:first", firstOwner.id, "c"),

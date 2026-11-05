@@ -56,7 +56,7 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [],
+
 				production: {
 					maxQueueSize: 3,
 					lines: [
@@ -160,7 +160,6 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [],
 			},
 			blocker: {
 				ui: "simple-production",
@@ -173,7 +172,6 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [],
 			},
 		},
 		spaces: [

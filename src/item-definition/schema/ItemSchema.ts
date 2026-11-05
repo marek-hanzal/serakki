@@ -11,7 +11,6 @@ import { z } from "zod";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -20,7 +19,7 @@ import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
- * An Item's independent authored capabilities and reusable Line definitions.
+ * An Item's independent authored capabilities and their owned recipes.
  */
 export const ItemSchema = z
 	.object({
@@ -153,18 +152,11 @@ export const ItemSchema = z
 				lines: z
 					.array(ProductionSchema)
 					.default([])
-					.describe("Timed uses of this Item's Line definitions."),
+					.describe("Timed Productions with their own Lines."),
 			})
 			.strict()
 			.optional()
 			.describe("Optional Production capability and its shared queue capacity."),
-		/**
-		 * Definitions shared by this Item's explicit consumers.
-		 */
-		lines: z
-			.array(LineSchema)
-			.default([])
-			.describe("Standalone Line definitions; their callers own execution and timing."),
 	})
 	.strict()
 	.superRefine((item, context) => {
@@ -203,8 +195,7 @@ export const ItemSchema = z
 	})
 	.meta({
 		id: "ItemSchema",
-		description:
-			"An ordinary Item with standalone Lines, Production, Lifetime, Interval and Reactions.",
+		description: "An ordinary Item with Production, Lifetime, Interval and Reactions.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

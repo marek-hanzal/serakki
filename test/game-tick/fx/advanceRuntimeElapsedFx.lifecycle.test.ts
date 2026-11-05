@@ -88,7 +88,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 						},
 					],
 				},
-				lines: [],
 			},
 		},
 	});

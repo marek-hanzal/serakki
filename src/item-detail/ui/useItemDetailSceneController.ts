@@ -159,20 +159,19 @@ export const useItemDetailSceneController = ({
 						item.conditions.find(({ uid }) => uid === authored.conditionUid)?.title ??
 						authored.conditionUid,
 					candidates: reaction.candidates.map((candidate) => {
-						const line = item.lines.find(({ uid }) => uid === candidate.lineUid);
 						const reference = authored.lines.find(
-							({ lineUid }) => lineUid === candidate.lineUid,
+							({ line }) => line.uid === candidate.lineUid,
 						);
-						if (line === undefined || reference === undefined)
+						if (reference === undefined)
 							throw new Error(
 								"Detail Reaction references an unavailable Line definition.",
 							);
 						return {
 							...candidate,
 							line: {
-								...line,
+								...reference.line,
 								uid: candidate.executionUid,
-								lineUid: line.uid,
+								lineUid: reference.line.uid,
 								weight: reference.weight,
 								available: reference.available,
 							},

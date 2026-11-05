@@ -17,7 +17,6 @@ export const EditSpaceInputSchema = z
 			atmosphereUid: SpaceSchema.shape.atmosphereUid.optional(),
 			origin: SpaceSchema.shape.origin.nullable(),
 			conditions: SpaceSchema.shape.conditions.unwrap().optional(),
-			lines: SpaceSchema.shape.lines.unwrap().optional(),
 			reactions: SpaceSchema.shape.reactions.nullable(),
 			interval: SpaceSchema.shape.interval.nullable(),
 			lifetime: SpaceSchema.shape.lifetime.nullable(),

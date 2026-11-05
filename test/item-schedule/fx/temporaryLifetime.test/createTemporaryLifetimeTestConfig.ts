@@ -95,21 +95,19 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "blocker",
 				}),
-				lines: [],
 			},
 			result: {
 				...timeConditions,
 				...baseItem({
 					id: "result",
 				}),
-				lines: [],
 			},
 			temporaryPlain: {
 				...timeConditions,
 				...baseItem({
 					id: "temporaryPlain",
 				}),
-				lines: [],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [],
@@ -120,7 +118,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "temporaryOutput",
 				}),
-				lines: [],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [
@@ -141,7 +139,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "producer",
 				}),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

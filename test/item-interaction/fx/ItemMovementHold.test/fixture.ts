@@ -41,7 +41,6 @@ export const moveFx = (itemId: string) =>
 	);
 export const configFn = () =>
 	createInteractionTestConfig({
-		lines: [],
 		board: {
 			width: 4,
 			height: 1,

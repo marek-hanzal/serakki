@@ -30,92 +30,137 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 		config: prepareGameConfigFn(
 			configFn({
 				dj: itemFn("dj", {
-					lines: [
-						lineFn("switch-music", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "playlist",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("switch-music", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "playlist",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				mover: itemFn("mover", {
 					interval: {
 						intervalMs: 1000,
 					},
-					lines: [
-						lineFn("wander", {
-							outcome: move,
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("wander", {
+								outcome: move,
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				mixed: itemFn("mixed", {
-					lines: [
-						lineFn("wander-and-create", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													...move.sets[0]!.roll[0]!.outcome,
-													...outputFn("product").sets[0]!.roll[0]!
-														.outcome,
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("wander-and-create", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														...move.sets[0]!.roll[0]!.outcome,
+														...outputFn("product").sets[0]!.roll[0]!
+															.outcome,
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				passive: itemFn("passive", {
-					lines: [
-						lineFn("empty"),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("empty"),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				remover: itemFn("remover", {
-					lines: [
-						lineFn("clear", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("clear", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 				product: itemFn("product"),
 			}),

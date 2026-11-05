@@ -169,7 +169,6 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
 		const config = createInteractionTestConfig({
-			lines: [],
 			board: {
 				width: 2,
 				height: 1,

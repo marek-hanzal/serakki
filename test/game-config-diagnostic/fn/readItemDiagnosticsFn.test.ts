@@ -184,7 +184,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				],
 			},
 		],
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -271,9 +271,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			forge: {
 				...item,
 				production: undefined,
-				lines: [
-					lines[0],
-				],
 				reactions: [
 					{
 						uid: "reaction",
@@ -281,7 +278,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 						conditionUid: "balance",
 						lines: [
 							{
-								lineUid: "paid",
+								line: lines[0],
 								available: "balance",
 								weight: 1,
 							},

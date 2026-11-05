@@ -98,9 +98,6 @@ export const readGraphFlowEvidenceFn = (
 							`Selection weight=${execution.weight}`,
 						]),
 				...match(execution)
-					.with(undefined, () => [
-						"Standalone definition; no execution binding",
-					])
 					.with(
 						{
 							type: "reaction",

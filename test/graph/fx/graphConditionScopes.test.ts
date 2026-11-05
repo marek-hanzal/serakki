@@ -122,7 +122,6 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 						},
 					],
 				},
-				lines: [],
 			}),
 			marker: itemFn("marker"),
 			result: itemFn("result"),

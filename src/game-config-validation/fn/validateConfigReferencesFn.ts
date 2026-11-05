@@ -1,3 +1,4 @@
+import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
@@ -824,46 +825,10 @@ const validateItemLineUsesFn = ({
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
-	const references = [
-		...(item.reactions ?? []).flatMap(({ lines }, reactionIndex) =>
-			lines.map(({ lineUid, available }, index) => ({
-				lineUid,
-				available,
-				path: [
-					"items",
-					itemUid,
-					"reactions",
-					reactionIndex,
-					"lines",
-					index,
-					"lineUid",
-				] satisfies DiagnosticPathSchema.Type,
-			})),
-		),
-	];
-	for (const reference of references) {
-		diagnostics.push(
-			...validateConditionReferencesFn({
-				item,
-				available: reference.available,
-				label: `Line use ${reference.lineUid}`,
-				path: reference.path.slice(0, -1),
-				source,
-			}),
-		);
-		if (definitionUids.has(reference.lineUid)) continue;
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: reference.path,
-			source,
-			message: `Item ${item.title} references missing local Line ${reference.lineUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Line,
-			referenceId: reference.lineUid,
-		});
-	}
-	for (const { line, available, path } of readTimerLineEntriesFn(item))
+	for (const { line, available, path } of [
+		...readReactionLineEntriesFn(item),
+		...readTimerLineEntriesFn(item),
+	])
 		diagnostics.push(
 			...validateConditionReferencesFn({
 				item,
@@ -1130,38 +1095,16 @@ const validateSpaceReferencesFn = ({
 					)
 					.otherwise(() => undefined);
 			}
-	const references = [
-		...(space.reactions ?? []).flatMap((reaction, index) => {
-			conditionFn(reaction.conditionUid, [
-				"reactions",
-				index,
-				"conditionUid",
-			]);
-			return reaction.lines.map((reference, lineIndex) => ({
-				...reference,
-				path: [
-					"reactions",
-					index,
-					"lines",
-					lineIndex,
-					"lineUid",
-				],
-			}));
-		}),
-	];
-	for (const reference of references) {
-		conditionFn(reference.available, [
-			...reference.path.slice(0, -1),
-			"available",
+	for (const [index, reaction] of (space.reactions ?? []).entries())
+		conditionFn(reaction.conditionUid, [
+			"reactions",
+			index,
+			"conditionUid",
 		]);
-		if (!space.lines.some(({ uid }) => uid === reference.lineUid))
-			missingFn(
-				DiagnosticRecordEntityEnumSchema.enum.Line,
-				reference.lineUid,
-				reference.path,
-			);
-	}
-	for (const { path, available } of readTimerLineEntriesFn(space))
+	for (const { path, available } of [
+		...readReactionLineEntriesFn(space),
+		...readTimerLineEntriesFn(space),
+	])
 		conditionFn(available, [
 			...path.slice(0, -1),
 			"available",

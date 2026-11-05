@@ -48,7 +48,6 @@ const SectionGroups = [
 		sections: [
 			"conditions",
 			"counters",
-			"lines",
 		],
 	},
 	{

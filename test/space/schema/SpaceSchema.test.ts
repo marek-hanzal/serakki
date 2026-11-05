@@ -11,7 +11,7 @@ const space = SpaceSchema.parse({
 	board: [],
 });
 
-it("rejects Item-only requirements, payments and Outcomes even in disabled unbound definitions", () => {
+it("rejects Item-only requirements, payments and Outcomes even when the timer candidate cannot run", () => {
 	const result = SpaceSchema.safeParse({
 		...space,
 		conditions: [
@@ -35,43 +35,49 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				],
 			},
 		],
-		lines: [
-			{
-				uid: "unused",
-				title: "Unused",
-				input: [
-					{
-						type: "counter",
-						target: {
-							type: "self",
-						},
-						counterUid: "energy",
-						cost: 1,
-					},
-				],
-				outcome: {
-					type: "roll-set",
-					sets: [
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					uid: "unused",
+					title: "Unused",
+					input: [
 						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-										},
-									],
-								},
-							],
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "energy",
+							cost: 1,
 						},
 					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
-			},
-		],
+			].map((line) => ({
+				line,
+				weight: 1,
+			})),
+		},
 	});
 	expect(result.success).toBe(false);
 	if (result.success) throw new Error("Item-only Space context was admitted.");
@@ -86,15 +92,19 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				0,
 			],
 			[
+				"interval",
 				"lines",
 				0,
+				"line",
 				"input",
 				0,
 				"target",
 			],
 			[
+				"interval",
 				"lines",
 				0,
+				"line",
 				"outcome",
 				"sets",
 				0,

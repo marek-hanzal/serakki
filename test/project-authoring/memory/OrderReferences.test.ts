@@ -67,7 +67,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		items: {
 			water: {
 				...source.items.water,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -99,7 +99,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				...source.items.water,
 				uid: "bakery",
 				title: "Bakery",
-				lines: [],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [
@@ -121,12 +121,18 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				? {
 						...space,
 						conditions: source.items.water.conditions,
-						lines: [
-							{
-								...orderLine,
-								uid: "space-order",
-							},
-						],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								{
+									...orderLine,
+									uid: "space-order",
+								},
+							].map((line) => ({
+								line,
+								weight: 1,
+							})),
+						},
 					}
 				: space,
 		),
@@ -175,7 +181,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining("spaces.0.lines.0"),
+				message: expect.stringContaining("spaces.0.interval.lines.0.line"),
 			}),
 		]),
 	);

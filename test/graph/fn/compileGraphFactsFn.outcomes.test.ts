@@ -95,8 +95,10 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	const tablePath = [
 		"items",
 		"A",
+		"production",
 		"lines",
 		0,
+		"line",
 		"outcome",
 		"sets",
 		0,
@@ -254,47 +256,56 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lines: [
-						lineFn("L", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "space",
-														space: {
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("L", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
 															type: "space",
-															spaceUid: "room-7",
+															space: {
+																type: "space",
+																spaceUid: "room-7",
+															},
 														},
-													},
-													{
-														type: "space-reset",
-														spaceUid: "T",
-													},
-													{
-														type: "space",
-														space: {
+														{
+															type: "space-reset",
+															spaceUid: "T",
+														},
+														{
 															type: "space",
-															spaceUid: "room-8",
+															space: {
+																type: "space",
+																spaceUid: "room-8",
+															},
 														},
-													},
-													{
-														type: "space-reset",
-														spaceUid: "T",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+														{
+															type: "space-reset",
+															spaceUid: "T",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 			}),
 		),
@@ -341,30 +352,39 @@ it("retains an explicit Space target space without treating it as board-local", 
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lines: [
-						lineFn("L", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "space-reset",
-														spaceUid: "T",
-														targetSpaceUid: "room-12",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("L", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															spaceUid: "T",
+															targetSpaceUid: "room-12",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 				}),
 			}),
 		),
@@ -402,10 +422,8 @@ it("retains authored interval and termination line outcomes", () => {
 							},
 						],
 					},
-					lines: [],
 				}),
 				B: itemFn("B", {
-					lines: [],
 					lifetime: {
 						durationMs: 100,
 						lines: [
@@ -462,8 +480,9 @@ it("retains authored interval and termination line outcomes", () => {
 it("preserves Previous Space as a dynamic destination with separate outcome and transport provenance", () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				...[
+			production: {
+				maxQueueSize: 1,
+				lines: [
 					lineFn("return", {
 						outcome: {
 							type: "roll-set",
@@ -485,8 +504,14 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 							],
 						},
 					}),
-				],
-			],
+				].map((line) => ({
+					uid: line.uid,
+					line,
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+				})),
+			},
 			interactions: [
 				{
 					uid: "interaction:cff0c07d4c12c9a73c9f0c14",
@@ -543,8 +568,10 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	expect(edges.find(({ kind }) => kind === "space-outcome")?.source).toEqual([
 		"items",
 		"A",
+		"production",
 		"lines",
 		0,
+		"line",
 		"outcome",
 		"sets",
 		0,

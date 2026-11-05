@@ -40,7 +40,7 @@ it("replaces one space and its full ownership tree while retaining another space
 			water: {
 				...timeConditions,
 				...base.items.water,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -404,7 +404,7 @@ it("discards the owner and its active Job when replacing its Space", () => {
 			forge: {
 				...timeConditions,
 				...base.items.forge,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

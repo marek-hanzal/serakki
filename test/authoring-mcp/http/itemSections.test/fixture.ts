@@ -76,11 +76,6 @@ export const setupFn = async () => {
 	];
 
 	config.items.water.conditions.push(condition);
-	config.items.forge.lines.push({
-		uid: "pulse",
-		title: "Pulse",
-		input: [],
-	});
 	config.items.forge.interval = {
 		intervalMs: 1000,
 		lines: [

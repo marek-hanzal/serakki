@@ -57,8 +57,18 @@ export const createBuildFixtureFn = () => {
 				...timeConditions,
 				...studioTestConfig.items.water,
 				music: "detail",
-				lines: [
-					sourceLine,
+				reactions: [
+					{
+						uid: "react",
+						title: "React",
+						conditionUid: "condition:daytime",
+						lines: [
+							{
+								line: sourceLine,
+								weight: 1,
+							},
+						],
+					},
 				],
 			},
 		},
@@ -67,10 +77,20 @@ export const createBuildFixtureFn = () => {
 				? {
 						...space,
 						...timeConditions,
-						lines: [
+						reactions: [
 							{
-								...sourceLine,
-								uid: "space-line:time",
+								uid: "react",
+								title: "React",
+								conditionUid: "condition:daytime",
+								lines: [
+									{
+										line: {
+											...sourceLine,
+											uid: "space-line:time",
+										},
+										weight: 1,
+									},
+								],
 							},
 						],
 					}

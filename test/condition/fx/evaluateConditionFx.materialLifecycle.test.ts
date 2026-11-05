@@ -66,7 +66,7 @@ it.each([
 				...inputRuntimeTestConfig.items,
 				workshop: {
 					...inputRuntimeTestConfig.items.workshop,
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [

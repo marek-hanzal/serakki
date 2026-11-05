@@ -1,7 +1,6 @@
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { CountersSection } from "~/item-authoring/ui/CountersSection";
 import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
-import { LinesSection } from "~/item-authoring/ui/LinesSection";
 import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -77,7 +76,6 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("conditions", () => <ConditionsSection />)
 					.with("counters", () => <CountersSection />)
 					.with("reactions", () => <ReactionsSection />)
-					.with("lines", () => <LinesSection />)
 					.with("production", () => {
 						return <ProductionSection />;
 					})

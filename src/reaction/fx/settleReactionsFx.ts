@@ -19,7 +19,6 @@ import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
@@ -52,7 +51,6 @@ interface Activation {
 interface Owner {
 	readonly identity: Identity;
 	readonly definitions: ConditionDefinitions & {
-		readonly lines: readonly LineSchema.Type[];
 		readonly reactions?: readonly ReactionSchema.Type[];
 	};
 	readonly origin: BoardLocationSchema.Type;
@@ -578,49 +576,20 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 				pool,
 				definitions: owner.definitions,
 				candidates: reaction?.lines ?? [],
-				readLineUidFn: ({ lineUid }) => lineUid,
+				readLineUidFn: ({ line }) => line.uid,
 				origin: owner.origin,
 				runtime: draft,
 				subject: owner.subject,
 				subjectItemId: owner.subject?.id,
 			});
-			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight, available } of prepared.candidates) {
-				const line = owner.definitions.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined)
-					return yield* new ReactionEvaluationError({
-						...match(activation.owner)
-							.with(
-								{
-									type: "item",
-								},
-								({ itemId }) => ({
-									itemId,
-								}),
-							)
-							.with(
-								{
-									type: "space",
-								},
-								({ space }) => ({
-									space,
-								}),
-							)
-							.exhaustive(),
-						reactionUid: activation.reactionUid,
-						reason: "missing-line",
-					});
-				candidates.push({
-					line,
-					weight,
-					available,
-					executionUid: readItemLineUseUidFn({
-						type: "reaction",
-						uid: activation.reactionUid,
-						lineUid,
-					}),
-				});
-			}
+			const candidates = prepared.candidates.map((candidate) => ({
+				...candidate,
+				executionUid: readItemLineUseUidFn({
+					type: "reaction",
+					uid: activation.reactionUid,
+					lineUid: candidate.line.uid,
+				}),
+			}));
 			const applied = yield* attemptImmediateLineFx({
 				definitions: owner.definitions,
 				...match(activation.owner)

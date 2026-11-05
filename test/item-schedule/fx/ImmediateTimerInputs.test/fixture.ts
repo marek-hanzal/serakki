@@ -91,5 +91,4 @@ export const configFn = (type: "interval" | "lifetime" = "interval") =>
 						],
 					}
 				: undefined,
-		lines: [],
 	});

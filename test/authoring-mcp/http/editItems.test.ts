@@ -76,7 +76,6 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			},
 		],
 	};
-	const lines = config.items.forge.lines;
 	const originalProduction = config.items.forge.production;
 	if (originalProduction === undefined) throw new Error("Missing Production fixture.");
 	const production = {
@@ -105,14 +104,12 @@ it("transfers a Line between Items against the final candidate with one commit, 
 				title: "Changed water",
 				description: null,
 				...localLogic,
-				lines,
 				production,
 			},
 		},
 		{
 			itemUid: "forge",
 			patch: {
-				lines: [],
 				production: null,
 			},
 		},
@@ -123,13 +120,12 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
 	expect(after?.revision).toBeGreaterThan(before.revision);
-	expect(after?.config.itemById.get("forge")?.lines).toEqual([]);
+	expect(after?.config.itemById.get("forge")?.production).toBeUndefined();
 	expect(after?.config.itemById.get("water")).toEqual({
 		...before.config.itemById.get("water"),
 		title: "Changed water",
 		description: undefined,
 		...localLogic,
-		lines,
 		production,
 	});
 	expect(after?.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));

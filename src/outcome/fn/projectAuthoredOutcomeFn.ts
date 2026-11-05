@@ -11,10 +11,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-type ItemTitles = ReadonlyMap<
-	string,
-	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines">
->;
+type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "counters" | "production">>;
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,

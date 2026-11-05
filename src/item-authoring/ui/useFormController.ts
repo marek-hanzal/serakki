@@ -64,10 +64,6 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	groupMembershipChanges: {},
 	counters: item.counters ?? [],
 	reactions: item.reactions ?? [],
-	lines: item.lines.map((line) => ({
-		...line,
-		description: line.description ?? "",
-	})),
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
 	interactions:

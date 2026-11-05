@@ -86,7 +86,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or one exact local definition as compact JSON {itemUid,revision,section,uid?,value}. No unrelated fields or peer definitions for a UID read. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null; an unknown UID fails. Use item_line_json for standalone Lines, edit_item_sections for focused edits.",
+				"Read one Item section or one exact local definition as compact JSON {itemUid,revision,section,uid?,value}. No unrelated fields or peer definitions for a UID read. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null; an unknown UID fails. Reactions include their complete weighted recipes. Use edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>
@@ -138,7 +138,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item at one revision. Create/replace a complete definition, delete, order, configure a capability scalar, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Standalone Line edits use existing Line tools. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item at one revision. Create/replace a complete definition, delete, order, configure a capability scalar, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

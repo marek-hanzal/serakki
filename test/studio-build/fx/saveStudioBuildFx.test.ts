@@ -17,31 +17,43 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 
 it("saves opaque cloud plans and known native builds as the same hashed game in one media pass", async () => {
 	const source = structuredClone(studioTestConfig);
-	source.items.water.lines.push({
-		uid: "line:time",
-		title: "Set time",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
+	source.items.water.reactions = [
+		{
+			uid: "react",
+			title: "React",
+			conditionUid: "condition:daytime",
+			lines: [
 				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
+					line: {
+						uid: "line:time",
+						title: "Set time",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "time",
-									time: 60,
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "time",
+													time: 60,
+												},
+											],
+										},
+									],
 								},
 							],
 						},
-					],
+					},
+					weight: 1,
 				},
 			],
 		},
-	});
+	];
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "studio-test",
 		title: "Studio test",
@@ -180,8 +192,10 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
-	expect(pack.config.items.water.lines[0].outcome?.type).toBe("sequence");
-	expect(project.config.itemById.get("water")?.lines[0].outcome?.type).toBe("roll-set");
+	expect(pack.config.items.water.reactions![0].lines[0].line.outcome?.type).toBe("sequence");
+	expect(project.config.itemById.get("water")?.reactions![0].lines[0].line.outcome?.type).toBe(
+		"roll-set",
+	);
 	const expectedBodies = new Map([
 		[
 			"hero.avif",

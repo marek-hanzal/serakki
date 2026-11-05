@@ -13,7 +13,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("chains every Item/Line write using only committed receipts and canonical generated identities", async () => {
+it("chains Item writes using only committed receipts and canonical generated identities", async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
@@ -64,19 +64,15 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 				},
 			],
 		},
-		lines: [
-			{
-				...line,
-				uid: "receipt:first-line",
-			},
-		],
 	});
 	const itemUid = receipt.itemUids[0]!;
 	const firstLineUid = receipt.lineUids?.[0];
-	expect(firstLineUid).toBe("receipt:first-line");
+	expect(firstLineUid).toBe("receipt:owned-line");
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
+	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.line.uid).toBe(
+		firstLineUid,
+	);
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 
@@ -126,97 +122,6 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			itemUid,
 		)?.ui,
 	).toBe("simple-production");
-	receipt = await callFn("create_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		line,
-	});
-	const newLineUid = receipt.lineUids?.[0];
-	if (newLineUid === undefined) throw new Error("Missing generated Line UID.");
-	expect(newLineUid).not.toBe(firstLineUid);
-	expect(receipt.lineUids).toEqual([
-		newLineUid,
-	]);
-	const withDefault = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(withDefault?.config.itemById.get(itemUid)?.production?.lines).toMatchObject([
-		{
-			uid: "receipt:production",
-			line: {
-				uid: "receipt:owned-line",
-			},
-			default: true,
-		},
-	]);
-
-	receipt = await callFn("replace_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		lineUid: newLineUid,
-		line: {
-			...line,
-			title: "Replacement",
-		},
-	});
-	expect(receipt.lineUids).toEqual([
-		newLineUid,
-	]);
-	expect(
-		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById
-			.get(itemUid)
-			?.lines.find(({ uid }) => uid === newLineUid)?.title,
-	).toBe("Replacement");
-	receipt = await callFn("edit_item_lines", {
-		revision: receipt.revision,
-		operations: [
-			{
-				operation: "replace",
-				itemUid,
-				lineUid: firstLineUid,
-				line: {
-					...line,
-				},
-			},
-			{
-				operation: "create",
-				itemUid,
-				line: {
-					...line,
-				},
-			},
-		],
-	});
-	expect(receipt.itemUids).toEqual([
-		itemUid,
-	]);
-	expect(receipt.lineUids?.[0]).toBe(firstLineUid);
-	const batchLineUid = receipt.lineUids?.[1];
-	if (batchLineUid === undefined) throw new Error("Missing batch-created Line UID.");
-	receipt = await callFn(
-		"item_line_order",
-		{
-			revision: receipt.revision,
-			itemUid,
-			lineUids: [
-				batchLineUid,
-				newLineUid,
-				firstLineUid,
-			],
-		},
-		false,
-	);
-	expect(receipt.lineUids).toEqual([
-		batchLineUid,
-		newLineUid,
-		firstLineUid,
-	]);
-	receipt = await callFn("delete_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		lineUid: batchLineUid,
-	});
-	expect(receipt.lineUids).toEqual([
-		batchLineUid,
-	]);
 	receipt = await callFn(
 		"rename_item",
 		{
@@ -248,7 +153,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			itemUid,
 		),
 	).toBe(false);
-	expect(notifyFn).toHaveBeenCalledTimes(10);
+	expect(notifyFn).toHaveBeenCalledTimes(5);
 
 	const stale = await client.callTool({
 		name: "edit_item",
@@ -265,5 +170,5 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		receipt.revision,
 	);
-	expect(notifyFn).toHaveBeenCalledTimes(10);
+	expect(notifyFn).toHaveBeenCalledTimes(5);
 });

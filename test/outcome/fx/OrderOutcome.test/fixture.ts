@@ -117,29 +117,7 @@ export const configFn = (material = false) => {
 			water: {
 				...base.items.water,
 				...timeConditions,
-				lines: [
-					{
-						uid: "order-line",
-						title: "Order",
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								quantity: 1,
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-									distance: "any",
-								},
-							},
-						],
-						outcome: tableFn([
-							order,
-						]),
-					},
-				],
+
 				reactions: [
 					{
 						uid: "orders",
@@ -147,7 +125,27 @@ export const configFn = (material = false) => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "order-line",
+								line: {
+									uid: "order-line",
+									title: "Order",
+									input: [
+										{
+											type: "materials",
+											mode: "consume",
+											quantity: 1,
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "tool",
+												},
+												distance: "any",
+											},
+										},
+									],
+									outcome: tableFn([
+										order,
+									]),
+								},
 								weight: 1,
 							},
 						],
@@ -191,7 +189,7 @@ export const attemptFx = Effect.fn(function* (
 ) {
 	const source = config.items.water;
 	const line = {
-		...source.lines[0]!,
+		...source.reactions![0].lines[0].line,
 		outcome: tableFn(outcomes),
 	};
 	return yield* attemptImmediateLineFx({

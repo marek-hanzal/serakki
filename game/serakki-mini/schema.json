@@ -1499,13 +1499,6 @@
 						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
 					}
 				},
-				"lines": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-					}
-				},
 				"reactions": {
 					"type": "array",
 					"items": {
@@ -1540,7 +1533,7 @@
 				"project-unique-line-uids",
 				"space-local-consumer-references"
 			],
-			"description": "A named Space owning its Board geometry, local Lines/logic and Reactions/Interval/Lifetime. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities."
+			"description": "A named Space owning its Board geometry, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities."
 		},
 		"SpaceMaskSchema": {
 			"type": "array",
@@ -2222,6 +2215,61 @@
 			],
 			"additionalProperties": false,
 			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
+		},
+		"ReactionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"conditionUid": {
+					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"lines": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"line": {
+								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+							},
+							"available": {
+								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"weight": {
+								"default": 1,
+								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 999
+							}
+						},
+						"required": [
+							"line"
+						],
+						"additionalProperties": false
+					},
+					"x-serakki-canonical-validation": [
+						"unique-candidate-line-uids"
+					],
+					"description": "Owned weighted Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"conditionUid",
+				"lines"
+			],
+			"additionalProperties": false,
+			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
 		},
 		"LineSchema": {
 			"type": "object",
@@ -3316,76 +3364,34 @@
 			],
 			"description": "One optionally conditional weighted alternative containing direct outcomes or ordered rolls."
 		},
-		"ReactionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"lines": {
-					"minItems": 1,
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
-					},
-					"uniqueItems": true,
-					"x-serakki-canonical-validation": [
-						"unique-line-reference-uids"
-					],
-					"description": "Weighted local Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"lines"
-			],
-			"additionalProperties": false,
-			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
-		},
-		"LineReferenceSchema": {
-			"type": "object",
-			"properties": {
-				"lineUid": {
-					"description": "The exact local Line definition in this candidate pool.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				}
-			},
-			"required": [
-				"lineUid"
-			],
-			"additionalProperties": false
-		},
-		"LineReferencesSchema": {
+		"WeightedLinesSchema": {
 			"type": "array",
 			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
+				"type": "object",
+				"properties": {
+					"line": {
+						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+					},
+					"available": {
+						"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"weight": {
+						"default": 1,
+						"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 999
+					}
+				},
+				"required": [
+					"line"
+				],
+				"additionalProperties": false
 			},
-			"uniqueItems": true,
 			"x-serakki-canonical-validation": [
-				"unique-line-reference-uids"
-			],
-			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
+				"unique-candidate-line-uids"
+			]
 		},
 		"IntervalSchema": {
 			"type": "object",
@@ -3411,35 +3417,6 @@
 			"minimum": 0,
 			"maximum": 9007199254740991,
 			"description": "A non-negative whole time value expressed in milliseconds."
-		},
-		"WeightedLinesSchema": {
-			"type": "array",
-			"items": {
-				"type": "object",
-				"properties": {
-					"available": {
-						"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"weight": {
-						"default": 1,
-						"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 999
-					},
-					"line": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-					}
-				},
-				"required": [
-					"line"
-				],
-				"additionalProperties": false
-			},
-			"x-serakki-canonical-validation": [
-				"unique-candidate-line-uids"
-			]
 		},
 		"LifetimeSchema": {
 			"type": "object",
@@ -3786,7 +3763,7 @@
 						},
 						"lines": {
 							"default": [],
-							"description": "Timed uses of this Item's Line definitions.",
+							"description": "Timed Productions with their own Lines.",
 							"type": "array",
 							"items": {
 								"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
@@ -3794,14 +3771,6 @@
 						}
 					},
 					"additionalProperties": false
-				},
-				"lines": {
-					"default": [],
-					"description": "Standalone Line definitions; their callers own execution and timing.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-					}
 				}
 			},
 			"required": [
@@ -3813,7 +3782,7 @@
 				"artwork"
 			],
 			"additionalProperties": false,
-			"description": "An ordinary Item with standalone Lines, Production, Lifetime, Interval and Reactions."
+			"description": "An ordinary Item with Production, Lifetime, Interval and Reactions."
 		},
 		"ArtworkSchema": {
 			"type": "object",

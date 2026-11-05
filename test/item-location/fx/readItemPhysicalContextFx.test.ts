@@ -56,7 +56,7 @@ describe("readItemPhysicalContextFx", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [

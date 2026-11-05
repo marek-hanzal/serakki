@@ -49,7 +49,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 				},
 			],
 		},
-		lines: [],
 	});
 	config.spaces = config.spaces.map((space) =>
 		space.uid === "room-7"
@@ -118,7 +117,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 					...item,
 					item: {
 						...item.item,
-						lines: [],
 					},
 				})),
 			};

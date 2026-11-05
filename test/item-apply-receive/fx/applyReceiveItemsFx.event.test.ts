@@ -43,7 +43,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
-				lines: [],
 				rule: {
 					uid: "interaction:3e4a732d11cff60b2a95b366",
 					on: "apply" as const,
@@ -239,7 +238,6 @@ it("publishes exact interaction output placement facts after the interaction out
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
-				lines: [],
 				rule: {
 					uid: "interaction:6c051d41a3a46353fd13bc15",
 					on: "apply" as const,

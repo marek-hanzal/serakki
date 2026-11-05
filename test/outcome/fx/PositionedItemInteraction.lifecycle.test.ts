@@ -56,9 +56,6 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			source: {
 				...timeConditions,
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -75,7 +72,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			target: {
 				...timeConditions,
 				...base.items.target,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -92,7 +89,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			blocker: {
 				...timeConditions,
 				...base.items.blocker,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -240,7 +237,6 @@ it.each([
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 	});

@@ -18,7 +18,7 @@ export const createConsumeFixtureFn = () => {
 			water: {
 				...timeConditions,
 				...inputRuntimeTestConfig.items.water,
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

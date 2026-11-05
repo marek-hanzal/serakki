@@ -1,5 +1,4 @@
 import Ajv2020 from "ajv/dist/2020";
-import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { afterEach, describe, expect, it } from "vitest";
@@ -44,10 +43,7 @@ describe("Studio MCP authoring schema registry", () => {
 			"urn:serakki:schema:mcp:edit-space-cells-input",
 			"urn:serakki:schema:mcp:create-item-input",
 			"urn:serakki:schema:mcp:edit-item-input",
-			"urn:serakki:schema:mcp:create-item-line-input",
-			"urn:serakki:schema:mcp:replace-item-line-input",
-			"urn:serakki:schema:mcp:delete-item-line-input",
-			"urn:serakki:schema:mcp:edit-item-lines-input",
+			"urn:serakki:schema:mcp:edit-item-sections-input",
 			"urn:serakki:schema:mcp:edit-project-input",
 		];
 		const pending = [
@@ -108,12 +104,17 @@ describe("Studio MCP authoring schema registry", () => {
 		if (validateCreate === undefined) throw new Error("Missing create Item schema.");
 		const input = {
 			title: "Portal",
-			lines: [
-				{
-					...readLineAuthoringFn(createLine({})),
-					uid: "line:new-portal",
-				},
-			],
+			interval: {
+				intervalMs: 100,
+				lines: [
+					{
+						weight: 1,
+						line: createLine({
+							uid: "line:new-portal",
+						}),
+					},
+				],
+			},
 		};
 		expect(validateCreate(input), JSON.stringify(validateCreate.errors)).toBe(true);
 		expect(

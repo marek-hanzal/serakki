@@ -53,9 +53,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			lines: [
-				...clearItemJobQueueConfig.items.forge!.lines,
-			],
 		},
 	},
 });

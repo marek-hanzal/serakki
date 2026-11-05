@@ -140,7 +140,7 @@ it("rejects global line collisions and changed broken Space references while all
 	const missingSpaceItem = ItemSchema.parse({
 		...creation.config.items.water,
 		uid: "unfinished",
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -230,7 +230,7 @@ it("rejects global line collisions and changed broken Space references while all
 			expectedRevision: project.revision,
 			item: {
 				...requireConfigItem(project.config, "water"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -332,7 +332,7 @@ it("rejects global line collisions and changed broken Space references while all
 				item: {
 					...requireConfigItem(first.config, "water"),
 					uid: "bad-playlist",
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [

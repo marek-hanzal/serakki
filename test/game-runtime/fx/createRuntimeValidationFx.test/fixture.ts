@@ -27,12 +27,7 @@ export const loaded = prepareGameConfigFn({
 		tree: {
 			...startTestConfig.items.tree,
 			interval,
-			lines: [
-				{
-					...line,
-					uid: "reaction:repeat",
-				},
-			],
+
 			counters: [
 				{
 					uid: "energy",
@@ -49,7 +44,10 @@ export const loaded = prepareGameConfigFn({
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "reaction:repeat",
+							line: {
+								...line,
+								uid: "reaction:repeat",
+							},
 							weight: 1,
 						},
 					],

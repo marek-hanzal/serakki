@@ -16,7 +16,7 @@ import { createClockConfig } from "./clockSchedule.test/fixture";
 it("ages all eligible timers without mutating the input or replacing untouched identities", () => {
 	const base = createClockConfig({
 		production: undefined,
-		lines: [],
+
 		interval: undefined,
 		lifetime: {
 			durationMs: 1000,
@@ -139,7 +139,6 @@ it.each([
 				},
 			],
 		},
-		lines: [],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -235,7 +234,7 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [],
+
 						interval: {
 							intervalMs: 100,
 							lines: [

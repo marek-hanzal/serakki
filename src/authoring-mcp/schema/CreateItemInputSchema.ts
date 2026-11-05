@@ -1,6 +1,4 @@
 import { z } from "zod";
-import { McpLineAuthoringSchema } from "~/authoring-mcp/schema/McpLineAuthoringSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Human-facing create input; omitted fields use the Studio draft values. */
@@ -8,7 +6,6 @@ export const CreateItemInputSchema = z
 	.object(ItemSchema.shape)
 	.omit({
 		artwork: true,
-		lines: true,
 		uid: true,
 	})
 	.extend({
@@ -26,16 +23,6 @@ export const CreateItemInputSchema = z
 		artwork: ItemSchema.shape.artwork
 			.optional()
 			.describe("Optional Item artwork; defaults to the first Material in the open project."),
-		lines: z
-			.array(
-				McpLineAuthoringSchema.extend({
-					uid: LineSchema.shape.uid,
-				}),
-			)
-			.optional()
-			.describe(
-				"Optional standalone Line definitions with explicit immutable UIDs. Production and timer bindings refer to these exact local UIDs; Item creation preserves them.",
-			),
 	})
 	.strict()
 	.meta({

@@ -36,7 +36,7 @@ const materialLineFn = (uid: string, itemUid: string) =>
 
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [];
+
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
@@ -49,7 +49,7 @@ export const returningInventoryConfigFn = (expires = false) => {
 			},
 		],
 	};
-	config.items.upgrade!.lines = [];
+
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
@@ -63,31 +63,6 @@ export const returningInventoryConfigFn = (expires = false) => {
 		],
 	};
 	if (expires) {
-		config.items.warehouse!.lines.push(
-			LineSchema.parse({
-				uid: "remove",
-				title: "Remove",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			}),
-		);
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
 			lines: [

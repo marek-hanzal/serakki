@@ -91,7 +91,7 @@ describe("forceDeleteFx", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "expiry:clock",
+							line: createExpiryLine(waterOutput, "expiry:clock:reaction"),
 							weight: 1,
 						},
 					],
@@ -102,11 +102,13 @@ describe("forceDeleteFx", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "expiry:clock",
+							line: createExpiryLine(waterOutput, "expiry:clock:retained"),
 							weight: 5,
 						},
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock",
+							}),
 							weight: 2,
 						},
 					],
@@ -186,7 +188,9 @@ describe("forceDeleteFx", () => {
 					uid: "reaction:retained",
 					lines: [
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock",
+							}),
 							weight: 2,
 						},
 					],
@@ -204,17 +208,12 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [],
 			},
-			lines: [
-				{
-					uid: "safe:clock",
-				},
-			],
 		});
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					ownerItemUid: "clock",
-					lineUid: "expiry:clock",
+					lineUid: "expiry:clock:reaction",
 				}),
 			]),
 		);
@@ -273,7 +272,6 @@ describe("forceDeleteFx", () => {
 							],
 						},
 					],
-					lines: [],
 				},
 				producer: createProducerItem({
 					id: "producer",
@@ -307,11 +305,15 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("oil")?.title).toBe(oil.title);
 		expect(result.config.itemById.get("oil")?.interactions).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
-			lines: [
-				{
-					uid: "oil-line",
-				},
-			],
+			production: {
+				lines: [
+					{
+						line: {
+							uid: "oil-line",
+						},
+					},
+				],
+			},
 		});
 		expect(result.impact).toEqual({
 			removedSpaceEntries: [

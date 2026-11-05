@@ -57,7 +57,6 @@ describe("checkRuntimeJobsFn", () => {
 						},
 					],
 				},
-				lines: [],
 			},
 		} satisfies RuntimeItemSchema.Type;
 		const runtime = {

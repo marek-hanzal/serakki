@@ -17,12 +17,12 @@ export const ProductionLineDetail = ({
 	item,
 	line,
 	executionUid,
-	productionUid,
+	target,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
 	readonly executionUid?: string;
-	readonly productionUid?: string;
+	readonly target: LineEditLink.Target;
 }) => {
 	const project = useStudioProject();
 	const subjects = readItemLineSubjectsFn({
@@ -47,8 +47,7 @@ export const ProductionLineDetail = ({
 								dataUi="StudioProductionLineDetailEditLink"
 								itemUid={item.uid}
 								lineUid={line.uid}
-								productionUid={productionUid}
-								sectionId={productionUid === undefined ? "lines" : "production"}
+								{...target}
 							>
 								{line.title}
 								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />

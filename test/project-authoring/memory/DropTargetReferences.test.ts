@@ -54,14 +54,19 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		items: {
 			water: {
 				...source.items.water,
-				lines: [
-					line,
-				],
+				interval: {
+					intervalMs: 100,
+					lines: [
+						line,
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
+				},
 			},
 			receiver: {
 				...source.items.water,
 				uid: "receiver",
-				lines: [],
 				title: "Receiver",
 			},
 		},
@@ -102,7 +107,9 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	readOutcomeRollsFn(readOutcomeSetsFn(invalid.lines[0]!.outcome!)[0]!)[0]!.outcome[0] = {
+	readOutcomeRollsFn(
+		readOutcomeSetsFn(invalid.interval!.lines[0].line.outcome!)[0]!,
+	)[0]!.outcome[0] = {
 		type: "item",
 		subject: "item",
 		itemUid: "water",

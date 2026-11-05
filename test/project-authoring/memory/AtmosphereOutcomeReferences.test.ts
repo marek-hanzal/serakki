@@ -8,7 +8,7 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-// An unbound Item/Space Line must not smuggle a dangling saved assignment past core admission.
+// An Item or Space Reaction must not smuggle a dangling saved assignment past core admission.
 it("guards Atmosphere Outcome references in Item and Space Lines without clearing the explicit choice", async () => {
 	for (const owner of [
 		"item",
@@ -46,13 +46,33 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 			},
 		});
 		if (owner === "item")
-			source.items.water.lines = [
-				line,
+			source.items.water.reactions = [
+				{
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
+						{
+							line,
+							weight: 1,
+						},
+					],
+				},
 			];
 		else {
 			const room = source.spaces[0]!;
-			room.lines = [
-				line,
+			room.reactions = [
+				{
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
+						{
+							line,
+							weight: 1,
+						},
+					],
+				},
 			];
 			room.conditions = source.items.water.conditions;
 		}
@@ -78,8 +98,8 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 		};
 		const path =
 			owner === "item"
-				? "items.water.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
-				: "spaces.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
+				? "items.water.reactions.0.lines.0.line.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
+				: "spaces.0.reactions.0.lines.0.line.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
 		const diagnostics = validateConfigReferencesFn({
 			config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 			provenance: {

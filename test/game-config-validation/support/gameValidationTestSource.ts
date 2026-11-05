@@ -77,11 +77,9 @@ export const createProducerItem = ({
 		trigger: "open",
 		lifetime,
 		interval,
-		lines: lines ?? [],
 		production:
-			production ??
-			(lines === undefined
-				? {
+			lines === undefined
+				? (production ?? {
 						maxQueueSize: 1,
 						lines: [
 							{
@@ -95,8 +93,20 @@ export const createProducerItem = ({
 								ui: "default",
 							},
 						],
-					}
-				: undefined),
+					})
+				: {
+						maxQueueSize: production?.maxQueueSize ?? 1,
+						lines: [
+							...(production?.lines ?? []),
+							...lines.map((line, index) => ({
+								uid: `test:production:${index}`,
+								line,
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+							})),
+						],
+					},
 	});
 
 export const createOutput = (
@@ -138,7 +148,7 @@ export const createRootSource = ({
 	spaces = [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "initial",

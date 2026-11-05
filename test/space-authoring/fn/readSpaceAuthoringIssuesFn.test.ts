@@ -14,23 +14,34 @@ it("validates the addressed Space's exact local references without blocking an u
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-		lines: [
+		reactions: [
 			{
-				uid: "line:authored",
-				title: "Line",
-				input: [],
+				uid: "react",
+				title: "React",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						uid: "line:authored",
+						title: "Line",
+						input: [],
+					},
+				].map((line) => ({
+					line,
+					weight: 1,
+				})),
 			},
 		],
 	});
 	const peer = {
 		...candidate,
 		uid: "unfinished",
+		reactions: undefined,
 		interval: {
 			intervalMs: 100,
 			lines: [
 				{
 					line: {
-						...candidate.lines[0],
+						...candidate.reactions![0].lines[0].line,
 						uid: "line:unfinished",
 					},
 					weight: 1,
@@ -38,7 +49,6 @@ it("validates the addressed Space's exact local references without blocking an u
 				},
 			],
 		},
-		lines: [],
 	};
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -53,10 +63,20 @@ it("validates the addressed Space's exact local references without blocking an u
 		readSpaceAuthoringIssuesFn(
 			{
 				...candidate,
-				lines: [
+				reactions: [
 					{
-						...candidate.lines[0],
-						uid: peer.interval.lines[0].line.uid,
+						uid: "react",
+						title: "React",
+						conditionUid: "condition:daytime",
+						lines: [
+							{
+								...candidate.reactions![0].lines[0].line,
+								uid: peer.interval.lines[0].line.uid,
+							},
+						].map((line) => ({
+							line,
+							weight: 1,
+						})),
 					},
 				],
 			},
@@ -65,8 +85,11 @@ it("validates the addressed Space's exact local references without blocking an u
 	).toContainEqual(
 		expect.objectContaining({
 			path: [
+				"reactions",
+				0,
 				"lines",
 				0,
+				"line",
 				"uid",
 			],
 		}),
@@ -74,26 +97,36 @@ it("validates the addressed Space's exact local references without blocking an u
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
-			lines: [
+			reactions: [
 				{
-					...candidate.lines[0],
-					input: [
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
 						{
-							type: "counter",
-							target: {
-								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "water",
+							...candidate.reactions![0].lines[0].line,
+							input: [
+								{
+									type: "counter" as const,
+									target: {
+										type: "query" as const,
+										query: {
+											selector: {
+												type: "item" as const,
+												itemUid: "water",
+											},
+											distance: "any" as const,
+										},
 									},
-									distance: "any",
+									counterUid: "missing-counter",
+									cost: 1,
 								},
-							},
-							counterUid: "missing-counter",
-							cost: 1,
+							],
 						},
-					],
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
 				},
 			],
 			lifetime: {
@@ -101,7 +134,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				lines: [
 					{
 						line: {
-							...candidate.lines[0],
+							...candidate.reactions![0].lines[0].line,
 							uid: "line:lifetime",
 						},
 						available: "missing-condition",
@@ -121,8 +154,11 @@ it("validates the addressed Space's exact local references without blocking an u
 				"available",
 			],
 			[
+				"reactions",
+				0,
 				"lines",
 				0,
+				"line",
 				"input",
 				0,
 				"counterUid",

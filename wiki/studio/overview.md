@@ -13,7 +13,7 @@
 
 Leave Available unset and Inputs empty for this first test.
 
-> **A Line does not start itself.** Production owns its recipe. Timers, Reactions, and Apply / Receive select standalone Lines from **Logic → Lines**.
+> **A Line does not start itself.** Edit each recipe under its trigger in **Behavior**.
 
 ## Where to go next
 

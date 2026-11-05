@@ -34,7 +34,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		},
 	});
 	delete config.items.source.interactions;
-	config.items.source.lines = [];
+
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [

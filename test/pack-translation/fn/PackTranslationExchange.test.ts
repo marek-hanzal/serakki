@@ -273,7 +273,13 @@ describe("Serapack translation exchange", () => {
 				...canonical.items,
 				first: {
 					...first,
-					lines: first.lines.toReversed(),
+					production:
+						first.production === undefined
+							? undefined
+							: {
+									...first.production,
+									lines: first.production.lines.toReversed(),
+								},
 					conditions: first.conditions.map((condition) => ({
 						...condition,
 						ruleSets: condition.ruleSets.toReversed().map((ruleSet) => ({

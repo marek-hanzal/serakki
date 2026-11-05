@@ -1,3 +1,4 @@
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -14,7 +15,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	delete owner.interactions;
 	delete owner.lifetime;
 	delete owner.reactions;
-	owner.lines = [
+	const lines = [
 		{
 			...lineFn("a"),
 			outcome: {
@@ -61,12 +62,10 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	];
 	owner.interval = {
 		intervalMs: 100,
-		lines: [
-			{
-				line: owner.lines.shift()!,
-				weight: 1,
-			},
-		],
+		lines: lines.map((line) => ({
+			line: LineSchema.parse(line),
+			weight: 1,
+		})),
 	};
 	const config = prepareGameConfigFn(source);
 	const facts = compileGraphFactsFn(config);
@@ -100,8 +99,10 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	expect(weighted?.source).toEqual([
 		"items",
 		"source",
+		"interval",
 		"lines",
-		0,
+		1,
+		"line",
 		"outcome",
 		"sets",
 		0,
@@ -122,8 +123,10 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		[
 			"items",
 			"source",
+			"interval",
 			"lines",
-			0,
+			1,
+			"line",
 			"outcome",
 			"sets",
 			0,

@@ -58,7 +58,6 @@ const definitionFn = (id: string) => ({
 		scale: 1,
 		materialUid: id,
 	},
-	lines: [],
 });
 const definitions = {
 	uid: "owner",
@@ -181,7 +180,7 @@ export const configFn = (
 				counters,
 				...timeConditions,
 				...definitionFn("owner"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

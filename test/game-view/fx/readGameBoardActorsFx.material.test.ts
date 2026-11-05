@@ -17,7 +17,7 @@ it("selects each live face in priority order from committed facts without changi
 		...studioTestConfig.items.water,
 		ui: "detail",
 		trigger: "open",
-		lines: [],
+
 		production: undefined,
 		artwork: {
 			materialUid: "base",

@@ -20,7 +20,6 @@ const simpleItem = ({ id }: { id: string }) =>
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
 	});
 
 const blueprintItem = ({
@@ -46,7 +45,7 @@ const blueprintItem = ({
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [

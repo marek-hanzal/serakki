@@ -14,7 +14,7 @@ export const searchProjectFn = () => {
 	]);
 	requireConfigItem(project.config, "A").title = "Beagle Puppy";
 	requireConfigItem(project.config, "B").title = "Bio-Waste";
-	requireConfigItem(project.config, "A").lines = [];
+
 	requireConfigItem(project.config, "A").production = {
 		maxQueueSize: 1,
 		lines: [

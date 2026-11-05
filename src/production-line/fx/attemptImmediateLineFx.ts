@@ -7,6 +7,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { selectImmediateLineFx } from "./selectImmediateLineFx";
@@ -38,9 +39,7 @@ export namespace attemptImmediateLineFx {
 				readonly spaceExecution?: never;
 		  }
 		| {
-				readonly definitions: ConditionDefinitions & {
-					readonly lines: readonly LineSchema.Type[];
-				};
+				readonly definitions: ConditionDefinitions & readSpaceLineEntriesFn.Owner;
 				readonly subjectItemId?: never;
 				readonly subject?: never;
 				readonly spaceExecution: SpaceExecutionIdentity;

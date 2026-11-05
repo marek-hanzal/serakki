@@ -76,36 +76,42 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 					],
 				},
-				lines: [
-					...[
-						{
-							...createLine({
-								uid: "line:water",
-							}),
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										available: "outcome-only",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-														available: "has-water",
-													},
-												],
-											},
-										],
-									},
-								],
+				interval: {
+					intervalMs: 100,
+					lines: [
+						...[
+							{
+								...createLine({
+									uid: "line:water",
+								}),
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											available: "outcome-only",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															available: "has-water",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
-						},
-					],
-				],
+						],
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
+				},
 				interactions: [
 					{
 						uid: "interaction:4551bc04345cdc344e262198",
@@ -246,6 +252,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		...structuredClone(config.items.water),
 		uid: "observer",
 		title: "Observer",
+		interval: undefined,
 		artwork: {
 			...config.items.water.artwork,
 			alternatives: config.items.water.artwork.alternatives?.map((alternative) => ({
@@ -310,7 +317,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			},
 		],
 		groups: undefined,
-		lines: [],
+
 		production: undefined,
 		interactions: undefined,
 	};
@@ -405,10 +412,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			linePatch: {
 				outcome: {
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
-						...set,
-						available: "missing-condition",
-					})),
+					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].line.outcome).map(
+						(set) => ({
+							...set,
+							available: "missing-condition",
+						}),
+					),
 				},
 			},
 			path: "outcome.sets.0.available",
@@ -417,16 +426,18 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			linePatch: {
 				outcome: {
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
-						...set,
-						roll: readOutcomeRollsFn(set).map((roll) => ({
-							...roll,
-							outcome: roll.outcome.map((outcome) => ({
-								...outcome,
-								available: "missing-condition",
+					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].line.outcome).map(
+						(set) => ({
+							...set,
+							roll: readOutcomeRollsFn(set).map((roll) => ({
+								...roll,
+								outcome: roll.outcome.map((outcome) => ({
+									...outcome,
+									available: "missing-condition",
+								})),
 							})),
-						})),
-					})),
+						}),
+					),
 				},
 			},
 			path: "outcome.sets.0.roll.0.outcome.0.available",
@@ -439,17 +450,22 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					expectedRevision: created.revision,
 					item: {
 						...config.items.water,
-						lines: [
-							LineSchema.parse({
-								...config.items.water.lines[0],
-								...linePatch,
-							}),
-							...config.items.water.lines.slice(1),
-						],
+						interval: {
+							...config.items.water.interval!,
+							lines: [
+								{
+									weight: 1,
+									line: LineSchema.parse({
+										...config.items.water.interval!.lines[0].line,
+										...linePatch,
+									}),
+								},
+							],
+						},
 					},
 				}),
 			),
-		).rejects.toThrow(`items.water.lines.0.${path}`);
+		).rejects.toThrow(`items.water.interval.lines.0.line.${path}`);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

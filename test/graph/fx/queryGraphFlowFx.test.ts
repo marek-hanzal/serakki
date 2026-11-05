@@ -66,28 +66,37 @@ it("keeps each production input bound to its own outputs and never follows owner
 					},
 				],
 
-				lines: [
-					lineFn("recycle", {
-						input: [
-							materialFn("raw"),
-						],
-						outcome: outputFn("scrap"),
-					}),
-					lineFn("smelt", {
-						input: [
-							materialFn("fuel"),
-						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									...outputFn("product").sets[0],
-									available: "marker-condition",
-								},
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("recycle", {
+							input: [
+								materialFn("raw"),
 							],
-						},
-					}),
-				],
+							outcome: outputFn("scrap"),
+						}),
+						lineFn("smelt", {
+							input: [
+								materialFn("fuel"),
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...outputFn("product").sets[0],
+										available: "marker-condition",
+									},
+								],
+							},
+						}),
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 			}),
 			raw: itemFn("raw"),
 			scrap: itemFn("scrap"),
@@ -124,7 +133,13 @@ it("keeps each production input bound to its own outputs and never follows owner
 	const consumed = await readFn(index, "item:raw", "item:scrap");
 	expect(consumed.flows[0].steps).toHaveLength(1);
 	expect(consumed.flows[0].steps[0]).toMatchObject({
-		operationId: '["line","recycle"]',
+		operationId: JSON.stringify([
+			"line-execution",
+			JSON.stringify([
+				"production",
+				"recycle",
+			]),
+		]),
 		evidence: {
 			fromRole: "input",
 			participants: [
@@ -156,7 +171,6 @@ it("keeps each production input bound to its own outputs and never follows owner
 it("follows interaction replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
-			lines: [],
 			interactions: [
 				{
 					uid: "interaction:045b153df4c09550c2f23ad4",
@@ -229,7 +243,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		unlit: itemFn("unlit"),
 		lit: itemFn("lit", {
-			lines: [],
 			lifetime: {
 				durationMs: 1000,
 				lines: [
@@ -242,7 +255,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
-			lines: [],
 			interactions: [
 				{
 					uid: "interaction:40bda70f6b034c4349e77a9b",
@@ -416,28 +428,31 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					},
 				],
 			},
-			lines: [
-				expiryLineFn("A-expiry", outputFn("B")),
-				lineFn("parallel", {
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								roll: [
-									chanceFn(0),
-									chanceFn(0.25),
-								],
-							},
-						],
-					},
-				}),
-			],
-			lifetime: {
-				durationMs: 1000,
-			},
 			interval: {
 				intervalMs: 1000,
+				lines: [
+					expiryLineFn("A-expiry", outputFn("B")),
+					lineFn("parallel", {
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										chanceFn(0),
+										chanceFn(0.25),
+									],
+								},
+							],
+						},
+					}),
+				].map((line) => ({
+					line,
+					weight: 1,
+				})),
+			},
+			lifetime: {
+				durationMs: 1000,
 			},
 		}),
 		B: itemFn("B"),
@@ -447,7 +462,17 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 	const result = await readFn(index, "item:A", "item:B");
 	expect(result.flows).toHaveLength(3);
 	expect(
-		result.flows.filter((flow) => flow.steps[0].operationId === '["line","parallel"]'),
+		result.flows.filter(
+			(flow) =>
+				flow.steps[0].operationId ===
+				JSON.stringify([
+					"line-execution",
+					JSON.stringify([
+						"interval",
+						"parallel",
+					]),
+				]),
+		),
 	).toHaveLength(2);
 	// Returned projections must not retain aliases into the reusable snapshot.
 	Reflect.apply(Array.prototype.push, result.flows[0].steps[0].evidence.participants, [
@@ -464,21 +489,39 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 it("reports incomplete absence and omitted alternatives under operation depth, expansion and result budgets", async () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				lineFn("ab", {
-					outcome: outputFn("B"),
-				}),
-				lineFn("ab2", {
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ab", {
+						outcome: outputFn("B"),
+					}),
+					lineFn("ab2", {
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					uid: line.uid,
+					line,
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B", {
-			lines: [
-				lineFn("bc", {
-					outcome: outputFn("C"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("bc", {
+						outcome: outputFn("C"),
+					}),
+				].map((line) => ({
+					uid: line.uid,
+					line,
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+				})),
+			},
 		}),
 		C: itemFn("C"),
 	});

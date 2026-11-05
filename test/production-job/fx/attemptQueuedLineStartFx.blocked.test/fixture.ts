@@ -75,7 +75,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			forge: {
 				...timeConditions,
 				...forge,
-				lines: [],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [

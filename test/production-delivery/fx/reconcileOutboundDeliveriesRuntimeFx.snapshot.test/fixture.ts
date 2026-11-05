@@ -25,7 +25,6 @@ export const producer = {
 				},
 			],
 		},
-		lines: [],
 	},
 } satisfies RuntimeItemSchema.Type;
 

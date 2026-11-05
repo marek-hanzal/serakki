@@ -1,4 +1,3 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
@@ -9,17 +8,14 @@ import { isMatching, P } from "ts-pattern";
 export namespace createInteractionTestConfig {
 	export interface Binding {
 		readonly rule: InteractionSchema.Type;
-		readonly lines: readonly LineSchema.Type[];
 	}
 }
 
 const simpleItem = ({
 	id,
 	interactions,
-	lines = [],
 }: {
 	id: string;
-	lines?: readonly LineSchema.Type[];
 	interactions?: readonly [
 		InteractionSchema.Type,
 		...InteractionSchema.Type[],
@@ -28,7 +24,6 @@ const simpleItem = ({
 	ui: "simple-production",
 	trigger: "open",
 	...timeConditions,
-	lines,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -46,9 +41,7 @@ export const createInteractionTestConfig = ({
 		height: 2,
 	},
 	rule,
-	lines = [],
 }: {
-	lines?: readonly LineSchema.Type[];
 	board?: {
 		width: number;
 		height: number;
@@ -100,7 +93,6 @@ export const createInteractionTestConfig = ({
 		items: {
 			source: simpleItem({
 				id: "source",
-				lines,
 
 				interactions: isMatching(
 					{

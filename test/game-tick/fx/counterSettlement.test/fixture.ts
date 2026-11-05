@@ -94,7 +94,6 @@ const influencedItemFn = (
 
 export const createCounterSettlementConfigFn = () => {
 	const base = createInteractionTestConfig({
-		lines: [],
 		rule: {
 			uid: "interaction:143cd2ad8aa535dcbb4bd3fe",
 			on: "apply" as const,
@@ -141,7 +140,7 @@ export const createCounterSettlementConfigFn = () => {
 			...base.items,
 			source: {
 				...influencedItemFn(base.items.source, "target", 8, 3),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

@@ -85,7 +85,7 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "outer",
 			}),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -116,7 +116,7 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -142,21 +142,18 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "payload",
 			}),
-			lines: [],
 		},
 		material: {
 			...timeConditions,
 			...baseItem({
 				id: "material",
 			}),
-			lines: [],
 		},
 		blocker: {
 			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),
-			lines: [],
 		},
 	},
 	spaces: [

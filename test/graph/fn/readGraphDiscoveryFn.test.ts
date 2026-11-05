@@ -76,8 +76,9 @@ const factsFn = (count: number) =>
 			configFn({
 				A: itemFn("A", {
 					title: "Puppy",
-					lines: [
-						...[
+					production: {
+						maxQueueSize: 1,
+						lines: [
 							lineFn("line", {
 								description: "large authored prose ".repeat(count),
 								input: [
@@ -98,8 +99,14 @@ const factsFn = (count: number) =>
 									],
 								},
 							}),
-						],
-					],
+						].map((line) => ({
+							uid: line.uid,
+							line,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+						})),
+					},
 					interactions: [
 						{
 							uid: "interaction:412b3e33699ab0e2d1dcaba2",
@@ -212,7 +219,6 @@ describe("compact graph discovery", () => {
 			prepareGameConfigFn(
 				configFn({
 					A: itemFn("A", {
-						lines: [],
 						title: "Portal",
 						interactions: [
 							{

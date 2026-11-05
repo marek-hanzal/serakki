@@ -62,7 +62,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 		tree: {
 			ui: "simple-production",
@@ -76,7 +75,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
-			lines: [],
 		},
 	},
 	spaces: [

@@ -9,7 +9,7 @@ export namespace readItemLineUsesFn {
 	}
 }
 
-/** Resolves each consumer's immutable recipe reference without sharing its runtime bucket. */
+/** Projects each consumer's owned recipe without sharing its runtime bucket. */
 export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 	const executions: ItemLineUse[] = [];
 	for (const { line, ...production } of item.production?.lines ?? []) {
@@ -75,9 +75,8 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		}
 	}
 	for (const reaction of item.reactions ?? []) {
-		for (const { lineUid, weight, available } of reaction.lines) {
-			const line = item.lines.find(({ uid }) => uid === lineUid);
-			if (line === undefined) continue;
+		for (const { line, weight, available } of reaction.lines) {
+			const lineUid = line.uid;
 			executions.push({
 				...line,
 				uid: readItemLineUseUidFn({

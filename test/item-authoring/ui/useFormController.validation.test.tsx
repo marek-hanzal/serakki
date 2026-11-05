@@ -30,7 +30,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("lines[0].outcome", {
+		readFn().form.setFieldValue("reactions[0].lines[0].line.outcome", {
 			type: "roll-set",
 			sets: [
 				{
@@ -46,7 +46,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
-		readFn().form.setFieldValue("lines[0].outcome", {
+		readFn().form.setFieldValue("reactions[0].lines[0].line.outcome", {
 			type: "sequence",
 			outcome: [
 				{
@@ -60,8 +60,11 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(readFn().validationIssues).toContainEqual(
 		expect.objectContaining({
 			path: [
+				"reactions",
+				0,
 				"lines",
 				0,
+				"line",
 				"outcome",
 				"outcome",
 				0,
@@ -70,7 +73,9 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("lines[0].outcome", undefined));
+	await act(async () =>
+		readFn().form.setFieldValue("reactions[0].lines[0].line.outcome", undefined),
+	);
 	expect(readFn().form.state.isValid).toBe(true);
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
@@ -209,7 +214,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(request?.expectedRevision).toBe(1);
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
-	expect(saved.lines[0]?.uid).toBe("own-line");
+	expect(saved.reactions?.[0].lines[0].line.uid).toBe("own-line");
 	expect(saved.interactions).toEqual([
 		{
 			uid: "apply",
@@ -251,15 +256,25 @@ it("revalidates line ownership on same-marker config publication without losing 
 	await fixture.changeTitleFn("");
 	await act(async () => readFn().saveFn());
 	await fixture.changeTitleFn("Unsaved local title");
-	await act(async () => readFn().form.setFieldValue("lines[0].uid", "local-line"));
+	await act(async () =>
+		readFn().form.setFieldValue("reactions[0].lines[0].line.uid", "local-line"),
+	);
 	expect(readFn().validationIssues).toEqual([]);
 	const other = ItemSchema.parse({
 		...fixture.item,
 		uid: "other",
-		lines: [
+		reactions: [
 			{
-				...fixture.item.lines[0],
-				uid: "local-line",
+				...fixture.item.reactions![0],
+				lines: [
+					{
+						weight: 1,
+						line: {
+							...fixture.item.reactions![0].lines[0].line,
+							uid: "local-line",
+						},
+					},
+				],
 			},
 		],
 	});
@@ -278,8 +293,11 @@ it("revalidates line ownership on same-marker config publication without losing 
 	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues).toContainEqual({
 		path: [
+			"reactions",
+			0,
 			"lines",
 			0,
+			"line",
 			"uid",
 		],
 		message: "Line UID is already owned by another Item or Space.",

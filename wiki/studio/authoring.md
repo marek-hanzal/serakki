@@ -6,7 +6,7 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 
 1. Open **Items**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → Artwork**.
-3. Use **Logic** for requirements, values, and reusable Lines.
+3. Use **Logic** for requirements and values.
 4. Use **Behavior** for Apply / Receive rules, Production, timers, and Reactions.
 5. **Save** before testing.
 

@@ -110,7 +110,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 		"producer:trader": {
 			...timeConditions,
 			...base("producer:trader"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -170,12 +170,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 		"item:material": {
 			...timeConditions,
 			...base("item:material"),
-			lines: [],
 		},
 		"item:gift": {
 			...timeConditions,
 			...base("item:gift"),
-			lines: [],
 		},
 	},
 	spaces: [

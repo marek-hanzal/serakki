@@ -48,7 +48,7 @@ const producerItem = ({
 		id,
 	}),
 	interactions,
-	lines: [],
+
 	production: {
 		maxQueueSize: 2,
 		lines: [
@@ -198,7 +198,6 @@ const createLifecycleConfig = ({
 					interactions: [
 						interactions,
 					],
-					lines: [],
 				},
 	);
 	const target = match({
@@ -222,7 +221,6 @@ const createLifecycleConfig = ({
 				...baseItem({
 					id: "target",
 				}),
-				lines: [],
 			}),
 		)
 		.otherwise(({ targetDurationMs: durationMs }) => ({
@@ -286,7 +284,6 @@ const createLifecycleConfig = ({
 							...baseItem({
 								id: "result",
 							}),
-							lines: [],
 						}
 					: {
 							...baseItem({
@@ -302,7 +299,6 @@ const createLifecycleConfig = ({
 				...baseItem({
 					id: "material",
 				}),
-				lines: [],
 			},
 			owner: producerItem({
 				id: "owner",

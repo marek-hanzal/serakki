@@ -29,7 +29,7 @@ const config = GameConfigSchema.parse({
 			...timeConditions,
 			...base.items.forge,
 			trigger: "default-production",
-			lines: [],
+
 			production: {
 				maxQueueSize: 4,
 				lines: [

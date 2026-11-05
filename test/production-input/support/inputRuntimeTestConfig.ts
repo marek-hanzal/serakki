@@ -61,7 +61,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "workshop",
 			}),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -97,14 +97,12 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "water",
 			}),
-			lines: [],
 		},
 		stone: {
 			...timeConditions,
 			...baseItem({
 				id: "stone",
 			}),
-			lines: [],
 		},
 	},
 	spaces: [

@@ -48,11 +48,14 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 		match(suffix)
 			.with(
 				[
+					"reactions",
+					P.number,
 					"lines",
 					P.number,
+					"line",
 					...P.array(),
 				],
-				([, index]) => item.lines[index],
+				([, reactionIndex, , index]) => item.reactions?.[reactionIndex]?.lines[index]?.line,
 			)
 			.with(
 				[
@@ -100,6 +103,10 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			search={{
 				lineUid: line?.uid,
 				productionUid: production?.uid,
+				reactionUid:
+					suffix[0] === "reactions" && typeof suffix[1] === "number"
+						? item.reactions?.[suffix[1]]?.uid
+						: undefined,
 				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
 				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
 				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,

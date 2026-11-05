@@ -30,7 +30,6 @@ const definitionFn = (uid: string) =>
 			scale: 1,
 			materialUid: `artwork:${uid}`,
 		},
-		lines: [],
 	});
 export const water = definitionFn("water");
 export const ownerDefinition = definitionFn("owner");

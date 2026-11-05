@@ -22,7 +22,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 			},
 			stone: {
 				...configInput.items.stone,
-				lines: [],
+
 				interactions: [
 					{
 						uid: "not-this-item",

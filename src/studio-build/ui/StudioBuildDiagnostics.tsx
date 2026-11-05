@@ -81,9 +81,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionId | undefined => {
 	return match(diagnostic.code)
 		.returnType<SectionId | undefined>()
-		.with("line:duplicate-uid", () => {
-			return "lines";
-		})
 		.with("production:multiple-selections", () => {
 			return "production";
 		})

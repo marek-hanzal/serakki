@@ -24,7 +24,6 @@ const simpleItem = (id: string) => ({
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
 	},
-	lines: [],
 });
 
 const outcome = (itemId: string) => ({
@@ -86,7 +85,7 @@ const producer = ({
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
 	},
-	lines: [],
+
 	production: {
 		maxQueueSize: 4,
 		lines: [

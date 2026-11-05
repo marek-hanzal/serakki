@@ -27,7 +27,7 @@ export const createConfigFn = (
 			forge: {
 				...timeConditions,
 				...base.items.forge,
-				lines: [],
+
 				production: {
 					maxQueueSize,
 					lines: [

@@ -44,7 +44,7 @@ const lampAvailability = {
 };
 ```
 
-Persist only the Condition, including its embedded RuleSets, in the owning Item’s local Conditions array, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Omit `visible` on the Production bindings for unrestricted presentation, retaining their UIDs, Line references and durations.
+Persist only the Condition, including its embedded RuleSets, in the owning Item’s local Conditions array, retaining peer definitions. Set `available` to the UID of `lampAvailability` on the Production. Omit `visible` for unrestricted presentation. Retain the Production UID, recipe and duration.
 
 Outcome sets and individual Outcomes may reference one optional `available` Condition UID. Set availability runs before weighted selection; leaf availability runs after the roll succeeds. A rejected leaf is discarded without rerolling. Omission means available without evaluating a Condition. Referenced Conditions use the operation's pinned Runtime and captured origin. Lifetime and Interval have no inline rules or enable flags; their candidate Lines carry availability.
 

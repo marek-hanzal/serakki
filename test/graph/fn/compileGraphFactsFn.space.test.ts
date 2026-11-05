@@ -103,8 +103,11 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 		source: [
 			"spaces",
 			0,
+			"reactions",
+			0,
 			"lines",
 			0,
+			"line",
 		],
 		executionSource: [
 			"spaces",

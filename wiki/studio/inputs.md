@@ -4,7 +4,7 @@
 
 ## Choose the requirement
 
-Open the recipe’s **Inputs → +** in **Behavior → Production**, or open a standalone definition through **Logic → Lines → your Line**.
+Open **Inputs → +** on the recipe under its trigger in **Behavior**.
 
 | Input | What happens | Example |
 | --- | --- | --- |

@@ -46,9 +46,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			lines: [
-				...queuedInputTestConfig.items.workshop.lines,
-			],
 		},
 	},
 });

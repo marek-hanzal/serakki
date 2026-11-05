@@ -87,7 +87,6 @@ export const createReactionConfigFn = ({
 	height?: number;
 } = {}) => {
 	const base = createInteractionTestConfig({
-		lines: [],
 		board: {
 			width,
 			height,
@@ -173,16 +172,7 @@ export const createReactionConfigFn = ({
 			...timeConditions.conditions,
 			sensor.condition,
 		],
-		lines: [
-			{
-				uid: "react",
-				title: "React",
-				input: [],
-				outcome: outcomeTableFn([
-					addCounterFn("hits"),
-				]),
-			},
-		],
+
 		reactions: [
 			{
 				uid: "watch",
@@ -190,7 +180,14 @@ export const createReactionConfigFn = ({
 				conditionUid: "sensor",
 				lines: [
 					{
-						lineUid: "react",
+						line: {
+							uid: "react",
+							title: "React",
+							input: [],
+							outcome: outcomeTableFn([
+								addCounterFn("hits"),
+							]),
+						},
 						weight: 1,
 					},
 				],
@@ -292,51 +289,48 @@ export const createReactionChanceConfigFn = () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "react",
+								line: {
+									uid: "react",
+									title: "Reshape",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 0.5,
+														outcome: [
+															{
+																subject: "item" as const,
+																type: "item",
+																itemUid: "output",
+																quantity: {
+																	min: 1,
+																	max: 1,
+																},
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "home",
+																},
+																position: {
+																	x: 0,
+																	y: 0,
+																},
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
-					},
-				],
-				lines: [
-					{
-						uid: "react",
-						title: "Reshape",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 0.5,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "output",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "home",
-													},
-													position: {
-														x: 0,
-														y: 0,
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
 					},
 				],
 			},
@@ -411,7 +405,6 @@ export const createReactionChanceConfigFn = () => {
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 	});
@@ -425,49 +418,6 @@ export const createReactionInputsConfigFn = () => {
 				...timeConditions.conditions,
 				sensor.condition,
 			],
-			lines: [
-				{
-					uid: "react",
-					title: "React",
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 3,
-						},
-						{
-							type: "materials",
-							mode: "consume",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "target",
-								},
-								distance: "any",
-							},
-						},
-						{
-							type: "materials",
-							mode: "reserve",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "target",
-								},
-								distance: "close",
-							},
-						},
-					],
-					outcome: outcomeTableFn([
-						addCounterFn("hits"),
-					]),
-				},
-			],
 		},
 	});
 	const owner = config.items.source;
@@ -477,26 +427,6 @@ export const createReactionInputsConfigFn = () => {
 			...config.items,
 			source: {
 				...owner,
-				lines: [
-					...owner.lines,
-					{
-						uid: "unaffordable",
-						title: "Unaffordable alternative",
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 11,
-							},
-						],
-						outcome: outcomeTableFn([
-							addCounterFn("hits", 99),
-						]),
-					},
-				],
 				reactions: [
 					{
 						uid: "watch",
@@ -504,11 +434,67 @@ export const createReactionInputsConfigFn = () => {
 						conditionUid: "sensor",
 						lines: [
 							{
-								lineUid: "react",
+								line: {
+									uid: "react",
+									title: "React",
+									input: [
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "energy",
+											cost: 3,
+										},
+										{
+											type: "materials",
+											mode: "consume",
+											quantity: 1,
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "target",
+												},
+												distance: "any",
+											},
+										},
+										{
+											type: "materials",
+											mode: "reserve",
+											quantity: 1,
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "target",
+												},
+												distance: "close",
+											},
+										},
+									],
+									outcome: outcomeTableFn([
+										addCounterFn("hits"),
+									]),
+								},
 								weight: 1,
 							},
 							{
-								lineUid: "unaffordable",
+								line: {
+									uid: "unaffordable",
+									title: "Unaffordable alternative",
+									input: [
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "energy",
+											cost: 11,
+										},
+									],
+									outcome: outcomeTableFn([
+										addCounterFn("hits", 99),
+									]),
+								},
 								weight: 999,
 							},
 						],
@@ -531,51 +517,48 @@ export const createReactionBlockedConfigFn = () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "react",
+							line: {
+								uid: "react",
+								title: "React",
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										cost: 3,
+									},
+									{
+										type: "materials",
+										mode: "consume",
+										quantity: 1,
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "target",
+											},
+											distance: "any",
+										},
+									},
+								],
+								outcome: outcomeTableFn([
+									addCounterFn("hits"),
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "output",
+										placement: "drop",
+										quantity: {
+											min: 2,
+											max: 2,
+										},
+									},
+								]),
+							},
 							weight: 1,
 						},
 					],
-				},
-			],
-			lines: [
-				{
-					uid: "react",
-					title: "React",
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 3,
-						},
-						{
-							type: "materials",
-							mode: "consume",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "target",
-								},
-								distance: "any",
-							},
-						},
-					],
-					outcome: outcomeTableFn([
-						addCounterFn("hits"),
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "output",
-							placement: "drop",
-							quantity: {
-								min: 2,
-								max: 2,
-							},
-						},
-					]),
 				},
 			],
 		},
@@ -587,14 +570,6 @@ export const createReactionBlockedConfigFn = () => {
 			...config.items,
 			source: {
 				...owner,
-				lines: [
-					...owner.lines,
-					{
-						uid: "safe",
-						title: "Safe alternative",
-						input: [],
-					},
-				],
 				reactions: [
 					{
 						uid: "watch",
@@ -602,11 +577,56 @@ export const createReactionBlockedConfigFn = () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "react",
+								line: {
+									...{
+										uid: "react",
+										title: "React",
+										input: [
+											{
+												type: "counter",
+												target: {
+													type: "self",
+												},
+												counterUid: "energy",
+												cost: 3,
+											},
+											{
+												type: "materials",
+												mode: "consume",
+												quantity: 1,
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "target",
+													},
+													distance: "any",
+												},
+											},
+										],
+										outcome: outcomeTableFn([
+											addCounterFn("hits"),
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "output",
+												placement: "drop",
+												quantity: {
+													min: 2,
+													max: 2,
+												},
+											},
+										]),
+									},
+									uid: "react:watch",
+								},
 								weight: 999,
 							},
 							{
-								lineUid: "safe",
+								line: {
+									uid: "safe",
+									title: "Safe alternative",
+									input: [],
+								},
 								weight: 1,
 							},
 						],
@@ -636,33 +656,7 @@ export const createReactionCycleConfigFn = () => {
 				low.condition,
 				high.condition,
 			],
-			lines: [
-				{
-					uid: "up",
-					title: "Up",
-					input: [],
-					outcome: outcomeTableFn([
-						addCounterFn("energy"),
-					]),
-				},
-				{
-					uid: "down",
-					title: "Down",
-					input: [],
-					outcome: outcomeTableFn([
-						{
-							...addCounterFn("energy"),
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							operation: "subtract",
-							amount: 1,
-						},
-					]),
-				},
-			],
+
 			reactions: [
 				{
 					uid: "up",
@@ -670,7 +664,14 @@ export const createReactionCycleConfigFn = () => {
 					conditionUid: "low",
 					lines: [
 						{
-							lineUid: "up",
+							line: {
+								uid: "up",
+								title: "Up",
+								input: [],
+								outcome: outcomeTableFn([
+									addCounterFn("energy"),
+								]),
+							},
 							weight: 1,
 						},
 					],
@@ -681,7 +682,23 @@ export const createReactionCycleConfigFn = () => {
 					conditionUid: "high",
 					lines: [
 						{
-							lineUid: "down",
+							line: {
+								uid: "down",
+								title: "Down",
+								input: [],
+								outcome: outcomeTableFn([
+									{
+										...addCounterFn("energy"),
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										operation: "subtract",
+										amount: 1,
+									},
+								]),
+							},
 							weight: 1,
 						},
 					],
@@ -719,32 +736,36 @@ export const createTickReactionConfigFn = () => {
 				...timeConditions.conditions,
 				active.condition,
 			],
-			lines: [
-				{
-					uid: "react",
-					title: "React",
-					input: [],
-					outcome: outcomeTableFn([
-						addCounterFn("hits"),
-						{
-							type: "counter",
-							counterUid: "energy",
-							amount: 1,
-							operation: "add",
-							target: {
-								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "target",
+			reactions: (actor.reactions ?? []).map((reaction) => ({
+				...reaction,
+				lines: reaction.lines.map((candidate) => ({
+					...candidate,
+					line: {
+						uid: "react",
+						title: "React",
+						input: [],
+						outcome: outcomeTableFn([
+							addCounterFn("hits"),
+							{
+								type: "counter",
+								counterUid: "energy",
+								amount: 1,
+								operation: "add",
+								target: {
+									type: "query",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "target",
+										},
+										distance: "any",
 									},
-									distance: "any",
 								},
 							},
-						},
-					]),
-				},
-			],
+						]),
+					},
+				})),
+			})),
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -814,46 +835,28 @@ export const createTickReactionConfigFn = () => {
 			...config.items,
 			target: {
 				...target,
-				lines: target.lines.map((line) => ({
-					...line,
-					uid: "target:" + line.uid,
-				})),
 				reactions: target.reactions?.map((reaction) => ({
 					...reaction,
 					lines: reaction.lines.map((reference) => ({
 						...reference,
-						lineUid: "target:" + reference.lineUid,
+						line: {
+							...reference.line,
+							uid: "target:" + reference.line.uid,
+						},
 					})),
 				})),
 			},
 			result: {
 				...result,
-				lines: [
-					...result.lines.map((line) => ({
-						...line,
-						uid: "result:" + line.uid,
-					})),
-					{
-						uid: "result:pending",
-						title: "Pending",
-						input: [
-							{
-								type: "counter",
-								counterUid: "energy",
-								target: {
-									type: "self",
-								},
-								cost: 11,
-							},
-						],
-					},
-				],
 				reactions: [
 					...(result.reactions ?? []).map((reaction) => ({
 						...reaction,
 						lines: reaction.lines.map((reference) => ({
 							...reference,
-							lineUid: "result:" + reference.lineUid,
+							line: {
+								...reference.line,
+								uid: "result:" + reference.line.uid,
+							},
 						})),
 					})),
 					{
@@ -862,7 +865,20 @@ export const createTickReactionConfigFn = () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "result:pending",
+								line: {
+									uid: "result:pending",
+									title: "Pending",
+									input: [
+										{
+											type: "counter",
+											counterUid: "energy",
+											target: {
+												type: "self",
+											},
+											cost: 11,
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
@@ -884,7 +900,7 @@ export const createInvalidReactionCounterConfigFn = () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "react",
+							line: actor.reactions![0].lines[0].line,
 							weight: 1,
 						},
 					],

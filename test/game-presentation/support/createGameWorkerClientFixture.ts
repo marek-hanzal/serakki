@@ -10,6 +10,7 @@ export const createDetailProjectionFn = (
 	itemId?: string,
 ): GameViewSchema.Detail => ({
 	watchId: 1,
+	lines: [],
 	target:
 		itemId === undefined
 			? {
@@ -26,7 +27,7 @@ export const createDetailProjectionFn = (
 	defaultExecutionUid: null,
 	defaultLine: null,
 	canMake: false,
-	lines: [],
+
 	reactions: [],
 });
 

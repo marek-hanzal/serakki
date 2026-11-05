@@ -120,7 +120,7 @@ const config = GameConfigSchema.parse({
 		"producer:converter": {
 			...timeConditions,
 			...base("producer:converter"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -137,7 +137,7 @@ const config = GameConfigSchema.parse({
 		"producer:inner": {
 			...timeConditions,
 			...base("producer:inner"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -154,7 +154,7 @@ const config = GameConfigSchema.parse({
 		"producer:middle": {
 			...timeConditions,
 			...base("producer:middle"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -171,12 +171,10 @@ const config = GameConfigSchema.parse({
 		"item:payload": {
 			...timeConditions,
 			...base("item:payload"),
-			lines: [],
 		},
 		"item:product": {
 			...timeConditions,
 			...base("item:product"),
-			lines: [],
 		},
 	},
 	spaces: [

@@ -83,7 +83,10 @@ export const ProductionBindingDetail = ({
 			<ProductionLineDetail
 				item={item}
 				line={line}
-				productionUid={production.uid}
+				target={{
+					sectionId: "production",
+					productionUid: production.uid,
+				}}
 			/>
 		</div>
 	);

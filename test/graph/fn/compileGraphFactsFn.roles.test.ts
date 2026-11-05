@@ -23,7 +23,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 			from,
 			to,
 			kind,
-			source.slice(4),
+			source.slice(6),
 		]),
 	).toEqual(
 		expect.arrayContaining([

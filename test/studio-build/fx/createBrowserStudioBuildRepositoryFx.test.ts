@@ -53,8 +53,12 @@ describe("browser Studio Build preparation", () => {
 		);
 		const { resources: nativeResources, ...nativePack } = native.pack;
 		expect(artifact.pack).toEqual(nativePack);
-		expect(artifact.pack.config.items.water.lines[0].outcome?.type).toBe("sequence");
-		expect(artifact.pack.config.spaces[0].lines[0].outcome?.type).toBe("sequence");
+		expect(artifact.pack.config.items.water.reactions![0].lines[0].line.outcome?.type).toBe(
+			"sequence",
+		);
+		expect(artifact.pack.config.spaces[0].reactions![0].lines[0].line.outcome?.type).toBe(
+			"sequence",
+		);
 		expect(JSON.stringify(serializeProjectSnapshotFn(fixture.project, []))).toBe(authored);
 		expect(native.source).toBe(authored);
 		expect(artifact.resources).toEqual([
@@ -115,7 +119,7 @@ describe("browser Studio Build preparation", () => {
 	it("rejects semantic and typed resource errors through the canonical compiler before preparing an artifact", async () => {
 		const fixture = createBuildFixtureFn();
 		const authoredConfig = serializeGameConfigFn(fixture.project.config);
-		const outcome = authoredConfig.items.water.lines[0].outcome;
+		const outcome = authoredConfig.items.water.reactions![0].lines[0].line.outcome;
 		if (outcome?.type !== "roll-set" || outcome.sets[0].type !== "roll")
 			throw new Error("Expected unoptimized source Rolls.");
 		const leaf = outcome.sets[0].roll[0].outcome[0];
@@ -158,8 +162,11 @@ describe("browser Studio Build preparation", () => {
 					path: [
 						"items",
 						"water",
+						"reactions",
+						0,
 						"lines",
 						0,
+						"line",
 						"outcome",
 						"sets",
 						0,

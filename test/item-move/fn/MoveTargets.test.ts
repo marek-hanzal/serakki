@@ -41,7 +41,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				groups: [
 					"Goals",
 				],
-				lines: [],
+
 				interactions: [
 					{
 						uid: "apply",
@@ -70,14 +70,20 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				],
 			}),
 			C: itemFn("C", {
-				lines: [
-					lineFn("U", {
-						outcome: outcomesFn({
-							type: "group",
-							group: "Goals",
+				interval: {
+					intervalMs: 100,
+					lines: [
+						lineFn("U", {
+							outcome: outcomesFn({
+								type: "group",
+								group: "Goals",
+							}),
 						}),
-					}),
-				],
+					].map((line) => ({
+						line,
+						weight: 1,
+					})),
+				},
 			}),
 		}),
 	);
@@ -234,8 +240,10 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				line_source: JSON.stringify([
 					"items",
 					"C",
+					"interval",
 					"lines",
 					0,
+					"line",
 				]),
 				candidate_source: null,
 			},

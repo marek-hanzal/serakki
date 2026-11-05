@@ -183,7 +183,7 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 				max: 5,
 			},
 		],
-		lines: [],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [

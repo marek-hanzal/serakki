@@ -118,7 +118,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 		spaces: [
@@ -215,33 +214,43 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		uid: "B",
 		title: "Referrer",
 		conditions: timeConditions.conditions,
-		lines: [
-			createLine({
-				uid: "line:B",
-				outcome: OutcomeTableSchema.parse({
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
+		reactions: [
+			{
+				uid: "react",
+				title: "React",
+				conditionUid: "condition:daytime",
+				lines: [
+					createLine({
+						uid: "line:B",
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: [
 								{
-									chance: 1,
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "space",
-											space: {
-												type: "space",
-												spaceUid: "A",
-											},
+											chance: 1,
+											outcome: [
+												{
+													type: "space",
+													space: {
+														type: "space",
+														spaceUid: "A",
+													},
+												},
+											],
 										},
 									],
 								},
 							],
-						},
-					],
-				}),
-			}),
+						}),
+					}),
+				].map((line) => ({
+					line,
+					weight: 1,
+				})),
+			},
 		],
 	});
 	const config = prepareGameConfigFn({
@@ -256,8 +265,11 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 	expect(blockers[0].path).toEqual([
 		"spaces",
 		1,
+		"reactions",
+		0,
 		"lines",
 		0,
+		"line",
 		"outcome",
 		"sets",
 		0,
@@ -279,5 +291,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 			uid: "B",
 		},
 		lineUid: "line:B",
+		reactionUid: "react",
 	});
 });

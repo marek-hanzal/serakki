@@ -16,7 +16,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 		const owner = ItemSchema.parse({
 			...timeConditions,
 			...createSimpleItem("owner"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 2,
 				lines: [
@@ -123,7 +123,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 		const modifier = ItemSchema.parse({
 			...timeConditions,
 			...createSimpleItem("modifier"),
-			lines: [],
+
 			lifetime: {
 				durationMs: 200,
 				lines: [
@@ -164,7 +164,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			spaces: [
 				{
 					conditions: [],
-					lines: [],
+
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "initial",

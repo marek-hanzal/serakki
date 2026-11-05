@@ -91,7 +91,7 @@ export const config = GameConfigSchema.parse({
 		producer: {
 			...timeConditions,
 			...createSimpleItem("producer"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -125,7 +125,7 @@ export const config = GameConfigSchema.parse({
 		food: {
 			...timeConditions,
 			...createSimpleItem("food"),
-			lines: [],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [

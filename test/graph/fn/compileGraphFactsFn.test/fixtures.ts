@@ -264,8 +264,9 @@ export const adversarialConfigFn = () => {
 				interval: {
 					intervalMs: 100,
 				},
-				lines: [
-					...[
+				production: {
+					maxQueueSize: 1,
+					lines: [
 						lineFn("A-L", {
 							input: [
 								{
@@ -284,8 +285,14 @@ export const adversarialConfigFn = () => {
 							outcome: mixedOutcome,
 						}),
 						expiryLineFn("A-expiry", outputFn("B")),
-					],
-				],
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 				interactions: [
 					{
 						uid: "interaction:e04830cc1ea727fee02771a5",
@@ -464,30 +471,48 @@ export const adversarialConfigFn = () => {
 				],
 			}),
 			B: itemFn("B", {
-				lines: [
-					lineFn("B-L", {
-						input: [
-							{
-								type: "materials",
-								query: queryFn("C"),
-								quantity: 1,
-							},
-						],
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("B-L", {
+							input: [
+								{
+									type: "materials",
+									query: queryFn("C"),
+									quantity: 1,
+								},
+							],
+						}),
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 			}),
 			C: itemFn("C", {
-				lines: [
-					lineFn("C-L", {
-						input: [
-							{
-								type: "materials",
-								query: queryFn("A"),
-								quantity: 1,
-							},
-						],
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("C-L", {
+							input: [
+								{
+									type: "materials",
+									query: queryFn("A"),
+									quantity: 1,
+								},
+							],
+						}),
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 			}),
 			D: itemFn("D"),
 		},

@@ -28,11 +28,20 @@ export const spaceConfigFn = () =>
 						],
 					},
 				],
-				lines: [
-					lineFn("item-line", {
-						outcome: outputFn("B"),
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("item-line", {
+							outcome: outputFn("B"),
+						}),
+					].map((line) => ({
+						uid: line.uid,
+						line,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+					})),
+				},
 			}),
 			B: itemFn("B", {
 				counters: [
@@ -85,28 +94,7 @@ export const spaceConfigFn = () =>
 							],
 						},
 					],
-					lines: [
-						lineFn("space-line", {
-							input: [
-								{
-									type: "materials",
-									query: queryFn("B", "any"),
-									mode: "consume",
-									quantity: 1,
-								},
-								{
-									type: "counter",
-									target: {
-										type: "query",
-										query: queryFn("B", "any"),
-									},
-									counterUid: "energy",
-									cost: 2,
-								},
-							],
-							outcome: outputFn("B"),
-						}),
-					],
+
 					reactions: [
 						{
 							uid: "pulse",
@@ -114,7 +102,26 @@ export const spaceConfigFn = () =>
 							conditionUid: "gate",
 							lines: [
 								{
-									lineUid: "space-line",
+									line: lineFn("space-line", {
+										input: [
+											{
+												type: "materials",
+												query: queryFn("B", "any"),
+												mode: "consume",
+												quantity: 1,
+											},
+											{
+												type: "counter",
+												target: {
+													type: "query",
+													query: queryFn("B", "any"),
+												},
+												counterUid: "energy",
+												cost: 2,
+											},
+										],
+										outcome: outputFn("B"),
+									}),
 									available: "gate",
 									weight: 3,
 								},

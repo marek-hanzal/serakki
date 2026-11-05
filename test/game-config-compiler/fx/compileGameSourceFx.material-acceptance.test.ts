@@ -47,7 +47,7 @@ it.each([
 				id,
 				createProducerItem({
 					id,
-					lines: [],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [

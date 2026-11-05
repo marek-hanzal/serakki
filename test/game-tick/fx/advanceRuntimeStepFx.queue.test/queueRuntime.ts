@@ -19,7 +19,7 @@ export const queueConfig = GameConfigSchema.parse({
 		forge: {
 			...timeConditions,
 			...forge,
-			lines: [],
+
 			production: {
 				maxQueueSize: base.items.forge.production!.maxQueueSize,
 				lines: [

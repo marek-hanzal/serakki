@@ -10,7 +10,6 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	const project = searchProjectFn();
 	const item = requireConfigItem(project.config, "A");
 	const lines = [
-		...item.lines,
 		...(item.interval?.lines ?? []).map(({ line }) => line),
 		...(item.production?.lines ?? []).map(({ line }) => line),
 	];

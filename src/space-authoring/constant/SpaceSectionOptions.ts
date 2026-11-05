@@ -18,11 +18,6 @@ export const SpaceSectionOptions = [
 		shortcut: "a",
 	},
 	{
-		value: "lines",
-		label: "Lines",
-		shortcut: "l",
-	},
-	{
 		value: "conditions",
 		label: "Conditions",
 		shortcut: "c",

@@ -120,14 +120,12 @@ export const configFn = () => {
 			...base.items,
 			forge: {
 				...base.items.forge,
-				lines: [],
+
 				production: undefined,
 			},
 			tool: {
 				...base.items.tool,
-				lines: [
-					line,
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [

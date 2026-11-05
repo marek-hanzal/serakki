@@ -6,7 +6,6 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceLayoutSchema } from "./SpaceLayoutSchema";
 import { SpaceMaskSchema } from "./SpaceMaskSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -26,7 +25,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 		"Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
 	),
 	conditions: z.array(ConditionSchema).default([]),
-	lines: z.array(LineSchema).default([]),
 	reactions: z.array(ReactionSchema).optional(),
 	interval: IntervalSchema.optional(),
 	lifetime: LifetimeSchema.optional(),
@@ -40,7 +38,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 			});
 		for (const field of [
 			"conditions",
-			"lines",
 			"reactions",
 		] as const) {
 			const seen = new Set<string>();
@@ -115,7 +112,7 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 			"space-local-consumer-references",
 		],
 		description:
-			"A named Space owning its Board geometry, local Lines/logic and Reactions/Interval/Lifetime. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities.",
+			"A named Space owning its Board geometry, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities.",
 	});
 
 export type SpaceSchema = typeof SpaceSchema;

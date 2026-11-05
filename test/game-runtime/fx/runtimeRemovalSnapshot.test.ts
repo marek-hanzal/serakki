@@ -14,7 +14,6 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const configFn = () =>
 	createClockConfig({
-		lines: [],
 		lifetime: {
 			durationMs: 100,
 			lines: [],

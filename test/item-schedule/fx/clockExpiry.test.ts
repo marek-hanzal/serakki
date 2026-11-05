@@ -16,7 +16,6 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("fires Lifetime once while its surviving owner keeps producing and pulsing through save/load", () => {
 	const config = createClockConfig({
-		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -137,7 +136,6 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 	const config = createClockConfig({
 		production: undefined,
 
-		lines: [],
 		interval: {
 			intervalMs: 100,
 			lines: [

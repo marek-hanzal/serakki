@@ -152,7 +152,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 		source: {
 			ui: "simple-production",
@@ -166,7 +165,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 	},
 	spaces: [

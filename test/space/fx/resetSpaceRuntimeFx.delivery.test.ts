@@ -77,7 +77,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 						],
 					},
 				],
-				lines: [],
 			},
 		},
 	});

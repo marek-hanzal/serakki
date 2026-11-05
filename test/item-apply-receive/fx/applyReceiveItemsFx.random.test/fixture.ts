@@ -14,7 +14,6 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 
 export const createConfigFn = (small = false) =>
 	createInteractionTestConfig({
-		lines: [],
 		board: {
 			width: small ? 4 : 20,
 			height: small ? 1 : 20,

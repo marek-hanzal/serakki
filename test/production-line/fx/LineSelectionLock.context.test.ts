@@ -19,7 +19,7 @@ import {
 
 it("rejects Lock in fixed Production even behind false gates and zero chance", () => {
 	const config = configFn();
-	config.items.source.lines[0].outcome = {
+	config.items.source.reactions![0].lines[0].line.outcome = {
 		type: "roll-set",
 		sets: [
 			{
@@ -46,7 +46,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 			{
 				uid: "production:a",
 				line: {
-					...config.items.source.lines[0],
+					...config.items.source.reactions![0].lines[0].line,
 					uid: "a:production",
 				},
 				runtimeMs: 100,
@@ -80,7 +80,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				definitions: owner.item,
 				ownerItemId: owner.id,
 				origin: locationFn(),
-				outcome: owner.item.lines[0].outcome!,
+				outcome: owner.item.reactions![0].lines[0].line.outcome!,
 			}).pipe(Effect.result);
 			expect(result._tag).toBe("Failure");
 			if (result._tag === "Failure")

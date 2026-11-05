@@ -630,7 +630,7 @@ describe("Outcome settlement", () => {
 				),
 				{
 					conditions: [],
-					lines: [],
+
 					atmosphereUid: "atmosphere:default",
 					uid: "empty",
 					mask: [],

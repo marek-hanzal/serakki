@@ -38,7 +38,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 				...timeConditions,
 				...base.items.owner,
 				ui: "production",
-				lines: [],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [

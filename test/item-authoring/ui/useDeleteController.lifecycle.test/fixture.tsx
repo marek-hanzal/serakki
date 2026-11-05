@@ -85,7 +85,7 @@ export const mountFn = async ({
 							? [
 									{
 										conditions: [],
-										lines: [],
+
 										atmosphereUid: "atmosphere:default",
 										mask: [],
 										uid: "seed",

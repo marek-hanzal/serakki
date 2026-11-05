@@ -120,7 +120,6 @@ export const createItemAuthoringValidatorFn = (
 							"conditions",
 							"counters",
 							"reactions",
-							"lines",
 							"production",
 							"interval",
 							"lifetime",
@@ -146,7 +145,11 @@ export const createItemAuthoringValidatorFn = (
 						[
 							"spaces",
 							P.number,
+							"reactions",
+							P.number,
 							"lines",
+							P.number,
+							"line",
 							...P.array(),
 						],
 						[

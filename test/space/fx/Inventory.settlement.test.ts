@@ -16,7 +16,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 describe("Inventory settlement", () => {
 	it("discards active interior work without settling its output on later ticks", () => {
 		const config = inventoryTestConfigFn();
-		config.items.token!.lines = [];
+
 		config.items.token!.production = {
 			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 			lines: [
@@ -146,38 +146,6 @@ describe("Inventory settlement", () => {
 				},
 			],
 		};
-		config.items.warehouse!.lines.push(
-			LineSchema.parse({
-				uid: "expiry:warehouse",
-				title: "Close the warehouse",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-										},
-										{
-											type: "space",
-											space: {
-												type: "inventory",
-												spaceUid: "room",
-											},
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			}),
-		);
 		const state = inventoryStateFn([
 			{
 				id: "first",

@@ -68,7 +68,6 @@ describe("job checker snapshot indexes", () => {
 					...owner,
 					item: {
 						...owner.item,
-						lines: [],
 					},
 				},
 			],

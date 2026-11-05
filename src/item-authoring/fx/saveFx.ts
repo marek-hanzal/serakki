@@ -1,3 +1,4 @@
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Cause, Clock, Effect, Exit } from "effect";
@@ -48,7 +49,10 @@ export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 			...context,
 			visibleRevision: before?.revision ?? null,
 			previousItemUid: config.itemById.get(candidate.uid)?.uid ?? null,
-			lineCount: candidate.lines.length,
+			lineCount: readItemLineEntriesFn({
+				item: candidate,
+				itemUid: candidate.uid,
+			}).length,
 		},
 	});
 	yield* Effect.yieldNow;

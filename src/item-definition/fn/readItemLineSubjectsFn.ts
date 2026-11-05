@@ -47,7 +47,9 @@ export namespace readItemLineSubjectsFn {
 		readonly reactions?: readonly {
 			readonly uid: string;
 			readonly lines: readonly {
-				readonly lineUid: string;
+				readonly line: {
+					readonly uid: string;
+				};
 			}[];
 		}[];
 	}
@@ -86,7 +88,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			reaction.lines.map((use) => ({
 				type: "reaction" as const,
 				uid: reaction.uid,
-				lineUid: use.lineUid,
+				lineUid: use.line.uid,
 			})),
 		),
 	];

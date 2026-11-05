@@ -33,7 +33,7 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 For production, use read-only `line_status({ ownerItemId })` with an exact live Board owner. It returns readable text and compact `structuredContent` matching `BoardLineStatusSchema`, without Item definitions. The same projection is the `result` of an ordered `line_status` step in `board_command`. Read `schema({ format: "json", id: "BoardLineStatusSchema" })` for the exact shape.
 
 - `defaultProductionUid` is the raw authored UID of the effective Default Production, or null. It is distinct from the encoded `executionUid` used by execution commands.
-- `queue` reports `used`, `capacity` and `available`; an owner without Production has `queue: null`, even if it owns standalone Lines or timers. Both active Jobs and pending Production requests occupy slots.
+- `queue` reports `used`, `capacity` and `available`; an owner without Production has `queue: null`, even if it owns Reactions or timers. Both active Jobs and pending Production requests occupy slots.
 - `lines` evaluates Production bindings, including hidden ones: `executionUid`, `shown`, `enabled`, nullable resolved `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
 - `enqueue.allowed` describes accepting a **new request**. Missing concrete material may wait; Conditions, owner admission and queue capacity can reject it. `start.allowed` describes a **new direct start**, accounting also for busy owner, missing material and pending deliveries. It is not dispatch readiness of an existing request: dispatch releases that request's own slot and preserves already accepted work. `autofill` reports separate Board-source coverage for a new start.
 - `jobs` contains active Production work, including hidden bindings: `jobId`, `executionUid`, captured `durationMs`, real work `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue`, typed continuation `blockers`, and committed material counts. Line gates can pause continuation; new-start supplies are not required again. `remainingMs: 0` still means an active Job until settlement removes it, and its queue slot remains occupied.
@@ -45,7 +45,7 @@ Interval and Lifetime do not appear as Production requests or Jobs. Item and Spa
 
 ## Address one Production use
 
-Copy an exact `executionUid` from `line_status.lines`. Two Production bindings can reuse the same Line definition while retaining different durations, visibility or inputs already held for their own use. Do not substitute `item.lines[].uid`, `production.lines[].uid`, or `defaultProductionUid` for the returned execution identity. The following uses an observed `executionUid`; `settled` is the cookbook response check below.
+Copy an exact `executionUid` from `line_status.lines`. Each Production has its own recipe and execution identity. Board commands take the returned execution UID. The following uses an observed `executionUid`; `settled` is the cookbook response check below.
 
 ```js
 const result = settled(await board_command({ commands: [

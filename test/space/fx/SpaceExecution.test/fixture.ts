@@ -89,7 +89,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 		...base.items.token,
 		uid,
 		title: uid,
-		lines: [],
 	});
 
 	return GameConfigSchema.parse({
@@ -114,7 +113,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 			},
 			producer: {
 				...itemFn("producer"),
-				lines: [],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -167,16 +166,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						itemUid: "bank",
 					},
 				],
-				lines: [
-					{
-						uid: "space:fog",
-						title: "Fog",
-						input: [],
-						outcome: tableFn([
-							spawnFn("fog"),
-						]),
-					},
-				],
+
 				interval: {
 					intervalMs: 200,
 					lines: [
@@ -209,7 +199,14 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "space:fog",
+								line: {
+									uid: "space:fog",
+									title: "Fog",
+									input: [],
+									outcome: tableFn([
+										spawnFn("fog"),
+									]),
+								},
 								weight: 1,
 							},
 						],
@@ -235,7 +232,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 				atmosphereUid: "atmosphere:default",
 				...logic,
 				board: [],
-				lines: [],
+
 				interval: {
 					intervalMs: 100,
 					lines: [

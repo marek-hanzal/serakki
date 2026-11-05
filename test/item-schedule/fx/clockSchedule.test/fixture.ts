@@ -144,7 +144,7 @@ export const createClockConfig = (
 				...timeConditions,
 				...createSimpleItem("clock"),
 				ui: "production",
-				lines: [],
+
 				production: {
 					maxQueueSize: 3,
 					lines: [
