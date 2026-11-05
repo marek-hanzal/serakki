@@ -1,4 +1,4 @@
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useMemo, useState } from "react";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
@@ -14,15 +14,24 @@ import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserI
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
+
+export namespace usePreviewMaterial {
+	export interface Output {
+		readonly material: ArtworkMaterial | undefined;
+		readonly error: string | undefined;
+	}
+}
 
 /** Drafts use the Save baker; committed previews read its ordinary project resources. */
 export const usePreviewMaterial = (
 	definition: MaterialSchema.Type | undefined,
 	draft = false,
-): ArtworkMaterial | undefined => {
-	const saved = useStudioProject().config.materials.find(
-		(material) => material.uid === definition?.uid,
-	);
+): usePreviewMaterial.Output => {
+	const project = useStudioProject();
+	const saved = project.config.materials.find((material) => material.uid === definition?.uid);
 	const reuseSaved =
 		saved?.baked !== undefined &&
 		definition !== undefined &&
@@ -91,7 +100,7 @@ export const usePreviewMaterial = (
 	);
 	const [prepared, setPreparedFn] = useState<{
 		readonly key: string;
-		readonly bake: MaterialBake;
+		readonly exit: Exit.Exit<MaterialBake, unknown>;
 	}>();
 	useEffect(() => {
 		if (!prepareDraft || request === undefined || key === undefined) return;
@@ -131,10 +140,34 @@ export const usePreviewMaterial = (
 				signal: controller.signal,
 			},
 		).then((exit) => {
-			if (!controller.signal.aborted && Exit.isSuccess(exit))
+			if (Exit.isFailure(exit)) {
+				if (Cause.hasInterruptsOnly(exit.cause)) return;
+				// Retirement suppresses stale UI, but must retain a failed worker cleanup.
+				const recorded = RendererRuntime.runSyncExit(
+					writeApplicationLogFx({
+						level: "error",
+						message: "Material preview preparation failed",
+						body: formatApplicationDiagnosticTextFn({
+							value: {
+								projectId: project.projectId,
+								materialUid: request.uid,
+								recipe,
+								cause: Cause.pretty(exit.cause),
+							},
+						}),
+					}),
+				);
+				if (Exit.isFailure(recorded))
+					console.error(
+						"Material preview failure could not be recorded.",
+						exit.cause,
+						recorded.cause,
+					);
+			}
+			if (!controller.signal.aborted)
 				setPreparedFn({
 					key,
-					bake: exit.value,
+					exit,
 				});
 		});
 		return () => controller.abort();
@@ -143,8 +176,9 @@ export const usePreviewMaterial = (
 		request,
 		key,
 		sources,
+		project.projectId,
 	]);
-	return useMemo(() => {
+	const material = useMemo<ArtworkMaterial | undefined>(() => {
 		if (
 			definition === undefined ||
 			albedo === undefined ||
@@ -171,9 +205,10 @@ export const usePreviewMaterial = (
 				bloom,
 				glowBloom,
 			};
-		if (prepared === undefined || prepared.key !== key) return undefined;
+		if (prepared === undefined || prepared.key !== key || Exit.isFailure(prepared.exit))
+			return undefined;
 		const textures = Object.fromEntries(
-			Object.entries(prepared.bake.textures).map(([channel, bytes]) => [
+			Object.entries(prepared.exit.value.textures).map(([channel, bytes]) => [
 				channel,
 				{
 					key: `draft-material:${key}:${channel}`,
@@ -195,7 +230,7 @@ export const usePreviewMaterial = (
 		return {
 			definition: {
 				...definition,
-				baked: prepared.bake.data,
+				baked: prepared.exit.value.data,
 			},
 			albedo,
 			normal,
@@ -220,4 +255,22 @@ export const usePreviewMaterial = (
 		bloom,
 		glowBloom,
 	]);
+	if (
+		!prepareDraft ||
+		prepared === undefined ||
+		prepared.key !== key ||
+		Exit.isSuccess(prepared.exit)
+	)
+		return {
+			material,
+			error: undefined,
+		};
+	const expected = readExactCauseFailureFn(prepared.exit.cause);
+	return {
+		material,
+		error:
+			Option.isSome(expected) && expected.value instanceof Error
+				? `Could not prepare the Material preview: ${expected.value.message}`
+				: "Could not prepare the Material preview. See diagnostics for details.",
+	};
 };

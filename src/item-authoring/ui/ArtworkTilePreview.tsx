@@ -21,7 +21,7 @@ export const ArtworkTilePreview = ({
 	readonly materialUid: ArtworkSchema.Type["materialUid"];
 }) => {
 	const { config } = useStudioProject();
-	const material = usePreviewMaterial(
+	const { material } = usePreviewMaterial(
 		readArtworkMaterialFn({
 			materials: config.materials,
 			uid: materialUid,
