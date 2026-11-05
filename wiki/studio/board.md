@@ -20,7 +20,7 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 
 | Check | Look for |
 | --- | --- |
-| Is the Line assigned? | A definition in Lines needs a trigger. |
+| Where is the recipe? | Open the Production, timer, Reaction or Apply / Receive rule that should run it. |
 | Are requirements met? | Available is unset or its Condition passes. Read any blocking hint. |
 | Are materials in reach? | **Close** includes the eight neighboring cells. **Any** searches this Space. |
 | Is there room? | Item drops need free cells. |

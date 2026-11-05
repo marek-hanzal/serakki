@@ -13,7 +13,7 @@ Open **View influences** in that Production’s or Counter’s **Influences** se
 
 1. Give the worker a [Fatigue Counter](counters.md): Name `fatigue`, Initial **0**, Minimum **0**, Maximum **10**.
 2. Under **Behavior → Production**, create **Work** and **Rest** Productions with a nonzero duration. Give Work a Counter Outcome adding **2** Fatigue and Rest one subtracting **3**. Set **Item → Item interface → Production** so both actions are shown.
-3. In the **Work** Production, choose **View influences → Create influence → Multiply duration**. Name it **Tired work**, open its **Condition**.
+3. In the **Work** Production, choose **View influences → Create influence → Multiply duration**. Name it **Tired work**, then choose **Condition → Set up rules**.
 4. Choose **Counter Value — Self** in the Rules panel. Choose **Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Return to the Influence and set its multiplier to **2**.
 5. Leave Rest without this change. Save.
 
@@ -23,7 +23,7 @@ Open **View influences** in that Production’s or Counter’s **Influences** se
 
 ## Change a Counter’s capacity
 
-For an injured creature, make a Condition such as **Poison nearby**. Open a Health Counter whose base Maximum is **10**, then choose **View influences → Create influence → Multiply maximum**. Select that Condition and set the multiplier to **0.5**. While active, its maximum becomes **5** and excess Health clips to 5.
+Open a Health Counter whose base Maximum is **10**, then choose **View influences → Create influence → Multiply maximum**. Use **Condition → Set up rules** to require nearby poison and set the multiplier to **0.5**. While active, its maximum becomes **5** and excess Health clips to 5.
 
 Removing the poison restores the limit to 10, but does not heal the lost points. Use a Counter Outcome to heal. Only influence a bound the Counter actually defines, and keep every combination of limits valid.
 

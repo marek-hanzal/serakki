@@ -8,14 +8,14 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
 
 1. Edit **Hammer → Behavior → Apply**, choose **Create Apply rule**, and set **Apply to → Item → Foundation**.
 2. Open **View target lines → Create Line**. Name it **Build house** and leave Weight at **1**.
-3. Under **Inputs**, add two **Materials — Consume** entries.
+3. Open **View inputs → Create input** and add two **Materials — Consume** entries.
 
    | Required item | Quantity | Search area |
    | --- | --- | --- |
    | Wood | 2 | Close |
    | Stone | 1 | Close |
 
-4. Set **Outcomes** to a Sequence and add **Replace → Item → House**. Leave **Dragged Item** unconfigured and save.
+4. Under **Outcomes**, choose **Set up outcomes → Direct outcomes → Create outcome → Replace** and select **House**. Leave **Dragged Item** unconfigured and save.
 
 **Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production is needed.
 

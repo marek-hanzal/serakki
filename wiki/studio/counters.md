@@ -28,7 +28,7 @@ Save, then inspect an instance on the Board to see its value and limits.
 | Deal 3 damage | A Line’s **Counter** Outcome: **Whose Counter? → Self**, Health, **Change → −3**. |
 | Heal 4 health | The same Outcome with **Change → 4**. |
 | Regenerate | An input-free Line adding 1 Health, assigned to an Item **Interval** of five seconds. |
-| Spend durability | **Line → Inputs → + → Counter cost**, **Self**, Durability, **Cost → 1**. |
+| Spend durability | **View inputs → Create input → Counter cost**, **Self**, Durability, **Cost → 1**. |
 
 An Outcome clips at the limits: subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
 

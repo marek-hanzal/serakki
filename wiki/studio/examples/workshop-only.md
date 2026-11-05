@@ -5,8 +5,8 @@ Let the player move a workbench, but allow its crafting action only in a **Works
 ## Set it up
 
 1. Create **Workshop** and **Clearing** Spaces. Give a **Workbench** Item a working [crafting Production](../inputs.md#cook-fish-with-a-reusable-pan).
-2. On Workbench’s crafting **Production**, open **Available**. Choose **In Space** from the Rule types and select **Workshop**. Add a Hint such as **Move this workbench into the workshop.**
-3. On the crafting **Production**, set **Available → In the workshop**. Save.
+2. On Workbench’s crafting **Production**, open **Available → Set up rules → In Space** and select **Workshop**. Add a Hint such as **Move this workbench into the workshop.**
+3. Save the Workbench. The crafting Production now uses that Rule.
 
 ## Try it
 

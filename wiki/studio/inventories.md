@@ -12,8 +12,8 @@
 ## Make an opening chest
 
 1. Create a **Chest room** Space and a **Chest** Item.
-2. On Chest, enable **Behavior → Production** and create **Open chest**. In its owned recipe, add an **Inventory** Outcome and select Chest room as its Space.
-3. Set Open chest’s **Duration (seconds) → 0** and select **Default**. Save.
+2. On Chest, choose **Behavior → Production → Enable → View Production Lines → Create Production Line**. Name it **Open chest**. In its owned recipe, add an **Inventory** Outcome and select Chest room as its Space.
+3. Set Open chest’s **Duration (mm:ss) → 0** and **Default → Yes**. Under **Item**, set **Primary activation → Default Production**, then save.
 4. Add an **Exit** Item to Chest room. Give it the same kind of zero-duration default Production, using **Previous Space** instead of Inventory.
 
 Place two chests on a test Board. Open each: they use the same layout but have independent contents. Returning to a chest preserves its room and work.
@@ -23,7 +23,7 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 Define the receiving interaction on **Chest**:
 
 1. Open **Behavior → Receive**, choose **Create Receive rule**, and set **Receive from → Any**.
-2. Open **View dragged lines → Create Line** and name it **Store item**. Add **Drop - Local** to its Outcome Sequence. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Target Item**.
+2. Open **View dragged lines → Create Line** and name it **Store item**. Add **Drop - Local** under **Direct outcomes**. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Target Item**.
 3. Leave **Target Item** unconfigured and save.
 
 **Try it:** drag an ordinary Fruit onto Chest, then open Chest. The same Fruit has moved into its room. The storage interaction itself does not navigate there.

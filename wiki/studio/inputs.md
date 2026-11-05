@@ -4,7 +4,7 @@
 
 ## Choose the requirement
 
-Open **Inputs → +** on the recipe under its trigger in **Behavior**.
+Open **View inputs → Create input** on the recipe under its trigger in **Behavior**.
 
 | Input | What happens | Example |
 | --- | --- | --- |
@@ -20,13 +20,13 @@ A material slot accepts only its configured quantity. Production can collect a p
 
 Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 
-1. Open **Behavior → Production**, enable it, and add a **Cook fish** Production.
+1. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production Line**. Name it **Cook fish**.
 2. Add **Materials — Consume → Raw fish**, Quantity **1**.
 3. Add **Materials — Reserve → Pan**, Quantity **1**.
-4. Set both Search areas to **Close** and add a **100%** Drop - Local → Cooked fish** result, quantity **1**.
-5. Select **Default** on Cook fish, set its duration, and Save. Its inputs and outcomes belong to this Production.
+4. Set both Search areas to **Close** and add **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Select **Cooked fish** and set both quantity bounds to **1**.
+5. Set **Default → Yes** on Cook fish, and set its duration. Under **Item**, choose **Primary activation → Default Production**, then save.
 
-Place the Stove, fish and pan beside each other. Starting the job delivers the ingredients. On completion, the fish is spent and the pan returns.
+Place the Stove, fish and pan beside each other. Click the Stove to start delivery. Work begins once the fish and pan arrive. On completion, the fish is spent and the pan returns.
 
 ## Match the trigger
 

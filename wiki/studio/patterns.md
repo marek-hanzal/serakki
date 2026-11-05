@@ -12,7 +12,7 @@ Choose a result you want, then follow its short setup.
 
 ## More ideas from the same pieces
 
-- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates the candidate Line reference in an Interval.
+- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates a Line in an Interval.
 - **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
 - **A gate opens at night:** [Time fact](rules.md#time) supplies the Reaction’s Condition.
 - **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.

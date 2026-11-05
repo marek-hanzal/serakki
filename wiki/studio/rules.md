@@ -1,10 +1,10 @@
 # Rules and Conditions
 
-**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, a weighted Line reference, a Reaction, or other behavior.
+**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, a weighted Line, a Reaction, or other behavior.
 
 ## Build a requirement
 
-1. Open a field such as a Production’s **Available** to go straight to its Rules.
+1. Open a field such as a Production’s **Available**, then click **Set up rules**.
 2. Choose a Rule type in the panel and set up the fact to check. One Rule is enough.
 3. Add more Rules as needed. Click **AND** or **OR** between members to set how that group combines.
 4. Use the right square to indent a row. Indent the next adjacent row to put it into the same group. Use the left square to take a row back out one level.

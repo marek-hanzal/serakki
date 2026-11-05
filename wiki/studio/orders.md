@@ -18,10 +18,10 @@ Each Production Line has its own recipe and UID, even when two Lines share a tit
 
 Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a Production named **Make plank** with its own inputs and results.
 
-1. In **Workshop → Lines**, add **Dispatch ticket**.
+1. In **Workshop → Interval**, enable the timer and set its duration to one second. Choose **View lines → Create Line** and name it **Dispatch ticket**.
 2. Add **Materials — Consume → Ticket**, Quantity **1**, Search area **Any**.
 3. Add an **Order** Outcome: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
-4. In Workshop’s **Interval**, enable a one-second interval and add Dispatch ticket. Save and test with a Ticket and Machine on its Board.
+4. Save Workshop and test with a Ticket and Machine on its Board.
 
 Each successful pulse spends one ticket and queues one request. If every machine refuses, that pulse leaves the ticket intact. If inputs for Make plank are missing, its accepted request can wait for ordinary Production delivery.
 
