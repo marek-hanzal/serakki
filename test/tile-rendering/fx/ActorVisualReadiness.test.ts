@@ -5,7 +5,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { Mesh, MeshBasicMaterial, type Texture } from "three/webgpu";
 import {
 	createTestTexture,
@@ -15,34 +15,13 @@ const whiteTexture = createTestTexture();
 import { describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
-
-vi.mock("~/tile-rendering/fx/updateActorVisualFx", async () => {
-	const { Effect: EffectModule } = await import("effect");
-	return {
-		updateActorVisualFx: ({
-			item,
-			size,
-			visual,
-		}: {
-			readonly item: TileActorItem;
-			readonly size: number;
-			readonly visual: {
-				item: TileActorItem;
-				size: number;
-			};
-		}) =>
-			EffectModule.sync(() => {
-				visual.item = item;
-				visual.size = size;
-			}),
-	};
-});
 
 const palette = {
 	accent: 0xf05bb8,
@@ -272,6 +251,30 @@ const createActor = ({
 };
 
 describe("texture readiness", () => {
+	it("releases the private face lease when initial badge preparation fails", () => {
+		vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+		const { releases, resolves, textures } = createControlledTextures();
+		const { frames } = createFrames();
+		const exit = Effect.runSyncExit(
+			createActorVisualFx({
+				frames,
+				item: {
+					...createItem(),
+					badgeCount: 2,
+				},
+				palette,
+				size: 80,
+				textures,
+			}),
+		);
+		if (!Exit.isFailure(exit)) throw new Error("Expected badge preparation to fail.");
+		expect(exit.cause.reasons.filter(Cause.isDieReason).map(({ defect }) => defect)).toEqual([
+			new Error("Badge canvas is unavailable."),
+		]);
+		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
+		expect(resolves.size).toBe(0);
+	});
+
 	it("reports one required texture failure against the owning scene", async () => {
 		const { rejects, textures } = createControlledTextures();
 		const { actor, frames } = createActor({

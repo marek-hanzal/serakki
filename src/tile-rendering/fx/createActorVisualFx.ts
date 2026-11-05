@@ -17,6 +17,7 @@ import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
+import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { updateActorArtworkLayoutFx } from "~/tile-rendering/fx/updateActorArtworkLayoutFx";
@@ -99,9 +100,9 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	container.add(primaryOcclusion, primary, badge);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const primaryGlow =
-		item.material.definition.glow === undefined
-			? undefined
-			: yield* createArtworkGlowFx(primary);
+		(item.material.definition.glow?.intensity ?? 0) > 0
+			? yield* createArtworkGlowFx(primary)
+			: undefined;
 	const visual: ActorVisual = {
 		container,
 		primary,
@@ -119,12 +120,13 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		textureGeneration: 0,
 		textureState: "loading",
 	};
+	// Acquisition owns this face until the actor adopts it.
 	yield* updateActorVisualFx({
 		item,
 		palette,
 		size,
 		visual,
-	});
+	}).pipe(Effect.onError(() => destroyActorVisualFx(visual)));
 	const generation = yield* runVisualReadinessFx({
 		kind: "begin",
 		visual,
