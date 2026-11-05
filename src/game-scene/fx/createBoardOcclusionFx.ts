@@ -1,17 +1,11 @@
 import { Effect } from "effect";
-import {
-	CanvasTexture,
-	Mesh,
-	MeshBasicNodeMaterial,
-	MultiplyBlending,
-	PlaneGeometry,
-} from "three/webgpu";
+import { Mesh, MeshBasicNodeMaterial, MultiplyBlending, PlaneGeometry } from "three/webgpu";
 import { float, materialColor, materialOpacity, mix, texture, vec3 } from "three/tsl";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
-import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
+import { createBoardOcclusionMaskFx } from "~/game-scene/fx/createBoardOcclusionMaskFx";
 import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
 
 /** The authored exterior Board contact darkens only its decorative surroundings. */
@@ -83,14 +77,9 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 				);
 				context.fill();
 			}
-			const source = new CanvasTexture(canvas);
-			const baked = yield* createArtworkShadowTextureFx(source, {
-				occlusionBlurScale: 0.25,
-				occlusionFadeStart: 0.9,
-			}).pipe(Effect.ensuring(Effect.sync(() => source.dispose())), Effect.orDie);
-			baked.shadow.texture.dispose();
+			const nextMask = yield* createBoardOcclusionMaskFx(canvas).pipe(Effect.orDie);
 			mask?.texture.dispose();
-			mask = baked.occlusion;
+			mask = nextMask;
 			mask.texture.flipY = false;
 			mask.texture.needsUpdate = true;
 			material.map = mask.texture;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
-import { Group, Mesh, MeshBasicNodeMaterial, Scene, type Texture } from "three/webgpu";
+import { Group, Mesh, MeshBasicNodeMaterial, Scene } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -13,32 +13,22 @@ import {
 	isTestTextureDisposed,
 } from "~test/tile-rendering/support/createTestTexture";
 const masks = vi.hoisted(() => ({
-	inputs: Array<Texture>(),
-	outputs: Array<{
-		shadow: ArtworkShadowMask;
-		occlusion: ArtworkShadowMask;
-	}>(),
-	inputDisposals: Array<ReturnType<typeof vi.fn>>(),
+	inputs: Array<HTMLCanvasElement>(),
+	outputs: Array<ArtworkShadowMask>(),
 	fail: false,
 }));
-vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
-	createArtworkShadowTextureFx: (source: Texture) =>
+vi.mock("~/game-scene/fx/createBoardOcclusionMaskFx", () => ({
+	createBoardOcclusionMaskFx: (source: HTMLCanvasElement) =>
 		Effect.gen(function* () {
 			masks.inputs.push(source);
-			const dispose = vi.fn();
-			source.addEventListener("dispose", dispose);
-			masks.inputDisposals.push(dispose);
 			if (masks.fail) return yield* Effect.fail(new Error("AO bake failed"));
-			const output = {
-				shadow: createTestShadowMask(createTestTexture()),
-				occlusion: createTestShadowMask(createTestTexture()),
-			};
+			const output = createTestShadowMask(createTestTexture());
 			masks.outputs.push(output);
 			return output;
 		}),
 }));
 
-it("reuses Item AO for the real mask, retains one bake through color/camera frames and safely retires replaced or failed masks", () => {
+it("owns the Board AO mask through color and camera frames, failed replacement and retirement", () => {
 	const context = {
 		beginPath: vi.fn(),
 		roundRect: vi.fn(),
@@ -92,6 +82,7 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	color = 0x241b30;
 	prepareFn();
 	expect(masks.inputs).toHaveLength(1);
+	expect(masks.inputs[0]).toBe(getContext.mock.contexts[0]);
 	const ratio = 512 / layout.width;
 	expect(context.roundRect.mock.calls).toEqual([
 		[
@@ -119,7 +110,7 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	const mesh = backgroundScene.children[0];
 	if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshBasicNodeMaterial))
 		throw new Error("Missing native Board contact.");
-	expect(mesh.material.map).toBe(masks.outputs[0]?.occlusion.texture);
+	expect(mesh.material.map).toBe(masks.outputs[0]?.texture);
 	color = 0x765432;
 	stage.position.set(60, 80, 0);
 	stage.scale.setScalar(0.4);
@@ -137,8 +128,9 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	});
 	prepareFn();
 	expect(masks.inputs).toHaveLength(2);
-	expect(isTestTextureDisposed(masks.outputs[0]!.occlusion.texture)).toBe(true);
-	expect(mesh.material.map).toBe(masks.outputs[1]?.occlusion.texture);
+	expect(isTestTextureDisposed(masks.outputs[0]!.texture)).toBe(true);
+	const mask = masks.outputs[1]!.texture;
+	expect(mesh.material.map).toBe(mask);
 	masks.fail = true;
 	geometry = {
 		...geometry,
@@ -150,10 +142,11 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 		],
 	};
 	expect(() => prepareFn()).toThrow("AO bake failed");
-	expect(masks.inputDisposals[2]).toHaveBeenCalledOnce();
-	expect(mesh.material.map).toBe(masks.outputs[1]?.occlusion.texture);
+	expect(masks.inputs).toHaveLength(3);
+	expect(masks.outputs).toHaveLength(2);
+	expect(mesh.material.map).toBe(mask);
+	expect(isTestTextureDisposed(mask)).toBe(false);
 	const retiredWhileAttached: boolean[] = [];
-	const mask = masks.outputs[1]!.occlusion.texture;
 	const disposeFn = mask.dispose.bind(mask);
 	vi.spyOn(mask, "dispose").mockImplementation(() => {
 		retiredWhileAttached.push(mesh.parent !== null);
