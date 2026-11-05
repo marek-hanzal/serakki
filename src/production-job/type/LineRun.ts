@@ -15,7 +15,6 @@ export namespace LineRun {
 	export interface Resolution {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		readonly visible: boolean;
 		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
 		readonly runtimeMs: TimeSchema.Type | undefined;

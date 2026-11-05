@@ -94,9 +94,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 			}),
 		);
 
-	yield* assertLineEnqueueConditionsFx({
-		resolution,
-	});
+	yield* assertLineEnqueueConditionsFx(resolution.run);
 	const request = {
 		id: yield* createJobIdFx(),
 		ownerItemId,

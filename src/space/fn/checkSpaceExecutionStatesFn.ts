@@ -8,16 +8,19 @@ import { SpaceExecutionStateSchema } from "~/space/schema/SpaceExecutionStateSch
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
+import type { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 
 /** Commit and hydration reject missing receipts; neither may re-arm a saved one-shot. */
 export const checkSpaceExecutionStatesFn = ({
 	runtime,
 	config,
 	spaces,
+	checks,
 }: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly config: GameConfig;
 	readonly spaces?: ReadonlySet<IdSchema.Type>;
+	readonly checks?: SpaceExecutionChecksFx.Service;
 }): SpaceExecutionIssueSchema.Type[] => {
 	const issues: SpaceExecutionIssueSchema.Type[] = [];
 	for (const space of new Set([
@@ -30,13 +33,16 @@ export const checkSpaceExecutionStatesFn = ({
 		);
 		const state = runtime.spaceExecutionByInstance?.[space];
 		if (definition !== undefined)
-			for (const issue of readSpaceExecutionContextIssuesFn(definition))
+			for (const issue of checks?.get(definition) ??
+				readSpaceExecutionContextIssuesFn(definition))
 				issues.push({
 					type: "space:execution",
 					space,
 					spaceUid: definition.uid,
 					reason: issue.reason,
-					definitionPath: issue.path,
+					definitionPath: [
+						...issue.path,
+					],
 					message: issue.message,
 				});
 		const addFn = (reason: SpaceExecutionIssueSchema.Type["reason"], reactionUid?: string) =>

@@ -5,11 +5,11 @@ import { Effect, Option, Result } from "effect";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
-import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readRuntimeItemPrimaryActionFx {
 	export type Result =
@@ -64,13 +64,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 			runtime,
 		});
 		let canEnqueue = false;
-		if (
-			queue.available &&
-			isLineAdmissionOpenFn({
-				owner: item,
-				executionUid: defaultLine.uid,
-			})
-		) {
+		if (queue.available && item.location.scope === "board") {
 			const resolution = yield* resolveLineStartFx({
 				snapshot,
 				queueIndex,
@@ -78,12 +72,17 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 				executionUid: defaultLine.uid,
 				runtime,
 			});
-			const conditions = yield* Effect.result(
-				assertLineEnqueueConditionsFx({
-					resolution,
-				}),
-			);
-			canEnqueue = resolution.run.visible && Result.isSuccess(conditions);
+			const conditions = yield* Effect.result(assertLineEnqueueConditionsFx(resolution.run));
+			const visibility = yield* evaluateConditionGateFx({
+				definitions: item.item,
+				conditionUid: defaultLine.visible,
+				explain: false,
+				origin: item.location,
+				subject: item,
+				subjectItemId: item.id,
+				runtime,
+			});
+			canEnqueue = visibility.active && Result.isSuccess(conditions);
 		}
 		return {
 			kind: "enqueue-default-line" as const,

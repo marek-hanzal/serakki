@@ -17,7 +17,7 @@ import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDur
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
@@ -174,7 +174,9 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const visibility = yield* evaluateConditionGateFx({
 		definitions: owner.item,
 		conditionUid: line.visible,
+		explain: false,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
 	});
@@ -194,6 +196,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		definitions: owner.item,
 		conditionUid: line.available,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
 	});
@@ -203,6 +206,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		influences: line.influences ?? [],
 		runtime,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 	});
 	const enabled = availability.active;
@@ -229,16 +233,27 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	let playReady = false;
 	const productionAdmissionOpen = visible && enabled && isItemProductionAdmissionOpenFn(owner);
 	if (productionAdmissionOpen) {
-		const start = yield* resolveLineStartFx({
+		const input = yield* resolveLineInputsFx({
+			inputs: line.input,
 			ownerItemId: owner.id,
 			executionUid: line.uid,
+			origin,
+			subject: owner,
 			runtime,
 		});
-		if (start.queue.available) {
+		const queue = yield* resolveJobQueueFx({
+			owner,
+			runtime,
+		});
+		if (queue.available) {
 			queueReady = Result.isSuccess(
 				yield* Effect.result(
 					assertLineEnqueueConditionsFx({
-						resolution: start,
+						ownerItemId: owner.id,
+						executionUid: line.uid,
+						available: enabled,
+						runtimeMs,
+						input,
 					}),
 				),
 			);

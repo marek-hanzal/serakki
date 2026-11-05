@@ -32,6 +32,7 @@ export const evaluateInfluenceFx = Effect.fnUntraced(function* ({
 	subject,
 }: evaluateInfluenceFx.Props) {
 	const condition = yield* evaluateConditionFx({
+		explain: false,
 		conditionUid: influence.conditionUid,
 		contextRuntime,
 		subject,

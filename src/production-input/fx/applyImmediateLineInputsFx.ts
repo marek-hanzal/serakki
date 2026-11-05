@@ -21,6 +21,11 @@ export const applyImmediateLineInputsFx = Effect.fnUntraced(function* ({
 }) {
 	let draft = runtime;
 	const facts: EngineFact[] = [];
+	if (lines.every(({ input }) => input.length === 0))
+		return {
+			runtime,
+			facts,
+		};
 	for (const { input, ownerItemId, executionUid } of lines) {
 		for (const [inputIndex, plan] of input.entries()) {
 			if (plan.type !== "counter") continue;

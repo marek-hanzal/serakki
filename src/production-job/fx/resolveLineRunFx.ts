@@ -7,7 +7,6 @@ import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLi
 import type { LineRun } from "~/production-job/type/LineRun";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
 export namespace resolveLineRunFx {
@@ -20,10 +19,11 @@ export namespace resolveLineRunFx {
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
+		readonly explain?: boolean;
 	}
 }
 
-/** Production composes shared Line requirements with its own visibility and captured work time. */
+/** Production composes shared Line requirements with its captured work time. */
 export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	executionUid,
 	ownerItemId,
@@ -32,6 +32,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	conditionRuntime,
 	conditionOrigin,
 	conditionSubject,
+	explain,
 }: resolveLineRunFx.Props) {
 	const { owner, line } = yield* snapshot === undefined
 		? readBoardItemLineFx({
@@ -54,21 +55,12 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		definitions: owner.item,
 		line,
 		available: line.available,
+		explain,
 		ownerItemId,
 		executionUid,
 		origin: owner.location,
 		runtime,
 	});
-	const visible = (yield* evaluateConditionGateFx({
-		definitions: owner.item,
-		conditionUid: line.visible,
-
-		contextRuntime: runtime,
-		runtime: conditionRuntime ?? runtime,
-		origin: conditionOrigin ?? owner.location,
-		subject: evaluationSubject,
-		subjectItemId: owner.id,
-	})).active;
 	const runtimeMs = yield* resolveInfluencedDurationFx({
 		definitions: owner.item,
 		durationMs: line.runtimeMs,
@@ -91,7 +83,6 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	return {
 		ownerItemId,
 		executionUid,
-		visible,
 		available: compiled.availability.active,
 		availability: compiled.availability,
 		runtimeMs,

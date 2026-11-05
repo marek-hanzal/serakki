@@ -102,9 +102,7 @@ export const startQueuedLineRuntimeFx = Effect.fnUntraced(function* ({
 				executionUid,
 				runtime,
 			});
-			yield* assertLineEnqueueConditionsFx({
-				resolution,
-			});
+			yield* assertLineEnqueueConditionsFx(resolution.run);
 			return {
 				type: "incomplete",
 				runtime,

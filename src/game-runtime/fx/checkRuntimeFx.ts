@@ -13,7 +13,8 @@ import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOri
 import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/LocationUnavailableIssueSchema";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -380,6 +381,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 		itemIndex,
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
+	const spaceChecks = Option.getOrUndefined(yield* Effect.serviceOption(SpaceExecutionChecksFx));
 
 	return {
 		issues: [
@@ -403,6 +405,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 				runtime,
 				config,
 				spaces: scope.spaces,
+				checks: spaceChecks,
 			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {

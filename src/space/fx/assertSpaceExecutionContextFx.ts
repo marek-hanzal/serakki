@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -13,7 +14,8 @@ export const assertSpaceExecutionContextFx = Effect.fnUntraced(function* ({
 	};
 	readonly space: string;
 }) {
-	const issues = readSpaceExecutionContextIssuesFn(definition);
+	const checks = Option.getOrUndefined(yield* Effect.serviceOption(SpaceExecutionChecksFx));
+	const issues = checks?.get(definition) ?? readSpaceExecutionContextIssuesFn(definition);
 	if (issues.length > 0)
 		return yield* new RuntimeInvalidError({
 			result: {
@@ -22,7 +24,9 @@ export const assertSpaceExecutionContextFx = Effect.fnUntraced(function* ({
 					space,
 					spaceUid: definition.uid,
 					reason: issue.reason,
-					definitionPath: issue.path,
+					definitionPath: [
+						...issue.path,
+					],
 					message: issue.message,
 				})),
 			},

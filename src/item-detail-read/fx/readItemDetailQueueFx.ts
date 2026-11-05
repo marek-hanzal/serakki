@@ -180,9 +180,7 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 				});
 				if (!start.run.available) return "blocked-condition" as const;
 				const hardConditions = yield* Effect.result(
-					assertLineEnqueueConditionsFx({
-						resolution: start,
-					}),
+					assertLineEnqueueConditionsFx(start.run),
 				);
 				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;
 				return yield* readQueuedLineSupplyStatusFx({

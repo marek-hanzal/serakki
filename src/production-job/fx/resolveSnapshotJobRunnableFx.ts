@@ -5,7 +5,7 @@ import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 
 import type { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
-import { resolveLiveJobRulesFx } from "~/production-job/fx/resolveLiveJobRulesFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 const readSnapshotBoardItemLineFx = Effect.fnUntraced(function* ({
 	job,
@@ -47,12 +47,15 @@ export const resolveSnapshotJobRunnableFx = Effect.fnUntraced(function* ({
 		job,
 		snapshot,
 	});
-	const blockers = yield* resolveLiveJobRulesFx({
+	if (line.available === undefined) return true;
+	const gate = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		available: line.available,
+		conditionUid: line.available,
+		explain: false,
 		origin: owner.location,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime: snapshot.runtime,
 	});
-	return blockers.length === 0;
+	return gate.active;
 });

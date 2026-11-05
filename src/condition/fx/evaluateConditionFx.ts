@@ -13,7 +13,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { queryFx } from "~/item-query/fx/queryFx";
+import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
@@ -252,15 +252,13 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						ruleIndex,
 						reason: "missing-origin",
 					});
-				const quantity = (yield* queryFx({
-					candidates: "physical",
+				return yield* matchesItemQueryRangeFx({
 					origin,
+					runtime,
 					query: rule.query,
-				})).length;
-				return (
-					(rule.min === undefined || quantity >= rule.min) &&
-					(rule.max === undefined || quantity <= rule.max)
-				);
+					min: rule.min,
+					max: rule.max,
+				});
 			});
 		default:
 			throw new NonExhaustiveError(rule satisfies never);

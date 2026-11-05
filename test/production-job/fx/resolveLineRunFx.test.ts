@@ -38,14 +38,12 @@ describe("resolveLineRunFx", () => {
 		});
 		const blocked = Effect.runSync(resolveFx(blockedRuntime));
 		expect(allowed).toMatchObject({
-			visible: true,
 			available: true,
 			ready: true,
 			runtimeMs: 268,
 		});
 		expect(allowed.plan?.runtimeMs).toBe(268);
 		expect(blocked).toMatchObject({
-			visible: false,
 			available: false,
 			ready: false,
 			runtimeMs: 268,
@@ -101,7 +99,6 @@ describe("resolveLineRunFx", () => {
 		);
 
 		expect(result).toMatchObject({
-			visible: false,
 			available: false,
 			ready: false,
 			runtimeMs: 1101,

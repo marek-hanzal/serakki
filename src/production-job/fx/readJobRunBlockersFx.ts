@@ -4,7 +4,8 @@ import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-import { resolveLiveJobRulesFx } from "~/production-job/fx/resolveLiveJobRulesFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
 
 export namespace readJobRunBlockersFx {
 	export interface Props {
@@ -25,11 +26,17 @@ export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 		executionUid: job.executionUid,
 		runtime,
 	});
-	return yield* resolveLiveJobRulesFx({
+	if (line.available === undefined) return [];
+	const gate = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		available: line.available,
+		conditionUid: line.available,
 		origin: owner.location,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
+	});
+	return readLineRuleBlockersFn({
+		conditionUid: line.available,
+		gate,
 	});
 });

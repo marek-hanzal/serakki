@@ -37,6 +37,7 @@ const readQueueBadgeCountFx = Effect.fnUntraced(function* ({
 		}
 		const resolved = yield* Effect.result(
 			resolveLineRunFx({
+				explain: false,
 				snapshot,
 				ownerItemId: item.id,
 				executionUid: request.executionUid,
