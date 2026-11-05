@@ -28,6 +28,8 @@ export const prepareTileActorFrameFx = Effect.fnUntraced(function* ({
 	for (const visual of actor.visuals) {
 		visual.container.quaternion.copy(billboardQuaternion);
 		visual.container.scale.y = -1;
+		// Zero-alpha faces skip lighting, so hide their retained optical siblings together.
+		visual.container.visible = actor.opacity * visual.opacity > 0;
 		visual.primaryOcclusion.visible &&= shadows;
 		visual.primary.visible = visual.textureState === "ready";
 		// The existing foreground pass lifts a held image above all other Items without another target.
