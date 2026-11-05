@@ -24,6 +24,7 @@ export namespace createApplicationOwnerFx {
 	export interface Props {
 		readonly host: HTMLElement;
 		readonly reportCriticalFailureFn: (cause: unknown) => void;
+		readonly clipBoardGlow?: boolean;
 	}
 }
 
@@ -35,6 +36,7 @@ const upXY = -Math.SQRT1_2 / 2;
 export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(function* ({
 	host,
 	reportCriticalFailureFn,
+	clipBoardGlow = false,
 }: createApplicationOwnerFx.Props) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -168,7 +170,8 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			(owner) => owner.closeFx,
 		);
 		const opticalPass = pass(scene, camera, {
-			depthBuffer: false,
+			depthBuffer: clipBoardGlow,
+			stencilBuffer: clipBoardGlow,
 		});
 		const opticalLayers = new Layers();
 		opticalLayers.set(1);

@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import {
 	CustomBlending,
+	EqualStencilFunc,
 	AddEquation,
 	OneFactor,
 	SrcAlphaFactor,
@@ -38,6 +39,11 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			transparent: true,
 			depthWrite: false,
 			depthTest: false,
+			// Only the live Board's optical pass has a stencil attachment.
+			stencilWrite: true,
+			stencilWriteMask: 0,
+			stencilRef: 1,
+			stencilFunc: EqualStencilFunc,
 			blending: CustomBlending,
 			blendEquation: AddEquation,
 			blendSrc: SrcAlphaFactor,

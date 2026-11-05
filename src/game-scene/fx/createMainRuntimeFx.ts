@@ -180,6 +180,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createApplicationOwnerFx({
 				host,
 				reportCriticalFailureFn,
+				clipBoardGlow: true,
 			}),
 		);
 		if (reveal) application.canvas.style.opacity = "0";

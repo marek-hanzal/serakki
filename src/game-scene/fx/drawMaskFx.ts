@@ -2,8 +2,10 @@ import { Effect } from "effect";
 import {
 	ExtrudeGeometry,
 	Shape,
+	ShapeGeometry,
 	type BufferGeometry,
 	type Mesh,
+	type MeshBasicMaterial,
 	type MeshBasicNodeMaterial,
 } from "three/webgpu";
 import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
@@ -13,10 +15,12 @@ import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 /** The same authored silhouette owns physical floor geometry and canonical receiving cells. */
 export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	mesh,
+	glowMask,
 	surface,
 	geometry,
 }: {
 	readonly mesh: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
+	readonly glowMask?: Mesh<BufferGeometry, MeshBasicMaterial>;
 	readonly surface: SurfaceLayout | null;
 	readonly geometry: SpaceGeometry;
 }) {
@@ -44,4 +48,10 @@ export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	floor.translate(0, 0, -48);
 	mesh.geometry.dispose();
 	mesh.geometry = floor;
+	if (glowMask !== undefined) {
+		// The projected top clips Glow without admitting the extruded sides.
+		const top = new ShapeGeometry(shapes, 8);
+		glowMask.geometry.dispose();
+		glowMask.geometry = top;
+	}
 });

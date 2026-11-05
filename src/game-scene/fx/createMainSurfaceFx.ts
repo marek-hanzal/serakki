@@ -8,8 +8,10 @@ import {
 	LineBasicMaterial,
 	LineSegments,
 	Mesh,
+	MeshBasicMaterial,
 	MeshBasicNodeMaterial,
 	Raycaster,
+	ReplaceStencilOp,
 	Vector2,
 	type Object3D,
 } from "three/webgpu";
@@ -80,6 +82,21 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
 			ground.name = "BoardFloor";
 			ground.visible = false;
+			const glowMask = new Mesh(
+				new BufferGeometry(),
+				new MeshBasicMaterial({
+					colorWrite: false,
+					depthTest: false,
+					depthWrite: false,
+					fog: false,
+					stencilWrite: true,
+					stencilRef: 1,
+					stencilZPass: ReplaceStencilOp,
+				}),
+			);
+			glowMask.name = "BoardGlowMask";
+			glowMask.layers.set(1);
+			glowMask.visible = false;
 			const grid = new LineSegments(
 				new BufferGeometry(),
 				new LineBasicMaterial({
@@ -92,6 +109,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			grid.visible = showGridLines === true;
 			boardPresentationLayer.add(
 				ground,
+				glowMask,
 				grid,
 				dropFeedback.container,
 				boardActorLayer,
@@ -269,6 +287,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.removeFromParent())),
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.clear())),
 					Effect.ensuring(Effect.sync(() => ground.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => glowMask.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => glowMask.material.dispose())),
 					Effect.ensuring(Effect.sync(() => grid.geometry.dispose())),
 					Effect.ensuring(Effect.sync(() => grid.material.dispose())),
 					Effect.exit,
@@ -333,10 +353,12 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					) {
 						yield* drawMaskFx({
 							mesh: ground,
+							glowMask,
 							surface: layout,
 							geometry,
 						});
 						ground.visible = true;
+						glowMask.visible = true;
 						if (showGridLines === true) {
 							const segments = new Map<string, readonly number[]>();
 							for (const cell of readSpaceCellsFn({
