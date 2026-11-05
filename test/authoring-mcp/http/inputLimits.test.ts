@@ -9,6 +9,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -86,7 +87,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	const client = await connectMcpClient(port);
 	const linesPerItem = 150;
 	const input = {
-		revision: project.revision,
+		token: await readMcpProjectTokenFn(client),
 		items: items.map((item) => ({
 			itemUid: item.uid,
 			patch: {

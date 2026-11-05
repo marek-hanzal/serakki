@@ -1,7 +1,12 @@
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
-import { createMcpHarness, connectMcpClient, jsonToolInputFn } from "../support/createMcpHarness";
+import {
+	createMcpHarness,
+	connectMcpClient,
+	jsonToolInputFn,
+	readMcpProjectTokenFn,
+} from "../support/createMcpHarness";
 import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -106,16 +111,13 @@ export const setupFn = async () => {
 	ownership.setProjectContextFn(before.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const callFn = (
-		operations: readonly unknown[],
-		revision = before.revision,
-		itemUid = "forge",
-	) =>
+	const beforeToken = await readMcpProjectTokenFn(client);
+	const callFn = (operations: readonly unknown[], token = beforeToken, itemUid = "forge") =>
 		client.callTool({
 			name: "edit_item_sections",
 			arguments: jsonToolInputFn({
 				itemUid,
-				revision,
+				token,
 				operations,
 			}),
 		});
@@ -126,6 +128,7 @@ export const setupFn = async () => {
 	};
 	return {
 		before,
+		beforeToken,
 		client,
 		repository,
 		notifyFn,

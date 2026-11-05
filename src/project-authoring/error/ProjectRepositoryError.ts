@@ -5,7 +5,7 @@ import type { ProjectRepositoryOperation } from "~/project-authoring/type/Projec
 /** One canonical studio-project repository operation failed. */
 export class ProjectRepositoryError extends Data.TaggedError("StudioProjectRepositoryError")<{
 	readonly operation: ProjectRepositoryOperation;
-	readonly reason?: "revision-conflict" | "published-id";
+	readonly reason?: "revision-conflict" | "snapshot-conflict" | "published-id";
 	readonly message: string;
 	readonly diagnostics?: GameDiagnosticsSchema.Type;
 	readonly cause?: unknown;

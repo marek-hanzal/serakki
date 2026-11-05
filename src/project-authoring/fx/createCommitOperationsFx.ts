@@ -1,5 +1,5 @@
 import { optimizeImportedVisualsFx } from "~/resource-authoring/fx/optimizeImportedVisualsFx";
-import { Effect, Fiber, FileSystem, Path, type Semaphore } from "effect";
+import { Effect, Fiber, FileSystem, Path } from "effect";
 import { match } from "ts-pattern";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -21,7 +21,9 @@ type Operations = Pick<
 
 export namespace createCommitOperationsFx {
 	export interface Props {
-		readonly operations: Semaphore.Semaphore;
+		readonly withPermitFx: <Value, Failure, Requirements>(
+			effect: Effect.Effect<Value, Failure, Requirements>,
+		) => Effect.Effect<Value, Failure, Requirements>;
 		readonly readStateFx: (
 			projectId: string,
 		) => Effect.Effect<LoadedProjectState, ProjectRepositoryError>;
@@ -32,7 +34,7 @@ export namespace createCommitOperationsFx {
 
 /** Native media preparation only. Shared memory operations own validation, revisions and publication. */
 export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(function* ({
-	operations,
+	withPermitFx,
 	readStateFx,
 	core,
 	stagingRoot,
@@ -140,7 +142,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		admitWriteFn,
 		resources,
 	}) =>
-		operations.withPermits(1)(
+		withPermitFx(
 			Effect.gen(function* () {
 				const state = yield* readStateFx(projectId);
 				yield* assertRevisionFx(state, expectedRevision, "upsert-resource");
@@ -196,7 +198,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			}).pipe(Effect.mapError((cause) => errorFn("upsert-resource", cause))),
 		);
 	const replaceResourceFx: Operations["replaceResourceFx"] = (props) =>
-		operations.withPermits(1)(
+		withPermitFx(
 			providePlatformFx(
 				Effect.scoped(
 					Effect.gen(function* () {
@@ -278,6 +280,6 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	return {
 		upsertResourceFilesFx,
 		replaceResourceFx,
-		optimizeResourceFx: (props) => operations.withPermits(1)(optimizeFx(props)),
+		optimizeResourceFx: (props) => withPermitFx(optimizeFx(props)),
 	} satisfies Operations;
 });

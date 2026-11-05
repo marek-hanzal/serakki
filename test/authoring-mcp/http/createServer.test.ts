@@ -35,7 +35,7 @@ it("serves the active project and clears only the matching context", async () =>
 	const client = await connectMcpClient(port);
 	const project = toolJsonFn<{
 		projectId: string;
-		revision: number;
+		token: string;
 	}>(
 		await client.callTool({
 			name: "project_json",
@@ -55,7 +55,7 @@ it("serves the active project and clears only the matching context", async () =>
 		.join("\n");
 	expect(root).not.toBeNull();
 	expect(summaryText).toContain(`Project ID: ${project.projectId}\nSource root: ${root}\n`);
-	expect(summaryText).toContain(`Revision: ${project.revision}\n`);
+	expect(summaryText).toContain(`Token: ${project.token}\n`);
 	ownership.clearProjectContextFn("project-context");
 	expect(
 		(

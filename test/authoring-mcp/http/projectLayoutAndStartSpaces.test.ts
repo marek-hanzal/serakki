@@ -4,12 +4,14 @@ import { studioTestPayload } from "~test/project-authoring/support/studioTestPay
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 	createMcpHarness,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("edits new-Space dimension defaults without resizing definitions, and guards startup membership by revision", async () => {
+it("edits new-Space dimension defaults without resizing definitions, and guards startup membership by token", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const config = {
 		...studioTestPayload.config,
@@ -38,7 +40,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const resized = await client.callTool({
 		name: "edit_project_layout",
 		arguments: {
-			revision: created.revision,
+			token: await readMcpProjectTokenFn(client),
 			defaultSpaceSize: {
 				width: 1,
 				height: 1,
@@ -56,7 +58,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const assigned = await client.callTool({
 		name: "set_start_space",
 		arguments: {
-			revision: resizedProject.revision,
+			token: readMcpReceiptTokenFn(resized),
 			spaceUid: "secondary",
 		},
 	});
@@ -70,7 +72,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const stale = await client.callTool({
 		name: "remove_start_space",
 		arguments: {
-			revision: resizedProject.revision,
+			token: readMcpReceiptTokenFn(resized),
 			spaceUid: "secondary",
 		},
 	});
@@ -78,7 +80,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const missing = await client.callTool({
 		name: "set_start_space",
 		arguments: {
-			revision: assignedProject.revision,
+			token: readMcpReceiptTokenFn(assigned),
 			spaceUid: "missing",
 		},
 	});
@@ -87,7 +89,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const removed = await client.callTool({
 		name: "remove_start_space",
 		arguments: {
-			revision: assignedProject.revision,
+			token: readMcpReceiptTokenFn(assigned),
 			spaceUid: "secondary",
 		},
 	});

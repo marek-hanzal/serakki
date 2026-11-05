@@ -35,17 +35,15 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 	if (sfx === null) delete config.sfx;
 	else if (sfx !== undefined) config.sfx = sfx;
 	if (cursors !== undefined) config.cursors = cursors;
-	const commit = yield* commitProjectConfigFx({
+	yield* commitProjectConfigFx({
 		config,
 		notifyProjectChangedFn,
 		project,
 		repository,
-		revision: input.revision,
 	});
 	return [
 		"Edited project configuration.",
 		`Project ID: ${project.projectId}`,
-		`Revision: ${commit.revision}`,
 		`Replaced: ${Object.keys(input.patch).sort().join(", ")}`,
 	].join("\n");
 });

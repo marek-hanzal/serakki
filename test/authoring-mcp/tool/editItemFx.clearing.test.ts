@@ -61,7 +61,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		parseToolInputJsonFx(
 			JSON.stringify({
 				itemUid: "water",
-				revision: project.revision,
+				token: "accepted-snapshot",
 				patch: {
 					music: null,
 					lifetime: null,
@@ -96,11 +96,11 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		Effect.runPromise(
 			editItemFx({
 				input,
-				project: saved,
+				project,
 				notifyProjectChangedFn,
 			}).pipe(Effect.provideService(ProjectRepository, repository)),
 		),
-	).rejects.toThrow("stale");
+	).rejects.toThrow("changed from revision");
 
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		saved.revision,

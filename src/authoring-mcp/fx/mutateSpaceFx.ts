@@ -35,7 +35,7 @@ export namespace mutateSpaceFx {
 				readonly type: "delete";
 				readonly input: {
 					readonly spaceUid: string;
-					readonly revision: number;
+					readonly token: string;
 				};
 		  };
 }
@@ -149,7 +149,7 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 	return board;
 });
 
-/** Plans one space candidate, validates it, then uses the Studio's revision-guarded commit. */
+/** Plans one space candidate, validates it, then uses the Studio's guarded commit. */
 export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	change,
 	project,
@@ -161,13 +161,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
-	const { revision } = change.input;
-	if (revision !== project.revision)
-		return yield* Effect.fail(
-			new Error(
-				`Revision ${revision} is stale; the open project is at revision ${project.revision}. Read space_read (format text) or space_read (format json) again before editing.`,
-			),
-		);
 	const spaces = project.config.spaces ?? [];
 	const uid = change.type === "create" ? yield* yield* RuntimeIdentityFx : change.input.spaceUid;
 	const previous = spaces.find((space) => space.uid === uid);
@@ -346,11 +339,11 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				),
 			);
 	}
-	const commit = yield* commitProjectConfigFx({
+	yield* commitProjectConfigFx({
 		config,
 		project,
 		repository,
-		revision,
+
 		notifyProjectChangedFn,
 	});
 	return [
@@ -360,7 +353,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 			.with("edit", "cells", () => "Edited space.")
 			.exhaustive(),
 		`UID: ${uid}`,
-		`Revision: ${commit.revision}`,
 		...(candidate === undefined
 			? []
 			: [

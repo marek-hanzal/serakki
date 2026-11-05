@@ -8,6 +8,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -106,7 +107,7 @@ it("returns only the shared text report without mutation, pins pages and refresh
 		name: "edit_item",
 		arguments: jsonToolInputFn({
 			itemUid: "forge",
-			revision: project.revision,
+			token: await readMcpProjectTokenFn(client),
 			patch: {
 				ui: "production",
 				trigger: "open",

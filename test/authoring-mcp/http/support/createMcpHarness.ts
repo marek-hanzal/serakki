@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { toFetchHandler, toNodeHandler } from "srvx/node";
 
 import { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
@@ -166,4 +167,35 @@ export const createMcpHarness = async (
 		repository,
 		server: host.server,
 	};
+};
+
+export const readMcpProjectTokenFn = async (client: Client): Promise<string> => {
+	const result = await client.callTool({
+		name: "project_json",
+		arguments: {},
+	});
+	const content = result.content[0];
+	if (result.isError || content?.type !== "text")
+		throw new Error(`Could not read the MCP project token: ${JSON.stringify(result)}`);
+	const token: unknown = JSON.parse(content.text).token;
+	if (typeof token !== "string") throw new Error("Missing MCP project token.");
+	return token;
+};
+
+export const readMcpReceiptTokenFn = (result: {
+	readonly isError?: boolean;
+	readonly structuredContent?: unknown;
+}): string => {
+	const receipt = result.structuredContent;
+	if (
+		result.isError ||
+		!isMatching(
+			{
+				token: P.string,
+			},
+			receipt,
+		)
+	)
+		throw new Error(`Missing accepted MCP write token: ${JSON.stringify(result)}`);
+	return receipt.token;
 };

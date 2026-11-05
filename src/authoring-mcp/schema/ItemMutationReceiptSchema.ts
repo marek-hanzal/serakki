@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 /** Confirms committed Item authoring; identities name request targets, not force-delete cascades. */
 export const ItemMutationReceiptSchema = z
 	.strictObject({
 		status: z.literal("success"),
-		revision: NonNegativeIntegerSchema.describe(
-			"The completed repository commit revision. Concurrent writers can still overtake it.",
+		token: IdSchema.describe(
+			"Token for the exact accepted commit. Copy it into the next authoring write.",
 		),
 		itemUids: z
 			.array(IdSchema)

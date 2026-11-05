@@ -5,6 +5,8 @@ import { studioTestPayload } from "~test/project-authoring/support/studioTestPay
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 	createMcpHarness,
 } from "./support/createMcpHarness";
 
@@ -30,12 +32,12 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 			name: "rename_artwork",
 			arguments: argumentsValue,
 		});
+	ownership.setProjectContextFn(project.projectId);
 	const input = {
 		artworkId: "item-water",
 		title: "Water drop",
-		revision: project.revision,
+		token: await readMcpProjectTokenFn(client),
 	};
-	ownership.setProjectContextFn(project.projectId);
 	const location = await Effect.runPromise(
 		repository.readResourceLocationFx({
 			projectId: project.projectId,
@@ -68,7 +70,7 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 		{
 			...input,
 			artworkId: "hero",
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(response),
 		},
 	]) {
 		expect((await rename(rejected)).isError).toBe(true);

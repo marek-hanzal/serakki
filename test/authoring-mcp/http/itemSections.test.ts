@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 it("edits exact local Counter identities and order without losing peers, fields or autosaved values", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const read = await client.callTool({
 		name: "item_section_read",
@@ -31,7 +31,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	});
 	expect(documentFn(read)).toEqual({
 		itemUid: "forge",
-		revision: before.revision,
+		token: beforeToken,
 		section: "counters",
 		uid: "energy",
 		value: counter,
@@ -71,7 +71,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	const receipt = receiptFn(response);
 	expect(receipt).toEqual({
 		status: "success",
-		revision: expect.any(Number),
+		token: expect.any(String),
 		itemUids: [
 			"forge",
 		],
@@ -104,7 +104,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
-	expect(receipt.revision).toBe(after.revision);
+	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.revision).toBeGreaterThan(before.revision);
 	expect(after.config.itemById.get("forge")).toEqual({
 		...original,
@@ -134,7 +134,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 });
 
 it("admits forward local references and removes bindings plus definitions in one final-candidate commit", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
 	if (production === undefined) throw new Error("Missing Production.");
@@ -220,7 +220,7 @@ it("admits forward local references and removes bindings plus definitions in one
 	const receipt = receiptFn(response);
 	const after = await readFn();
 	expect(after.revision).toBeGreaterThan(before.revision);
-	expect(after.revision).toBe(receipt.revision);
+	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.config.itemById.get("forge")).toMatchObject({
 		production: {
 			maxQueueSize: 8,
@@ -268,7 +268,7 @@ it("admits forward local references and removes bindings plus definitions in one
 	});
 	expect(documentFn(definition)).toEqual({
 		itemUid: "forge",
-		revision: receipt.revision,
+		token: receipt.token,
 		section: "production.lines",
 		uid: production.uid,
 		value: {
@@ -306,7 +306,7 @@ it("admits forward local references and removes bindings plus definitions in one
 				section: "lifetime",
 			},
 		],
-		receipt.revision,
+		receipt.token,
 	);
 	expect(removal.isError).not.toBe(true);
 	const removed = await readFn();
@@ -346,11 +346,11 @@ it("admits forward local references and removes bindings plus definitions in one
 				uid: production.uid,
 			},
 		],
-		removed.revision,
+		receiptFn(removal).token,
 	);
 	expect(deleteDefault.isError, textFn(deleteDefault)).not.toBe(true);
 	const withoutDefault = await readFn();
-	expect(withoutDefault.revision).toBe(receiptFn(deleteDefault).revision);
+	expect(withoutDefault.revision).toBeGreaterThan(removed.revision);
 	expect(withoutDefault.config.itemById.get("forge")?.production).toStrictEqual({
 		maxQueueSize: 8,
 		lines: [],

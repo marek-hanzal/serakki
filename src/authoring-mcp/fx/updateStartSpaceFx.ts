@@ -12,7 +12,6 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 	notifyProjectChangedFn,
 	project,
 	repository,
-	revision,
 }: {
 	readonly change:
 		| {
@@ -25,12 +24,7 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
-	readonly revision: number;
 }) {
-	if (revision !== project.revision)
-		return yield* Effect.fail(
-			new Error(`Revision ${revision} is stale; read project_json again.`),
-		);
 	if (!project.config.spaces.some(({ uid }) => uid === spaceUid))
 		return yield* Effect.fail(
 			new Error(`Space ${spaceUid} does not exist in the open project.`),
@@ -45,7 +39,7 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 	if (change.type === "remove" && !previous.includes(spaceUid))
 		return yield* Effect.fail(new Error(`Space ${spaceUid} is not initialized at startup.`));
 	const initialSpaceUids = assignProjectInitialSpaceFn(previous, spaceUid, change.type === "set");
-	const commit = yield* commitProjectConfigFx({
+	yield* commitProjectConfigFx({
 		config: {
 			...serializeGameConfigFn(project.config),
 			start: {
@@ -56,7 +50,6 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 		notifyProjectChangedFn,
 		project,
 		repository,
-		revision,
 	});
 	return [
 		change.type === "set"
@@ -64,6 +57,5 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 			: "Removed Space initialization at startup.",
 		`Project ID: ${project.projectId}`,
 		`Space UID: ${spaceUid}`,
-		`Revision: ${commit.revision}`,
 	].join("\n");
 });

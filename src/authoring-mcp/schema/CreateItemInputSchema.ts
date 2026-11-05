@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Human-facing create input; omitted fields use the Studio draft values. */
@@ -9,6 +10,9 @@ export const CreateItemInputSchema = z
 		uid: true,
 	})
 	.extend({
+		token: IdSchema.describe(
+			"The token from a current project read or successful authoring receipt.",
+		),
 		ui: ItemSchema.shape.ui
 			.optional()
 			.describe(
@@ -29,7 +33,7 @@ export const CreateItemInputSchema = z
 		id: "urn:serakki:schema:mcp:create-item-input",
 		$id: "urn:serakki:schema:mcp:create-item-input",
 		title: "Create item tool input",
-		description: "Authoring fields accepted when creating one item.",
+		description: "Authoring fields and snapshot token for creating one Item.",
 	});
 export type CreateItemInputSchema = typeof CreateItemInputSchema;
 export namespace CreateItemInputSchema {

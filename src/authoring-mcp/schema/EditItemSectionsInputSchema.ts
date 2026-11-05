@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -99,7 +98,9 @@ export const EditItemSectionsInputSchema = z
 		itemUid: IdSchema.describe(
 			"Exact owning Item; all definition UIDs resolve inside this scope.",
 		),
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema.describe(
+			"The token from a current project read or successful authoring receipt.",
+		),
 		operations: z.array(operation).min(1).max(20),
 	})
 	.meta({

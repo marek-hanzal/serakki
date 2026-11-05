@@ -6,6 +6,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -83,7 +84,7 @@ it("binds SQL discovery and JSONL to accepted repository publications and reject
 		name: "edit_item",
 		arguments: jsonToolInputFn({
 			itemUid: "A",
-			revision: first.revision,
+			token: await readMcpProjectTokenFn(client),
 			patch: {
 				title: "Changed",
 			},

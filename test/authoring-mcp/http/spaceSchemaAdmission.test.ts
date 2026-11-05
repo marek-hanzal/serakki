@@ -9,6 +9,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -367,7 +368,7 @@ it("rejects invalid Space creation before publication", async () => {
 	for (const [index, scenario] of cases.entries()) {
 		const before = await readFn();
 		const input = {
-			revision: before.revision,
+			token: await readMcpProjectTokenFn(client),
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			title: `Created ${index}`,
@@ -440,7 +441,7 @@ it("validates omitted dimensions and retained cells in the complete Space edit c
 	for (const scenario of cases) {
 		const before = await readFn();
 		const input = {
-			revision: before.revision,
+			token: await readMcpProjectTokenFn(client),
 			spaceUid: "initial",
 			patch: scenario.patch,
 		};

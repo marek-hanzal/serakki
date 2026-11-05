@@ -9,6 +9,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -40,11 +41,11 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		});
 		expect(response.isError, name).not.toBe(true);
 		const receipt = ItemMutationReceiptSchema.parse(response.structuredContent);
-		const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-		expect(receipt.revision, name).toBe(saved?.revision);
+		expect(receipt.token, name).not.toBe(input.token);
 		return receipt;
 	};
 	let receipt = await callFn("create_item", {
+		token: await readMcpProjectTokenFn(client),
 		...timeConditions,
 		title: "Receipt fixture",
 		ui: "simple-production",
@@ -73,7 +74,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 
 	receipt = await callFn("edit_item", {
-		revision: receipt.revision,
+		token: receipt.token,
 		itemUid,
 		patch: {
 			title: "Edited",
@@ -99,7 +100,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		},
 	});
 	receipt = await callFn("edit_items", {
-		revision: receipt.revision,
+		token: receipt.token,
 		items: [
 			{
 				itemUid,
@@ -130,7 +131,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	receipt = await callFn(
 		"rename_item",
 		{
-			revision: receipt.revision,
+			token: receipt.token,
 			itemUid,
 			title: "Renamed",
 		},
@@ -143,7 +144,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	receipt = await callFn(
 		"delete_item",
 		{
-			revision: receipt.revision,
+			token: receipt.token,
 			itemUid,
 			force: false,
 		},
@@ -152,7 +153,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(receipt.itemUids).toEqual([
 		itemUid,
 	]);
-	expect(receipt.revision).toBeGreaterThan(beforeDelete.revision);
+	expect(receipt.token).not.toBe(beforeDelete.token);
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.has(
 			itemUid,
@@ -163,7 +164,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	const stale = await client.callTool({
 		name: "edit_item",
 		arguments: jsonToolInputFn({
-			revision: beforeDelete.revision,
+			token: beforeDelete.token,
 			itemUid: "water",
 			patch: {
 				title: "Must not save",
@@ -171,9 +172,9 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		}),
 	});
 	expect(stale.isError).toBe(true);
-	expect(stale.structuredContent).toBeUndefined();
-	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
-		receipt.revision,
-	);
+	expect(stale.structuredContent).toEqual({
+		code: "STALE_PROJECT_SNAPSHOT",
+	});
+	expect(await readMcpProjectTokenFn(client)).toBe(receipt.token);
 	expect(notifyFn).toHaveBeenCalledTimes(5);
 });

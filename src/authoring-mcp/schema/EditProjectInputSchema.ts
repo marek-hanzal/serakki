@@ -1,4 +1,5 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
@@ -9,13 +10,7 @@ const editProjectInputSchemaId = "urn:serakki:schema:mcp:edit-project-input";
 
 export const EditProjectInputSchema = z
 	.object({
-		revision: z
-			.number()
-			.int()
-			.nonnegative()
-			.describe(
-				"The project revision copied from project_json. A stale revision rejects the edit.",
-			),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 		patch: z
 			.object({
 				meta: MetaSchema.omit({
@@ -72,7 +67,7 @@ export const EditProjectInputSchema = z
 		$id: editProjectInputSchemaId,
 		title: "Edit project tool input",
 		description:
-			"A revision-guarded replacement patch for the editable non-item project configuration.",
+			"A token-guarded replacement patch for the editable non-item project configuration.",
 	});
 
 export type EditProjectInputSchema = typeof EditProjectInputSchema;

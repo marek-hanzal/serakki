@@ -7,6 +7,8 @@ import { studioTestPayload } from "~test/project-authoring/support/studioTestPay
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
@@ -20,7 +22,7 @@ describe("Studio MCP project configuration", () => {
 			Effect.runPromise,
 			notifyProjectChanged,
 		);
-		const created = await Effect.runPromise(
+		await Effect.runPromise(
 			repository.createProjectFx({
 				version: {
 					major: 1,
@@ -48,7 +50,7 @@ describe("Studio MCP project configuration", () => {
 		if (content?.type !== "text") throw new Error("Missing project_json text.");
 		const config = z
 			.object({
-				revision: z.number(),
+				token: z.string(),
 				config: z
 					.object({
 						meta: z
@@ -73,7 +75,7 @@ describe("Studio MCP project configuration", () => {
 		const edited = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: config.revision,
+				token: config.token,
 				patch: {
 					materials,
 					atmospheres: [
@@ -154,7 +156,7 @@ describe("Studio MCP project configuration", () => {
 		const stale = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: created.revision,
+				token: config.token,
 				patch: {
 					resources: studioTestPayload.config.resources,
 				},
@@ -163,7 +165,7 @@ describe("Studio MCP project configuration", () => {
 		expect(stale.isError).toBe(true);
 		expect(notifyProjectChanged).toHaveBeenCalledOnce();
 
-		const unfinished = await Effect.runPromise(
+		await Effect.runPromise(
 			repository.createProjectFx({
 				version: project.version,
 				resources: studioTestPayload.resources,
@@ -186,7 +188,7 @@ describe("Studio MCP project configuration", () => {
 		const unrelatedEdit = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: unfinished.revision,
+				token: await readMcpProjectTokenFn(client),
 				patch: {
 					atmospheres: [
 						{
@@ -215,7 +217,7 @@ describe("Studio MCP project configuration", () => {
 		const emptyPatch = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: afterUnrelated?.revision,
+				token: readMcpReceiptTokenFn(unrelatedEdit),
 				patch: {},
 			}),
 		});

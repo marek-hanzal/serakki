@@ -1,12 +1,10 @@
 import { z } from "zod";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SpaceLayoutSchema } from "~/space/schema/SpaceLayoutSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
-	revision: NonNegativeIntegerSchema.describe(
-		"Project revision from space_collection or project.",
-	),
+	token: IdSchema.describe("Project token from space_collection or project."),
 	title: SpaceSchema.shape.title,
 	atmosphereUid: SpaceSchema.shape.atmosphereUid,
 	width: SpaceSchema.shape.width

@@ -30,7 +30,6 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
 import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
@@ -63,6 +62,7 @@ import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphere
 import { registerItemSectionToolsFx } from "~/authoring-mcp/fx/registerItemSectionToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
 const ProjectInputSchema = z.object({}).strict().meta({
@@ -85,13 +85,13 @@ const ArtworkPreviewInputSchema = z
 const DeleteResourceInputSchema = z
 	.object({
 		resourceUid: IdSchema.describe("Exact Artwork, Image, Music or SFX resource UID."),
-		revision: NonNegativeIntegerSchema.describe("Current project revision from discovery."),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-resource-input",
 		title: "Delete resource input",
-		description: "Delete one discovered resource at the exact authoring revision.",
+		description: "Delete one discovered resource at the exact authoring publication.",
 	});
 
 const RefreshProjectInputSchema = z.object({}).strict().meta({
@@ -104,15 +104,13 @@ const RenameArtworkInputSchema = z
 	.object({
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 		title: ResourceMetadataSchema.shape.title,
-		revision: NonNegativeIntegerSchema.describe(
-			"The exact project revision returned by project or artwork_collection.",
-		),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:rename-artwork-input",
 		title: "Rename Artwork tool input",
-		description: "An Artwork title change guarded by the current project revision.",
+		description: "An Artwork title change guarded by the current project token.",
 	});
 
 const BoardSnapshotInputSchema = z
@@ -183,7 +181,7 @@ const ItemsJsonInputSchema = z
 	.meta({
 		$id: "urn:serakki:schema:mcp:items-json-input",
 		title: "Item configurations tool input",
-		description: "Read canonical item configurations from one project snapshot and revision.",
+		description: "Read canonical item configurations from one accepted project publication.",
 	});
 
 const SchemaReadInputSchema = z
@@ -227,7 +225,7 @@ const errorTextFn = (cause: unknown) => {
 	return String(cause);
 };
 
-const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => {
+const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, token: string) => {
 	const avatarResourceUids = Object.entries(project.config.resources)
 		.filter(([role]) => role.startsWith("avatar-"))
 		.map(([, resourceUid]) => resourceUid);
@@ -235,9 +233,9 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => 
 		`Title: ${project.title}`,
 		`Project ID: ${project.projectId}`,
 		`Source root: ${root}`,
+		`Token: ${token}`,
 		`Game ID: ${project.config.meta.id}`,
 		`Game version: ${formatVersionFn(project.version)}`,
-		`Revision: ${project.revision}`,
 		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
 		`Hero artwork: ${project.config.resources.hero}`,
 		...(avatarResourceUids.length === 0
@@ -264,12 +262,17 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 });
 
 const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+	(
+		project: ProjectPayloadSchema.Type & {
+			readonly token: string;
+		},
+		itemUid: string,
+	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid);
 			return [
 				`Item: ${item.title}`,
-				`Revision: ${project.revision}`,
+				`Token: ${project.token}`,
 				`UID: ${item.uid}`,
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
@@ -285,22 +288,32 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 );
 
 const readItemJsonFx = Effect.fn("readItemJsonFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+	(
+		project: ProjectPayloadSchema.Type & {
+			readonly token: string;
+		},
+		itemUid: string,
+	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid);
 			return JSON.stringify({
-				revision: project.revision,
+				token: project.token,
 				item,
 			});
 		}),
 );
 
-const readItemsJsonFn = (project: ProjectPayloadSchema.Type, itemUids: ReadonlyArray<string>) => {
+const readItemsJsonFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
+	itemUids: ReadonlyArray<string>,
+) => {
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];
 	return JSON.stringify({
-		revision: project.revision,
+		token: project.token,
 		items: uniqueItemUids.flatMap((itemUid) => {
 			const item = project.config.itemById.get(itemUid);
 			return item === undefined
@@ -324,18 +337,6 @@ const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) 
 			return current;
 		},
 		catch: (cause) => cause,
-	});
-
-const readCurrentProjectFx = (readProjectContextFn: () => string | undefined) =>
-	Effect.gen(function* () {
-		const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
-		const repository = yield* ProjectRepository;
-		const project = yield* repository.readProjectFx(projectId);
-		if (project === null)
-			return yield* Effect.fail(
-				new Error(`The open Studio project ${projectId} no longer exists.`),
-			);
-		return project;
 	});
 
 /** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
@@ -578,6 +579,22 @@ export const createServerFx = Effect.fn("createServerFx")(
 										: result;
 								} catch (cause) {
 									if (signal?.aborted) throw cause;
+									if (
+										cause instanceof ProjectRepositoryError &&
+										cause.reason === "snapshot-conflict"
+									)
+										return {
+											isError: true,
+											structuredContent: {
+												code: "STALE_PROJECT_SNAPSHOT",
+											},
+											content: [
+												{
+													type: "text" as const,
+													text: cause.message,
+												},
+											],
+										};
 									return {
 										isError: true,
 										content: [
@@ -597,10 +614,85 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
+										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Copy the token from the preceding read or successful write for authoring. Large write tools accept serialized JSON in input.",
 								},
 							);
-							const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
+							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
+								Effect.gen(function* () {
+									const projectId =
+										yield* readCurrentProjectIdFx(readProjectContextFn);
+									const snapshot =
+										yield* repository.readProjectSnapshotFx(projectId);
+									if (snapshot?.status !== "changed")
+										return yield* Effect.fail(
+											new Error(
+												`The open Studio project ${projectId} no longer exists.`,
+											),
+										);
+									return {
+										...snapshot.project,
+										token: snapshot.authoringToken,
+									};
+								});
+							const readNotesFx: StudioMcpConfigTools["readNotesFx"] = () =>
+								Effect.gen(function* () {
+									const projectId =
+										yield* readCurrentProjectIdFx(readProjectContextFn);
+									const snapshot = yield* repository.readProjectSnapshotFx(
+										projectId,
+										undefined,
+										true,
+									);
+									if (
+										snapshot?.status !== "changed" ||
+										snapshot.notes === undefined
+									)
+										return yield* Effect.fail(
+											new Error(
+												`The open Studio project ${projectId} no longer exists.`,
+											),
+										);
+									return {
+										project: snapshot.project,
+										notes: snapshot.notes,
+										token: snapshot.authoringToken,
+									};
+								});
+							const writeProjectFx: StudioMcpConfigTools["writeProjectFx"] = (
+								token,
+								writeFx,
+							) =>
+								repository
+									.writeProjectSnapshotFx({
+										token,
+										readProjectIdFn: readProjectContextFn,
+										writeFx: (project) => writeFx(project, repository),
+									})
+									.pipe(
+										Effect.map(({ value, token }) => {
+											const result =
+												typeof value === "string"
+													? {
+															content: [
+																{
+																	type: "text" as const,
+																	text: value,
+																},
+															],
+														}
+													: value;
+											return {
+												...result,
+												structuredContent: {
+													status: "success",
+													...(typeof result.structuredContent === "object"
+														? result.structuredContent
+														: undefined),
+													token,
+												},
+											};
+										}),
+									);
 							const readArtworkProjectIdFx = () =>
 								Effect.gen(function* () {
 									const projectId =
@@ -1014,14 +1106,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 										runToolFn(
 											parseToolInputJsonFx(input, CreateItemInputSchema).pipe(
 												Effect.flatMap((decodedInput) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															createItemFx({
-																input: decodedInput,
-																notifyProjectChangedFn,
-																project,
-															}),
-														),
+													writeProjectFx(decodedInput.token, (project) =>
+														createItemFx({
+															input: decodedInput,
+															notifyProjectChangedFn,
+															project,
+														}),
 													),
 												),
 											),
@@ -1042,14 +1132,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 										runToolFn(
 											parseToolInputJsonFx(input, EditItemInputSchema).pipe(
 												Effect.flatMap((decodedInput) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															editItemFx({
-																input: decodedInput,
-																notifyProjectChangedFn,
-																project,
-															}),
-														),
+													writeProjectFx(decodedInput.token, (project) =>
+														editItemFx({
+															input: decodedInput,
+															notifyProjectChangedFn,
+															project,
+														}),
 													),
 												),
 											),
@@ -1060,7 +1148,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"edit_items",
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Patch 1–20 distinct Items with one revision, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
+									description: `Patch 1–20 distinct Items with one token, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 								},
@@ -1071,29 +1159,32 @@ export const createServerFx = Effect.fn("createServerFx")(
 												input,
 												EditItemsInputSchema,
 											);
-											const project = yield* readProjectFx();
-											const commit = yield* patchItemsFx({
-												...decoded,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
+											return yield* writeProjectFx(decoded.token, (project) =>
+												Effect.gen(function* () {
+													yield* patchItemsFx({
+														items: decoded.items,
+														revision: project.revision,
+														project,
+													});
+													yield* notifyProjectChangedFx(
+														notifyProjectChangedFn,
+														project.projectId,
+													);
+													return createItemMutationResultFn({
+														itemUids: decoded.items.map(
+															({ itemUid }) => itemUid,
+														),
+														text: [
+															`Edited ${decoded.items.length} items.`,
+
+															...decoded.items.map(
+																({ itemUid, patch }, index) =>
+																	`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
+															),
+														].join("\n"),
+													});
+												}),
 											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: decoded.items.map(
-													({ itemUid }) => itemUid,
-												),
-												text: [
-													`Edited ${decoded.items.length} items.`,
-													`Revision: ${commit.revision}`,
-													...decoded.items.map(
-														({ itemUid, patch }, index) =>
-															`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
-													),
-												].join("\n"),
-											});
 										}),
 									),
 							);
@@ -1102,6 +1193,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerGameplayDesignToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1111,6 +1204,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1120,6 +1215,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerSpaceToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1129,6 +1226,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerAtmosphereToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1139,7 +1238,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the open project identity, canonical local source root, revision, version, Board dimensions and collection sizes from one accepted native snapshot. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
+										"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ProjectInputSchema),
 								},
@@ -1166,6 +1265,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											return readProjectTextFn(
 												snapshot.project,
 												snapshot.root,
+												snapshot.authoringToken,
 											);
 										}),
 									),
@@ -1175,7 +1275,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.replace,
 									description:
-										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities/revision afterward.",
+										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities and token afterward.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											RefreshProjectInputSchema,
@@ -1199,7 +1299,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 												`Revision: ${result.revision}`,
 												`Items: ${result.itemCount}`,
 												`Resources: ${result.resourceCount}`,
-												"Unsaved drafts discarded; Board runtime reset. Read fresh identities and revision before continuing.",
+												"Unsaved drafts discarded; Board runtime reset. Read fresh identities and token before continuing.",
 											].join("\n");
 										}),
 										context.mcpReq.signal,
@@ -1210,42 +1310,42 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current revision.",
+										"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current token.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											DeleteResourceInputSchema,
 										),
 								},
-								async ({ resourceUid, revision }) =>
+								async ({ resourceUid, token }) =>
 									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const resource = project.resources.find(
-												({ uid }) => uid === resourceUid,
-											);
-											if (resource === undefined)
-												return yield* Effect.fail(
-													new ProjectRepositoryError({
-														operation: "delete-resource",
-														message: `Resource ${resourceUid} does not exist in the open project.`,
-													}),
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												const resource = project.resources.find(
+													({ uid }) => uid === resourceUid,
 												);
-											const saved = yield* repository.deleteResourceFx({
-												projectId: project.projectId,
-												expectedRevision: revision,
-												resourceUid,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return [
-												"Deleted resource.",
-												`Resource UID: ${resourceUid}`,
-												`Type: ${resource.type}`,
-												`Revision: ${saved.revision}`,
-											].join("\n");
-										}),
+												if (resource === undefined)
+													return yield* Effect.fail(
+														new ProjectRepositoryError({
+															operation: "delete-resource",
+															message: `Resource ${resourceUid} does not exist in the open project.`,
+														}),
+													);
+												yield* repository.deleteResourceFx({
+													projectId: project.projectId,
+													expectedRevision: project.revision,
+													resourceUid,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return [
+													"Deleted resource.",
+													`Resource UID: ${resourceUid}`,
+													`Type: ${resource.type}`,
+												].join("\n");
+											}),
+										),
 									),
 							);
 							server.registerTool(
@@ -1262,8 +1362,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.map((project) =>
-												readItemCollectionTextFn(project, input),
+											Effect.map(
+												(project) =>
+													`${readItemCollectionTextFn(project, input)}\nToken: ${project.token}`,
 											),
 										),
 									),
@@ -1281,8 +1382,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.map((project) =>
-												readArtworkCollectionTextFn(project, input),
+											Effect.map(
+												(project) =>
+													`${readArtworkCollectionTextFn(project, input)}\nToken: ${project.token}`,
 											),
 										),
 									),
@@ -1292,40 +1394,40 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Rename Artwork metadata at current revision; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
+										"Rename Artwork metadata with the current token; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(RenameArtworkInputSchema),
 								},
-								async ({ artworkId, title, revision }) =>
+								async ({ artworkId, title, token }) =>
 									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const artwork = project.resources.find(
-												({ uid }) => uid === artworkId,
-											);
-											if (artwork?.type !== "artwork")
-												return yield* Effect.fail(
-													new Error(
-														`Artwork ${artworkId} does not exist in the open project.`,
-													),
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												const artwork = project.resources.find(
+													({ uid }) => uid === artworkId,
 												);
-											const saved = yield* repository.saveResourceMetadataFx({
-												projectId: project.projectId,
-												resourceUid: artworkId,
-												title,
-												expectedRevision: revision,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return [
-												"Renamed Artwork.",
-												`Artwork UID: ${artworkId}`,
-												`Title: ${JSON.stringify(title)}`,
-												`Revision: ${saved.revision}`,
-											].join("\n");
-										}),
+												if (artwork?.type !== "artwork")
+													return yield* Effect.fail(
+														new Error(
+															`Artwork ${artworkId} does not exist in the open project.`,
+														),
+													);
+												yield* repository.saveResourceMetadataFx({
+													projectId: project.projectId,
+													resourceUid: artworkId,
+													title,
+													expectedRevision: project.revision,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return [
+													"Renamed Artwork.",
+													`Artwork UID: ${artworkId}`,
+													`Title: ${JSON.stringify(title)}`,
+												].join("\n");
+											}),
+										),
 									),
 							);
 							server.registerTool(
@@ -1336,7 +1438,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										openWorldHint: true,
 									},
 									description:
-										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
+										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkImportInputSchema),
 									_meta: {
@@ -1348,24 +1450,43 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const imported = yield* importStudioRemoteArtworkFx({
-												input,
-												downloadBytesFx: (url) =>
-													downloadStudioArtworkFileFx(
-														url,
-														writeDownloadDiagnosticFx,
-													),
-												isProjectCurrentFn: () =>
-													readProjectContextFn() === project.projectId,
-												projectId: project.projectId,
-												repository,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
+											const publication = yield* readProjectFx();
+											if (publication.token !== input.token)
+												return yield* Effect.fail(
+													new ProjectRepositoryError({
+														operation: "upsert-resource",
+														reason: "snapshot-conflict",
+														message:
+															"The open project no longer matches this token. Repeat the authoring read before importing.",
+													}),
+												);
+											const bytes = yield* downloadStudioArtworkFileFx(
+												input.file.download_url,
+												writeDownloadDiagnosticFx,
 											);
-											return `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Project revision: ${imported.project.revision}. Source file ID: ${input.file.file_id}.`;
+											return yield* writeProjectFx(input.token, (project) =>
+												Effect.gen(function* () {
+													const imported =
+														yield* importStudioRemoteArtworkFx({
+															input: {
+																file: input.file,
+																revision: project.revision,
+															},
+															downloadBytesFx: () =>
+																Effect.succeed(bytes),
+															isProjectCurrentFn: () =>
+																readProjectContextFn() ===
+																project.projectId,
+															projectId: project.projectId,
+															repository,
+														});
+													yield* notifyProjectChangedFx(
+														notifyProjectChangedFn,
+														project.projectId,
+													);
+													return `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Source file ID: ${input.file.file_id}.`;
+												}),
+											);
 										}),
 									),
 							);
@@ -1472,8 +1593,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 							yield* restoreFx(
 								registerNoteToolsFx({
 									notifyProjectChangedFn,
-									readProjectFx,
-									repository,
+									readNotesFx,
+									writeProjectFx,
+
 									runToolFn,
 									server,
 								}),
@@ -1482,6 +1604,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerItemSectionToolsFx({
 									server,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									notifyProjectChangedFn,
@@ -1492,7 +1616,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and revision: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section or consumer.",
+										"Read one Item and token: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section or consumer.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
@@ -1511,7 +1635,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"items_json",
 								{
 									description:
-										"Read selected complete Items from one revision: {revision,items,missingItemUids}. Deduplicates IDs in first-request order; use returned revision for writes.",
+										"Read selected complete Items from one publication: {token,items,missingItemUids}. Deduplicates IDs in first-request order; use the token for writes.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemsJsonInputSchema),
 									annotations: StudioToolAnnotations.readOnly,

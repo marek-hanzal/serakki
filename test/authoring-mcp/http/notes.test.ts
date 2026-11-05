@@ -8,6 +8,8 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -22,7 +24,7 @@ const readTextFn = (
 };
 
 describe("Studio MCP project notes", () => {
-	it("creates, freshness-guards, and deletes notes while notifying only committed mutations", async () => {
+	it("chains Note writes with the same project token as config reads and rejects stale mutations", async () => {
 		const notifyProjectChanged = vi.fn();
 		const validateNoteFn = vi.fn();
 		const registerToolFn = McpServer.prototype.registerTool;
@@ -67,10 +69,11 @@ describe("Studio MCP project notes", () => {
 		ownership.setProjectContextFn("note-mutation");
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
-		const createNoteFx = vi.spyOn(repository, "createNoteFx");
+		const token = await readMcpProjectTokenFn(client);
 		const rejected = await client.callTool({
 			name: "create_note",
 			arguments: {
+				token,
 				content: "Rejected before validating each link",
 				itemUids: Array(McpInputLimits.toolElements - 2).fill(null),
 				resourceUids: [],
@@ -80,11 +83,12 @@ describe("Studio MCP project notes", () => {
 		expect(readTextFn(rejected)).toContain("arguments contain more than the maximum of");
 		expect(readTextFn(rejected).length).toBeLessThan(1024);
 		expect(validateNoteFn).not.toHaveBeenCalled();
-		expect(createNoteFx).not.toHaveBeenCalled();
+		expect(await Effect.runPromise(repository.listNotesFx("note-mutation"))).toEqual([]);
 
 		const createdResult = await client.callTool({
 			name: "create_note",
 			arguments: {
+				token,
 				content: "**MCP idea**",
 				resourceUids: [],
 				itemUids: [],
@@ -92,33 +96,43 @@ describe("Studio MCP project notes", () => {
 		});
 		expect(createdResult.isError).not.toBe(true);
 		expect(validateNoteFn).toHaveBeenCalledOnce();
-		expect(createNoteFx).toHaveBeenCalledOnce();
+		const createdToken = readMcpReceiptTokenFn(createdResult);
+		expect(createdToken).not.toBe(token);
+		expect(createdToken).toBe(await readMcpProjectTokenFn(client));
 		const [created] = await Effect.runPromise(repository.listNotesFx("note-mutation"));
 		if (created === undefined) throw new Error("Expected the created note.");
 		expect(created.content).toBe("**MCP idea**");
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("note-mutation");
 
-		const detail = readTextFn(
-			await client.callTool({
-				name: "note_detail",
-				arguments: {
-					noteId: created.noteId,
-				},
-			}),
-		);
-		const noteId = detail.match(/^Note ID: (.+)$/m)![1];
-		const expectedUpdatedAtMs = Number(detail.match(/^Updated at ms: (\d+)$/m)![1]);
+		const collection = await client.callTool({
+			name: "note_collection",
+			arguments: {},
+		});
+		expect(collection.isError).not.toBe(true);
+		expect(readTextFn(collection)).toContain(`Token: ${createdToken}`);
+		expect(readTextFn(collection)).toContain(created.noteId);
+		const detail = await client.callTool({
+			name: "note_detail",
+			arguments: {
+				noteId: created.noteId,
+			},
+		});
+		expect(detail.isError).not.toBe(true);
+		expect(readTextFn(detail)).toContain(`Token: ${createdToken}`);
+		expect(readTextFn(detail)).toContain(created.content);
 		const editedResult = await client.callTool({
 			name: "edit_note",
 			arguments: {
-				noteId,
-				expectedUpdatedAtMs,
+				noteId: created.noteId,
+				token: createdToken,
 				content: "Updated by MCP",
 				resourceUids: [],
 				itemUids: [],
 			},
 		});
 		expect(editedResult.isError).not.toBe(true);
+		const editedToken = readMcpReceiptTokenFn(editedResult);
+		expect(editedToken).not.toBe(createdToken);
 		const [updated] = await Effect.runPromise(repository.listNotesFx("note-mutation"));
 		if (updated === undefined) throw new Error("Expected the updated note.");
 		expect(updated.content).toBe("Updated by MCP");
@@ -128,34 +142,45 @@ describe("Studio MCP project notes", () => {
 			name: "edit_note",
 			arguments: {
 				noteId: created.noteId,
-				expectedUpdatedAtMs: created.updatedAtMs,
+				token: createdToken,
 				content: "Stale overwrite",
 				resourceUids: [],
 				itemUids: [],
 			},
 		});
 		expect(staleEdit.isError).toBe(true);
-		expect(readTextFn(staleEdit)).toContain("changed after it was read");
+		expect(staleEdit.structuredContent).toEqual({
+			code: "STALE_PROJECT_SNAPSHOT",
+		});
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
 
 		const staleDelete = await client.callTool({
 			name: "delete_note",
 			arguments: {
 				noteId: created.noteId,
-				expectedUpdatedAtMs: created.updatedAtMs,
+				token: createdToken,
 			},
 		});
 		expect(staleDelete.isError).toBe(true);
+		expect(staleDelete.structuredContent).toEqual({
+			code: "STALE_PROJECT_SNAPSHOT",
+		});
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
+		expect(await Effect.runPromise(repository.listNotesFx("note-mutation"))).toEqual([
+			updated,
+		]);
 
 		const deleted = await client.callTool({
 			name: "delete_note",
 			arguments: {
 				noteId: updated.noteId,
-				expectedUpdatedAtMs: updated.updatedAtMs,
+				token: editedToken,
 			},
 		});
 		expect(deleted.isError).not.toBe(true);
+		const deletedToken = readMcpReceiptTokenFn(deleted);
+		expect(deletedToken).not.toBe(editedToken);
+		expect(deletedToken).toBe(await readMcpProjectTokenFn(client));
 		expect(await Effect.runPromise(repository.listNotesFx("note-mutation"))).toEqual([]);
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(3);
 	});

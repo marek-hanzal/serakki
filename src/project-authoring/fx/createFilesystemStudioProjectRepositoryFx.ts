@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
+import { Cause, Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
@@ -16,7 +16,18 @@ import { createCommitOperationsFx } from "~/project-authoring/fx/createCommitOpe
 import { createLifecycleOperationsFx } from "~/project-authoring/fx/createLifecycleOperationsFx";
 import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/fx/persistFilesystemProjectSnapshotFx";
 import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+
+const HeldProjectPublication = Context.Reference<
+	| {
+			readonly owner: symbol;
+			readonly fiberId: number;
+	  }
+	| undefined
+>("Serakki/ProjectPublication/Held", {
+	defaultValue: () => undefined,
+});
 
 export namespace createFilesystemStudioProjectRepositoryFx {
 	export interface Props {
@@ -34,7 +45,53 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const states = new Map<string, ProjectState>();
-	const publicationTokens = new WeakMap<ProjectPayloadSchema.Type, symbol>();
+	const publicationTokens = new WeakMap<
+		ProjectPayloadSchema.Type,
+		{
+			readonly configToken: symbol;
+			readonly authoringToken: string;
+			readonly notes: createMemoryProjectRepositoryFx.Snapshot["notes"];
+		}
+	>();
+	const nextIdentityFx = yield* RuntimeIdentityFx;
+	const publicationPrefix = yield* nextIdentityFx;
+	let publicationSequence = 0;
+	const readPublicationTokensFx = ({
+		project,
+		notes,
+	}: createMemoryProjectRepositoryFx.Snapshot) =>
+		Effect.sync(() => {
+			const previous = publicationTokens.get(project);
+			if (previous?.notes === notes) return previous;
+			const authoringToken = `${publicationPrefix}:${++publicationSequence}`;
+			const tokens = {
+				// Graph and SQL read configuration; Note edits preserve their existing pins.
+				configToken: previous?.configToken ?? Symbol(),
+				authoringToken,
+				notes,
+			};
+			publicationTokens.set(project, tokens);
+			return tokens;
+		});
+	const permitOwner = Symbol();
+	const withPublicationPermitFx = <Value, Failure, Requirements>(
+		effect: Effect.Effect<Value, Failure, Requirements>,
+	) =>
+		Effect.gen(function* () {
+			const held = yield* HeldProjectPublication;
+			const fiberId = yield* Effect.fiberId;
+			// A publication write calls the existing repository methods in the same fiber.
+			return yield* held?.owner === permitOwner && held.fiberId === fiberId
+				? effect
+				: operations.withPermits(1)(
+						effect.pipe(
+							Effect.provideService(HeldProjectPublication, {
+								owner: permitOwner,
+								fiberId,
+							}),
+						),
+					);
+		});
 	const removeStagingFx = (stagingRoot: string) =>
 		fileSystem
 			.remove(stagingRoot, {
@@ -154,7 +211,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							readStateFx,
 						});
 						const commits = yield* createCommitOperationsFx({
-							operations,
+							withPermitFx: withPublicationPermitFx,
 							readStateFx,
 							core,
 							stagingRoot,
@@ -176,25 +233,25 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							),
 							readPersistenceStatusFx: autosave.readStatusFx,
 							readProjectFx: (projectId) =>
-								operations.withPermits(1)(core.readProjectFx(projectId)),
+								withPublicationPermitFx(core.readProjectFx(projectId)),
 							listNotesFx: (projectId) =>
-								operations.withPermits(1)(core.listNotesFx(projectId)),
+								withPublicationPermitFx(core.listNotesFx(projectId)),
 							upsertItemFx: (props) =>
-								operations.withPermits(1)(core.upsertItemFx(props)),
+								withPublicationPermitFx(core.upsertItemFx(props)),
 							deleteItemFx: (props) =>
-								operations.withPermits(1)(core.deleteItemFx(props)),
+								withPublicationPermitFx(core.deleteItemFx(props)),
 							saveResourceMetadataFx: (props) =>
-								operations.withPermits(1)(core.saveResourceMetadataFx(props)),
+								withPublicationPermitFx(core.saveResourceMetadataFx(props)),
 							deleteResourceFx: (props) =>
-								operations.withPermits(1)(core.deleteResourceFx(props)),
+								withPublicationPermitFx(core.deleteResourceFx(props)),
 							createNoteFx: (props) =>
-								operations.withPermits(1)(core.createNoteFx(props)),
+								withPublicationPermitFx(core.createNoteFx(props)),
 							updateNoteFx: (props) =>
-								operations.withPermits(1)(core.updateNoteFx(props)),
+								withPublicationPermitFx(core.updateNoteFx(props)),
 							deleteNoteFx: (props) =>
-								operations.withPermits(1)(core.deleteNoteFx(props)),
+								withPublicationPermitFx(core.deleteNoteFx(props)),
 							replaceConfigFx: (props) =>
-								operations.withPermits(1)(
+								withPublicationPermitFx(
 									Effect.gen(function* () {
 										if (props.config.meta.id !== props.projectId)
 											yield* autosave.awaitIdleFx;
@@ -210,18 +267,15 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										return commit;
 									}),
 								),
-							readProjectSnapshotFx: (projectId, knownToken) =>
-								operations.withPermits(1)(
+							readProjectSnapshotFx: (projectId, knownToken, includeNotes) =>
+								withPublicationPermitFx(
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
 										const state = states.get(projectId);
 										if (snapshot === null || state === undefined) return null;
-										let token = publicationTokens.get(snapshot.project);
-										if (token === undefined) {
-											token = Symbol();
-											publicationTokens.set(snapshot.project, token);
-										}
-										return token === knownToken
+										const { configToken: token, authoringToken } =
+											yield* readPublicationTokensFx(snapshot);
+										return !includeNotes && token === knownToken
 											? {
 													status: "unchanged" as const,
 													token,
@@ -230,8 +284,56 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 													status: "changed" as const,
 													token,
 													project: cloneProjectFn(snapshot.project),
+													authoringToken,
+													...(includeNotes
+														? {
+																notes: structuredClone(
+																	snapshot.notes,
+																),
+															}
+														: {}),
 													root: state.paths.root,
 												};
+									}),
+								),
+							writeProjectSnapshotFx: ({ token, readProjectIdFn, writeFx }) =>
+								withPublicationPermitFx(
+									Effect.gen(function* () {
+										const projectId = readProjectIdFn();
+										const snapshot =
+											projectId === undefined
+												? null
+												: yield* core.readSnapshotFx(projectId);
+										if (
+											projectId === undefined ||
+											snapshot === null ||
+											token !==
+												(yield* readPublicationTokensFx(snapshot))
+													.authoringToken ||
+											readProjectIdFn() !== projectId
+										)
+											return yield* Effect.fail(
+												new ProjectRepositoryError({
+													operation: "replace-config",
+													reason: "snapshot-conflict",
+													message:
+														"The open project no longer matches this token. Repeat the read and prepare the write from its current value.",
+												}),
+											);
+										const value = yield* writeFx(
+											cloneProjectFn(snapshot.project),
+										);
+										// Read the accepted publication before another writer can take the permit.
+										const committed = yield* core.readSnapshotFx(projectId);
+										if (committed === null)
+											return yield* Effect.die(
+												"The accepted MCP write lost its project.",
+											);
+										return {
+											value,
+											token: (yield* readPublicationTokensFx(committed))
+												.authoringToken,
+										};
 									}),
 								),
 							readResourceLocationFx: ({ projectId, resourceUid, body }) =>

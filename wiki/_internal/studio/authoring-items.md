@@ -10,43 +10,43 @@ The checks cover missing authored Default for Simple Production UI / Default Pro
 
 Bounds advice reuses canonical arithmetic for the first 32 distinct selected Conditions alone (UID order) and all selected Conditions together; Influences sharing a Condition switch together. Each finding states its assumed activation and selected changes. Conditions, dependency triggers and other combinations are not evaluated, and contradictory/equivalent Conditions are not solved. The assumed state may be unreachable. Valid feedback, saturation and ordinary insufficient funds are not errors. This report does not establish release safety for every used bound combination.
 
-Page defaults to 1, limit to 10 (1–25). Copy both `revision` and `snapshotId` into later page requests to reject stale content, including same-revision external Refresh. Read the displayed range/total and next-page instruction. A paged finding shows up to eight source paths with an explicit omitted count; export from Studio for all sources. Pages exceeding 32 KiB fail without partial output; lower the limit or use that export. Relevant accepted edits and Refresh produce a fresh report; gameplay and unsaved drafts are not analyzed. No supported findings means only that this catalogue found no pitfalls, not that gameplay is safe or complete. Fixes use normal revision-guarded authoring; Diagnostics never fixes content, blocks Save/Build or advances the Board.
+Page defaults to 1, limit to 10 (1–25). Copy both `revision` and `snapshotId` into later page requests to reject stale content, including same-revision external Refresh. Read the displayed range/total and next-page instruction. A paged finding shows up to eight source paths with an explicit omitted count; export from Studio for all sources. Pages exceeding 32 KiB fail without partial output; lower the limit or use that export. Relevant accepted edits and Refresh produce a fresh report; gameplay and unsaved drafts are not analyzed. No supported findings means only that this catalogue found no pitfalls, not that gameplay is safe or complete. Fixes use the current authoring token; Diagnostics never fixes content, blocks Save/Build or advances the Board.
 
 ## Chaining committed Item writes
 
-Hint: structuredContent receipt revision create_item edit_item edit_items rename_item delete_item generated UID
+Hint: structuredContent receipt token create_item edit_item edit_items rename_item delete_item generated UID
 
-Item/Line writes return both readable text and `structuredContent: { status: "success", revision, itemUids, lineUids? }`. This covers `create_item`, `edit_item`, `edit_items`, `rename_item` and `delete_item`. Copy the committed `revision` directly into the next write; no text parsing or extra read is needed just to obtain it. Read current content when preparing replacements, and reread after a stale rejection. A receipt belongs to its completed commit, not a lock on future writers.
+Item/Line writes return both readable text and `structuredContent: { status: "success", token, itemUids, lineUids? }`. This covers `create_item`, `edit_item`, `edit_items`, `rename_item` and `delete_item`. Copy the committed `token` directly into the next write; no text parsing or extra read is needed just to obtain it. Read current content when preparing replacements, and reread after a stale rejection. A receipt belongs to its completed commit, not a lock on future writers.
 
 `itemUids` lists distinct created or addressed Item UIDs in request order. `create_item` also returns the UIDs of its owned Lines.
 
 ```js
 const response = await edit_item({ input: JSON.stringify({
-  itemUid, revision: currentRevision, patch: { title: 'New title' }
+  itemUid, token: currentToken, patch: { title: 'New title' }
 }) });
 if (response.isError) throw new Error('Item edit failed');
 const saved = response.structuredContent;
 await edit_items({ input: JSON.stringify({
-  revision: saved.revision,
+  token: saved.token,
   items: [{ itemUid: otherItemUid, patch: { description: 'Related change' } }]
 }) });
 ```
 
-Check `isError` on every call. Errors have no success receipt or revision to chain; success confirms the accepted memory commit; background persistence has its own pending/error status and retry. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`. Other saved-write tools retain their current text/timestamp acknowledgement.
+Check `isError` on every call. Success confirms the accepted memory commit. Background persistence has its own pending/error status and retry. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`.
 
 ## Item identities and owned Lines
 
-Hint: create_item edit_item edit_items rename_item Default lineUid UID revision replacement
+Hint: create_item edit_item edit_items rename_item Default lineUid UID token replacement
 
 `create_item` generates the Item UID. Supply explicit immutable UIDs for each owned Line. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one. Set `production.defaultLineUid` to select an owned Line. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
 
-`edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. For a small change, read only the relevant section/definition with `item_section_read` and use its revision. Read complete Item JSON when preparing broad replacements. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
+`edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. For a small change, read only the relevant section/definition with `item_section_read` and copy its token. Read complete Item JSON when preparing broad replacements. `rename_item` changes only the title and requires the same token.
 
-`edit_items` batches 1–20 distinct existing Items under one required `revision`. Read `items_json` for the Items you will change, then send a JSON string in `input` matching `urn:serakki:schema:mcp:edit-items-input`:
+`edit_items` batches 1–20 distinct existing Items under one required `token`. Read `items_json` for the Items you will change, then send a JSON string in `input` matching `urn:serakki:schema:mcp:edit-items-input`:
 
 ```js
 edit_items({ input: JSON.stringify({
-  revision: currentRevision,
+  token: currentToken,
   items: [
     { itemUid: firstItemUid, patch: { title: 'New title' } },
     { itemUid: secondItemUid, patch: { description: null } }
@@ -54,11 +54,11 @@ edit_items({ input: JSON.stringify({
 }) });
 ```
 
-Each patch uses the same top-level replacement rules as `edit_item`; nested values are complete replacements. Each Item UID appears once. All candidates are built before authoring validation, so cross-Item changes (including transferring a Line UID) are checked against the final batch state. Invalid/missing Items, invalid references, duplicate targets or stale revisions write nothing and publish no Board reset. Success returns the single new revision and edited UIDs/fields, with one repository commit and one Studio invalidation/Board reset. The accepted snapshot is persisted by the shared background autosave.
+Each patch uses the same top-level replacement rules as `edit_item`; nested values are complete replacements. Each Item UID appears once. All candidates are built before authoring validation, so cross-Item changes (including transferring a Line UID) are checked against the final batch state. Invalid/missing Items, invalid references, duplicate targets or a stale token write nothing and publish no Board reset. Success returns the new token and edited UIDs/fields, with one repository commit and one Studio invalidation/Board reset. The accepted snapshot is persisted by the shared background autosave.
 
 Every changed Item requires existing resources of the correct type: `artwork.materialUid` uses a Material UID from `project_json.materials`; Line Artwork uses Artwork UIDs from `artwork_collection`; Item Music uses Music UIDs from `audio_collection({ type: "music" })`. An Item UID is not an Artwork UID. Missing or wrong-type resource references reject create, edit and Line batches before any write or Board reset, reporting the exact config path and resource UID. An unrelated edit may leave an unchanged unfinished Item; repair that Item's references before saving changes to it.
 
-Every focused Line write requires the current revision. Creation accepts a complete UID-free definition, generates a fresh UID and appends it. Replacement preserves the addressed UID and position but replaces the complete definition. Delete removes that definition and rejects if a Production or timer still references it. Focused Line writes never create Production or transfer Default. Use a whole-Item patch when changing consumer assignments together with definitions.
+Every focused Line write requires the current token. Creation accepts a complete UID-free definition, generates a fresh UID and appends it. Replacement preserves the addressed UID and position but replaces the complete definition. Delete removes that definition and rejects if a Production or timer still references it. Focused Line writes never create Production or transfer Default. Use a whole-Item patch when changing consumer assignments together with definitions.
 
 Lines, root Rolls, weighted Outcome sets and individual Outcomes each support one optional `available` Condition UID. Production supports one optional `visible` Condition UID. Omission means true without evaluating a Condition. New drafts leave these optional references unset; assign real local Conditions where needed.
 
@@ -74,15 +74,15 @@ For world changes, use Item `reactions: [{ uid, title, conditionUid, lines: [{ u
 
 ## Item deletion and force cleanup
 
-Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
+Hint: item_delete_impact delete_item force blockers cleanup lifetime timer token
 
-Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Line definitions, Apply/Receive selector rules and Space placements. Cleanup removes the affected owned recipes. Other candidates retain their order, weights and settings. A Reaction is removed if cleanup removes its final candidate. Cleanup omits an emptied interaction branch so it remains neutral while its rule keeps the authored selector priority. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
+Read `item_delete_impact` immediately before `delete_item` and copy its token. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Line definitions, Apply/Receive selector rules and Space placements. Cleanup removes the affected owned recipes. Other candidates retain their order, weights and settings. A Reaction is removed if cleanup removes its final candidate. Cleanup omits an emptied interaction branch so it remains neutral while its rule keeps the authored selector priority. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one token-guarded memory commit and persists in the same complete snapshot.
 
 ## Remove and Replace authoring
 
 Hint: Remove Replace Exact Self Apply/Receive Target Outcome
 
-Use `RemoveOutcomeSchema` (`type: "remove", available?`) for the captured exact Self, with no target selector, Item UID or quantity. A one-shot Lifetime response removes its owner only through this explicit Outcome. `ReplaceOutcomeSchema` (`type: "replace", itemUid, available?`) uses ordinary removal cleanup and creates a fresh independent identity in the exact cell. Later Self operations retain the retired original ID and do nothing, including Self Order. Apply/Receive branches use these same ordinary Outcomes over their own exact Self. Drop explicitly selects `subject: "item" | "self"`. Preserve existing Item/Line UIDs and use normal revision-guarded edits.
+Use `RemoveOutcomeSchema` (`type: "remove", available?`) for the captured exact Self, with no target selector, Item UID or quantity. A one-shot Lifetime response removes its owner only through this explicit Outcome. `ReplaceOutcomeSchema` (`type: "replace", itemUid, available?`) uses ordinary removal cleanup and creates a fresh independent identity in the exact cell. Later Self operations retain the retired original ID and do nothing, including Self Order. Apply/Receive branches use these same ordinary Outcomes over their own exact Self. Drop explicitly selects `subject: "item" | "self"`. Preserve existing Item/Line UIDs and use normal token-guarded edits.
 
 ## Reading JSON for the examples
 
@@ -99,12 +99,12 @@ function jsonDocument(response) {
 
 ## Change one Item description without replacing its behavior
 
-Schema: `urn:serakki:schema:mcp:edit-item-input`. Copy the current revision and exact `itemUid` from `item_collection` or `item_read({ format: "text", itemUid })`; a complete JSON Item is unnecessary for this field-only patch.
+Schema: `urn:serakki:schema:mcp:edit-item-input`. Copy the current token and exact `itemUid` from `item_collection` or `item_read({ format: "text", itemUid })`; a complete JSON Item is unnecessary for this field-only patch.
 
 ```js
 await edit_item({ input: JSON.stringify({
   itemUid,
-  revision: currentRevision,
+  token: currentToken,
   patch: { description: '# Welcome\n\n> **You are the god here.** Try things together.' }
 }) });
 ```
@@ -113,4 +113,4 @@ await edit_item({ input: JSON.stringify({
 
 ## Replace one Reaction recipe
 
-Read the Reaction by its UID with `item_section_read({ itemUid, section: "reactions", uid })`. Use the returned revision in `edit_item_sections` and replace the complete Reaction. Edit only the intended `lines[index].line` within that record, preserving other candidates, conditions, weights and UIDs.
+Read the Reaction by its UID with `item_section_read({ itemUid, section: "reactions", uid })`. Use the returned token in `edit_item_sections` and replace the complete Reaction. Edit only the intended `lines[index].line` within that record, preserving other candidates, conditions, weights and UIDs.

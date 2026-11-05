@@ -25,23 +25,36 @@ it("imports remote AVIF and publishes its exact source bytes", async () => {
 		width: 1,
 		height: 1,
 	});
-	const imported = await Effect.runPromise(
-		importStudioRemoteArtworkFx({
-			input: {
-				file: {
-					download_url: "https://example.com/temporary-file",
-					file_id: "file-avif",
-					file_name: "stone.avif",
-					mime_type: "image/avif",
-				},
-				revision: project.revision,
-			},
-			projectId: project.projectId,
-			isProjectCurrentFn: () => true,
-			repository,
-			downloadBytesFx: () => Effect.succeed(bytes),
+	const before = await Effect.runPromise(repository.readProjectSnapshotFx(project.projectId));
+	if (before?.status !== "changed") throw new Error("Missing project publication.");
+	const { value: imported, token } = await Effect.runPromise(
+		repository.writeProjectSnapshotFx({
+			token: before.authoringToken,
+			readProjectIdFn: () => project.projectId,
+			writeFx: (lockedProject) =>
+				importStudioRemoteArtworkFx({
+					input: {
+						file: {
+							download_url: "https://example.com/temporary-file",
+							file_id: "file-avif",
+							file_name: "stone.avif",
+							mime_type: "image/avif",
+						},
+						revision: lockedProject.revision,
+					},
+					projectId: project.projectId,
+					isProjectCurrentFn: () => true,
+					repository,
+					downloadBytesFx: () => Effect.succeed(bytes),
+				}),
 		}),
 	);
+	expect(token).not.toBe(before.authoringToken);
+	expect(
+		await Effect.runPromise(repository.readProjectSnapshotFx(project.projectId)),
+	).toMatchObject({
+		authoringToken: token,
+	});
 	const saved = await Effect.runPromise(
 		repository.readResourceLocationFx({
 			projectId: project.projectId,

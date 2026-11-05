@@ -364,7 +364,7 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
-	const { itemUid, revision, operations } = input;
+	const { itemUid, operations } = input;
 	const current = project.config.itemById.get(itemUid);
 	const failFx = (message: string) =>
 		Effect.fail(
@@ -401,9 +401,9 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 				});
 			});
 	}
-	const commit = yield* patchItemsFx({
+	yield* patchItemsFx({
 		project,
-		revision,
+		revision: project.revision,
 		items: [
 			{
 				itemUid,
@@ -443,11 +443,10 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 	);
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	const result = createItemMutationResultFn({
-		revision: commit.revision,
 		itemUids: [
 			itemUid,
 		],
-		text: `Edited Item ${itemUid}.\nRevision: ${commit.revision}\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
+		text: `Edited Item ${itemUid}.\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
 	});
 	return {
 		...result,

@@ -9,6 +9,8 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -19,7 +21,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		Effect.runPromise,
 		notifyProjectChangedFn,
 	);
-	const created = await Effect.runPromise(
+	await Effect.runPromise(
 		repository.createProjectFx({
 			version: {
 				major: 1,
@@ -93,7 +95,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	const imported = await client.callTool({
 		name: "import_translations",
 		arguments: jsonToolInputFn({
-			revision: created.revision,
+			token: readMcpReceiptTokenFn(exported),
 			document: translated,
 		}),
 	});
@@ -139,7 +141,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	const stale = await client.callTool({
 		name: "import_translations",
 		arguments: jsonToolInputFn({
-			revision: created.revision,
+			token: readMcpReceiptTokenFn(exported),
 			document: translated,
 		}),
 	});
@@ -161,10 +163,11 @@ it("exchanges and deletes one complete language through MCP without accepting st
 			},
 		}),
 	);
+	const sourceToken = await readMcpProjectTokenFn(client);
 	const oldSource = await client.callTool({
 		name: "import_translations",
 		arguments: jsonToolInputFn({
-			revision: sourceChange.revision,
+			token: sourceToken,
 			document: translated,
 		}),
 	});
@@ -176,11 +179,11 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	for (const input of [
 		{
 			language: "cs",
-			revision: created.revision,
+			token: readMcpReceiptTokenFn(exported),
 		},
 		{
 			language: "en",
-			revision: sourceChange.revision,
+			token: sourceToken,
 		},
 	]) {
 		const rejected = await client.callTool({
@@ -197,7 +200,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		name: "delete_translations",
 		arguments: {
 			language: "cs",
-			revision: sourceChange.revision,
+			token: sourceToken,
 		},
 	});
 	expect(deleted.isError).not.toBe(true);
@@ -213,7 +216,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		name: "delete_translations",
 		arguments: {
 			language: "cs",
-			revision: remaining.revision,
+			token: readMcpReceiptTokenFn(deleted),
 		},
 	});
 	expect(missing.isError).toBe(true);
@@ -222,7 +225,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		name: "delete_translations",
 		arguments: {
 			language: "zh-Hans",
-			revision: remaining.revision,
+			token: readMcpReceiptTokenFn(deleted),
 		},
 	});
 	expect(lastLanguage.isError).not.toBe(true);

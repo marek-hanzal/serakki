@@ -6,7 +6,6 @@ import { Effect } from "effect";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
@@ -52,13 +51,13 @@ const SpaceReadInputSchema = z
 const DeleteSpaceInputSchema = z
 	.object({
 		spaceUid: IdSchema,
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-space-input",
 		title: "Delete space input",
-		description: "The immutable UID and current project revision for guarded deletion.",
+		description: "The immutable UID and current project token for guarded deletion.",
 	});
 
 const readSpaceFx = Effect.fn("readMcpSpaceFx")(function* (
@@ -76,7 +75,9 @@ const readSpaceFx = Effect.fn("readMcpSpaceFx")(function* (
 });
 
 const readCollectionTextFn = (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	input: SpaceCollectionInputSchema.Type,
 ) => {
 	const spaces = project.config.spaces ?? [];
@@ -92,7 +93,7 @@ const readCollectionTextFn = (
 	const entries = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
 	return [
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
-		`Revision: ${project.revision}`,
+		`Token: ${project.token}`,
 		`Spaces: ${spaces.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
 		...entries.map(
 			(space) =>
@@ -177,7 +178,9 @@ const readBoardTextFn = (space: SpaceSchema.Type, project: ProjectPayloadSchema.
 };
 
 const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	spaceUid: string,
 ) {
 	const space = yield* readSpaceFx(project, spaceUid);
@@ -185,7 +188,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 	return [
 		`Space: ${space.title} [${space.uid}]`,
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
-		`Revision: ${project.revision}`,
+		`Token: ${project.token}`,
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ?? "Missing atmosphere"} [${space.atmosphereUid}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
@@ -201,27 +204,25 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* ({
 	server,
 	readProjectFx,
-	repository,
+	writeProjectFx,
 	notifyProjectChangedFn,
 	runToolFn,
 }: StudioMcpConfigTools) {
 	const runMutationFx = (change: mutateSpaceFx.Change) =>
-		readProjectFx().pipe(
-			Effect.flatMap((project) =>
-				mutateSpaceFx({
-					change,
-					project,
-					repository,
-					notifyProjectChangedFn,
-				}),
-			),
+		writeProjectFx(change.input.token, (project, repository) =>
+			mutateSpaceFx({
+				change,
+				project,
+				repository,
+				notifyProjectChangedFn,
+			}),
 		);
 	server.registerTool(
 		"space_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find Space UIDs, titles, dimensions, playable-cell counts, placement counts and revision. Cells/blockers: space_read (format text); complete JSON: space_read (format json).",
+				"Find Space UIDs, titles, dimensions, playable-cell counts, placement counts and a project token. Cells/blockers: space_read (format text); complete JSON: space_read (format json).",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceCollectionInputSchema),
 		},
 		async (input) =>
@@ -234,7 +235,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Space and revision: text map, execution origin, behavior summary and deletion blockers; json for complete {revision,space}, including local Lines/Conditions/Reactions and schedules. Prefer edit_space_cells for local Board changes.",
+				"Read one Space and the project token: text map, execution origin, behavior summary and deletion blockers; json for complete {token,space}, including local Lines/Conditions/Reactions and schedules. Prefer edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
 		async ({ spaceUid, format }) =>
@@ -246,7 +247,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 							: readSpaceFx(project, spaceUid).pipe(
 									Effect.map((space) =>
 										JSON.stringify({
-											revision: project.revision,
+											token: project.token,
 											space,
 										}),
 									),
@@ -259,7 +260,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"create_space",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a Space with generated UID and required atmosphereUid from atmosphere_collection at current revision. Omitted dimensions use project authoring defaults; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
+			description: `Create a Space with generated UID and required atmosphereUid from atmosphere_collection using the current token. Omitted dimensions use project authoring defaults; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -278,7 +279,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Space at revision from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval/lifetime/reactions accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
+			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval/lifetime/reactions accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -297,7 +298,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space_cells",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceCellsInputSchema))}.`,
+			description: `Apply ordered zero-based cell changes using the current token; all validate before one best-effort commit. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceCellsInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -317,7 +318,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Space at revision from space_read (format text). Start assignments, Space outcomes and Inventory destinations block deletion; no cascade or reassignment.",
+				"Delete an unreferenced Space using the token from space_read (format text). Start assignments, Space outcomes and Inventory destinations block deletion; no cascade or reassignment.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteSpaceInputSchema),
 		},
 		async (input) =>

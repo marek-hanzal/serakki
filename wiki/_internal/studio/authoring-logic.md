@@ -17,7 +17,7 @@ function jsonDocument(response) {
 
 Hint: item_section_read edit_item_sections root conditions embedded influences local owner UID
 
-Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, revision, section, uid?, value }`. Inspect registered `RuleSchema`, `ConditionGroupSchema`, `ConditionSchema` and `ProductionInfluenceSchema` and `CounterInfluenceSchema` with `schema`, then use `edit_item_sections` to change one local definition and its uses together; replace `counters` or `production.lines` records to edit their embedded Influences. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
+Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, token, section, uid?, value }`. Inspect registered `RuleSchema`, `ConditionGroupSchema`, `ConditionSchema` and `ProductionInfluenceSchema` and `CounterInfluenceSchema` with `schema`, then use `edit_item_sections` to change one local definition and its uses together; replace `counters` or `production.lines` records to edit their embedded Influences. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
 
 A named Condition stores one `root` Rule or a group `{ type: "group", uid, title, operator, not?, children }`. A group combines ordered, nonempty children with `and` or `or`, and may contain further groups. Group and primitive NOT apply to their own results. Group UIDs are unique across the owner's Conditions. An Influence references a Condition on that same Item. Every gate resolves on its owning Item. Influence objects live inside one Production row or Counter, with UIDs local to that exact consumer; equal UIDs elsewhere are unrelated. Each Rule has one optional `hint` explaining a blocking requirement; primitive/group NOT uses that same authored hint. Rule queries may reference other Items. Missing local references reject before publication. A Rule on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
 
@@ -27,7 +27,7 @@ Hint: item_section_read edit_item_sections Counter RuleSet Condition Influence R
 
 Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`; equal Counter/Logic UIDs on different Items are independent. Read sections are `counters`, `conditions`, `reactions`, `production`, `production.lines`, `interval`, `interval.lines`, `lifetime`, `lifetime.lines`. A missing optional section returns `value: null`; a requested unknown UID fails. On collections, `uid` selects one definition, including a Production's own UID. Timer pool entries use their own `uid` as identity. Singleton capabilities do not accept `uid`. Reaction records include the complete candidate pool.
 
-`edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations }) })` accepts 1–20 operations on one Item:
+`edit_item_sections({ input: JSON.stringify({ itemUid, token, operations }) })` accepts 1–20 operations on one Item:
 
 | Operation | Payload and meaning |
 | --- | --- |
@@ -44,17 +44,17 @@ Read/change one Counter without echoing its peers:
 ```js
 const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));
 const response = await edit_item_sections({ input: JSON.stringify({
-  itemUid, revision: current.revision,
+  itemUid, token: current.token,
   operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, title: 'Energy' } }]
 }) });
 if (response.isError) throw new Error('Counter edit failed');
-const revision = response.structuredContent.revision;
+const token = response.structuredContent.token;
 ```
 
 Create a Condition and attach it to an existing Production in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item and bind `requiredItemUid` from the project. Production UIDs still follow canonical project uniqueness.
 
 ```js
-await edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations: [
+await edit_item_sections({ input: JSON.stringify({ itemUid, token, operations: [
   { operation: 'replace', section: 'production.lines', value: { ...production, available: 'condition:ready' } },
   { operation: 'create', section: 'conditions', value: {
     uid: 'condition:ready', title: 'Ready',
@@ -63,9 +63,9 @@ await edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations
 ] }) });
 ```
 
-Operations build one final candidate. Use `edit_item` with the complete `patch.production` to set or clear `defaultLineUid`. A focused deletion of the selected Production Line clears the selection in the same write. A focused batch can update one timer candidate or remove an Influence and its now-unused Condition. Final Item schemas, local references/deletion checks, Counter constraints and consumer capabilities remain authoritative. The repository rechecks revision under its existing lock and publishes once, followed by one Studio invalidation/Board reset and normal autosave. Invalid/stale input publishes nothing. Reads use accepted state, never an unsaved draft; a concurrent writer can overtake a receipt.
+Operations build one final candidate. Use `edit_item` with the complete `patch.production` to set or clear `defaultLineUid`. A focused deletion of the selected Production Line clears the selection in the same write. A focused batch can update one timer candidate or remove an Influence and its now-unused Condition. Final Item schemas, local references/deletion checks, Counter constraints and consumer capabilities remain authoritative. The repository checks the token under its existing lock and publishes once, followed by one Studio invalidation/Board reset and normal autosave. Invalid/stale input publishes nothing. Reads use accepted state, never an unsaved draft; a concurrent writer can overtake a receipt.
 
-Success is readable text plus `structuredContent: { status: "success", revision, itemUids, changes }`. Each `changes` row contains `operation`, `section`, and exact addressed `uids` in operation order (empty for singleton capability changes); deleted identities remain included. This describes accepted request targets, not a net-diff or full Item dump. Errors have no success receipt. See `urn:serakki:schema:mcp:item-section-mutation-receipt`. Use `edit_items` for a multi-Item change.
+Success is readable text plus `structuredContent: { status: "success", token, itemUids, changes }`. Each `changes` row contains `operation`, `section`, and exact addressed `uids` in operation order (empty for singleton capability changes); deleted identities remain included. This describes accepted request targets, not a net-diff or full Item dump. Errors have no success receipt. See `urn:serakki:schema:mcp:item-section-mutation-receipt`. Use `edit_items` for a multi-Item change.
 
 ### Pattern cells
 
@@ -79,8 +79,8 @@ Replace the owning Condition through `edit_item_sections`, retaining its other g
 
 Hint: groups GroupNameSchema SelectorSchema item_groups edit_items membership materials Apply Receive Any
 
-Each Item may have optional `groups: ['Colored Orbs', 'Glass']`. Names are trimmed, nonempty, case-sensitive strings of at most 80 characters, unique within that Item. Current memberships are the complete source of the project group list; there is no group UID or separate mutable catalog. Discover membership through Item JSON or `sql_schema` and `item_groups`. Read complete Items before replacing their group arrays, preserve unrelated memberships, and use ordinary revision-guarded `edit_item` or `edit_items`.
+Each Item may have optional `groups: ['Colored Orbs', 'Glass']`. Names are trimmed, nonempty, case-sensitive strings of at most 80 characters, unique within that Item. Current memberships are the complete source of the project group list; there is no group UID or separate mutable catalog. Discover membership through Item JSON or `sql_schema` and `item_groups`. Read complete Items before replacing their group arrays, preserve unrelated memberships, and use ordinary token-guarded `edit_item` or `edit_items`.
 
 `SelectorSchema` accepts `{ type: 'item', itemUid: exactItemUid }`, `{ type: 'group', group: 'Colored Orbs' }` or explicit `{ type: 'any' }`. The same selector is available to ordinary presence/count/range Queries, Pattern cells, material inputs, Drop targeting and both Apply/Receive directions. Any matches a present Item in the consumer-selected population; it changes no reach, held-material, visibility, order, actionable or self-exclusion policy, and never matches an empty Pattern cell. Counter queries still select one exact Item because `counterUid` belongs to that definition. Spawn/Replace results also require one exact Item UID. No selector accepts a list, group intersection, nesting or boolean expression.
 
-Removing the final member of a referenced group rejects canonical publication. A coordinated rename must update all memberships and references together through one `edit_items` batch at the current revision; changing one string has no implicit cascade. Groups are definition membership, not runtime identity merging. Existing distance, direct-Board material eligibility and deterministic allocation rules still apply. Separate Condition facts may be witnessed by different runtime Items.
+Removing the final member of a referenced group rejects canonical publication. A coordinated rename must update all memberships and references together through one `edit_items` batch using the current token; changing one string has no implicit cascade. Groups are definition membership, not runtime identity merging. Existing distance, direct-Board material eligibility and deterministic allocation rules still apply. Separate Condition facts may be witnessed by different runtime Items.

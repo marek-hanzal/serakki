@@ -6,6 +6,7 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
 	createMcpHarness,
 } from "./support/createMcpHarness";
 
@@ -41,7 +42,7 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 				download_url: "https://127.0.0.1/private.png?token=PRIVATE_TOKEN",
 				file_id: "file-private",
 			},
-			revision: project.revision,
+			token: await readMcpProjectTokenFn(client),
 		},
 	});
 	expect(result.isError).toBe(true);

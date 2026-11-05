@@ -7,6 +7,8 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -55,25 +57,25 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	const atmosphereCreated = await client.callTool({
 		name: "create_atmosphere",
 		arguments: {
-			revision: project.revision,
+			token: await readMcpProjectTokenFn(client),
 			title: "MCP outdoors",
 		},
 	});
 	expect(atmosphereCreated.isError, textFn(atmosphereCreated)).not.toBe(true);
-	let saved = (await readFn())!;
-	const atmosphere = saved.config.atmospheres.find((entry) => entry.title === "MCP outdoors")!;
+	const atmosphere = (await readFn())!.config.atmospheres.find(
+		(entry) => entry.title === "MCP outdoors",
+	)!;
 	const atmosphereEdited = await client.callTool({
 		name: "edit_atmosphere",
 		arguments: {
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(atmosphereCreated),
 			atmosphereUid: atmosphere.uid,
 			title: "Grove atmosphere",
 		},
 	});
 	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
-	saved = (await readFn())!;
 	const input = {
-		revision: saved.revision,
+		token: readMcpReceiptTokenFn(atmosphereEdited),
 		title: "MCP grove",
 		width: 3,
 		height: 2,
@@ -90,14 +92,12 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		arguments: jsonToolInputFn(input),
 	});
 	expect(created.isError, textFn(created)).not.toBe(true);
-	saved = (await readFn())!;
-	const template = saved.config.spaces!.find((entry) => entry.title === input.title)!;
+	const template = (await readFn())!.config.spaces!.find((entry) => entry.title === input.title)!;
 	expect(textFn(created)).toContain(template.uid);
-	expect(textFn(created)).toContain(`Revision: ${saved.revision}`);
 	const edited = await client.callTool({
 		name: "edit_space",
 		arguments: jsonToolInputFn({
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(created),
 			spaceUid: template.uid,
 			patch: {
 				title: "Renamed grove",
@@ -113,11 +113,10 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		}),
 	});
 	expect(edited.isError, textFn(edited)).not.toBe(true);
-	saved = (await readFn())!;
 	const changed = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(edited),
 			spaceUid: template.uid,
 			changes: [
 				{
@@ -152,7 +151,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		}),
 	});
 	expect(changed.isError, textFn(changed)).not.toBe(true);
-	saved = (await readFn())!;
+	const saved = (await readFn())!;
 	const canonical = {
 		...template,
 		title: "Renamed grove",
@@ -187,7 +186,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		},
 	});
 	expect(JSON.parse(textFn(config))).toEqual({
-		revision: saved.revision,
+		token: readMcpReceiptTokenFn(changed),
 		space: canonical,
 	});
 	const atmosphereRead = await client.callTool({
@@ -202,7 +201,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	const blocked = await client.callTool({
 		name: "delete_atmosphere",
 		arguments: {
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(changed),
 			atmosphereUid: atmosphere.uid,
 		},
 	});
@@ -211,16 +210,15 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	const deleted = await client.callTool({
 		name: "delete_space",
 		arguments: {
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(changed),
 			spaceUid: template.uid,
 		},
 	});
 	expect(deleted.isError, textFn(deleted)).not.toBe(true);
-	saved = (await readFn())!;
 	const atmosphereDeleted = await client.callTool({
 		name: "delete_atmosphere",
 		arguments: {
-			revision: saved.revision,
+			token: readMcpReceiptTokenFn(deleted),
 			atmosphereUid: atmosphere.uid,
 		},
 	});
@@ -242,6 +240,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		],
 	};
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
+	const token = await readMcpProjectTokenFn(client);
 	const spaceUid = project.config.spaces![0]!.uid;
 	const invalidChanges = [
 		{
@@ -277,7 +276,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		const result = await client.callTool({
 			name: "edit_space_cells",
 			arguments: jsonToolInputFn({
-				revision: project.revision,
+				token,
 				spaceUid,
 				changes: [
 					{
@@ -297,7 +296,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const moved = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
-			revision: project.revision,
+			token,
 			spaceUid,
 			changes: [
 				{
@@ -320,7 +319,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		name: "edit_space",
 		arguments: jsonToolInputFn({
 			spaceUid,
-			revision: project.revision,
+			token,
 			patch: {
 				title: "Stale title",
 			},

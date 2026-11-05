@@ -23,18 +23,18 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		materials: project.config.materials,
 		uid: yield* yield* RuntimeIdentityFx,
 	});
-	const { commit, item } = yield* saveWithRepositoryFx({
+	const { token: _token, ...fields } = input;
+	const { item } = yield* saveWithRepositoryFx({
 		config: project.config,
 		expectedRevision: project.revision,
 		item: {
 			...draft,
-			...input,
+			...fields,
 		},
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	return createItemMutationResultFn({
-		revision: commit.revision,
 		itemUids: [
 			item.uid,
 		],
@@ -45,7 +45,6 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		text: [
 			"Created item.",
 			`UID: ${item.uid}`,
-			`Revision: ${commit.revision}`,
 		].join("\n"),
 	});
 });

@@ -23,7 +23,6 @@ export const readAudioCollectionTextFn = (
 	return [
 		`${type === "music" ? "Music" : "SFX"} collection`,
 		`Project ID: ${project.projectId}`,
-		`Revision: ${project.revision}`,
 		`Project resources: ${resources.length}`,
 		`Matched resources: ${matches.length}`,
 		`Page: ${input.page}`,

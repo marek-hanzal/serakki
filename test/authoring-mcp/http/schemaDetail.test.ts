@@ -103,6 +103,7 @@ describe("Studio MCP authoring schema registry", () => {
 		const validateCreate = ajv.getSchema(schemaUri("urn:serakki:schema:mcp:create-item-input"));
 		if (validateCreate === undefined) throw new Error("Missing create Item schema.");
 		const input = {
+			token: "test-token",
 			title: "Portal",
 			interval: {
 				intervalMs: 100,

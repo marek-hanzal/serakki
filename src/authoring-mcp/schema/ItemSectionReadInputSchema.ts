@@ -13,7 +13,7 @@ export const ItemSectionReadInputSchema = z
 	.meta({
 		id: "urn:serakki:schema:mcp:item-section-read-input",
 		description:
-			"Read only one authored section or exact local definition and the current project revision.",
+			"Read only one authored section or exact local definition and the token for the accepted project snapshot.",
 	});
 export type ItemSectionReadInputSchema = typeof ItemSectionReadInputSchema;
 export namespace ItemSectionReadInputSchema {

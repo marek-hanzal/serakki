@@ -52,7 +52,6 @@ export const readItemCollectionTextFn = (
 	return [
 		"Item collection",
 		`Project ID: ${project.projectId}`,
-		`Revision: ${project.revision}`,
 		`Project items: ${items.length}`,
 		`Matched items: ${matches.length}`,
 		`Page: ${input.page}`,

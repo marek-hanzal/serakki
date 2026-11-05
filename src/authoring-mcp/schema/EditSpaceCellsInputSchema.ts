@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 export const EditSpaceCellsInputSchema = z
 	.object({
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 		spaceUid: IdSchema,
 		changes: z
 			.array(

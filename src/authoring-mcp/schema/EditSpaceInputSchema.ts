@@ -3,11 +3,10 @@ import { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SpaceLayoutSchema } from "~/space/schema/SpaceLayoutSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 export const EditSpaceInputSchema = z
 	.object({
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 		spaceUid: IdSchema,
 		patch: SpaceLayoutSchema.safeExtend({
 			title: SpaceSchema.shape.title.optional(),
@@ -42,7 +41,7 @@ export const EditSpaceInputSchema = z
 		$id: "urn:serakki:schema:mcp:edit-space-input",
 		title: "Edit space input",
 		description:
-			"Patch one space at an exact project revision. Omitted fields stay unchanged; shrinking trims retained mask coordinates but never removes initial Items; stranded Items reject the write. UID cannot change.",
+			"Patch one space with the current project token. Omitted fields stay unchanged; shrinking trims retained mask coordinates but never removes initial Items; stranded Items reject the write. UID cannot change.",
 	});
 
 export type EditSpaceInputSchema = typeof EditSpaceInputSchema;

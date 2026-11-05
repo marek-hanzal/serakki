@@ -1,3 +1,4 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
 /** ChatGPT file params use this exact top-level file object shape. */
@@ -11,13 +12,13 @@ export const ArtworkImportInputSchema = z
 				file_name: z.string().optional(),
 			})
 			.strict(),
-		revision: z.number().int().nonnegative(),
+		token: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:artwork-import-input",
 		title: "Artwork import input",
-		description: "One ChatGPT file and the current Studio project revision.",
+		description: "One ChatGPT file and the current Studio project token.",
 	});
 
 export type ArtworkImportInputSchema = typeof ArtworkImportInputSchema;
