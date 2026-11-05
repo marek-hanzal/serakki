@@ -90,6 +90,7 @@ const ownerFx = (name: string) =>
 
 export const frames = {
 	closeFx: Effect.void,
+	prepareFx: Effect.void,
 	flushFx: Effect.sync(state.flush),
 	invalidateFx: Effect.void,
 	addBeforeRenderListenerFx: () => Effect.succeed(() => undefined),
@@ -127,6 +128,8 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 				scale: 1,
 			},
 			frames: applicationControl.frames,
+			setRenderingSuspendedFx: () => Effect.void,
+			prepareRenderingFx: Effect.void,
 			closeFx: applicationControl.frames.closeFx.pipe(Effect.andThen(closeFx("application"))),
 			addResizeListenerFx: (listenerFn: () => void) =>
 				Effect.sync(() => {
@@ -295,16 +298,16 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 }));
 vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 	createBoardTransitionPresenterFx: ({
-		renderBoardFn,
+		prepareBoardFx,
 		initialTransition,
 		applyTransitionFn,
 	}: {
-		readonly renderBoardFn: () => Promise<void>;
+		readonly prepareBoardFx: Effect.Effect<void, unknown>;
 		readonly initialTransition: GameSceneFrame;
 		readonly applyTransitionFn: typeof preparationControl.applyTransitionFn;
 	}) =>
 		Effect.map(ownerFx("transition-presenter"), (owner) => {
-			state.renderBoardFn = renderBoardFn;
+			state.renderBoardFn = () => Effect.runPromise(prepareBoardFx);
 			preparationControl.initialPresenterFn(initialTransition);
 			preparationControl.applyTransitionFn = applyTransitionFn;
 			return {

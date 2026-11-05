@@ -34,7 +34,7 @@ After the first Board view and native scene are ready, the scene activates its p
 Worker session before releasing route and Board pause reasons. It checks retirement again
 after activation and each pause reply before dispatching the next operation.
 
-Installed-player Boards opt into a one-shot reveal. The scene holds its canvas invisible until an owned after-render callback sees all current artwork ready, then waits for the active route snapshot to finish and fades the live canvas into view. The scene Scope owns the frame callback, transition wait and native animation; retirement cancels them together. Camera geometry, command admission and gameplay time are unchanged. Studio and practice Boards do not opt into this reveal.
+Every scene holds an exact host `loading` pause while its initial artwork and first complete frame prepare. Installed-player Boards also opt into a one-shot reveal: the invisible canvas waits for the active route snapshot, prepares the current face generations and fades into view before releasing that pause. The scene Scope owns readiness, the route wait and native animation; retirement cancels them together. Studio and practice Boards prepare the same first frame without this initial animation.
 
 Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, Board fade settlement and actor artwork readiness. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
@@ -137,22 +137,32 @@ authored Material or Engine state.
   Scene close uses the same retirement boundary before disposing its other owners.
 - Space navigation and Board reset fade the live Board host out over 100 ms before cold work.
   Its zero opacity reveals the existing dark Game Shell backdrop while the latest committed Board
-  replaces the one live scene, fits the camera and settles its lighting. Artwork readiness and an
-  exact demand-frame flush precede the 180 ms fade-in; there is no minimum loading hold.
-  A new epoch during preparation wakes that request and retires obsolete readiness without reporting
-  its late artwork rejection as a current failure. Same-epoch publications hydrate under the dark
-  hold and recheck artwork before reveal. A current preparation failure stays dark and blocked.
+  replaces the one live scene, fits the camera and settles its lighting. One exact host `loading`
+  claim pauses automatic simulation through fade-in and joins the last in-flight Worker view.
+  Automatic demand frames stay suspended during cold preparation; image decode, current actor
+  identities and face generations, native cooperative shader compilation, an explicit complete frame
+  and its submitted GPU work all settle
+  before rendering resumes for the 180 ms fade-in. There is no minimum loading hold.
+  Any newer publication during preparation or reveal retires obsolete readiness and prepares the latest
+  Board under the dark hold. A reveal in progress is cancelled before that replacement is applied;
+  no post-reveal hydrate can introduce unchecked artwork. Late obsolete failures are ignored;
+  a current preparation failure stays dark and blocked. Initial and room loading claims have separate
+  holders, so retirement cannot resume another scene's loading or override menu/system pauses.
   Hidden documents and an active routed View Transition skip room animation; becoming hidden
   finishes an in-flight fade without waiting for rAF. Close cancels the native animation, wakes
   preparation and restores the original inline opacity without waiting for assets or a frame.
   No outgoing actor set, screenshot, second Scene or GPU target belongs to this handoff.
+  Cold alpha scans, packed Material maps and bloom convolution yield browser tasks in bounded pixel
+  batches. Intermediate texture completion cannot redraw the partially prepared scene; the final
+  frame still uses the ordinary renderer and shadow cache.
+  Frame preparation updates lighting and dynamic GPU texture dimensions before the main PassNode's
+  native `compileAsync`; it does not acknowledge after-render work. Compilation borrows render state
+  and resources until it settles, so retargeting and close join it before retiring those resources.
   Game retirement includes the host fade in its canvas-only still opacity. Its opaque Game Shell
   backing stays above the closing live canvas, so restoring host styles cannot reveal it during cleanup.
 - The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. Replay and offscreen work produce no notice, and no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
-- During fade-in, publications coalesce to the newest Board. A changed `boardEpoch`
-  starts a subsequent transition; a continued publication of the same epoch hydrates after the
-  current transition settles. A presentation reset immediately rebases cosmetic choreography.
-  Missing or overflowed hints never change essential actor/delivery state and are never replayed.
+- A presentation reset immediately rebases cosmetic choreography. Missing or overflowed hints
+  never change essential actor/delivery state and are never replayed.
 - Interaction is blocked until the Board has settled. Pointer drag, camera gestures and exact
   pending-drop generations keep their local owners during ordinary Item feedback. A travel
   request blocks grabbing its actor even while artwork loads. Dragged items keep their visible

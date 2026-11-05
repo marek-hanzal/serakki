@@ -62,6 +62,7 @@ const createFrames = () => {
 		frames: {
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 			closeFx: Effect.void,
+			prepareFx: Effect.void,
 			flushFx: Effect.void,
 			invalidateFx: Effect.sync(invalidate),
 			scheduleAfterRenderFx: (work) =>

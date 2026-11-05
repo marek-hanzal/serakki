@@ -3,7 +3,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
 export namespace GameWorkerClient {
-	export type PauseReason = "board" | "menu" | "system" | "viewport" | "route";
+	export type PauseReason = "board" | "menu" | "system" | "viewport" | "route" | "loading";
 	export interface View {
 		readonly publicationId: number;
 		readonly viewRevision: number;
@@ -46,6 +46,8 @@ export interface GameWorkerClient {
 	readonly setPauseReasonFn: (
 		reason: GameWorkerClient.PauseReason,
 		paused: boolean,
+		/** An exact holder prevents retiring scenes from clearing a newer scene's pause. */
+		owner?: object,
 	) => Promise<void>;
 	readonly setSimulationModeFn: (mode: "automatic" | "manual") => Promise<void>;
 	readonly waitForSequenceFn: (sequence: number) => Promise<"applied" | "retired">;

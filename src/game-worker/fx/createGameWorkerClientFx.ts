@@ -111,8 +111,14 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	let playbackRevision = 0;
 	let sentPlaybackRevision = 0;
 	let playbackPump: Promise<void> | null = null;
-	const pauseReasons = new Set<GameWorkerClient.PauseReason>([
-		"board",
+	const defaultPauseOwner = {};
+	const pauseReasons = new Map<GameWorkerClient.PauseReason, Set<object>>([
+		[
+			"board",
+			new Set([
+				defaultPauseOwner,
+			]),
+		],
 	]);
 	let limits: GameWorkerProtocolSchema.Limits = GameWorkerLimits;
 	let view: GameWorkerClient.View | undefined;
@@ -707,7 +713,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		playbackPump = (async () => {
 			while (active && sentPlaybackRevision < playbackRevision) {
 				const revision = playbackRevision;
-				await rawRequestFn({
+				const reply = await rawRequestFn({
 					op: "playback.set",
 					payload: {
 						playbackRevision: revision,
@@ -715,6 +721,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 						paused: mode === "manual" || pauseReasons.size > 0,
 					},
 				});
+				// Loading adopts the last Tick that held the simulation gate before its pause ACK.
+				if (pauseReasons.has("loading")) await waitForSequenceFn(reply.sequence);
 				sentPlaybackRevision = revision;
 			}
 		})().finally(() => {
@@ -722,10 +730,26 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		});
 		return playbackPump;
 	};
-	const setPauseReasonFn: GameWorkerClient["setPauseReasonFn"] = (reason, paused) => {
-		if (pauseReasons.has(reason) === paused) return playbackPump ?? Promise.resolve();
-		if (paused) pauseReasons.add(reason);
-		else pauseReasons.delete(reason);
+	const setPauseReasonFn: GameWorkerClient["setPauseReasonFn"] = (
+		reason,
+		paused,
+		owner = defaultPauseOwner,
+	) => {
+		const holders = pauseReasons.get(reason);
+		if ((holders?.has(owner) ?? false) === paused) return playbackPump ?? Promise.resolve();
+		if (paused) {
+			if (holders === undefined)
+				pauseReasons.set(
+					reason,
+					new Set([
+						owner,
+					]),
+				);
+			else holders.add(owner);
+		} else {
+			holders?.delete(owner);
+			if (holders?.size === 0) pauseReasons.delete(reason);
+		}
 		playbackRevision += 1;
 		return pumpPlaybackFn();
 	};

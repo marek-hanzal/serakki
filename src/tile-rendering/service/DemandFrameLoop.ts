@@ -3,6 +3,8 @@ import { Context, type Effect } from "effect";
 export interface DemandFrameLoop {
 	/** Requests one render without keeping a continuous frame loop alive. */
 	readonly invalidateFx: Effect.Effect<void, never, never>;
+	/** Prepares current work and render inputs without drawing or acknowledging after-render work. */
+	readonly prepareFx: Effect.Effect<void, never, never>;
 	/** Runs one owned render synchronously, including queued work and preparation, without rAF. Closed or poisoned owners defect rather than acknowledge an unseen frame. */
 	readonly flushFx: Effect.Effect<void, never, never>;
 	/** Schedules scene-local work for the next owned demand frame and returns its cancellation. */

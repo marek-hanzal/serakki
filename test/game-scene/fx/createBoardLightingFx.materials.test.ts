@@ -107,6 +107,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 				return () => undefined;
 			}),
 		closeFx: Effect.void,
+		prepareFx: Effect.void,
 		flushFx: Effect.void,
 		invalidateFx: Effect.void,
 		reportCriticalFailureFn: () => undefined,

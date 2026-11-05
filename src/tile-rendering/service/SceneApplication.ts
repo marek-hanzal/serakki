@@ -44,6 +44,10 @@ export interface SceneApplication {
 		readonly height: number;
 	};
 	readonly frames: DemandFrameLoop;
+	/** Loading holders stop automatic partial renders; an explicit flush still warms the complete frame. */
+	readonly setRenderingSuspendedFx: (suspended: boolean, owner: object) => Effect.Effect<void>;
+	/** Compiles the prepared main pass cooperatively before its first complete render. */
+	readonly prepareRenderingFx: Effect.Effect<void, unknown>;
 	readonly atmosphereBloom: createAtmosphereBloomFx.Owner;
 	readonly atmosphereFog: createAtmosphereFogFx.Owner;
 	readonly readCanvasPointFn: (

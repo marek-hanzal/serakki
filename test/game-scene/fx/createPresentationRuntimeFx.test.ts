@@ -27,6 +27,7 @@ const harness = () => {
 	}> = [];
 	const frames = {
 		invalidateFx: Effect.void,
+		prepareFx: Effect.void,
 		flushFx: Effect.void,
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		scheduleFx: () => Effect.succeed(() => {}),

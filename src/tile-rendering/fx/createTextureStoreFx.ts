@@ -182,7 +182,9 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				}
 				if (options?.shadow && shared.shadowLoad === undefined) {
 					shared.shadowLoad = shared.load.then(async (texture) => {
-						const masks = await runPromiseFn(createArtworkShadowTextureFx(texture));
+						const masks = await runPromiseFn(
+							createArtworkShadowTextureFx(texture).pipe(Effect.delay(1)),
+						);
 						shared.shadowTexture = masks.shadow;
 						shared.occlusionTexture = masks.occlusion;
 						// A derived source grows every Store's shared allocation, including regular idle pins.
@@ -266,6 +268,14 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 												const texture = await new TextureLoader().loadAsync(
 													url,
 												);
+												const image: unknown = texture.image;
+												try {
+													if (image instanceof HTMLImageElement)
+														await image.decode();
+												} catch (cause) {
+													texture.dispose();
+													throw cause;
+												}
 												texture.colorSpace = options?.linear
 													? NoColorSpace
 													: SRGBColorSpace;

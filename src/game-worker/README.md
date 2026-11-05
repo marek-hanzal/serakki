@@ -167,8 +167,12 @@ Every iteration yields the event loop. Slow hardware therefore slows simulation.
 Explicit manual advance remains available: 1–6000 whole steps in one atomic operation.
 It is deliberate tool work, never elapsed-time compensation.
 
-The host combines Board, menu, route, system and viewport pause reasons. It publishes
-only changed revisioned playback intent. Clearing one reason cannot override another.
+The host combines Board, menu, route, system, viewport and scene-loading pause reasons.
+Each reason retains exact optional holder identities: clearing a retired scene's loading claim
+cannot release its successor's claim. The client publishes only changed revisioned playback intent;
+holders remain host-local and the wire still carries one paused boolean. A loading pause joins the
+reply's applied view sequence before returning, so scene preparation includes the last in-flight Tick.
+Clearing one reason cannot override another.
 Electron suspend/lock state and browser visibility/minimum width are host concerns;
 the Worker never derives them from time gaps. A native resume does not close Game Menu.
 

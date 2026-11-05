@@ -153,6 +153,7 @@ const createApplication = () => {
 			y,
 		}),
 		frames: {
+			prepareFx: Effect.void,
 			flushFx: Effect.void,
 			invalidateFx: Effect.void,
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),

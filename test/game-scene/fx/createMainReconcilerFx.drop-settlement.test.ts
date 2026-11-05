@@ -54,7 +54,9 @@ describe("main reconciliation / drop settlement", () => {
 							? harness.reconciler.reconcileFx(frame)
 							: harness.reconciler.hydrateFx(frame),
 					),
-				renderBoardFn: async () => undefined,
+				prepareBoardFx: Effect.void,
+				resumeFramesFx: Effect.void,
+				setLoadingFx: () => Effect.void,
 				reportCriticalFailureFn,
 				setInteractionBlockedFn: () => undefined,
 			}),

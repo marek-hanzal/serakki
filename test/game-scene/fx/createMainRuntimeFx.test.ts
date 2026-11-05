@@ -286,6 +286,8 @@ describe("main scene ownership", () => {
 	});
 
 	it("waits for every cold Board face then flushes its exact owned frame without browser frames", async () => {
+		const runtime = await Effect.runPromise(createFx());
+		vi.clearAllMocks();
 		const first = createDragActor(createItem("first-cold-face", 0));
 		const second = createDragActor(createItem("second-cold-face", 1));
 		const pending = createDragActor(createItem("first-pending-face", 0)).currentVisual;
@@ -300,7 +302,6 @@ describe("main scene ownership", () => {
 			state.actors.set(actor.instanceId, actor);
 		}
 		const browserFrame = vi.spyOn(window, "requestAnimationFrame");
-		const runtime = await Effect.runPromise(createFx());
 		const rendered = state.renderBoardFn();
 		expect(state.flush).not.toHaveBeenCalled();
 		Effect.runSync(
@@ -312,6 +313,8 @@ describe("main scene ownership", () => {
 		);
 		await Promise.resolve();
 		expect(state.flush).not.toHaveBeenCalled();
+		first.currentVisual = pending;
+		first.pendingVisual = null;
 		Effect.runSync(
 			runVisualReadinessFx({
 				kind: "complete",

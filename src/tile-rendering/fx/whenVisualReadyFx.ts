@@ -10,10 +10,16 @@ export const whenVisualReadyFx = Effect.fnUntraced(function* ({
 	readonly onReadyFn: () => void;
 	readonly visual: ActorVisual;
 }) {
-	return yield* runVisualReadinessFx({
-		kind: "when-ready",
+	const listener = {
 		onCancelFn,
 		onReadyFn,
+	};
+	yield* runVisualReadinessFx({
+		kind: "when-ready",
+		listener,
 		visual,
 	});
+	return () => {
+		visual.readyListeners.delete(listener);
+	};
 });

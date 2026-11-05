@@ -37,17 +37,31 @@ export const createMaterialSurfaceTextureFx = Effect.fn("createMaterialSurfaceTe
 						concurrency: 3,
 					},
 				);
-				return yield* Effect.try(() => {
+				return yield* Effect.gen(function* () {
+					yield* Effect.sleep(1);
 					const width = Math.max(1, ...bitmaps.map((bitmap) => bitmap?.width ?? 0));
 					const height = Math.max(1, ...bitmaps.map((bitmap) => bitmap?.height ?? 0));
 					const pixels = new Uint8Array(width * height * 4).fill(255);
-					const canvas = document.createElement("canvas");
-					canvas.width = width;
-					canvas.height = height;
-					const context = canvas.getContext("2d", {
-						willReadFrequently: true,
+					const canvas = yield* Effect.acquireRelease(
+						Effect.sync(() => {
+							const canvas = document.createElement("canvas");
+							canvas.width = width;
+							canvas.height = height;
+							return canvas;
+						}),
+						(canvas) =>
+							Effect.sync(() => {
+								canvas.width = canvas.height = 0;
+							}),
+					);
+					const context = yield* Effect.try(() => {
+						const context = canvas.getContext("2d", {
+							willReadFrequently: true,
+						});
+						if (context === null)
+							throw new Error("Material map canvas is unavailable.");
+						return context;
 					});
-					if (context === null) throw new Error("Material map canvas is unavailable.");
 					// No map is a unit multiplier. Transparent holes in an assigned map use neutral material data.
 					const neutral = [
 						0.65,
@@ -56,14 +70,21 @@ export const createMaterialSurfaceTextureFx = Effect.fn("createMaterialSurfaceTe
 					];
 					for (const [channel, bitmap] of bitmaps.entries()) {
 						if (bitmap === undefined) continue;
-						context.clearRect(0, 0, width, height);
-						context.drawImage(bitmap, 0, 0, width, height);
-						const source = context.getImageData(0, 0, width, height).data;
-						for (let pixel = 0; pixel < pixels.length; pixel += 4) {
-							const alpha = source[pixel + 3]! / 255;
-							pixels[pixel + channel] = Math.round(
-								source[pixel]! * alpha + neutral[channel]! * 255 * (1 - alpha),
-							);
+						yield* Effect.sleep(1);
+						const source = yield* Effect.try(() => {
+							context.clearRect(0, 0, width, height);
+							context.drawImage(bitmap, 0, 0, width, height);
+							return context.getImageData(0, 0, width, height).data;
+						});
+						for (let first = 0; first < pixels.length; first += 65_536 * 4) {
+							yield* Effect.sleep(1);
+							const end = Math.min(pixels.length, first + 65_536 * 4);
+							for (let pixel = first; pixel < end; pixel += 4) {
+								const alpha = source[pixel + 3]! / 255;
+								pixels[pixel + channel] = Math.round(
+									source[pixel]! * alpha + neutral[channel]! * 255 * (1 - alpha),
+								);
+							}
 						}
 					}
 					const texture = new DataTexture(

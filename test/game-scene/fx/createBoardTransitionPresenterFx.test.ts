@@ -14,12 +14,52 @@ afterEach(() => {
 });
 
 describe("Board fade and readiness ownership", () => {
+	it("keeps initial admission paused and retargets artwork arriving during the first reveal", async () => {
+		const scene = harness({
+			reveal: true,
+		});
+		const incoming = deferred();
+		scene.renderFn.mockReturnValueOnce(incoming.promise);
+		await drainFn();
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.requests).toHaveLength(0);
+		expect(scene.settledFn()).toBe(false);
+		incoming.resolve();
+		await drainFn();
+		expect(scene.requests).toHaveLength(1);
+		const lateArtwork = deferred();
+		scene.renderFn.mockReturnValueOnce(lateArtwork.promise);
+		scene.presentFn({
+			...scene.readLatestFn(),
+			publicationId: 1,
+			throughSequence: 1,
+		});
+		await drainFn();
+		expect(scene.requests[0]!.cancelFn).toHaveBeenCalledOnce();
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.loading).not.toContain(false);
+		expect(scene.requests).toHaveLength(1);
+		lateArtwork.resolve();
+		await drainFn();
+		expect(scene.requests).toHaveLength(2);
+		scene.requests[1]!.finishFn();
+		await drainFn();
+		expect(scene.settledFn()).toBe(true);
+		expect(scene.loading.at(-1)).toBe(false);
+		expect(scene.blocked).toEqual([
+			true,
+			false,
+		]);
+		await Effect.runPromise(scene.presenter.closeFx);
+	});
+
 	it("fades before cold work, coalesces hidden destinations and reveals only rendered artwork", async () => {
 		const scene = harness();
 		const obsolete = deferred();
 		const incoming = deferred();
 		scene.renderFn.mockReturnValueOnce(obsolete.promise).mockReturnValueOnce(incoming.promise);
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		scene.presentFn(transition(2, "room-2"));
 		expect(scene.applied).toEqual([]);
 		expect(scene.renderFn).not.toHaveBeenCalled();
@@ -56,12 +96,13 @@ describe("Board fade and readiness ownership", () => {
 			true,
 			false,
 		]);
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
 	it("replaces the same instance again when a reset arrives during fade-in", async () => {
 		const scene = harness();
 		scene.presentFn(transition(1, "home", true));
+		await drainFn();
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		scene.presentFn(transition(2, "home", true));
@@ -81,10 +122,8 @@ describe("Board fade and readiness ownership", () => {
 			"1:home:board-arrive",
 			"3:home:board-arrive",
 		]);
-		scene.requests[3]!.finishFn();
-		await drainFn();
 		expect(scene.settledFn()).toBe(true);
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
 	it("rechecks artwork after hidden same-epoch hydration and never replays its hints", async () => {
@@ -93,6 +132,7 @@ describe("Board fade and readiness ownership", () => {
 		const hydrated = deferred();
 		scene.renderFn.mockReturnValueOnce(incoming.promise).mockReturnValueOnce(hydrated.promise);
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		scene.presentFn(transition(2, "remote"));
@@ -106,19 +146,22 @@ describe("Board fade and readiness ownership", () => {
 		expect(scene.requests).toHaveLength(1);
 		hydrated.resolve();
 		await drainFn();
-		scene.requests[1]!.finishFn();
+		const lateArtwork = deferred();
+		scene.renderFn.mockReturnValueOnce(lateArtwork.promise);
+		scene.presentFn(transition(3, "remote"));
 		await drainFn();
-		scene.presentFn({
-			...transition(3, "remote"),
-			presentation: "reset",
-		});
 		expect(scene.applied.at(-1)).toBe("3:remote:hydrate");
+		expect(scene.requests[1]!.cancelFn).toHaveBeenCalledOnce();
+		expect(scene.host.style.opacity).toBe("0");
 		expect(scene.requests).toHaveLength(2);
-		scene.presentFn(transition(4, "remote", true));
+		expect(scene.loading).not.toContain(false);
+		lateArtwork.resolve();
+		await drainFn();
 		scene.requests[2]!.finishFn();
 		await drainFn();
-		expect(scene.applied.at(-1)).toBe("4:remote:board-arrive");
-		Effect.runSync(scene.presenter.closeFx);
+		expect(scene.settledFn()).toBe(true);
+		expect(scene.loading.at(-1)).toBe(false);
+		await Effect.runPromise(scene.presenter.closeFx);
 		await drainFn();
 	});
 
@@ -127,6 +170,7 @@ describe("Board fade and readiness ownership", () => {
 		const incoming = deferred();
 		scene.renderFn.mockReturnValue(incoming.promise);
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		Effect.runSync(scene.presenter.setInteractionBlockedFx(true));
 		scene.hideFn();
 		await drainFn();
@@ -147,14 +191,15 @@ describe("Board fade and readiness ownership", () => {
 			false,
 		]);
 		expect(scene.failureFn).not.toHaveBeenCalled();
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
 	it("retires pending fades and readiness on close without allowing late reveal", async () => {
 		const scene = harness();
 		scene.presentFn(transition(1, "remote"));
-		Effect.runSync(scene.presenter.closeFx);
-		Effect.runSync(scene.presenter.closeFx);
+		await drainFn();
+		await Effect.runPromise(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 		await drainFn();
 		scene.presentFn(transition(2, "room-2"));
 		Effect.runSync(scene.presenter.setInteractionBlockedFx(false));
@@ -170,10 +215,11 @@ describe("Board fade and readiness ownership", () => {
 		const incoming = deferred();
 		preparing.renderFn.mockReturnValue(incoming.promise);
 		preparing.presentFn(transition(1, "remote"));
+		await drainFn();
 		preparing.requests[0]!.finishFn();
 		await drainFn();
 		expect(preparing.host.style.opacity).toBe("0");
-		Effect.runSync(preparing.presenter.closeFx);
+		await Effect.runPromise(preparing.presenter.closeFx);
 		incoming.resolve();
 		await drainFn();
 		expect(preparing.requests).toHaveLength(1);
@@ -186,6 +232,7 @@ describe("Board fade and readiness ownership", () => {
 		const cause = new Error("render failed");
 		scene.renderFn.mockRejectedValue(cause);
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		expect(scene.failureFn).toHaveBeenCalledExactlyOnceWith(cause);
@@ -194,13 +241,14 @@ describe("Board fade and readiness ownership", () => {
 		expect(scene.blocked).toEqual([
 			true,
 		]);
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
 	it("reports a failed coalesced hydrate at fade settlement without reopening admission", async () => {
 		const scene = harness();
 		const cause = new Error("coalesced projection failed");
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		scene.presentFn(transition(2, "remote"));
@@ -214,7 +262,7 @@ describe("Board fade and readiness ownership", () => {
 		expect(scene.blocked).toEqual([
 			true,
 		]);
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
 	it("prepares the Board without superseding an active routed transition", async () => {
@@ -224,6 +272,7 @@ describe("Board fade and readiness ownership", () => {
 			value: {},
 		});
 		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		await drainFn();
 		expect(scene.requests).toEqual([]);
 		expect(scene.applied).toEqual([
@@ -235,6 +284,6 @@ describe("Board fade and readiness ownership", () => {
 			false,
 		]);
 		expect(scene.host.style.opacity).toBe("");
-		Effect.runSync(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 });

@@ -91,6 +91,7 @@ export const createBackgroundHarnessFn = () => {
 		closeFx: Effect.void,
 		frames: {
 			closeFx: Effect.void,
+			prepareFx: Effect.void,
 			flushFx: Effect.void,
 			invalidateFx: Effect.void,
 			reportCriticalFailureFn: () => undefined,

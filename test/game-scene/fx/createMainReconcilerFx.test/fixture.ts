@@ -536,6 +536,7 @@ export const createReconcilerHarness = ({
 				stage,
 				frames: {
 					invalidateFx: Effect.sync(invalidate),
+					prepareFx: Effect.void,
 					flushFx: Effect.void,
 				},
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The harness supplies canvas geometry, stage scale and frame invalidation; a live Pixi Application requires renderer initialization.

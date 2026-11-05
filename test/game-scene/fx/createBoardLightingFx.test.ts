@@ -80,6 +80,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 				return removeBeforeRenderFn;
 			}),
 		closeFx: Effect.void,
+		prepareFx: Effect.void,
 		flushFx: Effect.void,
 		invalidateFx: Effect.void,
 		reportCriticalFailureFn: () => undefined,

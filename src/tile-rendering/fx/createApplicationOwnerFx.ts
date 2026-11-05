@@ -210,9 +210,11 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			),
 		);
 
+		const loadingOwners = new Set<object>();
 		const frames = yield* Effect.acquireRelease(
 			createDemandFrameLoopFx({
 				reportCriticalFailureFn,
+				isSuspendedFn: () => loadingOwners.size > 0,
 				renderFn: () => {
 					camera.layers.set(0);
 					(atmosphereBloom.isEnabledFn() ? bloomPipeline : plainPipeline).render();
@@ -267,6 +269,34 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			view,
 			updateViewFx,
 			frames,
+			prepareRenderingFx: Effect.gen(function* () {
+				if (closed) return;
+				camera.layers.set(0);
+				// Native compilation borrows pass targets and textures until it settles. Close must join it.
+				yield* Effect.tryPromise({
+					try: async () => {
+						const target = renderer.getRenderTarget();
+						const mrt = renderer.getMRT();
+						const contextNode = renderer.contextNode;
+						try {
+							await scenePass.compileAsync(renderer);
+						} finally {
+							renderer.setRenderTarget(target);
+							renderer.setMRT(mrt);
+							renderer.contextNode = contextNode;
+						}
+					},
+					catch: (cause) => cause,
+				}).pipe(Effect.uninterruptible);
+			}),
+			setRenderingSuspendedFx: (suspended: boolean, owner: object) =>
+				Effect.gen(function* () {
+					if (closed) return;
+					if (loadingOwners.has(owner) === suspended) return;
+					if (suspended) loadingOwners.add(owner);
+					else loadingOwners.delete(owner);
+					if (loadingOwners.size === 0) yield* frames.invalidateFx;
+				}),
 			atmosphereBloom,
 			atmosphereFog,
 			closeFx,

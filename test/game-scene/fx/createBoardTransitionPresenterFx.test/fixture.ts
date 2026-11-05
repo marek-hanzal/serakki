@@ -48,7 +48,7 @@ export const deferred = () => {
 	};
 };
 
-export const harness = () => {
+export const harness = (initial?: { readonly reveal: boolean }) => {
 	currentSpace = undefined;
 	boardEpoch = 0;
 	let latest = transition(
@@ -62,6 +62,7 @@ export const harness = () => {
 		applied.push(`${snapshot.throughSequence}:${snapshot.board.space}:${mode}`);
 	});
 	const blocked: boolean[] = [];
+	const loading: boolean[] = [];
 	const renderFn = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 	const failureFn = vi.fn();
 	const host = document.createElement("div");
@@ -95,11 +96,20 @@ export const harness = () => {
 	});
 	const presenter = Effect.runSync(
 		createBoardTransitionPresenterFx({
+			initial,
 			host,
 			applyTransitionFn: applyFn,
 			initialTransition: latest,
 			readLatestTransitionFn: () => latest,
-			renderBoardFn: renderFn,
+			resumeFramesFx: Effect.void,
+			prepareBoardFx: Effect.tryPromise({
+				try: renderFn,
+				catch: (cause) => cause,
+			}),
+			setLoadingFx: (value) =>
+				Effect.sync(() => {
+					loading.push(value);
+				}),
 			reportCriticalFailureFn: failureFn,
 			setInteractionBlockedFn: (value) => blocked.push(value),
 		}),
@@ -108,11 +118,13 @@ export const harness = () => {
 		applied,
 		applyFn,
 		blocked,
+		loading,
 		renderFn,
 		failureFn,
 		host,
 		requests,
 		presenter,
+		readLatestFn: () => latest,
 		hideFn: () => {
 			hidden.mockReturnValue(true);
 			document.dispatchEvent(new Event("visibilitychange"));
@@ -129,5 +141,8 @@ export const harness = () => {
 };
 
 export const drainFn = async () => {
-	for (let turn = 0; turn < 40; turn++) await Promise.resolve();
+	for (let turn = 0; turn < 5; turn++) {
+		await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
+		for (let micro = 0; micro < 10; micro++) await Promise.resolve();
+	}
 };

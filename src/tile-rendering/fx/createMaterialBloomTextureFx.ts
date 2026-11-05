@@ -13,16 +13,17 @@ export namespace createMaterialBloomTextureFx {
 
 // Three separable box kernels approximate a Gaussian in linear float energy. Each pass
 // returns a fresh buffer; transparent pixels and canvas edges contribute zero energy.
-const blurFn = (
+const blurFx = Effect.fnUntraced(function* (
 	input: Float32Array,
 	width: number,
 	radius: number,
 	vertical: boolean,
-): Float32Array => {
+) {
 	if (radius === 0) return input.slice();
 	const output = new Float32Array(input.length);
 	const diameter = radius * 2 + 1;
 	for (let line = 0; line < width; line++) {
+		if (line % Math.max(1, Math.floor(65_536 / width)) === 0) yield* Effect.sleep(1);
 		for (let channel = 0; channel < 3; channel++) {
 			const origin = (vertical ? line : line * width) * 4 + channel;
 			const stride = (vertical ? width : 1) * 4;
@@ -39,7 +40,7 @@ const blurFn = (
 		}
 	}
 	return output;
-};
+});
 
 // Convolved channels are finite in [0,1]. Convert their float32 bits directly,
 // retaining subnormal half-float energy from tiny bright regions without per-pixel logarithms.
@@ -88,30 +89,43 @@ export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextur
 						concurrency: 2,
 					},
 				);
-				return yield* Effect.try(() => {
+				return yield* Effect.gen(function* () {
+					yield* Effect.sleep(1);
 					const size = 128;
 					const padding = Math.ceil(size * input.radius);
 					const width = size + padding * 2;
-					const canvas = new OffscreenCanvas(width, width);
-					const context = canvas.getContext("2d", {
-						willReadFrequently: true,
+					const canvas = yield* Effect.acquireRelease(
+						Effect.try(() => new OffscreenCanvas(width, width)),
+						(canvas) =>
+							Effect.sync(() => {
+								canvas.width = canvas.height = 0;
+							}),
+					);
+					const { base, pixels } = yield* Effect.try(() => {
+						const context = canvas.getContext("2d", {
+							willReadFrequently: true,
+						});
+						if (context === null) throw new Error("Cannot prepare material bloom.");
+						const albedo = bitmaps[0];
+						if (albedo === undefined) {
+							context.fillStyle = "white";
+							context.fillRect(padding, padding, size, size);
+						} else context.drawImage(albedo, padding, padding, size, size);
+						const base = context.getImageData(0, 0, width, width);
+						context.clearRect(0, 0, width, width);
+						const map = bitmaps[1];
+						if (map === undefined) {
+							context.fillStyle = "white";
+							context.fillRect(padding, padding, size, size);
+						} else context.drawImage(map, padding, padding, size, size);
+						return {
+							base,
+							pixels: context.getImageData(0, 0, width, width),
+						};
 					});
-					if (context === null) throw new Error("Cannot prepare material bloom.");
-					const albedo = bitmaps[0];
-					if (albedo === undefined) {
-						context.fillStyle = "white";
-						context.fillRect(padding, padding, size, size);
-					} else context.drawImage(albedo, padding, padding, size, size);
-					const base = context.getImageData(0, 0, width, width);
-					context.clearRect(0, 0, width, width);
-					const map = bitmaps[1];
-					if (map === undefined) {
-						context.fillStyle = "white";
-						context.fillRect(padding, padding, size, size);
-					} else context.drawImage(map, padding, padding, size, size);
-					const pixels = context.getImageData(0, 0, width, width);
 					let energy: Float32Array = new Float32Array(pixels.data.length);
 					for (let offset = 0; offset < pixels.data.length; offset += 4) {
+						if (offset % (65_536 * 4) === 0) yield* Effect.sleep(1);
 						const alpha =
 							((base.data[offset + 3] ?? 0) / 255) *
 							((pixels.data[offset + 3] ?? 0) / 255);
@@ -120,11 +134,16 @@ export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextur
 								((pixels.data[offset + channel] ?? 0) / 255) ** 2.2 * alpha;
 					}
 					const radius = Math.round(padding / 3);
-					for (let pass = 0; pass < 3; pass++)
-						energy = blurFn(blurFn(energy, width, radius, false), width, radius, true);
+					for (let pass = 0; pass < 3; pass++) {
+						yield* Effect.sleep(1);
+						energy = yield* blurFx(energy, width, radius, false);
+						yield* Effect.sleep(1);
+						energy = yield* blurFx(energy, width, radius, true);
+					}
 					const resource = new Uint16Array(energy.length);
 					const bits = new Uint32Array(energy.buffer, energy.byteOffset, energy.length);
 					for (let offset = 0; offset < energy.length; offset += 4) {
+						if (offset % (65_536 * 4) === 0) yield* Effect.sleep(1);
 						for (let channel = 0; channel < 3; channel++)
 							resource[offset + channel] = halfFn(bits[offset + channel] ?? 0);
 						resource[offset + 3] = 0x3c00;
