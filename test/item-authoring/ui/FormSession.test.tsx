@@ -1006,6 +1006,16 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
 
 	await renderSection(<Probe section="production" />, "production");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-action^="edit "]',
+			)!
+			.click(),
+	);
 	const openAvailable = container.querySelector<HTMLButtonElement>(
 		'[data-ui="ProductionFields"] [data-action="edit condition available"]',
 	);
@@ -1079,6 +1089,16 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(state.saveItem).not.toHaveBeenCalled();
 	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
 	await renderSection(<Probe section="production" />, "production");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-action^="edit "]',
+			)!
+			.click(),
+	);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -1274,8 +1294,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(state.saveItem).not.toHaveBeenCalled();
 
 	await renderSection(<Probe section="production" />, "production");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicateProduction === null) throw new Error("Missing duplicate Production control.");
 	await act(async () => duplicateProduction.click());

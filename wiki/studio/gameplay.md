@@ -40,6 +40,8 @@ A standalone Line can be reused by timers, Reactions, and Apply / Receive. Each 
 
 Create a Production’s recipe directly in **Behavior → Production**. Production owns **Available**, **Visible**, and its work duration; it does not select a shared Line. Available controls admission and continued work, while Visible only controls display. Leaving either Condition unset permits it.
 
+Set the shared Queue capacity on the Production page. **View production** opens the list in a separate pane; select a row to open its recipe and work settings in the next pane. Create, duplicate, remove, and reorder Productions from the list.
+
 > **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
 
 A blocked action can wait, retry, or lose its attempt depending on its trigger. A ready Production retains earned work; a blocked Lifetime spends its one event. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)

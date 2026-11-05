@@ -2,6 +2,8 @@ import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStore } from "@tanstack/react-form";
+import { useContext } from "react";
+import { Factory } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { createProductionFn } from "~/production-authoring/fn/createProductionFn";
@@ -10,10 +12,12 @@ import { ProductionFields } from "~/production-authoring/ui/ProductionFields";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 /** Each Production owns its recipe; copying replaces both immutable identities. */
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
+	const panels = useContext(StudioFormPanelsContext);
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
@@ -26,7 +30,20 @@ export const ProductionBindingsControl = () => {
 				<StudioCollectionSelector
 					dataUi="StudioProductionBindingsCollection"
 					label="Production"
-					navigationCard
+					panel={
+						panels === undefined
+							? undefined
+							: {
+									initialOpen: productionUid !== undefined,
+									title: "Production",
+									openLabel: "View production",
+									openAction: "open production list",
+									entryTitle: "Production",
+									createLabel: "Create production",
+									icon: Factory,
+								}
+					}
+					addChoiceTitle="Create production"
 					count={productions.length}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
 					focusRequest={focusRequest}
