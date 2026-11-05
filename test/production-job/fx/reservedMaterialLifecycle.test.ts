@@ -92,8 +92,8 @@ const config = GameConfigSchema.parse({
 						title: "Run",
 						description: "Reserve one worker.",
 						input: [
-								reserveInput("producer:worker"),
-							],
+							reserveInput("producer:worker"),
+						],
 						runtimeMs: 200,
 						ui: "default",
 					},
@@ -116,8 +116,8 @@ const config = GameConfigSchema.parse({
 						title: "Reserve",
 						description: "Reserve one payload.",
 						input: [
-								reserveInput("item:payload"),
-							],
+							reserveInput("item:payload"),
+						],
 						runtimeMs: 200,
 						ui: "default",
 					},

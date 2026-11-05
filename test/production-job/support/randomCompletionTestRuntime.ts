@@ -66,52 +66,52 @@ export const createRandomCompletionConfig = () => {
 						...line,
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														subject: "item" as const,
-														type: "item" as const,
-														itemUid: "outputA",
-														placement: "random",
-														quantity: {
-															min: 1,
-															max: 3,
-														},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputA",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
 													},
-												],
-											},
-										],
-									},
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														subject: "item" as const,
-														type: "item" as const,
-														itemUid: "outputB",
-														placement: "random",
-														quantity: {
-															min: 1,
-															max: 3,
-														},
+												},
+											],
+										},
+									],
+								},
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputB",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
 													},
-												],
-											},
-										],
-									},
-								],
-							},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						uid: production.uid,
 					})),
 				},

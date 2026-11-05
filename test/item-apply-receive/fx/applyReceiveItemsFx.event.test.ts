@@ -56,24 +56,24 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -83,25 +83,25 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 							title: "target Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "result",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -247,24 +247,24 @@ it("publishes exact interaction output placement facts after the interaction out
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],

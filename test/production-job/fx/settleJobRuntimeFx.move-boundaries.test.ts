@@ -25,24 +25,24 @@ it("retains a strict completed job when the live moved destination cannot return
 				title: "Remove",
 				input: [],
 				outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
@@ -149,24 +149,24 @@ it("rejects a self-contained saved owner before its detached reservations can se
 					title: "dragged Apply/Receive",
 					input: [],
 					outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],

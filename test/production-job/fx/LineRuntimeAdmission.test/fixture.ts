@@ -22,22 +22,22 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				lines: [
 					{
 						...createLine({
-								uid: "line:bounded",
-							}),
+							uid: "line:bounded",
+						}),
 						input: [
-								{
-									type: "materials",
-									mode: "consume",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									quantity: 1,
 								},
-							],
+								quantity: 1,
+							},
+						],
 						uid: "line:bounded",
 						available: modifiesDuration ? undefined : "condition:unblocked",
 						runtimeMs: 1000,

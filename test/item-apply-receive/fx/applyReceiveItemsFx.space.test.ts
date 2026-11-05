@@ -30,30 +30,30 @@ const makeConfig = (
 					title: "dragged Apply/Receive",
 					input: [],
 					outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-7",
-													},
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
@@ -74,24 +74,24 @@ const makeConfig = (
 					title: "dragged Apply/Receive",
 					input: [],
 					outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
@@ -225,27 +225,27 @@ describe("receiver-owned Space interaction", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: returnSpace,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: returnSpace,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -264,27 +264,27 @@ describe("receiver-owned Space interaction", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: "previous",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: "previous",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -364,27 +364,27 @@ describe("receiver-owned Space interaction", () => {
 									title: "dragged Apply/Receive",
 									input: [],
 									outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																	destination: "previous",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: "previous",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -394,23 +394,23 @@ describe("receiver-owned Space interaction", () => {
 									title: "target Apply/Receive",
 									input: [],
 									outcome: OutcomePlanSchema.parse({
-											type: "roll-set",
-											sets: guaranteedInteractionOutput().sets.map((set) => ({
-												...set,
-												roll: [
-													{
-														chance: 1 as const,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "result",
-															},
-														],
-													},
-													...readOutcomeRollsFn(set),
-												],
-											})),
-										}),
+										type: "roll-set",
+										sets: guaranteedInteractionOutput().sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1 as const,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "result",
+														},
+													],
+												},
+												...readOutcomeRollsFn(set),
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -450,27 +450,27 @@ describe("receiver-owned Space interaction", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: space,
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: space,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -552,30 +552,30 @@ describe("receiver-owned Space interaction", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-7",
-														},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-7",
 													},
-												],
-											},
-										],
-									},
-								],
-							},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -585,23 +585,23 @@ describe("receiver-owned Space interaction", () => {
 						title: "target Apply/Receive",
 						input: [],
 						outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
-									roll: [
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "result",
-												},
-											],
-										},
-										...readOutcomeRollsFn(set),
-									],
-								})),
-							}),
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
@@ -665,30 +665,30 @@ describe("receiver-owned Space interaction", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-7",
-														},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-7",
 													},
-												],
-											},
-										],
-									},
-								],
-							},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -698,22 +698,22 @@ describe("receiver-owned Space interaction", () => {
 						title: "target Apply/Receive",
 						input: [],
 						outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
-									roll: [
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-										...readOutcomeRollsFn(set),
-									],
-								})),
-							}),
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
@@ -752,19 +752,19 @@ describe("receiver-owned Space interaction", () => {
 					title: "line",
 					description: "line",
 					input: [
-							{
-								type: "materials",
-								query: {
-									distance: "close",
-									selector: {
-										type: "item",
-										itemUid: "blocker",
-									},
+						{
+							type: "materials",
+							query: {
+								distance: "close",
+								selector: {
+									type: "item",
+									itemUid: "blocker",
 								},
-								quantity: 1,
-								mode: "reserve",
 							},
-						],
+							quantity: 1,
+							mode: "reserve",
+						},
+					],
 					runtimeMs: 1_000,
 					ui: "default",
 				},
@@ -832,27 +832,27 @@ describe("receiver-owned Space interaction", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: space,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: space,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -862,25 +862,25 @@ describe("receiver-owned Space interaction", () => {
 							title: "target Apply/Receive",
 							input: [],
 							outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: guaranteedInteractionOutput({
-										quantity: 9,
-									}).sets.map((set) => ({
-										...set,
-										roll: [
-											{
-												chance: 1 as const,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-													},
-												],
-											},
-											...readOutcomeRollsFn(set),
-										],
-									})),
-								}),
+								type: "roll-set",
+								sets: guaranteedInteractionOutput({
+									quantity: 9,
+								}).sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+												},
+											],
+										},
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
 							weight: 1,
 						},
 					],
@@ -922,27 +922,27 @@ describe("receiver-owned Space interaction", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: space,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: space,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -952,23 +952,23 @@ describe("receiver-owned Space interaction", () => {
 							title: "target Apply/Receive",
 							input: [],
 							outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: guaranteedInteractionOutput().sets.map((set) => ({
-										...set,
-										roll: [
-											{
-												chance: 1 as const,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-													},
-												],
-											},
-											...readOutcomeRollsFn(set),
-										],
-									})),
-								}),
+								type: "roll-set",
+								sets: guaranteedInteractionOutput().sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+												},
+											],
+										},
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
 							weight: 1,
 						},
 					],
@@ -1022,24 +1022,24 @@ describe("receiver-owned Space interaction", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -1073,26 +1073,26 @@ describe("receiver-owned Space interaction", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput({
-									quantity: 100,
-								}).sets.map((set) => ({
-									...set,
-									roll: [
-										...readOutcomeRollsFn(set),
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								})),
-							}),
+							type: "roll-set",
+							sets: guaranteedInteractionOutput({
+								quantity: 100,
+							}).sets.map((set) => ({
+								...set,
+								roll: [
+									...readOutcomeRollsFn(set),
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],

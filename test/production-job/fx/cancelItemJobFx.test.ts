@@ -42,16 +42,16 @@ it("cancels exact active work without refunding consumed material or cancelling 
 						...production,
 						...production,
 						input: [
-								...production.input,
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "energy",
-									cost: 1,
+							...production.input,
+							{
+								type: "counter",
+								target: {
+									type: "self",
 								},
-							],
+								counterUid: "energy",
+								cost: 1,
+							},
+						],
 						uid: production.uid,
 					})),
 				},

@@ -93,46 +93,46 @@ const craftItem = ({
 					uid: `line:${id}`,
 					description: `line:${id}`,
 					input:
-							inputItemUid === undefined
-								? []
-								: [
-										{
-											mode: "reserve",
-											quantity: 1,
-											query: {
-												distance: "far" as const,
-												selector: {
-													itemUid: inputItemUid,
-													type: "item",
-												},
+						inputItemUid === undefined
+							? []
+							: [
+									{
+										mode: "reserve",
+										quantity: 1,
+										query: {
+											distance: "far" as const,
+											selector: {
+												itemUid: inputItemUid,
+												type: "item",
 											},
-											type: "materials",
+										},
+										type: "materials",
+									},
+								],
+					outcome: OutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: (
+							outcome?.sets ?? [
+								{
+									type: "roll",
+									roll: [],
+								},
+							]
+						).map((set) => ({
+							...set,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
 										},
 									],
-					outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: (
-								outcome?.sets ?? [
-									{
-										type: "roll",
-										roll: [],
-									},
-								]
-							).map((set) => ({
-								...set,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-									...set.roll,
-								],
-							})),
-						}),
+								},
+								...set.roll,
+							],
+						})),
+					}),
 					title: `line:${id}`,
 					runtimeMs: 200,
 					ui: "default",

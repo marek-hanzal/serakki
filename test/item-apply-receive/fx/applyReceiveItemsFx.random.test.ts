@@ -124,24 +124,24 @@ describe("interaction random stream lifecycle", () => {
 									title: "dragged Apply/Receive",
 									input: [],
 									outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "remove",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -151,25 +151,25 @@ describe("interaction random stream lifecycle", () => {
 									title: "target Apply/Receive",
 									input: [],
 									outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "replace",
-																	itemUid: "result",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "result",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],

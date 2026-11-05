@@ -46,7 +46,7 @@ export const EditProjectInputSchema = z
 						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic, specular, emissive and glow map references an Artwork UID. Surface emission, independent Glow and bloom are visual Material properties independent of Item Lighting.",
 					),
 				start: StartSchema.optional().describe(
-					"Complete replacement of the initial board state.",
+					"Complete replacement of the initial game time, Home Space and list of global Spaces to initialize. Each Space definition supplies its own starting Board contents.",
 				),
 			})
 			.strict()

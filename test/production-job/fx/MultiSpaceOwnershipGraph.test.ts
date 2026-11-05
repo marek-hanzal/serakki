@@ -93,30 +93,30 @@ const createConfig = () => {
 						available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 						...production,
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														subject: "item" as const,
-														type: "item" as const,
-														itemUid: "ingot",
-														quantity: {
-															min: 1,
-															max: 1,
-														},
-														placement: "drop",
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "ingot",
+													quantity: {
+														min: 1,
+														max: 1,
 													},
-												],
-											},
-										],
-									},
-								],
-							},
+													placement: "drop",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						uid: production.uid,
 					})),
 				},

@@ -119,19 +119,19 @@ const lifecycleConfig = GameConfigSchema.parse({
 						title: "Trade",
 						description: "Trade once.",
 						input: [
-								{
-									type: "materials",
+							{
+								type: "materials",
 
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "item:material",
-										},
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "item:material",
 									},
-									quantity: 1,
 								},
-							],
+								quantity: 1,
+							},
+						],
 						outcome: removingOutcome,
 						runtimeMs: 200,
 						ui: "default",
@@ -141,18 +141,18 @@ const lifecycleConfig = GameConfigSchema.parse({
 						title: "Stored material",
 						description: "Hold material for another trade.",
 						input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "item:material",
-										},
+							{
+								type: "materials",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "item:material",
 									},
-									quantity: 1,
 								},
-							],
+								quantity: 1,
+							},
+						],
 						runtimeMs: 200,
 						ui: "default",
 					},

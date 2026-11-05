@@ -83,26 +83,26 @@ describe("interaction interaction origin", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: guaranteedInteractionOutput({
-										quantity: 3,
-									}).sets.map((set) => ({
-										...set,
-										roll: [
-											...readOutcomeRollsFn(set),
-											{
-												chance: 1 as const,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-												],
-											},
-										],
-									})),
-								}),
+								type: "roll-set",
+								sets: guaranteedInteractionOutput({
+									quantity: 3,
+								}).sets.map((set) => ({
+									...set,
+									roll: [
+										...readOutcomeRollsFn(set),
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								})),
+							}),
 							weight: 1,
 						},
 					],
@@ -112,24 +112,24 @@ describe("interaction interaction origin", () => {
 							title: "target Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -178,24 +178,24 @@ describe("interaction interaction origin", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -205,23 +205,23 @@ describe("interaction interaction origin", () => {
 							title: "target Apply/Receive",
 							input: [],
 							outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: guaranteedInteractionOutput().sets.map((set) => ({
-										...set,
-										roll: [
-											{
-												chance: 1 as const,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-													},
-												],
-											},
-											...readOutcomeRollsFn(set),
-										],
-									})),
-								}),
+								type: "roll-set",
+								sets: guaranteedInteractionOutput().sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+												},
+											],
+										},
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
 							weight: 1,
 						},
 					],
@@ -263,24 +263,24 @@ describe("interaction interaction origin", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: outcome.sets.map((set) => ({
-									...set,
-									roll: [
-										...readOutcomeRollsFn(set),
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								})),
-							}),
+							type: "roll-set",
+							sets: outcome.sets.map((set) => ({
+								...set,
+								roll: [
+									...readOutcomeRollsFn(set),
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
@@ -290,24 +290,24 @@ describe("interaction interaction origin", () => {
 						title: "target Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],

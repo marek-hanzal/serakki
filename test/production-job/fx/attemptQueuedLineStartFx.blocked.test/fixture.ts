@@ -84,8 +84,8 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							title: "Blocked",
 							description: "Blocked work",
 							input: [
-									material,
-								],
+								material,
+							],
 							available:
 								blocker === "rule"
 									? "condition:fixture:fixture:0:enable"

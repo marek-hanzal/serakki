@@ -34,19 +34,19 @@ export const createConfigFn = (
 						{
 							...base.items.forge.production!.lines[0],
 							input: [
-									{
-										type: "materials",
-										mode,
-										quantity,
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "water",
-											},
+								{
+									type: "materials",
+									mode,
+									quantity,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
 										},
 									},
-								],
+								},
+							],
 							uid: "work",
 							runtimeMs: 2000,
 							ui: "default",

@@ -248,24 +248,24 @@ describe("applyReceiveItemsFx atomicity", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -275,8 +275,8 @@ describe("applyReceiveItemsFx atomicity", () => {
 						title: "target Apply/Receive",
 						input: [],
 						outcome: guaranteedInteractionOutput({
-								quantity: 2,
-							}),
+							quantity: 2,
+						}),
 						weight: 1,
 					},
 				],

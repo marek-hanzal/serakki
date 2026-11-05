@@ -54,22 +54,22 @@ const blueprintItem = ({
 					title: lineUid,
 					description: lineUid,
 					input: reserveTool
-							? [
-									{
-										type: "materials" as const,
+						? [
+								{
+									type: "materials" as const,
 
-										query: {
-											distance: "far" as const,
-											selector: {
-												type: "item" as const,
-												itemUid: "item:tool",
-											},
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item" as const,
+											itemUid: "item:tool",
 										},
-										mode: "reserve" as const,
-										quantity: 1,
 									},
-								]
-							: [],
+									mode: "reserve" as const,
+									quantity: 1,
+								},
+							]
+						: [],
 					outcome,
 					runtimeMs: 200,
 					ui: "default",

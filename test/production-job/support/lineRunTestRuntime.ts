@@ -211,18 +211,18 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 						title: "Build",
 						description: "Build something.",
 						input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+							{
+								type: "materials",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									quantity: 3,
 								},
-							],
+								quantity: 3,
+							},
+						],
 						available: "condition:ready",
 						runtimeMs: 1000,
 						ui: "default",

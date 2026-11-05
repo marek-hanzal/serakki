@@ -31,24 +31,24 @@ export const createConfigFn = (small = false) =>
 					title: "dragged Apply/Receive",
 					input: [],
 					outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: weightedInteractionOutput().sets.map((set) => ({
-								...set,
-								roll: [
-									...readOutcomeRollsFn(set),
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							})),
-						}),
+						type: "roll-set",
+						sets: weightedInteractionOutput().sets.map((set) => ({
+							...set,
+							roll: [
+								...readOutcomeRollsFn(set),
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+										},
+									],
+								},
+							],
+						})),
+					}),
 					weight: 1,
 				},
 			],

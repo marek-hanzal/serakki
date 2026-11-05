@@ -37,12 +37,12 @@ it.each([
 							...production,
 							...owner.production!.lines[0],
 							input: [
-									{
-										...owner.production!.lines[0].input[0],
-										mode,
-										quantity: 2,
-									},
-								],
+								{
+									...owner.production!.lines[0].input[0],
+									mode,
+									quantity: 2,
+								},
+							],
 							uid: production.uid,
 						})),
 					},

@@ -172,42 +172,42 @@ describe("applyReceiveItemsFx", () => {
 									title: "dragged Apply/Receive",
 									input: [],
 									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: {
 											type: "roll-set",
-											sets: {
-												type: "roll-set",
-												sets: [
-													{
-														type: "roll",
-														weight: 1,
-														roll: [
-															{
-																chance: 1,
-																outcome: [
-																	{
-																		type: "move",
-																	},
-																],
-															},
-														],
-													},
-												],
-											}.sets.map((set) => ({
-												...set,
-												roll: [
-													...set.roll,
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-															},
-														],
-													},
-												],
-											})),
-										}),
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "move",
+																},
+															],
+														},
+													],
+												},
+											],
+										}.sets.map((set) => ({
+											...set,
+											roll: [
+												...set.roll,
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+														},
+													],
+												},
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -280,26 +280,26 @@ describe("applyReceiveItemsFx", () => {
 									title: "dragged Apply/Receive",
 									input: [],
 									outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -341,36 +341,11 @@ describe("applyReceiveItemsFx", () => {
 									title: "dragged Apply/Receive",
 									input: [],
 									outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "remove",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:2613b79e1b72d04c76f61410:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: OutcomePlanSchema.parse({
-											type: "roll-set",
-											sets: guaranteedInteractionOutput().sets.map((set) => ({
-												...set,
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
 												roll: [
 													{
 														chance: 1,
@@ -380,10 +355,35 @@ describe("applyReceiveItemsFx", () => {
 															},
 														],
 													},
-													...readOutcomeRollsFn(set),
 												],
-											})),
-										}),
+											},
+										],
+									},
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									uid: "interaction-line:2613b79e1b72d04c76f61410:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: guaranteedInteractionOutput().sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+												...readOutcomeRollsFn(set),
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -421,26 +421,26 @@ describe("applyReceiveItemsFx", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -458,26 +458,26 @@ describe("applyReceiveItemsFx", () => {
 							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -487,25 +487,25 @@ describe("applyReceiveItemsFx", () => {
 							title: "target Apply/Receive",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "result",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -583,24 +583,24 @@ describe("applyReceiveItemsFx", () => {
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],

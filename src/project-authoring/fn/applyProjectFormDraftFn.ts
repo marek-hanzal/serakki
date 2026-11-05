@@ -59,8 +59,10 @@ export const applyProjectFormDraftFn = (
 	if (value.icon !== baseline.icon) next.icon = value.icon;
 	if (value.introduction !== baseline.introduction) next.introduction = value.introduction;
 	if (value.hero !== baseline.hero) next.hero = value.hero;
-	if (value.defaultSpaceSize.width !== baseline.defaultSpaceSize.width) next.defaultSpaceSize.width = value.defaultSpaceSize.width;
-	if (value.defaultSpaceSize.height !== baseline.defaultSpaceSize.height) next.defaultSpaceSize.height = value.defaultSpaceSize.height;
+	if (value.defaultSpaceSize.width !== baseline.defaultSpaceSize.width)
+		next.defaultSpaceSize.width = value.defaultSpaceSize.width;
+	if (value.defaultSpaceSize.height !== baseline.defaultSpaceSize.height)
+		next.defaultSpaceSize.height = value.defaultSpaceSize.height;
 	for (const slot of ProjectAvatarKeys) {
 		if (value.avatars[slot] !== baseline.avatars[slot])
 			next.avatars[slot] = value.avatars[slot];
