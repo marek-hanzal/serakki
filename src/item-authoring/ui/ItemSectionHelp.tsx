@@ -1,5 +1,4 @@
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
-import { CounterHelp } from "~/counter/ui/CounterHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -43,7 +42,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	conditions: ConditionHelp.alternatives,
-	counters: CounterHelp,
 	diagnostics: {
 		title: "Diagnostics",
 		content: (

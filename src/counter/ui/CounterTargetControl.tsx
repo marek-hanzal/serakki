@@ -1,6 +1,6 @@
 import { Gauge } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { match } from "ts-pattern";
+import { useContext, useState, type ReactNode } from "react";
+import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
@@ -9,8 +9,13 @@ import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceCon
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
+import { CounterOwnerEditLink } from "~/item-authoring/ui/CounterOwnerEditLink";
+import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 
 export namespace CounterTargetControl {
 	export interface Value {
@@ -40,6 +45,8 @@ export const CounterTargetControl = ({
 	readonly onChangeFn: (value: CounterTargetControl.Value) => void;
 }) => {
 	const project = useStudioProject();
+	const authoring = useContext(LineAuthoringContext);
+	const panels = useContext(StudioFormPanelsContext);
 	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<{
 		readonly ownerUid: string | undefined;
 		readonly itemUid: string;
@@ -66,8 +73,16 @@ export const CounterTargetControl = ({
 			({ query }) => query.selector.itemUid,
 		)
 		.exhaustive();
-	const item = itemUid === ownerItem?.uid ? ownerItem : project.config.itemById.get(itemUid);
+	const acceptedItem = project.config.itemById.get(itemUid);
+	const item = itemUid === ownerItem?.uid ? ownerItem : acceptedItem;
 	const counters = item?.counters ?? [];
+	const isLocal = authoring?.selfItem?.uid === itemUid;
+	const selectCounterFn = (uid: string) =>
+		onChangeFn({
+			target,
+			counterUid: uid,
+		});
+	const counterIndex = counters.findIndex(({ uid }) => uid === counterUid);
 	return (
 		<div
 			className="grid min-w-0 gap-4"
@@ -126,7 +141,7 @@ export const CounterTargetControl = ({
 							value={selfDefinitionUid}
 							currentItem={ownerItem}
 							description="Choose the subject definition that declares this local Counter UID. This picker does not change Self. Save validates the UID against every actual consumer subject, including all Group members."
-							emptyDescription="Add a Counter to an Item in Logic → Counters, then return here to choose that Item."
+							emptyDescription="Select the Item whose Counter you want to use."
 							includeItemFn={(item) => (item.counters?.length ?? 0) > 0}
 							onChangeFn={(itemUid) => {
 								if (onSelfItemUidChangeFn === undefined)
@@ -202,49 +217,87 @@ export const CounterTargetControl = ({
 					),
 				)
 				.exhaustive()}
-			<StudioSearchCombobox
+			<StudioValueField
+				as="fieldset"
 				label="Counter"
-				clearLabel="Clear"
 				description="Choose a Counter defined on the selected Item. Renaming it keeps this reference."
-				value={counterUid}
 				error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
-				options={counters.map((counter) => ({
-					id: counter.uid,
-					label: counter.title || "Unnamed Counter",
-					terms: [
-						counter.uid,
-						counter.title,
-					],
-				}))}
-				displaySelectedLabel
-				missingLabel={
-					itemUid === "" ? "Choose an Item for this Counter" : "Missing Counter"
-				}
 				required
-				placeholder="Choose a Counter…"
-				emptyLabel={item === undefined ? "Choose an Item first" : "No Counters yet"}
-				emptyIcon={Gauge}
-				emptyDescription={
-					item === undefined
-						? "Choose the Item whose Counter you want to use."
-						: "Add a Counter in this Item’s Logic → Counters section, then return here to choose it."
-				}
-				emptyAction={
-					<ItemFormSectionLink
-						itemUid={itemUid}
-						sectionId="counters"
-					>
-						Open Counters
-					</ItemFormSectionLink>
-				}
-				renderPreviewFn={() => <Gauge className="size-4 shrink-0 text-accent" />}
-				onChangeFn={(uid) =>
-					onChangeFn({
-						target,
-						counterUid: uid,
-					})
-				}
-			/>
+			>
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="min-w-0 flex-1">
+						{match({
+							isLocal,
+							acceptedItem,
+							panels,
+						})
+							.with(
+								{
+									isLocal: true,
+								},
+								() =>
+									authoring?.renderCounterPickerFn?.(counterUid, selectCounterFn),
+							)
+							.with(
+								{
+									acceptedItem: P.nonNullable,
+									panels: P.nonNullable,
+								},
+								({ acceptedItem }) => (
+									<StudioCollectionSelector
+										key={itemUid}
+										dataUi="StudioReferencedCounters"
+										label="Counters"
+										panel={{
+											title: "Counters",
+											entryTitle: "Counter",
+											openLabel:
+												counters[counterIndex]?.title || "Choose a Counter",
+											openAction: "open counter selection",
+											icon: Gauge,
+										}}
+										count={counters.length}
+										initialSelectedIndex={Math.max(0, counterIndex)}
+										itemLabelFn={(index) => counters[index].title}
+										itemSearchTermsFn={(index) => [
+											counters[index].uid,
+										]}
+										onEntrySelectFn={(index) =>
+											selectCounterFn(counters[index].uid)
+										}
+									>
+										{(index) => (
+											<div className="grid gap-4">
+												<CounterDefinitionDetail
+													item={acceptedItem}
+													counter={counters[index]}
+												/>
+												<CounterOwnerEditLink
+													itemUid={itemUid}
+													counterUid={counters[index].uid}
+												/>
+											</div>
+										)}
+									</StudioCollectionSelector>
+								),
+							)
+							.otherwise(() => (
+								<span className="text-sm text-muted">
+									Choose the Item whose Counter you want to use.
+								</span>
+							))}
+					</div>
+					{counterUid === "" ? null : (
+						<StudioClearButton
+							data-action="clear counter"
+							onClick={() => selectCounterFn("")}
+						/>
+					)}
+				</div>
+				{!isLocal && acceptedItem !== undefined && counters.length === 0 ? (
+					<CounterOwnerEditLink itemUid={itemUid} />
+				) : null}
+			</StudioValueField>
 		</div>
 	);
 };

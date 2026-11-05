@@ -3,7 +3,16 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { useStore } from "@tanstack/react-form";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 
+import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { FormContext } from "~/item-authoring/ui/FormContext";
+
+// Rules can open the Item's Counter editor, whose Influences can in turn edit Conditions.
+const renderCounterPickerFn = (counterUid: string, onSelectFn: (uid: string) => void) => (
+	<ItemCountersControl
+		counterUid={counterUid}
+		onSelectCounterFn={onSelectFn}
+	/>
+);
 
 export const FormProvider = ({
 	children,
@@ -37,6 +46,7 @@ export const FormProvider = ({
 			submissionAttempts,
 			selection: value,
 			onConditionChangeFn,
+			renderCounterPickerFn,
 		}),
 		[
 			values,

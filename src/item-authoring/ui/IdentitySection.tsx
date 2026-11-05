@@ -1,3 +1,4 @@
+import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
 import { ChartNoAxesColumnIncreasing, EyeOff } from "lucide-react";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -7,7 +8,7 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 
 export const IdentitySection = () => {
-	const { form } = useFormSession();
+	const { form, counterUid } = useFormSession();
 
 	return (
 		<div
@@ -76,6 +77,11 @@ export const IdentitySection = () => {
 						/>
 					)}
 				</form.AppField>
+				<ItemCountersControl
+					key={counterUid}
+					counterUid={counterUid}
+					initialOpen
+				/>
 				<form.AppField name="description">
 					{(field) => (
 						<field.TextAreaField

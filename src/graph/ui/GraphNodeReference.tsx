@@ -83,7 +83,7 @@ export const GraphNodeReference = ({
 				params={{
 					projectId: project.projectId,
 					itemUid: node.ownerItemUid,
-					sectionId: consumer.type === "production" ? "production" : "counters",
+					sectionId: consumer.type === "production" ? "production" : "identity",
 				}}
 				search={{
 					influenceUid: node.localUid,
@@ -125,7 +125,7 @@ export const GraphNodeReference = ({
 		const sectionId = {
 			ruleset: "conditions",
 			condition: "conditions",
-			counter: "counters",
+			counter: "identity",
 		}[logic.node.kind];
 		const search = match(logic.node.kind)
 			.with("ruleset", () => ({

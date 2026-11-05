@@ -1,5 +1,5 @@
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { createContext } from "react";
+import { createContext, type ReactNode } from "react";
 import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -10,6 +10,10 @@ export namespace LineAuthoringContext {
 		readonly lineUid?: string;
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
+		readonly renderCounterPickerFn?: (
+			counterUid: string,
+			onSelectFn: (uid: string) => void,
+		) => ReactNode;
 		readonly onConditionChangeFn?: (condition: ConditionSchema.Type) => void;
 		readonly values: object;
 		readonly validationIssues: readonly StudioFormValidationIssue[];

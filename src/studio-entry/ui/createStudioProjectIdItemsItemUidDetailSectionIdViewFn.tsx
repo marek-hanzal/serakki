@@ -1,5 +1,4 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
-import { CountersDetail } from "~/item-authoring/ui/CountersDetail";
 import { ReactionsDetail } from "~/item-authoring/ui/ReactionsDetail";
 import { ItemDiagnostics } from "~/item-authoring/ui/ItemDiagnostics";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
@@ -81,7 +80,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 				return match(section)
 					.with("diagnostics", () => <ItemDiagnostics itemUid={item.uid} />)
 					.with("identity", () => {
-						return <IdentityDetail item={item} />;
+						return (
+							<IdentityDetail
+								item={item}
+								counterUid={search.counterUid}
+							/>
+						);
 					})
 					.with("artwork", () => {
 						return (
@@ -113,12 +117,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						<ItemLogicDetail
 							item={item}
 							selectedUid={search.conditionUid}
-						/>
-					))
-					.with("counters", () => (
-						<CountersDetail
-							item={item}
-							selectedUid={search.counterUid}
 						/>
 					))
 					.with("reactions", () => (

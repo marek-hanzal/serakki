@@ -1,14 +1,6 @@
 import { FloatingPortal } from "@floating-ui/react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import {
-	ChevronDown,
-	Compass,
-	GitBranch,
-	Package,
-	Palette,
-	Zap,
-	type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, Compass, Package, Palette, Zap, type LucideIcon } from "lucide-react";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
@@ -39,15 +31,6 @@ const SectionGroups = [
 		sections: [
 			"artwork",
 			"lighting",
-		],
-	},
-	{
-		id: "logic",
-		label: "Logic",
-		icon: GitBranch,
-		sections: [
-			"conditions",
-			"counters",
 		],
 	},
 	{

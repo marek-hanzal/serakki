@@ -1,3 +1,6 @@
+import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { Gauge } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -13,7 +16,20 @@ import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { match } from "ts-pattern";
 
 /** Presents the authored identity and storage contract of one item. */
-export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
+export const IdentityDetail = ({
+	item,
+	counterUid,
+}: {
+	readonly item: ItemSchema.Type;
+	readonly counterUid?: string;
+}) => {
+	const selectedCounter = item.counters?.find(({ uid }) => uid === counterUid);
+	const counters =
+		selectedCounter === undefined
+			? (item.counters ?? [])
+			: [
+					selectedCounter,
+				];
 	return (
 		<div className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]">
 			<section
@@ -105,6 +121,24 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								/>
 							}
 						/>
+						{counters.length === 0 ? null : (
+							<section
+								className="grid gap-4"
+								data-ui="StudioItemCounterDetails"
+							>
+								<StudioFormSectionDivider
+									title="Counters"
+									icon={Gauge}
+								/>
+								{counters.map((counter) => (
+									<CounterDefinitionDetail
+										key={counter.uid}
+										item={item}
+										counter={counter}
+									/>
+								))}
+							</section>
+						)}
 						{item.description === undefined ? null : (
 							<FactList columns={1}>
 								<Fact

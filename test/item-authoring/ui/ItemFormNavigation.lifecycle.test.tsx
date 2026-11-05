@@ -7,7 +7,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
-import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
+import { CounterOwnerEditLink } from "~/item-authoring/ui/CounterOwnerEditLink";
 
 let current: useItemFormNavigation.Output;
 const Probe = () => {
@@ -108,7 +108,7 @@ it("preserves an own-publication Saved return and rejects held history return af
 	releaseFn();
 });
 
-it("keeps a pending destination when an empty picker link remains in the old Item form", async () => {
+it("keeps a pending destination when a Counter edit link remains in the old Item form", async () => {
 	const gate = Promise.withResolvers<void>();
 	const LinkProbe = () => {
 		const project = useStudioProject();
@@ -126,33 +126,34 @@ it("keeps a pending destination when an empty picker link remains in the old Ite
 					isNew: false,
 				}}
 			>
-				<ItemFormSectionLink
+				<CounterOwnerEditLink
 					itemUid={item.uid}
-					sectionId="counters"
-				>
-					Open Counters
-				</ItemFormSectionLink>
+					counterUid="energy"
+				/>
 			</FormProvider>
 		);
 	};
 	fixture = await createFixtureFn({
-		initialPath: pathFn(),
+		initialPath: pathFn().replace("/identity", "/production"),
 		formViewFn: () => <LinkProbe />,
 		outsideLoaderFn: () => gate.promise,
 	});
 	const f = fixture;
 	const linkFn = () => {
 		const link = f.host.querySelector<HTMLAnchorElement>(
-			'[data-action="edit item water counters from empty selection"]',
+			'[data-action="edit counter energy on item water"]',
 		);
-		if (link === null) throw new Error("Missing empty picker link.");
+		if (link === null) throw new Error("Missing Counter edit link.");
 		return link;
 	};
 	await act(async () => linkFn().click());
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/water/form/counters",
+		"/desktop/studio/view-a/items/water/form/identity",
 	);
-	await f.navigateFn(pathFn());
+	expect(f.router.state.location.search).toMatchObject({
+		counterUid: "energy",
+	});
+	await f.navigateFn(pathFn().replace("/identity", "/production"));
 	let pending!: Promise<void>;
 	await act(async () => {
 		pending = f.router.navigate({

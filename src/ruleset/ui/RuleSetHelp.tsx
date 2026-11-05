@@ -80,7 +80,7 @@ Use these checks together for something like **Daylight work**: the clock must b
 
 ## Counter values
 
-Counter definitions belong to Items; create them in an Item's **Logic → Counters** section. When adding a Rule, **Counter Value — Self** checks the exact Item running the action and is available only in Item-owned RuleSets. **Counter Value — Item** queries selected Items using the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails. Space-owned RuleSets use **Counter Value — Item**; they have no Self Item or Counter definitions and do not offer **In Space**.
+Counter definitions belong to Items. Open the Rule's **Counter** field to choose or create one on this Item. When adding a Rule, **Counter Value — Self** checks the exact Item running the action and is available only in Item-owned RuleSets. **Counter Value — Item** queries selected Items using the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails. Space-owned RuleSets use **Counter Value — Item**; they have no Self Item or Counter definitions and do not offer **In Space**.
 
 Choose the Counter and enter a minimum, a maximum, or both. **At least** and **At most** include the boundary value; **More than** and **Less than** exclude it. For example, **Energy · More than 5** accepts 5.01 and rejects 5. Equal included bounds require the exact value. Values support two decimal places.
 

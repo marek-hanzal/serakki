@@ -25,7 +25,7 @@ export namespace StudioCollectionPanel {
 		readonly title: string;
 		readonly entryTitle: string;
 		readonly entryTitleFn?: (index: number) => string;
-		readonly createLabel: string;
+		readonly createLabel?: string;
 		readonly icon?: LucideIcon;
 		readonly initialOpen?: boolean;
 	} & (
@@ -49,8 +49,8 @@ export namespace StudioCollectionPanel {
 interface StudioCollectionPanelProps
 	extends Omit<useStudioCollectionPanelController.Props, "listTitle" | "entryTitle"> {
 	readonly content: StudioCollectionPanel.Content;
-	readonly selectionKey: number;
-	readonly rowKeys: readonly number[];
+	readonly selectionKey: number | string;
+	readonly rowKeys: readonly (number | string)[];
 	readonly addChoiceTitle: string;
 	readonly error?: string;
 	readonly onDuplicateFn?: (index: number) => void;
@@ -175,7 +175,8 @@ const CollectionList = ({
 									)
 								}
 								action={
-									options.length === 0 ? undefined : (
+									options.length === 0 ||
+									content.createLabel === undefined ? undefined : (
 										<LinkButton
 											data-action="open collection add options"
 											data-ui="StudioCollectionAdd"
@@ -319,7 +320,8 @@ const CollectionList = ({
 												: "Try a different search."
 										}
 										action={
-											options.length === 0 ? (
+											options.length === 0 &&
+											content.createLabel !== undefined ? (
 												<LinkButton
 													data-action="create collection entry"
 													className="inline-flex items-center gap-2"

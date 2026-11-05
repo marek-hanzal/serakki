@@ -17,6 +17,8 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly label: string;
 	readonly panel?: StudioCollectionPanel.Content;
 	readonly navigationCard?: boolean;
+	readonly onEntrySelectFn?: (index: number) => void;
+	readonly itemKeyFn?: (index: number) => string;
 	readonly navigationHeader?: ReactNode;
 	readonly addChoiceTitle?: string;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
@@ -48,6 +50,8 @@ export const StudioCollectionSelector = ({
 	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
+	onEntrySelectFn,
+	itemKeyFn,
 	removeDisabledFn,
 	renderItemContentFn,
 	renderItemPreviewFn,
@@ -88,6 +92,9 @@ export const StudioCollectionSelector = ({
 		removeDisabledFn,
 		focusRequest,
 	});
+	const entryKey =
+		activeIndex === undefined ? selectionKey : (itemKeyFn?.(activeIndex) ?? selectionKey);
+
 	if (panel !== undefined)
 		return (
 			<section
@@ -101,15 +108,22 @@ export const StudioCollectionSelector = ({
 			>
 				<StudioCollectionPanel
 					activeIndex={activeIndex}
-					selectionKey={selectionKey}
-					rowKeys={rowKeys}
+					selectionKey={entryKey}
+					rowKeys={
+						itemKeyFn === undefined
+							? rowKeys
+							: searchOptions.map((_, index) => itemKeyFn(index))
+					}
 					content={panel}
 					options={searchOptions}
 					appendOptions={appendOptions}
 					addChoiceTitle={addChoiceTitle ?? `Add to ${label}`}
 					error={error}
 					focusRequest={focusRequest}
-					onSelectFn={selectIndexFn}
+					onSelectFn={(index) => {
+						selectIndexFn(index);
+						onEntrySelectFn?.(index);
+					}}
 					onAddFn={onAddFn === undefined ? undefined : addFn}
 					onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateIndexFn}
 					onRemoveFn={onRemoveFn === undefined ? undefined : removeIndexFn}
@@ -198,9 +212,7 @@ export const StudioCollectionSelector = ({
 			data-ui={dataUi}
 		>
 			{navigationCard ? <StudioFormCard>{navigation}</StudioFormCard> : navigation}
-			{activeIndex === undefined ? null : (
-				<div key={selectionKey}>{children(activeIndex)}</div>
-			)}
+			{activeIndex === undefined ? null : <div key={entryKey}>{children(activeIndex)}</div>}
 		</section>
 	);
 };

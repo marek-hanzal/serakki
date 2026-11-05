@@ -28,7 +28,7 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 | **Atmosphere** | Blend this room into a selected Atmosphere over one game minute. Other rooms keep their own setting. | A beacon brings a storm. |
 | **Playlist** | Select background music with a crossfade; Global playlist returns to the initial pool. | Change the mood on entering danger. |
 
-Create the value in **Logic → Counters** first. **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
+Open the **Counter** field to choose or create a Counter on this Item. **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
 
 An Atmosphere selection survives leaving and saving; **Reset Space** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
 

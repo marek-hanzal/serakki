@@ -1,7 +1,6 @@
 import {
 	ClipboardCheck,
 	Factory,
-	Gauge,
 	GitBranch,
 	Hourglass,
 	Image,
@@ -28,7 +27,6 @@ export const ItemSectionIcons = {
 	artwork: Image,
 	lighting: Lightbulb,
 	conditions: GitBranch,
-	counters: Gauge,
 	apply: Send,
 	receive: Inbox,
 	production: Factory,

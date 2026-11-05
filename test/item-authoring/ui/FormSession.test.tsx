@@ -14,7 +14,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
-import { CountersSection } from "~/item-authoring/ui/CountersSection";
+import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -851,11 +851,10 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const Probe = ({
 		section = "interval",
 	}: {
-		readonly section?: "interval" | "production" | "conditions" | "counters" | "reactions";
+		readonly section?: "interval" | "production" | "conditions" | "reactions";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
-		if (section === "counters") return <CountersSection />;
 		if (section === "reactions") return <ReactionsSection />;
 		return section === "production" ? <ProductionSection /> : <TimerSection kind="interval" />;
 	};
@@ -1150,9 +1149,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () => option.click());
 	expect(session?.form.state.values.production?.lines[0].available).toBe(conditionUid);
 	expect(state.saveItem).not.toHaveBeenCalled();
-	await renderSection(<Probe section="counters" />, "counters");
+	await renderSection(<ItemCountersControl />, "identity");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
+	);
 	const addCounter = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionAdd"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="create collection entry"]',
 	);
 	if (addCounter === null) throw new Error("Missing Add Counter.");
 	await act(async () => addCounter.click());
@@ -1223,13 +1225,13 @@ it("keeps duplicated identities and unsaved local references together through Sa
 				.click(),
 		);
 	}
-	const counterPicker = container.querySelector<HTMLInputElement>(
-		'[data-ui="CounterTargetControl"] input[placeholder="Choose a Counter…"]',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>('[data-action="open counter selection"]')!
+			.click(),
 	);
-	if (counterPicker === null) throw new Error("Missing Counter picker.");
-	await act(async () => counterPicker.focus());
-	const counterOption = document.querySelector<HTMLButtonElement>(
-		'[data-action="select energy"]',
+	const counterOption = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="edit energy"]',
 	);
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
@@ -1239,9 +1241,38 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
-	await renderSection(<Probe section="counters" />, "counters");
+	const counterEditor = container.querySelector<HTMLInputElement>(
+		`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
+	);
+	expect(counterEditor?.value).toBe("Energy");
+	const [energy] = session.form.state.values.counters;
+	await act(async () =>
+		session?.form.setFieldValue("counters", [
+			{
+				...energy,
+				uid: "other",
+				title: "Other",
+			},
+			energy,
+		]),
+	);
+	expect(
+		container.querySelector(
+			`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
+		),
+	).toBe(counterEditor);
+	await act(async () =>
+		session?.form.setFieldValue("counters", [
+			energy,
+		]),
+	);
+
+	await renderSection(<ItemCountersControl />, "identity");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
+	);
 	const trash = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionRemove"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-ui="StudioCollectionRemove"]',
 	);
 	if (trash === null) throw new Error("Missing Counter trash.");
 	expect(trash.disabled).toBe(true);

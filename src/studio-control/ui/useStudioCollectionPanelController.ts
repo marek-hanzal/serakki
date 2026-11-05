@@ -23,7 +23,7 @@ import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 export namespace useStudioCollectionPanelController {
 	export interface Props {
 		readonly activeIndex: number | undefined;
-		readonly selectionKey: number;
+		readonly selectionKey: number | string;
 		readonly listTitle: string;
 		readonly entryTitle: string;
 		readonly onDuplicateFn?: (index: number) => void;

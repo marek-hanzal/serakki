@@ -99,7 +99,10 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 												params={{
 													projectId: project.projectId,
 													itemUid: source.itemUid,
-													sectionId: source.section,
+													sectionId:
+														source.section === "counters"
+															? "identity"
+															: source.section,
 												}}
 												search={{
 													ruleSetUid: undefined,
