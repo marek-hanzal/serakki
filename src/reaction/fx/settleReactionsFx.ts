@@ -577,14 +577,15 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 			const prepared = yield* prepareLineSelectionFx({
 				pool,
 				definitions: owner.definitions,
-				references: reaction?.lines ?? [],
+				candidates: reaction?.lines ?? [],
+				readLineUidFn: ({ lineUid }) => lineUid,
 				origin: owner.origin,
 				runtime: draft,
 				subject: owner.subject,
 				subjectItemId: owner.subject?.id,
 			});
 			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight, available } of prepared.references) {
+			for (const { lineUid, weight, available } of prepared.candidates) {
 				const line = owner.definitions.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new ReactionEvaluationError({

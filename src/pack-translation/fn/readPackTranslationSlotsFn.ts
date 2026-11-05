@@ -1,3 +1,4 @@
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationTargetSchema } from "~/pack-translation/schema/PackTranslationTargetSchema";
 
@@ -60,10 +61,10 @@ export const readPackTranslationSlotsFn = (
 				`${itemRef} / ${fieldLabels[field]}`,
 				item[field],
 			);
-		for (const line of [
-			...item.lines,
-			...(item.production?.lines ?? []).map(({ line }) => line),
-		]) {
+		for (const { line } of readItemLineEntriesFn({
+			item,
+			itemUid: item.uid,
+		})) {
 			const lineRef = `${itemRef} / Line: ${line.title} (${JSON.stringify(line.uid)})`;
 			for (const field of [
 				"title",

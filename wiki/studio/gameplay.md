@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what an action needs and what it does. Production owns its complete recipe; other triggers select standalone Lines and decide **when they run**.
+A **Line** says what an action needs and what it does. Production and Apply / Receive own their recipes. Timers and Reactions select standalone Lines and decide **when they run**.
 
 ## Choose a trigger
 
@@ -36,7 +36,7 @@ Open the Item’s **Logic → Lines**, use **+**, and set:
 - **Inputs:** what it consumes, reserves, or pays.
 - **Outcomes:** the changes it makes.
 
-A standalone Line can be reused by timers, Reactions, and Apply / Receive. Each weighted reference owns its optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
+A standalone Line can be reused by timers and Reactions. Each weighted reference owns its optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
 
 Create a Production’s recipe directly in **Behavior → Production**. Production owns **Available**, **Visible**, and its work duration; it does not select a shared Line. Available controls admission and continued work, while Visible only controls display. Leaving either Condition unset permits it.
 

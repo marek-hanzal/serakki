@@ -53,13 +53,60 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
+								line: {
+									uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:target",
+								line: {
+									uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "paired",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
@@ -73,89 +120,38 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
+								line: {
+									uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 					},
 				],
-				lines: [
-					{
-						uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "paired",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -183,71 +179,68 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
+								line: {
+									uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:target",
+								line: {
+									uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "paired",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 					},
 				],
-				lines: [
-					{
-						uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "paired",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 			},
 			paired: {
 				...base.items.tool,

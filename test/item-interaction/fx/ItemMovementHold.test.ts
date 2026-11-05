@@ -178,56 +178,7 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:a651187b1dc52798f0747d50:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-				{
-					uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			board: {
 				width: 2,
 				height: 1,
@@ -241,13 +192,59 @@ describe("player movement hold", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+						line: {
+							uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:a651187b1dc52798f0747d50:target",
+						line: {
+							uid: "interaction-line:a651187b1dc52798f0747d50:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],

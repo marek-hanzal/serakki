@@ -72,40 +72,7 @@ describe("held item drop", () => {
 
 	it("releases before a use-drop's nested Move runs", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: OutcomeTableSchema.parse({
-						type: "roll-set",
-						sets: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "move",
-												},
-											],
-										},
-									],
-								},
-							],
-						}.sets.map((set) => ({
-							...set,
-							roll: [
-								...set.roll,
-							],
-						})),
-					}),
-				},
-			],
+			lines: [],
 			board: {
 				width: 4,
 				height: 1,
@@ -119,7 +86,38 @@ describe("held item drop", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
+						line: {
+							uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "move",
+														},
+													],
+												},
+											],
+										},
+									],
+								}.sets.map((set) => ({
+									...set,
+									roll: [
+										...set.roll,
+									],
+								})),
+							}),
+						},
 						weight: 1,
 					},
 				],

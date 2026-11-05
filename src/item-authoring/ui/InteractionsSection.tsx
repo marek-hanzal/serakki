@@ -1,6 +1,8 @@
 import { useStore } from "@tanstack/react-form";
 import { Effect } from "effect";
-import { Combine } from "lucide-react";
+import { useContext } from "react";
+import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { InteractionDraftDefault } from "~/item-authoring/ui/InteractionDraftDefault";
@@ -9,7 +11,6 @@ import { InteractionCollectionSelector } from "~/item-authoring/ui/InteractionCo
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { Status } from "~/ui/ui/Status";
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
 export const InteractionsSection = ({
@@ -20,6 +21,8 @@ export const InteractionsSection = ({
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
 	const { form, interactionIndex } = useFormSession();
+	const panels = useContext(StudioFormPanelsContext);
+	const label = direction === "apply" ? "Apply" : "Receive";
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const interactions = ownerItem.interactions ?? [];
 	const entries = interactions.flatMap((interaction, index) =>
@@ -36,7 +39,7 @@ export const InteractionsSection = ({
 	const invalidIndex = entries.findIndex(({ index }) => index === invalidFocus?.index);
 	return (
 		<div
-			className="grid gap-[var(--ak-viewport-gap)]"
+			className="flex min-h-0 flex-1 flex-col"
 			data-ui="StudioItemInteractionsForm"
 		>
 			<form.AppField
@@ -49,6 +52,20 @@ export const InteractionsSection = ({
 						direction={direction}
 						entries={entries}
 						item={ownerItem}
+						panel={
+							panels === undefined
+								? undefined
+								: {
+										root: true,
+										initialOpen: entries.some(
+											({ index }) => index === interactionIndex,
+										),
+										title: label,
+										entryTitle: `${label} rule`,
+										createLabel: `Create ${label} rule`,
+										icon: ItemSectionIcons[direction],
+									}
+						}
 						selectedIndex={Math.max(
 							0,
 							entries.findIndex(({ index }) => index === interactionIndex),
@@ -101,7 +118,6 @@ export const InteractionsSection = ({
 					>
 						{(index) => (
 							<InteractionField
-								direction={direction}
 								interaction={entries[index].interaction}
 								onChangeFn={(interaction) =>
 									form.setFieldValue(
@@ -118,14 +134,6 @@ export const InteractionsSection = ({
 					</InteractionCollectionSelector>
 				)}
 			</form.AppField>
-			{entries.length === 0 ? (
-				<Status
-					icon={Combine}
-					size="large"
-					variant="flat"
-					title={direction === "apply" ? "Add an Apply rule" : "Add a Receive rule"}
-				/>
-			) : null}
 		</div>
 	);
 };

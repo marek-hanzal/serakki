@@ -34,85 +34,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								},
 							}),
 						],
-						{
-							uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "replacement",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-						{
-							uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-						{
-							uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-9",
-														},
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
 					],
 					interactions: [
 						{
@@ -124,13 +45,60 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+									line: {
+										uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+									line: {
+										uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "replace",
+																	itemUid: "replacement",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
@@ -143,7 +111,36 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+									line: {
+										uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "item",
+																	subject: "self",
+																	placement: "drop",
+																	destination: {
+																		type: "space",
+																		spaceUid: "room-9",
+																	},
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],

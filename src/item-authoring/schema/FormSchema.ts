@@ -2,7 +2,19 @@ import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { FormValues } from "~/item-authoring/type/FormValues";
+
+const normalizeLineFn = (line: ProductionDraft.Line): ProductionDraft.Line => ({
+	...line,
+	description: line.description?.trim() ? line.description : undefined,
+});
+
+const normalizeBranchFn = (branch: ProductionDraft.InteractionCandidate[] | undefined) =>
+	branch?.map((candidate) => ({
+		...candidate,
+		line: normalizeLineFn(candidate.line),
+	}));
 
 /**
  * Validates the local item-form representation and emits one canonical item.
@@ -22,16 +34,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 		...(item.lines === undefined
 			? {}
 			: {
-					lines: item.lines.map((line) => ({
-						...line,
-						...(line.description?.trim()
-							? {
-									description: line.description,
-								}
-							: {
-									description: undefined,
-								}),
-					})),
+					lines: item.lines.map(normalizeLineFn),
 				}),
 		...(item.production === undefined
 			? {}
@@ -40,14 +43,26 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						...item.production,
 						lines: item.production.lines.map((production) => ({
 							...production,
-							line: {
-								...production.line,
-								description: production.line.description?.trim()
-									? production.line.description
-									: undefined,
-							},
+							line: normalizeLineFn(production.line),
 						})),
 					},
+				}),
+		...(item.interactions === undefined
+			? {}
+			: {
+					interactions: item.interactions.map((interaction) => ({
+						...interaction,
+						...(interaction.dragged === undefined
+							? {}
+							: {
+									dragged: normalizeBranchFn(interaction.dragged),
+								}),
+						...(interaction.receiver === undefined
+							? {}
+							: {
+									receiver: normalizeBranchFn(interaction.receiver),
+								}),
+					})),
 				}),
 		...((keywords?.trim() ?? "") === ""
 			? {}

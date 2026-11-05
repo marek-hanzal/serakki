@@ -21,24 +21,26 @@ import { useGameFx } from "~test/support/useGameFx";
 it("leaves a request queued when a preceding placement interaction moves its owner into a sleeping room", () => {
 	const base = configFn({
 		...replaceRule,
-		lines: replaceRule.lines.map((line) =>
-			line.uid !== replaceRule.rule.receiver?.[0].lineUid
-				? line
-				: {
-						...line,
-						outcome: tableFn([
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "room-2",
-								},
+		rule: {
+			...replaceRule.rule,
+			receiver: replaceRule.rule.receiver.map(({ line, ...candidate }) => ({
+				...candidate,
+				line: {
+					...line,
+					outcome: tableFn([
+						{
+							type: "item",
+							subject: "self",
+							placement: "drop",
+							destination: {
+								type: "space",
+								spaceUid: "room-2",
 							},
-						]),
-					},
-		),
+						},
+					]),
+				},
+			})),
+		},
 	});
 	const productionFn = (line: LineSchema.Type, runtimeMs: number) => ({
 		maxQueueSize: 1,

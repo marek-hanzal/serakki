@@ -18,39 +18,37 @@ describe("readDeleteBlockersFn", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-						weight: 1,
-					},
-				],
-			},
-			lines: [
-				{
-					uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
+						line: {
+							uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										chance: 1,
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
+						},
+						weight: 1,
 					},
-				},
-			],
+				],
+			},
+			lines: [],
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,

@@ -62,25 +62,7 @@ const items = {
 			scale: 1,
 			materialUid: "axe-art",
 		},
-		lines: [
-			...[],
-			{
-				uid: "interaction-line:cb70162a8ae3194597d9d417:target",
-				title: "Target interaction",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "replace",
-							itemUid: ItemUid.wood,
-						},
-					],
-				},
-			},
-			toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
-		],
+		lines: [],
 		interactions: [
 			{
 				uid: "interaction:cb70162a8ae3194597d9d417",
@@ -91,13 +73,27 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:cb70162a8ae3194597d9d417:dragged",
+						line: toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:cb70162a8ae3194597d9d417:target",
+						line: {
+							uid: "interaction-line:cb70162a8ae3194597d9d417:target",
+							title: "Target interaction",
+
+							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.wood,
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
@@ -144,25 +140,7 @@ const items = {
 			scale: 1,
 			materialUid: "flint-art",
 		},
-		lines: [
-			...[],
-			{
-				uid: "interaction-line:11f39633032b9647763d383b:target",
-				title: "Target interaction",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "replace",
-							itemUid: ItemUid.fire,
-						},
-					],
-				},
-			},
-			toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
-		],
+		lines: [],
 		interactions: [
 			{
 				uid: "interaction:11f39633032b9647763d383b",
@@ -173,13 +151,27 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:11f39633032b9647763d383b:dragged",
+						line: toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:11f39633032b9647763d383b:target",
+						line: {
+							uid: "interaction-line:11f39633032b9647763d383b:target",
+							title: "Target interaction",
+
+							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.fire,
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
@@ -266,35 +258,6 @@ const items = {
 		},
 		lines: [
 			...[],
-			{
-				uid: "interaction-line:c03080739c523d3eaea168ba:target",
-				title: "Target interaction",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "replace",
-							itemUid: ItemUid.playfulPuppy,
-						},
-					],
-				},
-			},
-			{
-				uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
-				title: "Dragged interaction",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "remove",
-						},
-					],
-				},
-			},
 		],
 		interactions: [
 			{
@@ -306,13 +269,40 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+						line: {
+							uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+							title: "Dragged interaction",
+
+							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "remove",
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:c03080739c523d3eaea168ba:target",
+						line: {
+							uid: "interaction-line:c03080739c523d3eaea168ba:target",
+							title: "Target interaction",
+
+							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.playfulPuppy,
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],

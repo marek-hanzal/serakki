@@ -99,73 +99,6 @@ const factsFn = (count: number) =>
 								},
 							}),
 						],
-						{
-							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: OutcomeTableSchema.parse({
-								type: "roll-set",
-								sets: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: Array.from(
-														{
-															length: count,
-														},
-														() =>
-															outputFn("D").sets[0].roll[0]
-																.outcome[0],
-													),
-												},
-											],
-										},
-									],
-								}.sets.map((set) => ({
-									...set,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "C",
-												},
-											],
-										},
-										...set.roll,
-									],
-								})),
-							}),
-						},
-						{
-							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
 					],
 					interactions: [
 						{
@@ -177,13 +110,78 @@ const factsFn = (count: number) =>
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
+									line: {
+										uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
+									line: {
+										uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: OutcomeTableSchema.parse({
+											type: "roll-set",
+											sets: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														roll: [
+															{
+																chance: 1,
+																outcome: Array.from(
+																	{
+																		length: count,
+																	},
+																	() =>
+																		outputFn("D").sets[0]
+																			.roll[0].outcome[0],
+																),
+															},
+														],
+													},
+												],
+											}.sets.map((set) => ({
+												...set,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "C",
+															},
+														],
+													},
+													...set.roll,
+												],
+											})),
+										}),
+									},
 									weight: 1,
 								},
 							],
@@ -214,63 +212,7 @@ describe("compact graph discovery", () => {
 			prepareGameConfigFn(
 				configFn({
 					A: itemFn("A", {
-						lines: [
-							{
-								uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "missing",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-							{
-								uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																type: "space",
-																spaceUid: "room-9",
-															},
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
+						lines: [],
 						title: "Portal",
 						interactions: [
 							{
@@ -281,14 +223,66 @@ describe("compact graph discovery", () => {
 								},
 								dragged: [
 									{
-										lineUid:
-											"interaction-line:4b195fca8c3d96a94d01b49f:dragged",
+										line: {
+											uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
+											title: "dragged Apply/Receive",
+											input: [],
+											outcome: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														weight: 1,
+														roll: [
+															{
+																chance: 1,
+																outcome: [
+																	{
+																		type: "item",
+																		subject: "self",
+																		placement: "drop",
+																		destination: {
+																			type: "space",
+																			spaceUid: "room-9",
+																		},
+																	},
+																],
+															},
+														],
+													},
+												],
+											},
+										},
 										weight: 1,
 									},
 								],
 								receiver: [
 									{
-										lineUid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
+										line: {
+											uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
+											title: "target Apply/Receive",
+											input: [],
+											outcome: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														weight: 1,
+														roll: [
+															{
+																chance: 1,
+																outcome: [
+																	{
+																		type: "replace",
+																		itemUid: "missing",
+																	},
+																],
+															},
+														],
+													},
+												],
+											},
+										},
 										weight: 1,
 									},
 								],

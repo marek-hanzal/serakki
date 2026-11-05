@@ -36,42 +36,41 @@ it.each([
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+						line: {
+							uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "home",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.warehouse!.lines.push({
-			uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: {
-											type: "space",
-											spaceUid: "home",
-										},
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		});
 		for (const item of state.items) {
 			if (item.id === "first") continue;
 			item.itemUid = item.id === "blocker:0" ? "warehouse" : "upgrade";

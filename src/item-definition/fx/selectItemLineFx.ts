@@ -37,14 +37,15 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 	const prepared = yield* prepareLineSelectionFx({
 		pool,
 		definitions: item.item,
-		references: item.item[type]?.lines ?? [],
+		candidates: item.item[type]?.lines ?? [],
+		readLineUidFn: ({ lineUid }) => lineUid,
 		origin,
 		runtime,
 		subjectItemId: item.id,
 		subject: item,
 	});
 	const candidates: selectImmediateLineFx.Candidate[] = [];
-	for (const { lineUid, weight, available } of prepared.references) {
+	for (const { lineUid, weight, available } of prepared.candidates) {
 		const line = readItemLineFn({
 			item: item.item,
 			lineUid,

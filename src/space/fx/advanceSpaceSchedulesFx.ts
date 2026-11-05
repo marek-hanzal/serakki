@@ -90,12 +90,13 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 			const prepared = yield* prepareLineSelectionFx({
 				pool,
 				definitions: definition,
-				references: definition[type]?.lines ?? [],
+				candidates: definition[type]?.lines ?? [],
+				readLineUidFn: ({ lineUid }) => lineUid,
 				runtime: draft,
 				origin,
 			});
 			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight, available } of prepared.references) {
+			for (const { lineUid, weight, available } of prepared.candidates) {
 				const line = definition.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new LineNotFoundError({

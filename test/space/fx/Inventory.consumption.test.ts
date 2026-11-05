@@ -307,68 +307,64 @@ it("removing a container releases its passive input but destroys the room after 
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+					line: {
+						uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "interaction-line:06388f2c16350ac2ea534baf:target",
+					line: {
+						uid: "interaction-line:06388f2c16350ac2ea534baf:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.upgrade!.lines.push(
-		{
-			uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "remove",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		},
-		{
-			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
-			title: "target Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "remove",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		},
-	);
 	const state = inventoryStateFn([
 		{
 			id: "first",

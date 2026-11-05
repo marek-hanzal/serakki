@@ -202,47 +202,45 @@ it.each([
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
+								line: {
+									uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination:
+																	mode === "previous"
+																		? "previous"
+																		: {
+																				type: "space",
+																				spaceUid: "room-2",
+																			},
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 					},
 				],
-				lines: [
-					{
-						uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination:
-														mode === "previous"
-															? "previous"
-															: {
-																	type: "space",
-																	spaceUid: "room-2",
-																},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 			},
 		},
 	});

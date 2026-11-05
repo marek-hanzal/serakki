@@ -14,32 +14,7 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 
 export const createConfigFn = (small = false) =>
 	createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: OutcomeTableSchema.parse({
-					type: "roll-set",
-					sets: weightedInteractionOutput().sets.map((set) => ({
-						...set,
-						roll: [
-							...readOutcomeRollsFn(set),
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-									},
-								],
-							},
-						],
-					})),
-				}),
-			},
-		],
+		lines: [],
 		board: {
 			width: small ? 4 : 20,
 			height: small ? 1 : 20,
@@ -53,7 +28,30 @@ export const createConfigFn = (small = false) =>
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
+					line: {
+						uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: weightedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									...readOutcomeRollsFn(set),
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
+					},
 					weight: 1,
 				},
 			],

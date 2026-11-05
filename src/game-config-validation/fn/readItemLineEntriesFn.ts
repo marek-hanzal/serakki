@@ -38,4 +38,28 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 				],
 			}) satisfies ItemLineEntrySchema.Type,
 	),
+	...(item.interactions ?? []).flatMap((interaction, interactionIndex) =>
+		(
+			[
+				"dragged",
+				"receiver",
+			] as const
+		).flatMap((branch) =>
+			(interaction[branch] ?? []).map(
+				({ line }, candidateIndex) =>
+					({
+						line,
+						path: [
+							"items",
+							itemUid,
+							"interactions",
+							interactionIndex,
+							branch,
+							candidateIndex,
+							"line",
+						],
+					}) satisfies ItemLineEntrySchema.Type,
+			),
+		),
+	),
 ];

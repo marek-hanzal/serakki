@@ -4107,13 +4107,63 @@
 				"uid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
+				"available": {
+					"description": "Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
 				"dragged": {
-					"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+					"description": "Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"available": {
+								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"weight": {
+								"default": 1,
+								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 999
+							},
+							"line": {
+								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+							}
+						},
+						"required": [
+							"line"
+						],
+						"additionalProperties": false
+					}
 				},
 				"receiver": {
-					"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this interaction's Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+					"description": "Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"available": {
+								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"weight": {
+								"default": 1,
+								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 999
+							},
+							"line": {
+								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+							}
+						},
+						"required": [
+							"line"
+						],
+						"additionalProperties": false
+					}
 				},
 				"on": {
 					"type": "string",
@@ -4134,7 +4184,7 @@
 				"selector"
 			],
 			"additionalProperties": false,
-			"description": "One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects."
+			"description": "One atomic immediate interaction with two exact Self subjects and embedded weighted Line pools. No implicit participant effects."
 		},
 		"ProductionSchema": {
 			"type": "object",

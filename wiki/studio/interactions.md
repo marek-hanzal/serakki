@@ -17,15 +17,14 @@
 
 ## Configure both participants
 
-Open **Item → Behavior → Apply** to select a target with **Apply to**, or **Item → Behavior → Receive** to select an incoming Item with **Receive from**. Each page has its own collection, details and Edit view; new rules take the page’s direction. Both selectors offer **Item**, **Group** and explicit **Any**. Use optional **Available** on the interaction to gate the whole selected rule against its owning Item: the dragged Item for Apply, or the target Item for Receive. A failed Condition rejects that selected rule without falling through. Under **Lines**, select **Dragged Item** or **Target Item** and use **+** to add a weighted reference to a local Line.
+Edit **Behavior → Apply** to select a target with **Apply to**, or **Behavior → Receive** to select an incoming Item with **Receive from**. Choose a rule from its list or use **Create Apply rule** or **Create Receive rule**. Both selectors offer **Item**, **Group** and **Any**. The rule’s optional **Available** checks its owning Item.
 
-- Both branches select Lines defined on the Item that authors this binding.
-- **Self** means the actual participant of that branch. In a Hammer-authored Target branch, it means Foundation, not Hammer.
-- The rule owner runs first: **Apply → Dragged Item, then Target Item**; **Receive → Target Item, then Dragged Item**. This fixed order controls material claims and branch results.
-- A reference’s trash removes only that reference, keeping the local Line definition. Removing the last reference turns off that participant’s branch; the other participant’s Lines stay unchanged.
-- An **unconfigured** participant runs no Line of its own. To turn off a configured branch, remove its Line references.
-- Editing or disabling Apply keeps Receive unchanged, and vice versa. Save keeps the changes; Discard restores the saved rules.
-- Each reference owns optional **Available** and **Weight**. Available is checked for that branch’s actual participant; unset means no extra Condition. Ready Inputs and Available filter candidates before Weight chooses one. No eligible candidate rejects the configured branch, and a blocked result does not reroll another Line.
+- Open **View dragged lines** or **View target lines** and choose **Create Line**. Give it a name and author its Inputs and Outcomes in the configuration pane.
+- **Self** means the actual participant of that branch. In a Hammer-authored Target branch, Self means Foundation.
+- The rule owner runs first. Apply runs Dragged then Target. Receive runs Target then Dragged. This order controls material claims and Outcomes.
+- Each Line candidate has its own optional **Available** and **Weight**. The Condition belongs to the author and is evaluated for the branch’s actual participant. Ready Inputs and Available filter the list before the weighted choice. A branch with no eligible Line rejects the interaction.
+- An unconfigured participant runs no Line. Removing the last Line turns off its branch. To clear an explicitly empty branch, use **Clear empty branch**.
+- Save applies edits to the Item. Discard restores its saved rules.
 
 [Build a house with a hammer](examples/hammer-house.md) · [Store a dragged Item inside a chest](inventories.md#put-a-fruit-into-it)
 

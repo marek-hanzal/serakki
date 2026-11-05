@@ -116,38 +116,36 @@ export const interactionConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+							line: {
+								uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
 				},
 			],
-			lines: [
-				{
-					uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 		},
 	},
 });

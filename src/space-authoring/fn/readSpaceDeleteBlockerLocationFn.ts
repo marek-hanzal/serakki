@@ -139,6 +139,24 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							};
 						},
 					)
+					.with(
+						{
+							0: "interactions",
+							1: P.select("interactionIndex", P.number),
+							2: P.select("branch", P.union("dragged", "receiver")),
+							3: P.select("index", P.number),
+							4: "line",
+						},
+						({ interactionIndex, branch, index }) => {
+							const line =
+								item.interactions?.[interactionIndex]?.[branch]?.[index]?.line;
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
+					)
 					.otherwise(() => undefined);
 				const interactionIndex =
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"

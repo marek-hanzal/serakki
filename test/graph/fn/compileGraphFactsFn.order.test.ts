@@ -20,53 +20,51 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							},
 							receiver: [
 								{
-									lineUid: "L",
+									line: lineFn("L", {
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "order",
+																	target: {
+																		type: "self",
+																	},
+																	productionUid: "slow",
+																},
+																{
+																	type: "order",
+																	target: {
+																		type: "query",
+																		query: {
+																			selector: {
+																				type: "item",
+																				itemUid: "B",
+																			},
+																			distance: "near",
+																		},
+																	},
+																	productionUid: "fast",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
 									weight: 1,
 								},
 							],
 						},
 					],
-					lines: [
-						lineFn("L", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "order",
-														target: {
-															type: "self",
-														},
-														productionUid: "slow",
-													},
-													{
-														type: "order",
-														target: {
-															type: "query",
-															query: {
-																selector: {
-																	type: "item",
-																	itemUid: "B",
-																},
-																distance: "near",
-															},
-														},
-														productionUid: "fast",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					lines: [],
 				}),
 				B: itemFn("B", {
 					lines: [],
@@ -101,13 +99,13 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 			from: "item:A",
 			to: "item:B",
 			uid: "slow",
-			source: "items.A.lines.0.outcome.sets.0.roll.0.outcome.0.productionUid",
+			source: "items.A.interactions.0.receiver.0.line.outcome.sets.0.roll.0.outcome.0.productionUid",
 		},
 		{
 			from: "item:A",
 			to: "item:B",
 			uid: "fast",
-			source: "items.A.lines.0.outcome.sets.0.roll.0.outcome.1.productionUid",
+			source: "items.A.interactions.0.receiver.0.line.outcome.sets.0.roll.0.outcome.1.productionUid",
 		},
 	]);
 	const index = compileGraphOperationIndexFn(facts);

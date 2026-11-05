@@ -17,7 +17,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 | `outcome` | Resolve the selected Sequence or rolls first; apply resolved variants and report success/noop/block | [resolveOutcomeTableFx](../outcome/fx/resolveOutcomeTableFx.ts), [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts), [applyOutcomeTableFx](../outcome/fx/applyOutcomeTableFx.ts) |
 | `item-move` | Pure adjacent routing and expected movement refusal; no selection memory, catalogue or scheduler | [readMovePathFn](../item-move/fn/readMovePathFn.ts), [MoveBlockedError](../item-move/error/MoveBlockedError.ts) |
 | `item-schedule` | Periodic pulses and one-shot Lifetime; atomic timer Line attempts | [advanceItemSchedulesFx](../item-schedule/fx/advanceItemSchedulesFx.ts), [attemptItemTimerLineFx](../item-schedule/fx/attemptItemTimerLineFx.ts) |
-| `item-apply-receive` | Ordered atomic interaction of exact Dragged/Target subjects through weighted local Lines | [InteractionSchema](../item-apply-receive/schema/InteractionSchema.ts), [applyInteractionRuntimeFx](../item-apply-receive/fx/applyInteractionRuntimeFx.ts) |
+| `item-apply-receive` | Ordered atomic interaction of exact Dragged/Target subjects through weighted embedded Lines | [InteractionSchema](../item-apply-receive/schema/InteractionSchema.ts), [applyInteractionRuntimeFx](../item-apply-receive/fx/applyInteractionRuntimeFx.ts) |
 | `reaction` | Item-local rising-edge Condition stimuli; immediate input-capable Line attempts | [ReactionSchema](../reaction/schema/ReactionSchema.ts) |
 | `production-authoring` | Shared controlled Line, Production, Input and Outcome fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
 
@@ -37,7 +37,7 @@ The same Item owns `conditions`, each embedding complete AND groups; each Produc
 
 A Reaction candidate use encodes `['reaction', reaction.uid, lineUid]`; neither the Reaction UID nor candidate Line UID alone identifies that use. Its projection retains `conditionUid`, `reactionTitle` and the candidate weight without fabricated duration, Default or player interface. Graph additionally qualifies this Item-local identity by the definition owner.
 
-Apply/Receive uses `['interaction', interaction.uid, branch, lineUid]`, qualified by authored owner in Graph. [readItemLineSubjectsFn](../item-definition/fn/readItemLineSubjectsFn.ts) and [readItemRuleSetSubjectsFn](../item-definition/fn/readItemRuleSetSubjectsFn.ts) project actual possible Self namespaces for canonical admission and authored inspection. Conditions stay local to the author. Counterparty Self follows the explicit Apply/Receive selector, including Any over the accepted definition population, and never borrows the author’s namespace.
+Each Apply/Receive branch owns an ordered pool of weighted embedded Lines. Apply/Receive uses `['interaction', interaction.uid, branch, lineUid]`, qualified by authored owner in Graph. [readItemLineSubjectsFn](../item-definition/fn/readItemLineSubjectsFn.ts) and [readItemRuleSetSubjectsFn](../item-definition/fn/readItemRuleSetSubjectsFn.ts) project actual possible Self namespaces for canonical admission and authored inspection. Conditions stay local to the author. Counterparty Self follows the explicit Apply/Receive selector, including Any over the accepted definition population, and never borrows the author’s namespace.
 
 ## Pool selection memory
 

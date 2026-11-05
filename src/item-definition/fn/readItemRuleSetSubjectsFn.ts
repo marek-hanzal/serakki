@@ -44,10 +44,7 @@ export const readItemRuleSetSubjectsFn = ({
 		ruleSets.some(({ uid }) => uid === ruleSetUid),
 	)) {
 		const bound: ItemSchema.Type[] = [];
-		for (const line of [
-			...item.lines,
-			...(item.production?.lines ?? []).map(({ line }) => line),
-		]) {
+		for (const line of item.lines) {
 			if (readLineConditionUidsFn(line).includes(condition.uid))
 				bound.push(
 					...readItemLineSubjectsFn({
@@ -60,7 +57,11 @@ export const readItemRuleSetSubjectsFn = ({
 		for (const use of readItemLineUsesFn({
 			item,
 		})) {
-			if (use.available !== condition.uid) continue;
+			if (
+				use.available !== condition.uid &&
+				!readLineConditionUidsFn(use).includes(condition.uid)
+			)
+				continue;
 			bound.push(
 				...readItemLineSubjectsFn({
 					item,

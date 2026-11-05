@@ -111,7 +111,30 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+							line: {
+								uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
@@ -119,30 +142,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			],
 			lines: [
 				...[],
-				{
-					uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
 			],
 		},
 		interactionTarget: {

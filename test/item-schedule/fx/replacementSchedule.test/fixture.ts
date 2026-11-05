@@ -147,13 +147,60 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
+								line: {
+									uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:target",
+								line: {
+									uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: replacement.uid,
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
@@ -161,55 +208,6 @@ export const createConfigFn = (
 				],
 				lines: [
 					...[],
-					{
-						uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: replacement.uid,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
 				],
 				production: {
 					maxQueueSize: 1,

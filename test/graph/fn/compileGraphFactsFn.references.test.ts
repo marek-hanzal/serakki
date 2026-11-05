@@ -699,32 +699,6 @@ it("retains unresolved authoring references and self output without importing ru
 									outcome: outputFn("A"),
 								}),
 							],
-							{
-								uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
 						],
 						lifetime: {
 							durationMs: 100,
@@ -743,8 +717,32 @@ it("retains unresolved authoring references and self output without importing ru
 								},
 								dragged: [
 									{
-										lineUid:
-											"interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										line: {
+											uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+											title: "dragged Apply/Receive",
+											input: [],
+											outcome: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														weight: 1,
+														roll: [
+															{
+																chance: 1,
+																outcome: [
+																	{
+																		type: "item",
+																		subject: "self",
+																		placement: "drop",
+																	},
+																],
+															},
+														],
+													},
+												],
+											},
+										},
 										available: "missing-condition",
 										weight: 1,
 									},

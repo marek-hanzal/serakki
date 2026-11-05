@@ -40,5 +40,12 @@ export namespace ProductionDraft {
 		readonly line: Line;
 	};
 
-	export type Interaction = InteractionSchema.Type;
+	export type InteractionCandidate = Omit<InteractionSchema.Candidate, "line"> & {
+		readonly line: Line;
+	};
+
+	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
+		readonly dragged?: InteractionCandidate[];
+		readonly receiver?: InteractionCandidate[];
+	};
 }

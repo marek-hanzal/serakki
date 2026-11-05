@@ -12,9 +12,7 @@ import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Interaction,
 	config: GameConfig,
-	logic: Pick<ItemSchema.Type, "conditions"> & {
-		readonly lines?: readonly ProductionDraft.Line[];
-	},
+	logic: Pick<ItemSchema.Type, "conditions">,
 	useConditionUids: readonly string[] = [],
 ): readonly string[] => {
 	const items = config.itemById;
@@ -52,7 +50,7 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.exhaustive();
-	const references = match(capability)
+	const candidates = match(capability)
 		.with(
 			{
 				on: P.union("apply", "receive"),
@@ -72,11 +70,7 @@ export const readCapabilityRelatedTermsFn = (
 				line,
 			],
 		)
-		.otherwise(() =>
-			references.flatMap(
-				({ lineUid }) => logic.lines?.filter(({ uid }) => uid === lineUid) ?? [],
-			),
-		);
+		.otherwise(() => candidates.map(({ line }) => line));
 	const target = match(capability)
 		.with(
 			{
@@ -102,7 +96,7 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.otherwise(() => []),
-		...references.flatMap(({ available }) =>
+		...candidates.flatMap(({ available }) =>
 			available === undefined
 				? []
 				: [

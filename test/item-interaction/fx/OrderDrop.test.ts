@@ -12,7 +12,9 @@ import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
 	config.items.water.reactions = undefined;
-	config.items.water.lines[0]!.input = [];
+	const [orderLine] = config.items.water.lines;
+	orderLine.input = [];
+	config.items.water.lines = [];
 	config.items.water.interactions = [
 		{
 			uid: "interaction:order-drop",
@@ -23,7 +25,7 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 			},
 			dragged: [
 				{
-					lineUid: "order-line",
+					line: orderLine,
 					weight: 1,
 				},
 			],

@@ -84,16 +84,6 @@ describe("interaction Line selection locks", () => {
 					],
 				},
 			];
-			author.lines = [
-				lineFn("a", [
-					lockFn("full"),
-					count,
-				]),
-				lineFn("b", [
-					lockFn("full"),
-					count,
-				]),
-			];
 			author.interactions = [
 				{
 					uid: "interaction",
@@ -104,13 +94,19 @@ describe("interaction Line selection locks", () => {
 					},
 					dragged: [
 						{
-							lineUid: "a",
+							line: lineFn("interaction:a", [
+								lockFn("full"),
+								count,
+							]),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "b",
+							line: lineFn("interaction:b", [
+								lockFn("full"),
+								count,
+							]),
 							weight: 1,
 						},
 					],
@@ -158,7 +154,7 @@ describe("interaction Line selection locks", () => {
 					});
 					expect(locks).toEqual({
 						[remaining]: {
-							lineUid: on === "apply" ? "b" : "a",
+							lineUid: on === "apply" ? "interaction:b" : "interaction:a",
 							unlockConditionUid: "full",
 						},
 					});
@@ -183,17 +179,16 @@ describe("interaction Line selection locks", () => {
 		"unlock",
 		"typed-unlock",
 	])("discards both branches' Outcomes while retaining observed releases (%s)", (mode) => {
-		const config = configFn();
-		config.items.source.lines = [
-			lineFn("a", [
+		const config = configFn({
+			a: [
 				lockFn(),
 				count,
-			]),
-			lineFn("b", [
+			],
+			b: [
 				lockFn(),
 				spawnFn("output", 20),
-			]),
-		];
+			],
+		});
 		delete config.items.source.interactions![0].dragged![0].available;
 		delete config.items.source.interactions![0].receiver![0].available;
 		Effect.runSync(
@@ -216,7 +211,7 @@ describe("interaction Line selection locks", () => {
 										uid: "interaction",
 										branch: "dragged",
 									}),
-									lineUid: "a",
+									lineUid: "interaction:a",
 									unlockConditionUid: "condition:daytime",
 								},
 							});

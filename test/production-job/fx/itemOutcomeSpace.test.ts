@@ -26,42 +26,41 @@ it("remote output drops around the destination center while navigation and rules
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
+					line: {
+						uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "home",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.upgrade!.lines.push({
-		uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "home",
-									},
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
 	const output = readOutcomeRollsFn(
 		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,

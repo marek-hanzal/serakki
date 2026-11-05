@@ -824,28 +824,6 @@ const validateItemLineUsesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
 	const references = [
-		...(item.interactions ?? []).flatMap((interaction, interactionIndex) =>
-			(
-				[
-					"dragged",
-					"receiver",
-				] as const
-			).flatMap((branch) =>
-				(interaction[branch] ?? []).map(({ lineUid, available }, index) => ({
-					lineUid,
-					available,
-					path: [
-						"items",
-						itemUid,
-						"interactions",
-						interactionIndex,
-						branch,
-						index,
-						"lineUid",
-					] satisfies DiagnosticPathSchema.Type,
-				})),
-			),
-		),
 		...(item.reactions ?? []).flatMap(({ lines }, reactionIndex) =>
 			lines.map(({ lineUid, available }, index) => ({
 				lineUid,
@@ -903,21 +881,43 @@ const validateItemLineUsesFn = ({
 			referenceId: reference.lineUid,
 		});
 	}
-	for (const [index, interaction] of (item.interactions ?? []).entries())
+	for (const [index, interaction] of (item.interactions ?? []).entries()) {
+		const path: DiagnosticPathSchema.Type = [
+			"items",
+			itemUid,
+			"interactions",
+			index,
+		];
 		diagnostics.push(
 			...validateConditionReferencesFn({
 				item,
 				available: interaction.available,
 				label: `Interaction ${interaction.uid}`,
-				path: [
-					"items",
-					itemUid,
-					"interactions",
-					index,
-				],
+				path,
 				source,
 			}),
 		);
+		for (const branch of [
+			"dragged",
+			"receiver",
+		] as const)
+			for (const [candidateIndex, { line, available }] of (
+				interaction[branch] ?? []
+			).entries())
+				diagnostics.push(
+					...validateConditionReferencesFn({
+						item,
+						available,
+						label: `Line use ${line.uid}`,
+						path: [
+							...path,
+							branch,
+							candidateIndex,
+						],
+						source,
+					}),
+				);
+	}
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
 		diagnostics.push(
 			...validateConditionReferencesFn({

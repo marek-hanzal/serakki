@@ -47,7 +47,10 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				},
 				dragged: [
 					{
-						lineUid: "line:test",
+						line: createLine({
+							uid: "line:test:interaction",
+							outcome,
+						}),
 						weight: 1,
 					},
 				],
@@ -120,6 +123,13 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			[
 				"production",
 				"lines",
+				0,
+				"line",
+			],
+			[
+				"interactions",
+				0,
+				"dragged",
 				0,
 				"line",
 			],

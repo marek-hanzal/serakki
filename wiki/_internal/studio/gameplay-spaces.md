@@ -48,7 +48,7 @@ const carryIntoBag = {
     { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' } }
   ] }
 };
-const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
+const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ line: carryIntoBag, weight: 1 }] };
 const enterBag = {
   uid: 'line:open-bag', title: 'Open bag',
   input: [],
@@ -62,7 +62,7 @@ const carryOutside = {
     { type: 'item', subject: 'self', placement: 'drop', destination: 'previous' }
   ] }
 };
-const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
+const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ line: carryOutside, weight: 1 }] };
 const leaveBag = {
   uid: 'line:look-outside', title: 'Look outside',
   input: [],
@@ -71,15 +71,15 @@ const leaveBag = {
   ] }
 };
 const enterBagProduction = {
-  uid: openBagProductionUid, lineUid: enterBag.uid,
+  uid: openBagProductionUid, line: enterBag,
   runtimeMs: 0, default: true, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,
-  uid: lookOutsideProductionUid, lineUid: leaveBag.uid
+  uid: lookOutsideProductionUid, line: leaveBag
 };
 ```
 
-Put `bagTransport` in the bag’s `interactions` array, `carryIntoBag` and `enterBag` in its `lines`, and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport`, `carryOutside`, `leaveBag` and `leaveBagProduction` on the Inventory window Item in their corresponding fields. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
+Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each rule and Production already contains its Line. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.

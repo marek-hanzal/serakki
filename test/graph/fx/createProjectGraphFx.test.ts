@@ -81,37 +81,36 @@ it("isolates captured revisions during overlapping requests and detaches result 
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
+				line: {
+					uid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				},
 				weight: 1,
 			},
 		],
 	};
-	requireConfigItem(changed.config, "A").lines.push({
-		uid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	const second = {
 		...changed,
 		revision: 2,

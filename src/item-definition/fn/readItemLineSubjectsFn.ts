@@ -7,7 +7,21 @@ import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
 export namespace readItemLineSubjectsFn {
 	/** Only consumer identities decide Self; unfinished authored Line bodies are irrelevant. */
 	export interface Definition extends Pick<ItemSchema.Type, "uid" | "groups"> {
-		readonly interactions?: readonly InteractionSchema.Type[];
+		readonly interactions?: readonly (Pick<
+			InteractionSchema.Type,
+			"uid" | "on" | "selector"
+		> & {
+			readonly dragged?: readonly {
+				readonly line: {
+					readonly uid: string;
+				};
+			}[];
+			readonly receiver?: readonly {
+				readonly line: {
+					readonly uid: string;
+				};
+			}[];
+		})[];
 		readonly production?: {
 			readonly lines: readonly {
 				readonly uid: string;
@@ -99,7 +113,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			for (const use of (branch === "dragged" ? interaction.dragged : interaction.receiver) ??
 				[]) {
 				if (
-					use.lineUid !== lineUid ||
+					use.line.uid !== lineUid ||
 					(executionUid !== undefined &&
 						readItemLineUseUidFn({
 							type: "interaction",

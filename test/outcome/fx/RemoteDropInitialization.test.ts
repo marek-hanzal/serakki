@@ -126,7 +126,7 @@ it("rolls cold initialization, every spawn and its Apply/Receive facts back when
 it("keeps outer queries pinned while a newly initialized target supplies real Apply/Receive context", () => {
 	const base = coldConfigFn();
 	const source = base.items.source;
-	const draggedLine = source.interactions?.[0]?.dragged?.[0]?.lineUid;
+	const draggedLine = source.interactions?.[0]?.dragged?.[0]?.line.uid;
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -166,7 +166,7 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 					dragged: interaction.dragged?.map((reference) => ({
 						...reference,
 						available:
-							reference.lineUid === draggedLine
+							reference.line.uid === draggedLine
 								? "condition:receiver"
 								: reference.available,
 					})),

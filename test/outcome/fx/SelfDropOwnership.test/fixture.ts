@@ -91,15 +91,7 @@ export const configFn = () => {
 		uid: "portal",
 		title: "Portal",
 		ui: "detail",
-		lines: [
-			{
-				...production.lines[0].line,
-				uid: "receiver-previous",
-				title: "Receiver Previous",
-				input: [],
-				outcome: drop,
-			},
-		],
+		lines: [],
 		interactions: [
 			{
 				uid: "receive-previous",
@@ -109,7 +101,13 @@ export const configFn = () => {
 				},
 				dragged: [
 					{
-						lineUid: "receiver-previous",
+						line: {
+							...production.lines[0].line,
+							uid: "receiver-previous",
+							title: "Receiver Previous",
+							input: [],
+							outcome: drop,
+						},
 						weight: 1,
 					},
 				],

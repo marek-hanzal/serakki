@@ -67,9 +67,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		items: {
 			water: {
 				...source.items.water,
-				lines: [
-					interactionLine,
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -90,7 +88,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						},
 						dragged: [
 							{
-								lineUid: interactionLine.uid,
+								line: interactionLine,
 								weight: 1,
 							},
 						],
@@ -233,7 +231,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
 	readOutcomeRollsFn(
-		readOutcomeSetsFn(invalid.items.water.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged![0].line.outcome!)[0]!,
 	)[0]!.outcome[0] = {
 		type: "order",
 		target: {

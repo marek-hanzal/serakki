@@ -1,3 +1,4 @@
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -1283,7 +1284,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						index,
 						branch,
 						(authoredItem?.interactions?.[index]?.[branch] ?? []).findIndex(
-							(ref) => ref.lineUid === lineUid,
+							({ line }) => line.uid === lineUid,
 						),
 					];
 				},
@@ -1593,12 +1594,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const executions = readItemLineUsesFn({
 			item,
 		});
-		for (const [lineIndex, line] of item.lines.entries()) {
-			const source = [
-				...base,
-				"lines",
-				lineIndex,
-			];
+		for (const { line, path: source } of readItemLineEntriesFn({
+			item,
+			itemUid: item.uid,
+		})) {
 			const uses = executions.filter((execution) => execution.lineUid === line.uid);
 			for (const execution of uses.length === 0
 				? [
@@ -1616,28 +1615,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					owner,
 					base,
 				});
-		}
-		for (const [index, production] of (item.production?.lines ?? []).entries()) {
-			const execution = executions.find(
-				(use) => use.type === "production" && use.sourceUid === production.uid,
-			);
-			compileLineUseFactsFn({
-				authored: {
-					kind: "item",
-					definition: item,
-				},
-				line: production.line,
-				execution,
-				source: [
-					...base,
-					"production",
-					"lines",
-					index,
-					"line",
-				],
-				owner,
-				base,
-			});
 		}
 	};
 

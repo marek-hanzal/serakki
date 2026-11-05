@@ -55,9 +55,7 @@ describe("Inventory transport", () => {
 			uid: "hidden-room",
 		});
 		const interaction = config.items.warehouse!.interactions![0]!;
-		const line = config.items.warehouse!.lines.find(
-			({ uid }) => uid === interaction.dragged?.[0].lineUid,
-		);
+		const line = interaction.dragged?.[0]?.line;
 		const drop = readOutcomeRollsFn(readOutcomeSetsFn(line?.outcome)?.[0])[0].outcome[0];
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
 		const destination = drop.destination;

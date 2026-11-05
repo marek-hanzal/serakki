@@ -2455,13 +2455,50 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "4bf2b0fa8d063f76b54bcfd5",
+								"line": {
+									"uid": "4bf2b0fa8d063f76b54bcfd5",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "94953c4c5520e64e41ecadbc",
+								"line": {
+									"uid": "94953c4c5520e64e41ecadbc",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "cfznq7k62gylkkvmiwt66jt3"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
@@ -2475,82 +2512,55 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "4bf2b0fa8d063f76b54bcfd5",
+								"line": {
+									"uid": "3099fd8e4bcaf833f929285f",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "fd7291bcd78113b2fbf5cbb4",
+								"line": {
+									"uid": "fd7291bcd78113b2fbf5cbb4",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "if1zsw3gjjyoow6ke163gtm9",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "4bf2b0fa8d063f76b54bcfd5",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "94953c4c5520e64e41ecadbc",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "cfznq7k62gylkkvmiwt66jt3"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "fd7291bcd78113b2fbf5cbb4",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "if1zsw3gjjyoow6ke163gtm9",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"ash": {
@@ -2603,47 +2613,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "32933d2703f17c6a81efe59e",
+								"line": {
+									"uid": "32933d2703f17c6a81efe59e",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "bc08931af72d40d35e75a62d",
+								"line": {
+									"uid": "bc08931af72d40d35e75a62d",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "brush"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "32933d2703f17c6a81efe59e",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "bc08931af72d40d35e75a62d",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "brush"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"brush": {
@@ -2857,47 +2864,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "eeb14131712ca38865e8fc96",
+								"line": {
+									"uid": "eeb14131712ca38865e8fc96",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "9538c614e75f88f57c24b61f",
+								"line": {
+									"uid": "9538c614e75f88f57c24b61f",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "xsble6k1kybumex6ffmtmowu"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "eeb14131712ca38865e8fc96",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "9538c614e75f88f57c24b61f",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "xsble6k1kybumex6ffmtmowu"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"cmuyqd2cceboajekqutu9t2c": {
@@ -3245,47 +3249,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "e583481cd1e8130adaf17abd",
+								"line": {
+									"uid": "e583481cd1e8130adaf17abd",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "bfb9a4de62de8d12b3ff908d",
+								"line": {
+									"uid": "bfb9a4de62de8d12b3ff908d",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "vn0zx5ux88l44xfrn0wab4zj"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "e583481cd1e8130adaf17abd",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "bfb9a4de62de8d12b3ff908d",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "vn0zx5ux88l44xfrn0wab4zj"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"dirty-brush": {
@@ -3575,49 +3576,46 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "39130012eac673128968194c",
+								"line": {
+									"uid": "39130012eac673128968194c",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "a96e82d2df1ecacc92249782",
+								"line": {
+									"uid": "a96e82d2df1ecacc92249782",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zdiftp3pubszy1653s4uw15u"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "39130012eac673128968194c",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "a96e82d2df1ecacc92249782",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "zdiftp3pubszy1653s4uw15u"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"f1rloiyod1fsbztwu7bbcslr": {
@@ -3642,76 +3640,73 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "e8e2ce002dad53e2ab75eb70",
+								"line": {
+									"uid": "e8e2ce002dad53e2ab75eb70",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "8a19e25b6e7bd56e489c98fd",
+								"line": {
+									"uid": "8a19e25b6e7bd56e489c98fd",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
+												"quantity": {
+													"min": 3,
+													"max": 3
+												}
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "e8e2ce002dad53e2ab75eb70",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "8a19e25b6e7bd56e489c98fd",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
-									"quantity": {
-										"min": 3,
-										"max": 3
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"fawn": {
@@ -3749,57 +3744,54 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "acb01e9b61d52ebb56e2ce6a",
+								"line": {
+									"uid": "acb01e9b61d52ebb56e2ce6a",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "bd1afc1ac81d9b8f8bef51b5",
+								"line": {
+									"uid": "bd1afc1ac81d9b8f8bef51b5",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "campfire"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "ash",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "acb01e9b61d52ebb56e2ce6a",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "bd1afc1ac81d9b8f8bef51b5",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "campfire"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ash",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"flint-and-steel": {
@@ -3867,34 +3859,32 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "b8e17a230daff652da5d62ee",
+								"line": {
+									"uid": "b8e17a230daff652da5d62ee",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "inventory",
+													"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
+													"owner": "interaction-target"
+												},
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "b8e17a230daff652da5d62ee",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "inventory",
-										"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
-										"owner": "interaction-target"
-									},
-									"subject": "self"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -4063,47 +4053,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "49cfb9d4ab0b88814578c127",
+								"line": {
+									"uid": "49cfb9d4ab0b88814578c127",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "3dc3289e1df36b0e2ab90630",
+								"line": {
+									"uid": "3dc3289e1df36b0e2ab90630",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "kmptk68shmkkgcm0f05jblls"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "49cfb9d4ab0b88814578c127",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "3dc3289e1df36b0e2ab90630",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "kmptk68shmkkgcm0f05jblls"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"itpbnm1c824tgpx452j5stoo": {
@@ -4128,49 +4115,46 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "0dd6e6b33c290015dc4ab911",
+								"line": {
+									"uid": "0dd6e6b33c290015dc4ab911",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "4c7c06cb3f2312f4d088f685",
+								"line": {
+									"uid": "4c7c06cb3f2312f4d088f685",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "nmti3cz4jf1q6p25qg5tjmt6"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "0dd6e6b33c290015dc4ab911",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "4c7c06cb3f2312f4d088f685",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "nmti3cz4jf1q6p25qg5tjmt6"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"iz7ee22yfrvuv7r4eaay4p6r": {
@@ -4195,47 +4179,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "c2716be4a42542dd641237bf",
+								"line": {
+									"uid": "c2716be4a42542dd641237bf",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "3807902f3466bd1ef72886cc",
+								"line": {
+									"uid": "3807902f3466bd1ef72886cc",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "f1rloiyod1fsbztwu7bbcslr"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "c2716be4a42542dd641237bf",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "3807902f3466bd1ef72886cc",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "f1rloiyod1fsbztwu7bbcslr"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"j0f291au5ov99xaaxuytng9s": {
@@ -4259,34 +4240,32 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "7e6526b1fd99fe01d33f78fb",
+								"line": {
+									"uid": "7e6526b1fd99fe01d33f78fb",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "inventory",
+													"spaceUid": "ng1z600etliyugp5d98dfioq",
+													"owner": "interaction-target"
+												},
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "7e6526b1fd99fe01d33f78fb",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "inventory",
-										"spaceUid": "ng1z600etliyugp5d98dfioq",
-										"owner": "interaction-target"
-									},
-									"subject": "self"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -4339,33 +4318,31 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "2eb1fe74ed042caaedf42cec",
+								"line": {
+									"uid": "2eb1fe74ed042caaedf42cec",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "2eb1fe74ed042caaedf42cec",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "self"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -4419,49 +4396,46 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "37d3cc8cca5fd5d74a36b423",
+								"line": {
+									"uid": "37d3cc8cca5fd5d74a36b423",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "16d530a0f6a76ee2de39c6b5",
+								"line": {
+									"uid": "16d530a0f6a76ee2de39c6b5",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "yeiapq3xzvi13mid2c1tl0ce"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "37d3cc8cca5fd5d74a36b423",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "16d530a0f6a76ee2de39c6b5",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "yeiapq3xzvi13mid2c1tl0ce"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"kmptk68shmkkgcm0f05jblls": {
@@ -4501,95 +4475,92 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "1a68582605b9ef566e0ce534",
+								"line": {
+									"uid": "1a68582605b9ef566e0ce534",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "9818c2a663b881025e59adb3",
+								"line": {
+									"uid": "9818c2a663b881025e59adb3",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "roll-set",
+										"sets": [
+											{
+												"type": "sequence",
+												"outcome": [
+													{
+														"type": "item",
+														"placement": "drop",
+														"subject": "item",
+														"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+														"quantity": {
+															"min": 2,
+															"max": 2
+														}
+													},
+													{
+														"type": "item",
+														"placement": "drop",
+														"subject": "item",
+														"itemUid": "ow8akld4d75sswi5wgkbcl25",
+														"quantity": {
+															"min": 1,
+															"max": 1
+														}
+													}
+												],
+												"weight": 1
+											},
+											{
+												"type": "sequence",
+												"outcome": [
+													{
+														"type": "item",
+														"placement": "drop",
+														"subject": "item",
+														"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+														"quantity": {
+															"min": 2,
+															"max": 2
+														}
+													},
+													{
+														"type": "item",
+														"placement": "drop",
+														"subject": "item",
+														"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+														"quantity": {
+															"min": 1,
+															"max": 1
+														}
+													}
+												],
+												"weight": 1
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "1a68582605b9ef566e0ce534",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "9818c2a663b881025e59adb3",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "roll-set",
-							"sets": [
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ow8akld4d75sswi5wgkbcl25",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									],
-									"weight": 1
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									],
-									"weight": 1
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"ldepd31bi8694p7z05oawntb": {
@@ -4614,47 +4585,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "166c6680b636249889c7f293",
+								"line": {
+									"uid": "166c6680b636249889c7f293",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "be52622409be2eaf502a0731",
+								"line": {
+									"uid": "be52622409be2eaf502a0731",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "lypnthu2englrpiffxrq97zw"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "166c6680b636249889c7f293",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "be52622409be2eaf502a0731",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "lypnthu2englrpiffxrq97zw"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"line": {
@@ -5034,47 +5002,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "13aa689a510a6774bc64770d",
+								"line": {
+									"uid": "13aa689a510a6774bc64770d",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "1df2ce5e25b46a2cdb8c05a2",
+								"line": {
+									"uid": "1df2ce5e25b46a2cdb8c05a2",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "13aa689a510a6774bc64770d",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "1df2ce5e25b46a2cdb8c05a2",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "qnq9ozf02kcos7yx12kuue6z"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"lumber-camp": {
@@ -5318,47 +5283,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "35525a3674fbff1e15d4bd4c",
+								"line": {
+									"uid": "35525a3674fbff1e15d4bd4c",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "aac95d83b7948eecfd8a1e98",
+								"line": {
+									"uid": "aac95d83b7948eecfd8a1e98",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "tep897ki7dxw393zs4ad55f2"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "35525a3674fbff1e15d4bd4c",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "aac95d83b7948eecfd8a1e98",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "tep897ki7dxw393zs4ad55f2"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"ow8akld4d75sswi5wgkbcl25": {
@@ -5397,53 +5359,50 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "9499240b9a3ca9afe6918278",
+								"line": {
+									"uid": "9499240b9a3ca9afe6918278",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "8855ceb48172d1ce8672fc64",
+								"line": {
+									"uid": "8855ceb48172d1ce8672fc64",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "ash",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "9499240b9a3ca9afe6918278",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "8855ceb48172d1ce8672fc64",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ash",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"prcez577by3m5hi6u4v7pe4m": {
@@ -5579,47 +5538,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "2b4516a3e2c85150d215c608",
+								"line": {
+									"uid": "2b4516a3e2c85150d215c608",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "a2466ac84d6e483d3c04e2e3",
+								"line": {
+									"uid": "a2466ac84d6e483d3c04e2e3",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "puppy-with-fawn"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "2b4516a3e2c85150d215c608",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "a2466ac84d6e483d3c04e2e3",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "puppy-with-fawn"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
@@ -5644,13 +5600,38 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "82a0845c3d29c3d8c9e0c0c1",
+								"line": {
+									"uid": "82a0845c3d29c3d8c9e0c0c1",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "cf3c769b33edc675c3d5cbb7",
+								"line": {
+									"uid": "cf3c769b33edc675c3d5cbb7",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ryajbc1rounp4t93arnnljo3"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
@@ -5664,13 +5645,48 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "82a0845c3d29c3d8c9e0c0c1",
+								"line": {
+									"uid": "5cf99df2f8b9fe588c799137",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "b392af9b85a911331dd2f1a0",
+								"line": {
+									"uid": "b392af9b85a911331dd2f1a0",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
@@ -5695,57 +5711,6 @@
 							"outcome": [
 								{
 									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "82a0845c3d29c3d8c9e0c0c1",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "cf3c769b33edc675c3d5cbb7",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "ryajbc1rounp4t93arnnljo3"
-								}
-							]
-						}
-					},
-					{
-						"uid": "b392af9b85a911331dd2f1a0",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
 								}
 							]
 						}
@@ -5805,47 +5770,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "df6c12605f413c9b705bd4c8",
+								"line": {
+									"uid": "df6c12605f413c9b705bd4c8",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "bf9062f34ee7cb168378dda5",
+								"line": {
+									"uid": "bf9062f34ee7cb168378dda5",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "df6c12605f413c9b705bd4c8",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "bf9062f34ee7cb168378dda5",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "sn4ym5arwf19ujn6vm2bv842"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
@@ -6004,53 +5966,50 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "2d2bbd20fb068fce1cfbe75a",
+								"line": {
+									"uid": "2d2bbd20fb068fce1cfbe75a",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "ff0a069dbe9bbbd337f785f1",
+								"line": {
+									"uid": "ff0a069dbe9bbbd337f785f1",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "2d2bbd20fb068fce1cfbe75a",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "ff0a069dbe9bbbd337f785f1",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"scissors": {
@@ -6074,57 +6033,54 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "1eacf2f87574b142a6fe17bd",
+								"line": {
+									"uid": "1eacf2f87574b142a6fe17bd",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "1d21c724c5100dfd96988d65",
+								"line": {
+									"uid": "1d21c724c5100dfd96988d65",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "trimmed-dirty-brush"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "dirty-scissors",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "1eacf2f87574b142a6fe17bd",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "1d21c724c5100dfd96988d65",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "trimmed-dirty-brush"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dirty-scissors",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"sn4ym5arwf19ujn6vm2bv842": {
@@ -6366,49 +6322,46 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "a891004081e714457bdb0ca9",
+								"line": {
+									"uid": "a891004081e714457bdb0ca9",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "520eaa4f27f48b3ab8a1b634",
+								"line": {
+									"uid": "520eaa4f27f48b3ab8a1b634",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "bkfdzuejije3s3w2zebli81g"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "a891004081e714457bdb0ca9",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "520eaa4f27f48b3ab8a1b634",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "bkfdzuejije3s3w2zebli81g"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"vn0zx5ux88l44xfrn0wab4zj": {
@@ -6545,57 +6498,54 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "f6b5a2bf2fc40102dbc9c3e6",
+								"line": {
+									"uid": "f6b5a2bf2fc40102dbc9c3e6",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "932cfed374418fa05c3055f4",
+								"line": {
+									"uid": "932cfed374418fa05c3055f4",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "well-with-water-bucket"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "empty-bucket",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "f6b5a2bf2fc40102dbc9c3e6",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "932cfed374418fa05c3055f4",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "well-with-water-bucket"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "empty-bucket",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"wcvyartk4ovnb7jnle6mr76h": {
@@ -6915,13 +6865,38 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "1d7ad6d15c50e61e08ac3e3a",
+								"line": {
+									"uid": "1d7ad6d15c50e61e08ac3e3a",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "3b14ecb2f45ae6e4a1965194",
+								"line": {
+									"uid": "3b14ecb2f45ae6e4a1965194",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "cmuyqd2cceboajekqutu9t2c"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
@@ -6935,71 +6910,54 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "1d7ad6d15c50e61e08ac3e3a",
+								"line": {
+									"uid": "66001eb642ae1504362e2c6f",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "8c483e808284df221a3d8c5f",
+								"line": {
+									"uid": "8c483e808284df221a3d8c5f",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "item",
+												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "1d7ad6d15c50e61e08ac3e3a",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "3b14ecb2f45ae6e4a1965194",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "cmuyqd2cceboajekqutu9t2c"
-								}
-							]
-						}
-					},
-					{
-						"uid": "8c483e808284df221a3d8c5f",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"yeiapq3xzvi13mid2c1tl0ce": {
@@ -7042,47 +7000,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "08a1570c003898d9586ef6e1",
+								"line": {
+									"uid": "08a1570c003898d9586ef6e1",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "42aa1e772de372c924db4c1e",
+								"line": {
+									"uid": "42aa1e772de372c924db4c1e",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ur4yte8at9kw8gvn6mnl7yvw"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "08a1570c003898d9586ef6e1",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "42aa1e772de372c924db4c1e",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "ur4yte8at9kw8gvn6mnl7yvw"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"ywkzczx3u03bbd0epskakt1n": {
@@ -7122,49 +7077,46 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "2acaead946904b73c03ce1b6",
+								"line": {
+									"uid": "2acaead946904b73c03ce1b6",
+									"title": "Drop dragged Self",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"subject": "self"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "cd70f78a7e7f60d76955d1ef",
+								"line": {
+									"uid": "cd70f78a7e7f60d76955d1ef",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "r71h9hunog2bxw9yh1frfmcd"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "2acaead946904b73c03ce1b6",
-						"title": "Drop dragged Self",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "self"
-								}
-							]
-						}
-					},
-					{
-						"uid": "cd70f78a7e7f60d76955d1ef",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "r71h9hunog2bxw9yh1frfmcd"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"zdiftp3pubszy1653s4uw15u": {
@@ -7189,47 +7141,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "6ffeafca7d06fe460650b298",
+								"line": {
+									"uid": "6ffeafca7d06fe460650b298",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "426d2d1066138e78d3cfb0b6",
+								"line": {
+									"uid": "426d2d1066138e78d3cfb0b6",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "n31j5lvwmiwct63x5ce2c54n"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "6ffeafca7d06fe460650b298",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "426d2d1066138e78d3cfb0b6",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "n31j5lvwmiwct63x5ce2c54n"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"zoc0wtgn18a9cvfeky41caz0": {
@@ -7370,13 +7319,38 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "f56512937d3f729173d10bb7",
+								"line": {
+									"uid": "f56512937d3f729173d10bb7",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "39a937fef0950d9f03330cf9",
+								"line": {
+									"uid": "39a937fef0950d9f03330cf9",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "aegjbjttr0h2gylp6l52lowu"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
@@ -7390,61 +7364,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "f56512937d3f729173d10bb7",
+								"line": {
+									"uid": "ddc3f3d384b586086c91d05e",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "a3a5b6b17095b4a7a6b80005",
+								"line": {
+									"uid": "a3a5b6b17095b4a7a6b80005",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "g18kbci7lcixpzoe42rmczxf"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "f56512937d3f729173d10bb7",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "39a937fef0950d9f03330cf9",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "aegjbjttr0h2gylp6l52lowu"
-								}
-							]
-						}
-					},
-					{
-						"uid": "a3a5b6b17095b4a7a6b80005",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "g18kbci7lcixpzoe42rmczxf"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"kjtc423gk7luxgj3vj19n25j": {
@@ -7555,47 +7512,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "4e1ac92cb84ee0207c526311",
+								"line": {
+									"uid": "4e1ac92cb84ee0207c526311",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "72a8a6a031a3ee3aaabf0f0c",
+								"line": {
+									"uid": "72a8a6a031a3ee3aaabf0f0c",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "4e1ac92cb84ee0207c526311",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "72a8a6a031a3ee3aaabf0f0c",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"rhgop3z9we0xkflhclq9jmig": {
@@ -7729,47 +7683,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "d882bec6e677c221123b93c8",
+								"line": {
+									"uid": "d882bec6e677c221123b93c8",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "243b71f4ebaccf1ada851938",
+								"line": {
+									"uid": "243b71f4ebaccf1ada851938",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "d882bec6e677c221123b93c8",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "243b71f4ebaccf1ada851938",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "sr2x2xttp2e9wbxkodwsn957"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"sr2x2xttp2e9wbxkodwsn957": {
@@ -7793,65 +7744,62 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "614701cb8e33ad01e3bc515a",
+								"line": {
+									"uid": "614701cb8e33ad01e3bc515a",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "f42a567d24a5e7b09b79ece9",
+								"line": {
+									"uid": "f42a567d24a5e7b09b79ece9",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "vuwo8nhlf0z53nofbd8usxmi"
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
+												"subject": "item",
+												"itemUid": "tmh5e9x414mts48wb9xbt29u",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"position": {
+													"x": 3,
+													"y": 1
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "614701cb8e33ad01e3bc515a",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "f42a567d24a5e7b09b79ece9",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "vuwo8nhlf0z53nofbd8usxmi"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "tmh5e9x414mts48wb9xbt29u",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 3,
-										"y": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"vuwo8nhlf0z53nofbd8usxmi": {
@@ -7962,79 +7910,76 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "d73c58988eecb3afbbd7f049",
+								"line": {
+									"uid": "d73c58988eecb3afbbd7f049",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "bb755fa100b4fbd47f50708a",
+								"line": {
+									"uid": "bb755fa100b4fbd47f50708a",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
+												"subject": "item",
+												"itemUid": "b3jjfitl405m7l1wtwoxju4t",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"position": {
+													"x": 3,
+													"y": 2
+												}
+											},
+											{
+												"type": "item",
+												"placement": "drop",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
+												"subject": "item",
+												"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"position": {
+													"x": 4,
+													"y": 2
+												}
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "d73c58988eecb3afbbd7f049",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "bb755fa100b4fbd47f50708a",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "b3jjfitl405m7l1wtwoxju4t",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 3,
-										"y": 2
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 4,
-										"y": 2
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"tmh5e9x414mts48wb9xbt29u": {
@@ -8250,47 +8195,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "8bd336e7929f7b3c918cac0e",
+								"line": {
+									"uid": "8bd336e7929f7b3c918cac0e",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "32df029a831a6d0cb8fb8ff3",
+								"line": {
+									"uid": "32df029a831a6d0cb8fb8ff3",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "8bd336e7929f7b3c918cac0e",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "32df029a831a6d0cb8fb8ff3",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "y7ewsb47rx0i4xjqd826oocw"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"tqpznayz7wxhikc5ktn3woj8": {
@@ -8356,47 +8298,44 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "bf0fcf088d07991f6ae01271",
+								"line": {
+									"uid": "bf0fcf088d07991f6ae01271",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "85ea3d1959baa43b0fe3bc18",
+								"line": {
+									"uid": "85ea3d1959baa43b0fe3bc18",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "bf0fcf088d07991f6ae01271",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "85ea3d1959baa43b0fe3bc18",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "replace",
-									"itemUid": "d0r61m5nhqt4g4zgna2xww18"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"hcv9m0kr675npgyrtoi71yl0": {
@@ -8553,48 +8492,45 @@
 						},
 						"dragged": [
 							{
-								"lineUid": "e3f70ec361624fe846dd0687",
+								"line": {
+									"uid": "e3f70ec361624fe846dd0687",
+									"title": "Remove dragged Item",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "remove"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"lineUid": "13bfb99eab3837a770992330",
+								"line": {
+									"uid": "13bfb99eab3837a770992330",
+									"title": "Apply/Receive target result",
+									"input": [],
+									"outcome": {
+										"type": "sequence",
+										"outcome": [
+											{
+												"type": "space-reset",
+												"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
+												"targetSpaceUid": "jachymov-opening"
+											}
+										]
+									}
+								},
 								"weight": 1
 							}
 						]
 					}
 				],
-				"lines": [
-					{
-						"uid": "e3f70ec361624fe846dd0687",
-						"title": "Remove dragged Item",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					},
-					{
-						"uid": "13bfb99eab3837a770992330",
-						"title": "Apply/Receive target result",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "space-reset",
-									"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
-									"targetSpaceUid": "jachymov-opening"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"lteeqsxh4ner37d6wu10hj1g": {

@@ -145,57 +145,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "result",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-							{
-								uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
+						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -209,13 +159,60 @@ describe("Move outcome", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
+									line: {
+										uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:ff0dd005b78f3c92d0812611:target",
+									line: {
+										uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "replace",
+																	itemUid: "result",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
@@ -265,57 +262,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "result",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-							{
-								uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
+						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -329,13 +276,60 @@ describe("Move outcome", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
+									line: {
+										uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:771412ce39e58419fcf6ad0a:target",
+									line: {
+										uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "replace",
+																	itemUid: "result",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
@@ -369,32 +363,7 @@ describe("Move outcome", () => {
 
 	it("prefers the mover's explicit interaction over receiver-owned transport", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -408,7 +377,30 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
+						line: {
+							uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
@@ -423,42 +415,41 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
+						line: {
+							uid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-7",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.target.lines.push({
-			uid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: {
-											type: "space",
-											spaceUid: "room-7",
-										},
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -500,32 +491,7 @@ describe("Move outcome", () => {
 
 	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -539,7 +505,30 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
+						line: {
+							uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
@@ -554,39 +543,38 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
+						line: {
+							uid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: "previous",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.target.lines.push({
-			uid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: "previous",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -628,47 +616,7 @@ describe("Move outcome", () => {
 
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "result",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-				{
-					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: OutcomeTableSchema.parse({
-						type: "roll-set",
-						sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-							...set,
-							roll: [
-								...readOutcomeRollsFn(set),
-							],
-						})),
-					}),
-				},
-			],
+			lines: [],
 			board: {
 				width: 3,
 				height: 3,
@@ -682,13 +630,50 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
+						line: {
+							uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: readOutcomeSetsFn(tableFn()).map((set) => ({
+									...set,
+									roll: [
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
+						line: {
+							uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
@@ -707,42 +692,41 @@ describe("Move outcome", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:f0d742404f098741c987776b:dragged",
+						line: {
+							uid: "interaction-line:f0d742404f098741c987776b:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-7",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.result.lines.push({
-			uid: "interaction-line:f0d742404f098741c987776b:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: {
-											type: "space",
-											spaceUid: "room-7",
-										},
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -799,49 +783,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:d411c50ad94ff03290516df8:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: tableFn([
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "output",
-										quantity: {
-											min: 2,
-											max: 2,
-										},
-										placement: "drop",
-									},
-								]),
-							},
-							{
-								uid: "interaction-line:d411c50ad94ff03290516df8:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
+						lines: [],
 						board: {
 							width: 2,
 							height: 1,
@@ -855,13 +797,52 @@ describe("Move outcome", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:d411c50ad94ff03290516df8:dragged",
+									line: {
+										uid: "interaction-line:d411c50ad94ff03290516df8:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:d411c50ad94ff03290516df8:target",
+									line: {
+										uid: "interaction-line:d411c50ad94ff03290516df8:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: tableFn([
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "output",
+												quantity: {
+													min: 2,
+													max: 2,
+												},
+												placement: "drop",
+											},
+										]),
+									},
 									weight: 1,
 								},
 							],
@@ -903,32 +884,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:3e5259138379966f51bca538:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
+						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -942,7 +898,30 @@ describe("Move outcome", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:3e5259138379966f51bca538:dragged",
+									line: {
+										uid: "interaction-line:3e5259138379966f51bca538:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
@@ -984,32 +963,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: OutcomeTableSchema.parse({
-									type: "roll-set",
-									sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-										...set,
-										roll: [
-											...readOutcomeRollsFn(set),
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-												],
-											},
-										],
-									})),
-								}),
-							},
-						],
+						lines: [],
 						board: {
 							width: 3,
 							height: 3,
@@ -1023,7 +977,30 @@ describe("Move outcome", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
+									line: {
+										uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: OutcomeTableSchema.parse({
+											type: "roll-set",
+											sets: readOutcomeSetsFn(tableFn()).map((set) => ({
+												...set,
+												roll: [
+													...readOutcomeRollsFn(set),
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											})),
+										}),
+									},
 									weight: 1,
 								},
 							],

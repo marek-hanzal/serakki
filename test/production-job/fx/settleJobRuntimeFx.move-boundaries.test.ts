@@ -14,7 +14,7 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
 	const transport = readOutcomeRollsFn(
-		readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0],
+		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].line.outcome!)[0],
 	)[0];
 	transport.outcome.splice(1);
 	current.items.forbidden.lines = [
@@ -151,36 +151,35 @@ it("rejects a self-contained saved owner before its detached reservations can se
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:90558a03544c8f1a78560992:dragged",
+					line: {
+						uid: "interaction-line:90558a03544c8f1a78560992:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	current.items.walker.lines.push({
-		uid: "interaction-line:90558a03544c8f1a78560992:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "remove",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	let identity = 0;
 	const prepared = Effect.runSync(
 		prepareFx.pipe(

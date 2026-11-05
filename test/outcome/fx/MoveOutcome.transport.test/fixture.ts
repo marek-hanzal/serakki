@@ -76,53 +76,49 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						{
-							uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
+								line: {
+									uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
 											{
-												chance: 1,
-												outcome: [
+												type: "roll",
+												weight: 1,
+												roll: [
 													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: match(space)
-															.with(
-																{
-																	type: "inventory",
-																},
-																(inventory) => ({
-																	...inventory,
-																	owner: "interaction-target" as const,
-																}),
-															)
-															.otherwise(() => space),
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: match(space)
+																	.with(
+																		{
+																			type: "inventory",
+																		},
+																		(inventory) => ({
+																			...inventory,
+																			owner: "interaction-target" as const,
+																		}),
+																	)
+																	.otherwise(() => space),
+															},
+														],
 													},
 												],
 											},
 										],
 									},
-								],
+								},
+								weight: 1,
 							},
-						},
-					],
+						],
+					},
 				],
+				lines: [],
 			},
 		},
 		spaces: [

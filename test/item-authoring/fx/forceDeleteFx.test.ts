@@ -42,17 +42,19 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "expiry:clock",
+							line: createExpiryLine(waterOutput, "expiry:clock:dragged"),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "expiry:clock",
+							line: createExpiryLine(waterOutput, "expiry:clock:receiver"),
 							weight: 5,
 						},
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock:embedded:1",
+							}),
 							weight: 2,
 						},
 					],
@@ -65,7 +67,9 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock:embedded:2",
+							}),
 							weight: 3,
 						},
 					],
@@ -154,7 +158,9 @@ describe("forceDeleteFx", () => {
 					dragged: undefined,
 					receiver: [
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock:embedded:1",
+							}),
 							weight: 2,
 						},
 					],
@@ -167,7 +173,9 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "safe:clock",
+							line: createLine({
+								uid: "safe:clock:embedded:2",
+							}),
 							weight: 3,
 						},
 					],
@@ -234,40 +242,38 @@ describe("forceDeleteFx", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+									line: {
+										uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "item",
+																	subject: "self",
+																	placement: "drop",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 						},
 					],
-					lines: [
-						{
-							uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-					],
+					lines: [],
 				},
 				producer: createProducerItem({
 					id: "producer",

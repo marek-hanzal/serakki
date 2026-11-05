@@ -450,13 +450,7 @@ describe("item section form session", () => {
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			lines: [
-				{
-					uid: "shared-line",
-					title: "Shared",
-					input: [],
-				},
-			],
+			lines: [],
 			interactions: [
 				{
 					uid: "apply-first",
@@ -468,7 +462,11 @@ describe("item section form session", () => {
 					dragged: [],
 					receiver: [
 						{
-							lineUid: "shared-line",
+							line: {
+								uid: "shared-line",
+								title: "Shared",
+								input: [],
+							},
 							weight: 5,
 							available: "condition:daytime",
 						},
@@ -482,7 +480,11 @@ describe("item section form session", () => {
 					},
 					receiver: [
 						{
-							lineUid: "shared-line",
+							line: {
+								uid: "shared-line:embedded:2",
+								title: "Shared",
+								input: [],
+							},
 							weight: 3,
 						},
 					],
@@ -514,9 +516,12 @@ describe("item section form session", () => {
 			if (button === null) throw new Error(`Missing interaction control: ${selector}`);
 			await act(async () => button.click());
 		};
-		const outer =
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"]';
-		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		const outer = '[data-ui="StudioCollectionPanel"][data-ui-title="Apply"]';
+		const rowFn = (index: number) =>
+			`${outer} [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="${index}"]`;
+		const apply = <Probe direction="apply" />;
+		await renderSection(apply, "apply");
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		expect(session?.form.state.values.interactions).toEqual([
 			configured.interactions![2],
 			configured.interactions![1],
@@ -526,11 +531,9 @@ describe("item section form session", () => {
 		expect(selectIndexFn).toHaveBeenLastCalledWith(2);
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		await renderSection(<Probe direction="apply" />, "apply", 0);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
-		);
-		await renderSection(<Probe direction="apply" />, "apply", 2);
+		await renderSection(apply, "apply", 0);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
+		await renderSection(apply, "apply", 2);
 		expect(session?.form.state.values.interactions?.[2].uid).toBe("apply-selected");
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
@@ -544,10 +547,8 @@ describe("item section form session", () => {
 			}),
 		);
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionAdd"]',
-		);
-		await renderSection(<Probe direction="apply" />, "apply", 4);
+		await clickFn(`${outer} [data-ui="StudioCollectionAdd"]`);
+		await renderSection(apply, "apply", 4);
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
@@ -556,48 +557,52 @@ describe("item section form session", () => {
 				}),
 			}),
 		);
-		await renderSection(<Probe direction="apply" />, "apply");
-		const participantRemove =
-			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]';
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(false);
-		await clickFn(participantRemove);
+		await renderSection(apply, "apply", 0);
+		await clickFn(`${rowFn(0)} [data-action^="edit "]`);
+		const clearEmpty = '[data-action="clear empty dragged lines"]';
+		await clickFn(clearEmpty);
 		const { dragged: _emptyDragged, ...unconfiguredFirst } = configured.interactions![0];
 		expect(session?.form.state.values.interactions?.[0]).toEqual(unconfiguredFirst);
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(true);
+		expect(container.querySelector(clearEmpty)).toBeNull();
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(false);
-		await clickFn(participantRemove);
-		await clickFn('[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionAdd"]');
+		await clickFn(clearEmpty);
+		await clickFn('[data-action="open dragged lines"]');
+		const draggedList = '[data-ui="StudioCollectionPanel"][data-ui-title="Dragged Lines"]';
+		await clickFn(`${draggedList} [data-action="create collection entry"]`);
+		const title = container.querySelector<HTMLInputElement>(
+			'input[name="interaction.line.title"]',
+		);
+		if (title === null) throw new Error("Missing embedded Line editor");
+		await changeInput(title, "Dragged recipe");
 		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([
-			{
-				lineUid: "",
+			expect.objectContaining({
+				line: expect.objectContaining({
+					uid: expect.any(String),
+					title: "Dragged recipe",
+					input: [],
+				}),
 				weight: 1,
-			},
+			}),
 		]);
 		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
 			configured.interactions?.slice(1),
 		);
-		await clickFn(
-			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]',
-		);
+		await clickFn(`${draggedList} [data-ui="StudioCollectionRemove"]`);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(
 			configured.interactions?.[0].receiver,
 		);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
-		);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(1));
 		expect(selectIndexFn).toHaveBeenLastCalledWith(1);
 		await renderSection(<Probe direction="receive" />, "receive");
 		await clickFn('[data-action="disable receive"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
-		await renderSection(<Probe direction="apply" />, "apply", 0);
-		await clickFn(participantRemove);
+		await renderSection(apply, "apply", 0);
+		await clickFn(clearEmpty);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		const { dragged: _, ...clearedInteraction } = configured.interactions![2];
 		const savedInteractions = [
 			configured.interactions![3],

@@ -120,69 +120,66 @@ describe("interaction random stream lifecycle", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
+									line: {
+										uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
+									line: {
+										uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "replace",
+																	itemUid: "result",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									},
 									weight: 1,
 								},
 							],
 						},
 					],
-					lines: [
-						{
-							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-						{
-							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-					],
+					lines: [],
 				},
 			},
 		});

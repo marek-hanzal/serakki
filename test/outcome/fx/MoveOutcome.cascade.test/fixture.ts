@@ -79,14 +79,11 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			},
 			dragged: [
 				{
-					lineUid: branch.uid,
+					line: branch,
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			branch,
-		],
 	});
 	return GameConfigSchema.parse({
 		...base,

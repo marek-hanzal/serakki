@@ -163,6 +163,7 @@ export const FormSession = ({
 		itemUid: initialItem.uid,
 	};
 	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
+	const rootList = sectionId === "lines" || sectionId === "apply" || sectionId === "receive";
 	const sectionHeading = (
 		<StudioFormSectionDivider
 			title={sectionTitle}
@@ -266,9 +267,9 @@ export const FormSession = ({
 					<StudioFormPanels
 						key={sectionId}
 						title={sectionTitle}
-						rootList={sectionId === "lines"}
+						rootList={rootList}
 					>
-						{sectionId === "lines" ? null : sectionHeading}
+						{rootList ? null : sectionHeading}
 						{children}
 						{sectionId === "artwork" ? (
 							<StudioFormDetailPanel

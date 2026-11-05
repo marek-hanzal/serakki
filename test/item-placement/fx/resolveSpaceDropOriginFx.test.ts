@@ -18,40 +18,38 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 			},
 			dragged: [
 				{
-					lineUid: "transport",
-					weight: 1,
-				},
-			],
-		},
-		lines: [
-			{
-				uid: "transport",
-				title: "Transport",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
+					line: {
+						uid: "transport",
+						title: "Transport",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									chance: 1,
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: "previous",
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: "previous",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
+					},
+					weight: 1,
 				},
-			},
-		],
+			],
+		},
+		lines: [],
 	});
 	config.spaces = config.spaces.map((space) =>
 		space.uid === "room-7"

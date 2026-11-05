@@ -490,33 +490,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 						},
 					}),
 				],
-				{
-					uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: "previous",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
 			],
 			interactions: [
 				{
@@ -527,7 +500,33 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							line: {
+								uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: "previous",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
@@ -562,8 +561,11 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	expect(edges.find(({ kind }) => kind === "item-space")?.source).toEqual([
 		"items",
 		"A",
-		"lines",
-		1,
+		"interactions",
+		0,
+		"dragged",
+		0,
+		"line",
 		"outcome",
 		"sets",
 		0,

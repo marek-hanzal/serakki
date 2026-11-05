@@ -188,69 +188,65 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+						line: {
+							uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:3185109c54ec656e48b6e923:target",
+						line: {
+							uid: "interaction-line:3185109c54ec656e48b6e923:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "item:missing-interaction-form",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		producer.lines.push(
-			{
-				uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			},
-			{
-				uid: "interaction-line:3185109c54ec656e48b6e923:target",
-				title: "target Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "item:missing-interaction-form",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			},
-		);
 		const result = await compileItems(
 			{
 				[producer.uid]: producer,
@@ -321,8 +317,11 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
-						"lines",
-						1,
+						"interactions",
+						0,
+						"receiver",
+						0,
+						"line",
 						"outcome",
 						"sets",
 						0,
@@ -680,56 +679,56 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+						line: {
+							uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											available: "condition:missing-interaction-set",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															available:
+																"condition:missing-interaction-leaf",
+														},
+													],
+												},
+											],
+										},
+									],
+								}.sets.map((set) => ({
+									...set,
+									roll: [
+										...set.roll,
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								})),
+							}),
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		producer.lines.push({
-			uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: OutcomeTableSchema.parse({
-				type: "roll-set",
-				sets: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							available: "condition:missing-interaction-set",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-											available: "condition:missing-interaction-leaf",
-										},
-									],
-								},
-							],
-						},
-					],
-				}.sets.map((set) => ({
-					...set,
-					roll: [
-						...set.roll,
-						{
-							chance: 1 as const,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-								},
-							],
-						},
-					],
-				})),
-			}),
-		});
 		const result = await compileItems({
 			[producer.uid]: producer,
 		});
@@ -756,8 +755,11 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"lines",
-					1,
+					"interactions",
+					0,
+					"dragged",
+					0,
+					"line",
 					"outcome",
 					"sets",
 					0,
@@ -769,8 +771,11 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"lines",
-					1,
+					"interactions",
+					0,
+					"dragged",
+					0,
+					"line",
 					"outcome",
 					"sets",
 					0,

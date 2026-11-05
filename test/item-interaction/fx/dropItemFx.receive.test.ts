@@ -22,13 +22,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 			},
 			stone: {
 				...configInput.items.stone,
-				lines: [
-					{
-						uid: "receive-line",
-						title: "Receive",
-						input: [],
-					},
-				],
+				lines: [],
 				interactions: [
 					{
 						uid: "not-this-item",
@@ -47,7 +41,11 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 						},
 						dragged: [
 							{
-								lineUid: "receive-line",
+								line: {
+									uid: "receive-line",
+									title: "Receive",
+									input: [],
+								},
 								available: "condition:nighttime",
 								weight: 1,
 							},

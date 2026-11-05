@@ -22,9 +22,9 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 
 Define the receiving interaction on **Chest**:
 
-1. Add a **Store item** Line with a **100%** Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Interaction Target Item**.
-2. In **Behavior → Receive**, add a rule with **+**, then choose **Receive from → Any**.
-3. Choose **Lines → Dragged Item** and use **+** to add **Store item**. Leave Target Item unconfigured. Save.
+1. Open **Behavior → Receive**, choose **Create Receive rule**, and set **Receive from → Any**.
+2. Open **View dragged lines → Create Line** and name it **Store item**. Add **Drop - Local** to its Outcome Sequence. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Target Item**.
+3. Leave **Target Item** unconfigured and save.
 
 **Try it:** drag an ordinary Fruit onto Chest, then open Chest. The same Fruit has moved into its room. The storage interaction itself does not navigate there.
 

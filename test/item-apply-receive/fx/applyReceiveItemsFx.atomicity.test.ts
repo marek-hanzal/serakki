@@ -98,6 +98,51 @@ describe("applyReceiveItemsFx atomicity", () => {
 		"gives the %s owner first input claims and applies its Outcomes before the counterparty",
 		(on) => {
 			const ownerBranch = on === "apply" ? "dragged" : "target";
+			const lineFn = (branch: "dragged" | "target") =>
+				LineSchema.parse({
+					uid: branch,
+					title: branch,
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							quantity: 1,
+							query: {
+								distance: "far",
+								selector:
+									branch === ownerBranch
+										? {
+												type: "item",
+												itemUid: "result",
+											}
+										: {
+												type: "group",
+												group: "material",
+											},
+							},
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "time",
+												time: branch === ownerBranch ? 900 : 1000,
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				});
 			const config = createInteractionTestConfig({
 				rule: {
 					uid: "owner-first",
@@ -108,68 +153,17 @@ describe("applyReceiveItemsFx atomicity", () => {
 					},
 					dragged: [
 						{
-							lineUid: "dragged",
+							line: lineFn("dragged"),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "target",
+							line: lineFn("target"),
 							weight: 1,
 						},
 					],
 				},
-				lines: (
-					[
-						"dragged",
-						"target",
-					] as const
-				).map((branch) =>
-					LineSchema.parse({
-						uid: branch,
-						title: branch,
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								quantity: 1,
-								query: {
-									distance: "far",
-									selector:
-										branch === ownerBranch
-											? {
-													type: "item",
-													itemUid: "result",
-												}
-											: {
-													type: "group",
-													group: "material",
-												},
-								},
-							},
-						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "time",
-													time: branch === ownerBranch ? 900 : 1000,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-				),
 				board: {
 					width: 4,
 					height: 1,
@@ -183,9 +177,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 			];
 			if (on === "receive") {
 				config.items.target.interactions = config.items.source.interactions;
-				config.items.target.lines = config.items.source.lines;
 				delete config.items.source.interactions;
-				config.items.source.lines = [];
 			}
 			const initial = blockedOutputState();
 			const space = readSpaceInstanceIdFn({
@@ -239,40 +231,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 
 	it("rolls back source consumption when optional output cannot fit completely", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:924cd225c5f8cd3174be6799:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: guaranteedInteractionOutput({
-						quantity: 2,
-					}),
-				},
-				{
-					uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			board: {
 				width: 3,
 				height: 1,
@@ -286,13 +245,43 @@ describe("applyReceiveItemsFx atomicity", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
+						line: {
+							uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:924cd225c5f8cd3174be6799:target",
+						line: {
+							uid: "interaction-line:924cd225c5f8cd3174be6799:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: guaranteedInteractionOutput({
+								quantity: 2,
+							}),
+						},
 						weight: 1,
 					},
 				],

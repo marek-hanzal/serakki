@@ -30,7 +30,10 @@ export const checkLineSelectionStatesFn = ({
 		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
 	) => {
 		if (locks === undefined) return;
-		const pools = new Map<string, readonly LineReferenceSchema.Type[]>();
+		const pools = new Map<string, readonly IdSchema.Type[]>();
+		const standaloneUids = new Set(definition.lines.map(({ uid }) => uid));
+		const resolveReferencesFn = (references: readonly LineReferenceSchema.Type[]) =>
+			references.map(({ lineUid }) => lineUid).filter((uid) => standaloneUids.has(uid));
 		for (const type of [
 			"interval",
 			"lifetime",
@@ -41,7 +44,7 @@ export const checkLineSelectionStatesFn = ({
 					readLineSelectionPoolUidFn({
 						type,
 					}),
-					timer.lines,
+					resolveReferencesFn(timer.lines),
 				);
 		}
 		for (const reaction of definition.reactions ?? [])
@@ -50,7 +53,7 @@ export const checkLineSelectionStatesFn = ({
 					type: "reaction",
 					uid: reaction.uid,
 				}),
-				reaction.lines,
+				resolveReferencesFn(reaction.lines),
 			);
 		for (const interaction of definition.interactions ?? []) {
 			if (interaction.dragged !== undefined)
@@ -60,7 +63,7 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "dragged",
 					}),
-					interaction.dragged,
+					interaction.dragged.map(({ line }) => line.uid),
 				);
 			if (interaction.receiver !== undefined)
 				pools.set(
@@ -69,18 +72,14 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "target",
 					}),
-					interaction.receiver,
+					interaction.receiver.map(({ line }) => line.uid),
 				);
 		}
 		for (const [poolUid, lock] of Object.entries(locks)) {
 			const pool = pools.get(poolUid);
 			let reason: LineSelectionStateIssueSchema.Type["reason"] | undefined;
 			if (pool === undefined) reason = "missing-pool";
-			else if (
-				!pool.some(({ lineUid }) => lineUid === lock.lineUid) ||
-				!definition.lines.some(({ uid }) => uid === lock.lineUid)
-			)
-				reason = "missing-line";
+			else if (!pool.includes(lock.lineUid)) reason = "missing-line";
 			else if (
 				lock.unlockConditionUid !== undefined &&
 				!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid)

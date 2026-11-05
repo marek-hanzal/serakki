@@ -39,12 +39,6 @@ describe("atomic Line selection locks", () => {
 					spawnFn("output", 20),
 				],
 			});
-			config.items.source.lines.push(
-				lineFn("contact", [
-					lockFn("condition:nighttime"),
-					count,
-				]),
-			);
 			config.items.source.interactions = [
 				{
 					uid: "contact",
@@ -55,7 +49,10 @@ describe("atomic Line selection locks", () => {
 					},
 					dragged: [
 						{
-							lineUid: "contact",
+							line: lineFn("contact", [
+								lockFn("condition:nighttime"),
+								count,
+							]),
 							weight: 1,
 						},
 					],

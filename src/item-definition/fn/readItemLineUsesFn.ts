@@ -103,11 +103,10 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			"dragged",
 			"target",
 		] as const) {
-			for (const { lineUid, weight, available } of (branch === "dragged"
+			for (const { line, weight, available } of (branch === "dragged"
 				? interaction.dragged
 				: interaction.receiver) ?? []) {
-				const line = item.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined) continue;
+				const lineUid = line.uid;
 				executions.push({
 					...line,
 					uid: readItemLineUseUidFn({

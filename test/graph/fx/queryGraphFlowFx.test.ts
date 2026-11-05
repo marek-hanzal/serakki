@@ -156,57 +156,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 it("follows interaction replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
-			lines: [
-				{
-					uid: "interaction-line:045b153df4c09550c2f23ad4:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "lit",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-				{
-					uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			interactions: [
 				{
 					uid: "interaction:045b153df4c09550c2f23ad4",
@@ -217,13 +167,60 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+							line: {
+								uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:045b153df4c09550c2f23ad4:target",
+							line: {
+								uid: "interaction-line:045b153df4c09550c2f23ad4:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "lit",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
@@ -247,63 +244,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
-			lines: [
-				{
-					uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "ash",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-				{
-					uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "room-9",
-												},
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			interactions: [
 				{
 					uid: "interaction:40bda70f6b034c4349e77a9b",
@@ -313,13 +254,66 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+							line: {
+								uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-9",
+															},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+							line: {
+								uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "ash",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],

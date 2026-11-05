@@ -1,3 +1,5 @@
+import type { StudioCollectionPanel } from "~/studio-control/ui/StudioCollectionPanel";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { ReactNode } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
@@ -14,6 +16,7 @@ export const InteractionCollectionSelector = ({
 	entries,
 	item,
 	selectedIndex,
+	panel,
 	onSelectedIndexChangeFn,
 	onAddFn,
 	onMoveFn,
@@ -23,10 +26,11 @@ export const InteractionCollectionSelector = ({
 }: {
 	readonly direction: InteractionSchema.Type["on"];
 	readonly entries: readonly {
-		readonly interaction: InteractionSchema.Type;
+		readonly interaction: ProductionDraft.Interaction;
 	}[];
-	readonly item: Pick<FormValues, "conditions" | "lines">;
+	readonly item: Pick<FormValues, "conditions">;
 	readonly selectedIndex: number;
+	readonly panel?: StudioCollectionPanel.Content;
 	readonly onSelectedIndexChangeFn: (index: number) => void;
 	readonly onAddFn?: () => void;
 	readonly onMoveFn?: (from: number, to: number) => void;
@@ -38,6 +42,7 @@ export const InteractionCollectionSelector = ({
 	const label = direction === "apply" ? "Apply" : "Receive";
 	return (
 		<StudioCollectionSelector
+			dataUi="StudioInteractionsCollection"
 			count={entries.length}
 			selectedIndex={selectedIndex}
 			itemLabelFn={(index) =>
@@ -60,6 +65,7 @@ export const InteractionCollectionSelector = ({
 				readCapabilityRelatedTermsFn(entries[index].interaction, project.config, item)
 			}
 			label={label}
+			panel={panel}
 			navigationCard
 			onSelectedIndexChangeFn={onSelectedIndexChangeFn}
 			onAddFn={onAddFn}

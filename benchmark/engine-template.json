@@ -1338,7 +1338,34 @@
 					"uid": "left-end",
 					"dragged": [
 						{
-							"lineUid": "stress:move:0:turn-right",
+							"line": {
+								"uid": "stress:move:0:turn-right",
+								"title": "stress:move:0:turn-right",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "direction",
+											"operation": "add",
+											"amount": 1
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "contacts",
+											"operation": "add",
+											"amount": 1
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					],
@@ -1352,7 +1379,34 @@
 					"uid": "right-end",
 					"dragged": [
 						{
-							"lineUid": "stress:move:0:turn-left",
+							"line": {
+								"uid": "stress:move:0:turn-left",
+								"title": "stress:move:0:turn-left",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "direction",
+											"operation": "subtract",
+											"amount": 1
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "contacts",
+											"operation": "add",
+											"amount": 1
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					],
@@ -1409,62 +1463,6 @@
 									"type": "item",
 									"itemUid": "stress:anchor:0:b"
 								}
-							}
-						]
-					}
-				},
-				{
-					"uid": "stress:move:0:turn-right",
-					"title": "stress:move:0:turn-right",
-					"input": [],
-					"outcome": {
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "direction",
-								"operation": "add",
-								"amount": 1
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "contacts",
-								"operation": "add",
-								"amount": 1
-							}
-						]
-					}
-				},
-				{
-					"uid": "stress:move:0:turn-left",
-					"title": "stress:move:0:turn-left",
-					"input": [],
-					"outcome": {
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "direction",
-								"operation": "subtract",
-								"amount": 1
-							},
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "contacts",
-								"operation": "add",
-								"amount": 1
 							}
 						]
 					}

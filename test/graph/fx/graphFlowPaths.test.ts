@@ -29,57 +29,7 @@ it("reports authored paths even when a later operation names an earlier consumed
 	const result = await readFn(
 		{
 			A: itemFn("A", {
-				lines: [
-					{
-						uid: "interaction-line:f96006943641dcb92b3ca990:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "C",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 				interactions: [
 					{
 						uid: "interaction:f96006943641dcb92b3ca990",
@@ -90,13 +40,60 @@ it("reports authored paths even when a later operation names an earlier consumed
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+								line: {
+									uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:f96006943641dcb92b3ca990:target",
+								line: {
+									uid: "interaction-line:f96006943641dcb92b3ca990:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "C",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],

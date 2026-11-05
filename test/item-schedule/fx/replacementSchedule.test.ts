@@ -223,42 +223,41 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+					line: {
+						uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-7",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.old!.lines.push({
-		uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "room-7",
-									},
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;

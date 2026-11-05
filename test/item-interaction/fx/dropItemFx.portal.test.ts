@@ -41,38 +41,36 @@ const portalConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
+							line: {
+								uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
 				},
 			],
-			lines: [
-				{
-					uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 		},
 		portal: {
 			...timeConditions,
@@ -90,7 +88,30 @@ const portalConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
+							line: {
+								uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
@@ -98,30 +119,6 @@ const portalConfig = GameConfigSchema.parse({
 			],
 			lines: [
 				...[],
-				{
-					uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
 			],
 			production: {
 				maxQueueSize: 1,

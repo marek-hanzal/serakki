@@ -10,16 +10,17 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
 import { setLineSelectionLockFx } from "~/production-line/fx/setLineSelectionLockFx";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
 import type { LineSelection } from "~/production-line/type/LineSelection";
 
 /** Unlock precedes readiness and releases the old acquisition even when the following attempt blocks. */
-export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
+export const prepareLineSelectionFx = Effect.fnUntraced(function* <Candidate>({
 	pool,
 	definitions,
-	references,
+	candidates,
+	readLineUidFn,
 	runtime,
 	origin,
 	subjectItemId,
@@ -28,7 +29,8 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 }: {
 	readonly pool: LineSelectionPool;
 	readonly definitions: ConditionDefinitions;
-	readonly references: readonly LineReferenceSchema.Type[];
+	readonly candidates: readonly Candidate[];
+	readonly readLineUidFn: (candidate: Candidate) => IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly subjectItemId?: string;
@@ -65,18 +67,18 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 	if (state === undefined)
 		return {
 			runtime,
-			references: [],
+			candidates: [],
 		};
 	const lock = state.lineSelectionLocks?.[readLineSelectionPoolUidFn(pool.source)];
 	if (lock === undefined)
 		return {
 			runtime,
-			references,
+			candidates,
 		};
 	if (lock.unlockConditionUid === undefined)
 		return {
 			runtime,
-			references: references.filter(({ lineUid }) => lineUid === lock.lineUid),
+			candidates: candidates.filter((candidate) => readLineUidFn(candidate) === lock.lineUid),
 		};
 	const unlocked = yield* evaluateConditionFx({
 		conditionUid: lock.unlockConditionUid,
@@ -97,10 +99,10 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 				pool,
 				runtime,
 			}),
-			references,
+			candidates,
 		};
 	}
-	const selected = references.find(({ lineUid }) => lineUid === lock.lineUid);
+	const selected = candidates.find((candidate) => readLineUidFn(candidate) === lock.lineUid);
 	return {
 		runtime,
 		unlockEvaluation: {
@@ -113,7 +115,7 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 			subject,
 			config: Option.getOrUndefined(yield* Effect.serviceOption(GameConfigFx)),
 		} satisfies LineSelection.UnlockEvaluation,
-		references:
+		candidates:
 			selected === undefined
 				? []
 				: [

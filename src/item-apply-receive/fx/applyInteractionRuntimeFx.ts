@@ -12,7 +12,6 @@ import type { InputRun } from "~/production-input/type/InputRun";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
@@ -85,8 +84,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 					] as const);
 		let selectionRuntime = runtime;
 		for (const branch of order) {
-			const references = branch === "dragged" ? rule.dragged : rule.receiver;
-			if (references === undefined) continue;
+			const lines = branch === "dragged" ? rule.dragged : rule.receiver;
+			if (lines === undefined) continue;
 			const subject = branch === "dragged" ? source : target;
 			const pool: LineSelectionPool = {
 				owner: {
@@ -103,7 +102,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			const selection = yield* prepareLineSelectionFx({
 				pool,
 				definitions: owner.item,
-				references,
+				candidates: lines,
+				readLineUidFn: ({ line }) => line.uid,
 				runtime: selectionRuntime,
 				conditionRuntime,
 				origin: subject.location,
@@ -111,26 +111,17 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				subject,
 			});
 			selectionRuntime = selection.runtime;
-			const candidates: selectImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight, available } of selection.references) {
-				const line = owner.item.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined)
-					return yield* new LineNotFoundError({
-						itemId: owner.id,
-						lineUid,
-					});
-				candidates.push({
-					line,
-					weight,
-					available,
-					executionUid: readItemLineUseUidFn({
-						type: "interaction",
-						uid: rule.uid,
-						branch,
-						lineUid,
-					}),
-				});
-			}
+			const candidates = selection.candidates.map(({ line, weight, available }) => ({
+				line,
+				weight,
+				available,
+				executionUid: readItemLineUseUidFn({
+					type: "interaction",
+					uid: rule.uid,
+					branch,
+					lineUid: line.uid,
+				}),
+			}));
 			const selected = yield* selectImmediateLineFx({
 				definitions: owner.item,
 				subjectItemId: subject.id,

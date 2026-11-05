@@ -28,79 +28,76 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					selector: replaceRule.rule.selector,
 					dragged: [
 						{
-							lineUid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
+							line: {
+								uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: readOutcomeSetsFn(
+										tableFn([
+											{
+												...dropFn(),
+												position: undefined,
+												itemUid: "blocker",
+											},
+											{
+												type: "move",
+											},
+										]),
+									).map((set) => ({
+										type: "roll",
+										weight: 1,
+										roll: [
+											...readOutcomeRollsFn(set),
+											{
+												chance: 1 as const,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
+											},
+										],
+									})),
+								}),
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomeTableSchema.parse({
-							type: "roll-set",
-							sets: readOutcomeSetsFn(
-								tableFn([
-									{
-										...dropFn(),
-										position: undefined,
-										itemUid: "blocker",
-									},
-									{
-										type: "move",
-									},
-								]),
-							).map((set) => ({
-								type: "roll",
-								weight: 1,
-								roll: [
-									...readOutcomeRollsFn(set),
-									{
-										chance: 1 as const,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							})),
-						}),
-					},
-					{
-						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
+							line: {
+								uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											chance: 1,
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "remove",
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
+							},
+							weight: 1,
 						},
-					},
-				],
+					],
+				},
+				lines: [],
 			},
 			draggedOutcomeBindingFn(
 				OutcomeTableSchema.parse({
@@ -154,14 +151,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 			},
 		},
 	];
-	const lineUids = new Set(
-		[
-			...(initial.dragged ?? []),
-			...(initial.receiver ?? []),
-		].map(({ lineUid }) => lineUid),
-	);
-	config.items.target.lines = config.items.source.lines.filter(({ uid }) => lineUids.has(uid));
-	config.items.source.lines = config.items.source.lines.filter(({ uid }) => !lineUids.has(uid));
 	config.items.source.interactions = [
 		nested,
 		...remaining,

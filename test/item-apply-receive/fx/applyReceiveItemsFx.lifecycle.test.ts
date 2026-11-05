@@ -1,5 +1,4 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -111,7 +110,36 @@ const createLifecycleConfig = ({
 		selector: targetSelector,
 		dragged: [
 			{
-				lineUid: "lifecycle-dragged",
+				line: {
+					uid: "lifecycle-dragged",
+					title: "Dragged Item",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											action === "consume"
+												? {
+														type: "remove",
+													}
+												: {
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+										],
+									},
+								],
+							},
+						],
+					},
+				},
 				weight: 1,
 			},
 		],
@@ -120,7 +148,35 @@ const createLifecycleConfig = ({
 			: {
 					receiver: [
 						{
-							lineUid: "lifecycle-target",
+							line: {
+								uid: "lifecycle-target",
+								title: "Target Item",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														effect === "replace"
+															? {
+																	type: "replace",
+																	itemUid: "result",
+																}
+															: {
+																	type: "remove",
+																},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],
@@ -145,72 +201,6 @@ const createLifecycleConfig = ({
 					lines: [],
 				},
 	);
-
-	source.lines.push(
-		LineSchema.parse({
-			uid: "lifecycle-dragged",
-			title: "Dragged Item",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									action === "consume"
-										? {
-												type: "remove",
-											}
-										: {
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-								],
-							},
-						],
-					},
-				],
-			},
-		}),
-	);
-	if (effect !== "keep")
-		source.lines.push(
-			LineSchema.parse({
-				uid: "lifecycle-target",
-				title: "Target Item",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										effect === "replace"
-											? {
-													type: "replace",
-													itemUid: "result",
-												}
-											: {
-													type: "remove",
-												},
-									],
-								},
-							],
-						},
-					],
-				},
-			}),
-		);
-
 	const target = match({
 		targetProducer,
 		targetDurationMs,
@@ -1043,7 +1033,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.source.conditions = structuredClone(timeConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
-		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = {
+		interactions.dragged![0].line.outcome = {
 			type: "roll-set",
 			sets: [
 				{

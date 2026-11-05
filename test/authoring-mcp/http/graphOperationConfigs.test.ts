@@ -18,8 +18,11 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		}),
 	);
 	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
-	const lineId = /- line:.*operationId=(\S+)/.exec(discovery.text)![1]!;
-	expect(discovery.lineUids).toContain(config.items.puppy!.lines[0]!.uid);
+	const line = config.items.puppy!.interactions![0].dragged![0].line;
+	const lineRow = discovery.text.split("\n").find((row) => row.includes(`lineUid=${line.uid}`));
+	const lineId = /operationId=(\S+)/.exec(lineRow ?? "")?.[1];
+	expect(lineId).toBeDefined();
+	expect(discovery.lineUids).toContain(line.uid);
 	const pinned = {
 		revision: discovery.revision,
 		snapshotId: discovery.snapshotId,
@@ -60,7 +63,15 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	).toBe(true);
 	expect(hydrated.operations[1]).toMatchObject({
 		kind: "line",
-		data: config.items.puppy!.production!.lines[0].line,
+		data: line,
+		executionSource: [
+			"items",
+			"puppy",
+			"interactions",
+			0,
+			"dragged",
+			0,
+		],
 	});
 	expect(hydrated.issues).toEqual([
 		{

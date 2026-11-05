@@ -94,34 +94,7 @@ const influencedItemFn = (
 
 export const createCounterSettlementConfigFn = () => {
 	const base = createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 		rule: {
 			uid: "interaction:143cd2ad8aa535dcbb4bd3fe",
 			on: "apply" as const,
@@ -131,7 +104,32 @@ export const createCounterSettlementConfigFn = () => {
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					line: {
+						uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],

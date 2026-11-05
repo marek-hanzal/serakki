@@ -303,37 +303,36 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+				line: {
+					uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				},
 				weight: 1,
 			},
 		],
 	};
-	requireConfigItem(next.config, "A").lines.push({
-		uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	const [batch, latest] = await Promise.all([
 		Effect.runPromise(
 			graph.publishFx(project).pipe(

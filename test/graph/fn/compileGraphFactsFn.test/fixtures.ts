@@ -285,132 +285,6 @@ export const adversarialConfigFn = () => {
 						}),
 						expiryLineFn("A-expiry", outputFn("B")),
 					],
-					{
-						uid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomeTableSchema.parse({
-							type: "roll-set",
-							sets: outputFn("B").sets.map((set) => ({
-								...set,
-								roll: [
-									...set.roll,
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							})),
-						}),
-					},
-					{
-						uid: "interaction-line:fc8c05994609f0ea31c2e446:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "D",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-					{
-						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: OutcomeTableSchema.parse({
-							type: "roll-set",
-							sets: outputFn("B").sets.map((set) => ({
-								...set,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "D",
-											},
-										],
-									},
-									...set.roll,
-								],
-							})),
-						}),
-					},
-					{
-						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "T",
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
 				],
 				interactions: [
 					{
@@ -422,7 +296,30 @@ export const adversarialConfigFn = () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
+								line: {
+									uid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: OutcomeTableSchema.parse({
+										type: "roll-set",
+										sets: outputFn("B").sets.map((set) => ({
+											...set,
+											roll: [
+												...set.roll,
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+														},
+													],
+												},
+											],
+										})),
+									}),
+								},
 								weight: 1,
 							},
 						],
@@ -436,13 +333,60 @@ export const adversarialConfigFn = () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
+								line: {
+									uid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:fc8c05994609f0ea31c2e446:target",
+								line: {
+									uid: "interaction-line:fc8c05994609f0ea31c2e446:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "D",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
@@ -455,13 +399,64 @@ export const adversarialConfigFn = () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
+								line: {
+									uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "T",
+																},
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
+								line: {
+									uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: OutcomeTableSchema.parse({
+										type: "roll-set",
+										sets: outputFn("B").sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "D",
+														},
+													],
+												},
+												...set.roll,
+											],
+										})),
+									}),
+								},
 								weight: 1,
 							},
 						],

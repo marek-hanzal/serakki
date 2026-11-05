@@ -1,7 +1,6 @@
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -64,91 +63,90 @@ export const replaceRule = {
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:e209771915300fefa928c18f:dragged",
+				line: {
+					uid: "interaction-line:e209771915300fefa928c18f:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				},
 				weight: 1,
 			},
 		],
 		receiver: [
 			{
-				lineUid: "interaction-line:e209771915300fefa928c18f:target",
+				line: {
+					uid: "interaction-line:e209771915300fefa928c18f:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				},
 				weight: 1,
 			},
 		],
 	},
-	lines: [
-		{
-			uid: "interaction-line:e209771915300fefa928c18f:dragged",
-			title: "dragged Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "remove",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		},
-		{
-			uid: "interaction-line:e209771915300fefa928c18f:target",
-			title: "target Apply/Receive",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "replace",
-										itemUid: "result",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		},
-	],
+	lines: [],
 } satisfies createInteractionTestConfig.Binding;
 export const targetOutcomeBindingFn = (
 	outcome: OutcomeSequenceSchema.Type,
 ): createInteractionTestConfig.Binding => ({
 	...replaceRule,
-	lines: replaceRule.lines.map((line) =>
-		line.uid === replaceRule.rule.receiver?.[0].lineUid
-			? {
-					...line,
-					outcome: OutcomeTableSchema.parse({
-						type: "roll-set",
-						sets: readOutcomeSetsFn(outcome).map((set) => ({
-							type: "roll",
-							weight: 1,
-							roll: [
-								...(line.outcome.sets?.[0].roll ?? []),
-								...readOutcomeRollsFn(set),
-							],
-						})),
-					}),
-				}
-			: line,
-	),
+	rule: {
+		...replaceRule.rule,
+		receiver: replaceRule.rule.receiver.map(({ line, ...candidate }) => ({
+			...candidate,
+			line: {
+				...line,
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: readOutcomeSetsFn(outcome).map((set) => ({
+						type: "roll",
+						weight: 1,
+						roll: [
+							...(line.outcome.sets[0].roll ?? []),
+							...readOutcomeRollsFn(set),
+						],
+					})),
+				}),
+			},
+		})),
+	},
 });
 export const draggedOutcomeBindingFn = (
 	outcome: OutcomeTableSchema.Type,
@@ -160,19 +158,18 @@ export const draggedOutcomeBindingFn = (
 		selector: target,
 		dragged: [
 			{
-				lineUid: "custom-dragged",
+				line: {
+					uid: "custom-dragged",
+					title: "Dragged results",
+					input: [],
+					outcome,
+				},
 				weight: 1,
 			},
 		],
 	},
 	lines: [
 		...replaceRule.lines,
-		LineSchema.parse({
-			uid: "custom-dragged",
-			title: "Dragged results",
-			input: [],
-			outcome,
-		}),
 	],
 });
 export const secondReplacementBinding: createInteractionTestConfig.Binding = {
@@ -186,24 +183,23 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 		},
 		receiver: [
 			{
-				lineUid: "second-replace",
+				line: {
+					uid: "second-replace",
+					title: "Second replacement",
+					input: [],
+					outcome: tableFn([
+						{
+							type: "replace",
+							itemUid: "output",
+						},
+					]),
+				},
 				weight: 1,
 			},
 		],
 	},
 	lines: [
 		...replaceRule.lines,
-		LineSchema.parse({
-			uid: "second-replace",
-			title: "Second replacement",
-			input: [],
-			outcome: tableFn([
-				{
-					type: "replace",
-					itemUid: "output",
-				},
-			]),
-		}),
 	],
 };
 export const configFn = (

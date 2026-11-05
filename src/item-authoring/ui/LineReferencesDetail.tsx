@@ -1,3 +1,5 @@
+import { match, P } from "ts-pattern";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -27,11 +29,14 @@ export const LineReferencesDetail = ({
 		>,
 		"sourceUid" | "interactionBranch"
 	>;
-	readonly value: readonly {
-		readonly lineUid: LineReferenceSchema.Type["lineUid"];
-		readonly weight?: LineReferenceSchema.Type["weight"];
-		readonly available?: LineReferenceSchema.Type["available"];
-	}[];
+	readonly value: ReadonlyArray<
+		| InteractionSchema.Candidate
+		| {
+				readonly lineUid: LineReferenceSchema.Type["lineUid"];
+				readonly weight?: LineReferenceSchema.Type["weight"];
+				readonly available?: LineReferenceSchema.Type["available"];
+		  }
+	>;
 }) => {
 	const project = useStudioProject();
 	const selfItemUidFn = (lineUid: string) => {
@@ -53,37 +58,54 @@ export const LineReferencesDetail = ({
 		});
 		return subjects.length === 1 ? subjects[0].uid : null;
 	};
-	const lines = value.map(({ lineUid }) => item.lines.find(({ uid }) => uid === lineUid));
+	const entries = value.map((candidate) =>
+		match(candidate)
+			.with(
+				{
+					line: P.select(),
+				},
+				(line) => ({
+					...candidate,
+					line,
+					lineUid: line.uid,
+				}),
+			)
+			.otherwise(({ lineUid, ...reference }) => ({
+				...reference,
+				lineUid,
+				line: item.lines.find(({ uid }) => uid === lineUid),
+			})),
+	);
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioLineReferencesDetail"
 			label="Lines"
 			navigationCard
-			count={value.length}
-			itemLabelFn={(index) => lines[index]?.title ?? "Line not found."}
+			count={entries.length}
+			itemLabelFn={(index) => entries[index].line?.title ?? "Line not found."}
 			itemSearchTermsFn={(index) => [
-				value[index].lineUid,
-				value[index].available ?? "",
-				item.conditions.find(({ uid }) => uid === value[index].available)?.title ?? "",
-				lines[index]?.description ?? "",
+				entries[index].lineUid,
+				entries[index].available ?? "",
+				item.conditions.find(({ uid }) => uid === entries[index].available)?.title ?? "",
+				entries[index].line?.description ?? "",
 			]}
 			itemRelatedSearchTermsFn={(index) => {
-				const line = lines[index];
+				const line = entries[index].line;
 				return line === undefined
 					? []
 					: readCapabilityRelatedTermsFn(
 							line,
 							project.config,
 							item,
-							value[index].available === undefined
+							entries[index].available === undefined
 								? []
 								: [
-										value[index].available,
+										entries[index].available,
 									],
 						);
 			}}
 			renderItemContentFn={(index, label) => {
-				const line = lines[index];
+				const line = entries[index].line;
 				return line === undefined ? (
 					label
 				) : (
@@ -98,24 +120,24 @@ export const LineReferencesDetail = ({
 			}}
 		>
 			{(index) => {
-				const line = lines[index];
+				const line = entries[index].line;
 				return line === undefined ? null : (
 					<div className="grid gap-[var(--ak-viewport-gap)]">
-						{value[index].weight === undefined ? null : (
+						{entries[index].weight === undefined ? null : (
 							<FactList>
 								<Fact
 									label="Available"
 									value={
-										value[index].available === undefined
+										entries[index].available === undefined
 											? "Always"
 											: (item.conditions.find(
-													({ uid }) => uid === value[index].available,
+													({ uid }) => uid === entries[index].available,
 												)?.title ?? "Condition not found.")
 									}
 								/>
 								<Fact
 									label="Weight"
-									value={value[index].weight}
+									value={entries[index].weight}
 								/>
 							</FactList>
 						)}

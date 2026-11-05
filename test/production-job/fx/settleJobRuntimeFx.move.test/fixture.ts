@@ -142,43 +142,7 @@ export const config = GameConfigSchema.parse({
 			},
 		}),
 		portal: itemFn("portal", {
-			lines: [
-				{
-					uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "room-7",
-												},
-											},
-											{
-												type: "space-reset",
-												targetSpaceUid: "initial",
-												spaceUid: "cleared",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				},
-			],
+			lines: [],
 			interactions: [
 				{
 					uid: "interaction:69b7e306616b7af114d99da2",
@@ -188,7 +152,41 @@ export const config = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+							line: {
+								uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-7",
+															},
+														},
+														{
+															type: "space-reset",
+															targetSpaceUid: "initial",
+															spaceUid: "cleared",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],

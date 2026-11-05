@@ -1,6 +1,7 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { Effect } from "effect";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -10,6 +11,13 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
+	readonly interactionLines: Map<
+		number,
+		{
+			dragged: Set<number>;
+			receiver: Set<number>;
+		}
+	>;
 	readonly lineIndexes: Set<number>;
 	readonly productionIndexes: Set<number>;
 }
@@ -45,9 +53,52 @@ export namespace forceDeleteFx {
 
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
+	interactionLines: new Map(),
 	lineIndexes: new Set(),
 	productionIndexes: new Set(),
 });
+
+/** Prunes exact candidates without changing the priority of surviving rules. */
+const pruneInteractionsFn = (
+	interactions: readonly InteractionSchema.Type[],
+	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionLines">,
+) => {
+	const removedLines: InteractionSchema.Candidate["line"][] = [];
+	const removedRuleNumbers: number[] = [];
+	const pruneBranchFn = (
+		lines: InteractionSchema.Candidate[] | undefined,
+		removals: ReadonlySet<number>,
+	) => {
+		if (removals.size === 0) return lines;
+		const retained = lines?.filter(({ line }, index) => {
+			if (!removals.has(index)) return true;
+			removedLines.push(line);
+			return false;
+		});
+		return retained?.length === 0 ? undefined : retained;
+	};
+	const retained = interactions.flatMap((interaction, index) => {
+		if (cleanup.interactionIndexes.has(index)) {
+			removedRuleNumbers.push(index + 1);
+			return [];
+		}
+		const removals = cleanup.interactionLines.get(index);
+		return [
+			removals === undefined
+				? interaction
+				: {
+						...interaction,
+						dragged: pruneBranchFn(interaction.dragged, removals.dragged),
+						receiver: pruneBranchFn(interaction.receiver, removals.receiver),
+					},
+		];
+	});
+	return {
+		interactions: retained.length === 0 ? undefined : retained,
+		removedLines,
+		removedRuleNumbers,
+	};
+};
 
 /** Removes supported direct uses of one Item; Item references inside Condition Rules always block deletion. */
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
@@ -66,38 +117,77 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			}),
 		);
 	const itemCleanups = new Map<string, ItemCleanup>();
-	for (const blocker of blockers) {
-		const [root, second, third, fourth] = blocker.path;
-		if (root === "spaces") continue;
-		if (root !== "items" || typeof second !== "string" || typeof third !== "string")
-			throw new Error(`Unsupported item delete reference path ${blocker.path.join(".")}.`);
-		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
-		itemCleanups.set(second, cleanup);
-		match(third)
-			.with("interactions", () => {
-				if (typeof fourth !== "number")
-					throw new Error(
-						`Invalid interaction reference path ${blocker.path.join(".")}.`,
-					);
-				cleanup.interactionIndexes.add(fourth);
-			})
-			.with("production", () => {
-				const index = blocker.path[4];
-				if (fourth !== "lines" || typeof index !== "number" || blocker.path[5] !== "line")
-					throw new Error(`Invalid Production reference path ${blocker.path.join(".")}.`);
-				cleanup.productionIndexes.add(index);
-			})
-			.with("lines", () => {
-				if (typeof fourth !== "number")
-					throw new Error(`Invalid line reference path ${blocker.path.join(".")}.`);
-				cleanup.lineIndexes.add(fourth);
-			})
+	const cleanupForFn = (owner: string) => {
+		const cleanup = itemCleanups.get(owner) ?? createItemCleanupFn();
+		itemCleanups.set(owner, cleanup);
+		return cleanup;
+	};
+	for (const { path } of blockers)
+		match(path)
+			.with(
+				[
+					"spaces",
+					...P.array(),
+				],
+				() => undefined,
+			)
+			.with(
+				[
+					"items",
+					P.select("owner", P.string),
+					"interactions",
+					P.select("rule", P.number),
+					"selector",
+					...P.array(),
+				],
+				({ owner, rule }) => cleanupForFn(owner).interactionIndexes.add(rule),
+			)
+			.with(
+				[
+					"items",
+					P.select("owner", P.string),
+					"interactions",
+					P.select("rule", P.number),
+					P.select("branch", P.union("dragged", "receiver")),
+					P.select("index", P.number),
+					"line",
+					...P.array(),
+				],
+				({ owner, rule, branch, index }) => {
+					const cleanup = cleanupForFn(owner);
+					const removals = cleanup.interactionLines.get(rule) ?? {
+						dragged: new Set<number>(),
+						receiver: new Set<number>(),
+					};
+					removals[branch].add(index);
+					cleanup.interactionLines.set(rule, removals);
+				},
+			)
+			.with(
+				[
+					"items",
+					P.select("owner", P.string),
+					"production",
+					"lines",
+					P.select("index", P.number),
+					"line",
+					...P.array(),
+				],
+				({ owner, index }) => cleanupForFn(owner).productionIndexes.add(index),
+			)
+			.with(
+				[
+					"items",
+					P.select("owner", P.string),
+					"lines",
+					P.select("index", P.number),
+					...P.array(),
+				],
+				({ owner, index }) => cleanupForFn(owner).lineIndexes.add(index),
+			)
 			.otherwise(() => {
-				throw new Error(
-					`Unsupported item delete reference path ${blocker.path.join(".")}.`,
-				);
+				throw new Error(`Unsupported item delete reference path ${path.join(".")}.`);
 			});
-	}
 
 	const removedLines: Array<{
 		ownerItemUid: string;
@@ -117,15 +207,19 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		const interactions = owner.interactions?.filter(
-			(_rule, index) => !cleanup.interactionIndexes.has(index),
-		);
-		if (cleanup.interactionIndexes.size > 0) {
-			candidate.interactions = interactions?.length === 0 ? undefined : interactions;
-			for (const index of cleanup.interactionIndexes)
+		if (cleanup.interactionIndexes.size > 0 || cleanup.interactionLines.size > 0) {
+			const pruned = pruneInteractionsFn(owner.interactions ?? [], cleanup);
+			candidate.interactions = pruned.interactions;
+			for (const { uid: lineUid, title } of pruned.removedLines)
+				removedLines.push({
+					ownerItemUid,
+					lineUid,
+					title,
+				});
+			for (const ruleNumber of pruned.removedRuleNumbers)
 				removedInteractionRules.push({
 					ownerItemUid,
-					ruleNumber: index + 1,
+					ruleNumber,
 				});
 		}
 		if (cleanup.lineIndexes.size > 0) {
@@ -134,21 +228,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			);
 			candidate.lines = lines;
 			const retained = new Set(lines.map(({ uid }) => uid));
-			if (interactions !== undefined && interactions.length > 0)
-				// Omit emptied branches so they stay neutral without changing selector priority.
-				candidate.interactions = interactions.map((interaction) => {
-					const dragged = interaction.dragged?.filter(({ lineUid }) =>
-						retained.has(lineUid),
-					);
-					const receiver = interaction.receiver?.filter(({ lineUid }) =>
-						retained.has(lineUid),
-					);
-					return {
-						...interaction,
-						dragged: dragged?.length === 0 ? undefined : dragged,
-						receiver: receiver?.length === 0 ? undefined : receiver,
-					};
-				});
 			if (owner.reactions !== undefined)
 				candidate.reactions = owner.reactions.flatMap((reaction) => {
 					const lines = reaction.lines.filter(({ lineUid }) => retained.has(lineUid));

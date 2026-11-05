@@ -105,51 +105,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							},
 						},
 					],
-					{
-						uid: "interaction-line:4551bc04345cdc344e262198:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomeTableSchema.parse({
-							type: "roll-set",
-							sets: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										available: "interaction-only",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-														available: "has-water",
-													},
-												],
-											},
-										],
-									},
-								],
-							}.sets.map((set) => ({
-								...set,
-								roll: [
-									...set.roll,
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												available: "has-water",
-											},
-										],
-									},
-								],
-							})),
-						}),
-					},
 				],
 				interactions: [
 					{
@@ -161,7 +116,51 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:4551bc04345cdc344e262198:dragged",
+								line: {
+									uid: "interaction-line:4551bc04345cdc344e262198:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: OutcomeTableSchema.parse({
+										type: "roll-set",
+										sets: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													available: "interaction-only",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																	available: "has-water",
+																},
+															],
+														},
+													],
+												},
+											],
+										}.sets.map((set) => ({
+											...set,
+											roll: [
+												...set.roll,
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															available: "has-water",
+														},
+													],
+												},
+											],
+										})),
+									}),
+								},
 								available: "has-water",
 								weight: 1,
 							},

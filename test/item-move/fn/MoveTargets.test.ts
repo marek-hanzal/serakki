@@ -41,14 +41,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				groups: [
 					"Goals",
 				],
-				lines: [
-					lineFn("L", {
-						outcome: outcomesFn({
-							type: "item",
-							itemUid: "B",
-						}),
-					}),
-				],
+				lines: [],
 				interactions: [
 					{
 						uid: "apply",
@@ -59,7 +52,12 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 						},
 						receiver: [
 							{
-								lineUid: "L",
+								line: lineFn("L", {
+									outcome: outcomesFn({
+										type: "item",
+										itemUid: "B",
+									}),
+								}),
 								weight: 1,
 							},
 						],
@@ -129,8 +127,11 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 	const targetPath = [
 		"items",
 		"A",
-		"lines",
+		"interactions",
 		0,
+		"receiver",
+		0,
+		"line",
 		"outcome",
 		"sets",
 		0,
@@ -193,7 +194,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id WHERE o.type='move' ORDER BY s.subject_item_uid",
+				query: "SELECT s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,l.source_json AS line_source,il.source_json AS candidate_source FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id JOIN graph_operations g ON g.id=o.operation_id JOIN lines l ON l.uid=g.line_uid LEFT JOIN interaction_lines il ON il.owner_item_uid=l.item_uid AND il.line_uid=l.uid WHERE o.type='move' ORDER BY s.subject_item_uid",
 			}),
 		);
 		expect(
@@ -207,12 +208,36 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				move_selector_type: "item",
 				move_item_uid: "B",
 				move_group_name: null,
+				line_source: JSON.stringify([
+					"items",
+					"A",
+					"interactions",
+					0,
+					"receiver",
+					0,
+					"line",
+				]),
+				candidate_source: JSON.stringify([
+					"items",
+					"A",
+					"interactions",
+					0,
+					"receiver",
+					0,
+				]),
 			},
 			{
 				subject_item_uid: "C",
 				move_selector_type: "group",
 				move_item_uid: null,
 				move_group_name: "Goals",
+				line_source: JSON.stringify([
+					"items",
+					"C",
+					"lines",
+					0,
+				]),
+				candidate_source: null,
 			},
 		]);
 	} finally {

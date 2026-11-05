@@ -89,14 +89,14 @@ export const configFn = ({
 			},
 			dragged: [
 				{
-					lineUid: "a",
+					line: lineFn("interaction:a", a),
 					available: "unblocked",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "b",
+					line: lineFn("interaction:b", b),
 					available: "blocked",
 					weight: 1,
 				},

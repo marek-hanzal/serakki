@@ -270,42 +270,41 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:fe9ecfb61b77412944702800:dragged",
+					line: {
+						uid: "interaction-line:fe9ecfb61b77412944702800:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "second",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	requireConfigItem(project.config, "portal").lines.push({
-		uid: "interaction-line:fe9ecfb61b77412944702800:dragged",
-		title: "dragged Apply/Receive",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "second",
-									},
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const connected = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -331,8 +330,11 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	expect(movedSubject?.source).toEqual([
 		"items",
 		"portal",
-		"lines",
+		"interactions",
 		0,
+		"dragged",
+		0,
+		"line",
 		"outcome",
 		"sets",
 		0,

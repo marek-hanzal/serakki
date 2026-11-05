@@ -127,6 +127,24 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			],
 		},
 	]);
+	item.interactions = [
+		{
+			uid: "apply",
+			on: "apply",
+			selector: {
+				type: "any",
+			},
+			dragged: [
+				{
+					line: {
+						...item.lines[0],
+						uid: "embedded",
+					},
+					weight: 2,
+				},
+			],
+		},
+	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
 	expect(optimized.lines.map(({ outcome }) => outcome)).toEqual([
@@ -179,6 +197,27 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 					outcome: [
 						drop,
 					],
+				},
+			],
+		},
+	]);
+	expect(optimized.interactions).toEqual([
+		{
+			...item.interactions[0],
+			dragged: [
+				{
+					weight: 2,
+					line: {
+						...item.lines[0],
+						uid: "embedded",
+						outcome: {
+							type: "sequence",
+							outcome: [
+								move,
+								drop,
+							],
+						},
+					},
 				},
 			],
 		},

@@ -30,9 +30,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const incomingLine = config.items.portal.lines.find(
-		(line) => line.uid === config.items.portal.interactions![0].dragged?.[0].lineUid,
-	);
+	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0]?.line;
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
 	const transport = OutcomeRollSchema.parse({
 		type: "roll",
