@@ -21,7 +21,7 @@ interface Props {
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "requestFn">;
-	readonly onSettledDropFn: (actor: TileActor) => void;
+	readonly onSettledDropFn: (actor: TileActor, swap?: boolean) => void;
 	readonly onRejectedDropFn?: () => void;
 	readonly surface: MainInteractionSurface;
 }
@@ -84,8 +84,10 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 
 	return {
 		isPendingActorFx: dropPresentation.isPendingActorFx,
+		isSwapPendingFx: (actor) =>
+			dropPresentation.readSwapFx(actor).pipe(Effect.map((swap) => swap !== undefined)),
 		submitFx: Effect.fn("DropSubmission.submitFx")(
-			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem }) =>
+			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem, swapTarget }) =>
 				Effect.sync(() => {
 					if (closed) {
 						void game
@@ -100,20 +102,63 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					}
 					runSyncFn(cursorGrab.finishFx(actor));
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
-					const generation = runSyncFn(dropPresentation.beginFx(sourceItem.id));
+					const generation = runSyncFn(
+						dropPresentation.beginFx(
+							sourceItem.id,
+							swapTarget === undefined
+								? undefined
+								: {
+										actor: swapTarget,
+										origin: swapTarget.item.location,
+										destination: sourceItem.location,
+									},
+						),
+					);
+
+					const settleSwapTargetFn = (
+						swap: DropPresentation.Swap | undefined,
+						result?: DropItemResult,
+					) => {
+						if (swap === undefined) return;
+						const target = swap.actor;
+						if (actorStore.actors.get(target.item.id) !== target) return;
+						const current = actorStore.canonicalItems.get(target.item.id);
+						if (current === undefined) return;
+						const swapped =
+							result?.kind === DropItemResultKind.Swap &&
+							result.source.itemId === sourceItem.id &&
+							result.target.itemId === target.item.id &&
+							isSameTileActorLocationFn(
+								result.target.previousLocation,
+								swap.origin,
+							) &&
+							isSameTileActorLocationFn(result.target.location, swap.destination) &&
+							isSameTileActorLocationFn(result.target.location, current.location);
+						if (!swapped)
+							runSyncFn(
+								animator.animateFx({
+									actor: target,
+									channel: "swap-lift",
+									durationMs: 160,
+									toZ: 0,
+								}),
+							);
+						onSettledDropFn(target, swapped);
+					};
 
 					const finalizeResultFn = (result: DropItemResult) => {
 						if (closed) return;
 						try {
 							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn?.();
 							if (closed) return;
-							runSyncFn(dropPresentation.settleFx(generation));
+							const swap = runSyncFn(dropPresentation.settleFx(generation));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {
 								retainedSource.dragging = false;
 								retainedSource.container.renderOrder = 0;
 							}
+							settleSwapTargetFn(swap, result);
 							const returnsToSource = match(result)
 								.with(
 									{
@@ -158,7 +203,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					const retireFailedDropFn = () => {
 						if (closed) return;
 						try {
-							runSyncFn(dropPresentation.settleFx(generation));
+							settleSwapTargetFn(runSyncFn(dropPresentation.settleFx(generation)));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {

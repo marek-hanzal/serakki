@@ -7,7 +7,10 @@ export interface MainDragController {
 	readonly attachActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	readonly cancelInteractionFx: Effect.Effect<void, never, never>;
 	readonly clearHoverFx: (actor: TileActor) => Effect.Effect<void, never, never>;
-	readonly detachActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
+	readonly detachActorFx: (
+		actor: TileActor,
+		preservePose?: boolean,
+	) => Effect.Effect<void, never, never>;
 	readonly settleOriginGhostFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	/** Coalesces canonical/layout invalidation onto the current drag frame slot. */
 	readonly requestRefreshFx: Effect.Effect<void, never, never>;

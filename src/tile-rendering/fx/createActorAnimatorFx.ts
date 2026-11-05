@@ -78,6 +78,14 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					)
 					.with(
 						{
+							channel: "swap-lift",
+						},
+						(write) => {
+							write.actor.container.position.z = write.z;
+						},
+					)
+					.with(
+						{
 							channel: "pose",
 						},
 						(write) => {
@@ -135,6 +143,10 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						if (closed) return;
 						const { actor, channel } = animation;
 						if (actor.closed) return;
+						// Gameplay travel inherits the visible lift and takes over its height.
+						if (channel === "pose") cancelChannelFn(actor, "swap-lift");
+						if (channel === "swap-lift" && channelsByActor.get(actor)?.has("pose"))
+							return;
 						const ownerKey =
 							animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
 						cancelChannelFn(actor, channel);
@@ -231,6 +243,15 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 														(Math.min(1, animation.toFactor) -
 															fromDropAlpha) *
 															progress;
+												},
+											)
+											.with(
+												{
+													channel: "swap-lift",
+												},
+												(animation) => {
+													actor.container.position.z =
+														fromZ + (animation.toZ - fromZ) * progress;
 												},
 											)
 											.with(
@@ -357,6 +378,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 				}),
 				setFx: Effect.fn("ActorAnimator.setFx")((write) =>
 					Effect.gen(function* () {
+						if (write.channel === "pose") cancelChannelFn(write.actor, "swap-lift");
 						cancelChannelFn(write.actor, write.channel);
 						applyWriteFn(write);
 						yield* frames.invalidateFx;

@@ -168,6 +168,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 
 	const dragPreview = yield* createMainDragPreviewFx({
 		game,
+		isSwapPendingFx: dropSubmission.isSwapPendingFx,
 		surface,
 	});
 	const pointerSampler = yield* createPointerFrameSamplerFx({
@@ -175,7 +176,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	});
 
 	const isMovingFn = (actor: TileActor) =>
-		runSyncFn(isTravelingFx(actor)) || runSyncFn(animator.isChannelActiveFx(actor, "pose"));
+		runSyncFn(isTravelingFx(actor)) ||
+		runSyncFn(animator.isChannelActiveFx(actor, "pose")) ||
+		runSyncFn(dropSubmission.isSwapPendingFx(actor));
 
 	const animateHoverScaleFn = (actor: TileActor, scale: number) => {
 		if (actor.closed) return;
@@ -321,10 +324,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			actor.onPointerDownFn = null;
 		});
 
-	const detachActorFn = (actor: TileActor) => {
+	const detachActorFn = (actor: TileActor, preservePose: boolean) => {
 		if (hoveredActor === actor) setHoveredActorFn(null);
 		else if (actor.hoverLayer.scale.x !== 1) animateHoverScaleFn(actor, 1);
-		runSyncFn(dragPreview.detachTargetFx(actor));
+		runSyncFn(dragPreview.detachTargetFx(actor, preservePose));
 		runSyncFn(detachActorListenersFx(actor));
 		if (activeDrag?.actor !== actor) {
 			runSyncFn(dragOriginGhosts.settleFx(actor));
@@ -577,7 +580,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				return;
 			}
 			runSyncFn(clearActiveDragFx);
-			runSyncFn(dragPreview.clearTargetFx);
+			const swapTarget = runSyncFn(dragPreview.releaseTargetFx);
 			runSyncFn(
 				dropSubmission.submitFx({
 					actor: drag.actor,
@@ -588,6 +591,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						refreshHoverAtPointerFn();
 					},
 					sourceItem,
+					swapTarget,
 				}),
 			);
 			refreshHoverAtPointerFn();
@@ -827,8 +831,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				if (hoveredActor === actor) setHoveredActorFn(null);
 			}),
 		),
-		detachActorFx: Effect.fn("MainDragController.detachActorFx")((actor) =>
-			Effect.sync(() => detachActorFn(actor)),
+		detachActorFx: Effect.fn("MainDragController.detachActorFx")(
+			(actor, preservePose = false) => Effect.sync(() => detachActorFn(actor, preservePose)),
 		),
 		settleOriginGhostFx: Effect.fn("MainDragController.settleOriginGhostFx")((actor) =>
 			dragOriginGhosts.settleFx(actor),

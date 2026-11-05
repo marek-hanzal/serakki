@@ -4,6 +4,7 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
+import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
@@ -12,6 +13,7 @@ import {
 	createActor,
 	createItem,
 	createReconcilerHarness,
+	createRuntimeItem,
 	projectionProbeState,
 	transition,
 } from "./createMainReconcilerFx.test/fixture";
@@ -19,8 +21,17 @@ import {
 describe("main reconciliation / drop settlement", () => {
 	it.each([
 		"swap",
+		"lifted swap",
+		"superseded swap",
+		"swap taken over by Move contact",
+		"consumed swap target",
 		"interaction",
 	] as const)("settles %s without cancelling its already published feedback", async (kind) => {
+		const swap = kind !== "interaction";
+		const superseded = kind === "superseded swap";
+		const contact = kind === "swap taken over by Move contact";
+		const consumed = kind === "consumed swap target";
+		const lifted = kind === "lifted swap" || superseded || consumed || contact;
 		const source = createItem("runtime:swap-source", boardLocation);
 		const destination = {
 			...boardLocation,
@@ -77,8 +88,8 @@ describe("main reconciliation / drop settlement", () => {
 					requestFn: vi.fn().mockReturnValue(receipt),
 					reportCriticalFailureFn,
 				},
-				onSettledDropFn: (actor) =>
-					Effect.runSync(harness.reconciler.settleDroppedActorFx(actor)),
+				onSettledDropFn: (actor, swap) =>
+					Effect.runSync(harness.reconciler.settleDroppedActorFx(actor, swap)),
 				surface: harness.surface,
 			}).pipe(
 				Effect.provideService(MainActorStore, harness.store),
@@ -87,6 +98,8 @@ describe("main reconciliation / drop settlement", () => {
 		);
 		actor.dragging = true;
 		actor.container.position.set(240, 130, 0);
+		if (lifted) targetActor.container.position.z = 18;
+		const before = targetActor.container.position.clone();
 		Effect.runSync(
 			submission.submitFx({
 				actor,
@@ -101,21 +114,24 @@ describe("main reconciliation / drop settlement", () => {
 					},
 				},
 				onReturnSettledFn: vi.fn(),
+				swapTarget: lifted ? targetActor : undefined,
 			}),
 		);
 		const replacement = createItem("runtime:interaction-result", destination);
-		projectionProbeState.main =
-			kind === "swap"
-				? [
-						createItem(source.id, destination),
-						createItem(target.id, boardLocation),
-					]
-				: [
-						replacement,
-					];
+		projectionProbeState.main = swap
+			? [
+					createItem(source.id, destination),
+					createItem(target.id, boardLocation),
+				]
+			: [
+					replacement,
+				];
 		latest = transition(1);
 		presenter.presentFn(latest);
-		if (kind === "swap")
+		if (lifted) {
+			expect(harness.travels).toHaveLength(0);
+			expect(targetActor.container.position).toEqual(before);
+		} else if (swap)
 			expect(harness.travels.map(({ actor }) => actor)).toEqual([
 				targetActor,
 			]);
@@ -123,8 +139,63 @@ describe("main reconciliation / drop settlement", () => {
 			expect(harness.crossfades).toHaveLength(1);
 			expect(harness.crossfades[0]?.outgoing).toBe(targetActor);
 		}
+		if (superseded || consumed) {
+			projectionProbeState.main = [
+				createItem(source.id, destination),
+			];
+			if (superseded)
+				projectionProbeState.main.push(
+					createItem(target.id, {
+						...boardLocation,
+						position: {
+							x: 2,
+							y: 0,
+						},
+					}),
+				);
+			latest = transition(2);
+			presenter.presentFn(latest);
+			expect(targetActor.container.position).toEqual(before);
+			expect(Effect.runSync(submission.isSwapPendingFx(targetActor))).toBe(false);
+			if (consumed) expect(harness.disappears[0]?.actor).toBe(targetActor);
+			else
+				expect(harness.travels[0]).toMatchObject({
+					actor: targetActor,
+					swap: false,
+				});
+		}
+		if (contact) {
+			const items = [
+				createRuntimeItem(createItem(target.id, boardLocation)),
+				createRuntimeItem(createItem(source.id, destination)),
+			];
+			latest = transition(
+				2,
+				[
+					{
+						type: GameEventEnumSchema.enum.ItemInteracted,
+						space: boardLocation.space,
+						sourceItemId: target.id,
+						sourceItemUid: target.itemUid,
+						targetItemId: source.id,
+						targetItemUid: source.itemUid,
+						via: "move",
+						on: "apply",
+						interactionUid: "interaction:move-contact",
+					},
+				],
+				{
+					previousItems: items,
+					items,
+				},
+			);
+			presenter.presentFn(latest);
+			expect(Effect.runSync(submission.isSwapPendingFx(targetActor))).toBe(false);
+			expect(targetActor.container.position).toEqual(before);
+			expect(harness.travels[0]?.actor).toBe(targetActor);
+		}
 		resolveDrop(
-			kind === "swap"
+			swap
 				? {
 						kind: "swap",
 						source: {
@@ -164,13 +235,21 @@ describe("main reconciliation / drop settlement", () => {
 				false,
 			),
 		);
-		if (kind === "swap") {
-			expect(harness.travels.map(({ actor }) => actor)).toEqual([
-				targetActor,
-				actor,
-			]);
-			expect(Effect.runSync(harness.presentation.isTravelingFx(targetActor))).toBe(true);
-			expect(harness.canceledChannels).toEqual([]);
+		if (swap) {
+			expect(harness.travels.map(({ actor }) => actor)).toEqual(
+				consumed
+					? [
+							actor,
+						]
+					: [
+							targetActor,
+							actor,
+						],
+			);
+			expect(Effect.runSync(harness.presentation.isTravelingFx(targetActor))).toBe(!consumed);
+			if (!consumed && !contact) expect(harness.travels[0]?.swap).toBe(lifted && !superseded);
+			if (lifted) expect(targetActor.container.position).toEqual(before);
+			if (!consumed && !superseded && !contact) expect(harness.canceledChannels).toEqual([]);
 		} else {
 			expect(harness.crossfades).toHaveLength(1);
 			expect(targetActor.closed).toBe(false);

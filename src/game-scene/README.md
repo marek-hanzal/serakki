@@ -100,7 +100,7 @@ authored Material or Engine state.
   origin has a live actor in the same Space at commit admission. They pop from its captured pose,
   arc to their live destination and settle, even when that commit removes the origin. Each toss
   samples a small height and launch-angle variation once. Cast shadows follow the ground path,
-  and contact AO fades with height. If the origin leaves the Board in that commit, an output in its
+  and fake AO follows the Item and fades with height. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
   Lifetime expiry. Missing or different-Space origin actors use destination
   pops. Only surviving committed identities animate; immediate placement interactions do not recreate
@@ -172,6 +172,11 @@ authored Material or Engine state.
   Threshold crossing maps this UI gesture to `interaction.start`; changed semantic destinations
   use the coalesced `interaction-target` control, with null clearing the current destination.
   The matching interaction ID and target revision supply preview and candidate Item IDs.
+  A matching Swap preview lifts its target while picking still uses the ground pose. Release
+  keeps the lifted target at its original cell through canonical publication. A matching Swap receipt
+  starts its arc into the vacated cell, while a cancelled or rejected drop settles the lift.
+  A newer Move, Delivery or consumption can take over from the visible pose and retire that
+  target's pending Swap feedback before its receipt arrives.
   Release at a destination sends active `interaction.execute` with the final target, without
   waiting for preview. Release without a destination, cancellation and teardown send
   `interaction.cancel`. Other input methods may use the same domain contract or direct execution.
@@ -199,8 +204,9 @@ is an upright alpha-cut plane. The baked albedo alpha bounds determine its visib
 center and bottom. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
 `(x + 2/3, y + 2/3)`, one third of the projected cell height above its front tip.
-Artwork, contact AO, sources, cast masks and origin ghosts share this ground pose;
-Locate reports the visible image center, and picking excludes transparent padding outside those bounds.
+Artwork, fake AO, sources, cast masks and origin ghosts use this anchor. Artwork and fake AO
+rise together during a lift. Cast masks stay on the Board. Locate reports the visible image
+center, and picking excludes transparent padding outside those bounds.
 Pickup springs center that same visible alpha area under the pointer using the camera's ground inverse,
 independently of image padding, camera pan and zoom.
 The shared TextureStore loads prepared AVIF and f16 textures and uses `Material.baked` metadata

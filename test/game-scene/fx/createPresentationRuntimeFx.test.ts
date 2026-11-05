@@ -332,7 +332,10 @@ describe("scene presentation requests", () => {
 		expect(completed).toHaveBeenCalledOnce();
 	});
 
-	it("hands airborne height to a successor pose and grounds it on cancellation", () => {
+	it.each([
+		false,
+		true,
+	])("hands airborne height to a successor pose after explicit release %s", (release) => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:cancelled-output");
 		const completed = vi.fn();
@@ -367,6 +370,10 @@ describe("scene presentation requests", () => {
 			size: 100,
 		};
 		const travelCompleted = vi.fn();
+		if (release) {
+			Effect.runSync(scene.presentation.cancelActorFx(actor, true));
+			expect(actor.container.position).toEqual(airborne);
+		}
 		Effect.runSync(
 			scene.presentation.travelFx({
 				actor,

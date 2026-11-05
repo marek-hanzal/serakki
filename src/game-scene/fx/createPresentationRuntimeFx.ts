@@ -15,7 +15,7 @@ interface ActiveActorRequest {
 	onRetireFn?: (replacementSlots: readonly string[]) => void;
 }
 
-interface SpawnToss {
+interface TravelArc {
 	readonly heightFactor: number;
 	readonly angle: number;
 }
@@ -178,7 +178,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				readonly readTargetFn: () => PresentationRuntime.Target | null;
 				readonly request: ActiveActorRequest;
 				readonly target: PresentationRuntime.Target;
-				readonly toss?: SpawnToss;
+				readonly toss?: TravelArc;
 			}) {
 				const readPoseFn = (): PresentationRuntime.Target & {
 					readonly scale: number;
@@ -192,7 +192,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					};
 				};
 				const startTravelFx = Effect.fn("PresentationRuntime.startTravelFx")(function* (
-					arc?: SpawnToss,
+					arc?: TravelArc,
 				) {
 					if (!ownsFn(request) || actor.closed) return;
 					const destination = readPoseFn();
@@ -575,6 +575,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					actor,
 					onCompleteFn,
 					readTargetFn,
+					swap = false,
 					target,
 				}) {
 					const request = yield* beginFx(
@@ -594,11 +595,25 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						readTargetFn,
 						request,
 						target,
+						toss: swap
+							? {
+									heightFactor: 0.35,
+									angle: 0,
+								}
+							: undefined,
 					});
 				}),
-				cancelActorFx: Effect.fn("PresentationRuntime.cancelActorFx")(function* (actor) {
+				cancelActorFx: Effect.fn("PresentationRuntime.cancelActorFx")(function* (
+					actor,
+					preservePose = false,
+				) {
+					const replacement = preservePose
+						? [
+								slotFn(actor, "pose"),
+							]
+						: [];
 					for (const request of new Set(activeBySlot.values())) {
-						if (request.actors.includes(actor)) yield* retireFx(request);
+						if (request.actors.includes(actor)) yield* retireFx(request, replacement);
 					}
 				}),
 				isTravelingFx: Effect.fnUntraced(function* (actor: TileActor) {

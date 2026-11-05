@@ -526,6 +526,7 @@ export const createReconcilerHarness = ({
 	const game = {} as GameEngine;
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
+			dropPresentation,
 			application: {
 				canvas,
 				screen: {

@@ -341,13 +341,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 			}),
 		);
-		let settleDroppedActorFn: (actor: TileActor) => void = () => undefined;
+		let settleDroppedActorFn: (actor: TileActor, swap?: boolean) => void = () => undefined;
 		const dropSubmission = yield* acquireOwnerFx(
 			createDropSubmissionFx({
 				cursorGrab,
 				dropPresentation,
 				game,
-				onSettledDropFn: (actor) => settleDroppedActorFn(actor),
+				onSettledDropFn: (actor, swap) => settleDroppedActorFn(actor, swap),
 				onRejectedDropFn,
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),
@@ -391,13 +391,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createMainReconcilerFx({
 				application,
 				drag,
+				dropPresentation,
 				game,
 				readPaletteFn: () => paletteState.current,
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
 
-		settleDroppedActorFn = (actor) => runSyncFn(reconciler.settleDroppedActorFx(actor));
+		settleDroppedActorFn = (actor, swap) =>
+			runSyncFn(reconciler.settleDroppedActorFx(actor, swap));
 
 		const applyTransitionFn = (
 			transition: GameSceneFrame,

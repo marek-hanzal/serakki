@@ -57,6 +57,13 @@ describe("main drag published previews", () => {
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		expect(mounted.targets).toHaveLength(1);
+		expect(mounted.animations).toContainEqual(
+			expect.objectContaining({
+				actor: mounted.actors.get(target.id),
+				channel: "swap-lift",
+				toZ: expect.any(Number),
+			}),
+		);
 		const refreshedTarget = {
 			...target,
 			badgeCount: 3,
@@ -69,6 +76,12 @@ describe("main drag published previews", () => {
 		mounted.flushFrame();
 		expect(mounted.targets).toHaveLength(1);
 		expect(mounted.dropFeedback.mock.calls.at(-1)?.[1]).toBe("reject");
+		expect(
+			mounted.animations.filter(({ channel }) => channel === "swap-lift").at(-1),
+		).toMatchObject({
+			actor: mounted.actors.get(target.id),
+			toZ: 0,
+		});
 		mounted.setCommandTarget({
 			kind: "slot",
 			location: {

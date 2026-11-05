@@ -13,6 +13,7 @@ export namespace ActorAnimator {
 		| "drag-occlusion"
 		| "lifecycle-opacity"
 		| "lifecycle-scale"
+		| "swap-lift"
 		| "pose";
 
 	interface AnimationBase {
@@ -48,6 +49,10 @@ export namespace ActorAnimator {
 		| (AnimationBase & {
 				readonly channel: "drag-occlusion";
 				readonly toFactor: number;
+		  })
+		| (AnimationBase & {
+				readonly channel: "swap-lift";
+				readonly toZ: number;
 		  })
 		| (AnimationBase & {
 				readonly channel: "pose";
@@ -91,6 +96,11 @@ export namespace ActorAnimator {
 				readonly channel: "grab-offset";
 				readonly pivotX: number;
 				readonly pivotY: number;
+		  }
+		| {
+				readonly actor: TileActor;
+				readonly channel: "swap-lift";
+				readonly z: number;
 		  }
 		| (Pose & {
 				readonly actor: TileActor;

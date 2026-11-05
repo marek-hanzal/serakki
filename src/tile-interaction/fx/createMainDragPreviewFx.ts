@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
@@ -10,6 +9,9 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
+import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
+
+type Feedback = "interaction" | "swap";
 
 export namespace createMainDragPreviewFx {
 	export interface State {
@@ -24,7 +26,11 @@ export namespace createMainDragPreviewFx {
 
 	export interface Output {
 		readonly clearTargetFx: Effect.Effect<void, never, never>;
-		readonly detachTargetFx: (actor: TileActor) => Effect.Effect<void, never, never>;
+		readonly releaseTargetFx: Effect.Effect<TileActor | undefined, never, never>;
+		readonly detachTargetFx: (
+			actor: TileActor,
+			preservePose?: boolean,
+		) => Effect.Effect<void, never, never>;
 		readonly previewTargetFx: (props: {
 			readonly drag: State;
 			readonly targetFacts: MainInteractionSurface.TargetFacts;
@@ -36,6 +42,7 @@ export namespace createMainDragPreviewFx {
 }
 
 interface Props {
+	readonly isSwapPendingFx: DropSubmission["isSwapPendingFx"];
 	readonly game: GameEngine;
 	readonly surface: MainInteractionSurface;
 }
@@ -43,68 +50,64 @@ interface Props {
 /** Keeps pixel feedback local and accepts semantics only for the current item interaction target. */
 export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(function* ({
 	game,
+	isSwapPendingFx,
 	surface,
 }: Props) {
 	const actorStore = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
 	let previewTarget: TileActor | null = null;
-	let previewFactor = 1;
+	let feedback: Feedback | null = null;
 
+	const animateFeedbackFx = (actor: TileActor, kind: Feedback, active: boolean) =>
+		animator.animateFx(
+			kind === "swap"
+				? {
+						actor,
+						channel: "swap-lift",
+						durationMs: 160,
+						toZ: active ? actor.size * 0.22 : 0,
+					}
+				: {
+						actor,
+						channel: "drop-target",
+						curve: {
+							kind: "spring",
+							bounce: 0,
+						},
+						durationMs: 260,
+						toFactor: active ? 1.08 : 1,
+					},
+		);
 	const setTargetFx = Effect.fn("MainDragPreview.setTargetFx")(function* (
 		target: TileActor | null,
-		factor = 1,
+		kind: Feedback | null = null,
 	) {
-		if (previewTarget === target && previewFactor === factor) return;
-		const previous = previewTarget;
+		if (previewTarget === target && feedback === kind) return;
+		if (previewTarget !== null && feedback !== null)
+			yield* animateFeedbackFx(previewTarget, feedback, false);
 		previewTarget = target;
-		previewFactor = factor;
-		if (previous !== target && previous !== null && !previous.closed) {
-			yield* animator.animateFx({
-				actor: previous,
-				channel: "drop-target",
-				curve: {
-					kind: "spring",
-					bounce: 0,
-				},
-				durationMs: 260,
-				toFactor: 1,
-			});
-		}
-		if (target !== null) {
-			yield* animator.animateFx({
-				actor: target,
-				channel: "drop-target",
-				curve: {
-					kind: "spring",
-					bounce: 0,
-				},
-				durationMs: 260,
-				toFactor: factor,
-			});
-		}
+		feedback = kind;
+		if (target !== null && kind !== null) yield* animateFeedbackFx(target, kind, true);
 	});
 	const projectTargetFx = Effect.fn("MainDragPreview.projectTargetFx")(function* (
 		drag: createMainDragPreviewFx.State,
 	) {
-		const factor = match(drag.previewKind)
-			.with(DropItemResultKind.Interaction, () => 1.08)
-			.with(
-				null,
-				DropItemResultKind.Ignored,
-				DropItemResultKind.Move,
-				DropItemResultKind.Reject,
-				DropItemResultKind.Swap,
-				() => 1,
-			)
-			.exhaustive();
+		const kind = drag.previewKind;
 		const actor =
-			factor !== 1 && drag.targetItem !== null
+			(kind === DropItemResultKind.Interaction || kind === DropItemResultKind.Swap) &&
+			drag.targetItem !== null
 				? (actorStore.actors.get(drag.targetItem.id) ?? null)
 				: null;
-		yield* setTargetFx(
-			actor !== null && actor !== drag.actor && !actor.closed ? actor : null,
-			factor,
-		);
+		if (
+			actor === null ||
+			actor === drag.actor ||
+			actor.closed ||
+			(yield* isSwapPendingFx(actor))
+		) {
+			yield* setTargetFx(null);
+		} else if (kind === "swap" || kind === "interaction") {
+			yield* setTargetFx(actor, kind);
+		}
 	});
 
 	const readCurrentSourceFx = Effect.fn("MainDragPreview.readCurrentSourceFx")(function* (
@@ -167,8 +170,36 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 
 	return {
 		clearTargetFx: setTargetFx(null),
-		detachTargetFx: Effect.fn("MainDragPreview.detachTargetFx")(function* (actor: TileActor) {
-			if (previewTarget === actor) previewTarget = null;
+		releaseTargetFx: Effect.fn("MainDragPreview.releaseTargetFx")(function* () {
+			if (feedback !== "swap" || previewTarget === null) {
+				yield* setTargetFx(null);
+				return undefined;
+			}
+			const target = previewTarget;
+			previewTarget = null;
+			feedback = null;
+			return target;
+		})(),
+		detachTargetFx: Effect.fn("MainDragPreview.detachTargetFx")(function* (
+			actor: TileActor,
+			preservePose = false,
+		) {
+			const lifted = previewTarget === actor && feedback === "swap";
+			if (previewTarget === actor) {
+				previewTarget = null;
+				feedback = null;
+			}
+			if (preservePose) yield* animator.cancelChannelFx(actor, "swap-lift");
+			else if (
+				lifted ||
+				(yield* animator.isChannelActiveFx(actor, "swap-lift")) ||
+				(yield* isSwapPendingFx(actor))
+			)
+				yield* animator.setFx({
+					actor,
+					channel: "swap-lift",
+					z: 0,
+				});
 			// A departing actor must not retain a partial hover response when its animations stop.
 			yield* animator.setFx({
 				actor,

@@ -43,11 +43,15 @@ export interface PresentationRuntime {
 	}) => Effect.Effect<void, never, never>;
 	readonly travelFx: (props: {
 		readonly actor: TileActor;
+		readonly swap?: boolean;
 		readonly onCompleteFn?: () => void;
 		readonly readTargetFn: () => PresentationRuntime.Target | null;
 		readonly target: PresentationRuntime.Target;
 	}) => Effect.Effect<void, never, never>;
-	readonly cancelActorFx: (actor: TileActor) => Effect.Effect<void, never, never>;
+	readonly cancelActorFx: (
+		actor: TileActor,
+		preservePose?: boolean,
+	) => Effect.Effect<void, never, never>;
 	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
 	readonly cancelAllFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;

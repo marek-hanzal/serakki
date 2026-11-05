@@ -13,7 +13,7 @@ import {
 	Raycaster,
 	ReplaceStencilOp,
 	Vector2,
-	type Object3D,
+	type Intersection,
 } from "three/webgpu";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -217,6 +217,24 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			const raycaster = new Raycaster(),
 				pointerNdc = new Vector2();
+			const hits: Intersection[] = [];
+			const readHitDistanceFn = (visual: ActorVisual) => {
+				hits.length = 0;
+				raycaster.intersectObject(visual.primary, false, hits);
+				const bounds = visual.alphaBounds;
+				for (const { distance, uv } of hits) {
+					if (bounds === undefined || uv === undefined) return distance;
+					const y = 1 - uv.y;
+					if (
+						uv.x >= bounds.left &&
+						uv.x <= bounds.right &&
+						y >= bounds.top &&
+						y <= bounds.bottom
+					)
+						return distance;
+				}
+				return Infinity;
+			};
 			const readHitActorFx = (pointer: { readonly x: number; readonly y: number }) =>
 				Effect.sync(() => {
 					if (closed) return null;
@@ -226,14 +244,9 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					);
 					application.scene.updateMatrixWorld(true);
 					raycaster.setFromCamera(pointerNdc, application.camera);
-					const meshes: Object3D[] = [];
-					const owners = new Map<
-						Object3D,
-						{
-							readonly actor: TileActor;
-							readonly visual: ActorVisual;
-						}
-					>();
+					const originZ = raycaster.ray.origin.z;
+					let nearestActor: TileActor | null = null;
+					let nearestDistance = Infinity;
 					for (const actor of actorStore.actors.values()) {
 						if (
 							actor.closed ||
@@ -243,38 +256,24 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							!actor.container.visible
 						)
 							continue;
-						for (const visual of actor.visuals)
+						// Keep the hit silhouette at its ground pose while the artwork dodges the pointer.
+						raycaster.ray.origin.z = originZ + actor.container.position.z;
+						for (const visual of actor.visuals) {
 							if (
-								visual.textureState === "ready" &&
-								visual.opacity > 0 &&
-								visual.container.visible &&
-								visual.primary.visible
-							) {
-								meshes.push(visual.primary);
-								owners.set(visual.primary, {
-									actor,
-									visual,
-								});
-							}
-					}
-					for (const hit of raycaster.intersectObjects(meshes, false)) {
-						const owner = owners.get(hit.object);
-						if (owner === undefined) continue;
-						const bounds = owner.visual.alphaBounds;
-						if (bounds !== undefined && hit.uv !== undefined) {
-							const x = hit.uv.x,
-								y = 1 - hit.uv.y;
-							if (
-								x < bounds.left ||
-								x > bounds.right ||
-								y < bounds.top ||
-								y > bounds.bottom
+								visual.textureState !== "ready" ||
+								visual.opacity <= 0 ||
+								!visual.container.visible ||
+								!visual.primary.visible
 							)
 								continue;
+							const distance = readHitDistanceFn(visual);
+							if (distance < nearestDistance) {
+								nearestActor = actor;
+								nearestDistance = distance;
+							}
 						}
-						return owner.actor;
 					}
-					return null;
+					return nearestActor;
 				});
 
 			const closeExitFx = yield* Effect.cached(
