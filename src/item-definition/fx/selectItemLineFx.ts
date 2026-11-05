@@ -4,13 +4,11 @@ import { Effect, Random } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
-/** Resolves the chosen Item capability's definition references before the shared selection. */
+/** Selects a ready recipe directly from the Item timer's pool. */
 export const selectItemLineFx = Effect.fnUntraced(function* ({
 	item,
 	type,
@@ -38,35 +36,19 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 		pool,
 		definitions: item.item,
 		candidates: item.item[type]?.lines ?? [],
-		readLineUidFn: ({ lineUid }) => lineUid,
+		readLineUidFn: ({ line }) => line.uid,
 		origin,
 		runtime,
 		subjectItemId: item.id,
 		subject: item,
 	});
-	const candidates: selectImmediateLineFx.Candidate[] = [];
-	for (const { lineUid, weight, available } of prepared.candidates) {
-		const line = readItemLineFn({
-			item: item.item,
-			lineUid,
-		});
-		if (line === undefined)
-			return yield* Effect.fail(
-				new LineNotFoundError({
-					itemId: item.id,
-					lineUid,
-				}),
-			);
-		candidates.push({
-			line,
-			weight,
-			available,
-			executionUid: readItemLineUseUidFn({
-				type,
-				uid: line.uid,
-			}),
-		});
-	}
+	const candidates = prepared.candidates.map((candidate) => ({
+		...candidate,
+		executionUid: readItemLineUseUidFn({
+			type,
+			uid: candidate.line.uid,
+		}),
+	}));
 	const selected = yield* selectImmediateLineFx({
 		definitions: item.item,
 		candidates,

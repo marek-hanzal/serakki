@@ -44,7 +44,7 @@ export const checkLineSelectionStatesFn = ({
 					readLineSelectionPoolUidFn({
 						type,
 					}),
-					resolveReferencesFn(timer.lines),
+					timer.lines.map(({ line }) => line.uid),
 				);
 		}
 		for (const reaction of definition.reactions ?? [])

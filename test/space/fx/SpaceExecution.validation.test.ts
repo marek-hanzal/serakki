@@ -43,28 +43,30 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 						],
 					},
 				],
-				lines: original.lines.map((line, index) =>
-					index === 1
-						? LineSchema.parse({
-								...line,
-								input: [
-									{
-										type: "counter",
-										target: {
-											type: "self",
-										},
-										counterUid: "energy",
-										cost: 1,
+				interval: {
+					...original.interval!,
+					lines: original.interval!.lines.map((candidate) => ({
+						...candidate,
+						line: LineSchema.parse({
+							...candidate.line,
+							input: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
 									},
-								],
-								outcome: tableFn([
-									{
-										type: "remove",
-									},
-								]),
-							})
-						: line,
-				),
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
+							outcome: tableFn([
+								{
+									type: "remove",
+								},
+							]),
+						}),
+					})),
+				},
 			};
 			const injected = {
 				...config,
@@ -103,8 +105,10 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 							expect.objectContaining({
 								reason: "unsupported-input",
 								definitionPath: [
+									"interval",
 									"lines",
-									1,
+									0,
+									"line",
 									"input",
 									0,
 									"target",
@@ -113,8 +117,10 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 							expect.objectContaining({
 								reason: "unsupported-outcome",
 								definitionPath: [
+									"interval",
 									"lines",
-									1,
+									0,
+									"line",
 									"outcome",
 									"sets",
 									0,
@@ -142,10 +148,9 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			yield* checkFx(
 				attemptImmediateLineFx({
 					definitions: invalid,
-					candidates: invalid.lines.slice(1, 2).map((line) => ({
-						line,
-						weight: 1,
-						executionUid: line.uid,
+					candidates: invalid.interval.lines.map((candidate) => ({
+						...candidate,
+						executionUid: candidate.line.uid,
 					})),
 					origin: readSpaceExecutionOriginFn({
 						definition: invalid,

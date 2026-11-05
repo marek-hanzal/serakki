@@ -257,27 +257,20 @@ describe("validateItemLineUidsFn", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "line:plank",
+						line: createLine({
+							uid: "line:plank",
+						}),
 						weight: 1,
 					},
 					{
-						lineUid: "line:beam",
+						line: createLine({
+							uid: "line:beam",
+						}),
 						weight: 3,
 					},
 				],
 			},
-			lines: [
-				{
-					...createLine({
-						uid: "line:plank",
-					}),
-				},
-				{
-					...createLine({
-						uid: "line:beam",
-					}),
-				},
-			],
+			lines: [],
 		});
 		const result = await Effect.runPromise(
 			compileGameSourceFx(

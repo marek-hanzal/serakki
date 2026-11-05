@@ -120,7 +120,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 						type: "reaction",
 						uid: "r1",
 					}),
-					lineUid: "a",
+					lineUid: "reaction:a",
 					unlockConditionUid: "permit",
 				},
 			});
@@ -137,7 +137,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 			expect(retried.runtime.items[0].counters?.count.value).toBe(1);
 			expect(Object.values(retried.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
 				{
-					lineUid: "b",
+					lineUid: "reaction:b",
 					unlockConditionUid: "condition:nighttime",
 				},
 			]);

@@ -195,7 +195,10 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "replace",
 			section: "interval.lines",
 			value: {
-				lineUid: "pulse",
+				line: {
+					...original!.lines[0],
+					uid: "pulse:interval",
+				},
 				weight: 3,
 			},
 		},
@@ -208,7 +211,10 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "create",
 			section: "lifetime.lines",
 			value: {
-				lineUid: "pulse",
+				line: {
+					...original!.lines[0],
+					uid: "pulse:lifetime",
+				},
 				weight: 4,
 			},
 		},
@@ -236,7 +242,9 @@ it("admits forward local references and removes bindings plus definitions in one
 			intervalMs: 2000,
 			lines: [
 				{
-					lineUid: "pulse",
+					line: {
+						uid: "pulse:interval",
+					},
 					weight: 3,
 				},
 			],
@@ -245,7 +253,9 @@ it("admits forward local references and removes bindings plus definitions in one
 			durationMs: 4000,
 			lines: [
 				{
-					lineUid: "pulse",
+					line: {
+						uid: "pulse:lifetime",
+					},
 					weight: 4,
 				},
 			],
@@ -297,7 +307,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			{
 				operation: "delete",
 				section: "interval.lines",
-				uid: "pulse",
+				uid: "pulse:interval",
 			},
 			{
 				operation: "clear",

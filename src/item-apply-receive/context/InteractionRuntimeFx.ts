@@ -28,7 +28,6 @@ import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError
 import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
-import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
@@ -69,7 +68,6 @@ export type InteractionRuntimeError =
 	| ItemStatefulError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
-	| LineNotFoundError
 	| ItemLineUseNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError

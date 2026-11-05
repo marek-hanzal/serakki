@@ -52597,36 +52597,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "b34ff749-26db-4d9a-acfd-f51c653c2d61",
+							"line": {
+								"uid": "b34ff749-26db-4d9a-acfd-f51c653c2d61",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "u2s8wjop7sy5md8imn14d3ws",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b34ff749-26db-4d9a-acfd-f51c653c2d61",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "u2s8wjop7sy5md8imn14d3ws",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"a1hu51cjmu8yl8nokvuwcl18": {
 				"uid": "a1hu51cjmu8yl8nokvuwcl18",
@@ -53483,27 +53481,25 @@
 					"intervalMs": 1800,
 					"lines": [
 						{
-							"lineUid": "bmzamgoumcqfsz2zajy9tk84",
+							"line": {
+								"uid": "bmzamgoumcqfsz2zajy9tk84",
+								"title": "Hop To Reception",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "bmzamgoumcqfsz2zajy9tk84",
-						"title": "Hop To Reception",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"a8k60mog1be37jr3fnxmzf0a": {
 				"uid": "a8k60mog1be37jr3fnxmzf0a",
@@ -53550,7 +53546,19 @@
 					"durationMs": 900000,
 					"lines": [
 						{
-							"lineUid": "e8b520d7-e657-4a3f-b4fe-be6c34338697",
+							"line": {
+								"uid": "e8b520d7-e657-4a3f-b4fe-be6c34338697",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -53559,52 +53567,37 @@
 					"intervalMs": 180000,
 					"lines": [
 						{
-							"lineUid": "l3rp8n6uyviprbto3qr1u5ze",
+							"line": {
+								"uid": "l3rp8n6uyviprbto3qr1u5ze",
+								"title": "Corruption",
+								"description": "You deserve it",
+								"input": [],
+								"outcome": {
+									"type": "roll",
+									"roll": [
+										{
+											"chance": 0.5,
+											"outcome": [
+												{
+													"type": "item",
+													"placement": "drop",
+													"subject": "item",
+													"itemUid": "ac8vdqdycvqrh429oez74bbh",
+													"quantity": {
+														"min": 2,
+														"max": 2
+													}
+												}
+											]
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "l3rp8n6uyviprbto3qr1u5ze",
-						"title": "Corruption",
-						"description": "You deserve it",
-						"input": [],
-						"outcome": {
-							"type": "roll",
-							"roll": [
-								{
-									"chance": 0.5,
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ac8vdqdycvqrh429oez74bbh",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										}
-									]
-								}
-							]
-						}
-					},
-					{
-						"uid": "e8b520d7-e657-4a3f-b4fe-be6c34338697",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"acb8k65dwzx64wsj5qwr8k4n": {
 				"uid": "acb8k65dwzx64wsj5qwr8k4n",
@@ -54193,45 +54186,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "jteycdxgu6c70k07tmc707pe",
+							"line": {
+								"uid": "jteycdxgu6c70k07tmc707pe",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "l3f6h2x0e8n4k5c7b2c2tb1d",
+							"line": {
+								"uid": "l3f6h2x0e8n4k5c7b2c2tb1d",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "jteycdxgu6c70k07tmc707pe",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "l3f6h2x0e8n4k5c7b2c2tb1d",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ael4yrdwu2duf8knnjp2rott": {
 				"uid": "ael4yrdwu2duf8knnjp2rott",
@@ -55687,45 +55677,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "gxpyyie48kw9flqmeyz83q9d",
+							"line": {
+								"uid": "gxpyyie48kw9flqmeyz83q9d",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "or4sjiay8oppp3dez4bpixkq",
+							"line": {
+								"uid": "or4sjiay8oppp3dez4bpixkq",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "gxpyyie48kw9flqmeyz83q9d",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "or4sjiay8oppp3dez4bpixkq",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"aqnntcj7ul3ny14prf4jnmo0": {
 				"uid": "aqnntcj7ul3ny14prf4jnmo0",
@@ -56027,26 +56014,24 @@
 					"intervalMs": 2100,
 					"lines": [
 						{
-							"lineUid": "z6y7f0md1215wax8j7gpclte",
+							"line": {
+								"uid": "z6y7f0md1215wax8j7gpclte",
+								"title": "Wander",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "z6y7f0md1215wax8j7gpclte",
-						"title": "Wander",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"at95z9mo4049r1lliifqf0ux": {
 				"uid": "at95z9mo4049r1lliifqf0ux",
@@ -56111,7 +56096,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
+							"line": {
+								"uid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
+								"title": "Scorched By The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ei0hrunlod4sq3a6rvwdyoxq",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -56145,31 +56152,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
-						"title": "Scorched By The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ei0hrunlod4sq3a6rvwdyoxq",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"av9uq0om3sasctplq3dd3le9": {
 				"uid": "av9uq0om3sasctplq3dd3le9",
@@ -56187,36 +56170,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "55f2f86f-df47-49b0-8125-9ed1cbb36879",
+							"line": {
+								"uid": "55f2f86f-df47-49b0-8125-9ed1cbb36879",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "egf37xymbw2fgbuz36zdqgvl",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "55f2f86f-df47-49b0-8125-9ed1cbb36879",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "egf37xymbw2fgbuz36zdqgvl",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"azmpkp73cenxbd99mk0ti31s": {
 				"uid": "azmpkp73cenxbd99mk0ti31s",
@@ -56663,27 +56644,25 @@
 					"intervalMs": 1000,
 					"lines": [
 						{
-							"lineUid": "kq89cwfs75owi1g4bsm4gx1s",
+							"line": {
+								"uid": "kq89cwfs75owi1g4bsm4gx1s",
+								"title": "Hop With The Bouquet",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "kq89cwfs75owi1g4bsm4gx1s",
-						"title": "Hop With The Bouquet",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"b54m10bpto2i8hsmwoglsh92": {
 				"uid": "b54m10bpto2i8hsmwoglsh92",
@@ -56988,36 +56967,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "1de699bc-465a-466b-8cd0-41fb3ff0d2e9",
+							"line": {
+								"uid": "1de699bc-465a-466b-8cd0-41fb3ff0d2e9",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "1de699bc-465a-466b-8cd0-41fb3ff0d2e9",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"bf123q9f11h0njhac2d7fmom": {
 				"uid": "bf123q9f11h0njhac2d7fmom",
@@ -57082,46 +57059,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "vf1zawn6k4l6nzivgmohsf0c",
+							"line": {
+								"uid": "vf1zawn6k4l6nzivgmohsf0c",
+								"title": "Finish Yellow Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "tspbgtxixv4e9v6xmafgkifw",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "vf1zawn6k4l6nzivgmohsf0c",
-						"title": "Finish Yellow Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "tspbgtxixv4e9v6xmafgkifw",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"bkpd9o8sjzr2naiql7fawnsu": {
 				"uid": "bkpd9o8sjzr2naiql7fawnsu",
@@ -57388,7 +57363,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
+							"line": {
+								"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -57397,58 +57394,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "wn3zuryxsl0ugghm7ztrkstn",
+							"line": {
+								"uid": "wn3zuryxsl0ugghm7ztrkstn",
+								"title": "Toddle Around",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "34a6832e3eb131309f8b1811",
+							"line": {
+								"uid": "34a6832e3eb131309f8b1811",
+								"title": "Enjoy the Garden",
+								"input": []
+							},
 							"weight": 15
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "wn3zuryxsl0ugghm7ztrkstn",
-						"title": "Toddle Around",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "34a6832e3eb131309f8b1811",
-						"title": "Enjoy the Garden",
-						"input": []
-					},
-					{
-						"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"blonqufh4804i2z3eafi8jel": {
 				"uid": "blonqufh4804i2z3eafi8jel",
@@ -57527,7 +57498,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "r9h4zufzrhvqtalr9acz1qov",
+							"line": {
+								"uid": "r9h4zufzrhvqtalr9acz1qov",
+								"title": "Slide Closed In Place",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "c0wtfkd3pxuiyx7j26v3nm09",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -57561,31 +57554,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "r9h4zufzrhvqtalr9acz1qov",
-						"title": "Slide Closed In Place",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "c0wtfkd3pxuiyx7j26v3nm09",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"bn7yyx7d7jvcj92scsy1hn0d": {
 				"uid": "bn7yyx7d7jvcj92scsy1hn0d",
@@ -58025,36 +57994,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "k7k205oi41eu58euiwtefttd",
+							"line": {
+								"uid": "k7k205oi41eu58euiwtefttd",
+								"title": "Slide Open In Place",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "bm58jst70kkbs7zjs5h0e784",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "k7k205oi41eu58euiwtefttd",
-						"title": "Slide Open In Place",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "bm58jst70kkbs7zjs5h0e784",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"c1zmjupx0v41vowk6jjm9230": {
 				"uid": "c1zmjupx0v41vowk6jjm9230",
@@ -58267,26 +58234,24 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "32a67ec5-86cd-4a9f-9656-ab842965dbe5",
+							"line": {
+								"uid": "32a67ec5-86cd-4a9f-9656-ab842965dbe5",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "32a67ec5-86cd-4a9f-9656-ab842965dbe5",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"c8tyy6opzgn0f43xbm4ogxb4": {
 				"uid": "c8tyy6opzgn0f43xbm4ogxb4",
@@ -58798,7 +58763,30 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "yj78tmnqe8ohqedpeajymml1",
+							"line": {
+								"uid": "yj78tmnqe8ohqedpeajymml1",
+								"title": "Laugh At The Gargoyle Here",
+								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -58807,51 +58795,25 @@
 					"intervalMs": 4000,
 					"lines": [
 						{
-							"lineUid": "hcporterdrift1791303490573",
+							"line": {
+								"uid": "hcporterdrift1791303490573",
+								"title": "Haunt The Vestibule",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "b94efa09-dfab-5735-8601-afcd21ed2a63"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "hcporterdrift1791303490573",
-						"title": "Haunt The Vestibule",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "yj78tmnqe8ohqedpeajymml1",
-						"title": "Laugh At The Gargoyle Here",
-						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ci5ksjwmemsprkjymxpshcpp": {
 				"uid": "ci5ksjwmemsprkjymxpshcpp",
@@ -58883,35 +58845,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "x5uyry4989qsfd1k5u7n5uce",
+							"line": {
+								"uid": "x5uyry4989qsfd1k5u7n5uce",
+								"title": "Wander Around",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "moiiu6x8cinv3n660ebdn24o",
+							"line": {
+								"uid": "moiiu6x8cinv3n660ebdn24o",
+								"title": "Admire The Embers",
+								"input": []
+							},
 							"weight": 20
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "x5uyry4989qsfd1k5u7n5uce",
-						"title": "Wander Around",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "moiiu6x8cinv3n660ebdn24o",
-						"title": "Admire The Embers",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"cja8zrniyjg1y9t6t3eop9jm": {
 				"uid": "cja8zrniyjg1y9t6t3eop9jm",
@@ -60560,18 +60519,16 @@
 					"intervalMs": 15000,
 					"lines": [
 						{
-							"lineUid": "hi3xyngkif2pbtv22ktpkk60",
+							"line": {
+								"uid": "hi3xyngkif2pbtv22ktpkk60",
+								"title": "Hold The Starlight",
+								"input": []
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "hi3xyngkif2pbtv22ktpkk60",
-						"title": "Hold The Starlight",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"d4oujala00guptfz5rqd75db": {
 				"uid": "d4oujala00guptfz5rqd75db",
@@ -60623,36 +60580,34 @@
 					"durationMs": 300000,
 					"lines": [
 						{
-							"lineUid": "yjeb6zqhf6ma2t07pjrwxfpu",
+							"line": {
+								"uid": "yjeb6zqhf6ma2t07pjrwxfpu",
+								"title": "The Candles Burn Out",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "znonuex9nhzo9jqlbu1w4udq",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "yjeb6zqhf6ma2t07pjrwxfpu",
-						"title": "The Candles Burn Out",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "znonuex9nhzo9jqlbu1w4udq",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"d7brgj8kx7gdejtb9xo19c9n": {
 				"uid": "d7brgj8kx7gdejtb9xo19c9n",
@@ -60745,36 +60700,34 @@
 					"durationMs": 300000,
 					"lines": [
 						{
-							"lineUid": "309232eb-00cc-42c9-b21e-2babe8476698",
+							"line": {
+								"uid": "309232eb-00cc-42c9-b21e-2babe8476698",
+								"title": "Scorched By The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "fd57t42nxlf5sjixvt61zgkw",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "309232eb-00cc-42c9-b21e-2babe8476698",
-						"title": "Scorched By The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "fd57t42nxlf5sjixvt61zgkw",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"dfmjvl9jxalun69niugexabk": {
 				"uid": "dfmjvl9jxalun69niugexabk",
@@ -60951,46 +60904,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "t9pg38qhmr1vruqsgwinuuo3",
+							"line": {
+								"uid": "t9pg38qhmr1vruqsgwinuuo3",
+								"title": "Finish Purple Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "f8bln0pp0x2so9c2hc8f3v3w",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "t9pg38qhmr1vruqsgwinuuo3",
-						"title": "Finish Purple Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "f8bln0pp0x2so9c2hc8f3v3w",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"djk61p51hmr1p93h07wb6968": {
 				"uid": "djk61p51hmr1p93h07wb6968",
@@ -61441,36 +61392,34 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "qas3ohyfpne0qcjun8nbzz20",
+							"line": {
+								"uid": "qas3ohyfpne0qcjun8nbzz20",
+								"title": "Jump Off",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "oli70x83yd4f4t7c5abu1m9v",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "qas3ohyfpne0qcjun8nbzz20",
-						"title": "Jump Off",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "oli70x83yd4f4t7c5abu1m9v",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"e243idyaayy6jdkzgbvj848i": {
 				"uid": "e243idyaayy6jdkzgbvj848i",
@@ -61789,36 +61738,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "tuh1acwca7pczjlersikiu0v",
+							"line": {
+								"uid": "tuh1acwca7pczjlersikiu0v",
+								"title": "Wake To The Nightlight",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "aez20jwcugfcfxzg6e95llja",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "tuh1acwca7pczjlersikiu0v",
-						"title": "Wake To The Nightlight",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "aez20jwcugfcfxzg6e95llja",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"e43u38eh7xolz8izm4u0uge9": {
 				"uid": "e43u38eh7xolz8izm4u0uge9",
@@ -62279,7 +62226,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "1588b282-d385-4f40-a962-b07c785b133b",
+							"line": {
+								"uid": "1588b282-d385-4f40-a962-b07c785b133b",
+								"title": "Stop Laughing",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "sfmybw9fccsej21856u3rz1x",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -62288,50 +62257,25 @@
 					"intervalMs": 4000,
 					"lines": [
 						{
-							"lineUid": "g7xdibw9vwmknepyp0gkpg0v",
+							"line": {
+								"uid": "g7xdibw9vwmknepyp0gkpg0v",
+								"title": "Haunt The Vestibule",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "24be3989-d125-5fcb-89a0-04f71f50a183"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "1588b282-d385-4f40-a962-b07c785b133b",
-						"title": "Stop Laughing",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "sfmybw9fccsej21856u3rz1x",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "g7xdibw9vwmknepyp0gkpg0v",
-						"title": "Haunt The Vestibule",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"e4du6r9fd0iwylhhp3itvvo2": {
 				"uid": "e4du6r9fd0iwylhhp3itvvo2",
@@ -62517,46 +62461,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "rrm7v1syr4t3psr6wrvdojgv",
+							"line": {
+								"uid": "rrm7v1syr4t3psr6wrvdojgv",
+								"title": "Finish Cyan Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "z08fso8q9z1bcipm8yrsib57",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "rrm7v1syr4t3psr6wrvdojgv",
-						"title": "Finish Cyan Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "z08fso8q9z1bcipm8yrsib57",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"e9h68shsjlncc2veti2p63z7": {
 				"uid": "e9h68shsjlncc2veti2p63z7",
@@ -63189,45 +63131,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "cviqufanmm2hev0epvj4h9pj",
+							"line": {
+								"uid": "cviqufanmm2hev0epvj4h9pj",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "ah8hiruxrppgpcenjqhbd2go",
+							"line": {
+								"uid": "ah8hiruxrppgpcenjqhbd2go",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "cviqufanmm2hev0epvj4h9pj",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "ah8hiruxrppgpcenjqhbd2go",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"egf37xymbw2fgbuz36zdqgvl": {
 				"uid": "egf37xymbw2fgbuz36zdqgvl",
@@ -63453,36 +63392,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "80fe9775-c842-4219-a71e-a16ca05db0bf",
+							"line": {
+								"uid": "80fe9775-c842-4219-a71e-a16ca05db0bf",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "at95z9mo4049r1lliifqf0ux",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "80fe9775-c842-4219-a71e-a16ca05db0bf",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "at95z9mo4049r1lliifqf0ux",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"eox0bfhdplbiyyhdtm5cu59c": {
 				"uid": "eox0bfhdplbiyyhdtm5cu59c",
@@ -63895,7 +63832,39 @@
 					"durationMs": 6000,
 					"lines": [
 						{
-							"lineUid": "i5ygmut1klkwkt7sskue177m",
+							"line": {
+								"uid": "i5ygmut1klkwkt7sskue177m",
+								"title": "Throw Stone",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "oli70x83yd4f4t7c5abu1m9v",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "random",
+											"subject": "item",
+											"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -63904,83 +63873,48 @@
 					"intervalMs": 3000,
 					"lines": [
 						{
-							"lineUid": "o8csf56xdilw63shzvzk9xit",
+							"line": {
+								"uid": "o8csf56xdilw63shzvzk9xit",
+								"title": "Hop Around",
+								"input": [],
+								"outcome": {
+									"type": "roll-set",
+									"sets": [
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 70
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 25
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 5
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "o8csf56xdilw63shzvzk9xit",
-						"title": "Hop Around",
-						"input": [],
-						"outcome": {
-							"type": "roll-set",
-							"sets": [
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 70
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 25
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 5
-								}
-							]
-						}
-					},
-					{
-						"uid": "i5ygmut1klkwkt7sskue177m",
-						"title": "Throw Stone",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "oli70x83yd4f4t7c5abu1m9v",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "random",
-									"subject": "item",
-									"itemUid": "fnlr8b78q85rtg38z9uh89wb",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"exf9niinqvdb9gox8v48orx4": {
 				"uid": "exf9niinqvdb9gox8v48orx4",
@@ -64616,7 +64550,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "nxqko5mapi05af8nexkcdt68",
+							"line": {
+								"uid": "nxqko5mapi05af8nexkcdt68",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -64625,58 +64581,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "b4j13vm6053m5bhlt4zv1407",
+							"line": {
+								"uid": "b4j13vm6053m5bhlt4zv1407",
+								"title": "Look For A Shower",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "upaivroisu5ze7alhkjedmyg",
+							"line": {
+								"uid": "upaivroisu5ze7alhkjedmyg",
+								"title": "Glare At The Mess",
+								"input": []
+							},
 							"weight": 20
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b4j13vm6053m5bhlt4zv1407",
-						"title": "Look For A Shower",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "upaivroisu5ze7alhkjedmyg",
-						"title": "Glare At The Mess",
-						"input": []
-					},
-					{
-						"uid": "nxqko5mapi05af8nexkcdt68",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"fa31d4zg0w334lq0o3utsdi6": {
 				"uid": "fa31d4zg0w334lq0o3utsdi6",
@@ -64862,7 +64792,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "0114ee53-c53d-40fe-a652-80ca8f805a69",
+							"line": {
+								"uid": "0114ee53-c53d-40fe-a652-80ca8f805a69",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "eic312e1hhsb7g1e58cnvdpi",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -64871,41 +64823,16 @@
 					"intervalMs": 30000,
 					"lines": [
 						{
-							"lineUid": "x7ih0wydtans4mcadogypwr1",
+							"line": {
+								"uid": "x7ih0wydtans4mcadogypwr1",
+								"title": "Keep Snoozing",
+								"input": []
+							},
 							"weight": 97
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "0114ee53-c53d-40fe-a652-80ca8f805a69",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "eic312e1hhsb7g1e58cnvdpi",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "x7ih0wydtans4mcadogypwr1",
-						"title": "Keep Snoozing",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"fe25kyt448lzwkj63qu2e2ct": {
 				"uid": "fe25kyt448lzwkj63qu2e2ct",
@@ -66973,45 +66900,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "c6nevwyc99n9u011hj2i43zb",
+							"line": {
+								"uid": "c6nevwyc99n9u011hj2i43zb",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "o0jxgdgrqepxquu7c8igdglz",
+							"line": {
+								"uid": "o0jxgdgrqepxquu7c8igdglz",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "c6nevwyc99n9u011hj2i43zb",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "o0jxgdgrqepxquu7c8igdglz",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"fvhsxc1kh39b8vkm1n9mps5w": {
 				"uid": "fvhsxc1kh39b8vkm1n9mps5w",
@@ -67529,36 +67453,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "uzgnqf57jg8a0m4a3yuao484",
+							"line": {
+								"uid": "uzgnqf57jg8a0m4a3yuao484",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "uzgnqf57jg8a0m4a3yuao484",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"gh9r7l0tcrlhbtubsjv31z1s": {
 				"uid": "gh9r7l0tcrlhbtubsjv31z1s",
@@ -67576,7 +67498,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "b0c9bdc0-6b9e-40a9-8d94-a885c641e327",
+							"line": {
+								"uid": "b0c9bdc0-6b9e-40a9-8d94-a885c641e327",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vlb7bq62jnn34nacugeo1whs",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -67585,41 +67529,16 @@
 					"intervalMs": 30000,
 					"lines": [
 						{
-							"lineUid": "q9gwia21zjj0yrp6xk1s27zp",
+							"line": {
+								"uid": "q9gwia21zjj0yrp6xk1s27zp",
+								"title": "Keep Snoozing",
+								"input": []
+							},
 							"weight": 97
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b0c9bdc0-6b9e-40a9-8d94-a885c641e327",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vlb7bq62jnn34nacugeo1whs",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "q9gwia21zjj0yrp6xk1s27zp",
-						"title": "Keep Snoozing",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"gi4n3yjkrqpvq80j8njwvdmm": {
 				"uid": "gi4n3yjkrqpvq80j8njwvdmm",
@@ -69284,36 +69203,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "ea5b058f-fbbe-4b83-9939-39121df1be2c",
+							"line": {
+								"uid": "ea5b058f-fbbe-4b83-9939-39121df1be2c",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ca4v4son9l383twkq1uurr6k",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ea5b058f-fbbe-4b83-9939-39121df1be2c",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ca4v4son9l383twkq1uurr6k",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"h3r1zjq02rwehh4mykbnkmq4": {
 				"uid": "h3r1zjq02rwehh4mykbnkmq4",
@@ -69513,46 +69430,44 @@
 					"durationMs": 5000,
 					"lines": [
 						{
-							"lineUid": "x9x0epvltb9zhl3hgga754j8",
+							"line": {
+								"uid": "x9x0epvltb9zhl3hgga754j8",
+								"title": "Hop Out Of The Crate",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cp9ljb89klnl27ycgni4gnxi",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "x9x0epvltb9zhl3hgga754j8",
-						"title": "Hop Out Of The Crate",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cp9ljb89klnl27ycgni4gnxi",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"h8tdidx6jsaxmvbavgeyh69k": {
 				"uid": "h8tdidx6jsaxmvbavgeyh69k",
@@ -70069,36 +69984,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "2329b537-6a50-4372-a9d1-bad47fadbd4b",
+							"line": {
+								"uid": "2329b537-6a50-4372-a9d1-bad47fadbd4b",
+								"title": "Scorched By The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ox92zpksrjdk81jcrv6za16n",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "2329b537-6a50-4372-a9d1-bad47fadbd4b",
-						"title": "Scorched By The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ox92zpksrjdk81jcrv6za16n",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"hr8p0fx87k74vpru36vb5re3": {
 				"uid": "hr8p0fx87k74vpru36vb5re3",
@@ -70541,7 +70454,26 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "833ec183-9ef1-4448-aad4-c06c635d1234",
+							"line": {
+								"uid": "833ec183-9ef1-4448-aad4-c06c635d1234",
+								"title": "Hunt an Apple",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move",
+											"target": {
+												"type": "item",
+												"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+											}
+										},
+										{
+											"type": "lock"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "5f71c3ad-6a26-4e67-a099-91a70557830f"
 						}
@@ -70580,28 +70512,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "833ec183-9ef1-4448-aad4-c06c635d1234",
-						"title": "Hunt an Apple",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move",
-									"target": {
-										"type": "item",
-										"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
-									}
-								},
-								{
-									"type": "lock"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"hrrj5g8k7g7gev7cvtm28g4h": {
 				"uid": "hrrj5g8k7g7gev7cvtm28g4h",
@@ -70872,7 +70783,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "768027e9-2731-4ddc-9ca4-de8f9bd6500c",
+							"line": {
+								"uid": "768027e9-2731-4ddc-9ca4-de8f9bd6500c",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -70881,41 +70814,16 @@
 					"intervalMs": 30000,
 					"lines": [
 						{
-							"lineUid": "vaq1qrfp07djbo9ewx1mircp",
+							"line": {
+								"uid": "vaq1qrfp07djbo9ewx1mircp",
+								"title": "Keep Snoozing",
+								"input": []
+							},
 							"weight": 97
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "768027e9-2731-4ddc-9ca4-de8f9bd6500c",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "vaq1qrfp07djbo9ewx1mircp",
-						"title": "Keep Snoozing",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"i6cwht1z57kzuhfn79dqtzzf": {
 				"uid": "i6cwht1z57kzuhfn79dqtzzf",
@@ -71654,27 +71562,25 @@
 					"intervalMs": 1000,
 					"lines": [
 						{
-							"lineUid": "zypqsf3kfp0k9lwxkq9u694t",
+							"line": {
+								"uid": "zypqsf3kfp0k9lwxkq9u694t",
+								"title": "Hop With The Bouquet",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "945fa725-8b8a-5a13-b36b-e8e9b28d4e88"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "zypqsf3kfp0k9lwxkq9u694t",
-						"title": "Hop With The Bouquet",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ic7wolywej890rccqr55s1k4": {
 				"uid": "ic7wolywej890rccqr55s1k4",
@@ -71692,36 +71598,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
+							"line": {
+								"uid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "k66vbs56cq7u9qsmffssmfri",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "k66vbs56cq7u9qsmffssmfri",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"iccd80sqdxg9fifm8lwprdfn": {
 				"uid": "iccd80sqdxg9fifm8lwprdfn",
@@ -72158,7 +72062,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "jtjmpdct6ktlh3rsqkv8ts0y",
+							"line": {
+								"uid": "jtjmpdct6ktlh3rsqkv8ts0y",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -72167,58 +72093,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "pqjvmym3jxezjqrbsz0bv5ly",
+							"line": {
+								"uid": "pqjvmym3jxezjqrbsz0bv5ly",
+								"title": "Look For A Shower",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "hqjx47nvmp4l24i94p8ku5xe",
+							"line": {
+								"uid": "hqjx47nvmp4l24i94p8ku5xe",
+								"title": "Glare At The Mess",
+								"input": []
+							},
 							"weight": 20
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "pqjvmym3jxezjqrbsz0bv5ly",
-						"title": "Look For A Shower",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "hqjx47nvmp4l24i94p8ku5xe",
-						"title": "Glare At The Mess",
-						"input": []
-					},
-					{
-						"uid": "jtjmpdct6ktlh3rsqkv8ts0y",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"im1d496nd0ckfh7audexats8": {
 				"uid": "im1d496nd0ckfh7audexats8",
@@ -75271,26 +75171,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "59389aa7-4faf-443d-a956-59b72039a62d",
+							"line": {
+								"uid": "59389aa7-4faf-443d-a956-59b72039a62d",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "59389aa7-4faf-443d-a956-59b72039a62d",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"iugg6f8yxl3cya5mrya5f34a": {
 				"uid": "iugg6f8yxl3cya5mrya5f34a",
@@ -75761,36 +75659,34 @@
 					"durationMs": 12000,
 					"lines": [
 						{
-							"lineUid": "rw3ovux9x9g8cs48yggrxmzz",
+							"line": {
+								"uid": "rw3ovux9x9g8cs48yggrxmzz",
+								"title": "Go Back To Sleep",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "a4lh0toimaca2vaa90s3aa5n",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "rw3ovux9x9g8cs48yggrxmzz",
-						"title": "Go Back To Sleep",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "a4lh0toimaca2vaa90s3aa5n",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"je6nlz69j9i0l0zqlqnjyc3q": {
 				"uid": "je6nlz69j9i0l0zqlqnjyc3q",
@@ -76110,46 +76006,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "jue9jylvtm3t7htvjf6iubb7",
+							"line": {
+								"uid": "jue9jylvtm3t7htvjf6iubb7",
+								"title": "Finish Red Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kgmj3qfs8rcfkdm7tom1z5fk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "jue9jylvtm3t7htvjf6iubb7",
-						"title": "Finish Red Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kgmj3qfs8rcfkdm7tom1z5fk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"jq36xuth648enyytn2s3gfxo": {
 				"uid": "jq36xuth648enyytn2s3gfxo",
@@ -76167,36 +76061,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "v0f4cna52jlwcyes3g5dr1pz",
+							"line": {
+								"uid": "v0f4cna52jlwcyes3g5dr1pz",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "v0f4cna52jlwcyes3g5dr1pz",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"jqdx2ous07lj9wny51zw99rh": {
 				"uid": "jqdx2ous07lj9wny51zw99rh",
@@ -76697,26 +76589,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "a280788c-5109-4aa9-b049-b9aef9c1b016",
+							"line": {
+								"uid": "a280788c-5109-4aa9-b049-b9aef9c1b016",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "a280788c-5109-4aa9-b049-b9aef9c1b016",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"jtuwg8oten9lcv1ack2kf3ys": {
 				"uid": "jtuwg8oten9lcv1ack2kf3ys",
@@ -77214,26 +77104,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "81f27cff-23b5-45de-863d-7815b6d99035",
+							"line": {
+								"uid": "81f27cff-23b5-45de-863d-7815b6d99035",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "81f27cff-23b5-45de-863d-7815b6d99035",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"k0na3dlewknf7d64bcuy7vs2": {
 				"uid": "k0na3dlewknf7d64bcuy7vs2",
@@ -77319,26 +77207,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "c5181a6f-8a00-480e-9d0b-72d38e6cbbc8",
+							"line": {
+								"uid": "c5181a6f-8a00-480e-9d0b-72d38e6cbbc8",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "c5181a6f-8a00-480e-9d0b-72d38e6cbbc8",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"k3zy1xw72gr9koj03wuurait": {
 				"uid": "k3zy1xw72gr9koj03wuurait",
@@ -77432,7 +77318,19 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "63f27cee-526c-4a9a-b223-00b53a0d8c77",
+							"line": {
+								"uid": "63f27cee-526c-4a9a-b223-00b53a0d8c77",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -77441,52 +77339,37 @@
 					"intervalMs": 1500,
 					"lines": [
 						{
-							"lineUid": "cnltp2uc90jo4w4ppluvb83i",
+							"line": {
+								"uid": "cnltp2uc90jo4w4ppluvb83i",
+								"title": "Wander Around",
+								"input": [],
+								"outcome": {
+									"type": "roll",
+									"roll": [
+										{
+											"chance": 1,
+											"outcome": [
+												{
+													"type": "move"
+												}
+											]
+										},
+										{
+											"chance": 0.5,
+											"outcome": [
+												{
+													"type": "move"
+												}
+											]
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "cnltp2uc90jo4w4ppluvb83i",
-						"title": "Wander Around",
-						"input": [],
-						"outcome": {
-							"type": "roll",
-							"roll": [
-								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "move"
-										}
-									]
-								},
-								{
-									"chance": 0.5,
-									"outcome": [
-										{
-											"type": "move"
-										}
-									]
-								}
-							]
-						}
-					},
-					{
-						"uid": "63f27cee-526c-4a9a-b223-00b53a0d8c77",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"k66vbs56cq7u9qsmffssmfri": {
 				"uid": "k66vbs56cq7u9qsmffssmfri",
@@ -77942,26 +77825,24 @@
 					"intervalMs": 1800,
 					"lines": [
 						{
-							"lineUid": "b29ga9e0y112as14ab8emeby",
+							"line": {
+								"uid": "b29ga9e0y112as14ab8emeby",
+								"title": "Find The Socks Urn",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b29ga9e0y112as14ab8emeby",
-						"title": "Find The Socks Urn",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"kddoim5y7kk40kqiyjjnmb6q": {
 				"uid": "kddoim5y7kk40kqiyjjnmb6q",
@@ -78007,36 +77888,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "t4kxt3261zqt8gh5lw32wi6j",
+							"line": {
+								"uid": "t4kxt3261zqt8gh5lw32wi6j",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "t4kxt3261zqt8gh5lw32wi6j",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"kflup7b54l081rc4q4ibolls": {
 				"uid": "kflup7b54l081rc4q4ibolls",
@@ -78195,75 +78074,73 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "o9th84ovbqm6fs8kdll62ae9",
+							"line": {
+								"uid": "o9th84ovbqm6fs8kdll62ae9",
+								"title": "Burn to Remains",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "jqdx2ous07lj9wny51zw99rh",
+											"quantity": {
+												"min": 3,
+												"max": 3
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vk3npczykm7kes9ixza7ddbc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ac8vdqdycvqrh429oez74bbh",
+											"quantity": {
+												"min": 8,
+												"max": 8
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+											},
+											"subject": "item",
+											"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 3,
+												"y": 2
+											},
+											"available": "467692bd-422a-513f-97bd-bce90afc03af"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "o9th84ovbqm6fs8kdll62ae9",
-						"title": "Burn to Remains",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "jqdx2ous07lj9wny51zw99rh",
-									"quantity": {
-										"min": 3,
-										"max": 3
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vk3npczykm7kes9ixza7ddbc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ac8vdqdycvqrh429oez74bbh",
-									"quantity": {
-										"min": 8,
-										"max": 8
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
-									},
-									"subject": "item",
-									"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 3,
-										"y": 2
-									},
-									"available": "467692bd-422a-513f-97bd-bce90afc03af"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"kmycerhv4oqd4gho4py75afm": {
 				"uid": "kmycerhv4oqd4gho4py75afm",
@@ -78436,36 +78313,34 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "h7tkmls39rrt1ids3ugq1qaz",
+							"line": {
+								"uid": "h7tkmls39rrt1ids3ugq1qaz",
+								"title": "Spoil",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "flf9lqonxme3rftvrncb93yy",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "h7tkmls39rrt1ids3ugq1qaz",
-						"title": "Spoil",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "flf9lqonxme3rftvrncb93yy",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"kth1b16f860h9tkx6lf3z2tc": {
 				"uid": "kth1b16f860h9tkx6lf3z2tc",
@@ -80008,26 +79883,24 @@
 					"intervalMs": 1800,
 					"lines": [
 						{
-							"lineUid": "rpu5l0cuibi9i2e65va0k5x8",
+							"line": {
+								"uid": "rpu5l0cuibi9i2e65va0k5x8",
+								"title": "Wander",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "rpu5l0cuibi9i2e65va0k5x8",
-						"title": "Wander",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"l4kssd52l5x4uu5ey9uqtd9d": {
 				"uid": "l4kssd52l5x4uu5ey9uqtd9d",
@@ -80720,26 +80593,24 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "45ff8e83-b23f-4bb8-8dc6-7c9f51922822",
+							"line": {
+								"uid": "45ff8e83-b23f-4bb8-8dc6-7c9f51922822",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "45ff8e83-b23f-4bb8-8dc6-7c9f51922822",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"l9b6n26whko2swcas1dv8spt": {
 				"uid": "l9b6n26whko2swcas1dv8spt",
@@ -81428,26 +81299,24 @@
 					"intervalMs": 1500,
 					"lines": [
 						{
-							"lineUid": "fpbjrqv4iwcq77yuamcbyxmv",
+							"line": {
+								"uid": "fpbjrqv4iwcq77yuamcbyxmv",
+								"title": "Wander",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "fpbjrqv4iwcq77yuamcbyxmv",
-						"title": "Wander",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"lnlmfg4l71xyu09fksbmd6mq": {
 				"uid": "lnlmfg4l71xyu09fksbmd6mq",
@@ -81816,36 +81685,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "bd124222-affa-43ed-9ced-f4f9fc077a57",
+							"line": {
+								"uid": "bd124222-affa-43ed-9ced-f4f9fc077a57",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ca4v4son9l383twkq1uurr6k",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "bd124222-affa-43ed-9ced-f4f9fc077a57",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ca4v4son9l383twkq1uurr6k",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"lzi5ek8wgrhdq3afq0g78yva": {
 				"uid": "lzi5ek8wgrhdq3afq0g78yva",
@@ -81949,36 +81816,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "xh8x31urjsjsjm8r23x1siof",
+							"line": {
+								"uid": "xh8x31urjsjsjm8r23x1siof",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "xh8x31urjsjsjm8r23x1siof",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"mb81ptbasg4oe4fjv2i9ot4a": {
 				"uid": "mb81ptbasg4oe4fjv2i9ot4a",
@@ -82026,18 +81891,16 @@
 					"intervalMs": 18000,
 					"lines": [
 						{
-							"lineUid": "nzu1dvutvfv6gmzjyq1chnut",
+							"line": {
+								"uid": "nzu1dvutvfv6gmzjyq1chnut",
+								"title": "Hold The Starlight",
+								"input": []
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "nzu1dvutvfv6gmzjyq1chnut",
-						"title": "Hold The Starlight",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"md50gvczxy3so5mb1a7b3gl1": {
 				"uid": "md50gvczxy3so5mb1a7b3gl1",
@@ -82138,36 +82001,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "85e3dbcd-237f-4990-b54e-0ad4ac0e3293",
+							"line": {
+								"uid": "85e3dbcd-237f-4990-b54e-0ad4ac0e3293",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "is63qzchcn8omglljs6uqsyy",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "85e3dbcd-237f-4990-b54e-0ad4ac0e3293",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "is63qzchcn8omglljs6uqsyy",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"mfdfdpexfx7pfgxs7erclzuc": {
 				"uid": "mfdfdpexfx7pfgxs7erclzuc",
@@ -82687,27 +82548,25 @@
 					"intervalMs": 1000,
 					"lines": [
 						{
-							"lineUid": "fu80io3np34fsrmpz6qgtaf3",
+							"line": {
+								"uid": "fu80io3np34fsrmpz6qgtaf3",
+								"title": "Hop With The Bouquet",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "0993a98c-ecdc-5c24-a433-9424b7bad8e9"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "fu80io3np34fsrmpz6qgtaf3",
-						"title": "Hop With The Bouquet",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"mmesut3linfsrsvm4j55gr1y": {
 				"uid": "mmesut3linfsrsvm4j55gr1y",
@@ -82882,46 +82741,44 @@
 					"durationMs": 6000,
 					"lines": [
 						{
-							"lineUid": "pmu87g7ulsgp2hc64d2mpyei",
+							"line": {
+								"uid": "pmu87g7ulsgp2hc64d2mpyei",
+								"title": "Complete The Sooty Survey",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kki2cz35xj14ldsehr8v2p78",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dg4vygy4tv28a946htvjr7hp",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "pmu87g7ulsgp2hc64d2mpyei",
-						"title": "Complete The Sooty Survey",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kki2cz35xj14ldsehr8v2p78",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dg4vygy4tv28a946htvjr7hp",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"mobfnashzmnya5hyhc1rkik1": {
 				"uid": "mobfnashzmnya5hyhc1rkik1",
@@ -82967,36 +82824,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "wpdm8u48g443aujfu14krc6d",
+							"line": {
+								"uid": "wpdm8u48g443aujfu14krc6d",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "wpdm8u48g443aujfu14krc6d",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"mrloeaxljtuzkewd8q5j37bt": {
 				"uid": "mrloeaxljtuzkewd8q5j37bt",
@@ -83217,46 +83072,44 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "u4bxnn7f5mcc5usb2uyx9mfa",
+							"line": {
+								"uid": "u4bxnn7f5mcc5usb2uyx9mfa",
+								"title": "The Magpie Flees The Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "random",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "u4bxnn7f5mcc5usb2uyx9mfa",
-						"title": "The Magpie Flees The Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "random",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"msl1qt4mzt0iz7xab00j52l0": {
 				"uid": "msl1qt4mzt0iz7xab00j52l0",
@@ -84055,18 +83908,16 @@
 					"intervalMs": 1200,
 					"lines": [
 						{
-							"lineUid": "aaerdte4i6e1idotkoe20q2r",
+							"line": {
+								"uid": "aaerdte4i6e1idotkoe20q2r",
+								"title": "Hold Flame",
+								"input": []
+							},
 							"weight": 24
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "aaerdte4i6e1idotkoe20q2r",
-						"title": "Hold Flame",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"ne8x68xsxv4ioy613xnhhg8p": {
 				"uid": "ne8x68xsxv4ioy613xnhhg8p",
@@ -84332,7 +84183,43 @@
 					"intervalMs": 3000,
 					"lines": [
 						{
-							"lineUid": "gkd5ljgsgbvmotqx7wwy5olw",
+							"line": {
+								"uid": "gkd5ljgsgbvmotqx7wwy5olw",
+								"title": "Hop Around",
+								"input": [],
+								"outcome": {
+									"type": "roll-set",
+									"sets": [
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 70
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 25
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 5
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -84369,45 +84256,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "gkd5ljgsgbvmotqx7wwy5olw",
-						"title": "Hop Around",
-						"input": [],
-						"outcome": {
-							"type": "roll-set",
-							"sets": [
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 70
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 25
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 5
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ne8z2hi76dvd6j772g2qdu27": {
 				"uid": "ne8z2hi76dvd6j772g2qdu27",
@@ -85573,45 +85422,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "grvdrmf2ziqvsol7aae081w2",
+							"line": {
+								"uid": "grvdrmf2ziqvsol7aae081w2",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "jqtwvmk1h3qvp1lwt9bd2a7j",
+							"line": {
+								"uid": "jqtwvmk1h3qvp1lwt9bd2a7j",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "grvdrmf2ziqvsol7aae081w2",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "jqtwvmk1h3qvp1lwt9bd2a7j",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ni1njyqjqgv73ccxau8i2xk1": {
 				"uid": "ni1njyqjqgv73ccxau8i2xk1",
@@ -85662,46 +85508,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "skd5zk38p5svoy71j961n566",
+							"line": {
+								"uid": "skd5zk38p5svoy71j961n566",
+								"title": "Finish Green Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "r5h0ehg85fgwwd2luc1988ka",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "skd5zk38p5svoy71j961n566",
-						"title": "Finish Green Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "r5h0ehg85fgwwd2luc1988ka",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"niireh67ufx54zw9su0lc1dt": {
 				"uid": "niireh67ufx54zw9su0lc1dt",
@@ -85857,18 +85701,16 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "xjvek6x0pnq6tupbmigiq258",
+							"line": {
+								"uid": "xjvek6x0pnq6tupbmigiq258",
+								"title": "Keep The Window Open",
+								"input": []
+							},
 							"weight": 4
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "xjvek6x0pnq6tupbmigiq258",
-						"title": "Keep The Window Open",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"nky5jpiph8yf7skjqssgojuw": {
 				"uid": "nky5jpiph8yf7skjqssgojuw",
@@ -85919,7 +85761,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
+							"line": {
+								"uid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
+								"title": "Scorched By The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cvvrhmlb921bo6oglyru8eis",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -85953,31 +85817,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
-						"title": "Scorched By The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cvvrhmlb921bo6oglyru8eis",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"nlghiey9a334j7of20ygiu0d": {
 				"uid": "nlghiey9a334j7of20ygiu0d",
@@ -86241,36 +86081,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "qx1p4009migw9wvohy3p1yst",
+							"line": {
+								"uid": "qx1p4009migw9wvohy3p1yst",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "qx1p4009migw9wvohy3p1yst",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"nst8ukr9rxoq52h58c2zeuhj": {
 				"uid": "nst8ukr9rxoq52h58c2zeuhj",
@@ -89291,26 +89129,24 @@
 					"durationMs": 1000,
 					"lines": [
 						{
-							"lineUid": "ee7e8ce2-a0a5-4034-a4a9-7530781a4e6f",
+							"line": {
+								"uid": "ee7e8ce2-a0a5-4034-a4a9-7530781a4e6f",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ee7e8ce2-a0a5-4034-a4a9-7530781a4e6f",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"oevbu0b1hnmrvvosuvi84zjb": {
 				"uid": "oevbu0b1hnmrvvosuvi84zjb",
@@ -89556,50 +89392,48 @@
 					"intervalMs": 3000,
 					"lines": [
 						{
-							"lineUid": "p56xqzvwfhgmal3vkvbqlv8y",
+							"line": {
+								"uid": "p56xqzvwfhgmal3vkvbqlv8y",
+								"title": "Hop Around",
+								"input": [],
+								"outcome": {
+									"type": "roll-set",
+									"sets": [
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 70
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 25
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "move"
+												}
+											],
+											"weight": 5
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "p56xqzvwfhgmal3vkvbqlv8y",
-						"title": "Hop Around",
-						"input": [],
-						"outcome": {
-							"type": "roll-set",
-							"sets": [
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 70
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 25
-								},
-								{
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									],
-									"weight": 5
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"omfco2p3qzskyd22d1b9xlzf": {
 				"uid": "omfco2p3qzskyd22d1b9xlzf",
@@ -90518,36 +90352,34 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "joyag5knf4kvyxkdfboxrocd",
+							"line": {
+								"uid": "joyag5knf4kvyxkdfboxrocd",
+								"title": "Pumpkins Ripen",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "n48dv3yj6ji4xze20ule4mtn",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "joyag5knf4kvyxkdfboxrocd",
-						"title": "Pumpkins Ripen",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "n48dv3yj6ji4xze20ule4mtn",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"p0djbew7jfnoduqgpjsodzbr": {
 				"uid": "p0djbew7jfnoduqgpjsodzbr",
@@ -90754,46 +90586,44 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "a3s9pqe0nx300qlelryj5w5g",
+							"line": {
+								"uid": "a3s9pqe0nx300qlelryj5w5g",
+								"title": "The Magpie Flees The Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "random",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "a3s9pqe0nx300qlelryj5w5g",
-						"title": "The Magpie Flees The Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "random",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"p0pqeaic0f4cfllqfsn0g9yh": {
 				"uid": "p0pqeaic0f4cfllqfsn0g9yh",
@@ -92050,26 +91880,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "c77f940d-6044-4ff7-a382-b3cdff23bc76",
+							"line": {
+								"uid": "c77f940d-6044-4ff7-a382-b3cdff23bc76",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "c77f940d-6044-4ff7-a382-b3cdff23bc76",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"pf0eeialqvunfhp5pr484j90": {
 				"uid": "pf0eeialqvunfhp5pr484j90",
@@ -92366,26 +92194,24 @@
 					"intervalMs": 1800,
 					"lines": [
 						{
-							"lineUid": "q5im337akb3ysd7latkth82v",
+							"line": {
+								"uid": "q5im337akb3ysd7latkth82v",
+								"title": "Find The Socks Urn",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "q5im337akb3ysd7latkth82v",
-						"title": "Find The Socks Urn",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"pfndyvwhrd8aedrrbhxinnld": {
 				"uid": "pfndyvwhrd8aedrrbhxinnld",
@@ -92821,36 +92647,34 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "vmvc3d7a0sa5h02kspos40tf",
+							"line": {
+								"uid": "vmvc3d7a0sa5h02kspos40tf",
+								"title": "Spoil",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "tevxy1z9cmdzh39xg27v14ke",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "vmvc3d7a0sa5h02kspos40tf",
-						"title": "Spoil",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "tevxy1z9cmdzh39xg27v14ke",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ppdk80jjpel06jq0crfwxtrz": {
 				"uid": "ppdk80jjpel06jq0crfwxtrz",
@@ -93012,46 +92836,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "sg55aun8a9r7rv4el9y3c9a9",
+							"line": {
+								"uid": "sg55aun8a9r7rv4el9y3c9a9",
+								"title": "Burn Away Barricade",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "clbgw2l30pu62mysfvfu1qud",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "jqdx2ous07lj9wny51zw99rh",
+											"quantity": {
+												"min": 3,
+												"max": 3
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "sg55aun8a9r7rv4el9y3c9a9",
-						"title": "Burn Away Barricade",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "clbgw2l30pu62mysfvfu1qud",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "jqdx2ous07lj9wny51zw99rh",
-									"quantity": {
-										"min": 3,
-										"max": 3
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"pz24h2xjelsaayvwauha3bsq": {
 				"uid": "pz24h2xjelsaayvwauha3bsq",
@@ -94839,75 +94661,73 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "tbiq33fh3vs6ads0h5h2aogf",
+							"line": {
+								"uid": "tbiq33fh3vs6ads0h5h2aogf",
+								"title": "Burn to Remains",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "jqdx2ous07lj9wny51zw99rh",
+											"quantity": {
+												"min": 3,
+												"max": 3
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "vk3npczykm7kes9ixza7ddbc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ac8vdqdycvqrh429oez74bbh",
+											"quantity": {
+												"min": 8,
+												"max": 8
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+											},
+											"subject": "item",
+											"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 3,
+												"y": 2
+											},
+											"available": "7a7c83d2-14f8-522f-bad7-93e674a417ba"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "tbiq33fh3vs6ads0h5h2aogf",
-						"title": "Burn to Remains",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "jqdx2ous07lj9wny51zw99rh",
-									"quantity": {
-										"min": 3,
-										"max": 3
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "vk3npczykm7kes9ixza7ddbc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ac8vdqdycvqrh429oez74bbh",
-									"quantity": {
-										"min": 8,
-										"max": 8
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
-									},
-									"subject": "item",
-									"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 3,
-										"y": 2
-									},
-									"available": "7a7c83d2-14f8-522f-bad7-93e674a417ba"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"qoknpuucjix0p7dtttvlsp1o": {
 				"uid": "qoknpuucjix0p7dtttvlsp1o",
@@ -95704,36 +95524,34 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "ovup9ogwdghfk61l038a7ap6",
+							"line": {
+								"uid": "ovup9ogwdghfk61l038a7ap6",
+								"title": "Spoil",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dstokj2xoch325is30opvmkd",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ovup9ogwdghfk61l038a7ap6",
-						"title": "Spoil",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dstokj2xoch325is30opvmkd",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"r4e1d02fe6oyjyizu1gwuvjp": {
 				"uid": "r4e1d02fe6oyjyizu1gwuvjp",
@@ -96967,36 +96785,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "d89837bf-550d-47a7-bf55-8e27529c43a6",
+							"line": {
+								"uid": "d89837bf-550d-47a7-bf55-8e27529c43a6",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "k66vbs56cq7u9qsmffssmfri",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "d89837bf-550d-47a7-bf55-8e27529c43a6",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "k66vbs56cq7u9qsmffssmfri",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"rdkirnoepceuwpzpkg71gqs8": {
 				"uid": "rdkirnoepceuwpzpkg71gqs8",
@@ -97043,37 +96859,35 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "x7xcz5mhzy5iuvvegovm4kr3",
+							"line": {
+								"uid": "x7xcz5mhzy5iuvvegovm4kr3",
+								"title": "Laugh At The Gargoyle Here",
+								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "x7xcz5mhzy5iuvvegovm4kr3",
-						"title": "Laugh At The Gargoyle Here",
-						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"rp4fs0afbnilwqd6njegg9qf": {
 				"uid": "rp4fs0afbnilwqd6njegg9qf",
@@ -97254,36 +97068,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "e5548107-c846-4095-b6f9-e3451c85514a",
+							"line": {
+								"uid": "e5548107-c846-4095-b6f9-e3451c85514a",
+								"title": "Settle Back Into The Blanket",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "e5548107-c846-4095-b6f9-e3451c85514a",
-						"title": "Settle Back Into The Blanket",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"rx4x9yzqe5tnzjj2wfuqsz8z": {
 				"uid": "rx4x9yzqe5tnzjj2wfuqsz8z",
@@ -97443,7 +97255,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "xujmfffxuzvisiptq7bfpe4f",
+							"line": {
+								"uid": "xujmfffxuzvisiptq7bfpe4f",
+								"title": "Slide Closed In Place",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "v0xpifywbnqcnmqkzb2qtno7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -97477,31 +97311,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "xujmfffxuzvisiptq7bfpe4f",
-						"title": "Slide Closed In Place",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "v0xpifywbnqcnmqkzb2qtno7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"s1rq65ptnl5j7flubbe0j6v0": {
 				"uid": "s1rq65ptnl5j7flubbe0j6v0",
@@ -98311,7 +98121,30 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "ed1nndv18qephv8idyipf07g",
+							"line": {
+								"uid": "ed1nndv18qephv8idyipf07g",
+								"title": "Laugh At The Gargoyle Here",
+								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -98320,51 +98153,25 @@
 					"intervalMs": 4000,
 					"lines": [
 						{
-							"lineUid": "x3pkroix5qyyo8ms3eqyl07k",
+							"line": {
+								"uid": "x3pkroix5qyyo8ms3eqyl07k",
+								"title": "Haunt The Vestibule",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "869ad268-3d16-547d-89b0-1e08b4d1941b"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "x3pkroix5qyyo8ms3eqyl07k",
-						"title": "Haunt The Vestibule",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "ed1nndv18qephv8idyipf07g",
-						"title": "Laugh At The Gargoyle Here",
-						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"sgcvul5yf3bvz8hm92qjnao5": {
 				"uid": "sgcvul5yf3bvz8hm92qjnao5",
@@ -98644,36 +98451,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "06e47245-d050-482a-9239-b727efc576e3",
+							"line": {
+								"uid": "06e47245-d050-482a-9239-b727efc576e3",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "06e47245-d050-482a-9239-b727efc576e3",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"smsg3yk0rlockgnmyne2vuxe": {
 				"uid": "smsg3yk0rlockgnmyne2vuxe",
@@ -100912,26 +100717,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "658c6c89-1a06-4de6-b829-7b7de14dd826",
+							"line": {
+								"uid": "658c6c89-1a06-4de6-b829-7b7de14dd826",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "658c6c89-1a06-4de6-b829-7b7de14dd826",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"tms8z8o8v1zqae3jxjf0ybfc": {
 				"uid": "tms8z8o8v1zqae3jxjf0ybfc",
@@ -101492,45 +101295,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "bdwnqchawk0gyq8cytwxejur",
+							"line": {
+								"uid": "bdwnqchawk0gyq8cytwxejur",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "eelkv43eukor9n81xzal7mth",
+							"line": {
+								"uid": "eelkv43eukor9n81xzal7mth",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "bdwnqchawk0gyq8cytwxejur",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "eelkv43eukor9n81xzal7mth",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"tn84hjsqq8n0ed5nohdhbq2g": {
 				"uid": "tn84hjsqq8n0ed5nohdhbq2g",
@@ -101916,27 +101716,25 @@
 					"intervalMs": 1000,
 					"lines": [
 						{
-							"lineUid": "p0a3ry946k2p75lbhzp3qjo5",
+							"line": {
+								"uid": "p0a3ry946k2p75lbhzp3qjo5",
+								"title": "Hop With The Bouquet",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "94c976f6-82c3-5059-8514-637a49bca90d"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "p0a3ry946k2p75lbhzp3qjo5",
-						"title": "Hop With The Bouquet",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"tp2czz8817ofrev1taxyho6f": {
 				"uid": "tp2czz8817ofrev1taxyho6f",
@@ -101972,36 +101770,34 @@
 					"durationMs": 600000,
 					"lines": [
 						{
-							"lineUid": "eryzecehd5jau4l12s6qrcex",
+							"line": {
+								"uid": "eryzecehd5jau4l12s6qrcex",
+								"title": "Burn Out",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rdkirnoepceuwpzpkg71gqs8",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "eryzecehd5jau4l12s6qrcex",
-						"title": "Burn Out",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rdkirnoepceuwpzpkg71gqs8",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"tpjj1xgccehi4v4ydrmc1wm2": {
 				"uid": "tpjj1xgccehi4v4ydrmc1wm2",
@@ -103101,36 +102897,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "f13f59a5-2888-478a-8938-2f5fc9252e0c",
+							"line": {
+								"uid": "f13f59a5-2888-478a-8938-2f5fc9252e0c",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "zye6elccyp943bsjpsjq7qr2",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "f13f59a5-2888-478a-8938-2f5fc9252e0c",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "zye6elccyp943bsjpsjq7qr2",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"tvksx6seqqev1u2sg2se551a": {
 				"uid": "tvksx6seqqev1u2sg2se551a",
@@ -104979,46 +104773,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "cpc8rzv3dlttfu6sc08tklox",
+							"line": {
+								"uid": "cpc8rzv3dlttfu6sc08tklox",
+								"title": "Complete The Survey",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "kki2cz35xj14ldsehr8v2p78",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "nmmog6sedrrbe3xdkuuxh5uk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "cpc8rzv3dlttfu6sc08tklox",
-						"title": "Complete The Survey",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "kki2cz35xj14ldsehr8v2p78",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "nmmog6sedrrbe3xdkuuxh5uk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"u6sdobbolsu213fq4war3g78": {
 				"uid": "u6sdobbolsu213fq4war3g78",
@@ -105315,26 +105107,24 @@
 					"intervalMs": 1800,
 					"lines": [
 						{
-							"lineUid": "itm9qv9uzosk1n36lkhwd8h1",
+							"line": {
+								"uid": "itm9qv9uzosk1n36lkhwd8h1",
+								"title": "Find The Socks Urn",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "itm9qv9uzosk1n36lkhwd8h1",
-						"title": "Find The Socks Urn",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"u86p15s87t25x512z45cqm0x": {
 				"uid": "u86p15s87t25x512z45cqm0x",
@@ -105478,36 +105268,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "f52f55b6-7bfa-4a5f-8a48-7c0fee58b090",
+							"line": {
+								"uid": "f52f55b6-7bfa-4a5f-8a48-7c0fee58b090",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "l59667dtrn6g4ri3trl6neuk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "f52f55b6-7bfa-4a5f-8a48-7c0fee58b090",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "l59667dtrn6g4ri3trl6neuk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"upqgpgircvl3940qmm9y4pht": {
 				"uid": "upqgpgircvl3940qmm9y4pht",
@@ -105569,18 +105357,16 @@
 					"intervalMs": 12000,
 					"lines": [
 						{
-							"lineUid": "rcgjtmusv4fbf9thnm1101od",
+							"line": {
+								"uid": "rcgjtmusv4fbf9thnm1101od",
+								"title": "Hold The Starlight",
+								"input": []
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "rcgjtmusv4fbf9thnm1101od",
-						"title": "Hold The Starlight",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"uvhd7fcy88z4cz9gaqumcpy8": {
 				"uid": "uvhd7fcy88z4cz9gaqumcpy8",
@@ -105660,36 +105446,34 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "o21imv74mzts18lkrfoyr6pn",
+							"line": {
+								"uid": "o21imv74mzts18lkrfoyr6pn",
+								"title": "The Fire Burns Out",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "o21imv74mzts18lkrfoyr6pn",
-						"title": "The Fire Burns Out",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"v0xpifywbnqcnmqkzb2qtno7": {
 				"uid": "v0xpifywbnqcnmqkzb2qtno7",
@@ -105707,36 +105491,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "ee9z1l5d48r26vo69r6odu4v",
+							"line": {
+								"uid": "ee9z1l5d48r26vo69r6odu4v",
+								"title": "Slide Open In Place",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "rxy73azhl5r8fsw2tdtndc06",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ee9z1l5d48r26vo69r6odu4v",
-						"title": "Slide Open In Place",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "rxy73azhl5r8fsw2tdtndc06",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"v1zbov0a9j5nyaslk3o7tkb4": {
 				"uid": "v1zbov0a9j5nyaslk3o7tkb4",
@@ -107901,7 +107683,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
+							"line": {
+								"uid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -107910,58 +107714,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "w2xbmpi9jfeo7wuzr4ezk65x",
+							"line": {
+								"uid": "w2xbmpi9jfeo7wuzr4ezk65x",
+								"title": "Toddle Around",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "0bff2351cf04426fafd5959b",
+							"line": {
+								"uid": "0bff2351cf04426fafd5959b",
+								"title": "Enjoy the Garden",
+								"input": []
+							},
 							"weight": 15
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "w2xbmpi9jfeo7wuzr4ezk65x",
-						"title": "Toddle Around",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "0bff2351cf04426fafd5959b",
-						"title": "Enjoy the Garden",
-						"input": []
-					},
-					{
-						"uid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"vlb7bq62jnn34nacugeo1whs": {
 				"uid": "vlb7bq62jnn34nacugeo1whs",
@@ -108319,7 +108097,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "t332l52fmdcorlo8zz0xf5g8",
+							"line": {
+								"uid": "t332l52fmdcorlo8zz0xf5g8",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -108328,58 +108128,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "asgbe92u3j64ev14l1b5m2ue",
+							"line": {
+								"uid": "asgbe92u3j64ev14l1b5m2ue",
+								"title": "Look For A Shower",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "aha2m0cnef4o48o7adv25uet",
+							"line": {
+								"uid": "aha2m0cnef4o48o7adv25uet",
+								"title": "Glare At The Mess",
+								"input": []
+							},
 							"weight": 20
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "asgbe92u3j64ev14l1b5m2ue",
-						"title": "Look For A Shower",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "aha2m0cnef4o48o7adv25uet",
-						"title": "Glare At The Mess",
-						"input": []
-					},
-					{
-						"uid": "t332l52fmdcorlo8zz0xf5g8",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"vs26wfydiexp3hlibssq6j98": {
 				"uid": "vs26wfydiexp3hlibssq6j98",
@@ -108753,46 +108527,44 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "k57w5n7z4n6jraw0cfbsbzze",
+							"line": {
+								"uid": "k57w5n7z4n6jraw0cfbsbzze",
+								"title": "Spoil",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dstokj2xoch325is30opvmkd",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "tq07vy6zkci0f62jifltrg9b",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "k57w5n7z4n6jraw0cfbsbzze",
-						"title": "Spoil",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "dstokj2xoch325is30opvmkd",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "tq07vy6zkci0f62jifltrg9b",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"w3vxz7a2g7ha50hfhe1pbrz0": {
 				"uid": "w3vxz7a2g7ha50hfhe1pbrz0",
@@ -108842,18 +108614,16 @@
 					"intervalMs": 800,
 					"lines": [
 						{
-							"lineUid": "ysk7m8cfz6ega4y9ocrne13a",
+							"line": {
+								"uid": "ysk7m8cfz6ega4y9ocrne13a",
+								"title": "Hold Flame",
+								"input": []
+							},
 							"weight": 24
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ysk7m8cfz6ega4y9ocrne13a",
-						"title": "Hold Flame",
-						"input": []
-					}
-				]
+				"lines": []
 			},
 			"w6vq9yw5xx4jtckgszv6g4yg": {
 				"uid": "w6vq9yw5xx4jtckgszv6g4yg",
@@ -108945,46 +108715,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "vs1wggcvci9f0gbutnshgnpf",
+							"line": {
+								"uid": "vs1wggcvci9f0gbutnshgnpf",
+								"title": "Finish Blue Paint",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "phgmg7ky6z3aiar1nyeo49sl",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "vs1wggcvci9f0gbutnshgnpf",
-						"title": "Finish Blue Paint",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "llqh0vrlcjio1kd80lqcyy13",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "phgmg7ky6z3aiar1nyeo49sl",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"wcoa8bw0x3ujb7rh7ow8ynyt": {
 				"uid": "wcoa8bw0x3ujb7rh7ow8ynyt",
@@ -109720,7 +109488,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
+							"line": {
+								"uid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -109729,58 +109519,32 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "wdu6fesy4wldxr8bdpx5ey9z",
+							"line": {
+								"uid": "wdu6fesy4wldxr8bdpx5ey9z",
+								"title": "Toddle Around",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 80
 						},
 						{
-							"lineUid": "28f94678626708f8f9e51df6",
+							"line": {
+								"uid": "28f94678626708f8f9e51df6",
+								"title": "Enjoy the Garden",
+								"input": []
+							},
 							"weight": 15
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "wdu6fesy4wldxr8bdpx5ey9z",
-						"title": "Toddle Around",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "28f94678626708f8f9e51df6",
-						"title": "Enjoy the Garden",
-						"input": []
-					},
-					{
-						"uid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"x1jt8wyr3usj0mwhfurkkhjs": {
 				"uid": "x1jt8wyr3usj0mwhfurkkhjs",
@@ -110135,26 +109899,24 @@
 					"durationMs": 180000,
 					"lines": [
 						{
-							"lineUid": "ee7ffd79-06a7-44b5-85d5-bed4cba16c5c",
+							"line": {
+								"uid": "ee7ffd79-06a7-44b5-85d5-bed4cba16c5c",
+								"title": "Remove",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ee7ffd79-06a7-44b5-85d5-bed4cba16c5c",
-						"title": "Remove",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"xawbsl1pgp2sanamwtvzh4m3": {
 				"uid": "xawbsl1pgp2sanamwtvzh4m3",
@@ -110807,7 +110569,29 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "8531a890-419f-47ef-b325-5227fc40233d",
+							"line": {
+								"uid": "8531a890-419f-47ef-b325-5227fc40233d",
+								"title": "Stop Laughing",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -110816,50 +110600,25 @@
 					"intervalMs": 4000,
 					"lines": [
 						{
-							"lineUid": "u53k3ibc76vwdnr7xlcp9b51",
+							"line": {
+								"uid": "u53k3ibc76vwdnr7xlcp9b51",
+								"title": "Haunt The Vestibule",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1,
 							"available": "02b9a205-a0d9-5c98-be1d-79c87a2a8f5c"
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "8531a890-419f-47ef-b325-5227fc40233d",
-						"title": "Stop Laughing",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					},
-					{
-						"uid": "u53k3ibc76vwdnr7xlcp9b51",
-						"title": "Haunt The Vestibule",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"xm569hznkb5sfikreur3s2be": {
 				"uid": "xm569hznkb5sfikreur3s2be",
@@ -110996,36 +110755,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "f1849f90-3d87-4c78-8390-d7e44d1a3071",
+							"line": {
+								"uid": "f1849f90-3d87-4c78-8390-d7e44d1a3071",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "at95z9mo4049r1lliifqf0ux",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "f1849f90-3d87-4c78-8390-d7e44d1a3071",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "at95z9mo4049r1lliifqf0ux",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"xsqbtjfksqbkbjjbpwwoqbce": {
 				"uid": "xsqbtjfksqbkbjjbpwwoqbce",
@@ -112207,36 +111964,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "b7d4fbcb-d9c8-4f19-bf10-2ccb814fba81",
+							"line": {
+								"uid": "b7d4fbcb-d9c8-4f19-bf10-2ccb814fba81",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "zye6elccyp943bsjpsjq7qr2",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b7d4fbcb-d9c8-4f19-bf10-2ccb814fba81",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "zye6elccyp943bsjpsjq7qr2",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ycuqaf293iv6qwew6uvap9hw": {
 				"uid": "ycuqaf293iv6qwew6uvap9hw",
@@ -112343,36 +112098,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "nut6bq06yr1utjuw07psbeqa",
+							"line": {
+								"uid": "nut6bq06yr1utjuw07psbeqa",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "nut6bq06yr1utjuw07psbeqa",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"yflfzq87ewg63uyb80suvh27": {
 				"uid": "yflfzq87ewg63uyb80suvh27",
@@ -112579,46 +112332,44 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "ennv96e2v4arre3pgzamfl8s",
+							"line": {
+								"uid": "ennv96e2v4arre3pgzamfl8s",
+								"title": "The Magpie Flees The Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "random",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ennv96e2v4arre3pgzamfl8s",
-						"title": "The Magpie Flees The Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "random",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"yiajypo51akghh2ju6f3cjqf": {
 				"uid": "yiajypo51akghh2ju6f3cjqf",
@@ -112711,36 +112462,34 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "kxh2nd7djkuwzntrd1pb61cj",
+							"line": {
+								"uid": "kxh2nd7djkuwzntrd1pb61cj",
+								"title": "Burn to Ash",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "jqdx2ous07lj9wny51zw99rh",
+											"quantity": {
+												"min": 3,
+												"max": 3
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "kxh2nd7djkuwzntrd1pb61cj",
-						"title": "Burn to Ash",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "jqdx2ous07lj9wny51zw99rh",
-									"quantity": {
-										"min": 3,
-										"max": 3
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"yiqvoid1kh6mvy6gyvriu4uj": {
 				"uid": "yiqvoid1kh6mvy6gyvriu4uj",
@@ -112877,36 +112626,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "nrrtppanajmz6fno2n6ptxnv",
+							"line": {
+								"uid": "nrrtppanajmz6fno2n6ptxnv",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "gqu8cyej88q8co02ty04unlc",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "nrrtppanajmz6fno2n6ptxnv",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "gqu8cyej88q8co02ty04unlc",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"yl3n458w8clb22dmgi712q9z": {
 				"uid": "yl3n458w8clb22dmgi712q9z",
@@ -113148,36 +112895,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "a8195110-ed3f-4beb-9a3c-7d8b23bde3d0",
+							"line": {
+								"uid": "a8195110-ed3f-4beb-9a3c-7d8b23bde3d0",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "u2s8wjop7sy5md8imn14d3ws",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "a8195110-ed3f-4beb-9a3c-7d8b23bde3d0",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "u2s8wjop7sy5md8imn14d3ws",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ync4ft5z10dn9yk8txbf2s0k": {
 				"uid": "ync4ft5z10dn9yk8txbf2s0k",
@@ -113414,46 +113159,44 @@
 					"durationMs": 10000,
 					"lines": [
 						{
-							"lineUid": "spu7q01bgkb2pql0outqdf4u",
+							"line": {
+								"uid": "spu7q01bgkb2pql0outqdf4u",
+								"title": "Wriggle Free",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "tq07vy6zkci0f62jifltrg9b",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "spu7q01bgkb2pql0outqdf4u",
-						"title": "Wriggle Free",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "tq07vy6zkci0f62jifltrg9b",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"yv76khb1n9w1ypsz7dca8gqo": {
 				"uid": "yv76khb1n9w1ypsz7dca8gqo",
@@ -114205,7 +113948,39 @@
 					"durationMs": 20000,
 					"lines": [
 						{
-							"lineUid": "lcc6jzx0mvn6ykc252lzy4sa",
+							"line": {
+								"uid": "lcc6jzx0mvn6ykc252lzy4sa",
+								"title": "Digest",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "flf9lqonxme3rftvrncb93yy",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
@@ -114242,41 +114017,7 @@
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "lcc6jzx0mvn6ykc252lzy4sa",
-						"title": "Digest",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "flf9lqonxme3rftvrncb93yy",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"z9r7uuxvqirg607dgfhjx0hf": {
 				"uid": "z9r7uuxvqirg607dgfhjx0hf",
@@ -115817,45 +115558,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "ta5dxvxvkk80ps4e4m34kp3r",
+							"line": {
+								"uid": "ta5dxvxvkk80ps4e4m34kp3r",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "cj5cznz57032mnxmr0gi0hsm",
+							"line": {
+								"uid": "cj5cznz57032mnxmr0gi0hsm",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "ta5dxvxvkk80ps4e4m34kp3r",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "cj5cznz57032mnxmr0gi0hsm",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"znonuex9nhzo9jqlbu1w4udq": {
 				"uid": "znonuex9nhzo9jqlbu1w4udq",
@@ -116001,36 +115739,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "0e91e871-6f90-4a24-880c-45e8b36be2a0",
+							"line": {
+								"uid": "0e91e871-6f90-4a24-880c-45e8b36be2a0",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "l59667dtrn6g4ri3trl6neuk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "0e91e871-6f90-4a24-880c-45e8b36be2a0",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "l59667dtrn6g4ri3trl6neuk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"zsl5kqodrvb2k04zkg2w3zy9": {
 				"uid": "zsl5kqodrvb2k04zkg2w3zy9",
@@ -116137,36 +115873,34 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "tzlkgw7fh3prsymgyjdr7pmy",
+							"line": {
+								"uid": "tzlkgw7fh3prsymgyjdr7pmy",
+								"title": "Straighten Up",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "hr8p0fx87k74vpru36vb5re3",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "tzlkgw7fh3prsymgyjdr7pmy",
-						"title": "Straighten Up",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "hr8p0fx87k74vpru36vb5re3",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"ztf8mcs314qd9ovmuhfraobc": {
 				"uid": "ztf8mcs314qd9ovmuhfraobc",
@@ -116847,45 +116581,42 @@
 					"intervalMs": 5000,
 					"lines": [
 						{
-							"lineUid": "cdd5rj1hyokw4x0groj2pjqs",
+							"line": {
+								"uid": "cdd5rj1hyokw4x0groj2pjqs",
+								"title": "Drift",
+								"description": "The restless ghost drifts one tile away.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						},
 						{
-							"lineUid": "hjulzvkl3bn6hj66c39ybx38",
+							"line": {
+								"uid": "hjulzvkl3bn6hj66c39ybx38",
+								"title": "Hop",
+								"description": "The restless ghost hops to a neighboring tile.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "cdd5rj1hyokw4x0groj2pjqs",
-						"title": "Drift",
-						"description": "The restless ghost drifts one tile away.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					},
-					{
-						"uid": "hjulzvkl3bn6hj66c39ybx38",
-						"title": "Hop",
-						"description": "The restless ghost hops to a neighboring tile.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"zwxu23fv2js37w321sgxevss": {
 				"uid": "zwxu23fv2js37w321sgxevss",
@@ -116903,36 +116634,34 @@
 					"durationMs": 100,
 					"lines": [
 						{
-							"lineUid": "xtl7626vgodrzzrqiiezsopc",
+							"line": {
+								"uid": "xtl7626vgodrzzrqiiezsopc",
+								"title": "Catch The Altar Fire",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "exyk9xs0hcqelhd60anp9oad",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "xtl7626vgodrzzrqiiezsopc",
-						"title": "Catch The Altar Fire",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "exyk9xs0hcqelhd60anp9oad",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				]
+				"lines": []
 			},
 			"zye6elccyp943bsjpsjq7qr2": {
 				"uid": "zye6elccyp943bsjpsjq7qr2",

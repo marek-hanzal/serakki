@@ -189,7 +189,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ?? "Missing atmosphere"} [${space.atmosphereUid}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
-		`Behavior: ${space.lines.length} Lines; ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms; Lifetime: ${space.lifetime?.durationMs ?? "none"} ms`,
+		`Behavior: ${space.lines.length} standalone Lines; ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${space.lifetime?.durationMs ?? "none"} ms (${space.lifetime?.lines.length ?? 0} Lines)`,
 		...readBoardTextFn(space, project),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map((entry) => `- ${entry.path.join(".")}: ${entry.message}`),

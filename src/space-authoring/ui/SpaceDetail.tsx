@@ -89,13 +89,13 @@ const SpaceDeleteBlockerLink = ({
 			},
 			(target) => (
 				<ButtonLink
-					data-action={`edit space ${target.space.uid} lines`}
+					data-action={`edit space ${target.space.uid} ${target.sectionId}`}
 					from={studioEntry}
 					to="./spaces/$spaceUid/form/$sectionId"
 					params={{
 						projectId: project.projectId,
 						spaceUid: target.space.uid,
-						sectionId: "lines",
+						sectionId: target.sectionId,
 					}}
 					search={{
 						lineUid: target.lineUid,
@@ -105,7 +105,11 @@ const SpaceDeleteBlockerLink = ({
 				>
 					<MapIcon className="size-5 text-accent" />
 					<span className="min-w-0 flex-1">
-						<span className="block font-semibold">{target.space.title} · Lines</span>
+						<span className="block font-semibold">
+							{target.space.title} ·{" "}
+							{SpaceSectionOptions.find(({ value }) => value === target.sectionId)
+								?.label ?? "Lines"}
+						</span>
 						<span className="block text-xs text-muted">{target.location}</span>
 					</span>
 					<ChevronRight className="size-5 text-subtle" />

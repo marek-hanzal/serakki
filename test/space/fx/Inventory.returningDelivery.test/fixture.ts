@@ -92,7 +92,29 @@ export const returningInventoryConfigFn = (expires = false) => {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "remove",
+					line: LineSchema.parse({
+						uid: "remove",
+						title: "Remove",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					weight: 1,
 				},
 			],

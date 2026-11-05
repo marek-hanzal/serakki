@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationTargetSchema } from "~/pack-translation/schema/PackTranslationTargetSchema";
@@ -112,7 +113,7 @@ export const readPackTranslationSlotsFn = (
 	}
 
 	for (const space of config.spaces)
-		for (const line of space.lines)
+		for (const { line } of readSpaceLineEntriesFn(space))
 			for (const field of [
 				"title",
 				"description",

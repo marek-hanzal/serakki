@@ -1,6 +1,5 @@
 import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -91,28 +90,17 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				pool,
 				definitions: definition,
 				candidates: definition[type]?.lines ?? [],
-				readLineUidFn: ({ lineUid }) => lineUid,
+				readLineUidFn: ({ line }) => line.uid,
 				runtime: draft,
 				origin,
 			});
-			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight, available } of prepared.candidates) {
-				const line = definition.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined)
-					return yield* new LineNotFoundError({
-						spaceUid: definition.uid,
-						lineUid,
-					});
-				candidates.push({
-					line,
-					weight,
-					available,
-					executionUid: readItemLineUseUidFn({
-						type,
-						uid: lineUid,
-					}),
-				});
-			}
+			const candidates = prepared.candidates.map((candidate) => ({
+				...candidate,
+				executionUid: readItemLineUseUidFn({
+					type,
+					uid: candidate.line.uid,
+				}),
+			}));
 			const attempted = yield* attemptImmediateLineFx({
 				definitions: definition,
 				spaceExecution: {

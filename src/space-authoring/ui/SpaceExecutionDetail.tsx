@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
@@ -9,7 +10,6 @@ import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 
 /** Read-only authored behavior; no feasibility or live execution state is inferred here. */
 export const SpaceExecutionDetail = ({
@@ -22,15 +22,21 @@ export const SpaceExecutionDetail = ({
 	readonly conditionUid?: string;
 }) => {
 	const { config } = useStudioProject();
-	const linesFn = (lines: readonly LineReferenceSchema.Type[]) =>
+	const linesFn = (
+		lines: readonly {
+			readonly uid: string;
+			readonly title: string;
+			readonly weight: number;
+			readonly available?: string;
+		}[],
+	) =>
 		lines.length === 0 ? (
-			<p className="text-muted">No Lines selected.</p>
+			<p className="text-muted">No Lines configured.</p>
 		) : (
 			<ul className="grid gap-2">
-				{lines.map(({ lineUid, weight, available }) => (
-					<li key={lineUid}>
-						{space.lines.find(({ uid }) => uid === lineUid)?.title ?? lineUid} · weight{" "}
-						{weight} · Available:{" "}
+				{lines.map(({ uid, title, weight, available }) => (
+					<li key={uid}>
+						{title} · weight {weight} · Available:{" "}
 						{available === undefined
 							? "Always"
 							: (space.conditions.find(({ uid }) => uid === available)?.title ??
@@ -39,88 +45,101 @@ export const SpaceExecutionDetail = ({
 				))}
 			</ul>
 		);
-	const content = match(section)
-		.with("lines", () =>
-			space.lines.map((line) => (
-				<StudioRootCard
-					key={line.uid}
-					dataUi="SpaceLineDetail"
+	const lineDetail = (
+		line: LineSchema.Type,
+		candidate?: {
+			readonly weight: number;
+			readonly available?: string;
+		},
+	) => (
+		<StudioRootCard
+			key={line.uid}
+			dataUi="SpaceLineDetail"
+		>
+			<h2 className="font-semibold">{line.title}</h2>
+			<p>{line.description}</p>
+			{candidate && (
+				<p>
+					Weight {candidate.weight} · Available:{" "}
+					{candidate.available === undefined
+						? "Always"
+						: (space.conditions.find(({ uid }) => uid === candidate.available)?.title ??
+							candidate.available)}
+				</p>
+			)}
+			<ul className="grid gap-2">
+				{line.input.map((input, index) => (
+					<li key={index}>
+						{match(input)
+							.with(
+								{
+									type: "materials",
+								},
+								(input) =>
+									`${input.mode} · ${readSelectorLabelFn({
+										selector: input.query.selector,
+										items: config.itemById,
+									})} · ${input.quantity} · ${input.query.distance}`,
+							)
+							.with(
+								{
+									type: "counter",
+								},
+								(input) =>
+									readCounterInputPresentationFn({
+										input,
+										items: config.itemById,
+									}).label,
+							)
+							.exhaustive()}
+					</li>
+				))}
+			</ul>
+			{readOutcomeSetsFn(line.outcome).map((set, setIndex) => (
+				<div
+					className="grid gap-2"
+					key={setIndex}
 				>
-					<h2 className="font-semibold">{line.title}</h2>
-					<p>{line.description}</p>
-					<ul className="grid gap-2">
-						{line.input.map((input, index) => (
-							<li key={index}>
-								{match(input)
-									.with(
-										{
-											type: "materials",
-										},
-										(input) =>
-											`${input.mode} · ${readSelectorLabelFn({
-												selector: input.query.selector,
-												items: config.itemById,
-											})} · ${input.quantity} · ${input.query.distance}`,
-									)
-									.with(
-										{
-											type: "counter",
-										},
-										(input) =>
-											readCounterInputPresentationFn({
-												input,
-												items: config.itemById,
-											}).label,
-									)
-									.exhaustive()}
-							</li>
-						))}
-					</ul>
-					{readOutcomeSetsFn(line.outcome).map((set, setIndex) => (
-						<div
-							className="grid gap-2"
-							key={setIndex}
+					<h3 className="font-semibold">
+						{match(set)
+							.with(
+								{
+									weight: P.number,
+								},
+								({ weight }) => `Outcome set ${setIndex + 1} · weight ${weight}`,
+							)
+							.otherwise(() => "Outcomes")}
+					</h3>
+					{readOutcomeRollsFn(set).map((roll, rollIndex) => (
+						<ul
+							className="grid gap-1"
+							key={rollIndex}
 						>
-							<h3 className="font-semibold">
-								{match(set)
-									.with(
-										{
-											weight: P.number,
-										},
-										({ weight }) =>
-											`Outcome set ${setIndex + 1} · weight ${weight}`,
-									)
-									.otherwise(() => "Outcomes")}
-							</h3>
-							{readOutcomeRollsFn(set).map((roll, rollIndex) => (
-								<ul
-									className="grid gap-1"
-									key={rollIndex}
-								>
-									{roll.outcome.map((outcome, index) => {
-										const presentation = readOutcomePresentationFn({
-											outcome,
-											items: config.itemById,
-											conditions: space.conditions,
-											spaces: config.spaces,
-											playlists: config.music?.playlists,
-											atmospheres: config.atmospheres,
-											readItemLabelFn: (uid, fallback) =>
-												config.itemById.get(uid)?.title ?? fallback,
-										});
-										return (
-											<li key={index}>
-												{presentation.label} · {presentation.summary}
-											</li>
-										);
-									})}
-								</ul>
-							))}
-						</div>
+							{roll.outcome.map((outcome, index) => {
+								const presentation = readOutcomePresentationFn({
+									outcome,
+									items: config.itemById,
+									conditions: space.conditions,
+									spaces: config.spaces,
+									playlists: config.music?.playlists,
+									atmospheres: config.atmospheres,
+									readItemLabelFn: (uid, fallback) =>
+										config.itemById.get(uid)?.title ?? fallback,
+								});
+								return (
+									<li key={index}>
+										{presentation.label} · {presentation.summary}
+									</li>
+								);
+							})}
+						</ul>
 					))}
-				</StudioRootCard>
-			)),
-		)
+				</div>
+			))}
+		</StudioRootCard>
+	);
+	const content = match(section)
+		.with("lines", () => space.lines.map((line) => lineDetail(line)))
 		.with("conditions", () =>
 			space.conditions
 				.filter(({ uid }) => uid === conditionUid)
@@ -146,7 +165,13 @@ export const SpaceExecutionDetail = ({
 						{space.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ??
 							reaction.conditionUid}
 					</p>
-					{linesFn(reaction.lines)}
+					{linesFn(
+						reaction.lines.map(({ lineUid, ...candidate }) => ({
+							...candidate,
+							uid: lineUid,
+							title: space.lines.find(({ uid }) => uid === lineUid)?.title ?? lineUid,
+						})),
+					)}
 				</StudioRootCard>
 			)),
 		)
@@ -154,7 +179,7 @@ export const SpaceExecutionDetail = ({
 			space.interval === undefined ? null : (
 				<StudioRootCard dataUi="SpaceIntervalDetail">
 					<p>Every {space.interval.intervalMs / 1000} seconds; one attempt per pulse.</p>
-					{linesFn(space.interval.lines)}
+					{space.interval.lines.map((candidate) => lineDetail(candidate.line, candidate))}
 				</StudioRootCard>
 			),
 		)
@@ -165,7 +190,7 @@ export const SpaceExecutionDetail = ({
 						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
 						remains active.
 					</p>
-					{linesFn(space.lifetime.lines)}
+					{space.lifetime.lines.map((candidate) => lineDetail(candidate.line, candidate))}
 				</StudioRootCard>
 			),
 		)

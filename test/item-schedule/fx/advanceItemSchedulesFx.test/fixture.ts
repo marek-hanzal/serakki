@@ -44,14 +44,12 @@ const pulseLine = {
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 	const base = createClockConfig({
 		production: undefined,
-		lines: [
-			pulseLine,
-		],
+		lines: [],
 		interval: {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "pulse",
+					line: pulseLine,
 					available: "condition:clock:permit",
 					weight: 1,
 				},

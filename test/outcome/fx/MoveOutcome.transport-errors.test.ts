@@ -62,23 +62,21 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			durationMs: 300,
 			lines: [
 				{
-					lineUid: "blocker-expiry",
+					line: LineSchema.parse({
+						uid: "blocker-expiry",
+						title: "Expire",
+						input: [],
+						outcome: tableFn([
+							{
+								type: "remove",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			LineSchema.parse({
-				uid: "blocker-expiry",
-				title: "Expire",
-				input: [],
-				outcome: tableFn([
-					{
-						type: "remove",
-					},
-				]),
-			}),
-		],
+		lines: [],
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

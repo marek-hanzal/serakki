@@ -254,7 +254,7 @@ Every activation captured at phase entry may attempt once, regardless of the ent
 
 ## Scheduled Line reactions
 
-`Item.interval` contains only `intervalMs` and an ordered pool of unique local `{ lineUid, weight, available? }` references; `Item.lifetime` contains only `durationMs` and its own weighted reference pool. Standalone definitions may be shared by Interval, Lifetime, Reactions and interactions; Production owns its embedded recipe. Timers supply no additional work duration.
+Item and Space `interval` and `lifetime` each own their duration and an ordered pool of `{ line, weight, available? }` candidates. Reactions can share standalone Lines. Production owns a single embedded Line and its work duration.
 
 Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by the `weight` on its Interval reference. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
@@ -280,7 +280,7 @@ Space Outcomes may create Items (local, explicit global or Previous destinations
 
 Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval and Lifetime candidate pools contain ordered unique `{ lineUid, weight, available? }` references. Each pool chooses one eligible Line using its own reference weight (integer 1–999, default 1); the same definition may have different weights in different pools. Production selection stores an exact Production UID or `null`, independently of the definition UID.
 
-Studio authors standalone definitions under Lines and the complete embedded recipe, timing, availability and queue size under Production. Lifetime and Interval retain duration and weighted standalone Line references. Removing Production removes its embedded recipe; other consumers retain their standalone definitions. Save rejects dangling local references. A Game session uses one immutable configuration. Jobs address their exact Production through `executionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
+Studio authors standalone definitions under Lines and the complete embedded recipe, timing, availability and queue size under Production. Lifetime and Interval own their duration and weighted embedded Lines. Removing a Production or timer removes the recipes it owns. Save rejects dangling Reaction and Condition references. A Game session uses one immutable configuration. Jobs address their exact Production through `executionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
 
 ### Item Detail and Board clicks
 

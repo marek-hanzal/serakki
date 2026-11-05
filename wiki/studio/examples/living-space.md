@@ -7,9 +7,8 @@ Create **Rabbit** and **Beacon** Items, a roomy **Meadow** Space, and a visibly 
 ## Spawn up to three rabbits
 
 1. Open **Conditions**. Create **Room for rabbits**, add and name a rule group, then add **Item count range**: **Item → Rabbit**, **Search area → Any**, **Minimum count → 0**, **Maximum count → 2**.
-2. In **Lines**, add **Spawn rabbit** and leave Inputs empty.
-3. Add **Outcomes → Direct outcomes → Drop - Random**. Set **Place → Item**, choose **Rabbit**, set **Minimum / Maximum → 1**, and keep **Destination → Placement anchor**.
-4. Open **Interval**, click **Enable**, set **Duration (seconds) → 5**, and add Line **Spawn rabbit**, Weight **1**. On that candidate reference, set **Available → Room for rabbits**. Save.
+2. Open **Interval**, click **Enable**, and set **Duration (seconds) → 5**. Choose **View lines → Create Line**, name it **Spawn rabbit**, set **Weight → 1** and **Available → Room for rabbits**, and leave Inputs empty.
+3. Add **Outcomes → Direct outcomes → Drop - Random**. Set **Place → Item**, choose **Rabbit**, set **Minimum / Maximum → 1**, and keep **Destination → Placement anchor**. Save.
 
 **Try it:** open Studio’s Board on Meadow with **Default** timing. One rabbit appears every five seconds until there are three. If the population drops below three, later pulses replenish it.
 

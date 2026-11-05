@@ -213,28 +213,26 @@ export const config = GameConfigSchema.parse({
 				durationMs: 100000,
 				lines: [
 					{
-						lineUid: "expire-tool",
+						line: lineFn("expire-tool", {
+							outcome: tableFn([
+								{
+									subject: "item" as const,
+									type: "item",
+									itemUid: "forbidden",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							]),
+						}),
 						weight: 1,
 					},
 				],
 			},
 
-			lines: [
-				lineFn("expire-tool", {
-					outcome: tableFn([
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "forbidden",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						},
-					]),
-				}),
-			],
+			lines: [],
 		}),
 		inner: itemFn("inner", {
 			production: {

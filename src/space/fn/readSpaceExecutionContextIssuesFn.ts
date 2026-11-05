@@ -1,15 +1,14 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 export namespace readSpaceExecutionContextIssuesFn {
-	export interface Props {
+	export interface Props extends readSpaceLineEntriesFn.Owner {
 		readonly conditions: readonly ConditionSchema.Type[];
-		readonly lines: readonly LineSchema.Type[];
 	}
 	export interface Issue {
 		readonly path: Array<string | number>;
@@ -69,7 +68,7 @@ export const readSpaceExecutionContextIssuesFn = (
 						"unsupported-rule",
 					);
 			}
-	for (const [lineIndex, line] of definition.lines.entries()) {
+	for (const { line, path } of readSpaceLineEntriesFn(definition)) {
 		for (const [inputIndex, input] of line.input.entries())
 			if (
 				match(input)
@@ -86,8 +85,7 @@ export const readSpaceExecutionContextIssuesFn = (
 			)
 				addFn(
 					[
-						"lines",
-						lineIndex,
+						...path,
 						"input",
 						inputIndex,
 						"target",
@@ -137,8 +135,7 @@ export const readSpaceExecutionContextIssuesFn = (
 					if (unsupported)
 						addFn(
 							[
-								"lines",
-								lineIndex,
+								...path,
 								"outcome",
 								...readOutcomeSetSourceFn(line.outcome, setIndex),
 								...readOutcomeRollSourceFn(set, rollIndex),

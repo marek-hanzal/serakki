@@ -125,36 +125,7 @@ export const config = GameConfigSchema.parse({
 		food: {
 			...timeConditions,
 			...createSimpleItem("food"),
-			lines: [
-				createLine({
-					uid: "rot",
-					outcome: OutcomeTableSchema.parse({
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "waste",
-												placement: "drop",
-												quantity: {
-													min: 2,
-													max: 2,
-												},
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				}),
-			],
+			lines: [],
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -198,7 +169,34 @@ export const config = GameConfigSchema.parse({
 				durationMs: 10_000,
 				lines: [
 					{
-						lineUid: "rot",
+						line: createLine({
+							uid: "rot",
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "waste",
+														placement: "drop",
+														quantity: {
+															min: 2,
+															max: 2,
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
+						}),
 						weight: 1,
 					},
 				],

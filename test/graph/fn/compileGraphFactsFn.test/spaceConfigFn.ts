@@ -125,7 +125,26 @@ export const spaceConfigFn = () =>
 						intervalMs: 500,
 						lines: [
 							{
-								lineUid: "space-line",
+								line: lineFn("space-line:interval", {
+									input: [
+										{
+											type: "materials",
+											query: queryFn("B", "any"),
+											mode: "consume",
+											quantity: 1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												query: queryFn("B", "any"),
+											},
+											counterUid: "energy",
+											cost: 2,
+										},
+									],
+									outcome: outputFn("B"),
+								}),
 								available: "gate",
 								weight: 5,
 							},
@@ -135,7 +154,26 @@ export const spaceConfigFn = () =>
 						durationMs: 1000,
 						lines: [
 							{
-								lineUid: "space-line",
+								line: lineFn("space-line:lifetime:2", {
+									input: [
+										{
+											type: "materials",
+											query: queryFn("B", "any"),
+											mode: "consume",
+											quantity: 1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												query: queryFn("B", "any"),
+											},
+											counterUid: "energy",
+											cost: 2,
+										},
+									],
+									outcome: outputFn("B"),
+								}),
 								available: "gate",
 								weight: 7,
 							},

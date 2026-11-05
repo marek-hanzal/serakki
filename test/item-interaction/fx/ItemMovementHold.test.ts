@@ -22,55 +22,46 @@ describe("player movement hold", () => {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "wander",
-					weight: 1,
-				},
-			],
-		};
-		config.items.source.lines = [
-			{
-				uid: "wander",
-				title: "Wander",
+					line: {
+						uid: "wander",
+						title: "Wander",
 
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									chance: 1,
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "move",
-										},
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "output",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
+											chance: 1,
+											outcome: [
+												{
+													type: "move",
+												},
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "output",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
+					},
+					weight: 1,
 				},
-			},
-		];
+			],
+		};
 		config.items.source.production = undefined;
-		config.items.source.interval!.lines = [
-			{
-				lineUid: "wander",
-				weight: 1,
-			},
-		];
 		Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({

@@ -74,6 +74,15 @@ export const costs: InputSchema.Type[] = [
 		cost: 1,
 	},
 ];
+export const transform = {
+	uid: "space:transform",
+	title: "Transform",
+	input: costs,
+	outcome: tableFn([
+		spawnFn("bar"),
+	]),
+};
+
 export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) => {
 	const base = inventoryTestConfigFn();
 	const itemFn = (uid: string) => ({
@@ -82,14 +91,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 		title: uid,
 		lines: [],
 	});
-	const transform = {
-		uid: "space:transform",
-		title: "Transform",
-		input: costs,
-		outcome: tableFn([
-			spawnFn("bar"),
-		]),
-	};
+
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -166,7 +168,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					},
 				],
 				lines: [
-					transform,
 					{
 						uid: "space:fog",
 						title: "Fog",
@@ -175,20 +176,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 							spawnFn("fog"),
 						]),
 					},
-					{
-						uid: "space:spark",
-						title: "Spark",
-						input: [],
-						outcome: tableFn([
-							spawnFn("spark"),
-						]),
-					},
 				],
 				interval: {
 					intervalMs: 200,
 					lines: [
 						{
-							lineUid: transform.uid,
+							line: transform,
 							weight: 1,
 						},
 					],
@@ -197,7 +190,14 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					durationMs: 300,
 					lines: [
 						{
-							lineUid: "space:spark",
+							line: {
+								uid: "space:spark",
+								title: "Spark",
+								input: [],
+								outcome: tableFn([
+									spawnFn("spark"),
+								]),
+							},
 							weight: 1,
 						},
 					],
@@ -235,21 +235,19 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 				atmosphereUid: "atmosphere:default",
 				...logic,
 				board: [],
-				lines: [
-					{
-						uid: "alternate:spawn",
-						title: "Spawn",
-						input: [],
-						outcome: tableFn([
-							spawnFn("spark"),
-						]),
-					},
-				],
+				lines: [],
 				interval: {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "alternate:spawn",
+							line: {
+								uid: "alternate:spawn",
+								title: "Spawn",
+								input: [],
+								outcome: tableFn([
+									spawnFn("spark"),
+								]),
+							},
 							weight: 1,
 						},
 					],

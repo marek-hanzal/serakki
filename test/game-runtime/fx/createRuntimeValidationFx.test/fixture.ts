@@ -6,19 +6,19 @@ import { startTestConfig } from "~test/game-start/support/startTestConfig";
 export const space = readSpaceInstanceIdFn({
 	spaceUid: "start",
 });
-const interval = {
-	intervalMs: 100,
-	lines: [
-		{
-			lineUid: "repeat",
-			weight: 1,
-		},
-	],
-};
 const line = {
 	uid: "repeat",
 	title: "Repeat",
 	input: [],
+};
+const interval = {
+	intervalMs: 100,
+	lines: [
+		{
+			line,
+			weight: 1,
+		},
+	],
 };
 export const loaded = prepareGameConfigFn({
 	...startTestConfig,
@@ -28,7 +28,10 @@ export const loaded = prepareGameConfigFn({
 			...startTestConfig.items.tree,
 			interval,
 			lines: [
-				line,
+				{
+					...line,
+					uid: "reaction:repeat",
+				},
 			],
 			counters: [
 				{
@@ -44,7 +47,12 @@ export const loaded = prepareGameConfigFn({
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					lines: interval.lines,
+					lines: [
+						{
+							lineUid: "reaction:repeat",
+							weight: 1,
+						},
+					],
 				},
 			],
 		},
@@ -54,10 +62,18 @@ export const loaded = prepareGameConfigFn({
 			? {
 					...definition,
 					conditions: startTestConfig.items.tree.conditions,
-					interval,
-					lines: [
-						line,
-					],
+					interval: {
+						...interval,
+						lines: [
+							{
+								line: {
+									...line,
+									uid: "space:repeat",
+								},
+								weight: 1,
+							},
+						],
+					},
 				}
 			: definition,
 	),

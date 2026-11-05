@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -73,10 +74,10 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 					.exhaustive(),
 				uid: readItemLineUseUidFn({
 					type,
-					uid: reference.lineUid,
+					uid: reference.line.uid,
 				}),
-				lineUid: reference.lineUid,
-				sourceUid: reference.lineUid,
+				lineUid: reference.line.uid,
+				sourceUid: reference.line.uid,
 				weight: reference.weight,
 				available: reference.available,
 			});
@@ -1326,7 +1327,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				execution.type,
 				"lines",
 				(definition[execution.type]?.lines ?? []).findIndex(
-					({ lineUid }) => lineUid === line.uid,
+					({ line: candidate }) => candidate.uid === line.uid,
 				),
 			]);
 
@@ -2123,7 +2124,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		);
 		compileScheduleFactsFn(space, owner, base);
 		const executions = readSpaceLineUsesFn(space);
-		for (const [lineIndex, line] of space.lines.entries()) {
+		for (const { line, path } of readSpaceLineEntriesFn(space)) {
 			const uses = executions.filter((use) => use.lineUid === line.uid);
 			for (const execution of uses.length === 0
 				? [
@@ -2139,8 +2140,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					execution,
 					source: [
 						...base,
-						"lines",
-						lineIndex,
+						...path,
 					],
 					owner,
 					base,

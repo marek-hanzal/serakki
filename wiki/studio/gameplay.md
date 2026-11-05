@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what an action needs and what it does. Production and Apply / Receive own their recipes. Timers and Reactions select standalone Lines and decide **when they run**.
+A **Line** says what an action needs and what it does. Production, Interval, Lifetime, and Apply / Receive own their recipes. Reactions select standalone Lines.
 
 ## Choose a trigger
 
@@ -30,13 +30,13 @@ Space Lines can consume Board materials or pay Counters on selected Items. They 
 
 ## Configure a Line
 
-Open the Item’s **Logic → Lines**, use **+**, and set:
+For a Reaction recipe, open **Logic → Lines** and choose **Create Line**. To author a timer recipe, open **Interval** or **Lifetime**, set the duration, then choose **View lines → Create Line**. Set these fields in the Line editor.
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.
 - **Outcomes:** the changes it makes.
 
-A standalone Line can be reused by timers and Reactions. Each weighted reference owns its optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
+Reactions can reuse the same standalone Line. Each timer or Reaction candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
 
 Create a Production’s recipe directly in **Behavior → Production**. Production owns **Available**, **Visible**, and its work duration; it does not select a shared Line. Available controls admission and continued work, while Visible only controls display. Leaving either Condition unset permits it.
 

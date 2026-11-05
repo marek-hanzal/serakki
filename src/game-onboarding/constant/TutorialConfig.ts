@@ -222,27 +222,25 @@ const items = {
 			intervalMs: 2800,
 			lines: [
 				{
-					lineUid: "puppy-wander",
+					line: {
+						uid: "puppy-wander",
+						title: "Explore the surroundings",
+
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "move",
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "puppy-wander",
-				title: "Explore the surroundings",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "move",
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 	},
 	[ItemUid.pillow]: {
 		...logic,
@@ -325,44 +323,42 @@ const items = {
 			durationMs: 2000,
 			lines: [
 				{
-					lineUid: "puppy-finish-playing",
+					line: {
+						uid: "puppy-finish-playing",
+						title: "Finish the masterpiece",
+
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									subject: "item",
+									type: "item",
+									itemUid: ItemUid.puppy,
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+								{
+									subject: "item",
+									type: "item",
+									itemUid: ItemUid.fluff,
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "puppy-finish-playing",
-				title: "Finish the masterpiece",
-
-				input: [],
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							subject: "item",
-							type: "item",
-							itemUid: ItemUid.puppy,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						},
-						{
-							subject: "item",
-							type: "item",
-							itemUid: ItemUid.fluff,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						},
-					],
-				},
-			},
-		],
+		lines: [],
 	},
 	[ItemUid.fluff]: {
 		...logic,

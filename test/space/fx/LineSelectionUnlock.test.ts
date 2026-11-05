@@ -26,9 +26,10 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 	});
 	const home = config.spaces.find(({ uid }) => uid === "home")!;
 	home.conditions = config.items.source.conditions;
-	home.lines = config.items.source.lines;
 	home.interval = config.items.source.interval;
 	home.lifetime = config.items.source.lifetime;
+	delete config.items.source.interval;
+	delete config.items.source.lifetime;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -58,7 +59,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 								type,
 							},
 						},
-						lineUid: "a",
+						lineUid: home[type]!.lines[0].line.uid,
 						unlockConditionUid: "permit",
 					},
 				});

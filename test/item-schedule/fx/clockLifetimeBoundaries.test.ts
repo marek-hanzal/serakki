@@ -144,30 +144,7 @@ describe("Clock lifetime boundaries", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lines: [
-						createLine({
-							uid: "remove",
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					],
+					lines: [],
 					production: {
 						maxQueueSize: 1,
 						lines: [
@@ -200,7 +177,28 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "remove",
+								line: createLine({
+									uid: "remove",
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
 								weight: 1,
 							},
 						],
@@ -320,7 +318,7 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "expiry:temporary",
+								line: base.items.temporary.lifetime!.lines[0].line,
 								weight: 1,
 							},
 						],

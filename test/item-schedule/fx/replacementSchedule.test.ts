@@ -7,7 +7,13 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
+import {
+	createConfigFn,
+	pulseLine,
+	readCheckedFx,
+	removeLine,
+	setupFx,
+} from "./replacementSchedule.test/fixture";
 
 it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", () => {
 	const result = Effect.runSync(
@@ -102,7 +108,7 @@ it.each([
 								durationMs: 100,
 								lines: [
 									{
-										lineUid: "remove",
+										line: removeLine,
 										weight: 1,
 									},
 								],
@@ -151,7 +157,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "pulse",
+								line: pulseLine,
 								weight: 1,
 							},
 						],
@@ -192,7 +198,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "remove",
+								line: removeLine,
 								weight: 1,
 							},
 						],

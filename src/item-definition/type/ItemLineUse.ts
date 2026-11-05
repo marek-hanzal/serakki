@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Ephemeral consumer context, never another authored definition or persisted execution. */
@@ -28,7 +28,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs: 0;
 				readonly default: false;
 				readonly ui: "simple";
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly trigger: "clock-interval";
 				readonly artwork?: never;
 				readonly visible?: never;
@@ -39,7 +39,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs: 0;
 				readonly default: false;
 				readonly ui: "simple";
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly trigger: "item-termination";
 				readonly terminationCause: "expired";
 				readonly artwork?: never;
@@ -53,7 +53,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs?: never;
 				readonly default?: never;
 				readonly ui?: never;
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
 				readonly visible?: never;
 				readonly terminationCause?: never;
@@ -66,7 +66,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs?: never;
 				readonly default?: never;
 				readonly ui?: never;
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
 				readonly visible?: never;
 				readonly terminationCause?: never;

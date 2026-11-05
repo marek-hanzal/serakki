@@ -36,10 +36,12 @@ const readAddressFn = (operation: unknown): string =>
 			{
 				section: P.string,
 				value: {
-					lineUid: P.string,
+					line: {
+						uid: P.string,
+					},
 				},
 			},
-			(op) => `${op.section} ${op.value.lineUid}`,
+			(op) => `${op.section} ${op.value.line.uid}`,
 		)
 		.with(
 			{
@@ -114,7 +116,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 									},
 									(entry) => entry.uid === input.uid,
 								)
-								.otherwise((entry) => entry.lineUid === input.uid),
+								.otherwise((entry) => entry.line.uid === input.uid),
 						);
 						if (definition === undefined)
 							return yield* failFx("Definition does not exist in this Item section.");

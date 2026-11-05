@@ -1,14 +1,14 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { Clock, Hourglass } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
+import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
-/** A timer owns only its duration and references to the Item's local Lines. */
+/** A timer owns its duration and its complete weighted recipes. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
-	const { form, enableLifetimeFn, enableIntervalFn, lineUid } = useFormSession();
+	const { form, enableLifetimeFn, enableIntervalFn } = useFormSession();
 	const lifetime = kind === "lifetime";
 	return (
 		<div
@@ -70,23 +70,15 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 									</form.AppField>
 								)}
 							</StudioFormCard>
-							<form.Subscribe selector={({ values }) => values.lines ?? []}>
-								{(lines) => (
-									<form.AppField name={`${kind}.lines`}>
-										{(field) => (
-											<LineReferencesControl
-												initialLineUid={lineUid}
-												value={field.state.value ?? []}
-												lines={lines}
-												error={readStudioFieldErrorFn(
-													field.state.meta.errors,
-												)}
-												onChangeFn={field.handleChange}
-											/>
-										)}
-									</form.AppField>
+							<form.AppField name={`${kind}.lines`}>
+								{(field) => (
+									<WeightedLinesControl
+										value={field.state.value ?? []}
+										error={readStudioFieldErrorFn(field.state.meta.errors)}
+										onChangeFn={field.handleChange}
+									/>
 								)}
-							</form.Subscribe>
+							</form.AppField>
 						</>
 					)
 				}

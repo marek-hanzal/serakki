@@ -1,3 +1,4 @@
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
@@ -20,6 +21,7 @@ interface ItemCleanup {
 	>;
 	readonly lineIndexes: Set<number>;
 	readonly productionIndexes: Set<number>;
+	readonly timerIndexes: Record<"interval" | "lifetime", Set<number>>;
 }
 
 export namespace forceDeleteFx {
@@ -56,6 +58,10 @@ const createItemCleanupFn = (): ItemCleanup => ({
 	interactionLines: new Map(),
 	lineIndexes: new Set(),
 	productionIndexes: new Set(),
+	timerIndexes: {
+		interval: new Set(),
+		lifetime: new Set(),
+	},
 });
 
 /** Prunes exact candidates without changing the priority of surviving rules. */
@@ -63,10 +69,10 @@ const pruneInteractionsFn = (
 	interactions: readonly InteractionSchema.Type[],
 	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionLines">,
 ) => {
-	const removedLines: InteractionSchema.Candidate["line"][] = [];
+	const removedLines: WeightedLinesSchema.Candidate["line"][] = [];
 	const removedRuleNumbers: number[] = [];
 	const pruneBranchFn = (
-		lines: InteractionSchema.Candidate[] | undefined,
+		lines: WeightedLinesSchema.Candidate[] | undefined,
 		removals: ReadonlySet<number>,
 	) => {
 		if (removals.size === 0) return lines;
@@ -185,6 +191,18 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				],
 				({ owner, index }) => cleanupForFn(owner).lineIndexes.add(index),
 			)
+			.with(
+				[
+					"items",
+					P.select("owner", P.string),
+					P.select("kind", P.union("interval", "lifetime")),
+					"lines",
+					P.select("index", P.number),
+					"line",
+					...P.array(),
+				],
+				({ owner, kind, index }) => cleanupForFn(owner).timerIndexes[kind].add(index),
+			)
 			.otherwise(() => {
 				throw new Error(`Unsupported item delete reference path ${path.join(".")}.`);
 			});
@@ -240,15 +258,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 								},
 							];
 				});
-			for (const type of [
-				"lifetime",
-				"interval",
-			] as const)
-				if (owner[type] !== undefined)
-					candidate[type] = {
-						...owner[type],
-						lines: owner[type].lines.filter(({ lineUid }) => retained.has(lineUid)),
-					};
 			for (const index of cleanup.lineIndexes) {
 				const line = owner.lines?.[index];
 				if (line !== undefined)
@@ -275,6 +284,27 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 						title: line.title,
 					});
 			}
+		}
+		for (const kind of [
+			"interval",
+			"lifetime",
+		] as const) {
+			const timer = owner[kind];
+			const indexes = cleanup.timerIndexes[kind];
+			if (timer === undefined || indexes.size === 0) continue;
+			const lines = timer.lines.filter(({ line }, index) => {
+				if (!indexes.has(index)) return true;
+				removedLines.push({
+					ownerItemUid,
+					lineUid: line.uid,
+					title: line.title,
+				});
+				return false;
+			});
+			candidate[kind] = {
+				...timer,
+				lines,
+			};
 		}
 		items.set(ownerItemUid, candidate);
 	}

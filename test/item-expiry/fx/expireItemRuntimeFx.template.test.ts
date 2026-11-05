@@ -48,12 +48,11 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 			],
 		},
 	});
-	config.items.forge.lines.push(line);
 	config.items.forge.lifetime = {
 		durationMs: 100,
 		lines: [
 			{
-				lineUid: line.uid,
+				line,
 				weight: 1,
 			},
 		],

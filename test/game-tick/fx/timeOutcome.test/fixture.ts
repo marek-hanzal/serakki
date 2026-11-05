@@ -129,11 +129,11 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				...base.items.forge,
 				...logic,
 				lines:
-					path === "job"
-						? []
-						: [
+					path === "reaction"
+						? [
 								clockLine,
-							],
+							]
+						: [],
 				production:
 					path === "job"
 						? {
@@ -153,14 +153,24 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					path === "interval"
 						? {
 								intervalMs: 200,
-								lines: references,
+								lines: [
+									{
+										line: clockLine,
+										weight: 1,
+									},
+								],
 							}
 						: undefined,
 				lifetime:
 					path === "lifetime"
 						? {
 								durationMs: 200,
-								lines: references,
+								lines: [
+									{
+										line: clockLine,
+										weight: 1,
+									},
+								],
 							}
 						: undefined,
 				reactions:

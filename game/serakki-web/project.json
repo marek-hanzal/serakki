@@ -2700,37 +2700,35 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
+							"line": {
+								"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
+								"title": "Expiry",
+								"description": "Resolves this item’s outcome when its lifetime ends.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "embers",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
-						"title": "Expiry",
-						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "embers",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"burning-paper": {
@@ -2747,37 +2745,35 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "expiry-ujbr1vgj1ymehr3gedjdajug",
+							"line": {
+								"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
+								"title": "Expiry",
+								"description": "Resolves this item’s outcome when its lifetime ends.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ash",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
-						"title": "Expiry",
-						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ash",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"campfire": {
@@ -2810,36 +2806,34 @@
 					"durationMs": 12000,
 					"lines": [
 						{
-							"lineUid": "z3p8ey74dup9wrxxs76khaao",
+							"line": {
+								"uid": "z3p8ey74dup9wrxxs76khaao",
+								"title": "Regrow fleece",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ft14zypl6q6f7j8knx9hdwel",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "z3p8ey74dup9wrxxs76khaao",
-						"title": "Regrow fleece",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ft14zypl6q6f7j8knx9hdwel",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"cghr4y1g4r9wu4o3bothgcmj": {
@@ -5696,26 +5690,24 @@
 					"intervalMs": 8000,
 					"lines": [
 						{
-							"lineUid": "t8lp4q6baa1lwv963wkrf2rg",
+							"line": {
+								"uid": "t8lp4q6baa1lwv963wkrf2rg",
+								"title": "Look for a comfortable bed",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "move"
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "t8lp4q6baa1lwv963wkrf2rg",
-						"title": "Look for a comfortable bed",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "move"
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"qbv2klas87hu7auweh5evbf9": {
@@ -5844,46 +5836,44 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"lineUid": "fm7nh3vi6p8cxuw52mxwzftm",
+							"line": {
+								"uid": "fm7nh3vi6p8cxuw52mxwzftm",
+								"title": "Burn out",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "m2vyde4ms688cb0nht5fse6p",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
-						"title": "Burn out",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "m2vyde4ms688cb0nht5fse6p",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"ryajbc1rounp4t93arnnljo3": {
@@ -5902,46 +5892,44 @@
 					"durationMs": 18000,
 					"lines": [
 						{
-							"lineUid": "b83f32b9pa1e90lwmrgvrdin",
+							"line": {
+								"uid": "b83f32b9pa1e90lwmrgvrdin",
+								"title": "Escape the lonely bed",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "b83f32b9pa1e90lwmrgvrdin",
-						"title": "Escape the lonely bed",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "qnq9ozf02kcos7yx12kuue6z",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"s7lrf44cltn5d438vsoa7vt6": {
@@ -6189,57 +6177,55 @@
 					"durationMs": 2000,
 					"lines": [
 						{
-							"lineUid": "vmfd704jvuyc8opclp9sauvg",
+							"line": {
+								"uid": "vmfd704jvuyc8opclp9sauvg",
+								"title": "Finish tearing the pillow",
+								"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "qbv2klas87hu7auweh5evbf9",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ywkzczx3u03bbd0epskakt1n",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ldepd31bi8694p7z05oawntb",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "vmfd704jvuyc8opclp9sauvg",
-						"title": "Finish tearing the pillow",
-						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "qbv2klas87hu7auweh5evbf9",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ywkzczx3u03bbd0epskakt1n",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"subject": "item",
-									"itemUid": "ldepd31bi8694p7z05oawntb",
-									"quantity": {
-										"min": 2,
-										"max": 2
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"toe7sz9rc0eetf2gn2x196zc": {
@@ -8367,80 +8353,78 @@
 					"durationMs": 4500,
 					"lines": [
 						{
-							"lineUid": "vzyc7mphzup1bl84r3u999qh",
+							"line": {
+								"uid": "vzyc7mphzup1bl84r3u999qh",
+								"title": "Land on the far shore",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											},
+											"subject": "item",
+											"itemUid": "mdknfes2en5a2ajatbfs8atz",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 4,
+												"y": 1
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											},
+											"subject": "item",
+											"itemUid": "p33k2uyh7x18nnc9z876ofys",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 5,
+												"y": 0
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											},
+											"subject": "item",
+											"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 4,
+												"y": 0
+											}
+										}
+									]
+								}
+							},
 							"weight": 1
 						}
 					]
 				},
-				"lines": [
-					{
-						"uid": "vzyc7mphzup1bl84r3u999qh",
-						"title": "Land on the far shore",
-						"input": [],
-						"outcome": {
-							"type": "sequence",
-							"outcome": [
-								{
-									"type": "remove"
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "mdknfes2en5a2ajatbfs8atz",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 4,
-										"y": 1
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "p33k2uyh7x18nnc9z876ofys",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 5,
-										"y": 0
-									}
-								},
-								{
-									"type": "item",
-									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "jachymov-opening"
-									},
-									"subject": "item",
-									"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"position": {
-										"x": 4,
-										"y": 0
-									}
-								}
-							]
-						}
-					}
-				],
+				"lines": [],
 				"conditions": []
 			},
 			"mdknfes2en5a2ajatbfs8atz": {

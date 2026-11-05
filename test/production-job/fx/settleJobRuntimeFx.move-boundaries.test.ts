@@ -17,38 +17,35 @@ it("retains a strict completed job when the live moved destination cannot return
 		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].line.outcome!)[0],
 	)[0];
 	transport.outcome.splice(1);
-	current.items.forbidden.lines = [
-		{
-			uid: "remove",
-			title: "Remove",
+	current.items.forbidden.lifetime = {
+		durationMs: 500,
+		lines: [
+			{
+				line: {
+					uid: "remove",
+					title: "Remove",
 
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
 							{
-								chance: 1,
-								outcome: [
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "remove",
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
 									},
 								],
 							},
 						],
 					},
-				],
-			},
-		},
-	];
-	current.items.forbidden.lifetime = {
-		durationMs: 500,
-		lines: [
-			{
-				lineUid: "remove",
+				},
 				weight: 1,
 			},
 		],

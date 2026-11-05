@@ -229,14 +229,12 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		unlit: itemFn("unlit"),
 		lit: itemFn("lit", {
-			lines: [
-				expiryLineFn("lit-expiry", outputFn("ash")),
-			],
+			lines: [],
 			lifetime: {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "lit-expiry",
+						line: expiryLineFn("lit-expiry", outputFn("ash")),
 						weight: 1,
 					},
 				],

@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -91,12 +92,11 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 		}
 	}
 	for (const [spaceIndex, space] of config.spaces.entries())
-		for (const [lineIndex, line] of space.lines.entries()) {
+		for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {
 			const path = [
 				"spaces",
 				spaceIndex,
-				"lines",
-				lineIndex,
+				...bodyPath,
 				"uid",
 			] satisfies DiagnosticPathSchema.Type;
 			const previous = firstLineByUid.get(line.uid);

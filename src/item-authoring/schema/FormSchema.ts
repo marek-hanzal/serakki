@@ -1,3 +1,4 @@
+import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
 import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
@@ -5,15 +6,10 @@ import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssues
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 
-const normalizeLineFn = (line: ProductionDraft.Line): ProductionDraft.Line => ({
-	...line,
-	description: line.description?.trim() ? line.description : undefined,
-});
-
-const normalizeBranchFn = (branch: ProductionDraft.InteractionCandidate[] | undefined) =>
+const normalizeWeightedLinesFn = (branch: ProductionDraft.WeightedLine[] | undefined) =>
 	branch?.map((candidate) => ({
 		...candidate,
-		line: normalizeLineFn(candidate.line),
+		line: normalizeLineDraftFn(candidate.line),
 	}));
 
 /**
@@ -34,7 +30,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 		...(item.lines === undefined
 			? {}
 			: {
-					lines: item.lines.map(normalizeLineFn),
+					lines: item.lines.map(normalizeLineDraftFn),
 				}),
 		...(item.production === undefined
 			? {}
@@ -43,8 +39,24 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						...item.production,
 						lines: item.production.lines.map((production) => ({
 							...production,
-							line: normalizeLineFn(production.line),
+							line: normalizeLineDraftFn(production.line),
 						})),
+					},
+				}),
+		...(item.interval === undefined
+			? {}
+			: {
+					interval: {
+						...item.interval,
+						lines: normalizeWeightedLinesFn(item.interval.lines),
+					},
+				}),
+		...(item.lifetime === undefined
+			? {}
+			: {
+					lifetime: {
+						...item.lifetime,
+						lines: normalizeWeightedLinesFn(item.lifetime.lines),
 					},
 				}),
 		...(item.interactions === undefined
@@ -55,12 +67,12 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						...(interaction.dragged === undefined
 							? {}
 							: {
-									dragged: normalizeBranchFn(interaction.dragged),
+									dragged: normalizeWeightedLinesFn(interaction.dragged),
 								}),
 						...(interaction.receiver === undefined
 							? {}
 							: {
-									receiver: normalizeBranchFn(interaction.receiver),
+									receiver: normalizeWeightedLinesFn(interaction.receiver),
 								}),
 					})),
 				}),

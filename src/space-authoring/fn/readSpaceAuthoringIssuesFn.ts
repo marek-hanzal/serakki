@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
@@ -75,14 +76,11 @@ export const readSpaceAuthoringIssuesFn = (
 			message: diagnostic.message,
 		});
 	}
-	for (const [index, line] of space.lines.entries())
+	for (const { line, path } of readSpaceLineEntriesFn(space))
 		issues.push(
 			...readLineOutcomePositionIssuesFn({
 				line,
-				path: [
-					"lines",
-					index,
-				],
+				path,
 				config: candidate,
 			}),
 		);

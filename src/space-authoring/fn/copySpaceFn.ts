@@ -1,3 +1,4 @@
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 
@@ -19,6 +20,19 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 			...reference,
 			lineUid: lineUids.get(reference.lineUid) ?? reference.lineUid,
 		}));
+	const timerLinesFn = (kind: "interval" | "lifetime", lines: WeightedLinesSchema.Type) =>
+		lines.map((candidate, index) => ({
+			...candidate,
+			line: {
+				...candidate.line,
+				uid: JSON.stringify([
+					"space-line",
+					uid,
+					kind,
+					index,
+				]),
+			},
+		}));
 	return {
 		...copy,
 		uid,
@@ -36,14 +50,14 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 				? undefined
 				: {
 						...copy.interval,
-						lines: referencesFn(copy.interval.lines),
+						lines: timerLinesFn("interval", copy.interval.lines),
 					},
 		lifetime:
 			copy.lifetime === undefined
 				? undefined
 				: {
 						...copy.lifetime,
-						lines: referencesFn(copy.lifetime.lines),
+						lines: timerLinesFn("lifetime", copy.lifetime.lines),
 					},
 	};
 };

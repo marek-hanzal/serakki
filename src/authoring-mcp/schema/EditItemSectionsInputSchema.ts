@@ -6,7 +6,7 @@ import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
-import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
@@ -50,12 +50,12 @@ const definitionWrite = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("interval.lines"),
-		value: LineReferenceSchema,
+		value: WeightedLinesSchema.element,
 	}),
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("lifetime.lines"),
-		value: LineReferenceSchema,
+		value: WeightedLinesSchema.element,
 	}),
 ]);
 

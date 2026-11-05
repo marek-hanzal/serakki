@@ -183,7 +183,9 @@ describe("Line selection lock lifecycle", () => {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "space:lock",
+					line: lineFn("space:lock", [
+						lockFn("condition:nighttime"),
+					]),
 					weight: 1,
 				},
 			],
@@ -192,7 +194,9 @@ describe("Line selection lock lifecycle", () => {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "space:lock",
+					line: lineFn("space:lock:lifetime:2", [
+						lockFn("condition:nighttime"),
+					]),
 					weight: 1,
 				},
 			],

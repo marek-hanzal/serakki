@@ -3351,8 +3351,8 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+					"description": "Owned weighted Lines eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				}
 			},
 			"required": [
@@ -3360,6 +3360,35 @@
 			],
 			"additionalProperties": false,
 			"description": "A recurring interval with immediate Line attempts and no work queue."
+		},
+		"WeightedLinesSchema": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"available": {
+						"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"weight": {
+						"default": 1,
+						"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 999
+					},
+					"line": {
+						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+					}
+				},
+				"required": [
+					"line"
+				],
+				"additionalProperties": false
+			},
+			"x-serakki-canonical-validation": [
+				"unique-candidate-line-uids"
+			]
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -3376,8 +3405,8 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+					"description": "Owned weighted Lines eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				}
 			},
 			"required": [
@@ -4068,57 +4097,11 @@
 				},
 				"dragged": {
 					"description": "Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"available": {
-								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"weight": {
-								"default": 1,
-								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-								"type": "integer",
-								"minimum": 1,
-								"maximum": 999
-							},
-							"line": {
-								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-							}
-						},
-						"required": [
-							"line"
-						],
-						"additionalProperties": false
-					}
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				},
 				"receiver": {
 					"description": "Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"available": {
-								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"weight": {
-								"default": 1,
-								"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-								"type": "integer",
-								"minimum": 1,
-								"maximum": 999
-							},
-							"line": {
-								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-							}
-						},
-						"required": [
-							"line"
-						],
-						"additionalProperties": false
-					}
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 				},
 				"on": {
 					"type": "string",

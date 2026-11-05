@@ -125,11 +125,14 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	expect((await listFn("space-reset")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
-	project.config.itemById.get("A")!.interval = {
+	const owner = project.config.itemById.get("A")!;
+	const line = owner.lines.find(({ uid }) => uid === "A-L")!;
+	owner.lines = owner.lines.filter(({ uid }) => uid !== line.uid);
+	owner.interval = {
 		intervalMs: 100,
 		lines: [
 			{
-				lineUid: "A-L",
+				line,
 				available: "available",
 				weight: 1,
 			},

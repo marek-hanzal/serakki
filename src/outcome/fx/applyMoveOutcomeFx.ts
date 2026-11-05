@@ -27,7 +27,6 @@ import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -70,7 +69,6 @@ type MoveOutcomeError =
 	| ItemStatefulError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
-	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputContextError

@@ -113,35 +113,33 @@ it.each([
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "remove",
-					weight: 1,
-				},
-			],
-		},
-		lines: [
-			createLine({
-				uid: "remove",
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
+					line: createLine({
+						uid: "remove",
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									chance: 1,
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "remove",
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
+					}),
+					weight: 1,
 				},
-			}),
-		],
+			],
+		},
+		lines: [],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -237,37 +235,35 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [
-							createLine({
-								uid: "pulse",
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
+						lines: [],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								{
+									line: createLine({
+										uid: "pulse",
+										outcome: {
+											type: "roll-set",
+											sets: [
 												{
-													chance: 1,
-													outcome: [
+													type: "roll",
+													weight: 1,
+													roll: [
 														{
-															type: "space-reset",
-															targetSpaceUid: "remote",
-															spaceUid: "remote",
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	targetSpaceUid: "remote",
+																	spaceUid: "remote",
+																},
+															],
 														},
 													],
 												},
 											],
 										},
-									],
-								},
-							}),
-						],
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									lineUid: "pulse",
+									}),
 									weight: 1,
 								},
 							],
@@ -276,7 +272,30 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 							durationMs: 100,
 							lines: [
 								{
-									lineUid: "pulse",
+									line: createLine({
+										uid: "pulse:lifetime:2",
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	targetSpaceUid: "remote",
+																	spaceUid: "remote",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
 									weight: 1,
 								},
 							],

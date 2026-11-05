@@ -1,41 +1,22 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
-
-const optimizeLineFn = (line: LineSchema.Type): LineSchema.Type => {
-	if (line.outcome === undefined) return line;
-	const outcome = optimizeOutcomeTableFn(line.outcome);
-	return outcome === line.outcome
-		? line
-		: {
-				...line,
-				outcome,
-			};
-};
-
-const optimizeBranchFn = (branch: InteractionSchema.Candidate[] | undefined) => {
-	const optimized = branch?.map((candidate) => {
-		const line = optimizeLineFn(candidate.line);
-		return line === candidate.line
-			? candidate
-			: {
-					...candidate,
-					line,
-				};
-	});
-	return optimized?.every((candidate, index) => candidate === branch?.[index])
-		? branch
-		: optimized;
-};
+import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
+import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
 ): ItemSchema.Type["interactions"] => {
 	if (interactions === undefined) return undefined;
 	const optimizeFn = (interaction: InteractionSchema.Type): InteractionSchema.Type => {
-		const dragged = optimizeBranchFn(interaction.dragged);
-		const receiver = optimizeBranchFn(interaction.receiver);
+		const dragged =
+			interaction.dragged === undefined
+				? undefined
+				: optimizeWeightedLinesFn(interaction.dragged);
+		const receiver =
+			interaction.receiver === undefined
+				? undefined
+				: optimizeWeightedLinesFn(interaction.receiver);
 		return dragged === interaction.dragged && receiver === interaction.receiver
 			? interaction
 			: {
@@ -77,7 +58,11 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 					lines: productions,
 				};
 	const interactions = optimizeInteractionsFn(item.interactions);
-	return lines.every((line, index) => line === item.lines[index]) &&
+	const interval = optimizeTimerFn(item.interval);
+	const lifetime = optimizeTimerFn(item.lifetime);
+	return interval === item.interval &&
+		lifetime === item.lifetime &&
+		lines.every((line, index) => line === item.lines[index]) &&
 		production === item.production &&
 		interactions === item.interactions
 		? item
@@ -86,5 +71,7 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 				lines,
 				production,
 				interactions,
+				interval,
+				lifetime,
 			};
 };

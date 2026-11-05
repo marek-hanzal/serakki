@@ -52,45 +52,43 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					durationMs: 100,
 					lines: [
 						{
-							lineUid: "line:expire",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "line:expire",
-						title: "Expire",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
+							line: {
+								uid: "line:expire",
+								title: "Expire",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											chance: 1,
-											outcome: [
+											type: "roll",
+											roll: [
 												{
-													type: "counter",
-													target: {
-														type: "self",
-													},
-													counterUid: "energy",
-													operation: "subtract",
-													amount: 1,
-												},
-												{
-													type: "remove",
+													chance: 1,
+													outcome: [
+														{
+															type: "counter",
+															target: {
+																type: "self",
+															},
+															counterUid: "energy",
+															operation: "subtract",
+															amount: 1,
+														},
+														{
+															type: "remove",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
+							},
+							weight: 1,
 						},
-					},
-				],
+					],
+				},
+				lines: [],
 			},
 		},
 	});

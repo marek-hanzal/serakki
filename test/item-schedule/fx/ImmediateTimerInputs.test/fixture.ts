@@ -57,7 +57,15 @@ export const configFn = (type: "interval" | "lifetime" = "interval") =>
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "paid",
+								line: createLine({
+									uid: "paid",
+									input: costs,
+									outcome: createOutput([
+										{
+											itemUid: "expired",
+										},
+									]),
+								}),
 								weight: 1,
 							},
 						],
@@ -69,21 +77,19 @@ export const configFn = (type: "interval" | "lifetime" = "interval") =>
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "paid",
+								line: createLine({
+									uid: "paid:lifetime:2",
+									input: costs,
+									outcome: createOutput([
+										{
+											itemUid: "expired",
+										},
+									]),
+								}),
 								weight: 1,
 							},
 						],
 					}
 				: undefined,
-		lines: [
-			createLine({
-				uid: "paid",
-				input: costs,
-				outcome: createOutput([
-					{
-						itemUid: "expired",
-					},
-				]),
-			}),
-		],
+		lines: [],
 	});

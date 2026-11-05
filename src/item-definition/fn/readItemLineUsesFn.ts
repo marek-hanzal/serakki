@@ -30,9 +30,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		"interval",
 		"lifetime",
 	] as const) {
-		for (const { lineUid, weight, available } of item[type]?.lines ?? []) {
-			const line = item.lines.find((line) => line.uid === lineUid);
-			if (line === undefined) continue;
+		for (const { line, weight, available } of item[type]?.lines ?? []) {
 			const context = match(type)
 				.with(
 					"interval",

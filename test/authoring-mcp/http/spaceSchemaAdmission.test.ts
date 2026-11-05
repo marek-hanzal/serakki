@@ -146,7 +146,49 @@ it("rejects invalid Space creation before publication", async () => {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "mcp-space-line",
+					line: {
+						uid: "mcp-space-line:interval",
+						title: "Rain",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "any",
+								},
+								quantity: 1,
+							},
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "water",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 1,
 				},
 			],
@@ -155,7 +197,49 @@ it("rejects invalid Space creation before publication", async () => {
 			durationMs: 500,
 			lines: [
 				{
-					lineUid: "mcp-space-line",
+					line: {
+						uid: "mcp-space-line:lifetime:2",
+						title: "Rain",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "any",
+								},
+								quantity: 1,
+							},
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "water",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
 					weight: 2,
 				},
 			],
@@ -274,7 +358,12 @@ it("rejects invalid Space creation before publication", async () => {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "missing-line",
+							line: {
+								uid: "timer",
+								title: "Timer",
+								input: [],
+							},
+							available: "missing-condition",
 							weight: 1,
 						},
 					],

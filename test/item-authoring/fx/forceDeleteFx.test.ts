@@ -79,7 +79,7 @@ describe("forceDeleteFx", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "expiry:clock",
+						line: createExpiryLine(waterOutput, "expiry:clock:lifetime"),
 						weight: 1,
 					},
 				],
@@ -116,7 +116,7 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "expiry:clock",
+						line: createExpiryLine(waterOutput, "expiry:clock:interval:2"),
 						weight: 1,
 					},
 				],

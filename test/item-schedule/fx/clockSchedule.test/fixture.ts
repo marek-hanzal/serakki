@@ -144,16 +144,7 @@ export const createClockConfig = (
 				...timeConditions,
 				...createSimpleItem("clock"),
 				ui: "production",
-				lines: [
-					createLine({
-						uid: "a",
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 3,
 					lines: [
@@ -181,7 +172,14 @@ export const createClockConfig = (
 								intervalMs: 250,
 								lines: [
 									{
-										lineUid: "a",
+										line: createLine({
+											uid: "a",
+											outcome: createOutput([
+												{
+													itemUid: "result",
+												},
+											]),
+										}),
 										weight: 1,
 									},
 								],

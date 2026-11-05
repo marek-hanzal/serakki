@@ -120,19 +120,17 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "temporaryOutput",
 				}),
-				lines: [
-					expiryLineFn(
-						"expiry:temporaryOutput",
-						guaranteedOutput({
-							itemId: "result",
-						}),
-					),
-				],
+				lines: [],
 				lifetime: {
 					durationMs: 600,
 					lines: [
 						{
-							lineUid: "expiry:temporaryOutput",
+							line: expiryLineFn(
+								"expiry:temporaryOutput",
+								guaranteedOutput({
+									itemId: "result",
+								}),
+							),
 							weight: 1,
 						},
 					],

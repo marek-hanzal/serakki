@@ -112,7 +112,36 @@ describe("Inventory settlement", () => {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "expiry:warehouse",
+					line: LineSchema.parse({
+						uid: "expiry:warehouse",
+						title: "Close the warehouse",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+												{
+													type: "space",
+													space: {
+														type: "inventory",
+														spaceUid: "room",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					weight: 1,
 				},
 			],

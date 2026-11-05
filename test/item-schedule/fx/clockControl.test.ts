@@ -93,7 +93,9 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			intervalMs: 500,
 			lines: [
 				{
-					lineUid: "automatic",
+					line: createLine({
+						uid: "automatic",
+					}),
 					weight: 1,
 				},
 			],

@@ -63,7 +63,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		intervalMs: 100,
 		lines: [
 			{
-				lineUid: "a",
+				line: owner.lines.shift()!,
 				weight: 1,
 			},
 		],
@@ -83,8 +83,10 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	expect(unlock.source).toEqual([
 		"items",
 		"source",
+		"interval",
 		"lines",
 		0,
+		"line",
 		"outcome",
 		"outcome",
 		0,
@@ -99,7 +101,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"items",
 		"source",
 		"lines",
-		1,
+		0,
 		"outcome",
 		"sets",
 		0,
@@ -121,7 +123,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			"items",
 			"source",
 			"lines",
-			1,
+			0,
 			"outcome",
 			"sets",
 			0,

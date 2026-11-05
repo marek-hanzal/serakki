@@ -94,20 +94,18 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			temporaryPlain: {
 				...timeConditions,
 				...base.items.temporaryPlain,
-				lines: [
-					{
-						uid: "expiry:temporaryPlain",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: outcome("blocker"),
-					},
-				],
+				lines: [],
 				lifetime: {
 					durationMs: markerDuration,
 					lines: [
 						{
-							lineUid: "expiry:temporaryPlain",
+							line: {
+								uid: "expiry:temporaryPlain",
+								title: "Expiry",
+								description: "Expiry",
+								input: [],
+								outcome: outcome("blocker"),
+							},
 							weight: 1,
 						},
 					],
@@ -118,20 +116,18 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			temporaryOutput: {
 				...timeConditions,
 				...base.items.temporaryOutput,
-				lines: [
-					{
-						uid: "expiry:temporaryOutput",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: outcome("result", true),
-					},
-				],
+				lines: [],
 				lifetime: {
 					durationMs: 600,
 					lines: [
 						{
-							lineUid: "expiry:temporaryOutput",
+							line: {
+								uid: "expiry:temporaryOutput",
+								title: "Expiry",
+								description: "Expiry",
+								input: [],
+								outcome: outcome("result", true),
+							},
 							weight: 1,
 						},
 					],
@@ -162,8 +158,8 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		},
 	});
 	const endingLines = [
-		config.items.temporaryPlain.lines[0],
-		config.items.temporaryOutput.lines[0],
+		config.items.temporaryPlain.lifetime!.lines[0].line,
+		config.items.temporaryOutput.lifetime!.lines[0].line,
 	];
 	for (const ending of endingLines)
 		for (const set of readOutcomeSetsFn(ending.outcome) ?? {

@@ -44,7 +44,12 @@ CREATE TABLE lines AS SELECT i.owner_item_uid AS item_uid, i.owner_space_uid, i.
  json_array('items',i.uid,'interactions',m.key,b.value,c.key,'line'),
  json_extract(c.value,'$.line.uid'),json_extract(c.value,'$.line.title'),
  json_extract(c.value,'$.line.outcome.type'),json_extract(c.value,'$.line')
- FROM items i,json_each(i.json,'$.interactions') m,json_each('["dragged","receiver"]') b,json_each(m.value,'$.'||b.value) c;
+ FROM items i,json_each(i.json,'$.interactions') m,json_each('["dragged","receiver"]') b,json_each(m.value,'$.'||b.value) c
+ UNION ALL SELECT i.owner_item_uid,i.owner_space_uid,i.owner_id,c.key,NULL,
+ json_insert(i.source_json,'$[#]',t.value,'$[#]','lines','$[#]',c.key,'$[#]','line'),
+ json_extract(c.value,'$.line.uid'),json_extract(c.value,'$.line.title'),
+ json_extract(c.value,'$.line.outcome.type'),json_extract(c.value,'$.line')
+ FROM behavior_owners i,json_each('["interval","lifetime"]') t,json_each(i.json,'$.'||t.value||'.lines') c;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,

@@ -32,50 +32,41 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 		...fields,
 	});
 
+export const removeLine = LineSchema.parse({
+	uid: "remove",
+	title: "Remove",
+	input: [],
+	outcome: {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "remove",
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+});
+export const pulseLine = LineSchema.parse({
+	uid: "pulse",
+	title: "Pulse",
+	input: [],
+});
+
 export const createConfigFn = (
 	timer: Pick<ItemSchema.Type, "lifetime" | "interval">,
 	sameDefinition = false,
 ) => {
 	const replacement = itemFn(sameDefinition ? "old" : "new", {
 		...timer,
-		lines: [
-			...(timer.lifetime === undefined
-				? []
-				: [
-						LineSchema.parse({
-							uid: "remove",
-							title: "Remove",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-					]),
-			...(timer.interval === undefined
-				? []
-				: [
-						LineSchema.parse({
-							uid: "pulse",
-							title: "Pulse",
-							input: [],
-						}),
-					]),
-		],
 	});
 	return GameConfigSchema.parse({
 		materials: [

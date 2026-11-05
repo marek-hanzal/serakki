@@ -6,6 +6,9 @@ import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
+import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
@@ -40,12 +43,20 @@ export namespace ProductionDraft {
 		readonly line: Line;
 	};
 
-	export type InteractionCandidate = Omit<InteractionSchema.Candidate, "line"> & {
+	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "line"> & {
 		readonly line: Line;
 	};
 
+	export type Interval = Omit<IntervalSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
+	};
+
+	export type Lifetime = Omit<LifetimeSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
+	};
+
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
-		readonly dragged?: InteractionCandidate[];
-		readonly receiver?: InteractionCandidate[];
+		readonly dragged?: WeightedLine[];
+		readonly receiver?: WeightedLine[];
 	};
 }

@@ -395,26 +395,22 @@ it("retains authored interval and termination line outcomes", () => {
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "L",
+								line: lineFn("L", {
+									outcome: outputFn("B"),
+								}),
 								weight: 3,
 							},
 						],
 					},
-					lines: [
-						lineFn("L", {
-							outcome: outputFn("B"),
-						}),
-					],
+					lines: [],
 				}),
 				B: itemFn("B", {
-					lines: [
-						expiryLineFn("B-expiry", outputFn("A")),
-					],
+					lines: [],
 					lifetime: {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "B-expiry",
+								line: expiryLineFn("B-expiry", outputFn("A")),
 								weight: 1,
 							},
 						],

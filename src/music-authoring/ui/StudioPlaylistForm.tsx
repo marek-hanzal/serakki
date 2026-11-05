@@ -3,7 +3,7 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
@@ -45,9 +45,38 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			: undefined;
 	const line =
 		production?.line ??
-		(suffix[0] === "lines" && typeof suffix[1] === "number"
-			? item.lines[suffix[1]]
-			: undefined);
+		match(suffix)
+			.with(
+				[
+					"lines",
+					P.number,
+					...P.array(),
+				],
+				([, index]) => item.lines[index],
+			)
+			.with(
+				[
+					P.union("interval", "lifetime"),
+					"lines",
+					P.number,
+					"line",
+					...P.array(),
+				],
+				([kind, , index]) => item[kind]?.lines[index]?.line,
+			)
+			.with(
+				[
+					"interactions",
+					P.number,
+					P.union("dragged", "receiver"),
+					P.number,
+					"line",
+					...P.array(),
+				],
+				([, interactionIndex, branch, index]) =>
+					item.interactions?.[interactionIndex]?.[branch]?.[index]?.line,
+			)
+			.otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
 	const outcomeSet =
 		tablePosition < 0

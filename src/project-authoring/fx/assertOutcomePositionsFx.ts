@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
@@ -43,28 +44,17 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 							})),
 			};
 		}),
-		...config.spaces.map((space) => ({
-			label: `Space ${space.uid}`,
-			value: space,
-			entries: space.lines.map((line, index) => ({
-				line,
-				path: [
-					"lines",
-					index,
-				],
-			})),
-			previous: previous.spaces.find(({ uid }) => uid === space.uid),
-			previousEntries:
-				previous.spaces
-					.find(({ uid }) => uid === space.uid)
-					?.lines.map((line, index) => ({
-						line,
-						path: [
-							"lines",
-							index,
-						],
-					})) ?? [],
-		})),
+		...config.spaces.map((space) => {
+			const previousSpace = previous.spaces.find(({ uid }) => uid === space.uid);
+			return {
+				label: `Space ${space.uid}`,
+				value: space,
+				entries: readSpaceLineEntriesFn(space),
+				previous: previousSpace,
+				previousEntries:
+					previousSpace === undefined ? [] : readSpaceLineEntriesFn(previousSpace),
+			};
+		}),
 	];
 	for (const owner of owners) {
 		const item = owner.value;

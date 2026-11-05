@@ -7,7 +7,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { LineFields } from "~/production-authoring/ui/LineFields";
-import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
+import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
@@ -267,9 +267,8 @@ export const SpaceExecutionFields = ({
 							Disable {lifetime ? "Lifetime" : "Interval"}
 						</Button>
 					</StudioFormCard>
-					<LineReferencesControl
+					<WeightedLinesControl
 						value={timer.lines}
-						lines={value.lines}
 						onChangeFn={(lines) =>
 							onChangeFn(
 								lifetime

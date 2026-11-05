@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {
 	createProducerItem,
@@ -48,15 +49,8 @@ describe("createFormSchema", () => {
 			} satisfies GameConfigSchema.Type),
 		};
 		const schema = createFormSchema(project, producer.uid);
-		const values = readFormValues({
-			...producer,
-			lines: [
-				{
-					...producer.production!.lines[0].line,
-					uid: "line:timer",
-				},
-			],
-		});
+		const values = readFormValues(producer);
+		const timerLine = producer.production!.lines[0].line;
 		expect(schema.safeParse(values).success).toBe(true);
 
 		const result = schema.safeParse({
@@ -65,7 +59,10 @@ describe("createFormSchema", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "line:timer",
+						line: {
+							...timerLine,
+							uid: "line:interval",
+						},
 						weight: 1,
 					},
 				],
@@ -74,12 +71,87 @@ describe("createFormSchema", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "line:timer",
+						line: {
+							...timerLine,
+							uid: "line:lifetime",
+						},
 						weight: 1,
 					},
 				],
 			},
 		});
 		expect(result.success).toBe(true);
+	});
+	it("blocks removal of a Counter used by an embedded Space timer Line", () => {
+		const water = {
+			...studioTestConfig.items.water,
+			counters: [
+				{
+					uid: "stock",
+					title: "Stock",
+					initial: 1,
+					min: 0,
+					max: 1,
+				},
+			],
+		};
+		const config = prepareGameConfigFn({
+			...studioTestConfig,
+			items: {
+				...studioTestConfig.items,
+				water,
+			},
+			spaces: studioTestConfig.spaces.map((space, index) =>
+				index === 0
+					? {
+							...space,
+							interval: {
+								intervalMs: 100,
+								lines: [
+									{
+										weight: 1,
+										line: {
+											uid: "space:stock",
+											title: "Spend stock",
+											input: [
+												{
+													type: "counter",
+													target: {
+														type: "query",
+														query: {
+															selector: {
+																type: "item",
+																itemUid: water.uid,
+															},
+															distance: "any",
+														},
+													},
+													counterUid: "stock",
+													cost: 1,
+												},
+											],
+										},
+									},
+								],
+							},
+						}
+					: space,
+			),
+		});
+		const validate = createItemAuthoringValidatorFn(config);
+		expect(validate(water)).toEqual([]);
+		expect(
+			validate({
+				...water,
+				counters: [],
+			}),
+		).toEqual([
+			expect.objectContaining({
+				path: [
+					"counters",
+				],
+				message: expect.stringContaining("stock"),
+			}),
+		]);
 	});
 });

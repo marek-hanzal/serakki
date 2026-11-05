@@ -16,19 +16,7 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("fires Lifetime once while its surviving owner keeps producing and pulsing through save/load", () => {
 	const config = createClockConfig({
-		lines: [
-			createLine({
-				uid: "pulse",
-			}),
-			createLine({
-				uid: "expiry",
-				outcome: createOutput([
-					{
-						itemUid: "expired",
-					},
-				]),
-			}),
-		],
+		lines: [],
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -47,7 +35,9 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "pulse",
+					line: createLine({
+						uid: "pulse",
+					}),
 					weight: 1,
 				},
 			],
@@ -56,7 +46,14 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "expiry",
+					line: createLine({
+						uid: "expiry",
+						outcome: createOutput([
+							{
+								itemUid: "expired",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
@@ -140,22 +137,20 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 	const config = createClockConfig({
 		production: undefined,
 
-		lines: [
-			createLine({
-				uid: "attempt",
-				input: [],
-				outcome: createOutput([
-					{
-						itemUid: "result",
-					},
-				]),
-			}),
-		],
+		lines: [],
 		interval: {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "attempt",
+					line: createLine({
+						uid: "attempt",
+						input: [],
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
@@ -164,7 +159,15 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "attempt",
+					line: createLine({
+						uid: "attempt:lifetime:2",
+						input: [],
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],

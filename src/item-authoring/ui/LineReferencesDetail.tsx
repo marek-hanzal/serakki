@@ -1,5 +1,5 @@
 import { match, P } from "ts-pattern";
-import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -30,7 +30,7 @@ export const LineReferencesDetail = ({
 		"sourceUid" | "interactionBranch"
 	>;
 	readonly value: ReadonlyArray<
-		| InteractionSchema.Candidate
+		| WeightedLinesSchema.Candidate
 		| {
 				readonly lineUid: LineReferenceSchema.Type["lineUid"];
 				readonly weight?: LineReferenceSchema.Type["weight"];

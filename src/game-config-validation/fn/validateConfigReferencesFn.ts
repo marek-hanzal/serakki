@@ -1,3 +1,5 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -839,26 +841,6 @@ const validateItemLineUsesFn = ({
 				] satisfies DiagnosticPathSchema.Type,
 			})),
 		),
-
-		...(
-			[
-				"interval",
-				"lifetime",
-			] as const
-		).flatMap((field) =>
-			(item[field]?.lines ?? []).map(({ lineUid, available }, index) => ({
-				lineUid,
-				available,
-				path: [
-					"items",
-					itemUid,
-					field,
-					"lines",
-					index,
-					"lineUid",
-				] satisfies DiagnosticPathSchema.Type,
-			})),
-		),
 	];
 	for (const reference of references) {
 		diagnostics.push(
@@ -881,6 +863,20 @@ const validateItemLineUsesFn = ({
 			referenceId: reference.lineUid,
 		});
 	}
+	for (const { line, available, path } of readTimerLineEntriesFn(item))
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				available,
+				label: `Line use ${line.uid}`,
+				path: [
+					"items",
+					itemUid,
+					...path.slice(0, -1),
+				],
+				source,
+			}),
+		);
 	for (const [index, interaction] of (item.interactions ?? []).entries()) {
 		const path: DiagnosticPathSchema.Type = [
 			"items",
@@ -1152,22 +1148,6 @@ const validateSpaceReferencesFn = ({
 				],
 			}));
 		}),
-		...(
-			[
-				"interval",
-				"lifetime",
-			] as const
-		).flatMap((type) =>
-			(space[type]?.lines ?? []).map((reference, index) => ({
-				...reference,
-				path: [
-					type,
-					"lines",
-					index,
-					"lineUid",
-				],
-			})),
-		),
 	];
 	for (const reference of references) {
 		conditionFn(reference.available, [
@@ -1181,11 +1161,15 @@ const validateSpaceReferencesFn = ({
 				reference.path,
 			);
 	}
-	for (const [lineIndex, line] of space.lines.entries()) {
+	for (const { path, available } of readTimerLineEntriesFn(space))
+		conditionFn(available, [
+			...path.slice(0, -1),
+			"available",
+		]);
+	for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {
 		const linePath = [
 			...path,
-			"lines",
-			lineIndex,
+			...bodyPath,
 		];
 		for (const [inputIndex, input] of line.input.entries()) {
 			const inputPath = [

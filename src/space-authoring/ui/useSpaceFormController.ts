@@ -1,3 +1,5 @@
+import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -48,6 +50,32 @@ export namespace useSpaceFormController {
 		readonly onSavedFn: (uid: string) => void | Promise<void>;
 	}
 }
+
+const readSpaceSaveValueFn = (value: SpaceDraft) => {
+	const linesFn = (lines: ProductionDraft.WeightedLine[]) =>
+		lines.map((candidate) => ({
+			...candidate,
+			line: normalizeLineDraftFn(candidate.line),
+		}));
+	return {
+		...value,
+		board: readSpaceSaveBoardFn(value),
+		interval:
+			value.interval === undefined
+				? undefined
+				: {
+						...value.interval,
+						lines: linesFn(value.interval.lines),
+					},
+		lifetime:
+			value.lifetime === undefined
+				? undefined
+				: {
+						...value.lifetime,
+						lines: linesFn(value.lifetime.lines),
+					},
+	};
+};
 
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({
@@ -137,10 +165,7 @@ export const useSpaceFormController = ({
 		missing,
 	});
 	const renderCurrentFn = session.captureFn();
-	const validation = SpaceSchema.safeParse({
-		...value,
-		board: readSpaceSaveBoardFn(value),
-	});
+	const validation = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 	const validationIssues = validation.success
 		? readSpaceAuthoringIssuesFn(validation.data, project.config)
 		: validation.error.issues;
@@ -182,10 +207,7 @@ export const useSpaceFormController = ({
 				readActiveFn() !== null
 			)
 				return false;
-			const parsed = SpaceSchema.safeParse({
-				...value,
-				board: readSpaceSaveBoardFn(value),
-			});
+			const parsed = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
 				setErrorFn(parsed.error.issues[0]?.message);

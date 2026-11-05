@@ -27,6 +27,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
+				readonly sectionId: "lines" | "interval" | "lifetime";
 				readonly lineUid?: string;
 				readonly location: string;
 		  }
@@ -91,14 +92,41 @@ export const readSpaceDeleteBlockerLocationFn = ({
 			({ index }) => {
 				const space = config.spaces[index];
 				if (space === undefined) return undefined;
-				const lineIndex =
-					path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
-				const line = lineIndex === undefined ? undefined : space.lines[lineIndex];
+				const recipe = match(path.slice(2))
+					.with(
+						[
+							"lines",
+							P.number,
+							...P.array(),
+						],
+						([, index]) => ({
+							line: space.lines[index],
+							sectionId: "lines" as const,
+						}),
+					)
+					.with(
+						[
+							P.union("interval", "lifetime"),
+							"lines",
+							P.number,
+							"line",
+							...P.array(),
+						],
+						([kind, , index]) => ({
+							line: space[kind]?.lines[index]?.line,
+							sectionId: kind,
+						}),
+					)
+					.otherwise(() => ({
+						line: undefined,
+						sectionId: "lines" as const,
+					}));
 				return {
 					kind: "space",
 					space,
-					lineUid: line?.uid,
-					location: line?.title ?? "Space",
+					sectionId: recipe.sectionId,
+					lineUid: recipe.line?.uid,
+					location: recipe.line?.title ?? "Space",
 				};
 			},
 		)
@@ -150,6 +178,22 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						({ interactionIndex, branch, index }) => {
 							const line =
 								item.interactions?.[interactionIndex]?.[branch]?.[index]?.line;
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
+					)
+					.with(
+						{
+							0: P.select("kind", P.union("interval", "lifetime")),
+							1: "lines",
+							2: P.select("index", P.number),
+							3: "line",
+						},
+						({ kind, index }) => {
+							const line = item[kind]?.lines[index]?.line;
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,

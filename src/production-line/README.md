@@ -6,7 +6,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 | Owner | Responsibility | Exact entrypoints |
 | --- | --- | --- |
-| `production-line` | Atemporal definitions and shared availability/input evaluation | [LineSchema](schema/LineSchema.ts), [LineReferencesSchema](schema/LineReferencesSchema.ts), [readItemLineFn](fn/readItemLineFn.ts), [evaluateLineFx](fx/evaluateLineFx.ts) |
+| `production-line` | Atemporal definitions and shared availability/input evaluation | [LineSchema](schema/LineSchema.ts), [LineReferencesSchema](schema/LineReferencesSchema.ts), [WeightedLinesSchema](schema/WeightedLinesSchema.ts), [evaluateLineFx](fx/evaluateLineFx.ts) |
 | `production` | One timed use of a definition; its own embedded recipe, independent UID, duration, Default, Artwork, availability, visibility and Influences | [ProductionSchema](../production/schema/ProductionSchema.ts) |
 | `item-definition` | Pure projection of each local Line use and its exact identity | [ItemLineUse](../item-definition/type/ItemLineUse.ts), [readItemLineUsesFn](../item-definition/fn/readItemLineUsesFn.ts) |
 | `production-job` | Production admission, queue, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [resolveJobQueueFx](../production-job/fx/resolveJobQueueFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
@@ -25,7 +25,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 `Item.lines` and `Space.lines` hold definitions local to their authored owner. Optional `Item.production` owns queue capacity and `ProductionSchema` rows. A Production embeds its complete `line`; copying it creates fresh Production and embedded Line UIDs. At most one Production is authored Default. This is an engine selection, also used by player controls.
 
-Interval and Lifetime are duration plus an ordered pool of unique `{ lineUid, weight, available? }` references. Each consumer owns selection weight, so shared definitions can have different chances in different pools. Definitions contain inputs, Outcomes, a name and description. Each pool entry owns its optional available Condition. Production owns its embedded Line, Artwork, optional available/visible, duration and duration Influences. Missing available/visible means unconditional permission; supplied Condition UIDs remain owner-local.
+Item and Space Interval and Lifetime each own a duration and an ordered pool of `{ line, weight, available? }` candidates. Apply/Receive branches use the same pool schema. A candidate owns its recipe, weight and optional Available Condition. Each Line UID is unique across the project. Reactions select from standalone Lines. Production owns its embedded Line, Artwork, optional available/visible, duration and duration Influences. Missing available/visible means unconditional permission; supplied Condition UIDs remain owner-local.
 
 Optional `Item.reactions` contains `{ uid, title, conditionUid, lines: [{ lineUid, weight, available? }] }`. Each nonempty candidate pool references unique Lines on the same Item; its Condition is local too. Several Reactions may share definitions while retaining independent immutable UIDs and activation state. A fresh instance starts armed, so a true Condition opens a waiting activation in its first eligible Reaction phase. A saved instance resumes its exact state without dispatch during load. Selection weights belong to pool entries; no work duration, visibility, queue or Job belongs to a Reaction.
 

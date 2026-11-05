@@ -32,12 +32,16 @@ export namespace readItemLineSubjectsFn {
 		};
 		readonly interval?: {
 			readonly lines: readonly {
-				readonly lineUid: string;
+				readonly line: {
+					readonly uid: string;
+				};
 			}[];
 		};
 		readonly lifetime?: {
 			readonly lines: readonly {
-				readonly lineUid: string;
+				readonly line: {
+					readonly uid: string;
+				};
 			}[];
 		};
 		readonly reactions?: readonly {
@@ -70,13 +74,13 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 		})),
 		...(item.interval?.lines ?? []).map((use) => ({
 			type: "interval" as const,
-			uid: use.lineUid,
-			lineUid: use.lineUid,
+			uid: use.line.uid,
+			lineUid: use.line.uid,
 		})),
 		...(item.lifetime?.lines ?? []).map((use) => ({
 			type: "lifetime" as const,
-			uid: use.lineUid,
-			lineUid: use.lineUid,
+			uid: use.line.uid,
+			lineUid: use.line.uid,
 		})),
 		...(item.reactions ?? []).flatMap((reaction) =>
 			reaction.lines.map((use) => ({

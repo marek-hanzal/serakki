@@ -26,6 +26,7 @@ import {
 	ownedRoomFn,
 	tableFn,
 	spawnFn,
+	transform,
 } from "./SpaceExecution.test/fixture";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -250,7 +251,7 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "space:transform",
+									line: transform,
 									weight: 1,
 								},
 							],
@@ -329,27 +330,25 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "space:reset",
+								line: {
+									uid: "space:reset",
+									title: "Reset",
+									input: [],
+									outcome: tableFn([
+										{
+											type: "space-reset",
+											spaceUid: "alternate",
+										},
+										spawnFn("spark"),
+									]),
+								},
 								weight: 1,
 							},
 						],
 					},
 					lifetime: undefined,
 					reactions: [],
-					lines: [
-						{
-							uid: "space:reset",
-							title: "Reset",
-							input: [],
-							outcome: tableFn([
-								{
-									type: "space-reset",
-									spaceUid: "alternate",
-								},
-								spawnFn("spark"),
-							]),
-						},
-					],
+					lines: [],
 				}),
 			}),
 		),
@@ -444,41 +443,35 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 		interval: {
 			intervalMs: 100,
 			lines: [
-				{
-					lineUid: "space:fog",
-					weight: 2,
-				},
-				{
-					lineUid: "space:spark",
-					weight: 5,
-				},
-			],
-		},
-		lines: [
-			"fog",
-			"spark",
-		].map((uid) => ({
-			uid: `space:${uid}`,
-			title: uid,
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
+				"fog",
+				"spark",
+			].map((uid) => ({
+				weight: uid === "fog" ? 2 : 5,
+				line: {
+					uid: `space:${uid}`,
+					title: uid,
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
 							{
-								chance: 0.65,
-								outcome: [
-									spawnFn(uid),
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 0.65,
+										outcome: [
+											spawnFn(uid),
+										],
+									},
 								],
 							},
 						],
 					},
-				],
-			},
-		})),
+				},
+			})),
+		},
+		lines: [],
 	});
 	let ordinal = 0;
 	Effect.runSync(

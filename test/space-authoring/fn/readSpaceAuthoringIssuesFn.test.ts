@@ -29,18 +29,16 @@ it("validates the addressed Space's exact local references without blocking an u
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "line:unfinished",
+					line: {
+						...candidate.lines[0],
+						uid: "line:unfinished",
+					},
 					weight: 1,
 					available: "not-finished",
 				},
 			],
 		},
-		lines: [
-			{
-				...candidate.lines[0],
-				uid: "line:unfinished",
-			},
-		],
+		lines: [],
 	};
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -58,7 +56,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				lines: [
 					{
 						...candidate.lines[0],
-						uid: peer.lines[0].uid,
+						uid: peer.interval.lines[0].line.uid,
 					},
 				],
 			},
@@ -102,7 +100,10 @@ it("validates the addressed Space's exact local references without blocking an u
 				durationMs: 100,
 				lines: [
 					{
-						lineUid: "missing-line",
+						line: {
+							...candidate.lines[0],
+							uid: "line:lifetime",
+						},
 						available: "missing-condition",
 						weight: 1,
 					},
@@ -125,12 +126,6 @@ it("validates the addressed Space's exact local references without blocking an u
 				"input",
 				0,
 				"counterUid",
-			],
-			[
-				"lifetime",
-				"lines",
-				0,
-				"lineUid",
 			],
 		]),
 	);

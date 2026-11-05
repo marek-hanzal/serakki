@@ -28,37 +28,7 @@ const configFn = () => {
 						initial: 0,
 					},
 				],
-				lines: [
-					{
-						uid: "charge",
-						title: "Charge",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "counter",
-													target: {
-														type: "self",
-													},
-													counterUid: "charge",
-													operation: "add",
-													amount: 1,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
+				lines: [],
 				production: {
 					maxQueueSize: 2,
 					lines: [
@@ -79,7 +49,35 @@ const configFn = () => {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "charge",
+							line: {
+								uid: "charge",
+								title: "Charge",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "counter",
+															target: {
+																type: "self",
+															},
+															counterUid: "charge",
+															operation: "add",
+															amount: 1,
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							},
 							weight: 1,
 						},
 					],

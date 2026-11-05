@@ -14,13 +14,7 @@ export const searchProjectFn = () => {
 	]);
 	requireConfigItem(project.config, "A").title = "Beagle Puppy";
 	requireConfigItem(project.config, "B").title = "Bio-Waste";
-	requireConfigItem(project.config, "A").lines = [
-		LineSchema.parse(
-			lineFn("a", {
-				title: "Digest Food",
-			}),
-		),
-	];
+	requireConfigItem(project.config, "A").lines = [];
 	requireConfigItem(project.config, "A").production = {
 		maxQueueSize: 1,
 		lines: [
@@ -63,7 +57,9 @@ export const searchProjectFn = () => {
 		intervalMs: 1000,
 		lines: [
 			{
-				lineUid: "a",
+				line: lineFn("a", {
+					title: "Digest Food",
+				}),
 				weight: 15,
 			},
 		],

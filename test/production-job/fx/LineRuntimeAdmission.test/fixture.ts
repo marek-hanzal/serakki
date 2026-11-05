@@ -123,35 +123,33 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 		const modifier = ItemSchema.parse({
 			...timeConditions,
 			...createSimpleItem("modifier"),
-			lines: [
-				createLine({
-					uid: "remove:modifier",
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
+			lines: [],
+			lifetime: {
+				durationMs: 200,
+				lines: [
+					{
+						line: createLine({
+							uid: "remove:modifier",
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										chance: 1,
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "remove",
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				}),
-			],
-			lifetime: {
-				durationMs: 200,
-				lines: [
-					{
-						lineUid: "remove:modifier",
+						}),
 						weight: 1,
 					},
 				],

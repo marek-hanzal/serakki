@@ -108,7 +108,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "line:original",
+					line: {
+						uid: "line:original:interval",
+						title: "Line",
+						input: [],
+					},
 					weight: 3,
 				},
 			],
@@ -117,7 +121,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "line:original",
+					line: {
+						uid: "line:original:lifetime:2",
+						title: "Line",
+						input: [],
+					},
 					weight: 4,
 				},
 			],
@@ -150,24 +158,27 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				],
 			},
 		]);
-		expect(copied.interval).toEqual({
-			...original.interval,
-			lines: [
-				{
-					lineUid,
-					weight: 3,
-				},
-			],
-		});
-		expect(copied.lifetime).toEqual({
-			...original.lifetime,
-			lines: [
-				{
-					lineUid,
-					weight: 4,
-				},
-			],
-		});
+		for (const kind of [
+			"interval",
+			"lifetime",
+		] as const) {
+			const candidate = copied[kind]!.lines[0];
+			expect(lineUids.has(candidate.line.uid)).toBe(false);
+			expect(candidate.line.uid).not.toBe(lineUid);
+			expect(copied[kind]).toEqual({
+				...original[kind],
+				lines: [
+					{
+						...original[kind]!.lines[0],
+						line: {
+							...original[kind]!.lines[0].line,
+							uid: candidate.line.uid,
+						},
+					},
+				],
+			});
+			lineUids.add(candidate.line.uid);
+		}
 		lineUids.add(lineUid);
 		previous = copied;
 	}

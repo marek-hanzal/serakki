@@ -1,3 +1,4 @@
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -35,7 +36,7 @@ type Result<Value> =
 	  };
 
 const readUidFn = (value: { readonly uid: string }) => value.uid;
-const readLineUidFn = (value: { readonly lineUid: string }) => value.lineUid;
+const readLineUidFn = (value: WeightedLinesSchema.Candidate) => value.line.uid;
 
 /** Only the selected array changes; identity and order checks never normalize peers. */
 const editCollectionFn = <Value>(
@@ -346,7 +347,7 @@ const readChangeFn = (
 				operation,
 				section,
 				uids: [
-					value.lineUid,
+					value.line.uid,
 				],
 			}),
 		)

@@ -52,14 +52,12 @@ describe("checkRuntimeJobsFn", () => {
 					durationMs: 100,
 					lines: [
 						{
-							lineUid: terminalLine.uid,
+							line: terminalLine,
 							weight: 1,
 						},
 					],
 				},
-				lines: [
-					terminalLine,
-				],
+				lines: [],
 			},
 		} satisfies RuntimeItemSchema.Type;
 		const runtime = {

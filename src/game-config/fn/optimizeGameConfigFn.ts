@@ -1,6 +1,7 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
-import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
+import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
+import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 
 /** Build output shares Studio's safe simplifications without rewriting its source definitions. */
 export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigSchema.Type => {
@@ -12,21 +13,18 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 			] as const,
 	);
 	const spaces = config.spaces.map((space) => {
-		const lines = space.lines.map((line) => {
-			if (line.outcome === undefined) return line;
-			const outcome = optimizeOutcomeTableFn(line.outcome);
-			return outcome === line.outcome
-				? line
-				: {
-						...line,
-						outcome,
-					};
-		});
-		return lines.every((line, index) => line === space.lines[index])
+		const lines = space.lines.map(optimizeLineFn);
+		const interval = optimizeTimerFn(space.interval);
+		const lifetime = optimizeTimerFn(space.lifetime);
+		return interval === space.interval &&
+			lifetime === space.lifetime &&
+			lines.every((line, index) => line === space.lines[index])
 			? space
 			: {
 					...space,
 					lines,
+					interval,
+					lifetime,
 				};
 	});
 	return entries.every(([uid, item]) => item === config.items[uid]) &&

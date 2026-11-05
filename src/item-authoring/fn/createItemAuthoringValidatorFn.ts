@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -49,7 +50,7 @@ export const createItemAuthoringValidatorFn = (
 			lineOwners.set(line.uid, owners);
 		}
 	for (const space of config.spaces)
-		for (const line of space.lines) {
+		for (const { line } of readSpaceLineEntriesFn(space)) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
 			owners.add(
 				JSON.stringify([
@@ -141,12 +142,23 @@ export const createItemAuthoringValidatorFn = (
 					issue.path,
 				) &&
 				!isMatching(
-					[
-						"spaces",
-						P.number,
-						"lines",
-						...P.array(),
-					],
+					P.union(
+						[
+							"spaces",
+							P.number,
+							"lines",
+							...P.array(),
+						],
+						[
+							"spaces",
+							P.number,
+							P.union("interval", "lifetime"),
+							"lines",
+							P.number,
+							"line",
+							...P.array(),
+						],
+					),
 					issue.path,
 				)
 			)
