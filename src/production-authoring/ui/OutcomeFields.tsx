@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -210,8 +211,6 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	const common = {
 		type: value.type,
 		placement: value.placement,
-		enable: value.enable,
-		disable: value.disable,
 		destination: value.destination,
 	};
 	const destination = value.destination;
@@ -875,29 +874,37 @@ export const OutcomeFields = ({
 	readonly value: OutcomeSchema.Type;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
+	const conditions = readOutcomeConditionsFn(value);
+	const changeOperationFn = (outcome: OutcomeSchema.Type) =>
+		onChangeFn({
+			...outcome,
+			...conditions,
+		});
 	return (
 		<div
 			className="grid gap-3"
 			data-ui="StudioOutcomeFields"
 		>
-			<OutcomeConditionsControl
-				value={value}
-				validationIssues={validationIssues}
-				description={
-					<Markdown>
-						**Enable** must pass and **Disable** must fail for this outcome to be
-						included. Disable wins. A failed Condition skips this result without
-						selecting a replacement. An admitted result that cannot settle blocks the
-						complete attempt, including inputs and earlier results.
-					</Markdown>
-				}
-				onChangeFn={(conditions) =>
-					onChangeFn({
-						...value,
-						...conditions,
-					})
-				}
-			/>
+			{conditions === undefined ? null : (
+				<OutcomeConditionsControl
+					value={conditions}
+					validationIssues={validationIssues}
+					description={
+						<Markdown>
+							**Enable** must pass and **Disable** must fail for this outcome to be
+							included. Disable wins. A failed Condition skips this result without
+							selecting a replacement. An admitted result that cannot settle blocks
+							the complete attempt, including inputs and earlier results.
+						</Markdown>
+					}
+					onChangeFn={(conditions) =>
+						onChangeFn({
+							...value,
+							...conditions,
+						})
+					}
+				/>
+			)}
 			{match(value)
 				.with(
 					{
@@ -906,7 +913,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<OrderOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -917,7 +924,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<AtmosphereOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -943,7 +950,7 @@ export const OutcomeFields = ({
 									clearLabel="Clear"
 									invalid={error !== undefined}
 									onChangeFn={(time) =>
-										onChangeFn({
+										changeOperationFn({
 											...outcome,
 											time,
 										})
@@ -960,7 +967,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<CounterOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -971,7 +978,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<ReplaceOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -988,7 +995,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<PlaylistOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -1003,7 +1010,7 @@ export const OutcomeFields = ({
 							description="Before the next ordinary choice, this Condition releases this pool's Line. Once observed true, the old Lock stays released even if no Line is ready or the attempt blocks. A new Lock still rolls back with failed Outcomes. Other pools keep their own choices. Production cannot use Lock."
 							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
 							onChangeFn={(unlock) =>
-								onChangeFn({
+								changeOperationFn({
 									...outcome,
 									unlock,
 								})
@@ -1018,7 +1025,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<MoveOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -1029,7 +1036,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<ItemOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -1040,7 +1047,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<SpaceOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)
@@ -1051,7 +1058,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<SpaceResetOutcomeFields
 							value={outcome}
-							onChangeFn={onChangeFn}
+							onChangeFn={changeOperationFn}
 						/>
 					),
 				)

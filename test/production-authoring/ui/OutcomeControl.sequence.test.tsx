@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
@@ -50,7 +51,7 @@ vi.mock("~/production-authoring/ui/OutcomeFields", () => ({
 			"button",
 			{
 				"data-ui": "SequenceLeafEditor",
-				"data-disable": value.disable,
+				"data-disable": readOutcomeConditionsFn(value)?.disable,
 				onClick: () =>
 					onChangeFn({
 						...value,
@@ -176,7 +177,9 @@ it.each([
 				return group;
 			};
 			expect(latestSequenceFn().outcome[0]).toBe(sequence.outcome[0]);
-			expect(latestSequenceFn().outcome[1].disable).toBe("condition:updated");
+			expect(readOutcomeConditionsFn(latestSequenceFn().outcome[1])?.disable).toBe(
+				"condition:updated",
+			);
 			const selected = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',
 			);
@@ -186,7 +189,9 @@ it.each([
 			if (up === undefined || up === null)
 				throw new Error("Missing selected Outcome reorder.");
 			await act(async () => up.click());
-			expect(latestSequenceFn().outcome[0].disable).toBe("condition:updated");
+			expect(readOutcomeConditionsFn(latestSequenceFn().outcome[0])?.disable).toBe(
+				"condition:updated",
+			);
 			expect(latestSequenceFn().outcome[1]).toBe(sequence.outcome[0]);
 			const selectedAfter = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',

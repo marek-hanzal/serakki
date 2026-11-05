@@ -97,8 +97,8 @@ export namespace OutcomeProjection {
 
 	export interface AuthoredItem extends Item {
 		readonly placement: PlacementSchema.Type;
-		readonly enable: IdSchema.Type;
-		readonly disable: IdSchema.Type;
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 
 	export interface Space {

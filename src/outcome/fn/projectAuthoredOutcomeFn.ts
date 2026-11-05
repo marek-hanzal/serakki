@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
@@ -139,8 +140,7 @@ const projectOutcomeFn = (
 				type: outcome.type,
 				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -150,8 +150,7 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "remove",
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -166,8 +165,7 @@ const projectOutcomeFn = (
 					outcome.playlistUid === undefined
 						? undefined
 						: playlists?.[outcome.playlistUid]?.title,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -194,8 +192,7 @@ const projectOutcomeFn = (
 								selector: outcome.target,
 								items,
 							}),
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -212,8 +209,7 @@ const projectOutcomeFn = (
 							targetSpaceUid: outcome.targetSpaceUid,
 						}),
 				title: spaces.find((definition) => definition.uid === outcome.spaceUid)?.title,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -221,10 +217,10 @@ const projectOutcomeFn = (
 			{
 				type: "space",
 			},
-			({ space, enable, disable }) => ({
+			(outcome) => ({
 				type: "space",
-				space,
-				...match(space)
+				space: outcome.space,
+				...match(outcome.space)
 					.with(
 						{
 							spaceUid: P.select(),
@@ -235,8 +231,7 @@ const projectOutcomeFn = (
 						}),
 					)
 					.otherwise(() => ({})),
-				enable,
-				disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -254,8 +249,7 @@ const projectOutcomeFn = (
 					outcome.destination === undefined
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)
@@ -286,8 +280,7 @@ const projectOutcomeFn = (
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				...readOutcomeConditionsFn(outcome),
 				activeRuleHints: [],
 			}),
 		)

@@ -81,6 +81,8 @@ Order captures an exact Production UID and pinned target identities through [res
 
 Atmosphere Outcomes capture `origin.space` during resolution, independently of the placement anchor. Application reuses [`transitionAtmosphereRuntimeFx`](../atmosphere/fx/transitionAtmosphereRuntimeFx.ts) inside the unpublished draft; the public standalone command is never nested inside a commit. Item reset tails keep the stable room identity; Space generation guards stop retired consumers and missing-instance guards skip destroyed rooms. The uniform one-game-minute front supports free retargeting and same-target no-op without changing Condition snapshots or Tick phase order.
 
+Outcome operations have strict unconditional schemas; `ConditionalOutcomeSchema` derives them with an Enable/Disable pair. Only that variant evaluates a leaf gate. Studio chooses the variant before the operation is appended, and keeps the chosen capability during field edits. [`readOutcomeConditionsFn`](../outcome/fn/readOutcomeConditionsFn.ts) projects only real leaf references; Graph, validation and SQL retain flat paths and no fabricated neutral gates. Optimize and Build can remove only wholly static neutral pairs, retaining dynamic preflight and every operation's ordinary failure boundary.
+
 ## Changing this island
 
 Follow schema changes to Item/Config admission, generated project schemas, Studio/MCP writes, Graph and authored projects. Follow execution identity changes to Runtime, State, ownership cleanup, events, diagnostics, delivery, Game controls and Board commands. Timer changes cross Tick and storage; Outcome changes cross Apply/Receive/placement transactions and RNG ordering.

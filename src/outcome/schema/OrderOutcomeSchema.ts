@@ -2,7 +2,6 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSelectorSchema } from "~/item-definition/schema/ItemSelectorSchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 export const OrderOutcomeSchema = z
 	.object({
@@ -23,7 +22,6 @@ export const OrderOutcomeSchema = z
 				.strict(),
 		]),
 		productionUid: IdSchema,
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

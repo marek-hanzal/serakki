@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -226,28 +227,30 @@ const validateConditionReferencesFn = ({
 	label = "Outcome",
 	item,
 	gates,
+	unlock,
 	path,
 	source,
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
-	gates: OutcomeConditionsSchema.Type & {
-		readonly unlock?: string;
-	};
+	gates: OutcomeConditionsSchema.Type | undefined;
+	unlock?: string;
 	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type =>
 	[
-		...OutcomeConditionFields.map((field) => ({
-			field,
-			uid: gates[field],
-		})),
-		...(gates.unlock === undefined
+		...(gates === undefined
+			? []
+			: OutcomeConditionFields.map((field) => ({
+					field,
+					uid: gates[field],
+				}))),
+		...(unlock === undefined
 			? []
 			: [
 					{
 						field: "unlock",
-						uid: gates.unlock,
+						uid: unlock,
 					},
 				]),
 	].flatMap(({ field, uid: conditionUid }) =>
@@ -535,7 +538,8 @@ const validateOutcomeFn = ({
 		...diagnostics,
 		...validateConditionReferencesFn({
 			item,
-			gates: drop,
+			gates: readOutcomeConditionsFn(drop),
+			unlock: drop.type === "lock" ? drop.unlock : undefined,
 			path,
 			source,
 		}),

@@ -1,3 +1,8 @@
+import { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
+import { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
+import { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
+import { LockOutcomeSchema } from "~/outcome/schema/LockOutcomeSchema";
+import { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 
@@ -92,8 +97,35 @@ export const readItemSchemaIssuesFn = (
 				},
 				() => TimeOutcomeSchema,
 			)
+			.with(
+				{
+					type: "lock",
+				},
+				() => LockOutcomeSchema,
+			)
+			.with(
+				{
+					type: "order",
+				},
+				() => OrderOutcomeSchema,
+			)
+			.with(
+				{
+					type: "playlist",
+				},
+				() => PlaylistOutcomeSchema,
+			)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				() => AtmosphereOutcomeSchema,
+			)
 			.otherwise(() => undefined);
-		const diagnosed = schema?.safeParse(value);
+		// Presence selects the authored variant even when a required gate value is invalid.
+		const conditional = Object.hasOwn(value, "enable") || Object.hasOwn(value, "disable");
+		const represented = conditional ? schema?.extend(OutcomeConditionsSchema.shape) : schema;
+		const diagnosed = represented?.safeParse(value);
 		if (diagnosed === undefined || diagnosed.success)
 			return [
 				issue,

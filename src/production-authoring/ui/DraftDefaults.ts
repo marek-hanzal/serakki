@@ -13,8 +13,6 @@ const itemOutcome = {
 		max: 1,
 	},
 	placement: "drop",
-	enable: "",
-	disable: "",
 } satisfies ItemOutcomeSchema.Type;
 
 const drops: OutcomeSchema.Type[] = [];

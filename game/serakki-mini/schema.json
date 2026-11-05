@@ -2378,6 +2378,17 @@
 		"OutcomeSchema": {
 			"anyOf": [
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/UnconditionalOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionalOutcomeSchema"
+				}
+			],
+			"description": "One unconditional or condition-gated authored outcome. Only conditional outcomes carry enable and disable references."
+		},
+		"UnconditionalOutcomeSchema": {
+			"anyOf": [
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
 				},
 				{
@@ -2439,14 +2450,6 @@
 				"amount": {
 					"minimum": 0,
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
@@ -2454,9 +2457,7 @@
 				"target",
 				"counterUid",
 				"operation",
-				"amount",
-				"enable",
-				"disable"
+				"amount"
 			],
 			"additionalProperties": false,
 			"description": "Add or subtract a Counter amount on exact self or every physical query target; an empty query is a no-op. Each operation saturates against the currently applied bounds, in authored order. It does not require sufficient stock or remove an Item at zero."
@@ -2517,22 +2518,12 @@
 				},
 				"productionUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
 				"target",
-				"productionUid",
-				"enable",
-				"disable"
+				"productionUid"
 			],
 			"additionalProperties": false,
 			"description": "Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
@@ -2553,14 +2544,6 @@
 						"destination": {
 							"$ref": "urn:serakki:schema:project#/$defs/DropDestinationSchema"
 						},
-						"enable": {
-							"description": "The Condition that must pass for this outcome or roll set to be available.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"disable": {
-							"description": "The Condition whose positive result vetoes this outcome or roll set.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"subject": {
 							"type": "string",
 							"const": "item"
@@ -2580,8 +2563,6 @@
 					},
 					"required": [
 						"type",
-						"enable",
-						"disable",
 						"subject",
 						"itemUid",
 						"quantity"
@@ -2617,14 +2598,6 @@
 							],
 							"additionalProperties": false
 						},
-						"enable": {
-							"description": "The Condition that must pass for this outcome or roll set to be available.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"disable": {
-							"description": "The Condition whose positive result vetoes this outcome or roll set.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"subject": {
 							"type": "string",
 							"const": "item"
@@ -2646,8 +2619,6 @@
 					"required": [
 						"type",
 						"destination",
-						"enable",
-						"disable",
 						"subject",
 						"itemUid",
 						"quantity",
@@ -2670,14 +2641,6 @@
 						"destination": {
 							"not": {}
 						},
-						"enable": {
-							"description": "The Condition that must pass for this outcome or roll set to be available.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"disable": {
-							"description": "The Condition whose positive result vetoes this outcome or roll set.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"subject": {
 							"type": "string",
 							"const": "item"
@@ -2697,8 +2660,6 @@
 					},
 					"required": [
 						"type",
-						"enable",
-						"disable",
 						"subject",
 						"itemUid",
 						"quantity",
@@ -2764,14 +2725,6 @@
 								}
 							]
 						},
-						"enable": {
-							"description": "The Condition that must pass for this outcome or roll set to be available.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"disable": {
-							"description": "The Condition whose positive result vetoes this outcome or roll set.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"subject": {
 							"type": "string",
 							"const": "self"
@@ -2785,8 +2738,6 @@
 					},
 					"required": [
 						"type",
-						"enable",
-						"disable",
 						"subject"
 					],
 					"additionalProperties": false
@@ -2929,20 +2880,10 @@
 				"target": {
 					"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
-				"type",
-				"enable",
-				"disable"
+				"type"
 			],
 			"additionalProperties": false,
 			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Every invocation uses its authored target selector or Wander and resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
@@ -2957,21 +2898,11 @@
 				"unlock": {
 					"description": "Owner-local Condition checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"unlock",
-				"enable",
-				"disable"
+				"unlock"
 			],
 			"additionalProperties": false,
 			"description": "Lock only the current weighted Line pool. Other pools remain independent. Outcomes and chance resolve anew on every ordinary attempt; Production has no selection pool."
@@ -2988,21 +2919,11 @@
 				"space": {
 					"description": "The destination Board space.",
 					"$ref": "urn:serakki:schema:project#/$defs/SpaceDestinationSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"space",
-				"enable",
-				"disable"
+				"space"
 			],
 			"additionalProperties": false,
 			"description": "Selects the player's Board space when this outcome settles."
@@ -3066,21 +2987,11 @@
 				"targetSpaceUid": {
 					"description": "Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"spaceUid",
-				"enable",
-				"disable"
+				"spaceUid"
 			],
 			"additionalProperties": false,
 			"description": "Replaces an explicit Board space, or the outcome origin space when omitted, and its entire owned runtime state with a definition."
@@ -3097,20 +3008,10 @@
 				"playlistUid": {
 					"description": "The named playlist selected for the whole Game; omission restores the global Music playlist.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
-				"type",
-				"enable",
-				"disable"
+				"type"
 			],
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."
@@ -3127,21 +3028,11 @@
 				"atmosphereUid": {
 					"description": "Existing Atmosphere selected for the captured physical-origin Space instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"atmosphereUid",
-				"enable",
-				"disable"
+				"atmosphereUid"
 			],
 			"additionalProperties": false,
 			"description": "Persistently selects an Atmosphere for one exact origin instance, over one game minute without navigation or advancing time. Different targets smoothly retarget a running transition. Reapplying its selected target is a no-op."
@@ -3158,21 +3049,11 @@
 				"time": {
 					"description": "Absolute world time of day; assigns game minutes without advancing simulation.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"time",
-				"enable",
-				"disable"
+				"time"
 			],
 			"additionalProperties": false,
 			"description": "Sets the single save-backed world clock shared by every Space and Inventory."
@@ -3183,20 +3064,10 @@
 				"type": {
 					"type": "string",
 					"const": "remove"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
-				"type",
-				"enable",
-				"disable"
+				"type"
 			],
 			"additionalProperties": false,
 			"description": "Remove exact Self and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
@@ -3210,24 +3081,648 @@
 				},
 				"itemUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"itemUid",
-				"enable",
-				"disable"
+				"itemUid"
 			],
 			"additionalProperties": false,
 			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
+		},
+		"ConditionalOutcomeSchema": {
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "counter"
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/CounterTargetSchema"
+						},
+						"counterUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"operation": {
+							"type": "string",
+							"enum": [
+								"add",
+								"subtract"
+							]
+						},
+						"amount": {
+							"minimum": 0,
+							"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"target",
+						"counterUid",
+						"operation",
+						"amount",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "order"
+						},
+						"target": {
+							"oneOf": [
+								{
+									"type": "object",
+									"properties": {
+										"type": {
+											"type": "string",
+											"const": "self"
+										}
+									},
+									"required": [
+										"type"
+									],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"type": {
+											"type": "string",
+											"const": "query"
+										},
+										"query": {
+											"type": "object",
+											"properties": {
+												"selector": {
+													"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+												},
+												"distance": {
+													"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+												}
+											},
+											"required": [
+												"selector",
+												"distance"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"type",
+										"query"
+									],
+									"additionalProperties": false
+								}
+							]
+						},
+						"productionUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"target",
+						"productionUid",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
+						},
+						"destination": {
+							"$ref": "urn:serakki:schema:project#/$defs/DropDestinationSchema"
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"subject",
+						"itemUid",
+						"quantity",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"const": "drop"
+						},
+						"destination": {
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "space"
+								},
+								"spaceUid": {
+									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+								}
+							},
+							"required": [
+								"type",
+								"spaceUid"
+							],
+							"additionalProperties": false
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+						},
+						"target": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"destination",
+						"subject",
+						"itemUid",
+						"quantity",
+						"position",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"const": "drop"
+						},
+						"destination": {
+							"not": {}
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/DropTargetSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"subject",
+						"itemUid",
+						"quantity",
+						"target",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
+						},
+						"destination": {
+							"anyOf": [
+								{
+									"type": "string",
+									"const": "previous"
+								},
+								{
+									"type": "object",
+									"properties": {
+										"type": {
+											"type": "string",
+											"const": "space"
+										},
+										"spaceUid": {
+											"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+										}
+									},
+									"required": [
+										"type",
+										"spaceUid"
+									],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"type": {
+											"type": "string",
+											"const": "inventory"
+										},
+										"spaceUid": {
+											"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+										},
+										"owner": {
+											"type": "string",
+											"const": "interaction-target"
+										}
+									},
+									"required": [
+										"type",
+										"spaceUid",
+										"owner"
+									],
+									"additionalProperties": false
+								}
+							]
+						},
+						"subject": {
+							"type": "string",
+							"const": "self"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"subject",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "move"
+						},
+						"target": {
+							"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "lock"
+						},
+						"unlock": {
+							"description": "Owner-local Condition checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"unlock",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"space"
+							]
+						},
+						"space": {
+							"description": "The destination Board space.",
+							"$ref": "urn:serakki:schema:project#/$defs/SpaceDestinationSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"space",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"space-reset"
+							]
+						},
+						"spaceUid": {
+							"description": "The board definition applied by this outcome.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"targetSpaceUid": {
+							"description": "Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"playlist"
+							]
+						},
+						"playlistUid": {
+							"description": "The named playlist selected for the whole Game; omission restores the global Music playlist.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"atmosphere"
+							]
+						},
+						"atmosphereUid": {
+							"description": "Existing Atmosphere selected for the captured physical-origin Space instance.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"atmosphereUid",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"time"
+							]
+						},
+						"time": {
+							"description": "Absolute world time of day; assigns game minutes without advancing simulation.",
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"time",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "remove"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "replace"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"itemUid",
+						"enable",
+						"disable"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "One condition-gated operation with both required Enable and Disable references."
 		},
 		"OutcomeRollSchema": {
 			"type": "object",

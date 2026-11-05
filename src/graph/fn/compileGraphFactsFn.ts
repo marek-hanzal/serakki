@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -567,11 +568,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const outcomeConditionsFn = (
 		owner: string,
 		operationId: string,
-		gates: OutcomeConditionsSchema.Type,
+		gates: OutcomeConditionsSchema.Type | undefined,
 		path: Source,
 		kind: "outcome-set-condition" | "outcome-condition",
 		annotations: GraphEdge["annotations"],
 	) => {
+		if (gates === undefined) return;
 		for (const outcomeConditionField of OutcomeConditionFields) {
 			const source = [
 				...path,
@@ -658,10 +660,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		readonly outcomeIndex: number;
 	}) => {
 		if (outcome.type === "time") {
-			outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
-				...rollAnnotations,
-				outcomeIndex,
-			});
+			outcomeConditionsFn(
+				owner,
+				operationId,
+				readOutcomeConditionsFn(outcome),
+				outcomePath,
+				"outcome-condition",
+				{
+					...rollAnnotations,
+					outcomeIndex,
+				},
+			);
 			return;
 		}
 		const annotations = {
@@ -1054,10 +1063,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				annotations,
 			);
 
-		outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
-			...rollAnnotations,
-			outcomeIndex,
-		});
+		outcomeConditionsFn(
+			owner,
+			operationId,
+			readOutcomeConditionsFn(outcome),
+			outcomePath,
+			"outcome-condition",
+			{
+				...rollAnnotations,
+				outcomeIndex,
+			},
+		);
 	};
 	const outcomeFn = (
 		owner: string,

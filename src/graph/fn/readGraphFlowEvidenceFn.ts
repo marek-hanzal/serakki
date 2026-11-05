@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -417,19 +418,21 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.exhaustive(),
 		);
-		facts.push(
-			...OutcomeConditionFields.map(
-				(field) =>
-					`Selected outcome ${field} Condition: ${labelFn(
-						nodes,
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid: outcome[field],
-						}),
-					)}`,
-			),
-		);
+		const gates = readOutcomeConditionsFn(outcome);
+		if (gates !== undefined)
+			facts.push(
+				...OutcomeConditionFields.map(
+					(field) =>
+						`Selected outcome ${field} Condition: ${labelFn(
+							nodes,
+							readGraphLogicIdFn({
+								kind: "condition",
+								...logicOwner,
+								uid: gates[field],
+							}),
+						)}`,
+				),
+			);
 	}
 	return {
 		fromRole,

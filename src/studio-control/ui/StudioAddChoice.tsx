@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { Plus, X } from "lucide-react";
+import { ArrowLeft, Plus, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { StudioAddChoiceOptions } from "~/studio-control/ui/StudioAddChoiceOptions";
@@ -25,10 +25,12 @@ const StudioAddChoiceDialog = ({
 	onChooseFn,
 	onCloseFn,
 	restoreFocusFn,
+	backChoiceFn,
 }: StudioAddChoiceProps & {
 	readonly onChooseFn: (option: ActionMenuOption) => void;
 	readonly onCloseFn: () => void;
 	readonly restoreFocusFn: () => void;
+	readonly backChoiceFn?: () => void;
 }) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
@@ -84,6 +86,18 @@ const StudioAddChoiceDialog = ({
 					data-ui="StudioAddChoiceList"
 					className="grid max-h-[30rem] gap-2 pr-2"
 				>
+					{backChoiceFn === undefined ? null : (
+						<LinkButton
+							data-action="back to creation choices"
+							className="flex w-fit items-center gap-2 text-sm text-muted"
+							onClick={() => {
+								backChoiceFn();
+								focus.overlayRef.current?.focus();
+							}}
+						>
+							<ArrowLeft className="size-4 text-accent" /> Back to choices
+						</LinkButton>
+					)}
 					<StudioAddChoiceOptions
 						options={options}
 						onChooseFn={chooseFn}
@@ -109,11 +123,13 @@ const StudioAddChoiceDialog = ({
 export const StudioAddChoice = ({
 	title,
 	options,
+	groups,
 	"data-action": dataAction = "open add choices",
 	dataUi = "StudioAddChoiceTrigger",
 }: StudioAddChoiceProps) => {
 	const controller = useStudioAddChoiceController({
 		options,
+		groups,
 	});
 	return (
 		<>
@@ -129,8 +145,9 @@ export const StudioAddChoice = ({
 			</StudioIconButton>
 			{controller.dialog === undefined ? null : (
 				<StudioAddChoiceDialog
-					title={title}
-					options={options}
+					title={controller.dialog.title ?? title}
+					options={controller.dialog.options}
+					backChoiceFn={controller.dialog.backFn}
 					onChooseFn={controller.dialog.chooseFn}
 					onCloseFn={controller.dialog.closeFn}
 					restoreFocusFn={controller.dialog.restoreFocusFn}

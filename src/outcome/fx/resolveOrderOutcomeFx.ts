@@ -12,7 +12,8 @@ import { compareItemQueryCandidatesFn } from "~/item-query/fn/compareItemQueryCa
 import { queryFx } from "~/item-query/fx/queryFx";
 import { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
-import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Capture exact identities in the ordinary pinned query population, never a future successor. */
@@ -24,7 +25,12 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	subject,
 	subjectItemId,
 }: {
-	readonly outcome: OrderOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "order";
+		}
+	>;
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
@@ -32,7 +38,9 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	readonly subjectItemId?: string;
 }) {
 	const runtime = yield* readRuntimeFx();
+	const conditions = readOutcomeConditionsFn(outcome);
 	if (
+		conditions !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			definitions,
 			origin,
@@ -40,8 +48,8 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 			subject,
 			subjectItemId,
 			runtime,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			allow: conditions.enable,
+			veto: conditions.disable,
 		})).active
 	)
 		return undefined;

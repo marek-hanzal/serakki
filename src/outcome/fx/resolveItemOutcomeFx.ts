@@ -4,7 +4,8 @@ import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
-import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -24,7 +25,12 @@ export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 	interactionTargetItemId,
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
-	readonly outcome: ItemOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "item";
+		}
+	>;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subject?: RuntimeItemSchema.Type;
@@ -32,12 +38,14 @@ export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 	readonly interactionTargetItemId?: IdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
+	const conditions = readOutcomeConditionsFn(outcome);
 	if (
+		conditions !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			definitions,
 			origin,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			allow: conditions.enable,
+			veto: conditions.disable,
 			runtime,
 			subjectItemId,
 

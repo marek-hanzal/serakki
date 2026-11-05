@@ -1,11 +1,9 @@
 import { z } from "zod";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 /** Removes exact Self without selecting another Item or running ending actions. */
 export const RemoveOutcomeSchema = z
 	.object({
 		type: z.literal("remove"),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

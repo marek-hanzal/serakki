@@ -2,7 +2,6 @@ import { z } from "zod";
 import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 import { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 export const CounterOutcomeSchema = z
 	.object({
@@ -14,7 +13,6 @@ export const CounterOutcomeSchema = z
 			"subtract",
 		]),
 		amount: CounterNumberSchema.nonnegative(),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

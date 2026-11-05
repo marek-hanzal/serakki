@@ -7,12 +7,7 @@ import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIn
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
-import {
-	configFn,
-	lineFn,
-	lockFn,
-	spawnFn,
-} from "~test/production-line/fx/LineSelectionLock.test/fixture";
+import { configFn, lineFn, spawnFn } from "~test/production-line/fx/LineSelectionLock.test/fixture";
 
 it("retains Lock unlock as an exact local reference without making it an output or an eligibility gate", async () => {
 	const source = configFn();
@@ -26,8 +21,20 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			outcome: {
 				type: "sequence",
 				outcome: [
-					lockFn(),
-					spawnFn("output:a"),
+					{
+						type: "lock",
+						unlock: "permit",
+					},
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "output:a",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "random",
+					},
 				],
 			},
 		},
@@ -103,6 +110,36 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	});
 	expect(weighted?.annotations.rollId).toBeUndefined();
 	expect(weighted?.annotations.rollIndex).toBeUndefined();
+	const gates = facts.edges.filter(({ kind }) => kind === "outcome-condition");
+	expect(gates).toHaveLength(2);
+	expect(gates.map(({ source }) => source)).toEqual(
+		expect.arrayContaining([
+			[
+				"items",
+				"source",
+				"lines",
+				1,
+				"outcome",
+				"sets",
+				0,
+				"outcome",
+				0,
+				"enable",
+			],
+			[
+				"items",
+				"source",
+				"lines",
+				1,
+				"outcome",
+				"sets",
+				0,
+				"outcome",
+				0,
+				"disable",
+			],
+		]),
+	);
 	const index = compileGraphOperationIndexFn(facts);
 	expect(
 		index.participants.filter(({ edgeId }) => edgeId === unlock.id).map(({ role }) => role),
@@ -157,6 +194,27 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			direct_leaves: 2,
 			weighted_leaves: 1,
 		});
+		const conditions = await Effect.runPromise(
+			sql.handleFx({
+				kind: "query",
+				requestId: 4,
+				format: "jsonl",
+				params: [],
+				query: "SELECT item_uid,enable_condition_uid,disable_condition_uid FROM outcomes WHERE item_uid IS NOT NULL ORDER BY item_uid",
+			}),
+		);
+		expect(conditions.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				item_uid: "output:a",
+				enable_condition_uid: null,
+				disable_condition_uid: null,
+			},
+			{
+				item_uid: "output:b",
+				enable_condition_uid: constantOutcomeConditions.enable,
+				disable_condition_uid: constantOutcomeConditions.disable,
+			},
+		]);
 	} finally {
 		await Effect.runPromise(sql.closeFx);
 	}

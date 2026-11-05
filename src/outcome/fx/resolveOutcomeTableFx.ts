@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
@@ -198,12 +199,14 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 										return yield* new OutcomeContextError({
 											reason: "missing-self",
 										});
+									const conditions = readOutcomeConditionsFn(outcome);
 									if (
+										conditions !== undefined &&
 										!(yield* evaluateConditionGateFx({
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											allow: conditions.enable,
+											veto: conditions.disable,
 											runtime,
 											subjectItemId: ownerItemId,
 
@@ -280,12 +283,14 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							},
 							(outcome) =>
 								Effect.gen(function* () {
+									const conditions = readOutcomeConditionsFn(outcome);
 									if (
+										conditions !== undefined &&
 										!(yield* evaluateConditionGateFx({
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											allow: conditions.enable,
+											veto: conditions.disable,
 											runtime,
 											subjectItemId: ownerItemId,
 
@@ -339,12 +344,14 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							},
 							(outcome) =>
 								Effect.gen(function* () {
+									const conditions = readOutcomeConditionsFn(outcome);
 									if (
+										conditions !== undefined &&
 										!(yield* evaluateConditionGateFx({
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											allow: conditions.enable,
+											veto: conditions.disable,
 											runtime,
 											subjectItemId: ownerItemId,
 

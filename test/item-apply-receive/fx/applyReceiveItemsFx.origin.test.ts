@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -282,7 +283,13 @@ describe("interaction interaction origin", () => {
 	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
 		const outcome = guaranteedInteractionOutput();
 		outcome.sets[0].enable = "condition:target-at-origin";
-		readOutcomeRollsFn(outcome.sets[0])[0].outcome[0].enable = "condition:target-at-origin";
+		const leaf = readOutcomeRollsFn(outcome.sets[0])[0].outcome[0];
+		const gates = readOutcomeConditionsFn(leaf);
+		if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
+		Object.assign(leaf, {
+			...gates,
+			enable: "condition:target-at-origin",
+		});
 		const rule = {
 			rule: {
 				uid: "interaction:8304509f9a82f34ed913489a",

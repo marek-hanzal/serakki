@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
@@ -547,7 +548,10 @@ export const GraphEdgeRow = ({
 							},
 							{
 								label: "Outcome",
-								gates: selectedOutcome,
+								gates:
+									selectedOutcome === undefined
+										? undefined
+										: readOutcomeConditionsFn(selectedOutcome),
 							},
 						].map(({ label, gates }) =>
 							gates === undefined || operation === undefined ? null : (

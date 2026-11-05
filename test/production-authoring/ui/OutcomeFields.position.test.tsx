@@ -4,7 +4,6 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
@@ -34,7 +33,12 @@ import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains partial origin edits until both coordinates validate and removes the origin with its target space", async () => {
-	const initial: ItemOutcomeSchema.Type = {
+	const initial: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "item";
+		}
+	> = {
 		subject: "item" as const,
 		type: "item",
 		itemUid: "ore",

@@ -1,11 +1,9 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 export const ReplaceOutcomeSchema = z
 	.object({
 		type: z.literal("replace"),
 		itemUid: IdSchema,
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

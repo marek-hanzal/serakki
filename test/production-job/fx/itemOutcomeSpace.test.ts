@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -88,7 +89,13 @@ it("remote output drops around the destination center while navigation and rules
 			outcome.destination.spaceUid === "room",
 	);
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
-	remote.enable = "condition:warehouse-at-origin";
+	const gates = readOutcomeConditionsFn(remote);
+	if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
+	Object.assign(remote, {
+		...gates,
+		enable: "condition:warehouse-at-origin",
+	});
+
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueDefaultLineFx({
@@ -261,7 +268,13 @@ it("places random output on the addressed Board after navigation while rules kee
 	const remote = output[0]!;
 	if (remote.type !== "item") throw new Error("Expected Item outcome");
 	remote.placement = "random";
-	remote.enable = "condition:warehouse-at-origin";
+	const gates = readOutcomeConditionsFn(remote);
+	if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
+	Object.assign(remote, {
+		...gates,
+		enable: "condition:warehouse-at-origin",
+	});
+
 	output.unshift({
 		type: "space",
 		space: {

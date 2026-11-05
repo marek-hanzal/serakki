@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 export const SpaceOutcomeSchema = z
 	.object({
@@ -8,7 +7,6 @@ export const SpaceOutcomeSchema = z
 			"Space",
 		]),
 		space: SpaceDestinationSchema.describe("The destination Board space."),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

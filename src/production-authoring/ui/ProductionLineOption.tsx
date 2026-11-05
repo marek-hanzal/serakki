@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -241,13 +242,17 @@ const readItemSidesFn = (
 					)
 					.exhaustive();
 			}
-			for (const drop of roll.outcome)
+			for (const drop of roll.outcome) {
+				const gates = readOutcomeConditionsFn(drop);
 				outputs.push(
 					...readConditionSelectorsFn(
-						OutcomeConditionFields.map((field) => drop[field]),
+						gates === undefined
+							? []
+							: OutcomeConditionFields.map((field) => gates[field]),
 						ownerItem,
 					),
 				);
+			}
 		}
 	}
 	return {

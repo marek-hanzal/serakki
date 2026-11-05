@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
@@ -342,6 +343,7 @@ const Relationship = ({
 	readonly result: GraphResult;
 }) => {
 	const outcome = edge.annotations.outcome;
+	const outcomeConditions = outcome === undefined ? undefined : readOutcomeConditionsFn(outcome);
 	const project = useStudioProject();
 	const logicOwner = match(operation)
 		.with(
@@ -447,7 +449,7 @@ const Relationship = ({
 					}
 				/>
 			</div>
-			{outcome === undefined ? null : (
+			{outcomeConditions === undefined ? null : (
 				<div className="ml-7 flex flex-wrap gap-x-3 gap-y-1 text-xs">
 					{OutcomeConditionFields.map((field) => (
 						<span key={field}>
@@ -458,7 +460,7 @@ const Relationship = ({
 									id={readGraphLogicIdFn({
 										kind: "condition",
 										...logicOwner,
-										uid: outcome[field],
+										uid: outcomeConditions[field],
 									})}
 									result={result}
 								/>

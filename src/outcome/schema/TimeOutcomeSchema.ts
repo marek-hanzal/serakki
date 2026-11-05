@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 export const TimeOutcomeSchema = z
 	.object({
@@ -11,7 +10,6 @@ export const TimeOutcomeSchema = z
 		time: GameTimeSchema.describe(
 			"Absolute world time of day; assigns game minutes without advancing simulation.",
 		),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

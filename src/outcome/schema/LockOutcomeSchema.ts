@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 
 /** The current weighted pool keeps this Line until its owner's Condition passes. */
 export const LockOutcomeSchema = z
@@ -9,7 +8,6 @@ export const LockOutcomeSchema = z
 		unlock: IdSchema.describe(
 			"Owner-local Condition checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
 		),
-		...OutcomeConditionsSchema.shape,
 	})
 	.meta({
 		id: "LockOutcomeSchema",

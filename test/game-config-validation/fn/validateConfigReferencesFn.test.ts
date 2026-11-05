@@ -372,7 +372,7 @@ describe("completed config reference validation", () => {
 								...constantOutcomeConditions,
 								roll: [
 									{
-										chance: 1,
+										chance: 0,
 										outcome: [
 											{
 												type: "space",
@@ -382,6 +382,16 @@ describe("completed config reference validation", () => {
 												},
 												...constantOutcomeConditions,
 												enable: "condition:missing-leaf",
+											},
+											{
+												type: "item",
+												subject: "item",
+												itemUid: "item:missing-output",
+												placement: "drop",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
 											},
 										],
 									},
@@ -412,10 +422,35 @@ describe("completed config reference validation", () => {
 		const missing = result.diagnostics.filter(
 			({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 		);
+		expect(
+			missing.filter(
+				(diagnostic) =>
+					diagnostic.code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference &&
+					diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Condition,
+			),
+		).toHaveLength(1);
 		expect(missing).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					referenceId: "item:missing-material",
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: "item:missing-output",
+					path: [
+						"items",
+						portal.uid,
+						"lines",
+						0,
+						"outcome",
+						"sets",
+						0,
+						"roll",
+						0,
+						"outcome",
+						1,
+						"itemUid",
+					],
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,

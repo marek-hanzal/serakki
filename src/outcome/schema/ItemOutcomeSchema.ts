@@ -3,14 +3,12 @@ import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { DropDestinationSchema } from "./DropDestinationSchema";
 import { DropTargetSchema } from "./DropTargetSchema";
 const BaseSchema = z.object({
 	type: z.literal("item"),
 	placement: PlacementSchema.default("drop"),
 	destination: DropDestinationSchema.optional(),
-	...OutcomeConditionsSchema.shape,
 });
 const SpawnSchema = BaseSchema.extend({
 	subject: z.literal("item"),

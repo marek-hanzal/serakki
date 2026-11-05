@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
@@ -22,8 +23,7 @@ const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] => [
 			.otherwise(() => []),
 		...readOutcomeRollsFn(set).flatMap((roll) =>
 			roll.outcome.flatMap((outcome) => [
-				outcome.enable,
-				outcome.disable,
+				...Object.values(readOutcomeConditionsFn(outcome) ?? {}),
 				...(outcome.type === "lock"
 					? [
 							outcome.unlock,

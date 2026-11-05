@@ -1,6 +1,6 @@
 import { Button } from "~/ui/ui/Button";
 import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
-import { List, Plus, type LucideIcon } from "lucide-react";
+import { ArrowLeft, List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import "./studio-form-panels.css";
@@ -448,7 +448,7 @@ export const StudioCollectionPanel = ({
 											<StudioFormSectionDivider
 												title={
 													controller.creating
-														? addChoiceTitle
+														? (controller.choiceTitle ?? addChoiceTitle)
 														: entryTitle
 												}
 												icon={controller.creating ? Plus : Icon}
@@ -459,10 +459,23 @@ export const StudioCollectionPanel = ({
 												}
 											/>
 											{controller.creating ? (
-												<StudioAddChoiceOptions
-													options={appendOptions ?? []}
-													onChooseFn={controller.chooseFn}
-												/>
+												<div className="grid gap-3">
+													{controller.backChoiceFn ===
+													undefined ? null : (
+														<LinkButton
+															data-action="back to creation choices"
+															onClick={controller.backChoiceFn}
+															className="flex w-fit items-center gap-2 text-sm text-muted"
+														>
+															<ArrowLeft className="size-4 text-accent" />{" "}
+															Back to choices
+														</LinkButton>
+													)}
+													<StudioAddChoiceOptions
+														options={controller.choiceOptions}
+														onChooseFn={controller.chooseFn}
+													/>
+												</div>
 											) : null}
 											{!controller.creating && activeIndex !== undefined ? (
 												<div key={selectionKey}>

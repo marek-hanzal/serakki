@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -118,7 +119,13 @@ describe("browser Studio Build preparation", () => {
 		const outcome = authoredConfig.items.water.lines[0].outcome;
 		if (outcome?.type !== "roll-set" || outcome.sets[0].type !== "roll")
 			throw new Error("Expected unoptimized source Rolls.");
-		outcome.sets[0].roll[0].outcome[0].enable = "condition:missing";
+		const leaf = outcome.sets[0].roll[0].outcome[0];
+		const gates = readOutcomeConditionsFn(leaf);
+		if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
+		Object.assign(leaf, {
+			...gates,
+			enable: "condition:missing",
+		});
 		fixture.state.current = {
 			...fixture.project,
 			config: prepareGameConfigFn({

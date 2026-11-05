@@ -1,3 +1,5 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
+import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -10,6 +12,7 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 
 import {
 	CloudSun,
+	ListFilter,
 	ListOrdered,
 	Footprints,
 	LockKeyhole,
@@ -59,12 +62,15 @@ const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres"> & Pick<ItemSchema.Type, "conditions">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
+	conditional: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
-	const conditions = {
-		enable: readConstantConditionUidFn(true, catalog) ?? "",
-		disable: readConstantConditionUidFn(false, catalog) ?? "",
-	};
+	const conditions = conditional
+		? {
+				enable: readConstantConditionUidFn(true, catalog) ?? "",
+				disable: readConstantConditionUidFn(false, catalog) ?? "",
+			}
+		: undefined;
 	return [
 		{
 			id: "drop-local",
@@ -185,7 +191,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "lock",
-					unlock: conditions.disable,
+					unlock: readConstantConditionUidFn(false, catalog) ?? "",
 					...conditions,
 				}),
 		},
@@ -331,19 +337,45 @@ export const OutcomeList = ({
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<OutcomeSchema.Type>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(
+	const catalog = {
+		atmospheres: project.config.atmospheres,
+		spaces: project.config.spaces,
+		conditions,
+	};
+	const appendOutcomeFn = (outcome: OutcomeSchema.Type) =>
+		onEditFn({
+			type: "append",
+			value: outcome,
+		});
+	const addGroups: readonly StudioCollectionAddGroup[] = [
 		{
-			atmospheres: project.config.atmospheres,
-			spaces: project.config.spaces,
-			conditions,
+			id: "outcome",
+			label: "Outcome",
+			description: "Run this result directly, with no outcome Conditions.",
+			icon: <Sparkles className="size-5" />,
+			options: readOutcomeAddOptionsFn(
+				catalog,
+				appendOutcomeFn,
+				ownerItem !== undefined,
+				false,
+			),
 		},
-		(outcome) =>
-			onEditFn({
-				type: "append",
-				value: outcome,
-			}),
-		ownerItem !== undefined,
-	);
+		{
+			id: "conditional-outcome",
+			label: "Conditional outcome",
+			description: "Use Enable and Disable Conditions to control this result.",
+			icon: <ListFilter className="size-5" />,
+			options: readOutcomeAddOptionsFn(
+				catalog,
+				appendOutcomeFn,
+				ownerItem !== undefined,
+				true,
+			).map((option) => ({
+				...option,
+				id: `conditional-${option.id}`,
+			})),
+		},
+	];
 	return (
 		<section className="grid min-h-0 min-w-0 gap-3">
 			{inline ? null : (
@@ -374,7 +406,7 @@ export const OutcomeList = ({
 										}),
 								entryTitle: "Outcome",
 								entryTitleFn: (index) =>
-									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
+									`${readOutcomeConditionsFn(value[index]) === undefined ? "Outcome" : "Conditional outcome"} · ${outcomeTypeLabels[value[index].type]}`,
 								createLabel: "Create outcome",
 								initialOpen: initialOutcomeIndex !== undefined,
 								icon: Sparkles,
@@ -426,7 +458,7 @@ export const OutcomeList = ({
 						selected
 					/>
 				)}
-				addOptions={addOptions}
+				addGroups={addGroups}
 				addChoiceTitle="Add an Outcome"
 				onDuplicateFn={(index) =>
 					onEditFn({

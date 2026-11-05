@@ -1,3 +1,4 @@
+import type { ConditionalOutcomeSchema } from "~/outcome/schema/ConditionalOutcomeSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -162,7 +163,12 @@ const createDrop = ({
 	quantity?: QuantitySchema.Type;
 	enable?: string;
 	disable?: string;
-}): OutcomeSchema.Type => {
+}): Extract<
+	ConditionalOutcomeSchema.Type,
+	{
+		type: "item";
+	}
+> => {
 	return {
 		type: "item",
 		subject: "item",
@@ -314,6 +320,18 @@ describe("resolveOutcomeTableFx", () => {
 		"roll",
 		"roll-set",
 	] as const)("discards rejected drops without disturbing accepted siblings (%s)", (form) => {
+		const {
+			enable: _enable,
+			disable: _disable,
+			...accepted
+		} = createDrop({
+			itemId: "item:accepted",
+			placement: "random",
+			quantity: {
+				min: 2,
+				max: 4,
+			},
+		});
 		const set = createRollSet({
 			roll: guaranteedRoll(
 				createDrop({
@@ -325,14 +343,7 @@ describe("resolveOutcomeTableFx", () => {
 					enable: "condition:permit",
 					disable: "condition:never",
 				}),
-				createDrop({
-					itemId: "item:accepted",
-					placement: "random",
-					quantity: {
-						min: 2,
-						max: 4,
-					},
-				}),
+				accepted,
 				{
 					type: "playlist",
 					playlistUid: "blocked",

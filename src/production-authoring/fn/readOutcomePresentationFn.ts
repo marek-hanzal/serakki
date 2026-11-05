@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
@@ -395,15 +396,20 @@ export const readOutcomePresentationFn = ({
 			},
 		)
 		.exhaustive();
+	const gates = readOutcomeConditionsFn(outcome);
 	return {
 		outcome,
 		...presentation,
+		summary:
+			gates === undefined ? presentation.summary : `Conditional · ${presentation.summary}`,
 		searchTerms: [
 			...presentation.searchTerms,
-			...OutcomeConditionFields.flatMap((field) => [
-				outcome[field],
-				conditions.find(({ uid }) => uid === outcome[field])?.title ?? "",
-			]),
+			...(gates === undefined
+				? []
+				: OutcomeConditionFields.flatMap((field) => [
+						gates[field],
+						conditions.find(({ uid }) => uid === gates[field])?.title ?? "",
+					])),
 		],
 	};
 };

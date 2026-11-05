@@ -46,6 +46,32 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () =>
+		readFn().form.setFieldValue("lines[0].outcome", {
+			type: "sequence",
+			outcome: [
+				{
+					type: "move",
+					enable: "",
+					disable: constantOutcomeConditions.disable,
+				},
+			],
+		}),
+	);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(readFn().validationIssues).toContainEqual(
+		expect.objectContaining({
+			path: [
+				"lines",
+				0,
+				"outcome",
+				"outcome",
+				0,
+				"enable",
+			],
+		}),
+	);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () => readFn().form.setFieldValue("lines[0].outcome", undefined));
 	expect(readFn().form.state.isValid).toBe(true);
 	expect(readFn().validationIssues).toEqual([]);

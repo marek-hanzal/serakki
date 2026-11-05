@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -111,7 +112,13 @@ it.each([
 			x: 8,
 			y: 4,
 		};
-		positioned.enable = "condition:warehouse-at-origin";
+		const gates = readOutcomeConditionsFn(positioned);
+		if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
+		Object.assign(positioned, {
+			...gates,
+			enable: "condition:warehouse-at-origin",
+		});
+
 		output.unshift({
 			type: "space",
 			space: {

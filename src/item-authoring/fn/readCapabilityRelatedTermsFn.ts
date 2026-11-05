@@ -1,3 +1,4 @@
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -105,7 +106,7 @@ export const readCapabilityRelatedTermsFn = (
 				.otherwise(() => []),
 		),
 		...outcomes.flatMap((outcome) => [
-			...OutcomeConditionFields.map((field) => outcome[field]),
+			...Object.values(readOutcomeConditionsFn(outcome) ?? {}),
 			...(outcome.type === "lock"
 				? [
 						outcome.unlock,
@@ -173,7 +174,7 @@ export const readCapabilityRelatedTermsFn = (
 						.otherwise(() => []),
 				),
 				...outcomes.flatMap((outcome) =>
-					OutcomeConditionFields.map((field) => outcome[field]),
+					Object.values(readOutcomeConditionsFn(outcome) ?? {}),
 				),
 			],
 			logic,

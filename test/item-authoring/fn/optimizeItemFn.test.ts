@@ -9,7 +9,6 @@ import {
 
 const move = {
 	type: "move",
-	...constantOutcomeConditions,
 } as const;
 const drop = {
 	type: "item",
@@ -20,7 +19,6 @@ const drop = {
 		max: 3,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 } as const;
 const fixtureFn = (outcomes: readonly unknown[]) =>
 	ItemSchema.parse({
@@ -52,13 +50,19 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					chance: 1,
 					outcome: [
-						move,
+						{
+							...move,
+							...constantOutcomeConditions,
+						},
 					],
 				},
 				{
 					chance: 1,
 					outcome: [
-						drop,
+						{
+							...drop,
+							...constantOutcomeConditions,
+						},
 					],
 				},
 			],
@@ -74,8 +78,14 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 						{
 							chance: 1,
 							outcome: [
-								move,
-								drop,
+								{
+									...move,
+									...constantOutcomeConditions,
+								},
+								{
+									...drop,
+									...constantOutcomeConditions,
+								},
 							],
 						},
 					],
@@ -88,13 +98,19 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 						{
 							chance: 0,
 							outcome: [
-								drop,
+								{
+									...drop,
+									...constantOutcomeConditions,
+								},
 							],
 						},
 						{
 							chance: 0.5,
 							outcome: [
-								move,
+								{
+									...move,
+									...constantOutcomeConditions,
+								},
 							],
 						},
 					],
@@ -112,7 +128,10 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 						{
 							chance: 0.5,
 							outcome: [
-								drop,
+								{
+									...drop,
+									...constantOutcomeConditions,
+								},
 							],
 						},
 					],
@@ -194,7 +213,11 @@ it("retains gates requiring dynamic preflight even when another alternative guar
 				{
 					chance: 1,
 					outcome: [
-						move,
+						{
+							...move,
+							enable: "mixed",
+							disable: constantOutcomeConditions.disable,
+						},
 					],
 				},
 			],
@@ -208,7 +231,11 @@ it("retains gates requiring dynamic preflight even when another alternative guar
 					enable: "mixed",
 					disable: constantOutcomeConditions.disable,
 					outcome: [
-						move,
+						{
+							...move,
+							enable: "mixed",
+							disable: constantOutcomeConditions.disable,
+						},
 					],
 				},
 			],

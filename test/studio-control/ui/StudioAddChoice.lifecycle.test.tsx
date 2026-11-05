@@ -14,6 +14,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
 import { StudioAddChoice } from "~/studio-control/ui/StudioAddChoice";
 import type { useStudioAddChoiceController } from "~/studio-control/ui/useStudioAddChoiceController";
+import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const observed = vi.hoisted<{
@@ -39,7 +40,11 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-const mountFn = async (initial: readonly ActionMenuOption[], awayLoaderFn = async () => {}) => {
+const mountFn = async (
+	initial: readonly ActionMenuOption[],
+	awayLoaderFn = async () => {},
+	groups?: readonly StudioCollectionAddGroup[],
+) => {
 	let publishFn: (options: readonly ActionMenuOption[]) => void = () => {
 		throw new Error("Not mounted.");
 	};
@@ -50,6 +55,7 @@ const mountFn = async (initial: readonly ActionMenuOption[], awayLoaderFn = asyn
 			<StudioAddChoice
 				title="Add a Rule"
 				options={options}
+				groups={groups}
 			/>
 		);
 	};
@@ -261,4 +267,78 @@ it("cannot mutate the old form while another route waits to replace it", async (
 		gate.resolve();
 		await act(async () => pending);
 	}
+});
+
+it("keeps creation categories inside one opening and retires abandoned leaf callbacks before returning", async () => {
+	const appendFn = vi.fn();
+	const plain = optionFn(
+		"plain",
+		vi.fn(() => appendFn("plain")),
+	);
+	const conditional = optionFn(
+		"conditional",
+		vi.fn(() => appendFn("conditional")),
+	);
+	const groups: readonly StudioCollectionAddGroup[] = [
+		{
+			id: "outcome",
+			label: "Outcome",
+			description: "Direct result",
+			icon: null,
+			options: [
+				plain,
+			],
+		},
+		{
+			id: "conditional-outcome",
+			label: "Conditional outcome",
+			description: "Gated result",
+			icon: null,
+			options: [
+				conditional,
+			],
+		},
+	];
+	const fixture = await mountFn(
+		[
+			plain,
+			conditional,
+		],
+		undefined,
+		groups,
+	);
+	await fixture.openFn();
+	await act(async () => choiceFn("conditional-outcome").click());
+	expect(appendFn).not.toHaveBeenCalled();
+	const abandoned = choiceFn("conditional");
+	await act(async () => {
+		const back = document.querySelector<HTMLButtonElement>(
+			'[data-action="back to creation choices"]',
+		);
+		if (back === null) throw new Error("Missing category return.");
+		back.click();
+		abandoned.click();
+	});
+	expect(appendFn).not.toHaveBeenCalled();
+	await keyFn("1");
+	expect(appendFn).not.toHaveBeenCalled();
+	await act(async () => choiceFn("plain").click());
+	expect(appendFn.mock.calls).toEqual([
+		[
+			"plain",
+		],
+	]);
+	await fixture.openFn();
+	expect(choiceFn("outcome")).not.toBeNull();
+	await act(async () => choiceFn("conditional-outcome").click());
+	await act(async () => {
+		const cancel = document.querySelector<HTMLButtonElement>(
+			'[data-action="cancel add choice"]',
+		);
+		if (cancel === null) throw new Error("Missing creation cancellation.");
+		cancel.click();
+	});
+	await fixture.openFn();
+	expect(choiceFn("conditional-outcome")).not.toBeNull();
+	expect(appendFn).toHaveBeenCalledTimes(1);
 });

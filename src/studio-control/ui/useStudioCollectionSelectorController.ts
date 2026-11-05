@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 export namespace useStudioCollectionSelectorController {
@@ -19,6 +20,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly selectedIndex?: number;
 		readonly onAddFn?: () => void;
 		readonly addOptions?: readonly ActionMenuOption[];
+		readonly addGroups?: readonly StudioCollectionAddGroup[];
 		readonly onDuplicateFn?: (activeIndex: number) => void;
 		readonly onRemoveFn?: (activeIndex: number) => void;
 		/** The caller may also remove an explicitly configured empty collection. */
@@ -40,6 +42,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly navigationRef: RefObject<HTMLElement | null>;
 		readonly searchOptions: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
+		readonly appendGroups: readonly StudioCollectionAddGroup[] | undefined;
 		readonly selectIndexFn: (index: number) => void;
 		readonly addFn: () => void;
 		readonly duplicateFn: () => void;
@@ -59,6 +62,7 @@ export const useStudioCollectionSelectorController = ({
 	selectedIndex,
 	onAddFn,
 	addOptions,
+	addGroups,
 	onDuplicateFn,
 	onRemoveFn,
 	onRemoveEmptyFn,
@@ -196,14 +200,20 @@ export const useStudioCollectionSelectorController = ({
 			};
 		},
 	);
-	const appendOptions = addOptions?.map((option) => ({
+	const appendOptionFn = (option: ActionMenuOption): ActionMenuOption => ({
 		...option,
 		onSelectFn: () => {
 			appendRowFn(count);
 			option.onSelectFn();
 			selectIndexFn(count);
 		},
+	});
+	const appendGroups = addGroups?.map((group) => ({
+		...group,
+		options: group.options.map(appendOptionFn),
 	}));
+	const appendOptions =
+		appendGroups?.flatMap(({ options }) => options) ?? addOptions?.map(appendOptionFn);
 	const addFn = () => {
 		if (onAddFn === undefined) return;
 		appendRowFn(count);
@@ -274,6 +284,7 @@ export const useStudioCollectionSelectorController = ({
 		navigationRef,
 		searchOptions,
 		appendOptions,
+		appendGroups,
 		selectIndexFn,
 		addFn,
 		duplicateFn,

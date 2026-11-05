@@ -1,5 +1,6 @@
 import { Effect } from "effect";
-import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { resolveCounterTargetsFx } from "~/counter/fx/resolveCounterTargetsFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
@@ -13,17 +14,24 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	definitions,
 	...context
 }: Omit<resolveCounterTargetsFx.Props, "target" | "runtime"> & {
-	readonly outcome: CounterOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "counter";
+		}
+	>;
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 }) {
 	const runtime = yield* readRuntimeFx();
+	const conditions = readOutcomeConditionsFn(outcome);
 	if (
+		conditions !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			...context,
 			runtime,
 			definitions,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			allow: conditions.enable,
+			veto: conditions.disable,
 		})).active
 	)
 		return undefined;
