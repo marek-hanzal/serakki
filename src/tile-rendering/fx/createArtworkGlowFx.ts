@@ -12,6 +12,7 @@ import {
 	type MeshBasicNodeMaterial,
 	type Texture,
 } from "three/webgpu";
+import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import { boardStencil } from "~/tile-rendering/constant/boardStencil";
@@ -69,15 +70,25 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 	}
 	return {
 		updateFx: Effect.fnUntraced(function* (input) {
-			const definition = input.glow;
-			glow.visible =
-				definition !== undefined && definition.intensity > 0 && input.texture !== undefined;
+			const admitted = match(input)
+				.with(
+					{
+						glow: P.select("definition", P.not(undefined)),
+						texture: P.select("texture", P.not(undefined)),
+					},
+					(selected) => selected,
+				)
+				.otherwise(() => undefined);
+			if (admitted === undefined) {
+				glow.visible = false;
+				halo.visible = false;
+				return;
+			}
+			const { definition, texture } = admitted;
+			glow.visible = definition.intensity > 0;
 			halo.visible =
-				glow.visible &&
-				definition !== undefined &&
-				definition.bloom.intensity > 0 &&
-				input.bloom !== undefined;
-			if (definition === undefined || !glow.visible) return;
+				glow.visible && definition.bloom.intensity > 0 && input.bloom !== undefined;
+			if (!glow.visible) return;
 			const energy = readLightRadianceFn({
 				color: Number.parseInt(definition.color.slice(1), 16),
 				intensity: definition.intensity,
@@ -86,8 +97,8 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			glow.renderOrder = primary.renderOrder + 2;
 			halo.renderOrder = primary.renderOrder + 3;
 			glow.material.opacity = primary.material.opacity;
-			if (glow.material.map !== input.texture) {
-				glow.material.map = input.texture ?? null;
+			if (glow.material.map !== texture) {
+				glow.material.map = texture;
 				glow.material.needsUpdate = true;
 			}
 			glow.scale.set(primary.scale.x, primary.scale.y, 1);

@@ -11,6 +11,7 @@ import {
 	type MeshBasicNodeMaterial,
 	type Texture,
 } from "three/webgpu";
+import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 
@@ -50,15 +51,26 @@ export const createArtworkBloomFx = Effect.fn("createArtworkBloomFx")(function* 
 	primary.parent?.add(halo);
 	return {
 		updateFx: Effect.fnUntraced(function* (input) {
-			const emission = input.material?.emissive;
-			halo.visible =
-				input.texture !== undefined &&
-				emission !== undefined &&
-				emission.bloom.intensity > 0 &&
-				emission.intensity > 0;
-			if (!halo.visible || emission === undefined || input.texture === undefined) return;
-			if (halo.material.map !== input.texture) {
-				halo.material.map = input.texture;
+			const admitted = match(input)
+				.with(
+					{
+						material: {
+							emissive: P.select("emission", P.not(undefined)),
+						},
+						texture: P.select("texture", P.not(undefined)),
+					},
+					(selected) => selected,
+				)
+				.otherwise(() => undefined);
+			if (admitted === undefined) {
+				halo.visible = false;
+				return;
+			}
+			const { emission, texture } = admitted;
+			halo.visible = emission.bloom.intensity > 0 && emission.intensity > 0;
+			if (!halo.visible) return;
+			if (halo.material.map !== texture) {
+				halo.material.map = texture;
 				halo.material.needsUpdate = true;
 			}
 			const energy = readLightRadianceFn({
