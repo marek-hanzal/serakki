@@ -1,5 +1,5 @@
 import { Clock3, Plus, Sparkles, X } from "lucide-react";
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -12,6 +12,8 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 interface InfluenceCollectionControlProps {
 	readonly value?: readonly InfluenceSchema.Type[];
@@ -36,6 +38,7 @@ export const InfluenceCollectionControl = ({
 	onChangeFn,
 }: InfluenceCollectionControlProps) => {
 	const { influenceUid } = useFormSession();
+	const panels = useContext(StudioFormPanelsContext);
 	const influences = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
@@ -127,6 +130,19 @@ export const InfluenceCollectionControl = ({
 			<StudioCollectionSelector
 				dataUi="StudioInfluencesCollection"
 				label="Influences"
+				panel={
+					panels === undefined
+						? undefined
+						: {
+								initialOpen: influences.some(({ uid }) => uid === influenceUid),
+								title: "Influences",
+								openLabel: "View influences",
+								openAction: "open influences",
+								entryTitle: "Influence",
+								createLabel: "Create influence",
+								icon: Sparkles,
+							}
+				}
 				error={error}
 				focusRequest={focusRequest}
 				count={influences.length}
@@ -139,8 +155,17 @@ export const InfluenceCollectionControl = ({
 				itemSearchTermsFn={(index) => [
 					influences[index].uid,
 				]}
-				renderItemPreviewFn={() => <Sparkles className="size-4 text-accent" />}
-				addChoiceTitle="Add an Influence"
+				renderItemContentFn={(index, label) => (
+					<StudioCollectionOption
+						label={label}
+						icon={Sparkles}
+					>
+						<span className="text-xs text-subtle">
+							{readInfluenceChangeLabelFn(influences[index].modifier)}
+						</span>
+					</StudioCollectionOption>
+				)}
+				addChoiceTitle="Create influence"
 				addOptions={addOptions.length === 0 ? undefined : addOptions}
 				onDuplicateFn={(index) =>
 					onEditFn({

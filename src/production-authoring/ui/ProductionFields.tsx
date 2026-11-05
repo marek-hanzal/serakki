@@ -172,7 +172,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					description={
 						<Markdown>
 							{
-								"Use **+** to add a duration change to this Production. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
+								"Open **View influences**, then **Create influence** to add a duration change to this Production. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
 							}
 						</Markdown>
 					}
