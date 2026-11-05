@@ -59,9 +59,7 @@ export const useItemLineInputs = ({
 				({ input, authored }) => ({
 					...input,
 					counterOwnerItemUid:
-						authored.target.type === "self"
-							? ownerItemUid
-							: authored.target.query.selector.itemUid,
+						authored.target.type === "self" ? ownerItemUid : authored.target.itemUid,
 					counterUid: authored.counterUid,
 					cost: authored.cost,
 				}),

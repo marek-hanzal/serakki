@@ -96,17 +96,11 @@ const readOutcomeAddOptionsFn = (
 							}
 						: {
 								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "",
-									},
-									distance: "any",
-								},
+								itemUid: "",
+								distance: "any",
 							},
 					counterUid: "",
-					operation: "add",
-					amount: Number.NaN,
+					delta: Number.NaN,
 				}),
 		},
 		{
@@ -142,13 +136,8 @@ const readOutcomeAddOptionsFn = (
 					type: "order",
 					target: {
 						type: "query",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "",
-							},
-							distance: "any",
-						},
+						itemUid: "",
+						distance: "any",
 					},
 					productionUid: "",
 				}),

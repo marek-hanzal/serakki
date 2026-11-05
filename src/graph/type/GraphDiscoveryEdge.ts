@@ -34,12 +34,11 @@ export interface GraphDiscoveryEdge {
 		readonly counterMax?: number;
 		readonly counterMinInclusive?: boolean;
 		readonly counterMaxInclusive?: boolean;
-		readonly counterOperation?: "add" | "subtract";
-		readonly counterAmount?: number;
+		readonly counterDelta?: number;
 		readonly counterCost?: number;
 		readonly productionUid?: string;
 		readonly orderTarget?: "self" | "query";
-		readonly dropTarget?: "query" | "space";
+		readonly dropTarget?: "query" | "space" | "position";
 		readonly targetSpaceUid?: string;
 		readonly dx?: number;
 		readonly dy?: number;

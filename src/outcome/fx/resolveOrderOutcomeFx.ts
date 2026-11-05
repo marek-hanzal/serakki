@@ -82,12 +82,17 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 			{
 				type: "query",
 			},
-			({ query }) =>
+			({ itemUid, distance }) =>
 				Effect.gen(function* () {
-					const itemUid = query.selector.itemUid;
 					const candidates = yield* queryFx({
 						origin,
-						query,
+						query: {
+							selector: {
+								type: "item",
+								itemUid,
+							},
+							distance,
+						},
 						candidates: "board",
 					}).pipe(
 						Effect.provideService(RuntimeFx, {

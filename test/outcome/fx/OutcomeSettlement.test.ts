@@ -29,17 +29,13 @@ import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialF
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 
-const counterChangeFn = (
-	operation: "add" | "subtract",
-	amount: number,
-): CounterOutcomeSchema.Type => ({
+const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
 	counterUid: "charge",
 	target: {
 		type: "self",
 	},
-	operation,
-	amount,
+	delta,
 });
 const ownerCounters = [
 	{
@@ -73,10 +69,10 @@ describe("Outcome settlement", () => {
 				type: "playlist",
 				playlistUid: "night",
 			},
-			counterChangeFn("add", 5),
-			counterChangeFn("subtract", 10.25),
-			counterChangeFn("add", 0.1),
-			counterChangeFn("add", 0.2),
+			counterChangeFn(5),
+			counterChangeFn(-10.25),
+			counterChangeFn(0.1),
+			counterChangeFn(0.2),
 		]);
 		const config = configFn(outcome, 3, ownerCounters);
 		const result = Effect.runSync(
@@ -151,7 +147,7 @@ describe("Outcome settlement", () => {
 						quantity: 1,
 						placement: "drop",
 						destination: undefined,
-						position: undefined,
+						target: undefined,
 					},
 					{
 						type: "space",
@@ -249,7 +245,7 @@ describe("Outcome settlement", () => {
 
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
 		const first = tableFn([
-			counterChangeFn("add", 5),
+			counterChangeFn(5),
 			{
 				type: "playlist",
 				playlistUid: "ambient",

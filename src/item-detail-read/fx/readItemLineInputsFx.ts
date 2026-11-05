@@ -252,7 +252,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive(),
 				counterUid: input.counterUid,

@@ -132,7 +132,6 @@ export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 						itemUid: outcome.itemUid,
 						placement: outcome.placement,
 						destination,
-						position: outcome.position,
 						target:
 							outcome.target === undefined
 								? undefined

@@ -78,9 +78,7 @@ const projectOutcomeFn = (
 			},
 			(outcome) => {
 				const productionOwnerItemUid =
-					outcome.target.type === "self"
-						? ownerItemUid
-						: outcome.target.query.selector.itemUid;
+					outcome.target.type === "self" ? ownerItemUid : outcome.target.itemUid;
 				const owner =
 					productionOwnerItemUid === undefined
 						? undefined
@@ -114,7 +112,7 @@ const projectOutcomeFn = (
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const owner =
@@ -260,7 +258,6 @@ const projectOutcomeFn = (
 				itemUid: outcome.itemUid,
 				quantity: outcome.quantity,
 				placement: outcome.placement,
-				position: outcome.position,
 				target: outcome.target,
 				targetLabel:
 					outcome.target === undefined

@@ -1,3 +1,4 @@
+import { isMatching } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -54,11 +55,21 @@ export const createEngineBenchmarkConfigFn = (
 				for (const set of readOutcomeSetsFn(line.outcome))
 					for (const roll of readOutcomeRollsFn(set))
 						for (const outcome of roll.outcome)
-							if (outcome.type === "item" && outcome.subject === "item")
-								outcome.position = {
+							if (
+								isMatching(
+									{
+										type: "item",
+										target: {
+											type: "position",
+										},
+									},
+									outcome,
+								)
+							)
+								Object.assign(outcome.target, {
 									x: 1,
 									y: height - 1,
-								};
+								});
 			items[`stress:courier:${index}`] = rebindFn(
 				rebindFn(courier, "stress:courier:0", `stress:courier:${index}`),
 				"stress:space:0",

@@ -107,13 +107,8 @@ it("validates the addressed Space's exact local references without blocking an u
 									type: "counter" as const,
 									target: {
 										type: "query" as const,
-										query: {
-											selector: {
-												type: "item" as const,
-												itemUid: "water",
-											},
-											distance: "any" as const,
-										},
+										itemUid: "water",
+										distance: "any" as const,
 									},
 									counterUid: "missing-counter",
 									cost: 1,

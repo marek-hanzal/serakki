@@ -103,7 +103,7 @@ const ruleBodyFn = (
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const selectedItem = match(selectedItemUid)
@@ -177,15 +177,15 @@ const ruleBodyFn = (
 							{
 								type: "query",
 							},
-							({ query }) => [
+							({ itemUid, distance }) => [
 								{
 									text: "at least one ",
 								},
-								itemFn(query.selector.itemUid),
+								itemFn(itemUid),
 								{
 									text: " ",
 								},
-								valueFn(ConditionDistancePresentation[query.distance].phrase),
+								valueFn(ConditionDistancePresentation[distance].phrase),
 							],
 						)
 						.exhaustive(),

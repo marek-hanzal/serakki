@@ -27,6 +27,7 @@ const readConditionSelectorsFn = (
 		if (condition === undefined) return [];
 		return readConditionNodesFn(condition.root).flatMap(({ node }) =>
 			match(node)
+				.returnType<readonly SelectorSchema.Type[]>()
 				.with(
 					{
 						query: P.select(),
@@ -56,7 +57,10 @@ const readConditionSelectorsFn = (
 						},
 					},
 					({ target }) => [
-						target.query.selector,
+						{
+							type: "item",
+							itemUid: target.itemUid,
+						},
 					],
 				)
 				.otherwise(() => []),

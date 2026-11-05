@@ -135,7 +135,7 @@ const ReactionInputs = ({
 									{
 										type: "query",
 									},
-									({ query }) => query.selector.itemUid,
+									({ itemUid }) => itemUid,
 								)
 								.exhaustive();
 							const counter = game.config.itemById
@@ -160,13 +160,12 @@ const ReactionInputs = ({
 											{
 												type: "query",
 											},
-											({ query }) => (
+											({ distance }) => (
 												<span>
 													{" "}
 													· {translate("Distance")}:{" "}
 													{translate(
-														BoardDistancePresentation[query.distance]
-															.label,
+														BoardDistancePresentation[distance].label,
 													)}
 												</span>
 											),

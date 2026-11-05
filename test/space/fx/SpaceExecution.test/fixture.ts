@@ -62,13 +62,8 @@ export const costs: InputSchema.Type[] = [
 		type: "counter",
 		target: {
 			type: "query",
-			query: {
-				selector: {
-					type: "item",
-					itemUid: "bank",
-				},
-				distance: "any",
-			},
+			itemUid: "bank",
+			distance: "any",
 		},
 		counterUid: "fuel",
 		cost: 1,

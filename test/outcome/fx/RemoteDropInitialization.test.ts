@@ -10,20 +10,17 @@ import { configFn, dropFn, applyFx } from "./PositionedItemInteraction.test/fixt
 const remote = readSpaceInstanceIdFn({
 	spaceUid: "remote",
 });
-const targetFn = (quantity: number) => {
-	const { position: _position, destination: _destination, ...spawn } = dropFn(quantity);
-	return {
-		...spawn,
-		target: {
-			type: "space" as const,
-			spaceUid: "remote",
-			selector: {
-				type: "group" as const,
-				group: "receiver",
-			},
+const targetFn = (quantity: number) => ({
+	...dropFn(quantity),
+	target: {
+		type: "space" as const,
+		spaceUid: "remote",
+		selector: {
+			type: "group" as const,
+			group: "receiver",
 		},
-	};
-};
+	},
+});
 const coldConfigFn = () => {
 	const base = configFn();
 	return GameConfigSchema.parse({

@@ -23,13 +23,10 @@ const home = readSpaceInstanceIdFn({
 const remote = readSpaceInstanceIdFn({
 	spaceUid: "remote",
 });
-const targetedFn = (target: DropTargetSchema.Type, quantity = 2) => {
-	const { position: _position, destination: _destination, ...spawn } = dropFn(quantity);
-	return {
-		...spawn,
-		target,
-	};
-};
+const targetedFn = (target: DropTargetSchema.Type, quantity = 2) => ({
+	...dropFn(quantity),
+	target,
+});
 const local = {
 	type: "query",
 	query: {

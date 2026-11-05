@@ -91,8 +91,7 @@ export const laterSelfOutcomes = [
 			type: "self",
 		},
 		counterUid: "coins",
-		operation: "add",
-		amount: 3,
+		delta: 3,
 	},
 	selfOrder,
 	{

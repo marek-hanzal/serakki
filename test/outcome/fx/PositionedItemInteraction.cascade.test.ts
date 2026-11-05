@@ -8,6 +8,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -91,10 +92,7 @@ it.each([
 				const before = yield* store.read;
 				const rejected = yield* applyFx([
 					dropFn(),
-					{
-						...dropFn(9),
-						position: undefined,
-					},
+					untargetedDropFn(9),
 				]).pipe(Effect.result);
 				expect(rejected).toMatchObject({
 					_tag: "Failure",

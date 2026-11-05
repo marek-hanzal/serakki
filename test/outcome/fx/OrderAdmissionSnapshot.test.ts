@@ -55,8 +55,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 				type: "counter",
 				counterUid: "coins",
 				target: order.target,
-				operation: "subtract",
-				amount: 2,
+				delta: -2,
 			} as const;
 			const accepted = yield* attemptFx(config, before, [
 				reduction,
@@ -65,7 +64,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			const refused = yield* attemptFx(config, before, [
 				{
 					...reduction,
-					amount: 3,
+					delta: -3,
 				},
 				order,
 			]);

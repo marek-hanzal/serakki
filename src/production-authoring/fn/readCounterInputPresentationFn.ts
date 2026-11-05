@@ -33,15 +33,12 @@ export const readCounterInputPresentationFn = ({
 			{
 				type: "query",
 			},
-			({ query }) => {
-				const item =
-					query.selector.itemUid === ownerItem?.uid
-						? ownerItem
-						: items.get(query.selector.itemUid);
+			({ itemUid, distance }) => {
+				const item = itemUid === ownerItem?.uid ? ownerItem : items.get(itemUid);
 				return {
 					item,
 					payerLabel: match({
-						itemUid: query.selector.itemUid,
+						itemUid,
 						item,
 					})
 						.with(
@@ -58,8 +55,8 @@ export const readCounterInputPresentationFn = ({
 						)
 						.otherwise(() => "Missing Item"),
 					terms: [
-						query.selector.itemUid,
-						query.distance,
+						itemUid,
+						distance,
 						"query",
 					],
 				};

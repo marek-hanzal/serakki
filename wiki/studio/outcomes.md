@@ -22,7 +22,7 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 
 | Outcome in Studio | What it does | Use it for |
 | --- | --- | --- |
-| **Counter** | Add or subtract Amount on Self or selected matching Items, clipping to the Counter’s limits. | Deal damage or restore energy. |
+| **Counter** | Apply a signed **Change** to Self or selected matching Items, clipping to the Counter’s limits. | Deal damage or restore energy. |
 | **Order** | Queue one exact Production use on Self or one selected Board Item. Acceptance is a request, not completed work. | Dispatch tickets to a machine. |
 | **Time** | Set the shared world clock. It does not finish work or advance timers. | A device that turns day into night. |
 | **Atmosphere** | Blend this room into a selected Atmosphere over one game minute. Other rooms keep their own setting. | A beacon brings a storm. |

@@ -44,14 +44,12 @@ export const readItemSchemaIssuesFn = (
 					type: "item",
 					subject: P.optional(P.select("subject")),
 					target: P.optional(P.select("target")),
-					position: P.optional(P.select("position")),
 				},
-				({ subject, target, position }) =>
+				({ subject, target }) =>
 					ItemOutcomeSchema.options.find(
 						(option) =>
 							option.shape.subject.value === subject &&
-							option.shape.target.isOptional() === (target === undefined) &&
-							option.shape.position.isOptional() === (position === undefined),
+							option.shape.target.isOptional() === (target === undefined),
 					),
 			)
 			.with(

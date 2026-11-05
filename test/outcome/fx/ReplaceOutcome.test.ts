@@ -127,13 +127,8 @@ it("keeps dead Self Order a no-op while an exact pinned Query and a later capaci
 							...order,
 							target: {
 								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "forge",
-									},
-									distance: "self",
-								},
+								itemUid: "forge",
+								distance: "self",
 							},
 						},
 					],

@@ -40,30 +40,30 @@ it.each([
 						title: "dragged Apply/Receive",
 						input: [],
 						outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "home",
-														},
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "home",
 													},
-												],
-											},
-										],
-									},
-								],
-							},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -94,17 +94,18 @@ it.each([
 		const positioned = output[0]!;
 		if (positioned.type !== "item" || positioned.subject !== "item")
 			throw new Error("Expected Item outcome");
-		positioned.destination = {
-			type: "space",
-			spaceUid,
-		};
-		positioned.position = {
-			x: 8,
-			y: 4,
-		};
-		Object.assign(positioned, {
+		const { destination: _, ...spawn } = positioned;
+		output[0] = {
+			...spawn,
+			placement: "drop",
+			target: {
+				type: "position",
+				spaceUid,
+				x: 8,
+				y: 4,
+			},
 			available: "condition:warehouse-at-origin",
-		});
+		};
 
 		output.unshift({
 			type: "space",
@@ -196,13 +197,20 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	const positioned = output[0]!;
 	if (positioned.type !== "item" || positioned.subject !== "item")
 		throw new Error("Expected Item outcome");
-	positioned.position = {
-		x: 8,
-		y: 4,
-	};
-	positioned.quantity = {
-		min: 1,
-		max: 1,
+	const { destination: _, ...spawn } = positioned;
+	output[0] = {
+		...spawn,
+		placement: "drop",
+		target: {
+			type: "position",
+			spaceUid: "room",
+			x: 8,
+			y: 4,
+		},
+		quantity: {
+			min: 1,
+			max: 1,
+		},
 	};
 	output.unshift({
 		type: "space-reset",

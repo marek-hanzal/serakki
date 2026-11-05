@@ -11,7 +11,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 
-/** Existing populations pin exact targets; only an absent remote Space defers selection to its first use. */
+/** Pin Item targets in existing populations; resolve first-use Space selectors and positions during application. */
 export const resolveDropTargetFx = Effect.fnUntraced(function* ({
 	target,
 	origin,
@@ -19,6 +19,7 @@ export const resolveDropTargetFx = Effect.fnUntraced(function* ({
 	readonly target: DropTargetSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 }) {
+	if (target.type === "position") return target;
 	const config = yield* GameConfigFx;
 	const runtime = yield* readRuntimeFx();
 	const selector = target.type === "query" ? target.query.selector : target.selector;

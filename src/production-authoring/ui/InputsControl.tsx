@@ -97,13 +97,8 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								...DraftDefaults.inputs.counter,
 								target: {
 									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "",
-										},
-										distance: "any",
-									},
+									itemUid: "",
+									distance: "any",
 								},
 							}
 						: DraftDefaults.inputs.counter,

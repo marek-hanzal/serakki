@@ -9,13 +9,8 @@ import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 it("preserves state-changing roles and Condition provenance without inventing Remove or Counter producers", () => {
 	const target = {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "fed",
-			},
-			distance: "close",
-		},
+		itemUid: "fed",
+		distance: "close",
 	};
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
@@ -49,8 +44,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 														{
 															type: "counter",
 															counterUid: "energy",
-															operation: "subtract",
-															amount: 0.5,
+															delta: -0.5,
 															target,
 														},
 													],
@@ -135,8 +129,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		],
 		annotations: {
 			outcome: {
-				operation: "subtract",
-				amount: 0.5,
+				delta: -0.5,
 			},
 		},
 	});

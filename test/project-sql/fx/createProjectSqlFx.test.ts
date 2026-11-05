@@ -35,19 +35,54 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 											type: "counter",
 											target: {
 												type: "query",
-												query: {
-													selector: {
-														type: "item",
-														itemUid: "B",
-													},
-													distance: "close",
-												},
+												itemUid: "B",
+												distance: "close",
 											},
 											counterUid: "energy",
 											cost: 0.25,
 										},
 									],
-									outcome: outputFn("B"),
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "item",
+																itemUid: "B",
+																quantity: {
+																	min: 1,
+																	max: 1,
+																},
+																target: {
+																	type: "position",
+																	spaceUid: "T",
+																	x: 2,
+																	y: 0,
+																},
+															},
+															{
+																type: "counter",
+																target: {
+																	type: "query",
+																	itemUid: "B",
+																	distance: "close",
+																},
+																counterUid: "energy",
+																delta: -0.25,
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 								}),
 								available: "condition:daytime",
 								weight: 3,
@@ -97,13 +132,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 														type: "counter",
 														target: {
 															type: "query",
-															query: {
-																selector: {
-																	type: "item",
-																	itemUid: "B",
-																},
-																distance: "any",
-															},
+															itemUid: "B",
+															distance: "any",
 														},
 														counterUid: "energy",
 														min: 1,
@@ -145,13 +175,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 										type: "counter",
 										target: {
 											type: "query",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "B",
-												},
-												distance: "close",
-											},
+											itemUid: "B",
+											distance: "close",
 										},
 										counterUid: "energy",
 										cost: 0.25,
@@ -178,13 +203,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 										type: "counter",
 										target: {
 											type: "query",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "B",
-												},
-												distance: "close",
-											},
+											itemUid: "B",
+											distance: "close",
 										},
 										counterUid: "energy",
 										cost: 0.25,
@@ -278,6 +298,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM line_uses u JOIN lines l ON l.uid=u.line_uid WHERE l.item_uid=i.uid) AS uses,
 			(SELECT count(*) FROM outcomes) AS leaves,
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
+			(SELECT drop_target_space_uid || ':' || drop_target_x || ',' || drop_target_y FROM outcomes WHERE drop_target_type='position') AS drop_position,
+			(SELECT counter_delta FROM outcomes WHERE counter_owner_item_uid='B' AND counter_distance='close') AS delta,
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
@@ -288,8 +310,10 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			uid: "A",
 			definitions: 4,
 			uses: 4,
-			leaves: 4,
+			leaves: 5,
 			minimum: 4,
+			drop_position: "T:2,0",
+			delta: -0.25,
 			conditions: 4,
 			condition_uids: 2,
 			qualified_gates: 5,

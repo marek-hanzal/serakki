@@ -36,11 +36,9 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 													min: 1,
 													max: 1,
 												},
-												destination: {
-													type: "space",
+												target: {
+													type: "position",
 													spaceUid: "initial",
-												},
-												position: {
 													x: 1,
 													y: 1,
 												},

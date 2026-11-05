@@ -588,6 +588,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		outcomePath: Source,
 		annotations: GraphEdge["annotations"],
 	) => {
+		if (target.type !== "query") {
+			const spaceSource = [
+				...outcomePath,
+				"target",
+				"spaceUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("space", target.spaceUid, spaceSource),
+				"item-space",
+				spaceSource,
+				operationId,
+				annotations,
+			);
+		}
+		if (target.type === "position") return;
 		const selector = target.type === "query" ? target.query.selector : target.selector;
 		const targetPath = [
 			...outcomePath,
@@ -605,21 +621,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...annotations,
 				selector,
 			});
-		if (target.type === "space") {
-			const spaceSource = [
-				...outcomePath,
-				"target",
-				"spaceUid",
-			];
-			edgeFn(
-				owner,
-				nodeFn("space", target.spaceUid, spaceSource),
-				"item-space",
-				spaceSource,
-				operationId,
-				annotations,
-			);
-		}
 	};
 	/** Projects one leaf; table/roll iteration owns its exact authored provenance. */
 	const compileOutcomeLeafFn = ({
@@ -677,7 +678,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						type: "item",
 					},
 					({ destination, target }) =>
-						destination === undefined && target?.type !== "space",
+						destination === undefined &&
+						(target === undefined || target.type === "query"),
 				)
 				.with(
 					{
@@ -751,11 +753,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						.with(
 							{
 								type: "query",
-								query: {
-									selector: {
-										itemUid: P.select(),
-									},
-								},
+								itemUid: P.select(),
 							},
 							(itemUid) => itemUid,
 						)
@@ -781,7 +779,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							{
 								type: "query",
 							},
-							({ query }) => query.selector.itemUid,
+							({ itemUid }) => itemUid,
 						)
 						.exhaustive(),
 					key: counterUid,
@@ -1420,8 +1418,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						{
 							type: "query",
 						},
-						({ query }) => [
-							query.selector.itemUid,
+						({ itemUid }) => [
+							itemUid,
 						],
 					)
 					.exhaustive();
@@ -1835,8 +1833,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							{
 								type: "query",
 							},
-							({ query }) => [
-								query.selector.itemUid,
+							({ itemUid }) => [
+								itemUid,
 							],
 						)
 						.exhaustive();
@@ -1868,8 +1866,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							const querySource = [
 								...source,
 								"target",
-								"query",
-								"selector",
 								"itemUid",
 							];
 							edgeFn(

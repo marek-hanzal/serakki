@@ -14,13 +14,8 @@ export const order: OrderOutcomeSchema.Type = {
 	type: "order",
 	target: {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "forge",
-			},
-			distance: "far",
-		},
+		itemUid: "forge",
+		distance: "far",
 	},
 	productionUid: "recipe:slow",
 };

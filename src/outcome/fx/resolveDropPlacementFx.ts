@@ -3,6 +3,7 @@ import { match, P } from "ts-pattern";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -12,14 +13,12 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 	destination,
 	origin,
-	position,
 	placement,
 	runtime,
 }: {
-	readonly destination?: ResolvedOutcome.DropDestination;
+	readonly destination?: ResolvedOutcome.DropDestination | DropTargetSchema.Position;
 	readonly placement: "drop" | "random";
 	readonly origin: BoardLocationSchema.Type;
-	readonly position?: BoardLocationSchema.Type["position"];
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	if (destination === undefined)
@@ -48,7 +47,7 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 		)
 		.with(
 			{
-				type: "space",
+				type: P.union("space", "position"),
 			},
 			({ spaceUid }) =>
 				resolveSpaceInstanceFx({
@@ -81,7 +80,7 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 		});
 	const placementOrigin = yield* match({
 		placement,
-		position,
+		destination,
 	})
 		.with(
 			{
@@ -95,13 +94,18 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 		)
 		.with(
 			{
-				position: P.nonNullable,
+				destination: {
+					type: "position",
+				},
 			},
-			({ position }) =>
+			({ destination: { x, y } }) =>
 				Effect.succeed({
 					scope: "board" as const,
 					space: resolved.space,
-					position,
+					position: {
+						x,
+						y,
+					},
 				}),
 		)
 		.otherwise(() =>

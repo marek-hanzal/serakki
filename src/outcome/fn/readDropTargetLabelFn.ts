@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 
-/** Readable authored target, without pretending a definition is a selected runtime identity. */
+/** Labels the authored Board address or identity search. */
 export const readDropTargetLabelFn = ({
 	target,
 	items,
@@ -13,6 +13,12 @@ export const readDropTargetLabelFn = ({
 	readonly items: ReadonlyMap<string, Pick<ItemSchema.Type, "title">>;
 	readonly spaces?: readonly SpaceSchema.Type[];
 }) => {
+	if (target.type === "position") {
+		const title = spaces.find(({ uid }) => uid === target.spaceUid)?.title ?? target.spaceUid;
+		const x = Number.isNaN(target.x) ? "?" : target.x;
+		const y = Number.isNaN(target.y) ? "?" : target.y;
+		return `${title} · (${x}, ${y})`;
+	}
 	const selection = readSelectorLabelFn({
 		selector: target.type === "query" ? target.query.selector : target.selector,
 		items,

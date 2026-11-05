@@ -38,7 +38,7 @@ export const OrderOutcomeFields = ({
 			{
 				type: "query",
 			},
-			({ query }) => items.find(({ uid }) => uid === query.selector.itemUid),
+			({ itemUid }) => items.find(({ uid }) => uid === itemUid),
 		)
 		.exhaustive();
 	const productions =
@@ -83,13 +83,8 @@ export const OrderOutcomeFields = ({
 									}
 								: {
 										type: "query",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "",
-											},
-											distance: "any",
-										},
+										itemUid: "",
+										distance: "any",
 									},
 					})
 				}
@@ -116,14 +111,8 @@ export const OrderOutcomeFields = ({
 							<StudioItemReferenceControl
 								label="Item"
 								clearLabel="Clear"
-								value={target.query.selector.itemUid}
-								error={readStudioFormValidationErrorFn(
-									issues,
-									"target",
-									"query",
-									"selector",
-									"itemUid",
-								)}
+								value={target.itemUid}
+								error={readStudioFormValidationErrorFn(issues, "target", "itemUid")}
 								emptyDescription="Create a recipe in the Item’s Behavior → Production section, then return here to choose that Item."
 								includeItemFn={(item) => {
 									const current = item.uid === selfItem?.uid ? selfItem : item;
@@ -135,34 +124,24 @@ export const OrderOutcomeFields = ({
 										productionUid: "",
 										target: {
 											...target,
-											query: {
-												...target.query,
-												selector: {
-													type: "item",
-													itemUid,
-												},
-											},
+											itemUid,
 										},
 									})
 								}
 							/>
 							<QueryDistanceControl
-								value={target.query}
+								value={target.distance}
 								error={readStudioFormValidationErrorFn(
 									issues,
 									"target",
-									"query",
 									"distance",
 								)}
-								onChangeFn={({ distance }) =>
+								onChangeFn={(distance) =>
 									onChangeFn({
 										...value,
 										target: {
 											...target,
-											query: {
-												...target.query,
-												distance,
-											},
+											distance,
 										},
 									})
 								}

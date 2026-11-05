@@ -64,13 +64,13 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"rule-counter":
 		"Group or primitive-root Condition → the selected Item-local Counter. The exact primitive, comparison, target context, NOT and source occurrence remain inspectable; no runtime value is evaluated.",
 	"counter-outcome":
-		"Outcome owner → the Counter modified on the exact self or queried Item instances. This changes existing state and never produces an Item or an acquisition-flow output.",
+		"Outcome owner → the Counter modified on the exact self or queried Item instances. Compact metadata retains the signed counterDelta. This changes existing state and never produces an Item or an acquisition-flow output.",
 	"space-outcome": "Outcome owner → affected space.",
 	"space-reset-outcome": "Outcome owner → definition used to rebuild the exact target instance.",
 	"space-reset-target":
 		"Outcome owner → explicit global instance definition targeted by rebuild.",
 	"item-space":
-		"Outcome owner → explicit Item placement destination: a global Space definition, Previous Space or an Inventory recipe. This does not identify a live room instance.",
+		"Outcome owner → explicit Item placement destination: a global Space definition, Previous Space or an Inventory recipe. An explicit Drop position contributes its target Space and coordinates. This does not identify a live room instance.",
 	"playlist-outcome":
 		"Outcome owner → selected global or named background playlist; a command reference, never a material-production flow.",
 	"inventory-space":

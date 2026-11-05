@@ -7,7 +7,6 @@ import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
-import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 
@@ -46,10 +45,7 @@ export namespace OutcomeProjection {
 	}
 
 	export interface Counter
-		extends Pick<
-			CounterOutcomeSchema.Type,
-			"type" | "counterUid" | "target" | "operation" | "amount"
-		> {
+		extends Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "target" | "delta"> {
 		readonly counterOwnerItemUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
@@ -80,7 +76,6 @@ export namespace OutcomeProjection {
 		readonly destinationLabel?: string;
 		readonly spaceUid?: string;
 		readonly spaceTitle?: string;
-		readonly position?: Readonly<PositionSchema.Type>;
 		readonly target?: DropTargetSchema.Type;
 		readonly targetLabel?: string;
 		readonly title: string;

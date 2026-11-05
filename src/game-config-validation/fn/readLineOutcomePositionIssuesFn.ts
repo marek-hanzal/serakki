@@ -2,7 +2,7 @@ import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { isMatching, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
@@ -32,14 +32,15 @@ export const readLineOutcomePositionIssuesFn = ({
 						{
 							type: "item",
 							subject: "item",
-							position: P.not(undefined),
-							destination: P.not(undefined),
+							target: {
+								type: "position",
+							},
 						},
 						outcome,
 					)
 				)
 					continue;
-				const destinationUid = outcome.destination.spaceUid;
+				const destinationUid = outcome.target.spaceUid;
 				const size = config.spaces.find(({ uid }) => uid === destinationUid);
 				if (size === undefined) continue;
 				const outcomePath = [
@@ -49,7 +50,7 @@ export const readLineOutcomePositionIssuesFn = ({
 					...readOutcomeRollSourceFn(set, rollIndex),
 					"outcome",
 					outcomeIndex,
-					"position",
+					"target",
 				];
 				for (const [axis, limit] of [
 					[
@@ -61,7 +62,7 @@ export const readLineOutcomePositionIssuesFn = ({
 						size.height,
 					],
 				] as const) {
-					if (outcome.position[axis] < limit) continue;
+					if (outcome.target[axis] < limit) continue;
 					issues.push({
 						path: [
 							...outcomePath,

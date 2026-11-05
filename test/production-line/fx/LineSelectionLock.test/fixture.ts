@@ -31,8 +31,7 @@ export const count: OutcomeSchema.Type = {
 		type: "self",
 	},
 	counterUid: "count",
-	operation: "add",
-	amount: 1,
+	delta: 1,
 };
 export const spawnFn = (itemUid: string, quantity = 1): OutcomeSchema.Type => ({
 	type: "item",

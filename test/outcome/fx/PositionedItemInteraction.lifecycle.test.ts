@@ -13,6 +13,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -39,12 +40,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		uid: "independent",
 		outcome: tableFn([
 			{
-				...dropFn(),
-				position: undefined,
-				destination: {
-					type: "space",
-					spaceUid: "home",
-				},
+				...untargetedDropFn(1, "home"),
 				itemUid: "output",
 			},
 		]),

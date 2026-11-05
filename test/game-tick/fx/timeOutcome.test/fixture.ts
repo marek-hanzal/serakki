@@ -221,8 +221,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 										target: {
 											type: "self",
 										},
-										operation: "add",
-										amount: 1,
+										delta: 1,
 									},
 								]),
 								weight: 1,

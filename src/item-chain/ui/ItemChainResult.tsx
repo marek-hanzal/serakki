@@ -1,6 +1,7 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ArrowRight } from "lucide-react";
@@ -409,7 +410,7 @@ const Relationship = ({
 						{
 							type: "query",
 						},
-						({ query }) => BoardDistancePresentation[query.distance].label,
+						({ distance }) => BoardDistancePresentation[distance].label,
 					)
 					.exhaustive();
 				return `${reach} · ${line?.title || "Production"} · ${order.productionUid}`;
@@ -457,9 +458,13 @@ const Relationship = ({
 						{itemOutcome.destination === undefined
 							? ""
 							: ` · ${readSpaceDestinationLabelFn(itemOutcome.destination)}`}
-						{itemOutcome.position === undefined
-							? ""
-							: ` · Origin (${itemOutcome.position.x}, ${itemOutcome.position.y})`}
+						{itemOutcome.target?.type === "position"
+							? ` · ${readDropTargetLabelFn({
+									target: itemOutcome.target,
+									items: project.config.itemById,
+									spaces: project.config.spaces,
+								})}`
+							: ""}
 					</span>
 				)}
 				{edge.annotations.position === undefined ? null : (

@@ -2951,8 +2951,7 @@
 											"type": "self"
 										},
 										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -2976,8 +2975,7 @@
 											"type": "self"
 										},
 										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-										"operation": "add",
-										"amount": 4
+										"delta": 4
 									},
 									{
 										"type": "counter",
@@ -2985,8 +2983,7 @@
 											"type": "self"
 										},
 										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-										"operation": "subtract",
-										"amount": 4
+										"delta": -4
 									}
 								]
 							},
@@ -3120,8 +3117,7 @@
 												"type": "self"
 											},
 											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-											"operation": "add",
-											"amount": 4
+											"delta": 4
 										},
 										{
 											"type": "counter",
@@ -3129,8 +3125,7 @@
 												"type": "self"
 											},
 											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"operation": "subtract",
-											"amount": 4
+											"delta": -4
 										}
 									]
 								},
@@ -7258,17 +7253,15 @@
 										{
 											"type": "item",
 											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
 											"subject": "item",
 											"itemUid": "tmh5e9x414mts48wb9xbt29u",
 											"quantity": {
 												"min": 1,
 												"max": 1
 											},
-											"position": {
+											"target": {
+												"type": "position",
+												"spaceUid": "jachymov-opening",
 												"x": 3,
 												"y": 1
 											}
@@ -7401,17 +7394,15 @@
 										{
 											"type": "item",
 											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
 											"subject": "item",
 											"itemUid": "b3jjfitl405m7l1wtwoxju4t",
 											"quantity": {
 												"min": 1,
 												"max": 1
 											},
-											"position": {
+											"target": {
+												"type": "position",
+												"spaceUid": "jachymov-opening",
 												"x": 3,
 												"y": 2
 											}
@@ -7419,17 +7410,15 @@
 										{
 											"type": "item",
 											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
 											"subject": "item",
 											"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
 											"quantity": {
 												"min": 1,
 												"max": 1
 											},
-											"position": {
+											"target": {
+												"type": "position",
+												"spaceUid": "jachymov-opening",
 												"x": 4,
 												"y": 2
 											}
@@ -7819,17 +7808,15 @@
 									{
 										"type": "item",
 										"placement": "drop",
-										"destination": {
-											"type": "space",
-											"spaceUid": "jachymov-opening"
-										},
 										"subject": "item",
 										"itemUid": "mdknfes2en5a2ajatbfs8atz",
 										"quantity": {
 											"min": 1,
 											"max": 1
 										},
-										"position": {
+										"target": {
+											"type": "position",
+											"spaceUid": "jachymov-opening",
 											"x": 4,
 											"y": 1
 										}
@@ -7837,17 +7824,15 @@
 									{
 										"type": "item",
 										"placement": "drop",
-										"destination": {
-											"type": "space",
-											"spaceUid": "jachymov-opening"
-										},
 										"subject": "item",
 										"itemUid": "p33k2uyh7x18nnc9z876ofys",
 										"quantity": {
 											"min": 1,
 											"max": 1
 										},
-										"position": {
+										"target": {
+											"type": "position",
+											"spaceUid": "jachymov-opening",
 											"x": 5,
 											"y": 0
 										}
@@ -7855,17 +7840,15 @@
 									{
 										"type": "item",
 										"placement": "drop",
-										"destination": {
-											"type": "space",
-											"spaceUid": "jachymov-opening"
-										},
 										"subject": "item",
 										"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
 										"quantity": {
 											"min": 1,
 											"max": 1
 										},
-										"position": {
+										"target": {
+											"type": "position",
+											"spaceUid": "jachymov-opening",
 											"x": 4,
 											"y": 0
 										}

@@ -165,7 +165,7 @@ export const readCapabilityRelatedTermsFn = (
 							},
 						},
 						({ target }) => [
-							target.query.selector.itemUid,
+							target.itemUid,
 						],
 					)
 					.otherwise(() => []),

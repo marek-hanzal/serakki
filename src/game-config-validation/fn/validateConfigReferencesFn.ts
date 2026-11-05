@@ -27,7 +27,7 @@ import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
@@ -265,38 +265,39 @@ const validateCounterReferenceFn = ({
 	readonly config: GameConfig;
 	readonly item?: Pick<ItemSchema.Type, "conditions">;
 	readonly selfItems?: readonly ItemSchema.Type[];
-	readonly target: CounterTargetSchema.Type;
+	readonly target: ExactItemTargetSchema.Type;
 	readonly counterUid: string;
 	readonly path: DiagnosticPathSchema.Type;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type => {
-	const query = match(target)
+	const targetItemUid = match(target)
 		.with(
 			{
 				type: "query",
 			},
-			({ query }) => query,
+			({ itemUid }) => itemUid,
 		)
 		.otherwise(() => undefined);
 	const diagnostics =
-		query === undefined
+		targetItemUid === undefined
 			? []
 			: validateSelectorReferenceFn({
 					config,
-					selector: query.selector,
+					selector: {
+						type: "item",
+						itemUid: targetItemUid,
+					},
 					path: [
 						...path,
 						"target",
-						"query",
-						"selector",
 					],
 					source,
 				});
 	const owners =
-		query === undefined
+		targetItemUid === undefined
 			? selfItems
 			: [
-					config.itemById.get(query.selector.itemUid),
+					config.itemById.get(targetItemUid),
 				];
 	for (const owner of owners)
 		if (owner !== undefined && !owner.counters?.some((counter) => counter.uid === counterUid))
@@ -373,40 +374,28 @@ const validateOutcomeFn = ({
 				type: "order",
 			},
 			(drop) => {
-				const query = match(drop.target)
-					.with(
-						{
-							type: "query",
-							query: P.select(),
-						},
-						(query) => query,
-					)
-					.with(
-						{
-							type: "self",
-						},
-						() => undefined,
-					)
-					.exhaustive();
-				if (query !== undefined)
+				const targetItemUid =
+					drop.target.type === "query" ? drop.target.itemUid : undefined;
+				if (targetItemUid !== undefined)
 					diagnostics.push(
 						...validateSelectorReferenceFn({
 							config,
-							selector: query.selector,
+							selector: {
+								type: "item",
+								itemUid: targetItemUid,
+							},
 							path: [
 								...path,
 								"target",
-								"query",
-								"selector",
 							],
 							source,
 						}),
 					);
 				const owners =
-					query === undefined
+					targetItemUid === undefined
 						? selfItems
 						: [
-								config.itemById.get(query.selector.itemUid),
+								config.itemById.get(targetItemUid),
 							];
 				for (const owner of owners)
 					if (
@@ -477,7 +466,11 @@ const validateOutcomeFn = ({
 				subject: "item",
 			},
 			(outcome) => {
-				if (outcome.type === "item" && outcome.target !== undefined) {
+				if (
+					outcome.type === "item" &&
+					outcome.target !== undefined &&
+					outcome.target.type !== "position"
+				) {
 					const target = outcome.target;
 					diagnostics.push(
 						...validateSelectorReferenceFn({

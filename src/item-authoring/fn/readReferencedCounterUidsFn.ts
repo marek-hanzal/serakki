@@ -1,7 +1,7 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
@@ -13,7 +13,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 
 type CounterReference = {
-	readonly target: CounterTargetSchema.Type;
+	readonly target: ExactItemTargetSchema.Type;
 	readonly counterUid: string;
 };
 
@@ -53,7 +53,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				{
 					type: "query",
 				},
-				({ query }) => query.selector.itemUid === draft.uid,
+				({ itemUid }) => itemUid === draft.uid,
 			)
 			.exhaustive();
 		if (!matches) return;

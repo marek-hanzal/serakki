@@ -72,12 +72,6 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 					{translate("Target space:")} {destinationLabel}
 				</p>
 			)}
-			{item.position === undefined ? null : (
-				<p className="text-xs text-muted">
-					{translate("Drop origin: (")}
-					{item.position.x}, {item.position.y})
-				</p>
-			)}
 			{item.targetLabel === undefined ? null : (
 				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
 			)}
@@ -139,17 +133,15 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 									{
 										type: "query",
 									},
-									({ query }) => (
+									({ itemUid, distance }) => (
 										<>
 											{translateItemFn(
-												query.selector.itemUid,
+												itemUid,
 												"title",
-												order.targetItemTitle ?? query.selector.itemUid,
+												order.targetItemTitle ?? itemUid,
 											)}
 											{" · "}
-											{translate(
-												BoardDistancePresentation[query.distance].label,
-											)}
+											{translate(BoardDistancePresentation[distance].label)}
 										</>
 									),
 								)
@@ -226,8 +218,8 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 						<>
 							{title}
 							<strong className="ml-2 font-semibold tabular-nums text-accent">
-								{counter.operation === "add" ? "+" : "−"}
-								{counter.amount}
+								{counter.delta > 0 ? "+" : ""}
+								{counter.delta}
 							</strong>
 							{counter.targetItemTitle === undefined ||
 							counter.counterOwnerItemUid === undefined ? null : (

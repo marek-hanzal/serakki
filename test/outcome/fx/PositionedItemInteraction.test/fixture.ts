@@ -44,15 +44,23 @@ export const dropFn = (quantity = 1) =>
 			max: quantity,
 		},
 		placement: "drop",
-		destination: {
-			type: "space",
+		target: {
+			type: "position",
 			spaceUid: "remote",
-		},
-		position: {
 			x: 1,
 			y: 0,
 		},
 	}) satisfies ItemOutcomeSchema.Type;
+export const untargetedDropFn = (quantity = 1, spaceUid = "remote") => {
+	const { target: _, ...spawn } = dropFn(quantity);
+	return {
+		...spawn,
+		destination: {
+			type: "space",
+			spaceUid,
+		},
+	} satisfies ItemOutcomeSchema.Type;
+};
 export const replaceRule = {
 	rule: {
 		uid: "interaction:e209771915300fefa928c18f",

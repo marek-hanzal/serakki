@@ -5,7 +5,7 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -82,7 +82,7 @@ const readSourceFn = (
 const readFindingIdFn = (...parts: string[]) =>
 	parts.map((part) => part.replaceAll("%", "%25").replaceAll("/", "%2F")).join("/");
 
-const readTargetFn = (ownerItemUid: string, target: CounterTargetSchema.Type) =>
+const readTargetFn = (ownerItemUid: string, target: ExactItemTargetSchema.Type) =>
 	match(target)
 		.with(
 			{
@@ -98,9 +98,9 @@ const readTargetFn = (ownerItemUid: string, target: CounterTargetSchema.Type) =>
 			{
 				type: "query",
 			},
-			({ query }) => ({
-				itemUid: query.selector.itemUid,
-				distance: query.distance,
+			({ itemUid, distance }) => ({
+				itemUid,
+				distance,
 				exact: false,
 			}),
 		)

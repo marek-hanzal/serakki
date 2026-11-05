@@ -93,9 +93,9 @@ CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
  json_extract(i.value,'$.mode') AS mode,
  json_extract(i.value,'$.quantity') AS quantity,
  json_extract(i.value,'$.counterUid') AS counter_uid,
- CASE WHEN json_extract(i.value,'$.type')='counter' THEN json_extract(i.value,'$.target.query.selector.itemUid') END AS counter_owner_item_uid,
+ CASE WHEN json_extract(i.value,'$.type')='counter' THEN json_extract(i.value,'$.target.itemUid') END AS counter_owner_item_uid,
  json_extract(i.value,'$.target.type') AS counter_target_type,
- json_extract(i.value,'$.target.query.distance') AS counter_distance,
+ json_extract(i.value,'$.target.distance') AS counter_distance,
  json_extract(i.value,'$.cost') AS counter_cost, i.value AS json
  FROM lines l, json_each(l.json,'$.input') i;
 CREATE INDEX line_inputs_line ON line_inputs(line_uid);
@@ -140,12 +140,18 @@ CREATE TABLE outcomes AS WITH outcome_groups AS (
  CASE WHEN json_extract(o.value,'$.type')='move' THEN json_extract(o.value,'$.target.itemUid') END AS move_item_uid,
  CASE WHEN json_extract(o.value,'$.type')='move' THEN json_extract(o.value,'$.target.group') END AS move_group_name,
  json_extract(o.value,'$.productionUid') AS production_uid,
- CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.query.selector.itemUid') END AS order_owner_item_uid,
+ CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.itemUid') END AS order_owner_item_uid,
  CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.type') END AS order_target_type,
- CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.query.distance') END AS order_distance,
+ CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.distance') END AS order_distance,
  json_extract(o.value,'$.counterUid') AS counter_uid,
- CASE WHEN json_extract(o.value,'$.type')='counter' THEN json_extract(o.value,'$.target.query.selector.itemUid') END AS counter_owner_item_uid,
- json_extract(o.value,'$.operation') AS counter_operation, json_extract(o.value,'$.amount') AS counter_amount,
+ CASE WHEN json_extract(o.value,'$.type')='counter' THEN json_extract(o.value,'$.target.itemUid') END AS counter_owner_item_uid,
+ CASE WHEN json_extract(o.value,'$.type')='counter' THEN json_extract(o.value,'$.target.type') END AS counter_target_type,
+ CASE WHEN json_extract(o.value,'$.type')='counter' THEN json_extract(o.value,'$.target.distance') END AS counter_distance,
+ json_extract(o.value,'$.delta') AS counter_delta,
+ CASE WHEN json_extract(o.value,'$.type')='item' THEN json_extract(o.value,'$.target.type') END AS drop_target_type,
+ CASE WHEN json_extract(o.value,'$.type')='item' THEN json_extract(o.value,'$.target.spaceUid') END AS drop_target_space_uid,
+ CASE WHEN json_extract(o.value,'$.target.type')='position' THEN json_extract(o.value,'$.target.x') END AS drop_target_x,
+ CASE WHEN json_extract(o.value,'$.target.type')='position' THEN json_extract(o.value,'$.target.y') END AS drop_target_y,
  json_extract(o.value,'$.available') AS available_condition_uid,
  CASE WHEN json_extract(o.value,'$.type')='lock' THEN json_extract(o.value,'$.unlock') END AS unlock_condition_uid, o.value AS json
  FROM outcome_groups r, json_each(r.json,'$.outcome') o;
@@ -195,9 +201,9 @@ CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, 'production' AS consu
  FROM counters c,json_each(c.json,'$.influences') j;
 CREATE UNIQUE INDEX influences_consumer_uid ON influences(owner_item_uid,consumer_type,consumer_uid,uid);
 CREATE TABLE counter_rules AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.condition_uid, r.parent_uid AS rule_set_uid, r.node_index AS rule_index,
- json_extract(r.json,'$.target.query.selector.itemUid') AS counter_owner_item_uid,
+ json_extract(r.json,'$.target.itemUid') AS counter_owner_item_uid,
  json_extract(r.json,'$.counterUid') AS counter_uid, json_extract(r.json,'$.target.type') AS target_type,
- json_extract(r.json,'$.target.query.distance') AS distance,
+ json_extract(r.json,'$.target.distance') AS distance,
  json_extract(r.json,'$.min') AS minimum, json_extract(r.json,'$.max') AS maximum,
  json_extract(r.json,'$.minInclusive') AS minimum_inclusive, json_extract(r.json,'$.maxInclusive') AS maximum_inclusive,
  json_extract(r.json,'$.not') AS is_negated,
@@ -241,7 +247,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		outcome_rolls:
 			"outcome_form preserves the authored root (sequence, roll or roll-set); roll has no authored sets, represented here by implicit set_index 0 and weight 1. Direct sequence roots and weighted sequence sets have no roll row. One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is the shared probability from 0 to 1; 1 always passes without a random draw.",
 		outcomes:
-			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). A direct sequence root has NULL set_index and roll_index; a weighted sequence has its authored set_index and NULL roll_index. Only real rolls join outcome_rolls on ALL three parent keys. Sequence leaves are direct authored outcomes, never synthetic rolls. item_uid -> items.uid when present. Each Line is projected through its owning execution. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. Unconditional leaves have NULL available_condition_uid. A conditional leaf retains its exact authored available Condition reference, qualified by owner_id; no Constant references are invented. item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Order uses production_uid plus order_owner_item_uid for a query target; Self leaves its owner NULL and binds through line_use_subjects, never the author. order_target_type and order_distance retain selection scope. Join line_uses with use_type=production, owner_item_uid=order_owner_item_uid and source_uid=production_uid; the referenced Line UID alone is insufficient. Order is one queue intent, never an authored Item output. Move uses move_selector_type, move_item_uid and move_group_name for its direct optional target; NULL selector means Wander. line_use_subjects identifies actual Self independently of that target. Lock uses optional unlock_condition_uid joined to conditions on owner_id + uid; NULL means a permanent lock. It is a local expiry reference, not an eligibility gate or Item output; no saved pool choice is projected. Some Outcome types have no item_uid or quantity bounds; inspect json.",
+			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). A direct sequence root has NULL set_index and roll_index; a weighted sequence has its authored set_index and NULL roll_index. Only real rolls join outcome_rolls on ALL three parent keys. Sequence leaves are direct authored outcomes, never synthetic rolls. item_uid -> items.uid when present. Each Line is projected through its owning execution. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. Unconditional leaves have NULL available_condition_uid. A conditional leaf retains its exact authored available Condition reference, qualified by owner_id; no Constant references are invented. item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Order uses production_uid plus order_owner_item_uid for a query target; Self leaves its owner NULL and binds through line_use_subjects, never the author. order_target_type and order_distance retain selection scope. Join line_uses with use_type=production, owner_item_uid=order_owner_item_uid and source_uid=production_uid; the referenced Line UID alone is insufficient. Order is one queue intent, never an authored Item output. Counter mutations expose the signed counter_delta, counter_target_type and optional counter_distance. Targeted Item Drop exposes drop_target_type, an explicit drop_target_space_uid for remote targets, and drop_target_x and drop_target_y for exact positions. Move uses move_selector_type, move_item_uid and move_group_name for its direct optional target; NULL selector means Wander. line_use_subjects identifies actual Self independently of that target. Lock uses optional unlock_condition_uid joined to conditions on owner_id + uid; NULL means a permanent lock. It is a local expiry reference, not an eligibility gate or Item output; no saved pool choice is projected. Some Outcome types have no item_uid or quantity bounds; inspect json.",
 		spaces: "One Space definition, uid -> authored destinations; atmosphere_uid -> atmospheres.uid. lifetime_ms/interval_ms are authored schedules; origin_x/y are optional zero-based coordinates (NULL means conventional geometry center). No live room instances, timer phase or occupancy.",
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",
@@ -271,7 +277,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 	guide: `Read-only analytical SQLite projection; no Runtime, Board state, feasibility or acquisition estimates.
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
-RuleSet/Condition/Reaction UIDs are scoped to one authored Item or Space. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Counters remain Item-only, joined on owner_item_uid AND uid. Influence identity additionally requires consumer_type AND consumer_uid; join its Condition by owner_item_uid plus condition_uid=uid. A UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, adjustments and amounts use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
+RuleSet/Condition/Reaction UIDs are scoped to one authored Item or Space. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Counters remain Item-only, joined on owner_item_uid AND uid. Influence identity additionally requires consumer_type AND consumer_uid; join its Condition by owner_item_uid plus condition_uid=uid. A UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, costs and deltas use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
 Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or selector_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
 Pattern cells remain complete in condition_nodes.json. For type=pattern expand json_each(json,'$.cells') and extend source_json with cells and the cell key. graph_edges rule-reference rows retain the exact selector source and patternCell annotation.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.

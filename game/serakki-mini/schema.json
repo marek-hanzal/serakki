@@ -1824,7 +1824,7 @@
 					"const": "counter"
 				},
 				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/CounterTargetSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
 				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -1877,7 +1877,7 @@
 			"multipleOf": 0.01,
 			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
 		},
-		"CounterTargetSchema": {
+		"ExactItemTargetSchema": {
 			"oneOf": [
 				{
 					"type": "object",
@@ -1899,31 +1899,22 @@
 							"type": "string",
 							"const": "query"
 						},
-						"query": {
-							"type": "object",
-							"properties": {
-								"selector": {
-									"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
-								},
-								"distance": {
-									"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
-								}
-							},
-							"required": [
-								"selector",
-								"distance"
-							],
-							"additionalProperties": false
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"distance": {
+							"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
 						}
 					},
 					"required": [
 						"type",
-						"query"
+						"itemUid",
+						"distance"
 					],
 					"additionalProperties": false
 				}
 			],
-			"description": "Self identifies the exact caller-supplied subject. Query selects physical candidates of one exact Item definition; groups cannot identify an Item-local Counter namespace. The consuming Rule, Outcome or Input defines how candidates and an empty result are handled."
+			"description": "Self identifies the exact caller-supplied subject. Query selects instances of one exact Item definition within the specified reach on the origin Board. The consumer defines the candidate population and the meaning of an empty result."
 		},
 		"DistanceSchema": {
 			"type": "string",
@@ -2393,7 +2384,7 @@
 					"const": "counter"
 				},
 				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/CounterTargetSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
 				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -2513,20 +2504,12 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/CounterTargetSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
 				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"operation": {
-					"type": "string",
-					"enum": [
-						"add",
-						"subtract"
-					]
-				},
-				"amount": {
-					"minimum": 0,
+				"delta": {
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
@@ -2534,11 +2517,10 @@
 				"type",
 				"target",
 				"counterUid",
-				"operation",
-				"amount"
+				"delta"
 			],
 			"additionalProperties": false,
-			"description": "Add or subtract a Counter amount on exact self or every physical query target; an empty query is a no-op. Each operation saturates against the currently applied bounds, in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against the currently applied bounds in authored order. It does not require sufficient stock or remove an Item at zero."
 		},
 		"OrderOutcomeSchema": {
 			"type": "object",
@@ -2551,51 +2533,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
-					"oneOf": [
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "self"
-								}
-							},
-							"required": [
-								"type"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "query"
-								},
-								"query": {
-									"type": "object",
-									"properties": {
-										"selector": {
-											"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
-										},
-										"distance": {
-											"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
-										}
-									},
-									"required": [
-										"selector",
-										"distance"
-									],
-									"additionalProperties": false
-								}
-							},
-							"required": [
-								"type",
-								"query"
-							],
-							"additionalProperties": false
-						}
-					]
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
 				},
 				"productionUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -2638,9 +2576,6 @@
 						"quantity": {
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
-						"position": {
-							"not": {}
-						},
 						"target": {
 							"not": {}
 						}
@@ -2669,66 +2604,6 @@
 							"const": "drop"
 						},
 						"destination": {
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "space"
-								},
-								"spaceUid": {
-									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-								}
-							},
-							"required": [
-								"type",
-								"spaceUid"
-							],
-							"additionalProperties": false
-						},
-						"subject": {
-							"type": "string",
-							"const": "item"
-						},
-						"itemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"quantity": {
-							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
-						},
-						"position": {
-							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
-						},
-						"target": {
-							"not": {}
-						}
-					},
-					"required": [
-						"type",
-						"destination",
-						"subject",
-						"itemUid",
-						"quantity",
-						"position"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"available": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"type": {
-							"type": "string",
-							"const": "item"
-						},
-						"placement": {
-							"default": "drop",
-							"type": "string",
-							"const": "drop"
-						},
-						"destination": {
 							"not": {}
 						},
 						"subject": {
@@ -2740,9 +2615,6 @@
 						},
 						"quantity": {
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
-						},
-						"position": {
-							"not": {}
 						},
 						"target": {
 							"$ref": "urn:serakki:schema:project#/$defs/DropTargetSchema"
@@ -2821,9 +2693,6 @@
 						"subject": {
 							"type": "string",
 							"const": "self"
-						},
-						"position": {
-							"not": {}
 						},
 						"target": {
 							"not": {}
@@ -2959,9 +2828,36 @@
 						"selector"
 					],
 					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "position"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"x": {
+							"description": "The zero-based horizontal grid coordinate.",
+							"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+						},
+						"y": {
+							"description": "The zero-based vertical grid coordinate.",
+							"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
+						"x",
+						"y"
+					],
+					"additionalProperties": false
 				}
 			],
-			"description": "Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit global Space without distance. First use initializes a missing Space transactionally before selecting a real Item. Missing or changed targets block the owning attempt."
+			"description": "Position addresses an exact cell in a global Space. Query selects the nearest Board Item from the action origin; Space selects a Board Item by y/x/ID in a global Space. First use initializes a missing Space transactionally. Missing or changed Item targets block the owning attempt."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",

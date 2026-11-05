@@ -84,7 +84,8 @@ export const spaceConfigFn = () =>
 										type: "counter",
 										target: {
 											type: "query",
-											query: queryFn("B", "any"),
+											itemUid: "B",
+											distance: "any",
 										},
 										counterUid: "energy",
 										min: 1,
@@ -114,7 +115,8 @@ export const spaceConfigFn = () =>
 												type: "counter",
 												target: {
 													type: "query",
-													query: queryFn("B", "any"),
+													itemUid: "B",
+													distance: "any",
 												},
 												counterUid: "energy",
 												cost: 2,
@@ -144,7 +146,8 @@ export const spaceConfigFn = () =>
 											type: "counter",
 											target: {
 												type: "query",
-												query: queryFn("B", "any"),
+												itemUid: "B",
+												distance: "any",
 											},
 											counterUid: "energy",
 											cost: 2,
@@ -173,7 +176,8 @@ export const spaceConfigFn = () =>
 											type: "counter",
 											target: {
 												type: "query",
-												query: queryFn("B", "any"),
+												itemUid: "B",
+												distance: "any",
 											},
 											counterUid: "energy",
 											cost: 2,

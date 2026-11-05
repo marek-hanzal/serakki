@@ -2,8 +2,9 @@ import { z } from "zod";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
-/** Spawn targeting selects an existing Board identity, never a definition's initial cell. */
+/** Target an exact cell or select one real Board identity for an Item spawn. */
 export const DropTargetSchema = z
 	.discriminatedUnion("type", [
 		z
@@ -19,13 +20,24 @@ export const DropTargetSchema = z
 				selector: SelectorSchema,
 			})
 			.strict(),
+		z.strictObject({
+			type: z.literal("position"),
+			spaceUid: IdSchema,
+			...PositionSchema.shape,
+		}),
 	])
 	.meta({
 		id: "DropTargetSchema",
 		description:
-			"Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit global Space without distance. First use initializes a missing Space transactionally before selecting a real Item. Missing or changed targets block the owning attempt.",
+			"Position addresses an exact cell in a global Space. Query selects the nearest Board Item from the action origin; Space selects a Board Item by y/x/ID in a global Space. First use initializes a missing Space transactionally. Missing or changed Item targets block the owning attempt.",
 	});
 export type DropTargetSchema = typeof DropTargetSchema;
 export namespace DropTargetSchema {
 	export type Type = z.infer<DropTargetSchema>;
+	export type Position = Extract<
+		Type,
+		{
+			type: "position";
+		}
+	>;
 }

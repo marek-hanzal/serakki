@@ -12,6 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	locationFn,
@@ -87,16 +88,9 @@ it.each([
 			Effect.gen(function* () {
 				if (mode === "unmatched") yield* spawnFx("blocker", "blocker", 1);
 				yield* spawnFx("nearby", "target", 2);
-				const drop = dropFn();
-				if (mode === "unpositioned") {
-					const { position: _, ...ordinary } = drop;
-					yield* applyFx([
-						ordinary,
-					]);
-				} else
-					yield* applyFx([
-						drop,
-					]);
+				yield* applyFx([
+					mode === "unpositioned" ? untargetedDropFn() : dropFn(),
+				]);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
@@ -353,7 +347,8 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 				{
 					...drop,
 					itemUid: "output",
-					position: {
+					target: {
+						...drop.target,
 						x: 2,
 						y: 0,
 					},
@@ -396,8 +391,7 @@ it("rolls back earlier outcomes and target replacement when interaction output c
 		targetOutcomeBindingFn(
 			tableFn([
 				{
-					...dropFn(4),
-					position: undefined,
+					...untargetedDropFn(4),
 					itemUid: "output",
 				},
 			]),
@@ -410,12 +404,7 @@ it("rolls back earlier outcomes and target replacement when interaction output c
 			const before = yield* store.read;
 			const result = yield* applyFx([
 				{
-					...dropFn(),
-					position: undefined,
-					destination: {
-						type: "space",
-						spaceUid: "home",
-					},
+					...untargetedDropFn(1, "home"),
 					itemUid: "output",
 				},
 				dropFn(),

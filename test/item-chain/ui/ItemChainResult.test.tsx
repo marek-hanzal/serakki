@@ -444,7 +444,8 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 		productionUid: "production:recipe",
 		target: {
 			type: "query",
-			query,
+			itemUid: query.selector.itemUid,
+			distance: query.distance,
 		},
 	});
 	const line = LineSchema.parse({
@@ -461,7 +462,8 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 				type: "counter",
 				target: {
 					type: "query",
-					query,
+					itemUid: query.selector.itemUid,
+					distance: query.distance,
 				},
 				counterUid: "fuel",
 				cost: 3,

@@ -52,7 +52,7 @@ export const readConditionItemUidsFn = (
 							type: "query",
 						},
 					},
-					({ target }) => itemUids.add(target.query.selector.itemUid),
+					({ target }) => itemUids.add(target.itemUid),
 				)
 				.otherwise(() => undefined);
 		}

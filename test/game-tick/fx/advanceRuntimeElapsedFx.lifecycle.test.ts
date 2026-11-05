@@ -70,8 +70,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 															type: "self",
 														},
 														counterUid: "energy",
-														operation: "subtract",
-														amount: 1,
+														delta: -1,
 													},
 													{
 														type: "remove",

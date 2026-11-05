@@ -424,9 +424,9 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 			{
 				type: "query",
 			},
-			({ query }) =>
+			({ itemUid }) =>
 				resolveItemFx({
-					itemUid: query.selector.itemUid,
+					itemUid,
 				}),
 		)
 		.exhaustive();
@@ -510,9 +510,10 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 						spatial = false;
 						break;
 					case "query":
-						selectors = [
-							rule.target.query.selector,
-						];
+						yield* resolveItemFx({
+							itemUid: rule.target.itemUid,
+						});
+						selectors = [];
 						spatial = true;
 						break;
 					default:

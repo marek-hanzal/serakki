@@ -5,7 +5,6 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
@@ -127,10 +126,10 @@ export namespace ResolvedOutcome {
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
-		readonly position?: PositionSchema.Type;
-		/** Existing targets stay pinned; an absent remote Space binds once after ordinary first-use initialization. */
+		/** Item targets stay pinned; a first-use remote selector binds after initialization. Position keeps its exact address until application. */
 		readonly target?:
 			| DropTarget
+			| DropTargetSchema.Position
 			| Extract<
 					DropTargetSchema.Type,
 					{

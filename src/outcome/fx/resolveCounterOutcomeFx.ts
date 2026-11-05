@@ -53,7 +53,7 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	return {
 		type: "counter",
 		counterUid: outcome.counterUid,
-		delta: outcome.operation === "subtract" ? -outcome.amount : outcome.amount,
+		delta: outcome.delta,
 		targets: items.map((item) => ({
 			itemId: item.id,
 			itemUid: item.item.uid,

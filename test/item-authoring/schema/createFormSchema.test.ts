@@ -103,13 +103,8 @@ describe("createFormSchema", () => {
 		};
 		const target = {
 			type: "query",
-			query: {
-				selector: {
-					type: "item",
-					itemUid: water.uid,
-				},
-				distance: "any",
-			},
+			itemUid: water.uid,
+			distance: "any",
 		} as const;
 		const config = prepareGameConfigFn({
 			...studioTestConfig,

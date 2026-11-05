@@ -1,4 +1,4 @@
-import type { QuerySchema } from "~/item-query/schema/QuerySchema";
+import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
@@ -37,13 +37,13 @@ type Props = {
 } & (
 	| {
 			readonly allowSpaces?: false;
-			readonly onChangeFn: (query: QuerySchema.Type) => void;
-			readonly value: QuerySchema.Type;
+			readonly onChangeFn: (distance: DistanceSchema.Type) => void;
+			readonly value: DistanceSchema.Type;
 	  }
 	| {
 			readonly allowSpaces: true;
-			readonly onChangeFn: (query: ConditionQuerySchema.Type) => void;
-			readonly value: ConditionQuerySchema.Type;
+			readonly onChangeFn: (distance: ConditionQuerySchema.Type["distance"]) => void;
+			readonly value: ConditionQuerySchema.Type["distance"];
 	  }
 );
 
@@ -62,7 +62,7 @@ export const QueryDistanceControl = (props: Props) => {
 		<StudioValueField
 			as="div"
 			dataUi="QueryDistanceControl"
-			description={ConditionDistancePresentation[props.value.distance].description}
+			description={ConditionDistancePresentation[props.value].description}
 			error={props.error}
 			label="Search area"
 			required
@@ -71,20 +71,11 @@ export const QueryDistanceControl = (props: Props) => {
 				label="Search area"
 				invalid={props.error !== undefined}
 				size="control"
-				value={props.value.distance}
+				value={props.value}
 				options={options}
 				onChangeFn={(distance) => {
-					if (props.allowSpaces) {
-						props.onChangeFn({
-							...props.value,
-							distance,
-						});
-					} else if (distance !== "spaces") {
-						props.onChangeFn({
-							...props.value,
-							distance,
-						});
-					}
+					if (props.allowSpaces) props.onChangeFn(distance);
+					else if (distance !== "spaces") props.onChangeFn(distance);
 				}}
 			/>
 		</StudioValueField>

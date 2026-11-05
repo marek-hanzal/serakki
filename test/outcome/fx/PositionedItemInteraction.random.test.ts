@@ -12,6 +12,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -36,8 +37,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 								sets: readOutcomeSetsFn(
 									tableFn([
 										{
-											...dropFn(),
-											position: undefined,
+											...untargetedDropFn(),
 											itemUid: "blocker",
 										},
 										{
@@ -175,10 +175,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 				const spaces: string[] = [];
 				const rejection = yield* applyFx([
 					dropFn(),
-					{
-						...dropFn(3),
-						position: undefined,
-					},
+					untargetedDropFn(3),
 				]).pipe(
 					Effect.provideService(InteractionRuntimeFx, {
 						applyFx: (props) =>

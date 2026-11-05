@@ -32,14 +32,13 @@ export const outcomeTableFn = (
 	],
 });
 
-export const addCounterFn = (counterUid: string, amount = 1): OutcomeSchema.Type => ({
+export const addCounterFn = (counterUid: string, delta = 1): OutcomeSchema.Type => ({
 	type: "counter",
 	target: {
 		type: "self",
 	},
 	counterUid,
-	operation: "add",
-	amount,
+	delta,
 });
 
 export const conditionFn = (rule: RuleSchema.Type, uid = "sensor") => ({
@@ -307,11 +306,9 @@ export const createReactionChanceConfigFn = () => {
 																max: 1,
 															},
 															placement: "drop",
-															destination: {
-																type: "space",
+															target: {
+																type: "position",
 																spaceUid: "home",
-															},
-															position: {
 																x: 0,
 																y: 0,
 															},
@@ -671,8 +668,7 @@ export const createReactionCycleConfigFn = () => {
 										type: "self",
 									},
 									counterUid: "energy",
-									operation: "subtract",
-									amount: 1,
+									delta: -1,
 								},
 							]),
 							weight: 1,
@@ -691,13 +687,8 @@ export const createTickReactionConfigFn = () => {
 		...counterRuleFn("energy", 1),
 		target: {
 			type: "query",
-			query: {
-				selector: {
-					type: "item",
-					itemUid: "target",
-				},
-				distance: "self",
-			},
+			itemUid: "target",
+			distance: "self",
 		},
 	});
 	const empty = conditionFn(counterRuleFn("energy", 0, 0));
@@ -724,17 +715,11 @@ export const createTickReactionConfigFn = () => {
 						{
 							type: "counter",
 							counterUid: "energy",
-							amount: 1,
-							operation: "add",
+							delta: 1,
 							target: {
 								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "target",
-									},
-									distance: "any",
-								},
+								itemUid: "target",
+								distance: "any",
 							},
 						},
 					]),

@@ -202,8 +202,8 @@ export const readGraphFlowEvidenceFn = (
 										{
 											type: "query",
 										},
-										({ query }) => [
-											query.selector.itemUid,
+										({ itemUid }) => [
+											itemUid,
 										],
 									)
 									.exhaustive();
@@ -345,8 +345,8 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "counter",
 					},
-					({ operation, amount }) =>
-						`Outcome: ${operation} ${amount} ${operation === "add" ? "to" : "from"} ${labelFn(nodes, output.to)}; changes existing instances, no Item is produced`,
+					({ delta }) =>
+						`Outcome: change ${labelFn(nodes, output.to)} by ${delta > 0 ? "+" : ""}${delta}; changes existing instances, no Item is produced`,
 				)
 				.with(
 					{
@@ -389,7 +389,7 @@ export const readGraphFlowEvidenceFn = (
 						subject: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.target?.type === "position" ? `; target=${value.target.spaceUid} (${value.target.x}, ${value.target.y})` : ""}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{

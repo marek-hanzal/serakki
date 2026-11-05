@@ -54,6 +54,7 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 						});
 					return {
 						runtime: destination.runtime,
+						destination: drop.destination,
 						target: selectDropTargetFn({
 							candidates: destination.runtime.items.filter(
 								(item) =>
@@ -77,10 +78,23 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 					};
 				}),
 		)
+		.with(
+			{
+				type: "position",
+			},
+			(destination) =>
+				Effect.succeed({
+					runtime,
+					target: undefined,
+					destination,
+					facts: [],
+				}),
+		)
 		.otherwise((target) =>
 			Effect.succeed({
 				runtime,
 				target,
+				destination: drop.destination,
 				facts: [],
 			}),
 		);
@@ -112,9 +126,8 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 			targetItemId: target.itemId,
 		});
 	const destination = yield* resolveDropPlacementFx({
-		destination: drop.destination,
+		destination: prepared.destination,
 		origin: target?.location ?? origin,
-		position: drop.position,
 		placement: drop.placement,
 		runtime: prepared.runtime,
 	});
@@ -122,7 +135,7 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	const destinationRuntime = destination.runtime;
 	const interactionTarget =
 		selected ??
-		(drop.position === undefined
+		(prepared.destination?.type !== "position"
 			? undefined
 			: destinationRuntime.items.find(
 					(item): item is BoardRuntimeItemSchema.Type =>

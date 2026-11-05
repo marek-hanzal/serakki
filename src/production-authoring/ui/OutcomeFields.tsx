@@ -26,17 +26,7 @@ import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcome
 import { MoveOutcomeFields } from "~/production-authoring/ui/MoveOutcomeFields";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import {
-	Backpack,
-	Box,
-	History,
-	ListMusic,
-	Map as MapIcon,
-	MapPin,
-	Minus,
-	Move,
-	Plus,
-} from "lucide-react";
+import { Backpack, Box, History, ListMusic, Map as MapIcon, MapPin, Move } from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
@@ -121,6 +111,52 @@ const DropTargetFields = ({
 	readonly onChangeFn: (target: DropTargetSchema.Type) => void;
 }) => {
 	const project = useStudioProject();
+	const spaceField =
+		target.type === "query" ? null : (
+			<SpaceSelector
+				spaces={project.config.spaces}
+				value={target.spaceUid}
+				error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+				onChangeFn={(spaceUid) =>
+					onChangeFn({
+						...target,
+						spaceUid,
+					})
+				}
+			/>
+		);
+	if (target.type === "position")
+		return (
+			<>
+				{spaceField}
+				<div
+					className="grid grid-cols-2 gap-4"
+					data-ui="OutcomeDropOriginFields"
+				>
+					{(
+						[
+							"x",
+							"y",
+						] as const
+					).map((axis) => (
+						<StudioNumberControl
+							key={axis}
+							label={`Drop origin ${axis.toUpperCase()}`}
+							min={0}
+							value={target[axis]}
+							clearLabel="Clear"
+							error={readStudioFormValidationErrorFn(issues, "target", axis)}
+							onChangeFn={(coordinate) =>
+								onChangeFn({
+									...target,
+									[axis]: coordinate,
+								})
+							}
+						/>
+					))}
+				</div>
+			</>
+		);
 	const selector = target.type === "query" ? target.query.selector : target.selector;
 	const selectorPath =
 		target.type === "query"
@@ -135,19 +171,7 @@ const DropTargetFields = ({
 				];
 	return (
 		<>
-			{target.type === "space" ? (
-				<SpaceSelector
-					spaces={project.config.spaces}
-					value={target.spaceUid}
-					error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
-					onChangeFn={(spaceUid) =>
-						onChangeFn({
-							...target,
-							spaceUid,
-						})
-					}
-				/>
-			) : null}
+			{spaceField}
 			<SelectorControl
 				label="Target"
 				value={selector}
@@ -175,9 +199,9 @@ const DropTargetFields = ({
 			/>
 			{target.type === "query" ? (
 				<QueryDistanceControl
-					value={target.query}
+					value={target.query.distance}
 					error={readStudioFormValidationErrorFn(issues, "target", "query", "distance")}
-					onChangeFn={({ distance }) =>
+					onChangeFn={(distance) =>
 						onChangeFn({
 							...target,
 							query: {
@@ -209,14 +233,20 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	const common = {
 		type: value.type,
 		placement: value.placement,
-		destination: value.destination,
 	};
 	const destination = value.destination;
+	const untargetedDestination =
+		value.target?.type === "position"
+			? {
+					type: "space" as const,
+					spaceUid: value.target.spaceUid,
+				}
+			: destination;
 	const kind = match(destination)
 		.with(undefined, () => "origin" as const)
 		.with("previous", () => "previous" as const)
 		.otherwise(({ type }) => type);
-	const changeDestinationFn = (next: ItemOutcomeSchema.Type["destination"]) => {
+	const changeDestinationFn = (destination: ItemOutcomeSchema.Type["destination"]) => {
 		onChangeFn(
 			match(value)
 				.returnType<ItemOutcomeSchema.Type>()
@@ -224,80 +254,22 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 					{
 						subject: "self",
 					},
-					() => ({
-						...common,
-						subject: "self",
-						destination: coerceSelfDropDestinationFn(next),
+					(value) => ({
+						...value,
+						destination: coerceSelfDropDestinationFn(destination),
 					}),
 				)
 				.with(
 					{
 						subject: "item",
 					},
-					({ itemUid, quantity, position }) => {
-						const spawn = {
-							...common,
-							subject: "item" as const,
-							itemUid,
-							quantity,
-							destination: next,
-						};
-						return match({
-							next,
-							position,
-							placement: value.placement,
-						})
-							.returnType<ItemOutcomeSchema.Type>()
-							.with(
-								{
-									next: {
-										type: "space",
-									},
-									position: P.nonNullable,
-									placement: "drop",
-								},
-								({ next, position }) => ({
-									...spawn,
-									placement: "drop",
-									destination: next,
-									position,
-								}),
-							)
-							.otherwise(() => spawn);
-					},
+					({ target: _target, ...spawn }) => ({
+						...spawn,
+						destination,
+					}),
 				)
 				.exhaustive(),
 		);
-	};
-	const positioned = match(value)
-		.with(
-			{
-				subject: "item",
-				placement: "drop",
-				destination: {
-					type: "space",
-				},
-			},
-			(value) => value,
-		)
-		.otherwise(() => undefined);
-	const changePositionFn = (axis: "x" | "y", coordinate: number) => {
-		if (positioned === undefined) return;
-		const position = {
-			x: positioned.position?.x ?? Number.NaN,
-			y: positioned.position?.y ?? Number.NaN,
-			[axis]: coordinate,
-		};
-		if (Number.isNaN(position.x) && Number.isNaN(position.y)) {
-			const { position: _, ...next } = positioned;
-			onChangeFn(next);
-		} else
-			onChangeFn({
-				...positioned,
-				placement: "drop",
-				destination: positioned.destination,
-				position,
-			});
 	};
 	return (
 		<>
@@ -330,11 +302,12 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 							.with("self", (subject) => ({
 								...common,
 								subject,
-								destination: coerceSelfDropDestinationFn(common.destination),
+								destination: coerceSelfDropDestinationFn(untargetedDestination),
 							}))
 							.with("item", (subject) => ({
 								...common,
 								subject,
+								destination,
 								itemUid: "",
 								quantity: {
 									min: 1,
@@ -399,19 +372,11 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						placement: "drop",
 					},
 					(outcome) => {
-						const {
-							target: _target,
-							position: _position,
-							destination: _destination,
-							...spawn
-						} = outcome;
+						const { target: _target, destination: _destination, ...spawn } = outcome;
 						return (
 							<StudioChoiceControl
 								label="Target"
-								value={
-									outcome.target?.type ??
-									(outcome.position === undefined ? "none" : "position")
-								}
+								value={outcome.target?.type ?? "none"}
 								error={readStudioFormValidationErrorFn(issues, "target")}
 								options={[
 									{
@@ -444,15 +409,20 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 											.returnType<ItemOutcomeSchema.Type>()
 											.with("none", () => ({
 												...spawn,
-												destination: outcome.destination,
+												destination: untargetedDestination,
 											}))
 											.with("position", () => ({
 												...spawn,
-												destination: {
-													type: "space",
-													spaceUid: "",
-												},
-												position: {
+												target: {
+													type: "position",
+													spaceUid: match(outcome.destination)
+														.with(
+															{
+																type: "space",
+															},
+															({ spaceUid }) => spaceUid,
+														)
+														.otherwise(() => ""),
 													x: 0,
 													y: 0,
 												},
@@ -610,7 +580,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 					issues={issues}
 					onChangeFn={(target) => {
 						if (value.subject !== "item") return;
-						const { destination: _destination, position: _position, ...spawn } = value;
+						const { destination: _destination, ...spawn } = value;
 						onChangeFn({
 							...spawn,
 							placement: "drop",
@@ -618,30 +588,6 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						});
 					}}
 				/>
-			)}
-			{positioned === undefined ? null : (
-				<div
-					className="grid grid-cols-2 gap-4"
-					data-ui="OutcomeDropOriginFields"
-				>
-					{(
-						[
-							"x",
-							"y",
-						] as const
-					).map((axis) => (
-						<StudioNumberControl
-							key={axis}
-							label={`Drop origin ${axis.toUpperCase()}`}
-							required={positioned.position !== undefined}
-							min={0}
-							value={positioned.position?.[axis] ?? Number.NaN}
-							clearLabel="Clear"
-							error={readStudioFormValidationErrorFn(issues, "position", axis)}
-							onChangeFn={(coordinate) => changePositionFn(axis, coordinate)}
-						/>
-					))}
-				</div>
 			)}
 		</>
 	);
@@ -688,49 +634,22 @@ const CounterOutcomeFields = ({
 					})
 				}
 			/>
-			<div className="grid grid-cols-2 items-start gap-4">
-				<StudioChoiceControl
-					label="Change"
-					value={value.operation}
-					error={readStudioFormValidationErrorFn(validationIssues, "operation")}
-					options={[
-						{
-							value: "add",
-							label: "Add",
-							icon: Plus,
-							description: "Increase the Counter by this amount.",
-						},
-						{
-							value: "subtract",
-							label: "Subtract",
-							icon: Minus,
-							description: "Decrease the Counter by this amount.",
-						},
-					]}
-					onChangeFn={(operation) =>
-						onChangeFn({
-							...value,
-							operation,
-						})
-					}
-				/>
-				<StudioNumberControl
-					label="Amount"
-					value={value.amount}
-					clearLabel="Clear"
-					min={0}
-					max={1_000_000}
-					step={0.01}
-					description="Add or subtract this amount from every selected instance. Each result clips to its applied bounds before the next operation. Use a Counter Rule when the action requires enough value first."
-					error={readStudioFormValidationErrorFn(validationIssues, "amount")}
-					onChangeFn={(amount) =>
-						onChangeFn({
-							...value,
-							amount,
-						})
-					}
-				/>
-			</div>
+			<StudioNumberControl
+				label="Change"
+				value={value.delta}
+				clearLabel="Clear"
+				min={-1_000_000}
+				max={1_000_000}
+				step={0.01}
+				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Each selected instance is clipped to its applied bounds before the next Outcome."
+				error={readStudioFormValidationErrorFn(validationIssues, "delta")}
+				onChangeFn={(delta) =>
+					onChangeFn({
+						...value,
+						delta,
+					})
+				}
+			/>
 		</>
 	);
 };

@@ -57,13 +57,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -80,13 +75,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -102,13 +92,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "spaceGate",
 						"minInclusive": true,
@@ -125,13 +110,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -148,13 +128,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -171,13 +146,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -194,13 +164,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -226,33 +191,21 @@
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceGate",
-										"operation": "subtract",
-										"amount": 1
+										"delta": -1
 									},
 									{
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceHits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -276,17 +229,11 @@
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceHits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -310,17 +257,11 @@
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceHits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -344,17 +285,11 @@
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceHits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -378,17 +313,11 @@
 										"type": "counter",
 										"target": {
 											"type": "query",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "stress:clock"
-												},
-												"distance": "far"
-											}
+											"itemUid": "stress:clock",
+											"distance": "far"
 										},
 										"counterUid": "spaceHits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -411,33 +340,21 @@
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "phase",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "spaceGate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "atmosphere",
@@ -459,33 +376,21 @@
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "phase",
-									"operation": "subtract",
-									"amount": 1
+									"delta": -1
 								},
 								{
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "spaceGate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "atmosphere",
@@ -507,33 +412,21 @@
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "phase",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "spaceGate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "atmosphere",
@@ -555,33 +448,21 @@
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "phase",
-									"operation": "subtract",
-									"amount": 1
+									"delta": -1
 								},
 								{
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "spaceGate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "atmosphere",
@@ -603,33 +484,21 @@
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "phase",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "counter",
 									"target": {
 										"type": "query",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stress:clock"
-											},
-											"distance": "far"
-										}
+										"itemUid": "stress:clock",
+										"distance": "far"
 									},
 									"counterUid": "spaceGate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "atmosphere",
@@ -783,8 +652,7 @@
 										"type": "self"
 									},
 									"counterUid": "gate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								}
 							]
 						},
@@ -820,8 +688,7 @@
 											"type": "self"
 										},
 										"counterUid": "gate",
-										"operation": "subtract",
-										"amount": 1
+										"delta": -1
 									},
 									{
 										"type": "counter",
@@ -829,8 +696,7 @@
 											"type": "self"
 										},
 										"counterUid": "hits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									},
 									{
 										"type": "counter",
@@ -838,8 +704,7 @@
 											"type": "self"
 										},
 										"counterUid": "energy",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -898,17 +763,15 @@
 								{
 									"type": "item",
 									"placement": "drop",
-									"destination": {
-										"type": "space",
-										"spaceUid": "stress:space:0"
-									},
 									"subject": "item",
 									"itemUid": "stress:fuel",
 									"quantity": {
 										"min": 1,
 										"max": 1
 									},
-									"position": {
+									"target": {
+										"type": "position",
+										"spaceUid": "stress:space:0",
 										"x": 1,
 										"y": 12
 									}
@@ -919,8 +782,7 @@
 										"type": "self"
 									},
 									"counterUid": "hits",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "order",
@@ -1000,13 +862,8 @@
 						"type": "counter",
 						"target": {
 							"type": "query",
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "stress:clock"
-								},
-								"distance": "far"
-							}
+							"itemUid": "stress:clock",
+							"distance": "far"
 						},
 						"counterUid": "phase",
 						"minInclusive": true,
@@ -1040,8 +897,7 @@
 										"type": "self"
 									},
 									"counterUid": "energy",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "counter",
@@ -1049,8 +905,7 @@
 										"type": "self"
 									},
 									"counterUid": "hits",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								},
 								{
 									"type": "order",
@@ -1195,8 +1050,7 @@
 											"type": "self"
 										},
 										"counterUid": "direction",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									},
 									{
 										"type": "counter",
@@ -1204,8 +1058,7 @@
 											"type": "self"
 										},
 										"counterUid": "contacts",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -1234,8 +1087,7 @@
 											"type": "self"
 										},
 										"counterUid": "direction",
-										"operation": "subtract",
-										"amount": 1
+										"delta": -1
 									},
 									{
 										"type": "counter",
@@ -1243,8 +1095,7 @@
 											"type": "self"
 										},
 										"counterUid": "contacts",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},
@@ -1383,8 +1234,7 @@
 										"type": "self"
 									},
 									"counterUid": "gate",
-									"operation": "add",
-									"amount": 1
+									"delta": 1
 								}
 							]
 						},
@@ -1420,8 +1270,7 @@
 											"type": "self"
 										},
 										"counterUid": "gate",
-										"operation": "subtract",
-										"amount": 1
+										"delta": -1
 									},
 									{
 										"type": "counter",
@@ -1429,8 +1278,7 @@
 											"type": "self"
 										},
 										"counterUid": "hits",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									},
 									{
 										"type": "counter",
@@ -1438,8 +1286,7 @@
 											"type": "self"
 										},
 										"counterUid": "energy",
-										"operation": "add",
-										"amount": 1
+										"delta": 1
 									}
 								]
 							},

@@ -2,7 +2,6 @@ import { z } from "zod";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { DropDestinationSchema } from "./DropDestinationSchema";
 import { DropTargetSchema } from "./DropTargetSchema";
 const BaseSchema = z.object({
@@ -19,31 +18,15 @@ const SpawnSchema = BaseSchema.extend({
 export const ItemOutcomeSchema = z
 	.union([
 		SpawnSchema.extend({
-			position: z.never().optional(),
-			target: z.never().optional(),
-		}).strict(),
-		SpawnSchema.extend({
-			placement: z.literal("drop").default("drop"),
-			destination: z
-				.object({
-					type: z.literal("space"),
-					spaceUid: IdSchema,
-				})
-				.strict(),
-			position: PositionSchema.describe(
-				"Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
-			),
 			target: z.never().optional(),
 		}).strict(),
 		SpawnSchema.extend({
 			placement: z.literal("drop").default("drop"),
 			destination: z.never().optional(),
-			position: z.never().optional(),
 			target: DropTargetSchema,
 		}).strict(),
 		BaseSchema.extend({
 			subject: z.literal("self"),
-			position: z.never().optional(),
 			target: z.never().optional(),
 			destination: z
 				.union([

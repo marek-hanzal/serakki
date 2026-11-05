@@ -1,27 +1,12 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { ItemSelectorSchema } from "~/item-definition/schema/ItemSelectorSchema";
-import { QuerySchema } from "~/item-query/schema/QuerySchema";
+import { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
 export const OrderOutcomeSchema = z
 	.object({
 		type: z.literal("order"),
 		available: IdSchema.optional(),
-		target: z.discriminatedUnion("type", [
-			z
-				.object({
-					type: z.literal("self"),
-				})
-				.strict(),
-			z
-				.object({
-					type: z.literal("query"),
-					query: QuerySchema.extend({
-						selector: ItemSelectorSchema,
-					}),
-				})
-				.strict(),
-		]),
+		target: ExactItemTargetSchema,
 		productionUid: IdSchema,
 	})
 	.strict()

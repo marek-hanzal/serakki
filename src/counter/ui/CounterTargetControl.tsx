@@ -2,7 +2,7 @@ import { Gauge } from "lucide-react";
 import { useContext, useState, type ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
@@ -19,7 +19,7 @@ import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 
 export namespace CounterTargetControl {
 	export interface Value {
-		readonly target: CounterTargetSchema.Type;
+		readonly target: ExactItemTargetSchema.Type;
 		readonly counterUid: string;
 	}
 }
@@ -70,7 +70,7 @@ export const CounterTargetControl = ({
 			{
 				type: "query",
 			},
-			({ query }) => query.selector.itemUid,
+			({ itemUid }) => itemUid,
 		)
 		.exhaustive();
 	const acceptedItem = project.config.itemById.get(itemUid);
@@ -117,13 +117,8 @@ export const CounterTargetControl = ({
 										}
 									: {
 											type: "query",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "",
-												},
-												distance: "any",
-											},
+											itemUid: "",
+											distance: "any",
 										},
 							counterUid: "",
 						})
@@ -167,47 +162,35 @@ export const CounterTargetControl = ({
 							<StudioItemReferenceControl
 								label="Item"
 								clearLabel="Clear"
-								value={current.query.selector.itemUid}
+								value={current.itemUid}
 								currentItem={ownerItem}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"target",
-									"query",
-									"selector",
 									"itemUid",
 								)}
 								onChangeFn={(selectedItemUid) =>
 									onChangeFn({
 										target: {
 											...current,
-											query: {
-												...current.query,
-												selector: {
-													type: "item",
-													itemUid: selectedItemUid,
-												},
-											},
+											itemUid: selectedItemUid,
 										},
 										counterUid: "",
 									})
 								}
 							/>
 							<QueryDistanceControl
-								value={current.query}
+								value={current.distance}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"target",
-									"query",
 									"distance",
 								)}
-								onChangeFn={(query) =>
+								onChangeFn={(distance) =>
 									onChangeFn({
 										target: {
 											...current,
-											query: {
-												...current.query,
-												distance: query.distance,
-											},
+											distance,
 										},
 										counterUid,
 									})

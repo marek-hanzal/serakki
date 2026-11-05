@@ -30,30 +30,30 @@ it("remote output drops around the destination center while navigation and rules
 					title: "dragged Apply/Receive",
 					input: [],
 					outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "home",
-													},
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "home",
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
@@ -139,13 +139,22 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			y: 0,
 		},
 	];
-	const positioned = readOutcomeRollsFn(
+	const output = readOutcomeRollsFn(
 		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
-	)[0]!.outcome[1]!;
-	if (positioned.type !== "item") throw new Error("Expected Item outcome");
-	positioned.position = {
-		x: 0,
-		y: 0,
+	)[0]!.outcome;
+	const positioned = output[1]!;
+	if (positioned.type !== "item" || positioned.subject !== "item")
+		throw new Error("Expected Item outcome");
+	const { destination: _, ...spawn } = positioned;
+	output[1] = {
+		...spawn,
+		placement: "drop",
+		target: {
+			type: "position",
+			spaceUid: "room",
+			x: 0,
+			y: 0,
+		},
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

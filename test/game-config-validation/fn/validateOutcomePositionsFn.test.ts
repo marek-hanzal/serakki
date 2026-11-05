@@ -24,11 +24,9 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					min: 1,
 					max: 1,
 				},
-				destination: {
-					type: "space",
+				target: {
+					type: "position",
 					spaceUid: "target",
-				},
-				position: {
 					x: 2,
 					y: 1,
 				},
@@ -150,7 +148,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					"outcome",
 					"outcome",
 					0,
-					"position",
+					"target",
 					axis,
 				],
 				source: "/game/project.json",
@@ -196,11 +194,9 @@ it("rejects a missing named destination instead of applying the project dimensio
 													min: 1,
 													max: 1,
 												},
-												destination: {
-													type: "space",
+												target: {
+													type: "position",
 													spaceUid: "target",
-												},
-												position: {
 													x: 2,
 													y: 2,
 												},

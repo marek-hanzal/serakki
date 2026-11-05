@@ -404,8 +404,8 @@ export const GraphEdgeRow = ({
 						},
 						(outcome) => (
 							<span className="font-semibold tabular-nums text-accent">
-								{outcome.operation === "add" ? "+" : "−"}
-								{outcome.amount}
+								{outcome.delta > 0 ? "+" : ""}
+								{outcome.delta}
 							</span>
 						),
 					)
@@ -470,7 +470,17 @@ export const GraphEdgeRow = ({
 										type: "query",
 									},
 								},
-								({ target }) => <QueryDetail query={target.query} />,
+								({ target }) => (
+									<QueryDetail
+										query={{
+											selector: {
+												type: "item",
+												itemUid: target.itemUid,
+											},
+											distance: target.distance,
+										}}
+									/>
+								),
 							)
 							.with(
 								{
@@ -498,10 +508,10 @@ export const GraphEdgeRow = ({
 										)}
 									/>
 								)}
-								{annotations.outcome.position === undefined ? null : (
+								{annotations.outcome.target?.type !== "position" ? null : (
 									<DetailFact
 										label="Drop origin"
-										value={`(${annotations.outcome.position.x}, ${annotations.outcome.position.y})`}
+										value={`${annotations.outcome.target.spaceUid} (${annotations.outcome.target.x}, ${annotations.outcome.target.y})`}
 									/>
 								)}
 								<DetailFact

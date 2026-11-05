@@ -13,13 +13,8 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	} as const;
 	const queryFn = (itemUid: string, distance: "close" | "near" | "near-close") => ({
 		type: "query" as const,
-		query: {
-			selector: {
-				type: "item" as const,
-				itemUid,
-			},
-			distance,
-		},
+		itemUid,
+		distance,
 	});
 	const counter = {
 		uid: "energy",

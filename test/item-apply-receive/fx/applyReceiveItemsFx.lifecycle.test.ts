@@ -57,19 +57,19 @@ const producerItem = ({
 				title: `line:${id}`,
 				description: `line:${id}`,
 				input: [
-						{
-							type: "materials" as const,
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item" as const,
-									itemUid: selectorItemId,
-								},
+					{
+						type: "materials" as const,
+						query: {
+							distance: "far" as const,
+							selector: {
+								type: "item" as const,
+								itemUid: selectorItemId,
 							},
-							quantity: 1,
-							mode: "reserve" as const,
 						},
-					],
+						quantity: 1,
+						mode: "reserve" as const,
+					},
+				],
 				runtimeMs: 1_000,
 				default: false,
 				ui: "default",
@@ -111,30 +111,30 @@ const createLifecycleConfig = ({
 				title: "Dragged Item",
 				input: [],
 				outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											action === "consume"
-												? {
-														type: "remove",
-													}
-												: {
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-										],
-									},
-								],
-							},
-						],
-					},
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										action === "consume"
+											? {
+													type: "remove",
+												}
+											: {
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
@@ -147,29 +147,29 @@ const createLifecycleConfig = ({
 							title: "Target Item",
 							input: [],
 							outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														effect === "replace"
-															? {
-																	type: "replace",
-																	itemUid: "result",
-																}
-															: {
-																	type: "remove",
-																},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													effect === "replace"
+														? {
+																type: "replace",
+																itemUid: "result",
+															}
+														: {
+																type: "remove",
+															},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -1035,17 +1035,11 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 								{
 									type: "counter",
 									counterUid: "coincidental",
-									operation: "add",
-									amount: 5,
+									delta: 5,
 									target: {
 										type: "query",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "target",
-											},
-											distance: "any",
-										},
+										itemUid: "target",
+										distance: "any",
 									},
 								},
 							],

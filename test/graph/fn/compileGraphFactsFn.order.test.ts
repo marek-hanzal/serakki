@@ -42,13 +42,8 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 																	type: "order",
 																	target: {
 																		type: "query",
-																		query: {
-																			selector: {
-																				type: "item",
-																				itemUid: "B",
-																			},
-																			distance: "near",
-																		},
+																		itemUid: "B",
+																		distance: "near",
 																	},
 																	productionUid: "fast",
 																},

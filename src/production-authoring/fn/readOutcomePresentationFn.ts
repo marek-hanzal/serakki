@@ -76,7 +76,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const item = match(selectedItemUid)
@@ -96,8 +96,8 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) =>
-							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+						({ itemUid, distance }) =>
+							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
 					)
 					.exhaustive();
 				return {
@@ -161,7 +161,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const selectedItem = match(selectedItemUid)
@@ -179,11 +179,13 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) =>
-							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+						({ itemUid, distance }) =>
+							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
 					)
 					.exhaustive();
-				const amount = Number.isFinite(value.amount) ? String(value.amount) : "—";
+				const delta = Number.isFinite(value.delta)
+					? `${value.delta > 0 ? "+" : ""}${value.delta}`
+					: "—";
 				const counterLabel = match({
 					counter,
 					selectedItem,
@@ -208,13 +210,13 @@ export const readOutcomePresentationFn = ({
 						() => "Unresolved Counter",
 					)
 					.otherwise(() => "Missing Counter");
-				const label = `${counterLabel} ${value.operation === "add" ? "+" : "−"}${amount}`;
+				const label = `${counterLabel} ${delta}`;
 				return {
 					label,
 					searchTerms: [
 						value.counterUid,
 						counter?.title ?? "",
-						value.operation,
+						delta,
 						target,
 					],
 					summary: target,
@@ -328,17 +330,13 @@ export const readOutcomePresentationFn = ({
 				const { min, max } = value.quantity;
 				const quantity = min === max ? `×${min}` : `×${min}–${max}`;
 				const placement = value.placement === "drop" ? "Local drop" : "Random";
-				const position =
-					value.position === undefined
-						? ""
-						: ` · (${Number.isNaN(value.position.x) ? "?" : value.position.x}, ${Number.isNaN(value.position.y) ? "?" : value.position.y})`;
 				return {
 					label: readItemLabelFn(value.itemUid, "No item selected"),
 					searchTerms: [
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}${
+					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${
 						value.target === undefined
 							? ""
 							: ` · Target: ${readDropTargetLabelFn({

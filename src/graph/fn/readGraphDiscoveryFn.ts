@@ -68,7 +68,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ input }) => input.target.query.distance,
+			({ input }) => input.target.distance,
 		)
 		.with(
 			{
@@ -93,7 +93,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ outcome }) => outcome.target.query.distance,
+			({ outcome }) => outcome.target.distance,
 		)
 		.with(
 			{
@@ -105,7 +105,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ outcome }) => outcome.target.query.distance,
+			({ outcome }) => outcome.target.distance,
 		)
 		.with(
 			{
@@ -119,7 +119,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					{
 						type: "query",
 					},
-					({ query }) => query.distance,
+					({ distance }) => distance,
 				)
 				.otherwise(() => annotations.condition?.query.distance),
 		);
@@ -199,9 +199,15 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					({ target }) => ({
 						dropTarget: target.type,
-						...(target.type === "space"
+						...(target.type !== "query"
 							? {
 									targetSpaceUid: target.spaceUid,
+								}
+							: {}),
+						...(target.type === "position"
+							? {
+									x: target.x,
+									y: target.y,
 								}
 							: {}),
 					}),
@@ -220,8 +226,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						type: "counter",
 					},
 					(outcome) => ({
-						counterOperation: outcome.operation,
-						counterAmount: outcome.amount,
+						counterDelta: outcome.delta,
 					}),
 				)
 				.otherwise(() => ({})),

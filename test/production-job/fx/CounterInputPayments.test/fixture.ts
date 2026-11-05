@@ -29,13 +29,8 @@ export const createCounterPaymentConfigFn = () => {
 	const base = createJobTestConfig(3, 100);
 	const query = {
 		type: "query" as const,
-		query: {
-			selector: {
-				type: "item" as const,
-				itemUid: "water",
-			},
-			distance: "far" as const,
-		},
+		itemUid: "water",
+		distance: "far" as const,
 	};
 	const counterInput = {
 		type: "counter" as const,

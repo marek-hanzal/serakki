@@ -56,11 +56,14 @@ export const InputControl = ({
 					/>
 					<QueryDistanceControl
 						error={readStudioFormValidationErrorFn(issues, "query", "distance")}
-						value={input.query}
-						onChangeFn={(query) =>
+						value={input.query.distance}
+						onChangeFn={(distance) =>
 							onChangeFn({
 								...input,
-								query,
+								query: {
+									...input.query,
+									distance,
+								},
 							})
 						}
 					/>

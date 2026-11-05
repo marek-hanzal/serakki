@@ -67,13 +67,8 @@ const influencedItemFn = (
 						not: false,
 						target: {
 							type: "query",
-							query: {
-								selector: {
-									type: "item",
-									itemUid: otherUid,
-								},
-								distance: "far",
-							},
+							itemUid: otherUid,
+							distance: "far",
 						},
 						min: 5,
 						minInclusive: false,
@@ -159,17 +154,11 @@ export const createCounterSettlementConfigFn = () => {
 													{
 														type: "counter",
 														counterUid: "energy",
-														operation: "add",
-														amount: 8,
+														delta: 8,
 														target: {
 															type: "query",
-															query: {
-																selector: {
-																	type: "item",
-																	itemUid: "target",
-																},
-																distance: "far",
-															},
+															itemUid: "target",
+															distance: "far",
 														},
 													},
 												],

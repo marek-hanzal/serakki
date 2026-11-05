@@ -14,13 +14,8 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 	const source = structuredClone(studioTestPayload.config);
 	const target = {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "bakery",
-			},
-			distance: "near-close",
-		},
+		itemUid: "bakery",
+		distance: "near-close",
 	} as const;
 	const orderLine = LineSchema.parse({
 		uid: "order",
@@ -214,8 +209,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					"outcome",
 					0,
 					"target",
-					"query",
-					"selector",
 					"itemUid",
 				],
 			}),

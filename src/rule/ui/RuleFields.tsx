@@ -132,13 +132,8 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 				}))
 				.with("counter-item", () => ({
 					type: "query" as const,
-					query: {
-						distance: "any" as const,
-						selector: {
-							type: "item" as const,
-							itemUid: "",
-						},
-					},
+					itemUid: "",
+					distance: "any" as const,
 				}))
 				.exhaustive(),
 			counterUid: "",
@@ -518,11 +513,14 @@ const RulePredicateFields = ({
 								"query",
 								"distance",
 							)}
-							value={rule.query}
-							onChangeFn={(query) =>
+							value={rule.query.distance}
+							onChangeFn={(distance) =>
 								onChangeFn({
 									...rule,
-									query,
+									query: {
+										...rule.query,
+										distance,
+									},
 								})
 							}
 						/>
