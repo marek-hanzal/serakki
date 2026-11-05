@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793887265806,
+	"revision": 1793896488905,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -100,10 +100,10 @@
 				"emissive": {
 					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
 					"color": "#FFC400",
-					"intensity": 1.6,
+					"intensity": 12,
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.12
+						"intensity": 0.6,
+						"radius": 0.18
 					}
 				},
 				"baked": {
@@ -119,8 +119,25 @@
 						"padding": 62
 					},
 					"bloom": {
-						"width": 160,
-						"height": 160
+						"width": 176,
+						"height": 176
+					},
+					"glowBloom": {
+						"width": 154,
+						"height": 154
+					}
+				},
+				"glow": {
+					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"color": "#FFC400",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.1
 					}
 				}
 			},
@@ -1230,10 +1247,10 @@
 				"emissive": {
 					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
 					"color": "#2869FF",
-					"intensity": 1.6,
+					"intensity": 12,
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.12
+						"intensity": 0.6,
+						"radius": 0.18
 					}
 				},
 				"baked": {
@@ -1249,8 +1266,25 @@
 						"padding": 62
 					},
 					"bloom": {
-						"width": 160,
-						"height": 160
+						"width": 176,
+						"height": 176
+					},
+					"glowBloom": {
+						"width": 154,
+						"height": 154
+					}
+				},
+				"glow": {
+					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"color": "#2869FF",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.1
 					}
 				}
 			},
@@ -3500,10 +3534,10 @@
 				"emissive": {
 					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
 					"color": "#10E936",
-					"intensity": 1.6,
+					"intensity": 12,
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.12
+						"intensity": 0.6,
+						"radius": 0.18
 					}
 				},
 				"baked": {
@@ -3519,8 +3553,25 @@
 						"padding": 62
 					},
 					"bloom": {
-						"width": 160,
-						"height": 160
+						"width": 176,
+						"height": 176
+					},
+					"glowBloom": {
+						"width": 154,
+						"height": 154
+					}
+				},
+				"glow": {
+					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"color": "#10E936",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.1
 					}
 				}
 			},
@@ -7556,10 +7607,10 @@
 				"emissive": {
 					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
 					"color": "#A53DFF",
-					"intensity": 1.6,
+					"intensity": 12,
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.12
+						"intensity": 0.6,
+						"radius": 0.18
 					}
 				},
 				"baked": {
@@ -7575,8 +7626,25 @@
 						"padding": 62
 					},
 					"bloom": {
-						"width": 160,
-						"height": 160
+						"width": 176,
+						"height": 176
+					},
+					"glowBloom": {
+						"width": 154,
+						"height": 154
+					}
+				},
+				"glow": {
+					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"color": "#A53DFF",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.1
 					}
 				}
 			},
@@ -11657,10 +11725,10 @@
 				"emissive": {
 					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
 					"color": "#FF1F32",
-					"intensity": 1.6,
+					"intensity": 12,
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.12
+						"intensity": 0.6,
+						"radius": 0.18
 					}
 				},
 				"baked": {
@@ -11676,8 +11744,25 @@
 						"padding": 62
 					},
 					"bloom": {
-						"width": 160,
-						"height": 160
+						"width": 176,
+						"height": 176
+					},
+					"glowBloom": {
+						"width": 154,
+						"height": 154
+					}
+				},
+				"glow": {
+					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"color": "#FF1F32",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.1
 					}
 				}
 			},
@@ -111606,6 +111691,11 @@
 			"title": "Campfire Extinguished"
 		},
 		{
+			"uid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+			"type": "artwork",
+			"title": "Shared Occupied Orb Glow"
+		},
+		{
 			"uid": "73f6dec2-7ea4-4537-9684-ee6cb498373f.material.bloom",
 			"type": "material",
 			"title": "Green Glass Sconce"
@@ -112081,6 +112171,11 @@
 			"title": "Purple Orb On Pedestal"
 		},
 		{
+			"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea.material.glowBloom",
+			"type": "material",
+			"title": "Purple Orb On Pedestal"
+		},
+		{
 			"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea.material.occlusion",
 			"type": "material",
 			"title": "Purple Orb On Pedestal"
@@ -112112,6 +112207,11 @@
 		},
 		{
 			"uid": "833b3fcb-647f-47c1-8008-06331c84358f.material.bloom",
+			"type": "material",
+			"title": "Yellow Orb On Pedestal"
+		},
+		{
+			"uid": "833b3fcb-647f-47c1-8008-06331c84358f.material.glowBloom",
 			"type": "material",
 			"title": "Yellow Orb On Pedestal"
 		},
@@ -113836,6 +113936,11 @@
 			"title": "Blue Orb On Pedestal"
 		},
 		{
+			"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9.material.glowBloom",
+			"type": "material",
+			"title": "Blue Orb On Pedestal"
+		},
+		{
 			"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9.material.occlusion",
 			"type": "material",
 			"title": "Blue Orb On Pedestal"
@@ -113962,6 +114067,11 @@
 		},
 		{
 			"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e.material.bloom",
+			"type": "material",
+			"title": "Red Orb On Pedestal"
+		},
+		{
+			"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e.material.glowBloom",
 			"type": "material",
 			"title": "Red Orb On Pedestal"
 		},
@@ -116452,6 +116562,11 @@
 		},
 		{
 			"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110.material.bloom",
+			"type": "material",
+			"title": "Green Orb On Pedestal"
+		},
+		{
+			"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110.material.glowBloom",
 			"type": "material",
 			"title": "Green Orb On Pedestal"
 		},
