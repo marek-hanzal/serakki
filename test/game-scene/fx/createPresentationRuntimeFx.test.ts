@@ -192,20 +192,26 @@ describe("scene presentation requests", () => {
 		expect(third.completed).toHaveBeenCalledOnce();
 	});
 
-	it("ignores late artwork readiness after an appearance is canceled", () => {
+	it("detaches superseded and canceled appearances before late artwork readiness", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:canceled", false);
-		Effect.runSync(
-			scene.presentation.appearFx({
-				actor,
-			}),
-		);
+		const visual = actor.currentVisual;
+		const appearFx = scene.presentation.appearFx({
+			actor,
+		});
+		Effect.runSync(appearFx);
+		expect(visual.readyListeners.size).toBe(1);
+		const firstListener = visual.readyListeners.values().next().value;
+		Effect.runSync(appearFx);
+		expect(visual.readyListeners.size).toBe(1);
+		expect(visual.readyListeners.values().next().value).not.toBe(firstListener);
 		Effect.runSync(scene.presentation.cancelActorFx(actor));
+		expect(visual.readyListeners.size).toBe(0);
 		Effect.runSync(
 			runVisualReadinessFx({
 				kind: "complete",
 				generation: 0,
-				visual: actor.currentVisual,
+				visual,
 			}),
 		);
 		expect(scene.tweens).toHaveLength(0);

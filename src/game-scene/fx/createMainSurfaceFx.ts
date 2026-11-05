@@ -17,7 +17,7 @@ import {
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
@@ -33,13 +33,6 @@ import type { MainSurface } from "~/game-scene/service/MainSurface";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-
-interface SceneDropTarget {
-	readonly kind: "slot";
-	readonly layout: SurfaceLayout;
-	readonly x: number;
-	readonly y: number;
-}
 
 interface CreateMainSurfaceProps {
 	readonly application: SceneApplication;
@@ -107,9 +100,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			application.stage.add(boardPresentationLayer);
 			let closed = false;
 
-			const readLocationPoseFn = (location: TileActorItem["location"]) => {
+			const readLocationPoseFn = (location: BoardLocationSchema.Type) => {
 				if (
-					location.scope === LocationScopeEnumSchema.enum.Board &&
 					location.space === board.space &&
 					isSpaceCellFn({
 						geometry,
@@ -126,7 +118,9 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				return null;
 			};
 
-			const readTargetLocationFn = (target: SceneDropTarget): TileActorItem["location"] => ({
+			const readTargetLocationFn = (
+				target: MainInteractionSurface.DropTarget,
+			): BoardLocationSchema.Type => ({
 				scope: LocationScopeEnumSchema.enum.Board,
 				space: board.space,
 				position: {
@@ -136,7 +130,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			});
 
 			const readTargetFactsFromTargetFx = (
-				target: SceneDropTarget | null,
+				target: MainInteractionSurface.DropTarget | null,
 			): Effect.Effect<MainInteractionSurface.TargetFacts, never, never> =>
 				Effect.gen(function* () {
 					if (target === null) {
@@ -168,9 +162,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						stableKey: JSON.stringify([
 							layoutRevision,
 							location.scope,
-							location.scope === LocationScopeEnumSchema.enum.Board
-								? location.space
-								: null,
+							location.space,
 							location.position.x,
 							location.position.y,
 							occupant?.id ?? null,
@@ -180,7 +172,10 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					};
 				});
 
-			const readDropTargetFn = (x: number, y: number): SceneDropTarget | null => {
+			const readDropTargetFn = (
+				x: number,
+				y: number,
+			): MainInteractionSurface.DropTarget | null => {
 				const boardSlot = readSlotFn({
 					surface: layout,
 					x,
@@ -306,10 +301,9 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						);
 						const location = hit?.item.location;
 						const target = match(location)
-							.returnType<SceneDropTarget | null>()
+							.returnType<MainInteractionSurface.DropTarget | null>()
 							.with(
 								{
-									scope: "board",
 									space: board.space,
 									position: P.select(),
 								},
@@ -411,16 +405,20 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				),
 				renderDropFeedbackFx: Effect.fn("MainSurface.renderDropFeedbackFx")(
 					(
-						target: SceneDropTarget | null,
+						target: MainInteractionSurface.DropTarget | null,
 						kind: GameViewSchema.InteractionPreview["kind"] | null,
 					) =>
 						Effect.gen(function* () {
-							const accepted =
-								kind !== null &&
-								kind !== DropItemResultKind.Reject &&
-								kind !== DropItemResultKind.Ignored;
+							const color = match(kind)
+								.with(
+									null,
+									DropItemResultKind.Reject,
+									DropItemResultKind.Ignored,
+									() => palette.danger,
+								)
+								.otherwise(() => palette.accent);
 							yield* dropFeedback.renderFx({
-								color: accepted ? palette.accent : palette.danger,
+								color,
 								slot: target,
 								surface: target?.layout ?? null,
 							});

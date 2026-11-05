@@ -11,6 +11,7 @@ interface ActiveActorRequest {
 	readonly actors: readonly TileActor[];
 	readonly keys: readonly string[];
 	readonly slots: readonly string[];
+	detachReadyListenerFn?: () => boolean;
 	onRetireFn?: (replacementSlots: readonly string[]) => void;
 }
 
@@ -36,6 +37,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				for (const slot of request.slots) {
 					if (activeBySlot.get(slot) === request) activeBySlot.delete(slot);
 				}
+				request.detachReadyListenerFn?.();
 			};
 			const restoreAppearanceFx = Effect.fn("PresentationRuntime.restoreAppearanceFx")(
 				function* (actor: TileActor, replacementSlots: readonly string[]) {
@@ -102,6 +104,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				actor: TileActor,
 				startFx: () => Effect.Effect<void>,
 			) {
+				if (!ownsFn(request) || actor.closed) return;
 				const visual = actor.pendingVisual ?? actor.currentVisual;
 				const continueFn = () => {
 					if (!ownsFn(request) || actor.closed) return;
@@ -115,16 +118,28 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					continueFn();
 					return;
 				}
-				yield* whenVisualReadyFx({
+				let removeFn: (() => void) | undefined;
+				const detachFn = () => {
+					if (request.detachReadyListenerFn !== detachFn) return false;
+					request.detachReadyListenerFn = undefined;
+					removeFn?.();
+					return true;
+				};
+				// Terminal readiness can reenter before the provider returns its remover.
+				request.detachReadyListenerFn = detachFn;
+				removeFn = yield* whenVisualReadyFx({
 					visual,
-					onReadyFn: continueFn,
+					onReadyFn: () => {
+						if (detachFn()) continueFn();
+					},
 					onCancelFn: () => {
-						if (!ownsFn(request) || actor.closed) return;
+						if (!detachFn() || !ownsFn(request) || actor.closed) return;
 						if ((actor.pendingVisual ?? actor.currentVisual) !== visual) {
 							runSyncFn(startWhenReadyFx(request, actor, startFx));
 						} else runSyncFn(retireFx(request));
 					},
 				});
+				if (request.detachReadyListenerFn !== detachFn) removeFn();
 			});
 			const runTravelFx = Effect.fn("PresentationRuntime.runTravelFx")(function* ({
 				actor,
