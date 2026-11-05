@@ -2,10 +2,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -33,13 +30,11 @@ const configFn = () => {
 				],
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "make",
 						title: "Make",
 						input: [],
 					},
 					{
-						...constantLineConditions,
 						uid: "charge",
 						title: "Charge",
 						input: [],
@@ -48,13 +43,11 @@ const configFn = () => {
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
-													...constantOutcomeConditions,
 													type: "counter",
 													target: {
 														type: "self",
@@ -80,8 +73,6 @@ const configFn = () => {
 							runtimeMs: 0,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

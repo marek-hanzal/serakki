@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -98,7 +95,6 @@ const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "work",
 					title: "Work",
 					input: [],
@@ -113,8 +109,7 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 5000,
 						default: false,
 						ui: "default",
-						show: "condition:visibility",
-						hide: "condition:never",
+						visible: "condition:visibility",
 						influences: [
 							{
 								uid: "influence:duration",
@@ -129,9 +124,9 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			...constantConditions,
+			...timeConditions,
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
 					uid: "condition:visibility",
 					title: "Visibility",

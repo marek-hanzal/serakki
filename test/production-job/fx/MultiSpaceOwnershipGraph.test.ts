@@ -1,9 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Effect } from "effect";
@@ -26,7 +23,7 @@ const createConfig = () => {
 
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 				title: "enable gate",
@@ -60,7 +57,7 @@ const createConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 				title: "Permit",
@@ -69,7 +66,7 @@ const createConfig = () => {
 				...localLogic,
 			},
 			ingot: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "ingot",
 				title: "Ingot",
@@ -78,7 +75,7 @@ const createConfig = () => {
 				...localLogic,
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
@@ -87,17 +84,16 @@ const createConfig = () => {
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					enable: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
+					available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 					outcome: {
 						type: "roll-set",
 						sets: [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								roll: [
 									{
 										chance: 1,
@@ -111,7 +107,6 @@ const createConfig = () => {
 													max: 1,
 												},
 												placement: "drop",
-												...constantOutcomeConditions,
 											},
 										],
 									},

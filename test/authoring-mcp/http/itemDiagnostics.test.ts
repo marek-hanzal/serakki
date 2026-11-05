@@ -42,7 +42,7 @@ it("returns only the shared text report without mutation, pins pages and refresh
 									{
 										uid: "bad",
 										title: "Raise minimum",
-										conditionUid: "condition:always",
+										conditionUid: "condition:daytime",
 										modifier: {
 											type: "counter-adjustment",
 											bound: "min",

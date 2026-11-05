@@ -63,10 +63,11 @@ it("transfers a Line between Items against the final candidate with one commit, 
 						title: "Local ready",
 						rules: [
 							{
-								type: "constant",
-								value: true,
+								type: "time",
+								min: 600,
+								max: 900,
 								not: false,
-								hintTrue: "Ready.",
+								hint: "Ready.",
 							},
 						],
 						not: false,
@@ -77,7 +78,7 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	};
 	const lines = config.items.forge.lines.map((line) => ({
 		...line,
-		enable: "local-ready",
+		available: "local-ready",
 	}));
 	const originalProduction = config.items.forge.production;
 	if (originalProduction === undefined) throw new Error("Missing Production fixture.");

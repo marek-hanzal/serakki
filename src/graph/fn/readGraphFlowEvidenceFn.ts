@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -9,8 +8,6 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
@@ -140,17 +137,18 @@ export const readGraphFlowEvidenceFn = (
 					.otherwise((execution) => [
 						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
 					]),
-				...LineConditionFields.map(
-					(field) =>
-						`${field} Condition: ${labelFn(
-							nodes,
-							readGraphLogicIdFn({
-								kind: "condition",
-								...logicOwner,
-								uid: data[field],
-							}),
-						)}`,
-				),
+				...(data.available === undefined
+					? []
+					: [
+							`Available Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: data.available,
+								}),
+							)}`,
+						]),
 				...(execution === undefined
 					? []
 					: (execution.influences ?? []).map(
@@ -264,8 +262,7 @@ export const readGraphFlowEvidenceFn = (
 	match(set)
 		.with(
 			{
-				enable: P.string,
-				disable: P.string,
+				available: P.string,
 			},
 			(group) => {
 				facts.push(
@@ -285,17 +282,14 @@ export const readGraphFlowEvidenceFn = (
 								)}; weighted selection of one Condition-eligible set`,
 				);
 				facts.push(
-					...OutcomeConditionFields.map(
-						(field) =>
-							`Output set ${(setIndex ?? 0) + 1} ${field} Condition: ${labelFn(
-								nodes,
-								readGraphLogicIdFn({
-									kind: "condition",
-									...logicOwner,
-									uid: group[field],
-								}),
-							)}`,
-					),
+					`Output set ${(setIndex ?? 0) + 1} available Condition: ${labelFn(
+						nodes,
+						readGraphLogicIdFn({
+							kind: "condition",
+							...logicOwner,
+							uid: group.available,
+						}),
+					)}`,
 				);
 			},
 		)
@@ -385,8 +379,10 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "lock",
 					},
-					() =>
-						"Outcome: keep this pool's selected Line until its unlock Condition passes",
+					({ unlock }) =>
+						unlock === undefined
+							? "Outcome: permanently keep this pool's selected Line"
+							: "Outcome: keep this pool's selected Line until its unlock Condition passes",
 				)
 				.with(
 					{
@@ -418,20 +414,16 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.exhaustive(),
 		);
-		const gates = readOutcomeConditionsFn(outcome);
-		if (gates !== undefined)
+		if (outcome.available !== undefined)
 			facts.push(
-				...OutcomeConditionFields.map(
-					(field) =>
-						`Selected outcome ${field} Condition: ${labelFn(
-							nodes,
-							readGraphLogicIdFn({
-								kind: "condition",
-								...logicOwner,
-								uid: gates[field],
-							}),
-						)}`,
-				),
+				`Selected outcome available Condition: ${labelFn(
+					nodes,
+					readGraphLogicIdFn({
+						kind: "condition",
+						...logicOwner,
+						uid: outcome.available,
+					}),
+				)}`,
 			);
 	}
 	return {

@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -37,13 +33,12 @@ it("keeps each completion at its event-time Space after portal transport and own
 		items: {
 			...base.items,
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.owner,
 				ui: "production",
 				lines: [
 					base.items.owner.lines[0],
 					{
-						...constantLineConditions,
 						uid: "work",
 						title: "Work",
 						outcome: {
@@ -51,14 +46,12 @@ it("keeps each completion at its event-time Space after portal transport and own
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -78,8 +71,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "work",
@@ -87,8 +78,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

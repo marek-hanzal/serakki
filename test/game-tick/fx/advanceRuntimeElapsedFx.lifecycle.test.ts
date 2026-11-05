@@ -10,11 +10,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -30,7 +26,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
 				production: {
 					...production,
@@ -41,7 +37,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				},
 			},
 			completionOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.completionOutput,
 				counters: [
 					{
@@ -65,14 +61,12 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					{
 						uid: "line:expire",
 						title: "Expire",
-						...constantLineConditions,
 						input: [],
 						outcome: {
 							type: "roll-set",
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -85,11 +79,9 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 													counterUid: "energy",
 													operation: "subtract",
 													amount: 1,
-													...constantOutcomeConditions,
 												},
 												{
 													type: "remove",
-													...constantOutcomeConditions,
 												},
 											],
 										},

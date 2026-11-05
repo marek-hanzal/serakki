@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -82,13 +79,12 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		},
 		items: {
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "forge",
 				}),
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "line:forge:run",
 						title: "Run",
 						description: "Run the forge.",
@@ -129,21 +125,19 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "water",
 				}),
 				lines: [],
 			},
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "tool",
 				}),

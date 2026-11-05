@@ -19,7 +19,7 @@ Hint: item_section_read edit_item_sections ruleSets conditions embedded influenc
 
 Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, revision, section, uid?, value }`. Inspect registered `RuleSchema`, `RuleSetSchema`, `ConditionSchema` and `InfluenceSchema` with `schema`, then use `edit_item_sections` to change one local definition and its uses together; replace `counters` or `production.lines` records to edit their embedded Influences. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
 
-Anonymous Rules combine with AND inside a named RuleSet. A named Condition embeds complete RuleSets with OR; each group has independent whole-group NOT after primitive NOT and AND. There is no Item/Space root RuleSet catalogue. Group UIDs are unique across the owner's Conditions, preserving existing Graph and hint identity. An Influence references a Condition on that same Item. Every gate resolves on its owning Item. Influence objects live inside one Production row or Counter, with UIDs local to that exact consumer; equal UIDs elsewhere are unrelated. Primitive/group NOT preserves the hint selected before negation. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
+Anonymous Rules combine with AND inside a named RuleSet. A named Condition embeds complete RuleSets with OR; each group has independent whole-group NOT after primitive NOT and AND. There is no Item/Space root RuleSet catalogue. Group UIDs are unique across the owner's Conditions, preserving existing Graph and hint identity. An Influence references a Condition on that same Item. Every gate resolves on its owning Item. Influence objects live inside one Production row or Counter, with UIDs local to that exact consumer; equal UIDs elsewhere are unrelated. Each Rule has one optional `hint` explaining a blocking requirement; primitive/group NOT uses that same authored hint. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
 
 ## Focused Item sections and atomic bindings
 
@@ -36,9 +36,9 @@ Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before w
 | `order` | `{ operation: "order", section, uids }` supplies every current identity exactly once. It preserves definitions and rejects incomplete, duplicate or unknown identities. |
 | `configure` | `{ operation: "configure", section: "production", maxQueueSize }`, or `section: "interval", intervalMs`, or `section: "lifetime", durationMs`. Changes only that scalar and preserves the pool; an absent capability is created with an empty pool. Configure it before adding its first reference in the same batch. |
 | `clear` | `{ operation: "clear", section: "production" | "interval" | "lifetime" }` removes the existing capability and its bindings, preserving standalone Lines. An absent target rejects. |
-| `bind-line` | `{ operation: "bind-line", lineUid, enable?, disable? }` changes the supplied local Conditions on an existing Line; at least one is required. Omitted bindings, inputs and Outcomes stay exactly as authored. |
+| `bind-line` | `{ operation: "bind-line", lineUid, available: conditionUid | null }` changes an existing Line's availability; `null` clears it. Omitted bindings, inputs and Outcomes stay exactly as authored. |
 
-Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply (for example Production `default` becomes false when omitted). Nested arrays/objects in that definition are complete values. `null` is not a field patch here; use `delete`/`clear` for explicit removal. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` when intentionally replacing/clearing a whole top-level field.
+Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply (for example Production `default` becomes false when omitted). Nested arrays/objects in that definition are complete values. Outside `bind-line.available`, `null` is not a field patch here; use `delete`/`clear` for explicit removal. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` when intentionally replacing/clearing a whole top-level field.
 
 Read/change one Counter without echoing its peers:
 
@@ -52,15 +52,15 @@ if (response.isError) throw new Error('Counter edit failed');
 const revision = response.structuredContent.revision;
 ```
 
-Create a Condition and its RuleSet and attach an existing Line in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item. Production UIDs still follow canonical project uniqueness.
+Create a Condition and its RuleSet and attach an existing Line in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item and bind `requiredItemUid` from the project. Production UIDs still follow canonical project uniqueness.
 
 ```js
 await edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations: [
-  { operation: 'bind-line', lineUid, enable: 'condition:ready' },
+  { operation: 'bind-line', lineUid, available: 'condition:ready' },
   { operation: 'create', section: 'conditions', value: {
     uid: 'condition:ready', title: 'Ready', ruleSets: [{
       uid: 'ruleset:ready', title: 'Ready', not: false,
-      rules: [{ type: 'constant', value: true, not: false }]
+      rules: [{ type: 'range', query: { selector: { type: 'item', itemUid: requiredItemUid }, distance: 'any' }, min: 1, not: false }]
     }]
   } }
 ] }) });
@@ -74,7 +74,7 @@ Success is readable text plus `structuredContent: { status: "success", revision,
 
 Hint: Pattern PatternRuleSchema cells dx dy neighbors offsets arrangement
 
-Use `PatternRuleSchema` for `{ type: 'pattern', cells: [{ dx: -1, dy: 0, expect: { type: 'item', itemUid: expectedItemUid } }], not: false }`. Author one to eight filled neighboring cells: `dx` and `dy` are integers from -1 to 1, (0,0) is forbidden, and offsets must be unique. X increases right and Y increases down. Each `expect` is one Item/Group/Any selector, `'empty'` or `'occupied'`; omit unconstrained cells. Selectors describe the expected definition at that exact offset, never a collection to deliver or consume. All authored cells must match direct Board occupancy in the operation's pinned origin Space; an off-board or masked cell is empty; whole-Rule NOT reverses the final result. Optional `hintTrue`/`hintFalse` explain the result before NOT.
+Use `PatternRuleSchema` for `{ type: 'pattern', cells: [{ dx: -1, dy: 0, expect: { type: 'item', itemUid: expectedItemUid } }], not: false }`. Author one to eight filled neighboring cells: `dx` and `dy` are integers from -1 to 1, (0,0) is forbidden, and offsets must be unique. X increases right and Y increases down. Each `expect` is one Item/Group/Any selector, `'empty'` or `'occupied'`; omit unconstrained cells. Selectors describe the expected definition at that exact offset, never a collection to deliver or consume. All authored cells must match direct Board occupancy in the operation's pinned origin Space; an off-board or masked cell is empty; whole-Rule NOT reverses the final result. Optional `hint` explains why a selected Rule blocks the Condition.
 
 Replace the owning Condition through `edit_item_sections`, retaining its other groups and Rules. Missing expected Items or empty referenced Groups reject publication. An exact Item expectation in another Item's Pattern blocks ordinary and Force deletion of that Item; edit those cells first. A Group expectation blocks removal of its final member, while retaining another member permits deletion. Repeating the same Item at several offsets is valid and retains separate graph/SQL source occurrences. Occupancy literals reference no Item. Inspect `RuleSchema` for the common fields and `PatternRuleSchema` for canonical cell validation.
 

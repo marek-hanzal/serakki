@@ -215,7 +215,7 @@ describe("interaction Line selection locks", () => {
 										branch: "dragged",
 									}),
 									lineUid: "a",
-									unlockConditionUid: "condition:always",
+									unlockConditionUid: "condition:daytime",
 								},
 							});
 							return [

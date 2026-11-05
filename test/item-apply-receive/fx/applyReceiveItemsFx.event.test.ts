@@ -47,8 +47,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					{
 						uid: "interaction-line:3e4a732d11cff60b2a95b366:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -56,8 +54,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -65,8 +61,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 												{
 													type: "replace",
 													itemUid: "result",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -78,8 +72,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					{
 						uid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -87,16 +79,12 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -258,16 +246,12 @@ it("publishes exact interaction output placement facts after the interaction out
 					{
 						uid: "interaction-line:6c051d41a3a46353fd13bc15:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: guaranteedInteractionOutput(),
 					},
 					{
 						uid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -275,16 +259,12 @@ it("publishes exact interaction output placement facts after the interaction out
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

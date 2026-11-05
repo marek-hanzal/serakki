@@ -38,23 +38,23 @@ describe("resolveLineRunFx", () => {
 		});
 		const blocked = Effect.runSync(resolveFx(blockedRuntime));
 		expect(allowed).toMatchObject({
-			show: true,
-			enable: true,
+			visible: true,
+			available: true,
 			ready: true,
 			runtimeMs: 268,
 		});
 		expect(allowed.plan?.runtimeMs).toBe(268);
 		expect(blocked).toMatchObject({
-			show: false,
-			enable: false,
+			visible: false,
+			available: false,
 			ready: false,
 			runtimeMs: 268,
 		});
 		expect(blocked.plan).toBeUndefined();
-		expect(blocked.availability.veto).toMatchObject({
-			active: true,
+		expect(blocked.availability).toMatchObject({
+			active: false,
 			hint: "Remove the blocker.",
-			ruleSetUid: "ruleset:blocker",
+			ruleSetUid: "ruleset:ready",
 		});
 		expect(
 			blockedRuntime.items.filter(({ location }) => location.scope === "input"),
@@ -101,8 +101,8 @@ describe("resolveLineRunFx", () => {
 		);
 
 		expect(result).toMatchObject({
-			show: false,
-			enable: false,
+			visible: false,
+			available: false,
 			ready: false,
 			runtimeMs: 1101,
 		});

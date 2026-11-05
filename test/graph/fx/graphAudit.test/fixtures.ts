@@ -1,5 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	configFn,
 	expiryLineFn,
@@ -12,7 +12,7 @@ import { projectFn } from "../createProjectGraphFx.test/fixtures";
 
 const referenceCatalog = {
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "reference-guard",
 			title: "Reference guard",
@@ -48,7 +48,7 @@ export const auditProjectFn = () => ({
 								sets: [
 									{
 										...outputFn("middle").sets[0],
-										disable: "reference-guard",
+										available: "reference-guard",
 									},
 								],
 							},
@@ -86,7 +86,7 @@ export const auditProjectFn = () => ({
 						materialUid: "art",
 						alternatives: [
 							{
-								conditionUid: "condition:always",
+								conditionUid: "condition:daytime",
 								materialUid: "art",
 							},
 						],
@@ -196,7 +196,7 @@ export const factualAuditProjectFn = () => ({
 						(_, index) => {
 							const outcome = outputFn("battery");
 							return lineFn(`build-${index}`, {
-								enable: "condition:never",
+								available: "condition:nighttime",
 								input: [
 									{
 										type: "materials",
@@ -209,7 +209,7 @@ export const factualAuditProjectFn = () => ({
 									sets: [
 										{
 											...outcome.sets[0],
-											disable: "reference-guard",
+											available: "reference-guard",
 											weight: 1,
 											roll: [
 												{
@@ -239,8 +239,6 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -248,8 +246,6 @@ export const factualAuditProjectFn = () => ({
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -258,8 +254,6 @@ export const factualAuditProjectFn = () => ({
 														type: "item",
 														subject: "self",
 														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -292,8 +286,6 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -301,8 +293,6 @@ export const factualAuditProjectFn = () => ({
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -315,8 +305,6 @@ export const factualAuditProjectFn = () => ({
 															type: "space",
 															spaceUid: "remote",
 														},
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -6,7 +6,7 @@ const simpleItem = ({ id }: { id: string }) => {
 	return {
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		progress: "default",
 		title: id,

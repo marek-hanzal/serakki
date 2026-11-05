@@ -1,38 +1,33 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
-const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] => [
-	line.enable,
-	line.disable,
-	...readOutcomeSetsFn(line.outcome).flatMap((set) => [
-		...match(set)
-			.with(
-				{
-					enable: P.string,
-					disable: P.string,
-				},
-				({ enable, disable }) => [
-					enable,
-					disable,
-				],
-			)
-			.otherwise(() => []),
-		...readOutcomeRollsFn(set).flatMap((roll) =>
-			roll.outcome.flatMap((outcome) => [
-				...Object.values(readOutcomeConditionsFn(outcome) ?? {}),
-				...(outcome.type === "lock"
-					? [
-							outcome.unlock,
-						]
-					: []),
-			]),
-		),
-	]),
-];
+const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] =>
+	[
+		line.available,
+		...readOutcomeSetsFn(line.outcome).flatMap((set) => [
+			match(set)
+				.with(
+					{
+						available: P.string,
+					},
+					({ available }) => available,
+				)
+				.otherwise(() => undefined),
+			...readOutcomeRollsFn(set).flatMap((roll) =>
+				roll.outcome.flatMap((outcome) => [
+					outcome.available,
+					...(outcome.type === "lock"
+						? [
+								outcome.unlock,
+							]
+						: []),
+				]),
+			),
+		]),
+	].filter((uid) => uid !== undefined);
 
 /** A shared predicate may bind Self to several definitions; every authored use must be valid. */
 export const readItemRuleSetSubjectsFn = ({
@@ -70,9 +65,7 @@ export const readItemRuleSetSubjectsFn = ({
 			].some(({ influences }) =>
 				(influences ?? []).some(({ conditionUid }) => conditionUid === condition.uid),
 			) ||
-			(item.production?.lines ?? []).some(
-				({ show, hide }) => show === condition.uid || hide === condition.uid,
-			)
+			(item.production?.lines ?? []).some(({ visible }) => visible === condition.uid)
 		)
 			bound.push(item);
 		for (const subject of bound.length === 0

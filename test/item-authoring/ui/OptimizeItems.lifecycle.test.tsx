@@ -8,7 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
 
@@ -46,11 +46,9 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 					{
 						uid: `${uid}-line`,
 						title: "Time",
-						...constantOutcomeConditions,
 						input: [],
 						outcome: {
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -58,7 +56,6 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 										{
 											type: "time",
 											time: 720,
-											...constantOutcomeConditions,
 										},
 									],
 								},

@@ -23,8 +23,6 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};

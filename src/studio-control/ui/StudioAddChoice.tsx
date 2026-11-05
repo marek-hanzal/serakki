@@ -109,13 +109,11 @@ const StudioAddChoiceDialog = ({
 export const StudioAddChoice = ({
 	title,
 	options,
-	groups,
 	"data-action": dataAction = "open add choices",
 	dataUi = "StudioAddChoiceTrigger",
 }: StudioAddChoiceProps) => {
 	const controller = useStudioAddChoiceController({
 		options,
-		groups,
 	});
 	return (
 		<>
@@ -131,7 +129,7 @@ export const StudioAddChoice = ({
 			</StudioIconButton>
 			{controller.dialog === undefined ? null : (
 				<StudioAddChoiceDialog
-					title={controller.dialog.title ?? title}
+					title={title}
 					options={controller.dialog.options}
 					onChooseFn={controller.dialog.chooseFn}
 					onCloseFn={controller.dialog.closeFn}

@@ -12,8 +12,6 @@ import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptio
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { Dice5, Layers, Sparkles } from "lucide-react";
 import { useContext } from "react";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
@@ -54,9 +52,6 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 		definitions: { conditions },
 		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
 	} = useLineAuthoring();
-	const logic = {
-		conditions,
-	};
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value ?? [];
@@ -75,10 +70,6 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.OutcomeSet>) =>
 		onChangeFn(editOutcomeSetsFn(value, edit));
-	const gates = {
-		enable: readConstantConditionUidFn(true, logic) ?? "",
-		disable: readConstantConditionUidFn(false, logic) ?? "",
-	};
 	return (
 		<section className="flex h-full min-h-0 flex-col gap-3">
 			<StudioCollectionSelector
@@ -118,10 +109,8 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 				}}
 				itemSearchTermsFn={(index) => [
 					...collections[index].searchTerms,
-					...OutcomeConditionFields.flatMap((field) => [
-						sets[index][field],
-						conditions.find(({ uid }) => uid === sets[index][field])?.title ?? "",
-					]),
+					sets[index].available ?? "",
+					conditions.find(({ uid }) => uid === sets[index].available)?.title ?? "",
 				]}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
@@ -142,7 +131,6 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 								type: "append",
 								value: {
 									...structuredClone(DraftDefaults.outcomeSet),
-									...gates,
 								},
 							}),
 					},
@@ -157,7 +145,6 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 								value: {
 									type: "roll",
 									weight: 1,
-									...gates,
 									roll: [],
 								},
 							}),

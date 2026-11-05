@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...queuedInputTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...queuedInputTestConfig.items.workshop,
 			production: {
 				...queuedInputTestConfig.items.workshop.production,

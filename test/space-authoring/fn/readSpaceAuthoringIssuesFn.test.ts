@@ -3,10 +3,7 @@ import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 it("validates the addressed Space's exact local references without blocking an unfinished peer", () => {
 	const candidate = SpaceSchema.parse({
@@ -16,12 +13,11 @@ it("validates the addressed Space's exact local references without blocking an u
 		width: 3,
 		height: 3,
 		board: [],
-		conditions: constantConditions.conditions,
+		conditions: timeConditions.conditions,
 		lines: [
 			{
 				uid: "line:authored",
 				title: "Line",
-				...constantLineConditions,
 				input: [],
 			},
 		],
@@ -33,7 +29,7 @@ it("validates the addressed Space's exact local references without blocking an u
 			{
 				...candidate.lines[0],
 				uid: "line:unfinished",
-				enable: "not-finished",
+				available: "not-finished",
 			},
 		],
 	};
@@ -74,7 +70,7 @@ it("validates the addressed Space's exact local references without blocking an u
 			lines: [
 				{
 					...candidate.lines[0],
-					enable: "missing-condition",
+					available: "missing-condition",
 					input: [
 						{
 							type: "counter",
@@ -111,7 +107,7 @@ it("validates the addressed Space's exact local references without blocking an u
 			[
 				"lines",
 				0,
-				"enable",
+				"available",
 			],
 			[
 				"lines",

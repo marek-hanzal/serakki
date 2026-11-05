@@ -1,10 +1,6 @@
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect } from "effect";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -27,7 +23,6 @@ export const order: OrderOutcomeSchema.Type = {
 		},
 	},
 	productionUid: "recipe:slow",
-	...constantOutcomeConditions,
 };
 export const executionUid = readItemLineUseUidFn({
 	type: "production",
@@ -54,7 +49,6 @@ export const tableFn = (
 		{
 			type: "roll",
 			weight: 1,
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -114,12 +108,11 @@ export const configFn = (material = false) => {
 			},
 			water: {
 				...base.items.water,
-				...constantConditions,
+				...timeConditions,
 				lines: [
 					{
 						uid: "order-line",
 						title: "Order",
-						...constantLineConditions,
 						input: [
 							{
 								type: "materials",
@@ -143,7 +136,7 @@ export const configFn = (material = false) => {
 					{
 						uid: "orders",
 						title: "Orders",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "order-line",

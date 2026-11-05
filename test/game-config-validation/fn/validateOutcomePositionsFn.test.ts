@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -33,7 +32,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					x: 2,
 					y: 1,
 				},
-				...constantOutcomeConditions,
 			},
 		],
 	});
@@ -69,8 +67,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -166,7 +162,6 @@ it("rejects a missing named destination instead of applying the project dimensio
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -187,7 +182,6 @@ it("rejects a missing named destination instead of applying the project dimensio
 												x: 2,
 												y: 2,
 											},
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -206,8 +200,6 @@ it("rejects a missing named destination instead of applying the project dimensio
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

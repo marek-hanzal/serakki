@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
@@ -27,7 +23,6 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 		max: quantity,
 		min: quantity,
 	},
-	...constantOutcomeConditions,
 });
 
 const guaranteedOutput = (
@@ -40,7 +35,6 @@ const guaranteedOutput = (
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome: [
@@ -58,7 +52,6 @@ const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput => ({
 	type: "roll-set",
 	sets: itemUids.map((itemUid) => ({
 		type: "roll",
-		...constantOutcomeConditions,
 		roll: [
 			{
 				outcome: [
@@ -81,7 +74,7 @@ const craftItem = ({
 	readonly outcome?: OutputInput;
 }) =>
 	({
-		...constantConditions,
+		...timeConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -94,7 +87,6 @@ const craftItem = ({
 		uid: id,
 		lines: [
 			{
-				...constantLineConditions,
 				description: `line:${id}`,
 				uid: `line:${id}`,
 				input:
@@ -120,7 +112,6 @@ const craftItem = ({
 						outcome?.sets ?? [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								roll: [],
 							},
 						]
@@ -132,7 +123,6 @@ const craftItem = ({
 								outcome: [
 									{
 										type: "remove",
-										...constantOutcomeConditions,
 									},
 								],
 							},
@@ -152,8 +142,6 @@ const craftItem = ({
 					runtimeMs: 200,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -161,7 +149,7 @@ const craftItem = ({
 
 const simpleItem = (id: string) =>
 	({
-		...constantConditions,
+		...timeConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,

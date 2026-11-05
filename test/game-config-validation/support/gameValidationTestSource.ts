@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -16,7 +12,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 export const createItemBase = (id: string) => ({
 	ui: "detail",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -44,7 +40,6 @@ export const createLine = ({
 	outcome?: OutcomeTableSchema.Type;
 }) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
@@ -100,8 +95,6 @@ export const createProducerItem = ({
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					}
@@ -119,7 +112,6 @@ export const createOutput = (
 		sets: [
 			{
 				type: "roll",
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -132,7 +124,6 @@ export const createOutput = (
 								max: 1,
 							},
 							placement,
-							...constantOutcomeConditions,
 						})),
 					},
 				],

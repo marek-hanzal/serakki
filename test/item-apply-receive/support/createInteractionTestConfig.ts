@@ -1,8 +1,5 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { OutcomeRollSetSchema } from "~/outcome/schema/OutcomeRollSetSchema";
@@ -30,7 +27,7 @@ const simpleItem = ({
 }) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	lines,
 	uid: id,
 	progress: "default",
@@ -203,7 +200,6 @@ export const guaranteedInteractionOutput = ({
 		{
 			type: "roll",
 			weight: 1,
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1,
@@ -217,7 +213,6 @@ export const guaranteedInteractionOutput = ({
 								min: quantity,
 								max: quantity,
 							},
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -232,7 +227,6 @@ export const weightedInteractionOutput = (): OutcomeRollSetSchema.Type => ({
 		{
 			type: "roll",
 			weight: 1,
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1,
@@ -246,7 +240,6 @@ export const weightedInteractionOutput = (): OutcomeRollSetSchema.Type => ({
 								min: 2,
 								max: 2,
 							},
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -255,7 +248,6 @@ export const weightedInteractionOutput = (): OutcomeRollSetSchema.Type => ({
 		{
 			type: "roll",
 			weight: 1,
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1,
@@ -269,7 +261,6 @@ export const weightedInteractionOutput = (): OutcomeRollSetSchema.Type => ({
 								min: 2,
 								max: 2,
 							},
-							...constantOutcomeConditions,
 						},
 					],
 				},

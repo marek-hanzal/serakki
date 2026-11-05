@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -17,7 +17,32 @@ import {
 
 const localLogic = {
 	conditions: [
-		...constantConditions.conditions,
+		{
+			uid: "condition:clock:not-self",
+			title: "No Self",
+			ruleSets: [
+				{
+					uid: "ruleset:clock:not-self",
+					title: "No Self",
+					not: false,
+					rules: [
+						{
+							type: "range",
+							min: 1,
+							not: true,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "clock",
+								},
+								distance: "self",
+							},
+						},
+					],
+				},
+			],
+		},
+		...timeConditions.conditions,
 		{
 			uid: "condition:clock:permit",
 			title: "Permit exists",
@@ -116,7 +141,7 @@ export const createClockConfig = (
 		},
 		items: {
 			clock: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("clock"),
 				ui: "production",
 				lines: [
@@ -146,8 +171,6 @@ export const createClockConfig = (
 							runtimeMs: 100,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -169,19 +192,19 @@ export const createClockConfig = (
 				...localLogic,
 			},
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("permit"),
 
 				...localLogic,
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("result"),
 
 				...localLogic,
 			},
 			expired: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("expired"),
 
 				...localLogic,

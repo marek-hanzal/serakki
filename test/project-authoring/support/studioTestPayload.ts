@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	createAlternateTestAvifBytes,
 	createTestAvifBytes,
@@ -109,7 +109,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 		water: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",

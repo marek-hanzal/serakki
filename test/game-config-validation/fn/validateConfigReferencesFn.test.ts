@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -164,20 +164,16 @@ describe("completed config reference validation", () => {
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "playlist",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "replace",
 				itemUid: "item:missing-replacement",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 		);
 		producer.interactions = [
@@ -206,8 +202,6 @@ describe("completed config reference validation", () => {
 			{
 				uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -215,16 +209,12 @@ describe("completed config reference validation", () => {
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -236,8 +226,6 @@ describe("completed config reference validation", () => {
 			{
 				uid: "interaction-line:3185109c54ec656e48b6e923:target",
 				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -245,8 +233,6 @@ describe("completed config reference validation", () => {
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -254,8 +240,6 @@ describe("completed config reference validation", () => {
 										{
 											type: "replace",
 											itemUid: "item:missing-interaction-form",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -369,7 +353,6 @@ describe("completed config reference validation", () => {
 							{
 								type: "roll",
 								weight: 1,
-								...constantOutcomeConditions,
 								roll: [
 									{
 										chance: 0,
@@ -380,8 +363,7 @@ describe("completed config reference validation", () => {
 													type: "space",
 													spaceUid: "remote",
 												},
-												...constantOutcomeConditions,
-												enable: "condition:missing-leaf",
+												available: "condition:missing-leaf",
 											},
 											{
 												type: "item",
@@ -410,8 +392,6 @@ describe("completed config reference validation", () => {
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -467,7 +447,7 @@ describe("completed config reference validation", () => {
 						0,
 						"outcome",
 						0,
-						"enable",
+						"available",
 					],
 				}),
 			]),
@@ -496,8 +476,6 @@ describe("completed config reference validation", () => {
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:second",
@@ -505,13 +483,12 @@ describe("completed config reference validation", () => {
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
-						show: "condition:missing",
-						hide: "condition:never",
+						visible: "condition:missing",
 						influences: [
 							{
 								uid: "influence:first",
 								title: "First",
-								conditionUid: "condition:always",
+								conditionUid: "condition:daytime",
 								modifier: {
 									type: "counter-adjustment",
 									bound: "min",
@@ -539,7 +516,7 @@ describe("completed config reference validation", () => {
 					{
 						uid: "reaction:valid",
 						title: "Valid",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "line:first",
@@ -573,7 +550,7 @@ describe("completed config reference validation", () => {
 					"production",
 					"lines",
 					1,
-					"show",
+					"visible",
 				],
 				referenceId: "condition:missing",
 			}),
@@ -657,8 +634,7 @@ describe("completed config reference validation", () => {
 							{
 								type: "roll",
 								weight: 1,
-								...constantOutcomeConditions,
-								disable: "condition:missing-set",
+								available: "condition:missing-set",
 								roll: [
 									{
 										chance: 1,
@@ -672,7 +648,6 @@ describe("completed config reference validation", () => {
 													max: 1,
 												},
 												placement: "drop",
-												...constantOutcomeConditions,
 											},
 										],
 									},
@@ -702,8 +677,6 @@ describe("completed config reference validation", () => {
 		producer.lines.push({
 			uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: OutcomeTableSchema.parse({
 				type: "roll-set",
@@ -712,8 +685,7 @@ describe("completed config reference validation", () => {
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
-							enable: "condition:missing-interaction-set",
+							available: "condition:missing-interaction-set",
 							weight: 1,
 							roll: [
 								{
@@ -721,8 +693,7 @@ describe("completed config reference validation", () => {
 									outcome: [
 										{
 											type: "remove",
-											...constantOutcomeConditions,
-											disable: "condition:missing-interaction-leaf",
+											available: "condition:missing-interaction-leaf",
 										},
 									],
 								},
@@ -740,8 +711,6 @@ describe("completed config reference validation", () => {
 									type: "item",
 									subject: "self",
 									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},
@@ -763,7 +732,7 @@ describe("completed config reference validation", () => {
 					"outcome",
 					"sets",
 					0,
-					"disable",
+					"available",
 				],
 				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 				referenceId: "condition:missing-set",
@@ -780,7 +749,7 @@ describe("completed config reference validation", () => {
 					"outcome",
 					"sets",
 					0,
-					"enable",
+					"available",
 				],
 			],
 			[
@@ -797,7 +766,7 @@ describe("completed config reference validation", () => {
 					0,
 					"outcome",
 					0,
-					"disable",
+					"available",
 				],
 			],
 		])

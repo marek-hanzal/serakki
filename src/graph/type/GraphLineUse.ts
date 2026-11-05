@@ -15,8 +15,7 @@ export namespace GraphLineUse {
 		readonly default?: never;
 		readonly ui?: never;
 		readonly artwork?: never;
-		readonly show?: never;
-		readonly hide?: never;
+		readonly visible?: never;
 		readonly influences?: never;
 		readonly terminationCause?: never;
 	} & (

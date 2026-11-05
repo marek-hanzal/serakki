@@ -73,8 +73,7 @@ const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 			line.type !== "production" ||
 			(yield* evaluateConditionGateFx({
 				definitions: owner.item,
-				allow: line.show,
-				veto: line.hide,
+				conditionUid: line.visible,
 				origin,
 				subjectItemId: owner.id,
 				runtime,
@@ -181,7 +180,7 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 					executionUid: request.executionUid,
 					runtime,
 				});
-				if (!start.run.enable) return "blocked-condition" as const;
+				if (!start.run.available) return "blocked-condition" as const;
 				const hardConditions = yield* Effect.result(
 					assertLineEnqueueConditionsFx({
 						resolution: start,

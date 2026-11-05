@@ -165,7 +165,7 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 					line.uid === draggedLine
 						? {
 								...line,
-								enable: "condition:receiver",
+								available: "condition:receiver",
 							}
 						: line,
 				),

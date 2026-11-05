@@ -1,9 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -21,7 +18,6 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import { DefaultLineIssueReasonEnumSchema } from "~/production-job/schema/DefaultLineIssueReasonEnumSchema";
 
 const line = (id: string, title: string) => ({
-	...constantLineConditions,
 	uid: id,
 	title,
 	description: `${title} description.`,
@@ -81,7 +77,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			uid: "producer",
 
 			title: "Producer",
@@ -103,8 +99,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:second",
@@ -112,8 +106,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

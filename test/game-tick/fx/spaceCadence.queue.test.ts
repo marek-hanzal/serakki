@@ -6,10 +6,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import {
 	configFn,
 	dropFn,
@@ -37,7 +34,6 @@ it("leaves a request queued when a preceding placement interaction moves its own
 									type: "space",
 									spaceUid: "room-2",
 								},
-								...constantOutcomeConditions,
 							},
 						]),
 					},
@@ -52,8 +48,6 @@ it("leaves a request queued when a preceding placement interaction moves its own
 				runtimeMs,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	});
@@ -68,7 +62,6 @@ it("leaves a request queued when a preceding placement interaction moves its own
 					{
 						uid: "send",
 						title: "Send",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							dropFn(),
@@ -83,7 +76,6 @@ it("leaves a request queued when a preceding placement interaction moves its own
 					{
 						uid: "work",
 						title: "Work",
-						...constantLineConditions,
 						input: [],
 					},
 				],

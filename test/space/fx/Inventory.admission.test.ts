@@ -1,5 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -14,7 +14,6 @@ it("room destruction during first material admission discards later allocations 
 	const config = inventoryTestConfigFn();
 	config.items.token!.lines = [
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "consume-buffers",
 			title: "Consume",
 			description: "Consume",
@@ -43,14 +42,11 @@ it("room destruction during first material admission discards later allocations 
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
 	config.items.upgrade!.lines = [
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "stash",
 			title: "Stash",
 			description: "Stash",
@@ -79,8 +75,6 @@ it("room destruction during first material admission discards later allocations 
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};

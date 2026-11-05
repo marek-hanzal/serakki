@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OutcomeSequenceSchema } from "./OutcomeSequenceSchema";
 import { OutcomeRollSchema } from "./OutcomeRollSchema";
 
@@ -13,7 +13,7 @@ export const OutcomeSetSchema = z
 	.discriminatedUnion("type", [
 		OutcomeSequenceSchema.extend({
 			weight,
-			...OutcomeConditionsSchema.shape,
+			available: IdSchema.optional(),
 		}),
 		OutcomeRollSchema.extend({
 			weight,
@@ -21,7 +21,8 @@ export const OutcomeSetSchema = z
 	])
 	.meta({
 		id: "OutcomeSetSchema",
-		description: "One gated weighted alternative containing direct outcomes or ordered rolls.",
+		description:
+			"One optionally conditional weighted alternative containing direct outcomes or ordered rolls.",
 	});
 export type OutcomeSetSchema = typeof OutcomeSetSchema;
 export namespace OutcomeSetSchema {

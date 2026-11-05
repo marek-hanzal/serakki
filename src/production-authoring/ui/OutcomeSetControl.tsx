@@ -4,7 +4,7 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
-import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { match } from "ts-pattern";
 
@@ -49,21 +49,17 @@ export const OutcomeSetControl = ({
 					}
 				/>
 			) : null}
-			<OutcomeConditionsControl
-				value={value}
-				validationIssues={validationIssues}
-				onChangeFn={(conditions) =>
+			<ConditionControl
+				label="Available"
+				optional
+				value={value.available}
+				error={readStudioFormValidationErrorFn(validationIssues, "available")}
+				description="Include this set in weighted selection only when the selected Condition passes. Without a Condition it is always available."
+				onChangeFn={(available) =>
 					onChangeFn({
 						...value,
-						...conditions,
+						available,
 					})
-				}
-				description={
-					<Markdown>
-						{
-							"**Enable** must pass and **Disable** must fail for this set to enter weighted selection. Disable wins. If no set qualifies, the action has no extra results.\n\nUse an always-true Condition for Enable and an always-false Condition for Disable when this set needs no extra requirement."
-						}
-					</Markdown>
 				}
 			/>
 			{match(value)

@@ -7,10 +7,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 // An unbound Item/Space Line must not smuggle a dangling saved assignment past core admission.
 it("guards Atmosphere Outcome references in Item and Space Lines without clearing the explicit choice", async () => {
@@ -28,14 +24,12 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 			uid: "atmosphere-choice",
 			title: "Select Atmosphere",
 			input: [],
-			...constantLineConditions,
 			outcome: {
 				type: "roll-set",
 				sets: [
 					{
 						type: "roll",
 						weight: 1,
-						...constantOutcomeConditions,
 						roll: [
 							{
 								chance: 1 as const,
@@ -43,7 +37,6 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 									{
 										type: "atmosphere" as const,
 										atmosphereUid: "choice",
-										...constantOutcomeConditions,
 									},
 								],
 							},

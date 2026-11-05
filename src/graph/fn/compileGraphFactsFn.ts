@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -21,15 +20,11 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { GraphLineUse } from "~/graph/type/GraphLineUse";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -565,38 +560,36 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			annotations,
 		);
 	};
-	const outcomeConditionsFn = (
+	const outcomeConditionFn = (
 		owner: string,
 		operationId: string,
-		gates: OutcomeConditionsSchema.Type | undefined,
+		conditionUid: string | undefined,
 		path: Source,
 		kind: "outcome-set-condition" | "outcome-condition",
 		annotations: GraphEdge["annotations"],
 	) => {
-		if (gates === undefined) return;
-		for (const outcomeConditionField of OutcomeConditionFields) {
-			const source = [
-				...path,
-				outcomeConditionField,
-			];
-			edgeFn(
-				owner,
-				logicNodeFn(
-					"condition",
-					owner.slice(owner.startsWith("space:") ? "space:".length : "item:".length),
-					gates[outcomeConditionField],
-					source,
-					owner.startsWith("space:") ? "space" : "item",
-				),
-				kind,
+		if (conditionUid === undefined) return;
+		const source = [
+			...path,
+			"available",
+		];
+		edgeFn(
+			owner,
+			logicNodeFn(
+				"condition",
+				owner.slice(owner.startsWith("space:") ? "space:".length : "item:".length),
+				conditionUid,
 				source,
-				operationId,
-				{
-					...annotations,
-					outcomeConditionField,
-				},
-			);
-		}
+				owner.startsWith("space:") ? "space" : "item",
+			),
+			kind,
+			source,
+			operationId,
+			{
+				...annotations,
+				outcomeConditionField: "available",
+			},
+		);
 	};
 	/** Target references are distinct from the spawned definition and keep their own selector provenance. */
 	const dropTargetFn = (
@@ -660,10 +653,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		readonly outcomeIndex: number;
 	}) => {
 		if (outcome.type === "time") {
-			outcomeConditionsFn(
+			outcomeConditionFn(
 				owner,
 				operationId,
-				readOutcomeConditionsFn(outcome),
+				outcome.available,
 				outcomePath,
 				"outcome-condition",
 				{
@@ -728,6 +721,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			.with(
 				{
 					type: "lock",
+					unlock: P.string,
 				},
 				({ unlock }) => ({
 					kind: "condition" as const,
@@ -894,7 +888,27 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					edgeKind: "space-reset-outcome" as const,
 				}),
 			)
+			.with(
+				{
+					type: "lock",
+				},
+				() => undefined,
+			)
 			.exhaustive();
+		if (target === undefined) {
+			outcomeConditionFn(
+				owner,
+				operationId,
+				outcome.available,
+				outcomePath,
+				"outcome-condition",
+				{
+					...rollAnnotations,
+					outcomeIndex,
+				},
+			);
+			return;
+		}
 		const source = [
 			...outcomePath,
 			target.field,
@@ -1063,10 +1077,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				annotations,
 			);
 
-		outcomeConditionsFn(
+		outcomeConditionFn(
 			owner,
 			operationId,
-			readOutcomeConditionsFn(outcome),
+			outcome.available,
 			outcomePath,
 			"outcome-condition",
 			{
@@ -1113,23 +1127,21 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						.otherwise(() => 1),
 					alternative: sets.length > 1,
 				}));
-			match(set)
-				.with(
-					{
-						enable: P.string,
-						disable: P.string,
-					},
-					(gates) =>
-						outcomeConditionsFn(
-							owner,
-							operationId,
-							gates,
-							setPath,
-							"outcome-set-condition",
-							setAnnotations,
-						),
-				)
-				.otherwise(() => undefined);
+			outcomeConditionFn(
+				owner,
+				operationId,
+				match(set)
+					.with(
+						{
+							available: P.string,
+						},
+						({ available }) => available,
+					)
+					.otherwise(() => undefined),
+				setPath,
+				"outcome-set-condition",
+				setAnnotations,
+			);
 			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries()) {
 				const rollPath = [
 					...setPath,
@@ -1457,7 +1469,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					selector: input.query.selector,
 				});
 		}
-		for (const conditionField of LineConditionFields) {
+		if (line.available !== undefined) {
+			const conditionField = "available";
 			const conditionSource = [
 				...source,
 				conditionField,
@@ -1488,7 +1501,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			) &&
 			executionSource !== undefined
 		)
-			for (const conditionField of ProductionConditionFields) {
+			if (execution.visible !== undefined) {
+				const conditionField = "visible";
 				const conditionSource = [
 					...executionSource,
 					conditionField,

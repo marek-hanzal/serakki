@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -32,12 +29,11 @@ it("captures nested input ancestry before removal without requiring that identit
 		...base,
 		items: {
 			outer: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "outer",
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "outer-line",
 						title: "Outer",
 						input: [
@@ -54,19 +50,16 @@ it("captures nested input ancestry before removal without requiring that identit
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			inner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "inner",
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "inner-line",
 						title: "Inner",
 						input: [
@@ -83,14 +76,12 @@ it("captures nested input ancestry before removal without requiring that identit
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			payload: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "payload",
 			},

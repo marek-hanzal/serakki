@@ -4,7 +4,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -37,7 +37,7 @@ export const lineRunInfluences = [
 	{
 		uid: "influence:adjust",
 		title: "Fixed time",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
 			type: "duration-adjustment",
 			adjustMs: 101,
@@ -64,7 +64,7 @@ export const lineRunInfluences = [
 	{
 		uid: "influence:inactive",
 		title: "Inactive change",
-		conditionUid: "condition:never",
+		conditionUid: "condition:nighttime",
 		modifier: {
 			type: "duration-multiplier",
 			multiplier: Number.MAX_VALUE,
@@ -73,7 +73,7 @@ export const lineRunInfluences = [
 	{
 		uid: "influence:extreme-a",
 		title: "Extreme A",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
 			type: "duration-multiplier",
 			multiplier: Number.MAX_VALUE,
@@ -82,7 +82,7 @@ export const lineRunInfluences = [
 	{
 		uid: "influence:extreme-b",
 		title: "Extreme B",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
 			type: "duration-multiplier",
 			multiplier: Number.MAX_VALUE,
@@ -91,7 +91,7 @@ export const lineRunInfluences = [
 	{
 		uid: "influence:subtract",
 		title: "Shorten time",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
 			type: "duration-adjustment",
 			adjustMs: -2000,
@@ -101,7 +101,7 @@ export const lineRunInfluences = [
 
 const localLogic = {
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "condition:permit",
 			title: "Permit",
@@ -112,7 +112,7 @@ const localLogic = {
 					rules: [
 						{
 							...factFn("permit"),
-							hintFalse: "Bring a permit.",
+							hint: "Bring a permit.",
 						},
 					],
 					not: false,
@@ -129,10 +129,32 @@ const localLogic = {
 					rules: [
 						{
 							...factFn("blocker"),
-							hintTrue: "Remove the blocker.",
+							hint: "Remove the blocker.",
 						},
 					],
 					not: false,
+				},
+			],
+		},
+		{
+			uid: "condition:ready",
+			title: "Permit without blocker",
+			ruleSets: [
+				{
+					uid: "ruleset:ready",
+					title: "Permit without blocker",
+					not: false,
+					rules: [
+						{
+							...factFn("blocker"),
+							not: true,
+							hint: "Remove the blocker.",
+						},
+						{
+							...factFn("permit"),
+							hint: "Bring a permit.",
+						},
+					],
 				},
 			],
 		},
@@ -178,15 +200,14 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...itemFn("workshop"),
 			lines: [
 				{
 					uid: "line:workshop:build",
 					title: "Build",
 					description: "Build something.",
-					enable: "condition:permit",
-					disable: "condition:blocker",
+					available: "condition:ready",
 					input: [
 						{
 							type: "materials",
@@ -211,8 +232,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:permit",
-						hide: "condition:blocker",
+						visible: "condition:ready",
 						influences: lineRunInfluences.slice(0, 4),
 					},
 				],
@@ -221,21 +241,21 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			...localLogic,
 		},
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...itemFn("water"),
 			lines: [],
 
 			...localLogic,
 		},
 		permit: {
-			...constantConditions,
+			...timeConditions,
 			...itemFn("permit"),
 			lines: [],
 
 			...localLogic,
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...itemFn("blocker"),
 			lines: [],
 

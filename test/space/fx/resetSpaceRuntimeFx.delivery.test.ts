@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -30,7 +30,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 		items: {
 			...inputRuntimeTestConfig.items,
 			portal: {
-				...constantConditions,
+				...timeConditions,
 				...inputRuntimeTestConfig.items.stone,
 				uid: "portal",
 				interactions: [
@@ -52,8 +52,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 					{
 						uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -61,8 +59,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -75,8 +71,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 														type: "space",
 														spaceUid: "room-7",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

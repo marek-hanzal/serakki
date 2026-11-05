@@ -29,8 +29,9 @@ export const ProductionSchema = z
 			.describe(
 				"Default shows the input panel; Simple hides it while retaining the same execution requirements.",
 			),
-		show: IdSchema.describe("The Condition required to show this Production."),
-		hide: IdSchema.describe("The Condition that hides this Production when it passes."),
+		visible: IdSchema.optional().describe(
+			"Optional owner-local Condition required for visibility; omission shows this Production.",
+		),
 		influences: z
 			.array(InfluenceSchema)
 			.refine((values) => new Set(values.map(({ uid }) => uid)).size === values.length, {

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
@@ -12,7 +12,7 @@ const config = prepareGameConfigFn({
 	...studioTestConfig,
 	items: {
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...item,
 			lines: [
 				createLine({
@@ -28,8 +28,6 @@ const config = prepareGameConfigFn({
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -122,7 +120,7 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 				{
 					...item,
 					conditions: [
-						...constantConditions.conditions,
+						...timeConditions.conditions,
 						{
 							uid: "condition:workshop",
 							title: "Workshop",

@@ -21,7 +21,7 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 | Check | Look for |
 | --- | --- |
 | Is the Line assigned? | A definition in Lines needs a trigger. |
-| Are requirements met? | Enable passes; Disable does not. Read the hints. |
+| Are requirements met? | Available is unset or its Condition passes. Read any blocking hint. |
 | Are materials in reach? | **Close** includes the eight neighboring cells. **Any** searches this Space. |
 | Is there room? | Item drops need free cells. |
 | Did a Reaction already finish? | Make its Condition false, then true again. |

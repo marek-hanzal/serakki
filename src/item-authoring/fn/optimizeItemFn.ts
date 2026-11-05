@@ -5,7 +5,7 @@ import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
 export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const lines = item.lines.map((line) => {
 		if (line.outcome === undefined) return line;
-		const outcome = optimizeOutcomeTableFn(line.outcome, item);
+		const outcome = optimizeOutcomeTableFn(line.outcome);
 		return outcome === line.outcome
 			? line
 			: {

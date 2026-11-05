@@ -22,7 +22,7 @@ export namespace ProductionDraft {
 	};
 
 	export type OutcomeSet = (OutcomeSequence | OutcomeRoll) &
-		Pick<OutcomeSetSchema.Type, "weight" | "enable" | "disable">;
+		Pick<OutcomeSetSchema.Type, "weight" | "available">;
 
 	export type OutcomeTable =
 		| OutcomeSequence

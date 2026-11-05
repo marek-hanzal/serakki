@@ -8,7 +8,7 @@ export namespace readLineBlockingHintFn {
 	}
 }
 
-/** Hidden Lines have no hint; the selected veto or unmet permission keeps its RuleSet identity. */
+/** Hidden Lines have no hint; an unmet availability Condition keeps its RuleSet identity. */
 export const readLineBlockingHintFn = ({
 	gate,
 	visible,
@@ -17,11 +17,10 @@ export const readLineBlockingHintFn = ({
 	readonly visible: boolean;
 }): readLineBlockingHintFn.Result | undefined => {
 	if (!visible || gate.active) return undefined;
-	const selected = gate.veto.active ? gate.veto : gate.allow;
-	return selected.hint === undefined
+	return gate.hint === undefined
 		? undefined
 		: {
-				hint: selected.hint,
-				ruleSetUid: selected.ruleSetUid,
+				hint: gate.hint,
+				ruleSetUid: gate.ruleSetUid,
 			};
 };

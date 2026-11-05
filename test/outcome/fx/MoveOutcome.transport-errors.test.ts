@@ -1,10 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
 import { expect, it } from "vitest";
@@ -39,7 +36,6 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
 	const transport = OutcomeRollSchema.parse({
 		type: "roll",
-		...constantOutcomeConditions,
 		roll: readOutcomeRollsFn(readOutcomeSetsFn(incomingLine.outcome)[0]),
 	});
 	incomingLine.outcome = transport;
@@ -56,7 +52,6 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 							max: 2,
 						},
 						placement: "drop",
-						...constantOutcomeConditions,
 					},
 				]),
 			)[0],
@@ -76,14 +71,12 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		},
 		lines: [
 			LineSchema.parse({
-				...constantLineConditions,
 				uid: "blocker-expiry",
 				title: "Expire",
 				input: [],
 				outcome: tableFn([
 					{
 						type: "remove",
-						...constantOutcomeConditions,
 					},
 				]),
 			}),

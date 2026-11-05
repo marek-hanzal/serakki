@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -72,7 +69,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			uid: "producer",
 			title: "Producer",
 			ui: "simple-production",
@@ -85,7 +82,6 @@ const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:produce",
 					title: "Produce",
 					description: "Produce one resource.",
@@ -101,8 +97,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -110,7 +104,7 @@ const config = GameConfigSchema.parse({
 		resource: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "resource",
 			progress: "default",
 			title: "Resource",
@@ -159,7 +153,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 							items: {
 								...config.items,
 								producer: {
-									...constantConditions,
+									...timeConditions,
 									...item,
 									lines: active ? item.lines : [],
 								},

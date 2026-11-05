@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -23,7 +23,7 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 		items: {
 			...inputRuntimeTestConfig.items,
 			recycler: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				uid: "recycler",
 				lines: [

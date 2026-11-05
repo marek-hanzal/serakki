@@ -6,6 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const CounterOutcomeSchema = z
 	.object({
 		type: z.literal("counter"),
+		available: IdSchema.optional(),
 		target: CounterTargetSchema,
 		counterUid: IdSchema,
 		operation: z.enum([

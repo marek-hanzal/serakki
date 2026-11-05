@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -40,7 +39,6 @@ import {
 } from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
-import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 
 import { OrderOutcomeFields } from "~/production-authoring/ui/OrderOutcomeFields";
@@ -874,37 +872,29 @@ export const OutcomeFields = ({
 	readonly value: OutcomeSchema.Type;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
-	const conditions = readOutcomeConditionsFn(value);
 	const changeOperationFn = (outcome: OutcomeSchema.Type) =>
 		onChangeFn({
 			...outcome,
-			...conditions,
+			available: value.available,
 		});
 	return (
 		<div
 			className="grid gap-3"
 			data-ui="StudioOutcomeFields"
 		>
-			{conditions === undefined ? null : (
-				<OutcomeConditionsControl
-					value={conditions}
-					validationIssues={validationIssues}
-					description={
-						<Markdown>
-							**Enable** must pass and **Disable** must fail for this outcome to be
-							included. Disable wins. A failed Condition skips this result without
-							selecting a replacement. An admitted result that cannot settle blocks
-							the complete attempt, including inputs and earlier results.
-						</Markdown>
-					}
-					onChangeFn={(conditions) =>
-						onChangeFn({
-							...value,
-							...conditions,
-						})
-					}
-				/>
-			)}
+			<ConditionControl
+				label="Available"
+				optional
+				value={value.available}
+				error={readStudioFormValidationErrorFn(validationIssues, "available")}
+				description="Run this outcome only when the selected Condition passes. Without a Condition it is always available."
+				onChangeFn={(available) =>
+					onChangeFn({
+						...value,
+						available,
+					})
+				}
+			/>
 			{match(value)
 				.with(
 					{
@@ -1006,8 +996,9 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<ConditionControl
 							label="Unlock when"
+							optional
 							value={outcome.unlock}
-							description="Before the next ordinary choice, this Condition releases this pool's Line. Once observed true, the old Lock stays released even if no Line is ready or the attempt blocks. A new Lock still rolls back with failed Outcomes. Other pools keep their own choices. Production cannot use Lock."
+							description="Without a Condition the Lock is permanent. Before the next ordinary choice, a selected Condition releases this pool's Line. Once observed true, the old Lock stays released even if no Line is ready or the attempt blocks. A new Lock still rolls back with failed Outcomes. Other pools keep their own choices. Production cannot use Lock."
 							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
 							onChangeFn={(unlock) =>
 								changeOperationFn({

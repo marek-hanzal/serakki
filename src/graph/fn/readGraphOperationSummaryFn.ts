@@ -93,10 +93,8 @@ export const readGraphOperationSummaryFn = (
 								terminationCause: execution?.terminationCause,
 							}),
 					weight: execution?.weight,
-					showConditionUid: execution?.show,
-					hideConditionUid: execution?.hide,
-					enableConditionUid: data.enable,
-					disableConditionUid: data.disable,
+					visibleConditionUid: execution?.visible,
+					availableConditionUid: data.available,
 				};
 			},
 		)

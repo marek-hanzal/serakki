@@ -6,6 +6,7 @@ import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { DropDestinationSchema } from "./DropDestinationSchema";
 import { DropTargetSchema } from "./DropTargetSchema";
 const BaseSchema = z.object({
+	available: IdSchema.optional(),
 	type: z.literal("item"),
 	placement: PlacementSchema.default("drop"),
 	destination: DropDestinationSchema.optional(),

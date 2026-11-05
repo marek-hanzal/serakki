@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -40,32 +36,31 @@ export const createRandomCompletionConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Fills completion capacity.",
 			},
 			outputA: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "outputA",
 				title: "Output A",
 				description: "First deterministic completion alternative.",
 			},
 			outputB: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "outputB",
 				title: "Output B",
 				description: "Second deterministic completion alternative.",
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: [
 					{
-						...constantLineConditions,
 						...line,
 						input: [],
 						outcome: {
@@ -74,7 +69,6 @@ export const createRandomCompletionConfig = () => {
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -88,7 +82,6 @@ export const createRandomCompletionConfig = () => {
 														min: 1,
 														max: 3,
 													},
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -97,7 +90,6 @@ export const createRandomCompletionConfig = () => {
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -111,7 +103,6 @@ export const createRandomCompletionConfig = () => {
 														min: 1,
 														max: 3,
 													},
-													...constantOutcomeConditions,
 												},
 											],
 										},

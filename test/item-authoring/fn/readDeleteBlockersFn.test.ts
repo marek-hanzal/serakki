@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
@@ -27,8 +27,6 @@ describe("readDeleteBlockersFn", () => {
 				{
 					uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -36,8 +34,6 @@ describe("readDeleteBlockersFn", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -46,8 +42,6 @@ describe("readDeleteBlockersFn", () => {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -68,7 +62,7 @@ describe("readDeleteBlockersFn", () => {
 			],
 			items: {
 				water: {
-					...constantConditions,
+					...timeConditions,
 					...studioTestConfig.items.water,
 					lines: interaction.lines,
 					interactions: [
@@ -76,7 +70,7 @@ describe("readDeleteBlockersFn", () => {
 					],
 				},
 				oil: {
-					...constantConditions,
+					...timeConditions,
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",

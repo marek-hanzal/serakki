@@ -1,7 +1,3 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
@@ -22,7 +18,6 @@ describe("Inventory settlement", () => {
 		const config = inventoryTestConfigFn();
 		config.items.token!.lines = [
 			LineSchema.parse({
-				...constantLineConditions,
 				...config.items.warehouse!.lines[0]!,
 				uid: "work",
 				title: "Work",
@@ -33,7 +28,6 @@ describe("Inventory settlement", () => {
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -47,7 +41,6 @@ describe("Inventory settlement", () => {
 												min: 1,
 												max: 1,
 											},
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -66,8 +59,6 @@ describe("Inventory settlement", () => {
 					runtimeMs: 1000,
 					default: true,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		};
@@ -130,7 +121,6 @@ describe("Inventory settlement", () => {
 		};
 		config.items.warehouse!.lines.push(
 			LineSchema.parse({
-				...constantLineConditions,
 				uid: "expiry:warehouse",
 				title: "Close the warehouse",
 				input: [],
@@ -139,14 +129,12 @@ describe("Inventory settlement", () => {
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											...constantOutcomeConditions,
 										},
 										{
 											type: "space",
@@ -154,7 +142,6 @@ describe("Inventory settlement", () => {
 												type: "inventory",
 												spaceUid: "room",
 											},
-											...constantOutcomeConditions,
 										},
 									],
 								},

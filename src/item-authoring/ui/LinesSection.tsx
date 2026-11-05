@@ -75,7 +75,6 @@ export const LinesSection = () => {
 								RendererRuntime.runSync(
 									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 								),
-								form.state.values,
 							),
 						)
 					}

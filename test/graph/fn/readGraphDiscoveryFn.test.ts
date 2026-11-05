@@ -1,5 +1,5 @@
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -93,7 +93,7 @@ const factsFn = (count: number) =>
 									sets: [
 										{
 											...outputFn("D").sets[0],
-											enable: "unselected-guard",
+											available: "unselected-guard",
 										},
 									],
 								},
@@ -102,8 +102,6 @@ const factsFn = (count: number) =>
 						{
 							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
 							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: OutcomeTableSchema.parse({
 								type: "roll-set",
@@ -112,7 +110,6 @@ const factsFn = (count: number) =>
 									sets: [
 										{
 											type: "roll",
-											...constantOutcomeConditions,
 											roll: [
 												{
 													chance: 1,
@@ -137,8 +134,6 @@ const factsFn = (count: number) =>
 												{
 													type: "replace",
 													itemUid: "C",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -150,8 +145,6 @@ const factsFn = (count: number) =>
 						{
 							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -159,16 +152,12 @@ const factsFn = (count: number) =>
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -229,8 +218,6 @@ describe("compact graph discovery", () => {
 							{
 								uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -238,8 +225,6 @@ describe("compact graph discovery", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -247,8 +232,6 @@ describe("compact graph discovery", () => {
 														{
 															type: "replace",
 															itemUid: "missing",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -260,8 +243,6 @@ describe("compact graph discovery", () => {
 							{
 								uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -269,8 +250,6 @@ describe("compact graph discovery", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -283,8 +262,6 @@ describe("compact graph discovery", () => {
 																type: "space",
 																spaceUid: "room-9",
 															},
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -490,11 +467,11 @@ it("does not leak enclosing outcome quantities into guard references", () => {
 		(edge) =>
 			edge.kind === "outcome-condition" &&
 			edge.annotations.outcomeIndex === 0 &&
-			edge.annotations.outcomeConditionField === "enable",
+			edge.annotations.outcomeConditionField === "available",
 	)!;
 	expect(outcomeGuard).toBeDefined();
 	const guard = result.edges.find((edge) => edge.id === outcomeGuard.id)!;
-	expect(guard.metadata.outcomeConditionField).toBe("enable");
+	expect(guard.metadata.outcomeConditionField).toBe("available");
 	expect(guard.metadata).not.toHaveProperty("distance");
 	expect(guard.metadata).not.toHaveProperty("boardLocal");
 	expect(guard.metadata).not.toHaveProperty("quantityMin");

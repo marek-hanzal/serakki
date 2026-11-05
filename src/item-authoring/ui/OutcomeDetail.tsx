@@ -9,8 +9,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { match, P } from "ts-pattern";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
-import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
@@ -24,59 +22,47 @@ const OutcomeConditionsDetail = ({
 	value,
 	item,
 }: {
-	readonly value: Partial<OutcomeConditionsSchema.Type>;
+	readonly value: {
+		readonly available?: string;
+	};
 	readonly item: ItemSchema.Type;
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	return match(value)
-		.with(
-			{
-				enable: P.string,
-				disable: P.string,
-			},
-			(conditions) => (
-				<div data-ui="StudioOutcomeConditionsDetail">
-					<FactList>
-						{OutcomeConditionFields.map((field) => {
-							const conditionUid = conditions[field];
-							const condition = item.conditions.find(
-								({ uid }) => uid === conditionUid,
-							);
-							return (
-								<Fact
-									key={field}
-									label={field === "enable" ? "Enable" : "Disable"}
-									value={
-										condition === undefined ? (
-											"Condition not found."
-										) : (
-											<ButtonLink
-												data-action={`open condition ${conditionUid}`}
-												from={studioEntry}
-												to="./items/$itemUid/detail/$sectionId"
-												params={{
-													projectId: project.projectId,
-													itemUid: item.uid,
-													sectionId: "conditions",
-												}}
-												search={{
-													conditionUid,
-												}}
-												className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
-											>
-												{condition.title}
-											</ButtonLink>
-										)
-									}
-								/>
-							);
-						})}
-					</FactList>
-				</div>
-			),
-		)
-		.otherwise(() => null);
+	const conditionUid = value.available;
+	if (conditionUid === undefined) return null;
+	const condition = item.conditions.find(({ uid }) => uid === conditionUid);
+	return (
+		<div data-ui="StudioOutcomeConditionsDetail">
+			<FactList>
+				<Fact
+					label="Available"
+					value={
+						condition === undefined ? (
+							"Condition not found."
+						) : (
+							<ButtonLink
+								data-action={`open condition ${conditionUid}`}
+								from={studioEntry}
+								to="./items/$itemUid/detail/$sectionId"
+								params={{
+									projectId: project.projectId,
+									itemUid: item.uid,
+									sectionId: "conditions",
+								}}
+								search={{
+									conditionUid,
+								}}
+								className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+							>
+								{condition.title}
+							</ButtonLink>
+						)
+					}
+				/>
+			</FactList>
+		</div>
+	);
 };
 
 /** Renders canonical authored outcome through the shared outcome presentation. */
@@ -154,8 +140,7 @@ export const OutcomeDetail = ({
 					match(set)
 						.with(
 							{
-								enable: P.string,
-								disable: P.string,
+								available: P.string,
 							},
 							(gated) => (
 								<div className="mb-3 grid gap-3">

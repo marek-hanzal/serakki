@@ -10,16 +10,10 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const ConditionUid = {
-	always: "tutorial:condition:always",
-	never: "tutorial:condition:never",
-} as const;
-
 const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
 	uid,
 	title: "Dragged interaction",
-	enable: ConditionUid.always,
-	disable: ConditionUid.never,
+
 	input: [],
 	outcome: {
 		type: "sequence",
@@ -28,8 +22,6 @@ const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
 				type: "item",
 				subject: "self",
 				placement: "drop",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 			},
 		],
 	},
@@ -53,44 +45,7 @@ const ItemUid = {
 	fawn: "fawn",
 } as const;
 const logic = {
-	conditions: [
-		{
-			uid: ConditionUid.always,
-			title: "Always",
-			ruleSets: [
-				{
-					uid: "tutorial:ruleset:always",
-					title: "Always",
-					rules: [
-						{
-							type: "constant",
-							value: true,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
-		},
-		{
-			uid: ConditionUid.never,
-			title: "Never",
-			ruleSets: [
-				{
-					uid: "tutorial:ruleset:never",
-					title: "Never",
-					rules: [
-						{
-							type: "constant",
-							value: false,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
-		},
-	],
+	conditions: [],
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 const items = {
@@ -111,8 +66,7 @@ const items = {
 			{
 				uid: "interaction-line:cb70162a8ae3194597d9d417:target",
 				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
+
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -120,8 +74,6 @@ const items = {
 						{
 							type: "replace",
 							itemUid: ItemUid.wood,
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -196,8 +148,7 @@ const items = {
 			{
 				uid: "interaction-line:11f39633032b9647763d383b:target",
 				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
+
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -205,8 +156,6 @@ const items = {
 						{
 							type: "replace",
 							itemUid: ItemUid.fire,
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -290,16 +239,12 @@ const items = {
 				uid: "puppy-wander",
 				title: "Explore the surroundings",
 
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 				input: [],
 				outcome: {
 					type: "sequence",
 					outcome: [
 						{
 							type: "move",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -323,8 +268,7 @@ const items = {
 			{
 				uid: "interaction-line:c03080739c523d3eaea168ba:target",
 				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
+
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -332,8 +276,6 @@ const items = {
 						{
 							type: "replace",
 							itemUid: ItemUid.playfulPuppy,
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -341,16 +283,13 @@ const items = {
 			{
 				uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
 				title: "Dragged interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
+
 				input: [],
 				outcome: {
 					type: "sequence",
 					outcome: [
 						{
 							type: "remove",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -405,8 +344,6 @@ const items = {
 				uid: "puppy-finish-playing",
 				title: "Finish the masterpiece",
 
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -420,8 +357,6 @@ const items = {
 								max: 1,
 							},
 							placement: "drop",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 						{
 							subject: "item",
@@ -432,8 +367,6 @@ const items = {
 								max: 1,
 							},
 							placement: "drop",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -490,8 +423,6 @@ const items = {
 					runtimeMs: 5000,
 					default: false,
 					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
 				},
 			],
 		},
@@ -500,8 +431,6 @@ const items = {
 				uid: "prepare-campfire",
 				title: "Make a campfire",
 
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 				input: [
 					{
 						type: "materials",
@@ -540,8 +469,6 @@ const items = {
 								max: 1,
 							},
 							placement: "drop",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -569,8 +496,6 @@ const items = {
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
 				},
 			],
 		},
@@ -579,8 +504,6 @@ const items = {
 				uid: "visit-woodland",
 				title: "Go to the clearing",
 
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -591,8 +514,6 @@ const items = {
 								type: "space",
 								spaceUid: TutorialPortal.woodlandSpaceUid,
 							},
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -620,8 +541,6 @@ const items = {
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
 				},
 			],
 		},
@@ -630,8 +549,6 @@ const items = {
 				uid: "return-to-campfire",
 				title: "Return to the campfire",
 
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -642,8 +559,6 @@ const items = {
 								type: "space",
 								spaceUid: TutorialPortal.campSpaceUid,
 							},
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
 						},
 					],
 				},

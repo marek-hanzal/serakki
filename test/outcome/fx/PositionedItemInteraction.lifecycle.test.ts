@@ -1,9 +1,6 @@
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -25,7 +22,6 @@ import {
 it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
 	const base = configFn();
 	const send = LineSchema.parse({
-		...constantLineConditions,
 		uid: "send",
 		title: "Send",
 		input: [],
@@ -34,13 +30,11 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		]),
 	});
 	const work = LineSchema.parse({
-		...constantLineConditions,
 		uid: "work",
 		title: "Work",
 		input: [],
 	});
 	const independent = LineSchema.parse({
-		...constantLineConditions,
 		...send,
 		uid: "independent",
 		outcome: tableFn([
@@ -60,7 +54,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		items: {
 			...base.items,
 			source: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.source,
 				lines: [
 					...base.items.source.lines,
@@ -75,14 +69,12 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
 				lines: [
 					work,
@@ -96,14 +88,12 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.blocker,
 				lines: [
 					independent,
@@ -117,8 +107,6 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -208,7 +196,7 @@ it.each([
 		items: {
 			...base.items,
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
 				interactions: [
 					{
@@ -229,8 +217,6 @@ it.each([
 					{
 						uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -238,8 +224,6 @@ it.each([
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -255,8 +239,6 @@ it.each([
 																	type: "space",
 																	spaceUid: "room-2",
 																},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

@@ -1,11 +1,7 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -29,7 +25,7 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -41,7 +37,6 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	});
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		input: [],
@@ -53,8 +48,6 @@ const productionFn = (uid: string, runtimeMs = 0) =>
 		uid,
 		lineUid: uid,
 		runtimeMs,
-		show: "condition:always",
-		hide: "condition:never",
 	});
 
 export const config = GameConfigSchema.parse({
@@ -119,7 +112,6 @@ export const config = GameConfigSchema.parse({
 		walker: itemFn("walker", {
 			lines: [
 				lineFn("escape", {
-					...constantLineConditions,
 					input: [
 						{
 							type: "materials",
@@ -137,7 +129,6 @@ export const config = GameConfigSchema.parse({
 					outcome: tableFn([
 						{
 							type: "move",
-							...constantOutcomeConditions,
 						},
 					]),
 				}),
@@ -154,8 +145,6 @@ export const config = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -163,8 +152,6 @@ export const config = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -177,14 +164,11 @@ export const config = GameConfigSchema.parse({
 													type: "space",
 													spaceUid: "room-7",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 											{
 												type: "space-reset",
 												targetSpaceUid: "initial",
 												spaceUid: "cleared",
-												...constantOutcomeConditions,
 											},
 										],
 									},
@@ -247,7 +231,6 @@ export const config = GameConfigSchema.parse({
 								max: 1,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
 						},
 					]),
 				}),
@@ -284,7 +267,6 @@ export const config = GameConfigSchema.parse({
 								max: 1,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
 						},
 					]),
 				}),

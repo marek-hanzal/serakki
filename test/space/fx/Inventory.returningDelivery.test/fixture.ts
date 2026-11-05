@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
@@ -18,7 +15,6 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const materialLineFn = (uid: string, itemUid: string) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
@@ -52,8 +48,6 @@ export const returningInventoryConfigFn = (expires = false) => {
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
@@ -69,15 +63,12 @@ export const returningInventoryConfigFn = (expires = false) => {
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
 	if (expires) {
 		config.items.warehouse!.lines.push(
 			LineSchema.parse({
-				...constantLineConditions,
 				uid: "remove",
 				title: "Remove",
 				input: [],
@@ -86,14 +77,12 @@ export const returningInventoryConfigFn = (expires = false) => {
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											...constantOutcomeConditions,
 										},
 									],
 								},

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -38,7 +38,7 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 		items: {
 			...inputRuntimeTestConfig.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...inputRuntimeTestConfig.items.workshop,
 				lines: [
 					{
@@ -61,8 +61,6 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -221,17 +219,17 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 		items: {
 			...base.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.workshop,
 				lines: [
 					{
 						...base.items.workshop.lines[0],
 
-						enable: "condition:fixture:materialAutofillQuery:0:enable",
+						available: "condition:fixture:materialAutofillQuery:0:enable",
 					},
 				],
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "condition:fixture:materialAutofillQuery:0:enable",
 						title: "enable gate",
@@ -279,7 +277,7 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 				...target,
 				runtime: yield* readRuntimeFx(),
 			});
-			expect(run.availability.allow.active).toBe(true);
+			expect(run.availability.active).toBe(true);
 			expect(run.ready).toBe(false);
 			expect(
 				yield* autofillLineInputFx({

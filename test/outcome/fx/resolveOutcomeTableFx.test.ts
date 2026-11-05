@@ -1,8 +1,7 @@
-import type { ConditionalOutcomeSchema } from "~/outcome/schema/ConditionalOutcomeSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -35,7 +34,7 @@ const missingPermitWhen = {
 const definitions = {
 	uid: "source",
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "condition:permit",
 			title: "Permit nearby",
@@ -94,7 +93,7 @@ const config = GameConfigSchema.parse({
 		permit: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "permit",
 			title: "Permit",
 			progress: "default",
@@ -107,7 +106,7 @@ const config = GameConfigSchema.parse({
 		source: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -155,16 +154,14 @@ const createDrop = ({
 		min: 1,
 		max: 1,
 	},
-	enable = constantOutcomeConditions.enable,
-	disable = constantOutcomeConditions.disable,
+	available,
 }: {
 	itemId: string;
 	placement?: OutcomeSchema.Type["placement"];
 	quantity?: QuantitySchema.Type;
-	enable?: string;
-	disable?: string;
+	available?: string;
 }): Extract<
-	ConditionalOutcomeSchema.Type,
+	AnyOutcomeSchema.Type,
 	{
 		type: "item";
 	}
@@ -175,8 +172,7 @@ const createDrop = ({
 		itemUid: itemId,
 		placement,
 		quantity,
-		enable,
-		disable,
+		available,
 	};
 };
 
@@ -211,13 +207,11 @@ const chanceRoll = ({
 const createRollSet = ({
 	roll,
 	weight,
-	enable = constantOutcomeConditions.enable,
-	disable = constantOutcomeConditions.disable,
+	available,
 }: {
 	roll: RollSchema.Type;
 	weight?: number;
-	enable?: string;
-	disable?: string;
+	available?: string;
 }): Extract<
 	OutcomeSetSchema.Type,
 	{
@@ -227,8 +221,8 @@ const createRollSet = ({
 	return {
 		type: "roll",
 		weight: weight ?? 1,
-		enable,
-		disable,
+		available,
+
 		roll: [
 			roll,
 		],
@@ -321,8 +315,8 @@ describe("resolveOutcomeTableFx", () => {
 		"roll-set",
 	] as const)("discards rejected drops without disturbing accepted siblings (%s)", (form) => {
 		const {
-			enable: _enable,
-			disable: _disable,
+			available: _enable,
+
 			...accepted
 		} = createDrop({
 			itemId: "item:accepted",
@@ -340,15 +334,13 @@ describe("resolveOutcomeTableFx", () => {
 						min: 2,
 						max: 4,
 					},
-					enable: "condition:permit",
-					disable: "condition:never",
+					available: "condition:permit",
 				}),
 				accepted,
 				{
 					type: "playlist",
 					playlistUid: "blocked",
-					enable: "condition:permit",
-					disable: "condition:never",
+					available: "condition:permit",
 				},
 			),
 		});
@@ -378,16 +370,16 @@ describe("resolveOutcomeTableFx", () => {
 								{
 									type: "sequence",
 									weight: set.weight,
-									enable: set.enable,
-									disable: set.disable,
+									available: set.available,
+
 									outcome: set.roll[0].outcome,
 								},
 							],
 						}))
 						.with("roll", () => ({
 							type: "roll",
-							enable: set.enable,
-							disable: set.disable,
+							available: set.available,
+
 							roll: set.roll,
 						}))
 						.with("roll-set", () => ({
@@ -454,7 +446,7 @@ describe("resolveOutcomeTableFx", () => {
 						sets: [
 							createRollSet({
 								weight: 1,
-								enable: allBlocked ? "condition:permit" : "condition:always",
+								available: allBlocked ? "condition:permit" : "condition:daytime",
 								roll: guaranteedRoll(
 									createDrop({
 										itemId: "item:normal",
@@ -463,7 +455,7 @@ describe("resolveOutcomeTableFx", () => {
 							}),
 							createRollSet({
 								weight: 99,
-								enable: "condition:permit",
+								available: "condition:permit",
 								roll: chanceRoll({
 									chance: 0.5,
 									outcome: createDrop({

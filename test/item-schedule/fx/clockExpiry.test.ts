@@ -41,8 +41,6 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 					runtimeMs: 300,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

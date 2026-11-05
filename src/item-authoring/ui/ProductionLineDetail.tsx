@@ -7,7 +7,6 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { FactList } from "~/ui/ui/FactList";
 import { Fact } from "~/ui/ui/Fact";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
@@ -108,38 +107,32 @@ export const ProductionLineDetail = ({
 			</div>
 			<section data-ui="StudioLineConditionsDetail">
 				<FactList>
-					{LineConditionFields.map((field) => {
-						const conditionUid = line[field];
-						const condition = item.conditions.find(({ uid }) => uid === conditionUid);
-						return (
-							<Fact
-								key={field}
-								label={field[0].toUpperCase() + field.slice(1)}
-								value={
-									condition === undefined ? (
-										"Condition not found."
-									) : (
-										<ButtonLink
-											data-action={`open condition ${conditionUid}`}
-											from={studioEntry}
-											to="./items/$itemUid/detail/$sectionId"
-											params={{
-												projectId: project.projectId,
-												itemUid: item.uid,
-												sectionId: "conditions",
-											}}
-											search={{
-												conditionUid,
-											}}
-											className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
-										>
-											{condition.title}
-										</ButtonLink>
-									)
-								}
-							/>
-						);
-					})}
+					<Fact
+						label="Available"
+						value={
+							line.available === undefined ? (
+								"Always"
+							) : (
+								<ButtonLink
+									data-action={`open condition ${line.available}`}
+									from={studioEntry}
+									to="./items/$itemUid/detail/$sectionId"
+									params={{
+										projectId: project.projectId,
+										itemUid: item.uid,
+										sectionId: "conditions",
+									}}
+									search={{
+										conditionUid: line.available,
+									}}
+									className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+								>
+									{item.conditions.find(({ uid }) => uid === line.available)
+										?.title ?? "Condition not found."}
+								</ButtonLink>
+							)
+						}
+					/>
 				</FactList>
 			</section>
 		</StudioRootCard>

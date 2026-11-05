@@ -25,15 +25,14 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 			{
 				type: "roll",
 				weight: 1,
-				enable: "condition:never",
-				disable: "condition:never",
+				available: "condition:nighttime",
 				roll: [
 					{
 						chance: 0,
 						outcome: [
 							{
 								...lockFn(),
-								enable: "condition:never",
+								available: "condition:nighttime",
 							},
 						],
 					},
@@ -50,8 +49,6 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
@@ -161,8 +158,6 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 				outcome: {
 					type: "lock" as const,
 					unlock: "permit",
-					enable: "condition:always",
-					disable: "condition:never",
 				},
 				selection: {
 					pool: selected.pool,
@@ -190,7 +185,7 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 				...props,
 				outcome: {
 					...props.outcome,
-					disable: "condition:always",
+					available: "condition:nighttime",
 				},
 			}).pipe(
 				Effect.provideService(RuntimeFx, {

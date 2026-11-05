@@ -448,7 +448,7 @@ export const StudioCollectionPanel = ({
 											<StudioFormSectionDivider
 												title={
 													controller.creating
-														? (controller.choiceTitle ?? addChoiceTitle)
+														? addChoiceTitle
 														: entryTitle
 												}
 												icon={controller.creating ? Plus : Icon}

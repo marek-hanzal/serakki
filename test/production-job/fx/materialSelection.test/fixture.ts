@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -25,7 +25,7 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
 				lines: [
 					{
@@ -56,8 +56,6 @@ export const createConfigFn = (
 							runtimeMs: 2000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

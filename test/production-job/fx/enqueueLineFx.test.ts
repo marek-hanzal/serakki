@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -36,7 +36,7 @@ const createDisabledJobConfig = () => {
 	const forge = base.items.forge;
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:enqueueLineFx:0:enable",
 				title: "enable gate",
@@ -62,18 +62,18 @@ const createDisabledJobConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					enable: "condition:fixture:enqueueLineFx:0:enable",
+					available: "condition:fixture:enqueueLineFx:0:enable",
 				})),
 
 				...localLogic,
@@ -90,7 +90,7 @@ const createTimedQueueJobConfig = () => {
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,

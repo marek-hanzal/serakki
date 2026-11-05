@@ -40,8 +40,8 @@ export const selectOutcomeSetFx = Effect.fnUntraced(function* ({
 			(yield* evaluateConditionGateFx({
 				definitions,
 				origin,
-				allow: candidate.enable,
-				veto: candidate.disable,
+				conditionUid: candidate.available,
+
 				runtime,
 				subjectItemId,
 

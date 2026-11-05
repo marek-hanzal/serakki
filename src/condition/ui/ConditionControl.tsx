@@ -12,17 +12,30 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 
-interface ConditionControlProps {
+interface ConditionControlBaseProps {
 	readonly label: string;
 	readonly description?: ReactNode;
-	readonly value: IdSchema.Type;
 	readonly error?: string;
 	readonly onBlurFn?: () => void;
-	readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
 	readonly initialOpen?: boolean;
 	readonly triggerHidden?: boolean;
 }
+
+type ConditionControlProps = ConditionControlBaseProps &
+	(
+		| {
+				readonly optional?: false;
+				readonly value: IdSchema.Type;
+				readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
+		  }
+		| {
+				readonly optional: true;
+				readonly value: IdSchema.Type | undefined;
+				readonly onChangeFn: (conditionUid: IdSchema.Type | undefined) => void;
+		  }
+	);
 
 /** The selected definition remains controlled by its owner's central registry. */
 const ConditionEditor = ({ value }: { readonly value: ConditionSchema.Type }) => {
@@ -40,16 +53,18 @@ const ConditionEditor = ({ value }: { readonly value: ConditionSchema.Type }) =>
 };
 
 /** A consumer opens the shared Conditions list, then the chosen definition one pane further. */
-export const ConditionControl = ({
-	label,
-	description,
-	value,
-	error,
-	onBlurFn,
-	onChangeFn,
-	initialOpen,
-	triggerHidden = false,
-}: ConditionControlProps) => {
+export const ConditionControl = (props: ConditionControlProps) => {
+	const {
+		label,
+		description,
+		value,
+		error,
+		onBlurFn,
+		onChangeFn,
+		initialOpen,
+		triggerHidden = false,
+		optional = false,
+	} = props;
 	const panels = useContext(StudioFormPanelsContext);
 	const {
 		definitions: { conditions },
@@ -69,68 +84,84 @@ export const ConditionControl = ({
 				label={label}
 				description={description}
 				error={error}
-				required
+				required={!optional}
 			>
-				<StudioCollectionSelector
-					label="Conditions"
-					dataUi="ConditionCollection"
-					panel={
-						panels === undefined
-							? undefined
-							: {
-									title: "Conditions",
-									entryTitle: "Condition",
-									openLabel: selected?.title || "Choose a Condition",
-									openAction: `edit condition ${label.toLowerCase()}`,
-									createLabel: "Create condition",
-									icon: GitBranch,
-									initialOpen,
-								}
-					}
-					count={conditions.length}
-					selectedIndex={selectedIndex < 0 ? undefined : selectedIndex}
-					itemLabelFn={(index) => conditions[index].title || "Unnamed Condition"}
-					itemSearchTermsFn={(index) => [
-						conditions[index].uid,
-					]}
-					renderItemContentFn={(index, title) => (
-						<div className="grid min-w-0 flex-1 gap-2">
-							<span className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
-								<GitBranch className="size-4 shrink-0 text-accent" />
-								{title}
-							</span>
-							<RuleSummary
-								ownerItem={selfItem}
-								condition={conditions[index]}
-								wrap
-							/>
-						</div>
-					)}
-					onAddFn={
-						onConditionChangeFn === undefined
-							? undefined
-							: () => {
-									const uid = RendererRuntime.runSync(
-										Effect.flatMap(
-											RuntimeIdentityFx,
-											(identityFx) => identityFx,
-										),
-									);
-									onConditionChangeFn({
-										uid,
-										title: "",
-										ruleSets: [],
-									});
-									onChangeFn(uid);
-								}
-					}
-					onSelectedIndexChangeFn={(index) => {
-						const condition = conditions[index];
-						if (condition !== undefined) onChangeFn(condition.uid);
-					}}
-				>
-					{(index) => <ConditionEditor value={conditions[index]} />}
-				</StudioCollectionSelector>
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="min-w-0 flex-1">
+						<StudioCollectionSelector
+							label="Conditions"
+							dataUi="ConditionCollection"
+							panel={
+								panels === undefined
+									? undefined
+									: {
+											title: "Conditions",
+											entryTitle: "Condition",
+											openLabel:
+												selected?.title ||
+												(optional && value === undefined
+													? "No condition"
+													: "Choose a Condition"),
+											openAction: `edit condition ${label.toLowerCase()}`,
+											createLabel: "Create condition",
+											icon: GitBranch,
+											initialOpen,
+										}
+							}
+							count={conditions.length}
+							selectedIndex={selectedIndex < 0 ? undefined : selectedIndex}
+							itemLabelFn={(index) => conditions[index].title || "Unnamed Condition"}
+							itemSearchTermsFn={(index) => [
+								conditions[index].uid,
+							]}
+							renderItemContentFn={(index, title) => (
+								<div className="grid min-w-0 flex-1 gap-2">
+									<span className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
+										<GitBranch className="size-4 shrink-0 text-accent" />
+										{title}
+									</span>
+									<RuleSummary
+										ownerItem={selfItem}
+										condition={conditions[index]}
+										wrap
+									/>
+								</div>
+							)}
+							onAddFn={
+								onConditionChangeFn === undefined
+									? undefined
+									: () => {
+											const uid = RendererRuntime.runSync(
+												Effect.flatMap(
+													RuntimeIdentityFx,
+													(identityFx) => identityFx,
+												),
+											);
+											onConditionChangeFn({
+												uid,
+												title: "",
+												ruleSets: [],
+											});
+											onChangeFn(uid);
+										}
+							}
+							onSelectedIndexChangeFn={(index) => {
+								const condition = conditions[index];
+								if (condition !== undefined) onChangeFn(condition.uid);
+							}}
+						>
+							{(index) => <ConditionEditor value={conditions[index]} />}
+						</StudioCollectionSelector>
+					</div>
+					{optional && value !== undefined ? (
+						<StudioClearButton
+							data-action={`clear condition ${label.toLowerCase()}`}
+							onClick={() => {
+								if (props.optional) props.onChangeFn(undefined);
+							}}
+						/>
+					) : null}
+				</div>
 			</StudioValueField>
 		</div>
 	);

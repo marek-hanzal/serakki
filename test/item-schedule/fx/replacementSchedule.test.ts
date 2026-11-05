@@ -232,8 +232,6 @@ it("transport still ages the preserved schedule using its step-start physical ru
 	config.items.old!.lines.push({
 		uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -241,8 +239,6 @@ it("transport still ages the preserved schedule using its step-start physical ru
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
@@ -255,8 +251,6 @@ it("transport still ages the preserved schedule using its step-start physical ru
 										type: "space",
 										spaceUid: "room-7",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

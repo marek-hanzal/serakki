@@ -7,12 +7,12 @@ import { Dice5, Layers, Sparkles } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { OutcomeSetsControl } from "~/production-authoring/ui/OutcomeSetsControl";
-import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioAddChoiceOptions } from "~/studio-control/ui/StudioAddChoiceOptions";
 import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
@@ -60,10 +60,7 @@ const OutcomeTypeChoice = ({ options }: { readonly options: readonly ActionMenuO
 
 /** Root forms expose only their authored selection and probability layers. */
 const OutcomeFields = ({ value, onChangeFn }: Props) => {
-	const {
-		definitions: { conditions },
-		selection,
-	} = useLineAuthoring();
+	const { selection } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	return match(value)
 		.with(undefined, () => (
@@ -88,14 +85,6 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 						onSelectFn: () =>
 							onChangeFn({
 								type: "roll",
-								enable:
-									readConstantConditionUidFn(true, {
-										conditions,
-									}) ?? "",
-								disable:
-									readConstantConditionUidFn(false, {
-										conditions,
-									}) ?? "",
 								roll: [],
 							}),
 					},
@@ -160,14 +149,16 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 					className="grid content-start gap-4"
 					data-ui="StudioOutcomeRollFields"
 				>
-					<OutcomeConditionsControl
-						value={root}
-						validationIssues={issues}
-						description="Enable allows these rolls to run; Disable stops them."
-						onChangeFn={(gates) =>
+					<ConditionControl
+						label="Available"
+						optional
+						value={root.available}
+						error={readStudioFormValidationErrorFn(issues, "available")}
+						description="Run these rolls only when the selected Condition passes. Without a Condition they are always available."
+						onChangeFn={(available) =>
 							onChangeFn({
 								...root,
-								...gates,
+								available,
 							})
 						}
 					/>

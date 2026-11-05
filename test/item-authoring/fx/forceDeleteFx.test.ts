@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -84,7 +84,7 @@ describe("forceDeleteFx", () => {
 				{
 					uid: "reaction:clock",
 					title: "Clock strike",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "expiry:clock",
@@ -95,7 +95,7 @@ describe("forceDeleteFx", () => {
 				{
 					uid: "reaction:retained",
 					title: "Still useful",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "expiry:clock",
@@ -126,8 +126,6 @@ describe("forceDeleteFx", () => {
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -224,7 +222,7 @@ describe("forceDeleteFx", () => {
 			items: {
 				water: studioTestConfig.items.water,
 				oil: {
-					...constantConditions,
+					...timeConditions,
 					...oil,
 					interactions: [
 						{
@@ -246,8 +244,6 @@ describe("forceDeleteFx", () => {
 						{
 							uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -255,8 +251,6 @@ describe("forceDeleteFx", () => {
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -265,8 +259,6 @@ describe("forceDeleteFx", () => {
 														type: "item",
 														subject: "self",
 														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},

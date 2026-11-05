@@ -1,8 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
@@ -48,7 +45,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 		{
 			factory: itemFn("factory", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "marker-condition",
 						title: "Marker condition",
@@ -85,7 +82,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 							sets: [
 								{
 									...outputFn("product").sets[0],
-									enable: "marker-condition",
+									available: "marker-condition",
 								},
 							],
 						},
@@ -163,8 +160,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "interaction-line:045b153df4c09550c2f23ad4:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -172,8 +167,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -181,8 +174,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 											{
 												type: "replace",
 												itemUid: "lit",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -194,8 +185,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -203,16 +192,12 @@ it("follows interaction replacement and expiry through exact operations", async 
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -266,8 +251,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -275,8 +258,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -284,8 +265,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 											{
 												type: "replace",
 												itemUid: "ash",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -297,8 +276,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -306,8 +283,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -320,8 +295,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 													type: "space",
 													spaceUid: "room-9",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -442,7 +415,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 			lines: [
 				expiryLineFn("A-expiry", outputFn("B")),
 				lineFn("disabled", {
-					enable: "condition:never",
+					available: "condition:nighttime",
 					outcome: outputFn("missing"),
 				}),
 				lineFn("parallel", {
@@ -451,7 +424,6 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 						sets: [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								roll: [
 									chanceFn(0),
 									chanceFn(0.25),

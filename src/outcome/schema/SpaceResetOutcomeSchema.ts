@@ -4,6 +4,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const SpaceResetOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"SpaceReset",
 		]),

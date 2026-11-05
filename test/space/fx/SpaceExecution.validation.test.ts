@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -23,7 +23,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			const invalid = {
 				...original,
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "invalid",
 						title: "Invalid",
@@ -60,8 +60,6 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								outcome: tableFn([
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								]),
 							})

@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -46,7 +42,6 @@ const materialInput = (itemId: string) => ({
 });
 
 const line = (id: string, itemId: string, outputItemId?: string) => ({
-	...constantLineConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -61,7 +56,6 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1 as const,
@@ -75,7 +69,6 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 												max: 1,
 											},
 											placement: "drop" as const,
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -125,7 +118,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:converter": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:converter"),
 			lines: [
 				line("line:converter:run", "producer:inner", "item:product"),
@@ -139,14 +132,12 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"producer:inner": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:inner"),
 			lines: [
 				line("line:inner:load", "producer:middle"),
@@ -160,14 +151,12 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"producer:middle": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:middle"),
 			lines: [
 				line("line:middle:load", "item:payload"),
@@ -181,19 +170,17 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"item:payload": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:payload"),
 			lines: [],
 		},
 		"item:product": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:product"),
 			lines: [],
 		},

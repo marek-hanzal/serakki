@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -93,11 +89,10 @@ export const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("producer"),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "work",
 					title: "Work",
 					input: [
@@ -125,14 +120,12 @@ export const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		food: {
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("food"),
 			lines: [
 				createLine({
@@ -142,7 +135,6 @@ export const config = GameConfigSchema.parse({
 						sets: [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								roll: [
 									{
 										chance: 1,
@@ -156,7 +148,6 @@ export const config = GameConfigSchema.parse({
 													min: 2,
 													max: 2,
 												},
-												...constantOutcomeConditions,
 											},
 										],
 									},
@@ -175,8 +166,6 @@ export const config = GameConfigSchema.parse({
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

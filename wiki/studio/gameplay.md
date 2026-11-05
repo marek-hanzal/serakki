@@ -34,7 +34,7 @@ Open the Item’s **Logic → Lines**, use **+**, and set:
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.
-- **Enable / Disable:** when it is allowed.
+- **Available:** an optional Condition that must pass for the Line to run.
 - **Outcomes:** the changes it makes.
 
 A Line can be reused by several triggers. Production owns its work duration; a Reaction runs its chosen Line immediately.
@@ -56,7 +56,7 @@ In the Item’s **Item** section, choose **Item interface**:
 
 **Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production binding; use the full Production interface when players need several choices.
 
-Each binding has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Show / Hide** controls visibility; the Line’s **Enable / Disable** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+Each binding has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Visible** controls visibility; the Line’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
 
 [Restrict a workbench to the workshop.](examples/workshop-only.md)
 

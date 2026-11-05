@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -29,21 +26,21 @@ export const createBlockedCompletionTestConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Occupies board delivery capacity.",
 			},
 			ingot: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "ingot",
 				title: "Ingot",
 				description: "Blocked forge outcome.",
 			},
 			blockedForge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "blockedForge",
 				title: "Blocked forge",
@@ -67,7 +64,6 @@ export const createBlockedCompletionTestConfig = () => {
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -81,7 +77,6 @@ export const createBlockedCompletionTestConfig = () => {
 														max: 1,
 													},
 													placement: "drop",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -93,7 +88,7 @@ export const createBlockedCompletionTestConfig = () => {
 				],
 			},
 			freeForge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "freeForge",
 				title: "Free forge",

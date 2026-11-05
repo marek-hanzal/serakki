@@ -153,15 +153,17 @@ const ruleSets = RuleSetSchema.array().parse([
 		title: "Pass",
 		rules: [
 			{
-				type: "constant",
-				value: false,
+				type: "time",
+				min: 600,
+				max: 900,
 				not: true,
-				hintFalse: "Observed false",
+				hint: "Observed false",
 			},
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "Later pass",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "Later pass",
 			},
 		],
 	},
@@ -170,20 +172,23 @@ const ruleSets = RuleSetSchema.array().parse([
 		title: "Fail",
 		rules: [
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "First pass",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "First pass",
 			},
 			{
-				type: "constant",
-				value: true,
+				type: "time",
+				min: 0,
+				max: 360,
 				not: true,
-				hintTrue: "Observed true",
+				hint: "Observed true",
 			},
 			{
-				type: "constant",
-				value: false,
-				hintFalse: "Later failure",
+				type: "time",
+				min: 600,
+				max: 900,
+				hint: "Later failure",
 			},
 		],
 	},
@@ -192,8 +197,9 @@ const ruleSets = RuleSetSchema.array().parse([
 		title: "Silent",
 		rules: [
 			{
-				type: "constant",
-				value: true,
+				type: "time",
+				min: 0,
+				max: 360,
 			},
 		],
 	},
@@ -202,9 +208,10 @@ const ruleSets = RuleSetSchema.array().parse([
 		title: "Frozen facts",
 		rules: [
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "Frozen facts",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "Frozen facts",
 			},
 			{
 				type: "range",

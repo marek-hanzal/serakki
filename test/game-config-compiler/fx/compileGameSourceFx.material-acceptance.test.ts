@@ -62,8 +62,6 @@ it.each([
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

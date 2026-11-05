@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
@@ -13,7 +12,6 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 const counterSearchLabels = {
@@ -276,9 +274,12 @@ export const readOutcomePresentationFn = ({
 				label: "Lock",
 				searchTerms: [
 					"lock",
-					value.unlock,
+					value.unlock ?? "",
 				],
-				summary: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
+				summary:
+					value.unlock === undefined
+						? "Keep this Line permanently"
+						: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
 			}),
 		)
 		.with(
@@ -396,20 +397,18 @@ export const readOutcomePresentationFn = ({
 			},
 		)
 		.exhaustive();
-	const gates = readOutcomeConditionsFn(outcome);
 	return {
 		outcome,
 		...presentation,
-		summary:
-			gates === undefined ? presentation.summary : `Conditional · ${presentation.summary}`,
+
 		searchTerms: [
 			...presentation.searchTerms,
-			...(gates === undefined
+			...(outcome.available === undefined
 				? []
-				: OutcomeConditionFields.flatMap((field) => [
-						gates[field],
-						conditions.find(({ uid }) => uid === gates[field])?.title ?? "",
-					])),
+				: [
+						outcome.available,
+						conditions.find(({ uid }) => uid === outcome.available)?.title ?? "",
+					]),
 		],
 	};
 };

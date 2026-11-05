@@ -3,6 +3,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const ReplaceOutcomeSchema = z
 	.object({
 		type: z.literal("replace"),
+		available: IdSchema.optional(),
 		itemUid: IdSchema,
 	})
 	.strict()

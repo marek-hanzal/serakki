@@ -62,7 +62,6 @@ export const ProductionBindingsControl = () => {
 								RendererRuntime.runSync(
 									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 								),
-								form.state.values,
 							),
 						)
 					}

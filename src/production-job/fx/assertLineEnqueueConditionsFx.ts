@@ -22,7 +22,7 @@ export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
 			...identity,
 			reason: "invalid-runtime",
 		});
-	if (!resolution.run.enable)
+	if (!resolution.run.available)
 		return yield* new LineRunUnavailableError({
 			...identity,
 			reason: "disabled",

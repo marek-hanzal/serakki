@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -39,7 +39,7 @@ const pulseLine = {
 			},
 		]),
 	}),
-	enable: "condition:clock:permit",
+	available: "condition:clock:permit",
 };
 
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
@@ -63,12 +63,12 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.permit,
 				...source,
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.result,
 				lifetime: {
 					durationMs: 1000,

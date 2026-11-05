@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -28,7 +28,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...clearItemJobQueueConfig.items,
 		forge: {
-			...constantConditions,
+			...timeConditions,
 			...clearItemJobQueueConfig.items.forge,
 			production: {
 				...production,
@@ -221,7 +221,7 @@ it("rolls back the selected line clear when its buffered material cannot return"
 		items: {
 			...config.items,
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...config.items.tool,
 			},
 		},

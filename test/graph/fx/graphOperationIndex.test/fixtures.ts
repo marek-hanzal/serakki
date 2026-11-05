@@ -1,4 +1,3 @@
-import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -24,6 +23,7 @@ export const searchProjectFn = () => {
 		LineSchema.parse(
 			lineFn("b", {
 				title: "Digest",
+				available: "condition:daytime",
 
 				outcome: outputFn("B"),
 			}),
@@ -31,7 +31,7 @@ export const searchProjectFn = () => {
 		LineSchema.parse(
 			lineFn("c", {
 				title: "Plague Exposure",
-				enable: "condition:never",
+				available: "condition:nighttime",
 
 				input: [
 					{
@@ -48,14 +48,12 @@ export const searchProjectFn = () => {
 		maxQueueSize: 1,
 		lines: [
 			ProductionSchema.parse({
-				...constantProductionConditions,
 				uid: "production:b",
 				lineUid: "b",
 				runtimeMs: 2000,
-				show: "condition:never",
+				visible: "condition:nighttime",
 			}),
 			ProductionSchema.parse({
-				...constantProductionConditions,
 				uid: "production:c",
 				lineUid: "c",
 				runtimeMs: 3000,

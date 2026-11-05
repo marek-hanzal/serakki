@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import {
 	createRootSource,
@@ -17,14 +14,14 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
 		const modifiesDuration = mode !== "disable";
 		const owner = ItemSchema.parse({
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("owner"),
 			lines: [
 				{
 					...createLine({
 						uid: "line:bounded",
 					}),
-					disable: modifiesDuration ? "condition:never" : "condition:blocked",
+					available: modifiesDuration ? undefined : "condition:unblocked",
 					input: [
 						{
 							type: "materials",
@@ -50,8 +47,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 						influences: modifiesDuration
 							? [
 									{
@@ -72,7 +67,33 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				],
 			},
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
+				{
+					uid: "condition:unblocked",
+					title: "No nearby blocker",
+					ruleSets: [
+						{
+							uid: "ruleset:unblocked",
+							title: "No nearby blocker",
+							not: false,
+							rules: [
+								{
+									type: "range",
+									max: 0,
+									not: false,
+									hint: "Remove the blocker.",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "modifier",
+										},
+									},
+								},
+							],
+						},
+					],
+				},
 				{
 					uid: "condition:blocked",
 					title: "Blocker nearby",
@@ -85,7 +106,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									type: "range",
 									min: 1,
 									not: false,
-									hintTrue: "Remove the blocker.",
+									hint: "Remove the blocker.",
 									query: {
 										distance: "far",
 										selector: {
@@ -102,7 +123,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			],
 		});
 		const modifier = ItemSchema.parse({
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("modifier"),
 			lines: [
 				createLine({
@@ -112,7 +133,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						sets: [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								weight: 1,
 								roll: [
 									{
@@ -120,7 +140,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 										outcome: [
 											{
 												type: "remove",
-												...constantOutcomeConditions,
 											},
 										],
 									},

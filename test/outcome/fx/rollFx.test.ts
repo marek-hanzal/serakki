@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -15,7 +14,6 @@ const logDrop: OutcomeSchema.Type = {
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 };
 
 describe("rollFx", () => {

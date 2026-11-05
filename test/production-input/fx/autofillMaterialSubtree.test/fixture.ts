@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -16,7 +16,7 @@ export const configFn = (mode: "reserve" | "consume") => {
 		items: {
 			...inputRuntimeTestConfig.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				production: {
 					...workshop.production,
@@ -43,7 +43,7 @@ export const configFn = (mode: "reserve" | "consume") => {
 				],
 			},
 			recycler: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				uid: "recycler",
 				lines: [

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -43,7 +43,7 @@ const fixtureFn = () => {
 			items: {
 				...config.items,
 				forge: {
-					...constantConditions,
+					...timeConditions,
 					...config.items.forge,
 					lines,
 				},

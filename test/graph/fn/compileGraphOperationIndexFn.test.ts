@@ -28,7 +28,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									sets: [
 										{
 											...outputFn("product").sets[0],
-											enable: "guard-condition",
+											available: "guard-condition",
 										},
 									],
 								},
@@ -37,8 +37,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						{
 							uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
 							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -46,8 +44,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -55,8 +51,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 													{
 														type: "replace",
 														itemUid: "replacement",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -68,8 +62,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						{
 							uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -77,16 +69,12 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -98,8 +86,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						{
 							uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -107,8 +93,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -121,8 +105,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 															type: "space",
 															spaceUid: "room-9",
 														},
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -202,36 +184,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 			readGraphLogicIdFn({
 				kind: "condition",
 				ownerItemUid: "A",
-				uid: "condition:always",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:always",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
 				uid: "guard-condition",
 			}),
 	]);
@@ -284,7 +236,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 								outcome: outputFn("product"),
 							}),
 							lineFn("disabled", {
-								enable: "condition:never",
+								available: "condition:nighttime",
 								outcome: outputFn("product"),
 							}),
 							lineFn("outputless"),
@@ -337,11 +289,6 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		"output",
 		"owner",
 		"reference",
-		"reference",
-		"reference",
-		"reference",
-		"reference",
-		"reference",
 	]);
 	expect(
 		index.participants
@@ -350,7 +297,5 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 			.sort(),
 	).toEqual([
 		"owner",
-		"reference",
-		"reference",
 	]);
 });

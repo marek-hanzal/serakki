@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -49,7 +49,6 @@ it.each([
 				LineSchema.parse({
 					uid: branch,
 					title: branch,
-					...constantLineConditions,
 					input:
 						branch === first
 							? [

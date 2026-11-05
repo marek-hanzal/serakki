@@ -26,8 +26,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 					{
 						uid: "receive-line",
 						title: "Receive",
-						enable: "condition:never",
-						disable: "condition:never",
+						available: "condition:nighttime",
 						input: [],
 					},
 				],
@@ -111,7 +110,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 	expect(blocked.result.kind).toBe("reject");
 	expect(blocked.after).toEqual(blocked.before);
 	const ready = structuredClone(config);
-	ready.items.stone!.lines[0]!.enable = "condition:always";
+	ready.items.stone!.lines[0]!.available = "condition:daytime";
 	expect(attemptFn(ready).result).toMatchObject({
 		kind: "interaction",
 		interactionUid: "selected-group",

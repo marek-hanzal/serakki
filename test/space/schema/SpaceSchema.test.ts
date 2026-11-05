@@ -1,10 +1,6 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 const space = SpaceSchema.parse({
 	uid: "space",
@@ -19,7 +15,7 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 	const result = SpaceSchema.safeParse({
 		...space,
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:" + "item-context",
 				title: "Unused",
@@ -43,7 +39,6 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 			{
 				uid: "unused",
 				title: "Unused",
-				...constantLineConditions,
 				input: [
 					{
 						type: "counter",
@@ -60,7 +55,6 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -69,7 +63,6 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 											type: "item",
 											subject: "self",
 											placement: "drop",
-											...constantOutcomeConditions,
 										},
 									],
 								},

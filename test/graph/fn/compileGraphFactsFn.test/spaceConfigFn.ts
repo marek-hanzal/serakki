@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { configFn, itemFn, lineFn, outputFn, queryFn } from "./fixtures";
 
 /** Same entity/local UIDs deliberately require distinct Item and Space namespaces. */
@@ -7,7 +7,7 @@ export const spaceConfigFn = () =>
 		{
 			T: itemFn("T", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "gate",
 						title: "Item gate",
@@ -17,8 +17,10 @@ export const spaceConfigFn = () =>
 								title: "Item facts",
 								rules: [
 									{
-										type: "constant",
-										value: false,
+										type: "time",
+										min: 600,
+										max: 900,
+										not: true,
 									},
 								],
 								not: false,
@@ -28,7 +30,7 @@ export const spaceConfigFn = () =>
 				],
 				lines: [
 					lineFn("item-line", {
-						enable: "gate",
+						available: "gate",
 						outcome: outputFn("B"),
 					}),
 				],
@@ -60,7 +62,7 @@ export const spaceConfigFn = () =>
 						y: 2,
 					},
 					conditions: [
-						...constantConditions.conditions,
+						...timeConditions.conditions,
 						{
 							uid: "gate",
 							title: "Space gate",
@@ -86,7 +88,7 @@ export const spaceConfigFn = () =>
 					],
 					lines: [
 						lineFn("space-line", {
-							enable: "gate",
+							available: "gate",
 							input: [
 								{
 									type: "materials",

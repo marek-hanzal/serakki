@@ -13,11 +13,8 @@ export const LineSchema = z
 		),
 		title: TitleSchema.describe("The human-readable name of this Line."),
 		description: DescriptionSchema.optional().describe("Optional explanation of this Line."),
-		enable: IdSchema.describe(
-			"The Condition required when the caller admits or continues this Line.",
-		),
-		disable: IdSchema.describe(
-			"The Condition that vetoes admission or continuation when it passes.",
+		available: IdSchema.optional().describe(
+			"Optional owner-local Condition required for admission and continuation; omission permits availability.",
 		),
 		input: z
 			.array(InputSchema)

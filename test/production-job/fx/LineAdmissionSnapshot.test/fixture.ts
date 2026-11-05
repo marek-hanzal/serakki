@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -11,7 +8,6 @@ import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const line = LineSchema.parse({
-	...constantLineConditions,
 	uid: "line",
 	title: "Work",
 	input: [],
@@ -19,7 +15,7 @@ export const line = LineSchema.parse({
 export const definition = ItemSchema.parse({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid: "owner",
 	progress: "default",
 	title: "Owner",
@@ -39,8 +35,6 @@ export const definition = ItemSchema.parse({
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -140,8 +134,6 @@ export const identityRuntimeFn = () => {
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 				{
 					uid: "line",
@@ -149,8 +141,6 @@ export const identityRuntimeFn = () => {
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

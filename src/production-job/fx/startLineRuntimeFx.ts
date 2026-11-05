@@ -34,7 +34,7 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 					)
 					.with(
 						{
-							enable: false,
+							available: false,
 						},
 						() => "disabled" as const,
 					)

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -60,11 +57,10 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			},
 			items: {
 				owner: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("owner"),
 					lines: [
 						{
-							...constantLineConditions,
 							uid: "line:reserve",
 							title: "Reserve",
 							input: [
@@ -92,18 +88,15 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 								runtimeMs: 1000,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				material: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("material"),
 					lines: [
 						{
-							...constantLineConditions,
 							uid: "line:material",
 							title: "Passive",
 							input: [],
@@ -118,14 +111,12 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				filler: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("filler"),
 					lines: [],
 				},

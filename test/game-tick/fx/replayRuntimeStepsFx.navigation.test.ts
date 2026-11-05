@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -33,7 +29,6 @@ const base = (uid: string) => ({
 	},
 });
 const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
-	...constantLineConditions,
 	uid,
 	title: uid,
 	input: [],
@@ -42,7 +37,6 @@ const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 		sets: [
 			{
 				type: "roll",
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -50,7 +44,6 @@ const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 							{
 								type: "space",
 								space,
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -123,7 +116,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 		},
 		items: {
 			outward: {
-				...constantConditions,
+				...timeConditions,
 				...base("outward"),
 				lines: [
 					line("outward-line", {
@@ -140,14 +133,12 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			inward: {
-				...constantConditions,
+				...timeConditions,
 				...base("inward"),
 				lines: [
 					line("inward-line", destination),
@@ -161,8 +152,6 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 							runtimeMs: 200,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

@@ -1,6 +1,6 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -38,7 +38,37 @@ const sourceExistsWhen = {
 const definitions = {
 	uid: "source",
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
+		...[
+			{
+				uid: "condition:source-without-permit",
+				excluded: missingPermitWhen,
+			},
+			{
+				uid: "condition:source-without-source",
+				excluded: sourceExistsWhen,
+			},
+		].map(({ uid, excluded }) => ({
+			uid,
+			title: uid,
+			ruleSets: [
+				{
+					uid: `group:${uid}`,
+					title: uid,
+					not: false,
+					rules: [
+						{
+							...sourceExistsWhen,
+							not: false,
+						},
+						{
+							...excluded,
+							not: true,
+						},
+					],
+				},
+			],
+		})),
 		{
 			uid: "condition:permit",
 			title: "Permit nearby",
@@ -114,7 +144,7 @@ const config = GameConfigSchema.parse({
 		permit: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "permit",
 			title: "Permit",
 			progress: "default",
@@ -127,7 +157,7 @@ const config = GameConfigSchema.parse({
 		source: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -169,7 +199,7 @@ const createOriginFx = () => {
 };
 
 describe("resolveItemOutcomeFx", () => {
-	it("composes every enable gate with every disable veto", () => {
+	it("resolves positive and negated facts inside one availability Condition", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
@@ -184,8 +214,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						enable: "condition:source",
-						disable: "condition:permit",
+						available: "condition:source-without-permit",
 					},
 					origin: {
 						scope: "board",
@@ -206,8 +235,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						enable: "condition:source",
-						disable: "condition:source",
+						available: "condition:source-without-source",
 					},
 					origin: {
 						scope: "board",
@@ -255,8 +283,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						enable: "condition:permit",
-						disable: "condition:never",
+						available: "condition:permit",
 					},
 					origin: {
 						scope: "board",
@@ -277,7 +304,6 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						...constantOutcomeConditions,
 					},
 					origin: {
 						scope: "board",

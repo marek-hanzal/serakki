@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -11,10 +10,8 @@ import { ArrowRight, Asterisk, Gauge, ListMusic, Map as MapIcon, Tags } from "lu
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 /** Preview authored selectors without expanding Group or Any into catalogue members. */
@@ -107,7 +104,11 @@ const readItemSidesFn = (
 			.exhaustive();
 	inputs.push(
 		...readConditionSelectorsFn(
-			LineConditionFields.map((field) => line[field]),
+			line.available === undefined
+				? []
+				: [
+						line.available,
+					],
 			ownerItem,
 		),
 	);
@@ -116,12 +117,13 @@ const readItemSidesFn = (
 			...match(set)
 				.with(
 					{
-						enable: P.string,
-						disable: P.string,
+						available: P.string,
 					},
-					(gated) =>
+					({ available }) =>
 						readConditionSelectorsFn(
-							OutcomeConditionFields.map((field) => gated[field]),
+							[
+								available,
+							],
 							ownerItem,
 						),
 				)
@@ -243,12 +245,13 @@ const readItemSidesFn = (
 					.exhaustive();
 			}
 			for (const drop of roll.outcome) {
-				const gates = readOutcomeConditionsFn(drop);
 				outputs.push(
 					...readConditionSelectorsFn(
-						gates === undefined
+						drop.available === undefined
 							? []
-							: OutcomeConditionFields.map((field) => gates[field]),
+							: [
+									drop.available,
+								],
 						ownerItem,
 					),
 				);

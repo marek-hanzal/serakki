@@ -3,10 +3,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
 import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -86,12 +83,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		width: 3,
 		height: 3,
 		board: [],
-		conditions: constantConditions.conditions,
+		conditions: timeConditions.conditions,
 		lines: [
 			{
 				uid: "line:original",
 				title: "Line",
-				...constantLineConditions,
 				input: [],
 			},
 		],
@@ -99,7 +95,7 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			{
 				uid: "reaction",
 				title: "Reaction",
-				conditionUid: "condition:always",
+				conditionUid: "condition:daytime",
 				lines: [
 					{
 						lineUid: "line:original",

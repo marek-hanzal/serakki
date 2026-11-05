@@ -28,10 +28,6 @@ import {
 	spawnFn,
 } from "./SpaceExecution.test/fixture";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 const countsFn = (runtime: RuntimeSchema.Type, space: string) =>
 	Object.fromEntries(
@@ -344,13 +340,11 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 						{
 							uid: "space:reset",
 							title: "Reset",
-							...constantLineConditions,
 							input: [],
 							outcome: tableFn([
 								{
 									type: "space-reset",
 									spaceUid: "alternate",
-									...constantOutcomeConditions,
 								},
 								spawnFn("spark"),
 							]),
@@ -371,7 +365,6 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 			{
 				uid: "space:fog",
 				title: "Spawn actor",
-				...constantLineConditions,
 				input: [],
 				outcome: tableFn([
 					spawnFn("producer"),
@@ -390,13 +383,11 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 					{
 						uid: "producer:reset",
 						title: "Reset",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							{
 								type: "space-reset",
 								spaceUid: "room",
-								...constantOutcomeConditions,
 							},
 						]),
 					},
@@ -405,7 +396,7 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 					{
 						uid: "reset",
 						title: "Reset",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "producer:reset",
@@ -469,14 +460,12 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 		].map((uid) => ({
 			uid: `space:${uid}`,
 			title: uid,
-			...constantLineConditions,
 			input: [],
 			outcome: {
 				type: "roll-set",
 				sets: [
 					{
 						type: "roll",
-						...constantOutcomeConditions,
 						weight: 1,
 						roll: [
 							{

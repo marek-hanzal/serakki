@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { configFn, locationFn, order } from "../OrderOutcome.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -12,7 +12,6 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 export const replacement = {
 	type: "replace",
 	itemUid: "forge",
-	...constantOutcomeConditions,
 } as const;
 export const selfOrder = {
 	...order,
@@ -34,7 +33,6 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: rolls.map((outcome) => ({
 								chance: 1,
 								outcome,
@@ -86,7 +84,6 @@ export const fillBoardFx = Effect.fn(function* () {
 export const laterSelfOutcomes = [
 	{
 		type: "move",
-		...constantOutcomeConditions,
 	},
 	{
 		type: "counter",
@@ -96,7 +93,6 @@ export const laterSelfOutcomes = [
 		counterUid: "coins",
 		operation: "add",
 		amount: 3,
-		...constantOutcomeConditions,
 	},
 	selfOrder,
 	{
@@ -105,13 +101,11 @@ export const laterSelfOutcomes = [
 			type: "inventory",
 			spaceUid: "home",
 		},
-		...constantOutcomeConditions,
 	},
 	{
 		type: "item",
 		subject: "self",
 		placement: "drop",
-		...constantOutcomeConditions,
 	},
 	{
 		type: "item",
@@ -127,11 +121,9 @@ export const laterSelfOutcomes = [
 			owner: "self",
 			spaceUid: "home",
 		},
-		...constantOutcomeConditions,
 	},
 	{
 		type: "remove",
-		...constantOutcomeConditions,
 	},
 	{
 		...replacement,

@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -20,7 +16,6 @@ const outcome = {
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -34,7 +29,6 @@ const outcome = {
 								max: 1,
 							},
 							placement: "drop" as const,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -53,7 +47,6 @@ const removingOutcome = {
 					outcome: [
 						{
 							type: "remove" as const,
-							...constantOutcomeConditions,
 						},
 						...outcome.sets[0].roll[0].outcome,
 					],
@@ -115,11 +108,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:trader": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:trader"),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:trader:trade",
 					title: "Trade",
 					description: "Trade once.",
@@ -140,7 +132,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 					outcome: removingOutcome,
 				},
 				{
-					...constantLineConditions,
 					uid: "line:trader:stored",
 					title: "Stored material",
 					description: "Hold material for another trade.",
@@ -168,8 +159,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:trader:stored",
@@ -177,19 +166,17 @@ const lifecycleConfig = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"item:material": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:material"),
 			lines: [],
 		},
 		"item:gift": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:gift"),
 			lines: [],
 		},

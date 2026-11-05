@@ -1,6 +1,6 @@
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 // @vitest-environment jsdom
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { useAtomValue } from "@effect/atom-react";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -36,7 +36,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [],
 				},
 			],
@@ -52,8 +51,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			outcome: [
 				{
 					type: "move",
-					enable: "",
-					disable: constantOutcomeConditions.disable,
+					available: "",
 				},
 			],
 		}),
@@ -67,7 +65,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				"outcome",
 				"outcome",
 				0,
-				"enable",
+				"available",
 			],
 		}),
 	);
@@ -85,8 +83,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 					runtimeMs: 100,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		}),
@@ -115,8 +111,9 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				not: false,
 				rules: [
 					{
-						type: "constant",
-						value: true,
+						type: "time",
+						min: 600,
+						max: 900,
 						not: false,
 					},
 				],

@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -43,8 +43,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					{
 						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -57,13 +55,11 @@ it("replays nested Move interaction randomness against two fresh participants ac
 									},
 									{
 										type: "move",
-										...constantOutcomeConditions,
 									},
 								]),
 							).map((set) => ({
 								type: "roll",
 								weight: 1,
-								...constantOutcomeConditions,
 								roll: [
 									...readOutcomeRollsFn(set),
 									{
@@ -73,8 +69,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -85,8 +79,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					{
 						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -94,16 +86,12 @@ it("replays nested Move interaction randomness against two fresh participants ac
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -133,7 +121,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					].map((space) => ({
 						type: "roll",
 						weight: 1,
-						...constantOutcomeConditions,
 						roll: [
 							{
 								chance: 1,
@@ -141,7 +128,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 									{
 										type: "space",
 										space,
-										...constantOutcomeConditions,
 									},
 								],
 							},

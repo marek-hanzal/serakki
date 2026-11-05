@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -35,6 +34,9 @@ it("retains Lock unlock as an exact local reference without making it an output 
 						},
 						placement: "random",
 					},
+					{
+						type: "lock",
+					},
 				],
 			},
 		},
@@ -46,9 +48,11 @@ it("retains Lock unlock as an exact local reference without making it an output 
 					{
 						type: "sequence",
 						weight: 3,
-						...constantOutcomeConditions,
 						outcome: [
-							spawnFn("output:b"),
+							{
+								...spawnFn("output:b"),
+								available: "permit",
+							},
 						],
 					},
 				],
@@ -111,35 +115,21 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	expect(weighted?.annotations.rollId).toBeUndefined();
 	expect(weighted?.annotations.rollIndex).toBeUndefined();
 	const gates = facts.edges.filter(({ kind }) => kind === "outcome-condition");
-	expect(gates).toHaveLength(2);
-	expect(gates.map(({ source }) => source)).toEqual(
-		expect.arrayContaining([
-			[
-				"items",
-				"source",
-				"lines",
-				1,
-				"outcome",
-				"sets",
-				0,
-				"outcome",
-				0,
-				"enable",
-			],
-			[
-				"items",
-				"source",
-				"lines",
-				1,
-				"outcome",
-				"sets",
-				0,
-				"outcome",
-				0,
-				"disable",
-			],
-		]),
-	);
+	expect(gates).toHaveLength(1);
+	expect(gates.map(({ source }) => source)).toEqual([
+		[
+			"items",
+			"source",
+			"lines",
+			1,
+			"outcome",
+			"sets",
+			0,
+			"outcome",
+			0,
+			"available",
+		],
+	]);
 	const index = compileGraphOperationIndexFn(facts);
 	expect(
 		index.participants.filter(({ edgeId }) => edgeId === unlock.id).map(({ role }) => role),
@@ -191,7 +181,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		expect(JSON.parse(hierarchy)).toEqual({
 			sets: 1,
 			rolls: 0,
-			direct_leaves: 2,
+			direct_leaves: 3,
 			weighted_leaves: 1,
 		});
 		const conditions = await Effect.runPromise(
@@ -200,19 +190,17 @@ it("retains Lock unlock as an exact local reference without making it an output 
 				requestId: 4,
 				format: "jsonl",
 				params: [],
-				query: "SELECT item_uid,enable_condition_uid,disable_condition_uid FROM outcomes WHERE item_uid IS NOT NULL ORDER BY item_uid",
+				query: "SELECT item_uid,available_condition_uid FROM outcomes WHERE item_uid IS NOT NULL ORDER BY item_uid",
 			}),
 		);
 		expect(conditions.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
 				item_uid: "output:a",
-				enable_condition_uid: null,
-				disable_condition_uid: null,
+				available_condition_uid: null,
 			},
 			{
 				item_uid: "output:b",
-				enable_condition_uid: constantOutcomeConditions.enable,
-				disable_condition_uid: constantOutcomeConditions.disable,
+				available_condition_uid: "permit",
 			},
 		]);
 	} finally {

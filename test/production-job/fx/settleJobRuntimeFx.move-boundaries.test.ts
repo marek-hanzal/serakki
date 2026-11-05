@@ -1,10 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -24,7 +21,6 @@ it("retains a strict completed job when the live moved destination cannot return
 		{
 			uid: "remove",
 			title: "Remove",
-			...constantLineConditions,
 
 			input: [],
 			outcome: {
@@ -32,7 +28,6 @@ it("retains a strict completed job when the live moved destination cannot return
 				sets: [
 					{
 						type: "roll",
-						...constantOutcomeConditions,
 						weight: 1,
 						roll: [
 							{
@@ -40,7 +35,6 @@ it("retains a strict completed job when the live moved destination cannot return
 								outcome: [
 									{
 										type: "remove",
-										...constantOutcomeConditions,
 									},
 								],
 							},
@@ -166,8 +160,6 @@ it("rejects a self-contained saved owner before its detached reservations can se
 	current.items.walker.lines.push({
 		uid: "interaction-line:90558a03544c8f1a78560992:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -175,16 +167,12 @@ it("rejects a self-contained saved owner before its detached reservations can se
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
 							outcome: [
 								{
 									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

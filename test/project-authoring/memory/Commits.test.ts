@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -150,7 +149,6 @@ it("rejects global line collisions and changed broken Space references while all
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -158,7 +156,6 @@ it("rejects global line collisions and changed broken Space references while all
 										{
 											type: "space-reset",
 											spaceUid: "not-authored",
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -177,8 +174,6 @@ it("rejects global line collisions and changed broken Space references while all
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -246,7 +241,6 @@ it("rejects global line collisions and changed broken Space references while all
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -254,12 +248,10 @@ it("rejects global line collisions and changed broken Space references while all
 												{
 													type: "space-reset",
 													spaceUid: "initial",
-													...constantOutcomeConditions,
 												},
 												{
 													type: "playlist",
 													playlistUid: "ambient",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -278,8 +270,6 @@ it("rejects global line collisions and changed broken Space references while all
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -354,7 +344,6 @@ it("rejects global line collisions and changed broken Space references while all
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										weight: 1,
 										roll: [
 											{
@@ -363,7 +352,6 @@ it("rejects global line collisions and changed broken Space references while all
 													{
 														type: "playlist",
 														playlistUid: "missing",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -382,8 +370,6 @@ it("rejects global line collisions and changed broken Space references while all
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

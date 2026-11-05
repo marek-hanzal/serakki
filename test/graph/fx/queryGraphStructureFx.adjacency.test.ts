@@ -228,8 +228,6 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 	requireConfigItem(changed.config, "B").lines.push({
 		uid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -237,8 +235,6 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
@@ -247,8 +243,6 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 									type: "item",
 									subject: "self",
 									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

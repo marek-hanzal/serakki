@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
@@ -72,7 +72,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 		water: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",

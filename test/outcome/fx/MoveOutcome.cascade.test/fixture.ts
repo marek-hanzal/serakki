@@ -1,8 +1,5 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -17,11 +14,9 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 export const move = {
 	type: "move",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 	const branch = LineSchema.parse({
-		...constantLineConditions,
 		uid: "cascade-dragged",
 		title: "Dragged cascade",
 		input: renewTarget
@@ -52,7 +47,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 								max: 1,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
 						} satisfies OutcomeSchema.Type,
 					]
 				: []),
@@ -68,7 +62,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 					type: "space",
 					spaceUid: "room-7",
 				},
-				...constantOutcomeConditions,
 			},
 		]),
 	});
@@ -100,12 +93,11 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		items: {
 			...base.items,
 			source: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.source,
 				lines: [
 					...base.items.source.lines,
 					LineSchema.parse({
-						...constantLineConditions,
 						uid: "wander",
 						title: "Wander",
 						input: [],
@@ -124,8 +116,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -171,7 +161,7 @@ export const applyFx = (
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "moving",
-					...constantConditions,
+					...timeConditions,
 				},
 				ownerItemId: "moving",
 				origin: {

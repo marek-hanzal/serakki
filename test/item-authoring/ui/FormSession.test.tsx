@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -271,7 +268,7 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
-	...constantConditions,
+	...timeConditions,
 	ui: "production",
 	trigger: "open",
 	progress: "default",
@@ -457,7 +454,6 @@ describe("item section form session", () => {
 				{
 					uid: "shared-line",
 					title: "Shared",
-					...constantLineConditions,
 					input: [],
 				},
 			],
@@ -623,8 +619,7 @@ describe("item section form session", () => {
 			...item,
 			lines: [
 				{
-					enable: constantLineConditions.enable,
-					disable: constantLineConditions.disable,
+					available: "condition:daytime",
 					uid: "line",
 					title: "Existing",
 					input: [],
@@ -850,8 +845,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			{
 				uid: "line:original",
 				title: "Original",
-				enable: constantLineConditions.enable,
-				disable: constantLineConditions.disable,
+				available: "condition:daytime",
 				input: [],
 			},
 		],
@@ -863,8 +857,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 					lineUid: "line:original",
 					runtimeMs: 1_000,
 					default: true,
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -1008,9 +1000,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
 
 	const openEnable = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition enable"]',
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition available"]',
 	);
-	if (openEnable === null) throw new Error("Missing Line Enable editor.");
+	if (openEnable === null) throw new Error("Missing Line Available editor.");
 	await act(async () => openEnable.click());
 	expect(
 		container.querySelector('[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"]'),
@@ -1034,9 +1026,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	if (sharedName === null) throw new Error("Missing shared Condition.");
 	await changeInput(sharedName, "Shared permission");
 	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(session?.form.state.values.lines?.map((line) => line.enable)).toEqual([
-		constantLineConditions.enable,
-		constantLineConditions.enable,
+	expect(session?.form.state.values.lines?.map((line) => line.available)).toEqual([
+		"condition:daytime",
+		"condition:daytime",
 	]);
 	expect(session?.form.state.values.conditions[0].uid).toBe(configured.conditions[0].uid);
 	const addCondition = container.querySelector<HTMLButtonElement>(
@@ -1077,8 +1069,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		]),
 	);
 	expect(state.saveItem).not.toHaveBeenCalled();
-	expect(session?.form.state.values.lines?.[1].enable).toBe(conditionUid);
-	expect(session?.form.state.values.lines?.[0].enable).toBe(constantLineConditions.enable);
+	expect(session?.form.state.values.lines?.[1].available).toBe(conditionUid);
+	expect(session?.form.state.values.lines?.[0].available).toBe("condition:daytime");
 	await renderSection(<Probe />, "lines");
 	await act(async () =>
 		container
@@ -1090,7 +1082,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition enable"]',
+				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition available"]',
 			)!
 			.click(),
 	);
@@ -1099,7 +1091,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (option === null) throw new Error("Missing unsaved local Condition row.");
 	await act(async () => option.click());
-	expect(session?.form.state.values.lines?.[0].enable).toBe(conditionUid);
+	expect(session?.form.state.values.lines?.[0].available).toBe(conditionUid);
 	expect(state.saveItem).not.toHaveBeenCalled();
 	await renderSection(<Probe section="counters" />, "counters");
 	const addCounter = container.querySelector<HTMLButtonElement>(
@@ -1288,7 +1280,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
 	expect(saved.lines[1].uid).toBe(duplicateUid);
-	expect(saved.lines[0].enable).toBe(conditionUid);
+	expect(saved.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
 	).toBe("Draft permission");

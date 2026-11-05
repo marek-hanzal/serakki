@@ -232,8 +232,8 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 			return {
 				executionUid: line.uid,
 				title: line.title,
-				shown: start.run.show,
-				enabled: start.run.enable,
+				shown: start.run.visible,
+				enabled: start.run.available,
 				runtimeMs: start.run.runtimeMs ?? null,
 				inputsReady: inputs.every((input) => input.ready),
 				inputs,

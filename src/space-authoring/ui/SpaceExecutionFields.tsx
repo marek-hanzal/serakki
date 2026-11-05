@@ -16,7 +16,6 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { Button } from "~/ui/ui/Button";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
@@ -116,7 +115,7 @@ export const SpaceExecutionFields = ({
 				label="Lines"
 				values={value.lines}
 				initialUid={selection.lineUid}
-				createFn={(uid) => createLineFn("", "", uid, value)}
+				createFn={(uid) => createLineFn("", "", uid)}
 				onChangeFn={(lines) =>
 					onChangeFn({
 						...value,
@@ -157,7 +156,7 @@ export const SpaceExecutionFields = ({
 				createFn={(uid) => ({
 					uid,
 					title: "",
-					conditionUid: readConstantConditionUidFn(true, value) ?? "",
+					conditionUid: "",
 					lines: [],
 				})}
 				onChangeFn={(reactions) =>

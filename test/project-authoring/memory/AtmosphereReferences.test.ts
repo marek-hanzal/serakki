@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -97,7 +97,7 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 						item: {
 							...saved.items.water,
 							conditions: [
-								...constantConditions.conditions,
+								...timeConditions.conditions,
 								{
 									uid: "condition:" + "bad",
 									title: "Bad",

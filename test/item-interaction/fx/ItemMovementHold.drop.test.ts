@@ -1,5 +1,5 @@
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -76,8 +76,6 @@ describe("held item drop", () => {
 				{
 					uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
@@ -87,14 +85,12 @@ describe("held item drop", () => {
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "move",
-													...constantOutcomeConditions,
 												},
 											],
 										},

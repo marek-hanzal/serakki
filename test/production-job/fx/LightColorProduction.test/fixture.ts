@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -18,7 +14,7 @@ const itemFn = (uid: string) =>
 			scale: 1,
 			materialUid: "art",
 		},
-		...constantConditions,
+		...timeConditions,
 		lines: [],
 	});
 const lampFn = (uid: string, color: string, intensity: number) =>
@@ -140,7 +136,7 @@ export const config = GameConfigSchema.parse({
 				},
 			],
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
 					uid: "blue",
 					title: "Blue",
@@ -153,8 +149,7 @@ export const config = GameConfigSchema.parse({
 									type: "light-color",
 									color: "#0000FF",
 									tolerance: 0.02,
-									hintTrue: "Blue enough",
-									hintFalse: "Wrong light",
+									hint: "Wrong light",
 								},
 							],
 							not: false,
@@ -166,8 +161,7 @@ export const config = GameConfigSchema.parse({
 				{
 					uid: "work",
 					title: "Work",
-					enable: "blue",
-					disable: "condition:never",
+					available: "blue",
 					input: [
 						{
 							type: "counter",
@@ -183,14 +177,12 @@ export const config = GameConfigSchema.parse({
 						sets: [
 							{
 								type: "roll",
-								...constantOutcomeConditions,
 								weight: 1,
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
-												...constantOutcomeConditions,
 												type: "counter",
 												target: {
 													type: "self",
@@ -216,7 +208,6 @@ export const config = GameConfigSchema.parse({
 						runtimeMs: 300,
 						default: true,
 						ui: "default",
-						...constantProductionConditions,
 					},
 				],
 			},

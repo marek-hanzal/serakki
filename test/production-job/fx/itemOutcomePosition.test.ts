@@ -1,7 +1,6 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -46,8 +45,6 @@ it.each([
 		config.items.warehouse!.lines.push({
 			uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -55,8 +52,6 @@ it.each([
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
@@ -69,8 +64,6 @@ it.each([
 											type: "space",
 											spaceUid: "home",
 										},
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -112,11 +105,8 @@ it.each([
 			x: 8,
 			y: 4,
 		};
-		const gates = readOutcomeConditionsFn(positioned);
-		if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
 		Object.assign(positioned, {
-			...gates,
-			enable: "condition:warehouse-at-origin",
+			available: "condition:warehouse-at-origin",
 		});
 
 		output.unshift({
@@ -125,7 +115,6 @@ it.each([
 				type: "space",
 				spaceUid: "room-9",
 			},
-			...constantOutcomeConditions,
 		});
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
@@ -222,7 +211,6 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		type: "space-reset",
 		spaceUid: "small",
 		targetSpaceUid: "room",
-		...constantOutcomeConditions,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {

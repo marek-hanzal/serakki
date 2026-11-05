@@ -42,7 +42,6 @@ export const StudioCollectionSelector = ({
 	navigationHeader,
 	onAddFn,
 	addOptions,
-	addGroups,
 	addChoiceTitle,
 	onDuplicateFn,
 	onRemoveFn,
@@ -71,7 +70,6 @@ export const StudioCollectionSelector = ({
 		removeIndexFn,
 		moveIndexFn,
 		appendOptions,
-		appendGroups,
 	} = useStudioCollectionSelectorController({
 		count,
 		itemLabelFn,
@@ -82,7 +80,6 @@ export const StudioCollectionSelector = ({
 		selectedIndex,
 		onAddFn,
 		addOptions,
-		addGroups,
 		onDuplicateFn,
 		onRemoveFn,
 		onRemoveEmptyFn,
@@ -109,7 +106,6 @@ export const StudioCollectionSelector = ({
 					content={panel}
 					options={searchOptions}
 					appendOptions={appendOptions}
-					appendGroups={appendGroups}
 					addChoiceTitle={addChoiceTitle ?? `Add to ${label}`}
 					error={error}
 					focusRequest={focusRequest}
@@ -169,7 +165,6 @@ export const StudioCollectionSelector = ({
 							dataUi="StudioCollectionAdd"
 							title={addChoiceTitle ?? `Add to ${label}`}
 							options={appendOptions}
-							groups={appendGroups}
 						/>
 					)}
 					{appendOptions === undefined && onAddFn !== undefined ? (

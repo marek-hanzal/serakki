@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -17,7 +13,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const simpleItem = (id: string) => ({
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -36,7 +32,6 @@ const outcome = (itemId: string) => ({
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -50,7 +45,6 @@ const outcome = (itemId: string) => ({
 								max: 1,
 							},
 							placement: "drop" as const,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -81,7 +75,7 @@ const producer = ({
 	input: ReturnType<typeof materialInput> | null;
 	outputItemId: string;
 }) => ({
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -94,7 +88,6 @@ const producer = ({
 	},
 	lines: [
 		{
-			...constantLineConditions,
 			uid: `line:${id}:run`,
 			title: "Run",
 			description: "Run",
@@ -116,8 +109,6 @@ const producer = ({
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},

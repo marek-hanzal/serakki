@@ -1,6 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -159,8 +159,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								uid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
@@ -170,14 +168,12 @@ describe("applyReceiveItemsFx", () => {
 											{
 												type: "roll",
 												weight: 1,
-												...constantOutcomeConditions,
 												roll: [
 													{
 														chance: 1,
 														outcome: [
 															{
 																type: "move",
-																...constantOutcomeConditions,
 															},
 														],
 													},
@@ -195,8 +191,6 @@ describe("applyReceiveItemsFx", () => {
 														type: "item",
 														subject: "self",
 														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -278,8 +272,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								uid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -287,8 +279,6 @@ describe("applyReceiveItemsFx", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -297,8 +287,6 @@ describe("applyReceiveItemsFx", () => {
 															type: "item",
 															subject: "self",
 															placement: "drop",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -354,8 +342,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								uid: "interaction-line:2613b79e1b72d04c76f61410:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
@@ -367,8 +353,6 @@ describe("applyReceiveItemsFx", () => {
 												outcome: [
 													{
 														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -380,8 +364,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								uid: "interaction-line:2613b79e1b72d04c76f61410:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -389,16 +371,12 @@ describe("applyReceiveItemsFx", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
 															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -452,8 +430,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -461,8 +437,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -471,8 +445,6 @@ describe("applyReceiveItemsFx", () => {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -484,8 +456,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction-line:f76292976ab463d098d32fb4:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -493,8 +463,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -502,8 +470,6 @@ describe("applyReceiveItemsFx", () => {
 											{
 												type: "replace",
 												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -515,8 +481,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction-line:f76292976ab463d098d32fb4:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -524,8 +488,6 @@ describe("applyReceiveItemsFx", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -534,8 +496,6 @@ describe("applyReceiveItemsFx", () => {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -643,8 +603,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -652,16 +610,12 @@ describe("applyReceiveItemsFx", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

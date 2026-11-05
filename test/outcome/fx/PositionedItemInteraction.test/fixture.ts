@@ -4,8 +4,8 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -53,7 +53,6 @@ export const dropFn = (quantity = 1) =>
 			x: 1,
 			y: 0,
 		},
-		...constantOutcomeConditions,
 	}) satisfies ItemOutcomeSchema.Type;
 export const replaceRule = {
 	rule: {
@@ -80,8 +79,6 @@ export const replaceRule = {
 		{
 			uid: "interaction-line:e209771915300fefa928c18f:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -89,16 +86,12 @@ export const replaceRule = {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -110,8 +103,6 @@ export const replaceRule = {
 		{
 			uid: "interaction-line:e209771915300fefa928c18f:target",
 			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -119,8 +110,6 @@ export const replaceRule = {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
@@ -128,8 +117,6 @@ export const replaceRule = {
 									{
 										type: "replace",
 										itemUid: "result",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -153,7 +140,6 @@ export const targetOutcomeBindingFn = (
 						sets: readOutcomeSetsFn(outcome).map((set) => ({
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								...(line.outcome.sets?.[0].roll ?? []),
 								...readOutcomeRollsFn(set),
@@ -184,8 +170,6 @@ export const draggedOutcomeBindingFn = (
 		LineSchema.parse({
 			uid: "custom-dragged",
 			title: "Dragged results",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome,
 		}),
@@ -212,14 +196,11 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 		LineSchema.parse({
 			uid: "second-replace",
 			title: "Second replacement",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: tableFn([
 				{
 					type: "replace",
 					itemUid: "output",
-					...constantOutcomeConditions,
 				},
 			]),
 		}),
@@ -293,7 +274,7 @@ export const applyFx = (
 				const resolved = yield* resolveOutcomeTableFx({
 					definitions: {
 						uid: "owner",
-						...constantConditions,
+						...timeConditions,
 					},
 					ownerItemId: "owner",
 					origin: locationFn(

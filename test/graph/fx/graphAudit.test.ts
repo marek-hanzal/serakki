@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -102,7 +102,7 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 						{
 							...requireConfigItem(project.config, "root"),
 							conditions: [
-								...constantConditions.conditions,
+								...timeConditions.conditions,
 								{
 									uid: "condition:" + "catalog-references",
 									title: "Catalog references",
@@ -454,6 +454,7 @@ it("keeps configuration-only items visible while separating production, usage an
 	expect(dangling.matches.map(({ nodeId }) => nodeId)).toEqual([
 		"item:emptyClock",
 		"item:emptyLifetime",
+		"item:emptyLine",
 	]);
 	const usage = await inspectFn("no-usage");
 	const behavior = await inspectFn("no-behavior");
@@ -490,7 +491,6 @@ it("keeps configuration-only items visible while separating production, usage an
 		],
 	});
 	expect((await inspectFn("reference-only")).matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:emptyLine",
 		"item:reference",
 	]);
 });

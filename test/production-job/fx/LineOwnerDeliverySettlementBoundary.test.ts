@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -32,7 +29,6 @@ const baseItem = (id: string) => ({
 });
 
 const makeLine = (lineUid: string) => ({
-	...constantLineConditions,
 	uid: lineUid,
 	title: lineUid,
 	description: lineUid,
@@ -88,12 +84,12 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		material: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem("material"),
 			lines: [],
 		},
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem("producer"),
 
 			production: {
@@ -105,8 +101,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

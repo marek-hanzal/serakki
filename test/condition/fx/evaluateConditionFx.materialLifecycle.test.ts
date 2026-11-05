@@ -1,8 +1,4 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -69,11 +65,9 @@ it.each([
 			items: {
 				...inputRuntimeTestConfig.items,
 				workshop: {
-					...constantConditions,
 					...inputRuntimeTestConfig.items.workshop,
 					lines: [
 						{
-							...constantLineConditions,
 							uid: "build",
 							title: "Build",
 							input: [
@@ -87,7 +81,7 @@ it.each([
 									quantity: 1,
 								},
 							],
-							enable: "condition:material-present",
+							available: "condition:material-present",
 						},
 					],
 					production: {
@@ -99,8 +93,6 @@ it.each([
 								runtimeMs: 1000,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

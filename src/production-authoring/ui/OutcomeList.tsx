@@ -1,18 +1,13 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
-import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
 import { useContext } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
 	CloudSun,
-	ListFilter,
 	ListOrdered,
 	Footprints,
 	LockKeyhole,
@@ -59,18 +54,11 @@ const outcomeTypeLabels = {
 } satisfies Record<OutcomeSchema.Type["type"], string>;
 
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces" | "atmospheres"> & Pick<ItemSchema.Type, "conditions">,
+	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
-	conditional: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
-	const conditions = conditional
-		? {
-				enable: readConstantConditionUidFn(true, catalog) ?? "",
-				disable: readConstantConditionUidFn(false, catalog) ?? "",
-			}
-		: undefined;
 	return [
 		{
 			id: "drop-local",
@@ -80,7 +68,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
 				}),
 		},
 		{
@@ -91,7 +78,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
 					placement: "random",
 				}),
 		},
@@ -121,7 +107,6 @@ const readOutcomeAddOptionsFn = (
 					counterUid: "",
 					operation: "add",
 					amount: Number.NaN,
-					...conditions,
 				}),
 		},
 		{
@@ -132,7 +117,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "remove",
-					...conditions,
 				}),
 		},
 		{
@@ -145,7 +129,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "replace",
 					itemUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -168,7 +151,6 @@ const readOutcomeAddOptionsFn = (
 						},
 					},
 					productionUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -179,7 +161,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "move",
-					...conditions,
 				}),
 		},
 		{
@@ -191,8 +172,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "lock",
-					unlock: readConstantConditionUidFn(false, catalog) ?? "",
-					...conditions,
 				}),
 		},
 		{
@@ -207,7 +186,6 @@ const readOutcomeAddOptionsFn = (
 						type: "space",
 						spaceUid: inventorySpaceUid ?? "",
 					},
-					...conditions,
 				}),
 		},
 		{
@@ -220,7 +198,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "space",
 					space: "previous",
-					...conditions,
 				}),
 		},
 		{
@@ -236,7 +213,6 @@ const readOutcomeAddOptionsFn = (
 						type: "inventory",
 						spaceUid: inventorySpaceUid ?? "",
 					},
-					...conditions,
 				}),
 		},
 		{
@@ -249,7 +225,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "space-reset",
 					spaceUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -261,7 +236,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "atmosphere",
 					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
-					...conditions,
 				}),
 		},
 		{
@@ -274,7 +248,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "time",
 					time: 720,
-					...conditions,
 				}),
 		},
 		{
@@ -285,7 +258,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "playlist",
-					...conditions,
 				}),
 		},
 	].filter(
@@ -347,35 +319,7 @@ export const OutcomeList = ({
 			type: "append",
 			value: outcome,
 		});
-	const addGroups: readonly StudioCollectionAddGroup[] = [
-		{
-			id: "outcome",
-			label: "Outcome",
-			description: "Run this result directly, with no outcome Conditions.",
-			icon: <Sparkles className="size-5" />,
-			options: readOutcomeAddOptionsFn(
-				catalog,
-				appendOutcomeFn,
-				ownerItem !== undefined,
-				false,
-			),
-		},
-		{
-			id: "conditional-outcome",
-			label: "Conditional outcome",
-			description: "Use Enable and Disable Conditions to control this result.",
-			icon: <ListFilter className="size-5" />,
-			options: readOutcomeAddOptionsFn(
-				catalog,
-				appendOutcomeFn,
-				ownerItem !== undefined,
-				true,
-			).map((option) => ({
-				...option,
-				id: `conditional-${option.id}`,
-			})),
-		},
-	];
+	const addOptions = readOutcomeAddOptionsFn(catalog, appendOutcomeFn, ownerItem !== undefined);
 	return (
 		<section className="grid min-h-0 min-w-0 gap-3">
 			{inline ? null : (
@@ -406,7 +350,7 @@ export const OutcomeList = ({
 										}),
 								entryTitle: "Outcome",
 								entryTitleFn: (index) =>
-									`${readOutcomeConditionsFn(value[index]) === undefined ? "Outcome" : "Conditional outcome"} · ${outcomeTypeLabels[value[index].type]}`,
+									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
 								createLabel: "Create outcome",
 								initialOpen: initialOutcomeIndex !== undefined,
 								icon: Sparkles,
@@ -458,7 +402,7 @@ export const OutcomeList = ({
 						selected
 					/>
 				)}
-				addGroups={addGroups}
+				addOptions={addOptions}
 				addChoiceTitle="Add an Outcome"
 				onDuplicateFn={(index) =>
 					onEditFn({

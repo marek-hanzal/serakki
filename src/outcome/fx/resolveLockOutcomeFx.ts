@@ -9,7 +9,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { LineSelection } from "~/production-line/type/LineSelection";
 
@@ -41,9 +40,9 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 			reason: "missing-line-selection",
 		});
 	const runtime = yield* readRuntimeFx();
-	const conditions = readOutcomeConditionsFn(outcome);
+
 	if (
-		conditions !== undefined &&
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			definitions,
 			origin,
@@ -51,8 +50,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 			subject,
 			contextRuntime,
 			runtime,
-			allow: conditions.enable,
-			veto: conditions.disable,
+			conditionUid: outcome.available,
 		})).active
 	)
 		return undefined;
@@ -70,6 +68,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		unlockEvaluation.config ===
 			Option.getOrUndefined(yield* Effect.serviceOption(GameConfigFx));
 	if (
+		outcome.unlock !== undefined &&
 		!alreadyEvaluated &&
 		(yield* evaluateConditionFx({
 			definitions,

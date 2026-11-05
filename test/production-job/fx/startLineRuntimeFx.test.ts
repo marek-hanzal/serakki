@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -40,7 +40,7 @@ describe("startLineRuntimeFx", () => {
 			items: {
 				...base.items,
 				forge: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.forge,
 					production: {
 						...production,

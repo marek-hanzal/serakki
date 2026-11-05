@@ -21,7 +21,7 @@ import {
 it("preserves independent Reaction locks across rearming and waits on unavailable locked Lines", () => {
 	const config = configFn({
 		a: [
-			lockFn("condition:never"),
+			lockFn("condition:nighttime"),
 			count,
 		],
 	});
@@ -95,7 +95,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 	const config = configFn({
 		b: [
 			count,
-			lockFn("condition:never"),
+			lockFn("condition:nighttime"),
 			spawnFn("output:a", 14),
 		],
 	});
@@ -104,7 +104,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 	config.items.source.reactions = [
 		{
 			...config.items.source.reactions![0],
-			conditionUid: "condition:always",
+			conditionUid: "condition:daytime",
 		},
 	];
 	Effect.runSync(
@@ -138,7 +138,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 			expect(Object.values(retried.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
 				{
 					lineUid: "b",
-					unlockConditionUid: "condition:never",
+					unlockConditionUid: "condition:nighttime",
 				},
 			]);
 		}).pipe(

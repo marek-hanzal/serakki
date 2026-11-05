@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -60,13 +57,12 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "workshop",
 			}),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:workshop:build",
 					title: "Build",
 					description: "Build something.",
@@ -94,21 +90,19 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "water",
 			}),
 			lines: [],
 		},
 		stone: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "stone",
 			}),

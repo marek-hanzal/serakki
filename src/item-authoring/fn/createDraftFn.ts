@@ -1,4 +1,3 @@
-import { createConstantConditionDefinitionsFn } from "~/condition/fn/createConstantConditionDefinitionsFn";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -19,7 +18,7 @@ export const createDraftFn = ({
 			? materials[0]
 			: materials.find(({ artworkUid }) => artworkUid === sourceArtworkUid);
 	return {
-		...createConstantConditionDefinitionsFn(),
+		conditions: [],
 		uid,
 		title: "",
 		ui: "simple-production",

@@ -9,7 +9,7 @@ import { resolveOrderOutcomeFx } from "~/outcome/fx/resolveOrderOutcomeFx";
 import { applyOrderOutcomeFx } from "~/outcome/fx/applyOrderOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import {
 	configFn,
 	prepareFx,
@@ -46,7 +46,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			},
 		],
 	});
-	config.items.forge.lines[0]!.enable = "condition:coins";
+	config.items.forge.lines[0]!.available = "condition:coins";
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();
@@ -57,7 +57,6 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 				target: order.target,
 				operation: "subtract",
 				amount: 2,
-				...constantOutcomeConditions,
 			} as const;
 			const accepted = yield* attemptFx(config, before, [
 				reduction,

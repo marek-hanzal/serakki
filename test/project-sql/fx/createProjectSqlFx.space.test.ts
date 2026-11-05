@@ -26,7 +26,7 @@ it("joins Space Lines, local logic and candidate uses without rebinding equal It
 				query: `SELECT l.owner_id,l.item_uid,l.owner_space_uid,l.uid,c.title AS gate,u.use_type,u.runtime_ms,u.is_default,u.weight,
 		 (SELECT count(*) FROM line_inputs i WHERE i.line_uid=l.uid AND i.owner_id=l.owner_id) AS inputs,
 		 (SELECT count(*) FROM outcomes o WHERE o.operation_id=u.operation_id AND o.owner_id=l.owner_id) AS outcomes
-		 FROM lines l JOIN conditions c ON c.owner_id=l.owner_id AND c.uid=l.enable_condition_uid
+		 FROM lines l JOIN conditions c ON c.owner_id=l.owner_id AND c.uid=l.available_condition_uid
 		 JOIN line_uses u ON u.owner_id=l.owner_id AND u.line_uid=l.uid WHERE l.owner_id='space:T' ORDER BY u.use_type`,
 				params: [],
 			}),

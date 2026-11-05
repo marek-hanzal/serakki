@@ -1,9 +1,5 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -18,7 +14,7 @@ import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 const itemFn = (uid: string) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid,
 	progress: "default",
 	title: uid,
@@ -134,7 +130,7 @@ export const inventoryTestConfigFn = () =>
 		items: {
 			token: itemFn("token"),
 			warehouse: {
-				...constantConditions,
+				...timeConditions,
 				...itemFn("warehouse"),
 				interactions: [
 					{
@@ -154,7 +150,6 @@ export const inventoryTestConfigFn = () =>
 				lines: [
 					...[
 						{
-							...constantLineConditions,
 							uid: "enter",
 							title: "Enter",
 							description: "Enter",
@@ -164,7 +159,6 @@ export const inventoryTestConfigFn = () =>
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
@@ -175,7 +169,6 @@ export const inventoryTestConfigFn = () =>
 															type: "inventory",
 															spaceUid: "room",
 														},
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -188,8 +181,6 @@ export const inventoryTestConfigFn = () =>
 					{
 						uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -197,8 +188,6 @@ export const inventoryTestConfigFn = () =>
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -214,8 +203,6 @@ export const inventoryTestConfigFn = () =>
 														},
 														owner: "interaction-target",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -234,14 +221,12 @@ export const inventoryTestConfigFn = () =>
 							runtimeMs: 0,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			upgrade: {
-				...constantConditions,
+				...timeConditions,
 				...itemFn("upgrade"),
 				interactions: [
 					{
@@ -269,8 +254,6 @@ export const inventoryTestConfigFn = () =>
 					{
 						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -278,8 +261,6 @@ export const inventoryTestConfigFn = () =>
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -287,8 +268,6 @@ export const inventoryTestConfigFn = () =>
 												{
 													type: "replace",
 													itemUid: "warehouse",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -300,8 +279,6 @@ export const inventoryTestConfigFn = () =>
 					{
 						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -309,16 +286,12 @@ export const inventoryTestConfigFn = () =>
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

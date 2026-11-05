@@ -6,6 +6,7 @@ import { QuerySchema } from "~/item-query/schema/QuerySchema";
 export const OrderOutcomeSchema = z
 	.object({
 		type: z.literal("order"),
+		available: IdSchema.optional(),
 		target: z.discriminatedUnion("type", [
 			z
 				.object({

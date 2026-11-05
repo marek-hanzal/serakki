@@ -46,8 +46,8 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 }: evaluateLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
 		definitions,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
+
 		origin: conditionOrigin ?? origin,
 		subjectItemId: ownerItemId,
 		runtime: conditionRuntime ?? runtime,

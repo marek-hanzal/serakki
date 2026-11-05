@@ -1,9 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -29,7 +26,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 	};
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:fixture:0:enable",
 				title: "enable gate",
@@ -62,38 +59,36 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 
 				...localLogic,
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "result",
 
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "blocked",
 						title: "Blocked",
 						description: "Blocked work",
 						input: [
 							material,
 						],
-						enable:
+						available:
 							blocker === "rule"
 								? "condition:fixture:fixture:0:enable"
-								: constantLineConditions.enable,
+								: "condition:daytime",
 					},
 					{
-						...constantLineConditions,
 						uid: "ready",
 						title: "Ready",
 						description: "Ready work",
@@ -109,8 +104,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							runtimeMs: 1_000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "ready",
@@ -118,8 +111,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							runtimeMs: 1_000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

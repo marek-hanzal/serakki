@@ -54,17 +54,12 @@ export const ProductionBindingDetail = ({
 						value={production.ui === "simple" ? "Simple" : "Default"}
 					/>
 					<Fact
-						label="Show"
+						label="Visible"
 						value={
-							item.conditions.find(({ uid }) => uid === production.show)?.title ??
-							"Condition not found."
-						}
-					/>
-					<Fact
-						label="Hide"
-						value={
-							item.conditions.find(({ uid }) => uid === production.hide)?.title ??
-							"Condition not found."
+							production.visible === undefined
+								? "Always"
+								: (item.conditions.find(({ uid }) => uid === production.visible)
+										?.title ?? "Condition not found.")
 						}
 					/>
 				</FactList>

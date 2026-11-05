@@ -4,13 +4,13 @@
 
 ## Build a requirement
 
-1. Open a Condition where it is used, such as a Line’s **Enable**. Choose **Create condition** and name it.
+1. Open a Condition where it is used, such as a Line’s **Available**. Choose **Create condition** and name it.
 2. Open **View rule groups**, choose **Create rule group**, and name one alternative.
 3. Open **View rules** and choose **Create rule**. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
 4. Add more groups when **any one complete alternative** may pass: this is **OR**.
 5. The new Condition is already assigned to that field. **Save** the Item.
 
-Choose **Must not be met** to require the opposite. Use **Hint for true / Hint for false** to explain what the check found to the player.
+Choose **Must not be met** to require the opposite. Use the optional **Hint** to explain why this requirement blocks progress.
 
 Space fields use the same panel flow. Conditions stay in the owning Item or Space’s central registry; editing a Condition updates every place that uses it. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
 
@@ -25,7 +25,7 @@ Space fields use the same panel flow. Conditions stay in the owning Item or Spac
 | No | Yes | No | Yes |
 | No | No | No | Yes |
 
-Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating each Rule inside an ordinary group means `(NOT A) AND (NOT B)`, which requires both to fail. Hints still describe the observed primitive before either negation.
+Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating each Rule inside an ordinary group means `(NOT A) AND (NOT B)`, which requires both to fail. The selected blocking Rule keeps its single authored Hint through either negation.
 
 ## Choose the fact
 
@@ -36,7 +36,6 @@ Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating ea
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
 | **Counter Value — Self / Item** | Enough charge, health, or another value. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
-| **Fixed result** | Always or Never. |
 
 ## Choose the search area
 

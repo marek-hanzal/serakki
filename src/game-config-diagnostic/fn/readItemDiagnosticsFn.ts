@@ -158,7 +158,6 @@ const readPaymentOverlapFn = (
 const readPaymentDependenciesFn = (
 	item: ItemSchema.Type,
 	input: CounterInputSchema.Type,
-	gate: "enable" | "disable",
 	condition: ConditionSchema.Type,
 ) => {
 	const sources = new Map<string, readItemDiagnosticsFn.Source>();
@@ -167,8 +166,8 @@ const readPaymentDependenciesFn = (
 	for (const [ruleSetIndex, ruleSet] of condition.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 			if (rule.type !== "counter") continue;
-			// A decrease can falsify a minimum or satisfy a maximum. Negations and veto reverse that direction.
-			const needsMinimum = (gate === "enable") !== (ruleSet.not !== rule.not);
+			// A decrease can falsify a minimum or satisfy a maximum. Negations reverse that direction.
+			const needsMinimum = ruleSet.not === rule.not;
 			if ((needsMinimum ? rule.min : rule.max) === undefined) continue;
 			const overlap = readPaymentOverlapFn(item.uid, input, rule);
 			if (overlap === undefined) continue;
@@ -215,14 +214,12 @@ const readPaymentFindingsFn = (
 			const counterItem = config.itemById.get(payer.itemUid);
 			const counter = counterItem?.counters?.find(({ uid }) => uid === input.counterUid);
 			if (counterItem === undefined || counter === undefined) continue;
-			for (const gate of [
-				"enable",
-				"disable",
-			] as const) {
+			if (line.available !== undefined) {
+				const gate = "available";
 				const conditionIndex = item.conditions.findIndex(({ uid }) => uid === line[gate]);
 				const condition = item.conditions[conditionIndex];
 				if (condition === undefined) continue;
-				const dependencies = readPaymentDependenciesFn(item, input, gate, condition);
+				const dependencies = readPaymentDependenciesFn(item, input, condition);
 				if (dependencies.sources.length === 0) continue;
 				findings.push({
 					id: readFindingIdFn(
@@ -235,8 +232,8 @@ const readPaymentFindingsFn = (
 					code: "production:payment-live-gate",
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					title: "Paid Counter also controls continuation",
-					detail: `Production ${production.uid} uses Line ${line.title} and pays ${input.cost} ${counter.title} from ${counterItem.title} at start. Its live ${gate === "enable" ? "Enable" : "Disable"} Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
-					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${condition.title} combines RuleSets with OR; Rules use AND, with occurrence NOT and the Disable veto preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
+					detail: `Production ${production.uid} uses Line ${line.title} and pays ${input.cost} ${counter.title} from ${counterItem.title} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
+					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${condition.title} combines RuleSets with OR; Rules use AND, with occurrence and group NOT preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
 					recommendation:
 						"If this gate only checks affordability, remove the redundant balance requirement through normal Line/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
 					sources: [
@@ -266,7 +263,7 @@ const readPaymentFindingsFn = (
 						readSourceFn(
 							item,
 							"lines",
-							`Line ${gate === "enable" ? "Enable" : "Disable"} binding`,
+							`Line Available binding`,
 							[
 								"lines",
 								lineIndex,

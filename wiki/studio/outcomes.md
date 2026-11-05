@@ -1,6 +1,6 @@
 # Outcomes
 
-**An Outcome is one change made by an action.** Choose **Direct outcomes** inside a Line’s **Outcomes**, then add the changes in order. In **Create outcome**, choose **Outcome** for a direct change or **Conditional outcome** when you need Enable / Disable, then choose its operation. Choose **Rolls** for chance-based groups or **Weighted sets** for alternatives.
+**An Outcome is one change made by an action.** Choose **Direct outcomes** inside a Line’s **Outcomes**, then add the changes in order. In **Create outcome**, choose the operation directly. Its optional **Available** field selects a Condition that must pass. Choose **Rolls** for chance-based groups or **Weighted sets** for alternatives.
 
 ## Change Items
 
@@ -49,7 +49,7 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 
 ## Keep a Line selected
 
-**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. The Line’s own Conditions and Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
+**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The Line’s own Available Condition and Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
 
 Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
 
@@ -65,7 +65,7 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 - Add Outcomes in the order they should run.
 - Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
 - Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
-- Rolls and weighted sets retain their **Enable / Disable** Conditions. A result has those controls only when created as a **Conditional outcome**; Disable wins. **Outcome** runs directly, subject to its normal placement and context requirements. The editor keeps the variant chosen at creation.
+- Lines, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, but returning unused ingredients and reserved tools still needs space.
 
@@ -73,6 +73,6 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 
 ## Simplify existing Items
 
-Use **Optimize** above the Items grid to simplify outcomes throughout this project’s Item catalogue, including Items hidden by search. It preserves gameplay and identities while removing unnecessary guaranteed Rolls, selection wrappers and wholly constant neutral result Conditions. The result reports how many Items changed; repeating it leaves optimized Items alone.
+Use **Optimize** above the Items grid to simplify outcomes throughout this project’s Item catalogue, including Items hidden by search. It preserves gameplay and identities while removing unnecessary guaranteed Rolls and selection wrappers. The result reports how many Items changed; repeating it leaves optimized Items alone.
 
 Build also applies these simplifications to its output, including Space Lines. Your authored project remains unchanged until you use Optimize.

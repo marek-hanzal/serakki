@@ -44,39 +44,35 @@ Schemas: `InteractionSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `L
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const carryIntoBag = {
   uid: carryIntoBagLineUid, title: 'Carry into bag', input: [],
-  enable: alwaysConditionUid, disable: neverConditionUid,
   outcome: { type: 'sequence', outcome: [
-    { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' }, enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' } }
   ] }
 };
 const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
 const enterBag = {
   uid: 'line:open-bag', title: 'Open bag',
-  enable: alwaysConditionUid, disable: neverConditionUid,
   input: [],
   outcome: { type: 'sequence', outcome: [
-    { type: 'space', space: destination, enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'space', space: destination }
   ] }
 };
 const carryOutside = {
   ...carryIntoBag, uid: carryOutsideLineUid, title: 'Carry outside',
   outcome: { type: 'sequence', outcome: [
-    { type: 'item', subject: 'self', placement: 'drop', destination: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'item', subject: 'self', placement: 'drop', destination: 'previous' }
   ] }
 };
 const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
 const leaveBag = {
   uid: 'line:look-outside', title: 'Look outside',
-  enable: alwaysConditionUid, disable: neverConditionUid,
   input: [],
   outcome: { type: 'sequence', outcome: [
-    { type: 'space', space: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'space', space: 'previous' }
   ] }
 };
 const enterBagProduction = {
   uid: openBagProductionUid, lineUid: enterBag.uid,
-  runtimeMs: 0, default: true, ui: 'simple',
-  show: alwaysConditionUid, hide: neverConditionUid
+  runtimeMs: 0, default: true, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,

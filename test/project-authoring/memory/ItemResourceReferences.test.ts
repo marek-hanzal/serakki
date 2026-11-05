@@ -157,7 +157,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 							scale: 0.8,
 							alternatives: [
 								{
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 									materialUid: material.uid,
 								},
 							],

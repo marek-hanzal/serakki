@@ -63,7 +63,7 @@ const config = GameConfigSchema.parse({
 					...originalLine,
 					uid: "line:disabled",
 					input: [],
-					disable: "condition:always",
+					available: "condition:nighttime",
 				},
 			],
 			production: {
@@ -75,8 +75,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "production:second",
@@ -84,8 +82,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "production:hidden",
@@ -93,8 +89,7 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:always",
+						visible: "condition:nighttime",
 					},
 					{
 						uid: "production:disabled",
@@ -102,8 +97,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

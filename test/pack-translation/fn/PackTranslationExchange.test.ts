@@ -329,8 +329,7 @@ describe("Serapack translation exchange", () => {
 										...ruleSet,
 										rules: ruleSet.rules.map((rule) => ({
 											...rule,
-											hintTrue: "Changed hint",
-											hintFalse: "Changed hint",
+											hint: "Changed hint",
 										})),
 									}
 								: ruleSet,

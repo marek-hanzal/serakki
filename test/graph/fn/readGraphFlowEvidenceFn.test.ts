@@ -1,8 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -16,7 +13,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 				{
 					owner: itemFn("owner", {
 						conditions: [
-							...constantConditions.conditions,
+							...timeConditions.conditions,
 							...[
 								{
 									uid: "set-guard",
@@ -35,13 +32,14 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								ruleSets: [
 									{
 										uid: `ruleset:${condition.uid}`,
-										title: "Never",
+										title: "Nighttime",
 										not: false,
 										rules: [
 											{
-												type: "constant",
-												value: false,
-												not: false,
+												type: "time",
+												min: 600,
+												max: 900,
+												not: true,
 											},
 										],
 									},
@@ -51,7 +49,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 
 						lines: [
 							lineFn("digest", {
-								enable: "condition:never",
+								available: "condition:nighttime",
 								input: [
 									{
 										type: "materials",
@@ -66,8 +64,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 										{
 											type: "roll",
 											weight: 7,
-											...constantOutcomeConditions,
-											enable: "set-guard",
+											available: "set-guard",
 											roll: [
 												{
 													chance: 0,
@@ -84,8 +81,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 																min: 1,
 																max: 2,
 															},
-															...constantOutcomeConditions,
-															disable: "leaf-veto",
+															available: "leaf-veto",
 														},
 													],
 												},
@@ -93,7 +89,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 										},
 										{
 											...outputFn("other").sets[0],
-											disable: "unrelated-guard",
+											available: "unrelated-guard",
 										},
 									],
 								},
@@ -137,12 +133,12 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:input",
 	]);
 	expect(text).toContain(
-		"enable Condition: Never [" +
+		"Available Condition: Nighttime [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
 					ownerItemUid: "owner",
-					uid: "condition:never",
+					uid: "condition:nighttime",
 				}),
 			) +
 			"]" +
@@ -150,7 +146,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 	);
 	expect(text).toContain("input [item:input]; distance=close; ×2; mode=reserve");
 	expect(text).toContain(
-		"Output set 1 enable Condition: Set guard [" +
+		"Output set 1 available Condition: Set guard [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
@@ -162,24 +158,13 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			"",
 	);
 	expect(text).toContain("Output set 1/2; relative weight=7");
-	expect(text).toContain(
-		"Output set 1 disable Condition: Never [" +
-			JSON.stringify(
-				readGraphLogicIdFn({
-					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "condition:never",
-				}),
-			) +
-			"]" +
-			"",
-	);
+
 	expect(text).toContain("Roll 1/1: chance=0; outcome 1/1");
 	expect(text).toContain(
 		'Output: result [item:result] ×1–2; placement=drop; destination={"type":"space","spaceUid":"room-7"}',
 	);
 	expect(text).toContain(
-		"Selected outcome disable Condition: Leaf veto [" +
+		"Selected outcome available Condition: Leaf veto [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",

@@ -1,6 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { Effect } from "effect";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -12,7 +12,6 @@ export const drop = tableFn([
 		subject: "self",
 		placement: "drop",
 		destination: "previous",
-		...constantOutcomeConditions,
 	},
 ]);
 

@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -25,7 +21,6 @@ const guaranteedOutput = (itemId: string) => ({
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -39,7 +34,6 @@ const guaranteedOutput = (itemId: string) => ({
 								max: 1,
 							},
 							placement: "drop" as const,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -89,21 +83,21 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		log: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "log",
 			}),
 			lines: [],
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),
 			lines: [],
 		},
 		interactionSource: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "interactionSource",
 			}),
@@ -128,8 +122,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -137,16 +129,12 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -158,20 +146,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			],
 		},
 		interactionTarget: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "interactionTarget",
 			}),
 			lines: [],
 		},
 		worker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "worker",
 			}),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:worker:run",
 					title: "Run",
 					description: "Produces one log.",
@@ -188,20 +175,17 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		temporary: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "temporary",
 			}),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "expiry:temporary",
 					title: "Expiry",
 					description: "Expiry",
@@ -215,7 +199,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 								outcome: [
 									{
 										type: "remove",
-										...constantOutcomeConditions,
 									},
 									...roll.outcome,
 								],

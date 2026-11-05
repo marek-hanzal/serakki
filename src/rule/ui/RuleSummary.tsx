@@ -213,14 +213,6 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
-				type: "constant",
-			},
-			({ value }) => [
-				valueFn(value ? "TRUE" : "FALSE"),
-			],
-		)
-		.with(
-			{
 				type: "pattern",
 			},
 			({ cells }) => [

@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
@@ -25,7 +22,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 		sets: [
 			{
 				type: "roll",
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -33,7 +29,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 							{
 								type: "space",
 								space,
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -45,7 +40,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 		...studioTestConfig,
 		items: {
 			A: {
-				...constantConditions,
+				...timeConditions,
 				...createProducerItem({
 					id: "A",
 				}),
@@ -58,8 +53,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -94,8 +87,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 						{
 							uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -103,8 +94,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -121,8 +110,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 																		owner: "interaction-target" as const,
 																	}
 																: space,
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -134,8 +121,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 						{
 							uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
 							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: outcome,
 						},
@@ -228,7 +213,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		...target,
 		uid: "B",
 		title: "Referrer",
-		conditions: constantConditions.conditions,
+		conditions: timeConditions.conditions,
 		lines: [
 			createLine({
 				uid: "line:B",
@@ -238,7 +223,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -249,7 +233,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 												type: "space",
 												spaceUid: "A",
 											},
-											...constantOutcomeConditions,
 										},
 									],
 								},

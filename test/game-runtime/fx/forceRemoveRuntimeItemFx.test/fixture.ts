@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -36,7 +36,7 @@ export const fixtureFn = (width = 2) => {
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
 				lines: [
 					base.items.forge.lines[0],
@@ -97,15 +97,15 @@ export const fixtureFn = (width = 2) => {
 				},
 			},
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 			},
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.water,
 			},
 			holder: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
 				uid: "holder",
 				lines: base.items.forge.lines,

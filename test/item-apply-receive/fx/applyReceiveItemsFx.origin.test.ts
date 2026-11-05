@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -96,8 +95,6 @@ describe("interaction interaction origin", () => {
 					{
 						uid: "interaction-line:699d61617eb609a046e2ddf5:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -114,8 +111,6 @@ describe("interaction interaction origin", () => {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -126,8 +121,6 @@ describe("interaction interaction origin", () => {
 					{
 						uid: "interaction-line:699d61617eb609a046e2ddf5:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -135,16 +128,12 @@ describe("interaction interaction origin", () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -209,8 +198,6 @@ describe("interaction interaction origin", () => {
 					{
 						uid: "interaction-line:5ec78399d07dbea380a721ae:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -218,16 +205,12 @@ describe("interaction interaction origin", () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -239,8 +222,6 @@ describe("interaction interaction origin", () => {
 					{
 						uid: "interaction-line:5ec78399d07dbea380a721ae:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -253,8 +234,6 @@ describe("interaction interaction origin", () => {
 											{
 												type: "replace",
 												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -282,13 +261,10 @@ describe("interaction interaction origin", () => {
 
 	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
 		const outcome = guaranteedInteractionOutput();
-		outcome.sets[0].enable = "condition:target-at-origin";
+		outcome.sets[0].available = "condition:target-at-origin";
 		const leaf = readOutcomeRollsFn(outcome.sets[0])[0].outcome[0];
-		const gates = readOutcomeConditionsFn(leaf);
-		if (gates === undefined) throw new Error("Expected conditional fixture outcome.");
 		Object.assign(leaf, {
-			...gates,
-			enable: "condition:target-at-origin",
+			available: "condition:target-at-origin",
 		});
 		const rule = {
 			rule: {
@@ -315,8 +291,6 @@ describe("interaction interaction origin", () => {
 				{
 					uid: "interaction-line:8304509f9a82f34ed913489a:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
@@ -331,8 +305,6 @@ describe("interaction interaction origin", () => {
 											type: "item",
 											subject: "self",
 											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -343,8 +315,6 @@ describe("interaction interaction origin", () => {
 				{
 					uid: "interaction-line:8304509f9a82f34ed913489a:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -352,16 +322,12 @@ describe("interaction interaction origin", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

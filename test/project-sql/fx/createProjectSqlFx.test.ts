@@ -8,10 +8,7 @@ import {
 	lineFn,
 	outputFn,
 } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
-import {
-	constantConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
 	const config = prepareGameConfigFn(
@@ -21,7 +18,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					{
 						uid: "edge",
 						title: "Warm up",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "shared",
@@ -45,7 +42,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							{
 								uid: "wind",
 								title: "Wind",
-								conditionUid: "condition:always",
+								conditionUid: "condition:daytime",
 								modifier: {
 									type: "counter-adjustment",
 									bound: "max",
@@ -55,10 +52,10 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						],
 					},
 				],
-				conditions: constantConditions.conditions.map((condition) => ({
+				conditions: timeConditions.conditions.map((condition) => ({
 					...condition,
 					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:always"
+						set.uid === "ruleset:daytime"
 							? {
 									...set,
 									rules: [
@@ -88,6 +85,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				})),
 				lines: [
 					lineFn("shared", {
+						available: "condition:daytime",
 						input: [
 							{
 								type: "counter",
@@ -116,19 +114,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						outcome: outputFn("B"),
 					}),
 					lineFn("unused", {
+						available: "condition:daytime",
 						outcome: outputFn("B"),
 					}),
 				],
 				production: {
 					lines: [
 						{
-							...constantProductionConditions,
 							uid: "energy",
 							influences: [
 								{
 									uid: "wind",
 									title: "Wind duration",
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 									modifier: {
 										type: "duration-multiplier",
 										multiplier: 0.5,
@@ -139,7 +137,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							runtimeMs: 100,
 						},
 						{
-							...constantProductionConditions,
 							uid: "second",
 							lineUid: "shared",
 							runtimeMs: 200,
@@ -149,13 +146,15 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			}),
 			B: itemFn("B", {
 				lines: [
-					lineFn("b-reaction"),
+					lineFn("b-reaction", {
+						available: "condition:daytime",
+					}),
 				],
 				reactions: [
 					{
 						uid: "edge",
 						title: "Cool down",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "b-reaction",
@@ -172,17 +171,18 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						max: 5,
 					},
 				],
-				conditions: constantConditions.conditions.map((condition) => ({
+				conditions: timeConditions.conditions.map((condition) => ({
 					...condition,
 					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:always"
+						set.uid === "ruleset:daytime"
 							? {
 									...set,
 									rules: [
 										{
-											type: "constant",
-											value: false,
-											not: false,
+											type: "time",
+											min: 600,
+											max: 900,
+											not: true,
 										},
 									],
 								}
@@ -227,7 +227,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
-			(SELECT count(*) FROM lines l JOIN conditions c ON c.owner_item_uid=l.item_uid AND c.uid=l.enable_condition_uid) AS qualified_gates,
+			(SELECT count(*) FROM lines l JOIN conditions c ON c.owner_item_uid=l.item_uid AND c.uid=l.available_condition_uid) AS qualified_gates,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
@@ -262,13 +262,13 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT owner_item_uid,json_extract(json,'$.rules[0].value') AS value,source_json FROM rule_sets WHERE uid='ruleset:always' ORDER BY owner_item_uid",
+				query: "SELECT owner_item_uid,json_extract(json,'$.rules[0].not') AS negated,source_json FROM rule_sets WHERE uid='ruleset:daytime' ORDER BY owner_item_uid",
 			}),
 		);
 		expect(scoped.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
 				owner_item_uid: "A",
-				value: 1,
+				negated: 0,
 				source_json: JSON.stringify([
 					"items",
 					"A",
@@ -280,7 +280,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			},
 			{
 				owner_item_uid: "B",
-				value: 0,
+				negated: 1,
 				source_json: JSON.stringify([
 					"items",
 					"B",
@@ -387,7 +387,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				uid: "edge",
 				title: "Warm up",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "shared",
 				source_uid: "edge",
 				runtime_ms: null,
@@ -407,7 +407,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				uid: "edge",
 				title: "Warm up",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "unused",
 				source_uid: "edge",
 				runtime_ms: null,
@@ -427,7 +427,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "B",
 				uid: "edge",
 				title: "Cool down",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "b-reaction",
 				source_uid: "edge",
 				runtime_ms: null,

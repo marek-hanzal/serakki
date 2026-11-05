@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -18,15 +17,11 @@ import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/Diagn
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
-import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
 
@@ -202,49 +197,40 @@ const validateLineReferencesFn = ({
 	}
 	return [
 		...inputDiagnostics,
-		...LineConditionFields.flatMap((field) =>
-			item.conditions.some(({ uid }) => uid === line[field])
-				? []
-				: [
-						{
-							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [
-								...path,
-								field,
-							],
-							source,
-							message: `Line ${line.title} ${field} references missing Condition ${line[field]}.`,
-							reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-							referenceId: line[field],
-						} satisfies GameDiagnosticSchema.Type,
-					],
-		),
+		...validateConditionReferencesFn({
+			item,
+			available: line.available,
+			label: `Line ${line.title}`,
+			path,
+			source,
+		}),
 	];
 };
 
 const validateConditionReferencesFn = ({
 	label = "Outcome",
 	item,
-	gates,
+	available,
 	unlock,
 	path,
 	source,
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
-	gates: OutcomeConditionsSchema.Type | undefined;
+	available?: string;
 	unlock?: string;
 	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type =>
 	[
-		...(gates === undefined
+		...(available === undefined
 			? []
-			: OutcomeConditionFields.map((field) => ({
-					field,
-					uid: gates[field],
-				}))),
+			: [
+					{
+						field: "available",
+						uid: available,
+					},
+				]),
 		...(unlock === undefined
 			? []
 			: [
@@ -538,7 +524,7 @@ const validateOutcomeFn = ({
 		...diagnostics,
 		...validateConditionReferencesFn({
 			item,
-			gates: readOutcomeConditionsFn(drop),
+			available: drop.available,
 			unlock: drop.type === "lock" ? drop.unlock : undefined,
 			path,
 			source,
@@ -564,26 +550,24 @@ const validateOutcomeReferencesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
 	for (const [setIndex, set] of readOutcomeSetsFn(outcome).entries()) {
-		match(set)
-			.with(
-				{
-					enable: P.string,
-					disable: P.string,
-				},
-				(gates) =>
-					diagnostics.push(
-						...validateConditionReferencesFn({
-							item,
-							gates,
-							path: [
-								...path,
-								...readOutcomeSetSourceFn(outcome, setIndex),
-							],
-							source,
-						}),
-					),
-			)
-			.otherwise(() => undefined);
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				available: match(set)
+					.with(
+						{
+							available: P.string,
+						},
+						({ available }) => available,
+					)
+					.otherwise(() => undefined),
+				path: [
+					...path,
+					...readOutcomeSetSourceFn(outcome, setIndex),
+				],
+				source,
+			}),
+		);
 		for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries()) {
 			for (const [dropIndex, drop] of roll.outcome.entries()) {
 				diagnostics.push(
@@ -927,8 +911,11 @@ const validateItemLineUsesFn = ({
 		});
 	}
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
-		for (const field of ProductionConditionFields) {
-			if (item.conditions.some(({ uid }) => uid === production[field])) continue;
+		if (
+			production.visible !== undefined &&
+			!item.conditions.some(({ uid }) => uid === production.visible)
+		) {
+			const field = "visible";
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -1025,7 +1012,8 @@ const validateSpaceReferencesFn = ({
 			referenceId,
 			message: `Space ${space.title} references missing ${reference} ${referenceId}.`,
 		});
-	const conditionFn = (uid: string, relativePath: DiagnosticPathSchema.Type) => {
+	const conditionFn = (uid: string | undefined, relativePath: DiagnosticPathSchema.Type) => {
+		if (uid === undefined) return;
 		if (!space.conditions.some((entry) => entry.uid === uid))
 			missingFn(DiagnosticRecordEntityEnumSchema.enum.Condition, uid, relativePath);
 	};
@@ -1171,12 +1159,11 @@ const validateSpaceReferencesFn = ({
 			"lines",
 			lineIndex,
 		];
-		for (const field of LineConditionFields)
-			conditionFn(line[field], [
-				"lines",
-				lineIndex,
-				field,
-			]);
+		conditionFn(line.available, [
+			"lines",
+			lineIndex,
+			"available",
+		]);
 		for (const [inputIndex, input] of line.input.entries()) {
 			const inputPath = [
 				...linePath,

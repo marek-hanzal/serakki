@@ -192,7 +192,7 @@ describe("active-job pinned snapshot resolution", () => {
 					lines: [
 						{
 							...line,
-							enable: "condition:never",
+							available: "condition:nighttime",
 						},
 					],
 				}),
@@ -246,7 +246,7 @@ describe("active-job pinned snapshot resolution", () => {
 						lines: [
 							{
 								...line,
-								enable: enable ? "condition:always" : "condition:never",
+								available: enable ? "condition:daytime" : "condition:nighttime",
 							},
 						],
 					}),

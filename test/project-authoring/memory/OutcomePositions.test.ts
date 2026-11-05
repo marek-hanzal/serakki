@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -23,7 +22,6 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -44,7 +42,6 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 												x: 1,
 												y: 1,
 											},
-											...constantOutcomeConditions,
 										},
 									],
 								},

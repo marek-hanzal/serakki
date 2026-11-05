@@ -83,7 +83,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 					resolution,
 				}),
 			);
-			canEnqueue = resolution.run.show && Result.isSuccess(conditions);
+			canEnqueue = resolution.run.visible && Result.isSuccess(conditions);
 		}
 		return {
 			kind: "enqueue-default-line" as const,

@@ -6,7 +6,6 @@ import { Effect } from "effect";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import { match } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -34,14 +33,14 @@ export const resolveSpaceOutcomeFx = Effect.fnUntraced(function* ({
 	readonly subject?: RuntimeItemSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
-	const conditions = readOutcomeConditionsFn(outcome);
+
 	if (
-		conditions !== undefined &&
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			definitions,
 			origin,
-			allow: conditions.enable,
-			veto: conditions.disable,
+			conditionUid: outcome.available,
+
 			runtime,
 			subjectItemId: ownerItemId,
 

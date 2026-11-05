@@ -9,9 +9,8 @@ import {
 import { act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
@@ -51,11 +50,11 @@ vi.mock("~/production-authoring/ui/OutcomeFields", () => ({
 			"button",
 			{
 				"data-ui": "SequenceLeafEditor",
-				"data-disable": readOutcomeConditionsFn(value)?.disable,
+				"data-available": value.available,
 				onClick: () =>
 					onChangeFn({
 						...value,
-						disable: "condition:updated",
+						available: "condition:updated",
 					}),
 			},
 			value.type,
@@ -76,14 +75,12 @@ it.each([
 				{
 					type: "time",
 					time: 60,
-					enable: "condition:true",
-					disable: "condition:first",
+					available: "condition:first",
 				},
 				{
 					type: "time",
 					time: 120,
-					enable: "condition:true",
-					disable: "condition:second",
+					available: "condition:second",
 				},
 			],
 		};
@@ -96,8 +93,7 @@ it.each([
 							{
 								...sequence,
 								weight: 3,
-								enable: "condition:set-enable",
-								disable: "condition:set-disable",
+								available: "condition:set-enable",
 							},
 						],
 					};
@@ -112,7 +108,7 @@ it.each([
 						value={{
 							definitions: {
 								uid: "author",
-								conditions: constantConditions.conditions,
+								conditions: timeConditions.conditions,
 							},
 							values: value ?? {},
 							validationIssues: [],
@@ -164,7 +160,7 @@ it.each([
 			const leaf = container.querySelector<HTMLButtonElement>(
 				'[data-ui="SequenceLeafEditor"]',
 			);
-			expect(leaf?.dataset.disable).toBe("condition:second");
+			expect(leaf?.dataset.available).toBe("condition:second");
 			expect(leaf?.closest<HTMLElement>('[data-ui="StudioFormPanel"]')?.dataset.uiDepth).toBe(
 				location === "root" ? "2" : "4",
 			);
@@ -177,9 +173,7 @@ it.each([
 				return group;
 			};
 			expect(latestSequenceFn().outcome[0]).toBe(sequence.outcome[0]);
-			expect(readOutcomeConditionsFn(latestSequenceFn().outcome[1])?.disable).toBe(
-				"condition:updated",
-			);
+			expect(latestSequenceFn().outcome[1].available).toBe("condition:updated");
 			const selected = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',
 			);
@@ -189,9 +183,7 @@ it.each([
 			if (up === undefined || up === null)
 				throw new Error("Missing selected Outcome reorder.");
 			await act(async () => up.click());
-			expect(readOutcomeConditionsFn(latestSequenceFn().outcome[0])?.disable).toBe(
-				"condition:updated",
-			);
+			expect(latestSequenceFn().outcome[0].available).toBe("condition:updated");
 			expect(latestSequenceFn().outcome[1]).toBe(sequence.outcome[0]);
 			const selectedAfter = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',
@@ -200,8 +192,7 @@ it.each([
 			if (location === "weighted") {
 				expect(latestSequenceFn()).toMatchObject({
 					weight: 3,
-					enable: "condition:set-enable",
-					disable: "condition:set-disable",
+					available: "condition:set-enable",
 				});
 			}
 		} finally {

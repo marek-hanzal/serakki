@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -61,20 +58,17 @@ export const queueConfig = prepareGameConfigFn(
 				},
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "timed",
 						title: "Timed",
 						input: [],
-						disable: "condition:fixture:fixture:0:disable",
+						available: "condition:timed-available",
 					},
 					{
-						...constantLineConditions,
 						uid: "instant",
 						title: "Instant",
 						input: [],
 					},
 					{
-						...constantLineConditions,
 						uid: "material",
 						title: "Material",
 						input: [
@@ -101,8 +95,6 @@ export const queueConfig = prepareGameConfigFn(
 							runtimeMs: 1000,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "instant",
@@ -110,8 +102,6 @@ export const queueConfig = prepareGameConfigFn(
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "material",
@@ -119,21 +109,31 @@ export const queueConfig = prepareGameConfigFn(
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
-				...constantConditions,
+				...timeConditions,
 				conditions: [
-					...constantConditions.conditions,
-					{
-						uid: "condition:fixture:fixture:0:disable",
-						title: "disable gate",
+					...timeConditions.conditions,
+					...[
+						{
+							uid: "condition:fixture:fixture:0:disable",
+							title: "Blocker present",
+							not: false,
+						},
+						{
+							uid: "condition:timed-available",
+							title: "No blocker",
+							not: true,
+						},
+					].map(({ uid, title, not }) => ({
+						uid,
+						title,
 						ruleSets: [
 							{
-								uid: "ruleset:fixture:fixture:0:disable",
-								title: "disable gate",
+								uid: `ruleset:${uid}`,
+								title,
+								not,
 								rules: [
 									{
 										type: "range",
@@ -148,16 +148,15 @@ export const queueConfig = prepareGameConfigFn(
 										not: false,
 									},
 								],
-								not: false,
 							},
 						],
-					},
+					})),
 				],
 			},
 			supply: {
 				ui: "simple-production",
 				trigger: "open",
-				...constantConditions,
+				...timeConditions,
 				uid: "supply",
 				progress: "default",
 				title: "Supply",
@@ -170,7 +169,7 @@ export const queueConfig = prepareGameConfigFn(
 			blocker: {
 				ui: "simple-production",
 				trigger: "open",
-				...constantConditions,
+				...timeConditions,
 				uid: "blocker",
 				progress: "default",
 				title: "Blocker",

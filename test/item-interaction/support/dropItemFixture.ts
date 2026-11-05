@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
@@ -47,7 +47,7 @@ export const configInput = {
 		water: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",
@@ -61,7 +61,7 @@ export const configInput = {
 		stone: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "stone",
 			progress: "default",
 			title: "Stone",
@@ -104,7 +104,7 @@ export const interactionConfig = GameConfigSchema.parse({
 	items: {
 		...configInput.items,
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...configInput.items.water,
 			interactions: [
 				{
@@ -126,8 +126,6 @@ export const interactionConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -135,16 +133,12 @@ export const interactionConfig = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

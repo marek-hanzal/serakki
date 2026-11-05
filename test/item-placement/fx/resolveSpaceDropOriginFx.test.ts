@@ -27,8 +27,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 			{
 				uid: "transport",
 				title: "Transport",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -36,8 +34,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -47,8 +43,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 											subject: "self",
 											placement: "drop",
 											destination: "previous",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},

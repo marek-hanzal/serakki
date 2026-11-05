@@ -1,11 +1,6 @@
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 const move = {
 	type: "move",
@@ -31,11 +26,11 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 			materialUid: "material",
 			scale: 1,
 		},
-		...constantConditions,
+		conditions: [],
 		lines: outcomes.map((outcome, index) => ({
 			uid: `line:${index}`,
 			title: `Line ${index}`,
-			...constantLineConditions,
+
 			input: [],
 			outcome,
 		})),
@@ -45,14 +40,13 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	const item = fixtureFn([
 		{
 			type: "roll",
-			...constantOutcomeConditions,
+
 			roll: [
 				{
 					chance: 1,
 					outcome: [
 						{
 							...move,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -61,7 +55,6 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 					outcome: [
 						{
 							...drop,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -73,18 +66,16 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					type: "roll",
 					weight: 3,
-					...constantOutcomeConditions,
+
 					roll: [
 						{
 							chance: 1,
 							outcome: [
 								{
 									...move,
-									...constantOutcomeConditions,
 								},
 								{
 									...drop,
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -93,14 +84,13 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					type: "roll",
 					weight: 7,
-					...constantOutcomeConditions,
+
 					roll: [
 						{
 							chance: 0,
 							outcome: [
 								{
 									...drop,
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -109,7 +99,6 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 							outcome: [
 								{
 									...move,
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -123,14 +112,13 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					type: "roll",
 					weight: 17,
-					...constantOutcomeConditions,
+
 					roll: [
 						{
 							chance: 0.5,
 							outcome: [
 								{
 									...drop,
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -155,7 +143,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					type: "sequence",
 					weight: 3,
-					...constantOutcomeConditions,
+
 					outcome: [
 						move,
 						drop,
@@ -164,7 +152,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				{
 					type: "roll",
 					weight: 7,
-					...constantOutcomeConditions,
+
 					roll: [
 						{
 							chance: 0,
@@ -184,7 +172,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 		},
 		{
 			type: "roll",
-			...constantOutcomeConditions,
+
 			roll: [
 				{
 					chance: 0.5,
@@ -203,20 +191,19 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	expect(optimizeItemFn(optimized)).toBe(optimized);
 });
 
-it("retains gates requiring dynamic preflight even when another alternative guarantees their boolean result", () => {
+it("retains authored availability and dynamic preflight on certain outcomes", () => {
 	const item = fixtureFn([
 		{
 			type: "roll",
-			enable: "mixed",
-			disable: constantOutcomeConditions.disable,
+			available: "mixed",
+
 			roll: [
 				{
 					chance: 1,
 					outcome: [
 						{
 							...move,
-							enable: "mixed",
-							disable: constantOutcomeConditions.disable,
+							available: "mixed",
 						},
 					],
 				},
@@ -228,13 +215,12 @@ it("retains gates requiring dynamic preflight even when another alternative guar
 				{
 					type: "sequence",
 					weight: 1,
-					enable: "mixed",
-					disable: constantOutcomeConditions.disable,
+					available: "mixed",
+
 					outcome: [
 						{
 							...move,
-							enable: "mixed",
-							disable: constantOutcomeConditions.disable,
+							available: "mixed",
 						},
 					],
 				},
@@ -251,8 +237,9 @@ it("retains gates requiring dynamic preflight even when another alternative guar
 				not: false,
 				rules: [
 					{
-						type: "constant",
-						value: true,
+						type: "time",
+						min: 0,
+						max: 360,
 						not: false,
 					},
 				],

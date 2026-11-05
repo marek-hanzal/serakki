@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -18,18 +14,17 @@ export const createTickFailureTestConfig = () => {
 		items: {
 			...base.items,
 			completionOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "completionOutput",
 				title: "Tick failure outcome",
 				description: "Removed after start by the test.",
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: [
 					{
-						...constantLineConditions,
 						...line,
 						input: [],
 						outcome: {
@@ -37,7 +32,6 @@ export const createTickFailureTestConfig = () => {
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -51,7 +45,6 @@ export const createTickFailureTestConfig = () => {
 														max: 1,
 													},
 													placement: "drop",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -70,8 +63,6 @@ export const createTickFailureTestConfig = () => {
 							runtimeMs: 200,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

@@ -151,10 +151,8 @@ it("combines scalar filters without treating missing fields as false and applies
 					kind: "operations",
 					filter: {
 						trigger: "manual",
-						showConditionUid: "condition:never",
-						enableConditionUid: "condition:always",
-						hideConditionUid: "condition:never",
-						disableConditionUid: "condition:never",
+						visibleConditionUid: "condition:nighttime",
+						availableConditionUid: "condition:daytime",
 						runtimeSeconds: {
 							gte: 2,
 							lte: 2,
@@ -314,7 +312,7 @@ it("combines scalar filters without treating missing fields as false and applies
 								kind: "operations",
 								filter: {
 									trigger: "manual",
-									showConditionUid: "condition:never",
+									visibleConditionUid: "condition:nighttime",
 								},
 								cursor: page.nextCursor,
 							}),

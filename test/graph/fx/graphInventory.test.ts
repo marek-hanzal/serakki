@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -23,7 +22,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -31,7 +29,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 												{
 													type: "space",
 													space,
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -63,8 +60,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						{
 							uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -72,8 +67,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -86,8 +79,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 															...space,
 															owner: "interaction-target" as const,
 														},
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -104,8 +95,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					{
 						uid: "interaction-line:b98c46884837e6d111a44184:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -113,8 +102,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -130,8 +117,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 														},
 														owner: "interaction-target",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

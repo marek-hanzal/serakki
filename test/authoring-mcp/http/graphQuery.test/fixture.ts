@@ -85,8 +85,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -94,8 +92,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -103,8 +99,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 												{
 													type: "replace",
 													itemUid: "paired",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -116,8 +110,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -125,16 +117,12 @@ export const createGraphDiscoveryFixtureFn = async () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -146,8 +134,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -155,8 +141,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -165,8 +149,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 													type: "item",
 													subject: "self",
 													placement: "drop",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -185,8 +167,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -221,8 +201,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -230,8 +208,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -239,8 +215,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 												{
 													type: "replace",
 													itemUid: "paired",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -252,8 +226,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -261,8 +233,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -271,8 +241,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 													type: "item",
 													subject: "self",
 													placement: "drop",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

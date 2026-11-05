@@ -28,7 +28,7 @@ describe("Clock schedule boundaries", () => {
 					...createLine({
 						uid: "b",
 					}),
-					enable: "condition:clock:permit",
+					available: "condition:clock:permit",
 				},
 			],
 			production: {
@@ -40,8 +40,6 @@ describe("Clock schedule boundaries", () => {
 						runtimeMs: 600,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -124,7 +122,7 @@ describe("Clock schedule boundaries", () => {
 							},
 						]),
 					}),
-					enable: "condition:clock:permit",
+					available: "condition:clock:permit",
 				},
 			],
 		});

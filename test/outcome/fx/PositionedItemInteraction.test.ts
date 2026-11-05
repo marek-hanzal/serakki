@@ -2,10 +2,7 @@ import {
 	secondReplacementBinding,
 	targetOutcomeBindingFn,
 } from "./PositionedItemInteraction.test/fixture";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -143,8 +140,6 @@ it("never interactions a newly placed identity with itself even when its selecto
 			{
 				uid: "interaction-line:bfa400232821d9b3c8606357:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -152,16 +147,12 @@ it("never interactions a newly placed identity with itself even when its selecto
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -173,8 +164,6 @@ it("never interactions a newly placed identity with itself even when its selecto
 			{
 				uid: "interaction-line:bfa400232821d9b3c8606357:target",
 				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -182,16 +171,12 @@ it("never interactions a newly placed identity with itself even when its selecto
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -319,7 +304,7 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 		items: {
 			...base.items,
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
 				interactions: [
 					{
@@ -340,8 +325,6 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 					{
 						uid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -349,8 +332,6 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -363,8 +344,6 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 														type: "space",
 														spaceUid: "room-2",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -478,7 +457,6 @@ it("does not resurrect later quantity identities destroyed by a nested Space res
 					type: "space-reset",
 					spaceUid: "empty",
 					targetSpaceUid: "remote",
-					...constantOutcomeConditions,
 				},
 			]),
 		),

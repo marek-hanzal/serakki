@@ -1,11 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
@@ -17,7 +13,6 @@ const outcome = (itemId: string, conditional = false) => ({
 		{
 			type: "roll",
 			weight: 1,
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1,
@@ -31,10 +26,7 @@ const outcome = (itemId: string, conditional = false) => ({
 								max: 1,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
-							enable: conditional
-								? "condition:blocker"
-								: constantOutcomeConditions.enable,
+							available: conditional ? "condition:blocker" : "condition:daytime",
 						},
 					],
 				},
@@ -49,7 +41,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const line = producer.lines[0];
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:blocker",
 				title: "Blocker present",
@@ -100,11 +92,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		items: {
 			...base.items,
 			temporaryPlain: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.temporaryPlain,
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "expiry:temporaryPlain",
 						title: "Expiry",
 						description: "Expiry",
@@ -125,11 +116,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...localLogic,
 			},
 			temporaryOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.temporaryOutput,
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "expiry:temporaryOutput",
 						title: "Expiry",
 						description: "Expiry",
@@ -150,7 +140,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...localLogic,
 			},
 			producer: {
-				...constantConditions,
+				...timeConditions,
 				...producer,
 				production: {
 					...producer.production!,
@@ -163,7 +153,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				},
 				lines: [
 					{
-						...constantLineConditions,
 						...line,
 						input: [],
 						outcome: path === "line" ? outcome("result", true) : undefined,
@@ -186,7 +175,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			for (const roll of readOutcomeRollsFn(set))
 				roll.outcome.unshift({
 					type: "remove",
-					...constantOutcomeConditions,
 				});
 	return config;
 };

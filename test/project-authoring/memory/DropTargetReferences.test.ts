@@ -7,17 +7,12 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 it("rejects dangling spawn targets on Save and protects remote target definitions from Force Delete", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const line = LineSchema.parse({
 		uid: "spawn",
 		title: "Spawn",
-		...constantLineConditions,
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -25,7 +20,6 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -47,7 +41,6 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 											itemUid: "receiver",
 										},
 									},
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -126,7 +119,6 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 				itemUid: "missing",
 			},
 		},
-		...constantOutcomeConditions,
 	};
 	await expect(
 		Effect.runPromise(

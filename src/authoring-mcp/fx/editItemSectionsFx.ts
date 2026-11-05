@@ -304,7 +304,7 @@ const applyOperationFn = (
 			{
 				operation: "bind-line",
 			},
-			({ lineUid, enable, disable }) =>
+			({ lineUid, available }) =>
 				item.lines.some((line) => line.uid === lineUid)
 					? {
 							success: true as const,
@@ -314,16 +314,7 @@ const applyOperationFn = (
 									line.uid === lineUid
 										? {
 												...line,
-												...(enable === undefined
-													? {}
-													: {
-															enable,
-														}),
-												...(disable === undefined
-													? {}
-													: {
-															disable,
-														}),
+												available: available ?? undefined,
 											}
 										: line,
 								),

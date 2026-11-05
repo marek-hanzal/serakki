@@ -14,7 +14,6 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
-import { createConstantConditionDefinitionsFn } from "~/condition/fn/createConstantConditionDefinitionsFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -70,7 +69,7 @@ export const useSpaceFormController = ({
 			board: [],
 			mask: [],
 			lines: [],
-			conditions: createConstantConditionDefinitionsFn().conditions,
+			conditions: [],
 		},
 	}));
 	const { canActFn } = useStudioFormNavigation({

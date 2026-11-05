@@ -23,17 +23,15 @@ Schemas: `InteractionSchema`, `LineSchema`, `ReplaceOutcomeSchema`, `ItemOutcome
 ```js
 const removeBrush = {
   uid: removeBrushLineUid, title: 'Spend dirty brush', input: [],
-  enable: alwaysConditionUid, disable: neverConditionUid,
   outcome: { type: 'sequence', outcome: [
-    { type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'remove' }
   ] }
 };
 const washAtWater = {
   uid: washAtWaterLineUid, title: 'Wash brush', input: [],
-  enable: alwaysConditionUid, disable: neverConditionUid,
   outcome: { type: 'sequence', outcome: [
-    { type: 'replace', itemUid: dirtyWaterUid, enable: alwaysConditionUid, disable: neverConditionUid },
-    { type: 'item', subject: 'item', itemUid: cleanBrushUid, quantity: { min: 1, max: 1 }, placement: 'drop', enable: alwaysConditionUid, disable: neverConditionUid }
+    { type: 'replace', itemUid: dirtyWaterUid },
+    { type: 'item', subject: 'item', itemUid: cleanBrushUid, quantity: { min: 1, max: 1 }, placement: 'drop' }
   ] }
 };
 const washBrush = {

@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -33,7 +32,6 @@ it("retains authored group selectors separately from expanded definition members
 							],
 							outcome: {
 								type: "roll",
-								...constantOutcomeConditions,
 								roll: outputFn("D").sets[0].roll,
 							},
 						}),
@@ -41,8 +39,6 @@ it("retains authored group selectors separately from expanded definition members
 					{
 						uid: "interaction-line:f80e11681e372cb23b14dcc7:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -50,8 +46,6 @@ it("retains authored group selectors separately from expanded definition members
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -59,8 +53,6 @@ it("retains authored group selectors separately from expanded definition members
 												{
 													type: "replace",
 													itemUid: "D",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -72,8 +64,6 @@ it("retains authored group selectors separately from expanded definition members
 					{
 						uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -81,16 +71,12 @@ it("retains authored group selectors separately from expanded definition members
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

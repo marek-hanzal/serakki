@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -108,7 +108,7 @@ describe("interaction random stream lifecycle", () => {
 			items: {
 				...base.items,
 				target: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.target,
 					interactions: [
 						{
@@ -136,8 +136,6 @@ describe("interaction random stream lifecycle", () => {
 						{
 							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
 							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -145,8 +143,6 @@ describe("interaction random stream lifecycle", () => {
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -154,8 +150,6 @@ describe("interaction random stream lifecycle", () => {
 													{
 														type: "replace",
 														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -167,8 +161,6 @@ describe("interaction random stream lifecycle", () => {
 						{
 							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -176,16 +168,12 @@ describe("interaction random stream lifecycle", () => {
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},

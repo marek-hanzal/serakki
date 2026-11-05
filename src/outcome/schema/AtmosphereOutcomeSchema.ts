@@ -4,6 +4,7 @@ import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const AtmosphereOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Atmosphere",
 		]),

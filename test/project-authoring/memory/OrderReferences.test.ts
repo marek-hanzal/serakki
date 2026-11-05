@@ -9,10 +9,6 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 it("guards exact Order Production ownership across Item, Receive Self and Space writes without publishing failed edits", async () => {
 	const source = structuredClone(studioTestPayload.config);
@@ -30,14 +26,12 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		uid: "order",
 		title: "Order",
 		input: [],
-		...constantLineConditions,
 		outcome: {
 			type: "roll-set",
 			sets: [
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -46,7 +40,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 									type: "order",
 									target,
 									productionUid: "slow",
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -63,13 +56,11 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 			type: "self",
 		},
 		productionUid: "slow",
-		...constantOutcomeConditions,
 	};
 	const recipe = LineSchema.parse({
 		uid: "recipe",
 		title: "Bake",
 		input: [],
-		...constantLineConditions,
 	});
 	const config = GameConfigSchema.parse({
 		...source,
@@ -87,8 +78,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 							uid: "order",
 							lineUid: orderLine.uid,
 							runtimeMs: 0,
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -125,8 +114,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						uid: runtimeMs === 100 ? "fast" : "slow",
 						lineUid: recipe.uid,
 						runtimeMs,
-						show: "condition:always",
-						hide: "condition:never",
 					})),
 				},
 			},
@@ -251,7 +238,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 			type: "self",
 		},
 		productionUid: "order",
-		...constantOutcomeConditions,
 	};
 	await expect(
 		Effect.runPromise(

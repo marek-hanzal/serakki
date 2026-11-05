@@ -22,10 +22,7 @@ import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { home, room, configFn, selectionFn, settleFx } from "./AtmosphereOutcome.test/fixture";
 
 const assertContinuousFn = (actual: AtmosphereLighting, expected: AtmosphereLighting) => {
@@ -111,7 +108,6 @@ it("changes three independent room instances through an ordinary Item Line and r
 				[
 					{
 						type: "remove",
-						...constantOutcomeConditions,
 					},
 				],
 				room,
@@ -127,7 +123,6 @@ it("changes three independent room instances through an ordinary Item Line and r
 							type: "space",
 							spaceUid: "room",
 						},
-						...constantOutcomeConditions,
 					},
 				],
 				home,
@@ -140,7 +135,6 @@ it("changes three independent room instances through an ordinary Item Line and r
 							type: "space",
 							spaceUid: "home",
 						},
-						...constantOutcomeConditions,
 					},
 				],
 				room,
@@ -317,7 +311,6 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 						max: 99,
 					},
 					placement: "drop",
-					...constantOutcomeConditions,
 				},
 			]);
 			expect(blocked.type).toBe("block");
@@ -373,7 +366,7 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 				? entry
 				: {
 						...entry,
-						conditions: constantConditions.conditions,
+						conditions: timeConditions.conditions,
 						lifetime: {
 							durationMs: 1000,
 							lines: [],
@@ -387,7 +380,6 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 			const reset = {
 				type: "space-reset" as const,
 				spaceUid: "room",
-				...constantOutcomeConditions,
 			};
 			const initial = yield* readRuntimeFx();
 			const generation = initial.spaceExecutionByInstance![room]!.generation;

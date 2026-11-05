@@ -2,7 +2,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 
 export const space = readSpaceInstanceIdFn({
 	spaceUid: "start",
@@ -20,7 +19,6 @@ const line = {
 	uid: "repeat",
 	title: "Repeat",
 	input: [],
-	...constantLineConditions,
 };
 export const loaded = prepareGameConfigFn({
 	...startTestConfig,
@@ -45,7 +43,7 @@ export const loaded = prepareGameConfigFn({
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: interval.lines,
 				},
 			],

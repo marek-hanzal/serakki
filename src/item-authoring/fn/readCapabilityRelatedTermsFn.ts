@@ -1,4 +1,3 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -6,11 +5,9 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
@@ -93,21 +90,32 @@ export const readCapabilityRelatedTermsFn = (
 		readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
 	);
 	const conditionUids = new Set([
-		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),
+		...lines.flatMap((line) =>
+			line.available === undefined
+				? []
+				: [
+						line.available,
+					],
+		),
 		...sets.flatMap((set) =>
 			match(set)
 				.with(
 					{
-						enable: P.string,
-						disable: P.string,
+						available: P.string,
 					},
-					(gated) => OutcomeConditionFields.map((field) => gated[field]),
+					({ available }) => [
+						available,
+					],
 				)
 				.otherwise(() => []),
 		),
 		...outcomes.flatMap((outcome) => [
-			...Object.values(readOutcomeConditionsFn(outcome) ?? {}),
-			...(outcome.type === "lock"
+			...(outcome.available === undefined
+				? []
+				: [
+						outcome.available,
+					]),
+			...(outcome.type === "lock" && outcome.unlock !== undefined
 				? [
 						outcome.unlock,
 					]
@@ -166,15 +174,20 @@ export const readCapabilityRelatedTermsFn = (
 					match(set)
 						.with(
 							{
-								enable: P.string,
-								disable: P.string,
+								available: P.string,
 							},
-							(gated) => OutcomeConditionFields.map((field) => gated[field]),
+							({ available }) => [
+								available,
+							],
 						)
 						.otherwise(() => []),
 				),
 				...outcomes.flatMap((outcome) =>
-					Object.values(readOutcomeConditionsFn(outcome) ?? {}),
+					outcome.available === undefined
+						? []
+						: [
+								outcome.available,
+							],
 				),
 			],
 			logic,

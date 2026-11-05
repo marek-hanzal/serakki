@@ -7,8 +7,8 @@ import { createDetailProjectionFn } from "~test/game-presentation/support/create
 import { alternateLine, board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
-	"disable",
-	"hide",
+	"unavailable",
+	"hidden",
 ] as const)(
 	"retires a connected Simple action when the Worker projects %s and shows only the supplied hint",
 	async (blocker) => {
@@ -24,7 +24,7 @@ it.each([
 			queueReady: false,
 			playReady: false,
 			blockingHint:
-				blocker === "disable"
+				blocker === "unavailable"
 					? {
 							hint: "Find the missing flag first.",
 							ruleSetUid: "hint",
@@ -36,7 +36,7 @@ it.each([
 				...f.readDetailFn(),
 				defaultLine: disabled,
 				lines:
-					blocker === "hide"
+					blocker === "hidden"
 						? []
 						: [
 								disabled,
@@ -49,11 +49,11 @@ it.each([
 		const current = f.container.querySelector<HTMLButtonElement>(
 			'[data-ui="ItemSimpleDefaultAction"]',
 		);
-		if (blocker === "hide") expect(current).toBeNull();
+		if (blocker === "hidden") expect(current).toBeNull();
 		else expect(current?.disabled).toBe(true);
 		expect(
 			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
-		).toBe(blocker === "hide" ? undefined : "Find the missing flag first.");
+		).toBe(blocker === "hidden" ? undefined : "Find the missing flag first.");
 	},
 );
 
@@ -98,8 +98,8 @@ it.each([
 );
 
 it.each([
-	"disable",
-	"hide",
+	"unavailable",
+	"hidden",
 	"watch",
 ] as const)(
 	"rejects connected Make, Input, Default and Clear after %s supersedes their displayed projection",
@@ -141,12 +141,12 @@ it.each([
 				...detail,
 				watchId: supersession === "watch" ? detail.watchId + 1 : detail.watchId,
 				lines:
-					supersession === "hide"
+					supersession === "hidden"
 						? []
 						: [
 								{
 									...queued,
-									enabled: supersession !== "disable",
+									enabled: supersession !== "unavailable",
 								},
 							],
 			});

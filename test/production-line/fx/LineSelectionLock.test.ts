@@ -84,7 +84,7 @@ describe("Line selection Lock", () => {
 									source.type === "interaction" && source.branch === "dragged"
 										? "a"
 										: "b",
-								unlockConditionUid: "condition:never",
+								unlockConditionUid: "condition:nighttime",
 							},
 						});
 					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(6);

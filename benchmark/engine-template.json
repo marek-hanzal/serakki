@@ -49,42 +49,6 @@
 			"atmosphereUid": "stress:atmosphere:a",
 			"conditions": [
 				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
 					"uid": "phase-off",
 					"title": "phase-off",
 					"ruleSets": [
@@ -312,8 +276,6 @@
 				{
 					"uid": "stress:space:0:on",
 					"title": "stress:space:0:on",
-					"enable": "phase-off",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -355,13 +317,12 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					}
+					},
+					"available": "phase-off"
 				},
 				{
 					"uid": "stress:space:0:off",
 					"title": "stress:space:0:off",
-					"enable": "phase-on",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -403,13 +364,12 @@
 								"atmosphereUid": "stress:atmosphere:a"
 							}
 						]
-					}
+					},
+					"available": "phase-on"
 				},
 				{
 					"uid": "stress:space:0:react",
 					"title": "stress:space:0:react",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -452,8 +412,6 @@
 				{
 					"uid": "stress:space:0:extra-interval:0",
 					"title": "stress:space:0:on",
-					"enable": "phase-off",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -495,13 +453,12 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					}
+					},
+					"available": "phase-off"
 				},
 				{
 					"uid": "stress:space:0:extra-interval:1",
 					"title": "stress:space:0:off",
-					"enable": "phase-on",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -543,13 +500,12 @@
 								"atmosphereUid": "stress:atmosphere:a"
 							}
 						]
-					}
+					},
+					"available": "phase-on"
 				},
 				{
 					"uid": "stress:space:0:extra-interval:2",
 					"title": "stress:space:0:on",
-					"enable": "phase-off",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -591,13 +547,12 @@
 								"atmosphereUid": "stress:atmosphere:b"
 							}
 						]
-					}
+					},
+					"available": "phase-off"
 				},
 				{
 					"uid": "stress:space:0:extra-reaction:0",
 					"title": "Space extra Reaction 0",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -624,8 +579,6 @@
 				{
 					"uid": "stress:space:0:extra-reaction:1",
 					"title": "Space extra Reaction 1",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -652,8 +605,6 @@
 				{
 					"uid": "stress:space:0:extra-reaction:2",
 					"title": "Space extra Reaction 2",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -680,8 +631,6 @@
 				{
 					"uid": "stress:space:0:extra-reaction:3",
 					"title": "Space extra Reaction 3",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -808,44 +757,7 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"lines": []
 		},
 		"stress:anchor:0:b": {
@@ -858,44 +770,7 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"lines": []
 		},
 		"stress:clock": {
@@ -974,42 +849,6 @@
 			],
 			"conditions": [
 				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
 					"uid": "gate",
 					"title": "gate",
 					"ruleSets": [
@@ -1060,8 +899,6 @@
 				{
 					"uid": "stress:clock:pulse",
 					"title": "stress:clock:pulse",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1081,8 +918,6 @@
 				{
 					"uid": "stress:clock:react",
 					"title": "stress:clock:react",
-					"enable": "always",
-					"disable": "never",
 					"input": [
 						{
 							"type": "counter",
@@ -1150,44 +985,7 @@
 					"initial": 0
 				}
 			],
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"production": {
 				"maxQueueSize": 2,
 				"lines": [
@@ -1196,9 +994,7 @@
 						"lineUid": "stress:courier:0:work",
 						"runtimeMs": 0,
 						"default": true,
-						"ui": "default",
-						"show": "always",
-						"hide": "never"
+						"ui": "default"
 					}
 				]
 			},
@@ -1206,8 +1002,6 @@
 				{
 					"uid": "stress:courier:0:work",
 					"title": "stress:courier:0:work",
-					"enable": "always",
-					"disable": "never",
 					"input": [
 						{
 							"type": "materials",
@@ -1274,44 +1068,7 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"lines": []
 		},
 		"stress:job:0": {
@@ -1357,42 +1114,6 @@
 			],
 			"conditions": [
 				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
 					"uid": "phase",
 					"title": "phase",
 					"ruleSets": [
@@ -1433,8 +1154,6 @@
 						"runtimeMs": 300,
 						"default": true,
 						"ui": "default",
-						"show": "always",
-						"hide": "never",
 						"influences": [
 							{
 								"uid": "duration",
@@ -1453,8 +1172,6 @@
 				{
 					"uid": "stress:job:0:work",
 					"title": "stress:job:0:work",
-					"enable": "always",
-					"disable": "never",
 					"input": [
 						{
 							"type": "counter",
@@ -1512,44 +1229,7 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"lifetime": {
 				"durationMs": 700,
 				"lines": [
@@ -1563,8 +1243,6 @@
 				{
 					"uid": "stress:lifetime:0:renew",
 					"title": "stress:lifetime:0:renew",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1608,42 +1286,6 @@
 				}
 			],
 			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				},
 				{
 					"uid": "left",
 					"title": "left",
@@ -1742,8 +1384,6 @@
 				{
 					"uid": "stress:move:0:left",
 					"title": "stress:move:0:left",
-					"enable": "left",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1756,13 +1396,12 @@
 								}
 							}
 						]
-					}
+					},
+					"available": "left"
 				},
 				{
 					"uid": "stress:move:0:right",
 					"title": "stress:move:0:right",
-					"enable": "right",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1775,13 +1414,12 @@
 								}
 							}
 						]
-					}
+					},
+					"available": "right"
 				},
 				{
 					"uid": "stress:move:0:turn-right",
 					"title": "stress:move:0:turn-right",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1810,8 +1448,6 @@
 				{
 					"uid": "stress:move:0:turn-left",
 					"title": "stress:move:0:turn-left",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -1849,44 +1485,7 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				}
-			],
+			"conditions": [],
 			"lines": []
 		},
 		"stress:reaction:0": {
@@ -1926,42 +1525,6 @@
 				}
 			],
 			"conditions": [
-				{
-					"uid": "always",
-					"title": "always",
-					"ruleSets": [
-						{
-							"uid": "always",
-							"title": "Always",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": true,
-									"not": false
-								}
-							]
-						}
-					]
-				},
-				{
-					"uid": "never",
-					"title": "never",
-					"ruleSets": [
-						{
-							"uid": "never",
-							"title": "Never",
-							"not": false,
-							"rules": [
-								{
-									"type": "constant",
-									"value": false,
-									"not": false
-								}
-							]
-						}
-					]
-				},
 				{
 					"uid": "gate",
 					"title": "gate",
@@ -2013,8 +1576,6 @@
 				{
 					"uid": "stress:reaction:0:pulse",
 					"title": "stress:reaction:0:pulse",
-					"enable": "always",
-					"disable": "never",
 					"input": [],
 					"outcome": {
 						"type": "sequence",
@@ -2034,8 +1595,6 @@
 				{
 					"uid": "stress:reaction:0:react",
 					"title": "stress:reaction:0:react",
-					"enable": "always",
-					"disable": "never",
 					"input": [
 						{
 							"type": "counter",

@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -12,7 +9,7 @@ const simpleItem = ({ id }: { id: string }) => {
 	return {
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		progress: "default",
 		title: id,
@@ -147,7 +144,6 @@ export const configuredDrop = ({
 			min: quantity,
 			max: quantity,
 		},
-		...constantOutcomeConditions,
 	} satisfies ItemOutcomeSchema.Type;
 };
 
@@ -163,7 +159,6 @@ export const configuredOutput = (
 			{
 				type: "roll",
 				weight: 1,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						outcome,

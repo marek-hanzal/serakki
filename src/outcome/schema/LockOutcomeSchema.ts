@@ -5,8 +5,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const LockOutcomeSchema = z
 	.strictObject({
 		type: z.literal("lock"),
-		unlock: IdSchema.describe(
-			"Owner-local Condition checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
+		available: IdSchema.optional(),
+		unlock: IdSchema.optional().describe(
+			"Optional owner-local Condition; omission keeps the Lock permanently. Checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
 		),
 	})
 	.meta({

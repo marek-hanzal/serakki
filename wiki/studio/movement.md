@@ -18,7 +18,7 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Conditions and probability
 
-The calling Line, Outcome set and Move Outcome own their Enable / Disable Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
+The calling Line, Outcome set and Move Outcome own their Available Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
 
 ## Blocked attempts
 

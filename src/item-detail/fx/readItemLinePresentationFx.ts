@@ -72,8 +72,8 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 		return false;
 	return (yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

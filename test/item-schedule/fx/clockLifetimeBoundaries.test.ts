@@ -9,10 +9,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { tickClockFx } from "./clockSchedule.test/fixture";
@@ -41,7 +38,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 600,
@@ -145,7 +142,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
 					lines: [
 						createLine({
@@ -172,7 +169,6 @@ describe("Clock lifetime boundaries", () => {
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										weight: 1,
 										roll: [
 											{
@@ -180,7 +176,6 @@ describe("Clock lifetime boundaries", () => {
 												outcome: [
 													{
 														type: "remove",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -199,8 +194,6 @@ describe("Clock lifetime boundaries", () => {
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
@@ -290,7 +283,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				owner: {
-					...constantConditions,
+					...timeConditions,
 					...owner,
 					lines: [
 						{
@@ -314,8 +307,6 @@ describe("Clock lifetime boundaries", () => {
 								runtimeMs: 100,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 							{
 								uid: owner.lines[0].uid,
@@ -323,14 +314,12 @@ describe("Clock lifetime boundaries", () => {
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 100,

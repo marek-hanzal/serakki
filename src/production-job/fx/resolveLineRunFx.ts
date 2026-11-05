@@ -71,10 +71,10 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		origin: owner.location,
 		runtime,
 	});
-	const show = (yield* evaluateConditionGateFx({
+	const visible = (yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,
@@ -104,8 +104,8 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	return {
 		ownerItemId,
 		executionUid,
-		show,
-		enable: compiled.availability.active,
+		visible,
+		available: compiled.availability.active,
 		availability: compiled.availability,
 		runtimeMs,
 		input: compiled.input,

@@ -1,9 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -36,7 +33,6 @@ const move = {
 		type: "item" as const,
 		itemUid: "target",
 	},
-	...constantOutcomeConditions,
 };
 const configFn = (width: number) => {
 	const config = createInteractionTestConfig({
@@ -63,7 +59,6 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 			const line = LineSchema.parse({
 				uid: "attempt",
 				title: "Attempt",
-				...constantLineConditions,
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -71,7 +66,6 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
@@ -175,7 +169,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 			LineSchema.parse({
 				uid: "receive-fuel",
 				title: "Receive fuel",
-				...constantLineConditions,
 				input: [
 					{
 						type: "materials",
@@ -199,8 +192,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 					uid: "receive-fuel-use",
 					lineUid: "receive-fuel",
 					runtimeMs: 100,
-					show: "condition:always",
-					hide: "condition:never",
 				}),
 			],
 		};
@@ -314,7 +305,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 							min: 5,
 							max: 5,
 						},
-						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -367,7 +357,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 					move,
 					{
 						type: "remove",
-						...constantOutcomeConditions,
 					},
 				]);
 				expect(result.type).toBe("block");

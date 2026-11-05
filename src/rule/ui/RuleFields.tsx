@@ -103,12 +103,6 @@ const ruleTypes = [
 		description: "Require a time window, including windows that cross midnight.",
 		icon: Clock,
 	},
-	{
-		value: "constant",
-		label: "Fixed result",
-		description: "Make this requirement always met or never met.",
-		icon: CircleCheck,
-	},
 ] as const;
 
 const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Type => {
@@ -151,11 +145,6 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			min: 1,
 			minInclusive: true,
 			maxInclusive: true,
-		}))
-		.with("constant", () => ({
-			...common,
-			type: "constant",
-			value: true,
 		}))
 		.with("exists", () => ({
 			...common,
@@ -363,35 +352,6 @@ const RulePredicateFields = ({
 						onChangeFn({
 							...rule,
 							...replacement,
-						})
-					}
-				/>
-			),
-		)
-		.with(
-			{
-				type: "constant",
-			},
-			(rule) => (
-				<StudioChoiceControl
-					label="Requirement is met"
-					error={readStudioFormValidationErrorFn(validationIssues, "value")}
-					description="This result does not depend on the game. Choosing 'Must not be met' reverses it."
-					value={rule.value ? "true" : "false"}
-					options={[
-						{
-							value: "true",
-							label: "Always",
-						},
-						{
-							value: "false",
-							label: "Never",
-						},
-					]}
-					onChangeFn={(selected) =>
-						onChangeFn({
-							...rule,
-							value: selected === "true",
 						})
 					}
 				/>
@@ -628,12 +588,12 @@ export const RuleFields = ({
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
-	const setHintFn = (field: "hintTrue" | "hintFalse", text: string) => {
+	const setHintFn = (text: string) => {
 		const next = {
 			...value,
 		};
-		if (text.trim() === "") delete next[field];
-		else next[field] = text;
+		if (text.trim() === "") delete next.hint;
+		else next.hint = text;
 		onChangeFn(next);
 	};
 	return (
@@ -665,28 +625,16 @@ export const RuleFields = ({
 					})
 				}
 			/>
-			<div className="grid grid-cols-2 gap-4">
-				<StudioTextControl
-					label="Hint for true"
-					error={readStudioFormValidationErrorFn(validationIssues, "hintTrue")}
-					description="Shown when this check is true, before NOT is applied."
-					name="rule-hint-true"
-					clearLabel="Clear"
-					required={false}
-					value={value.hintTrue ?? ""}
-					onChangeFn={(text) => setHintFn("hintTrue", text)}
-				/>
-				<StudioTextControl
-					label="Hint for false"
-					error={readStudioFormValidationErrorFn(validationIssues, "hintFalse")}
-					description="Shown when this check is false, before NOT is applied."
-					name="rule-hint-false"
-					clearLabel="Clear"
-					required={false}
-					value={value.hintFalse ?? ""}
-					onChangeFn={(text) => setHintFn("hintFalse", text)}
-				/>
-			</div>
+			<StudioTextControl
+				label="Hint"
+				error={readStudioFormValidationErrorFn(validationIssues, "hint")}
+				description="Explain what blocks this requirement when it is not met."
+				name="rule-hint"
+				clearLabel="Clear"
+				required={false}
+				value={value.hint ?? ""}
+				onChangeFn={setHintFn}
+			/>
 			<StudioFormSectionDivider
 				title={readRuleLabelFn(value, queryMode)}
 				icon={readRuleIconFn(value, queryMode)}

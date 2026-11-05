@@ -68,8 +68,8 @@ export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	if (owner.location.scope !== "board") return line;
 	const gate = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

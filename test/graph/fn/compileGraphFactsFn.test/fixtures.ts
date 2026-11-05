@@ -1,11 +1,7 @@
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 export const queryFn = (itemUid: string, distance = "far") => ({
 	selector: {
@@ -17,7 +13,7 @@ export const queryFn = (itemUid: string, distance = "far") => ({
 export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid,
 	progress: "default",
 	title: uid,
@@ -28,7 +24,6 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	...fields,
 });
 export const lineFn = (uid: string, fields: Record<string, unknown> = {}) => ({
-	...constantLineConditions,
 	uid,
 	title: uid,
 	description: uid,
@@ -46,7 +41,6 @@ export const outputFn = (itemUid: string) => ({
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1,
@@ -59,7 +53,6 @@ export const outputFn = (itemUid: string) => ({
 								min: 1,
 								max: 1,
 							},
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -142,8 +135,7 @@ export const adversarialConfigFn = () => {
 			{
 				type: "roll",
 				weight: 7,
-				...constantOutcomeConditions,
-				enable: "blocked",
+				available: "blocked",
 				roll: [
 					{
 						chance: 0,
@@ -157,8 +149,7 @@ export const adversarialConfigFn = () => {
 									max: 4,
 								},
 								placement: "random",
-								...constantOutcomeConditions,
-								enable: "blocked",
+								available: "blocked",
 							},
 							{
 								type: "space",
@@ -166,14 +157,12 @@ export const adversarialConfigFn = () => {
 									type: "space",
 									spaceUid: "T",
 								},
-								...constantOutcomeConditions,
-								disable: "hidden",
+								available: "hidden",
 							},
 							{
 								type: "space-reset",
 								spaceUid: "T",
-								...constantOutcomeConditions,
-								enable: "blocked",
+								available: "blocked",
 							},
 							{
 								subject: "item" as const,
@@ -183,7 +172,6 @@ export const adversarialConfigFn = () => {
 									min: 1,
 									max: 1,
 								},
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -198,7 +186,6 @@ export const adversarialConfigFn = () => {
 									min: 3,
 									max: 3,
 								},
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -207,7 +194,6 @@ export const adversarialConfigFn = () => {
 			{
 				type: "roll",
 				weight: 2,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -220,7 +206,6 @@ export const adversarialConfigFn = () => {
 									min: 5,
 									max: 8,
 								},
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -232,7 +217,7 @@ export const adversarialConfigFn = () => {
 		{
 			A: itemFn("A", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					...[
 						{
 							uid: "available",
@@ -282,8 +267,7 @@ export const adversarialConfigFn = () => {
 				lines: [
 					...[
 						lineFn("A-L", {
-							enable: "available",
-							disable: "blocked",
+							available: "available",
 							input: [
 								{
 									type: "materials",
@@ -305,8 +289,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -321,8 +303,6 @@ export const adversarialConfigFn = () => {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -333,8 +313,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction-line:fc8c05994609f0ea31c2e446:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -342,8 +320,6 @@ export const adversarialConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -351,8 +327,6 @@ export const adversarialConfigFn = () => {
 												{
 													type: "replace",
 													itemUid: "D",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -364,8 +338,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -373,16 +345,12 @@ export const adversarialConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -394,8 +362,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -408,8 +374,6 @@ export const adversarialConfigFn = () => {
 											{
 												type: "replace",
 												itemUid: "D",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -421,8 +385,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -430,8 +392,6 @@ export const adversarialConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -444,8 +404,6 @@ export const adversarialConfigFn = () => {
 														type: "space",
 														spaceUid: "T",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 
 import {
@@ -93,8 +93,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 			{
 				type: "roll",
 				weight: 1,
-				enable: "condition:set-enable",
-				disable: "condition:set-disable",
+				available: "condition:set-enable",
 				roll: [
 					{
 						chance: 1,
@@ -108,8 +107,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 									max: 1,
 								},
 								placement: "drop",
-								enable: "condition:leaf-enable",
-								disable: "condition:leaf-disable",
+								available: "condition:leaf-enable",
 							},
 						],
 					},
@@ -152,7 +150,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 					value={{
 						definitions: {
 							uid: "author",
-							conditions: constantConditions.conditions,
+							conditions: timeConditions.conditions,
 						},
 						values: table ?? {},
 						validationIssues:
@@ -215,15 +213,14 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 				</StudioShellNavigationContext>,
 			),
 		);
-		const disable = container.querySelector<HTMLButtonElement>(
-			'[data-ui="OutcomeConditionsControl"] [data-label="Disable"]',
+		const available = container.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioOutcomeSetFields"] [data-label="Available"]',
 		);
-		expect(disable?.textContent).toBe("condition:set-disable");
-		if (disable === null) throw new Error("Missing set Disable Condition.");
-		await act(async () => disable.click());
+		expect(available?.textContent).toBe("condition:set-enable");
+		if (available === null) throw new Error("Missing set Available Condition.");
+		await act(async () => available.click());
 		const next = onChangeFn.mock.lastCall?.[0].sets[1];
-		expect(next.enable).toBe(value.enable);
-		expect(next.disable).toBe("condition:updated");
+		expect(next.available).toBe("condition:updated");
 		expect(next.roll).toBe(value.roll);
 		const selectedRowFn = (depth: number) =>
 			container.querySelector<HTMLElement>(
@@ -243,21 +240,21 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		};
 		expect(selectedFn(3)).toBe("2");
 		expect(selectedFn(5)).toBe("1");
-		await moveFn(1, disable);
+		await moveFn(1, available);
 		expect(onChangeFn.mock.lastCall?.[0].sets[0]).toBe(next);
 		expect(onChangeFn.mock.lastCall?.[0].sets[1]).toBe(initial.sets[0]);
 		expect(selectedFn(3)).toBe("2");
 		expect(selectedFn(5)).toBe("1");
-		const leafDisable = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioOutcomeFields"] [data-label="Disable"]',
+		const leafAvailable = container.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioOutcomeFields"] [data-label="Available"]',
 		);
-		if (leafDisable === null) throw new Error("Missing leaf Disable Condition.");
-		await moveFn(3, leafDisable);
+		if (leafAvailable === null) throw new Error("Missing leaf Available Condition.");
+		await moveFn(3, leafAvailable);
 		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1]).toBe(next.roll[2]);
 		expect(selectedFn(3)).toBe("1");
 		expect(selectedFn(5)).toBe("1");
-		await act(async () => leafDisable.click());
-		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[1].disable).toBe(
+		await act(async () => leafAvailable.click());
+		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[1].available).toBe(
 			"condition:updated",
 		);
 		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[0]).toBe(

@@ -53,8 +53,6 @@ export const DraftDefaults = {
 	outcomeSet: {
 		type: "sequence",
 		weight: 1,
-		enable: "",
-		disable: "",
 		outcome: [],
 	} satisfies ProductionDraft.OutcomeSet,
 } as const;

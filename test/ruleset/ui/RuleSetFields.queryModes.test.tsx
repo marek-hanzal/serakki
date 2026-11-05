@@ -173,7 +173,7 @@ it("keeps Exists/Count/Range authoring and active Range intent while emitting on
 		});
 		await clickFn('[data-test-add="range"]');
 		await clickFn('[data-test="choose-item"]');
-		const hint = container.querySelector<HTMLInputElement>('input[name="rule-hint-true"]');
+		const hint = container.querySelector<HTMLInputElement>('input[name="rule-hint"]');
 		const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
 		if (!hint || !setValue) throw new Error("Missing Rule hint editor.");
 		await act(async () => {
@@ -206,7 +206,7 @@ it("keeps Exists/Count/Range authoring and active Range intent while emitting on
 				},
 			},
 			not: true,
-			hintTrue: "Enough apples",
+			hint: "Enough apples",
 		});
 		expect(saved.rules[3]).toEqual({
 			...saved.rules[2],

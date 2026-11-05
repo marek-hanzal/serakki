@@ -4,6 +4,7 @@ import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const PlaylistOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Playlist",
 		]),

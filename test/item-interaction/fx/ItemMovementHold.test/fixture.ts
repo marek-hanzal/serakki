@@ -45,8 +45,6 @@ export const configFn = () =>
 			{
 				uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
 				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -54,8 +52,6 @@ export const configFn = () =>
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -63,8 +59,6 @@ export const configFn = () =>
 										{
 											type: "replace",
 											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -76,8 +70,6 @@ export const configFn = () =>
 			{
 				uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -85,16 +77,12 @@ export const configFn = () =>
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},

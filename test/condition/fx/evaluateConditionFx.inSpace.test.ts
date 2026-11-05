@@ -20,8 +20,7 @@ const definitions = {
 						{
 							type: "in-space",
 							spaceUid: "home",
-							hintTrue: "At home",
-							hintFalse: "Away from home",
+							hint: "Away from home",
 						},
 					],
 					not: false,
@@ -37,8 +36,9 @@ const definitions = {
 					title: "Pass",
 					rules: [
 						{
-							type: "constant",
-							value: true,
+							type: "time",
+							min: 0,
+							max: 360,
 						},
 					],
 					not: false,
@@ -92,7 +92,6 @@ it("matches global and independent Item-bound instances without Self, and uses t
 					),
 				).toMatchObject({
 					active: true,
-					hint: "At home",
 				});
 			}
 			expect(
@@ -141,8 +140,6 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				),
 			).toMatchObject({
 				active: true,
-				hint: "Away from home",
-				hintField: "hintFalse",
 			});
 			// A nested operation may admit a new room absent from the outer pinned facts.
 			expect(
@@ -176,8 +173,9 @@ it("rejects missing origin, initialized instance or selected definition before a
 						title: "Pass",
 						rules: [
 							{
-								type: "constant",
-								value: true,
+								type: "time",
+								min: 0,
+								max: 360,
 							},
 						],
 						not: false,
@@ -189,8 +187,7 @@ it("rejects missing origin, initialized instance or selected definition before a
 							{
 								type: "in-space",
 								spaceUid: "home",
-								hintTrue: "At home",
-								hintFalse: "Away from home",
+								hint: "Away from home",
 							},
 						],
 						not: false,

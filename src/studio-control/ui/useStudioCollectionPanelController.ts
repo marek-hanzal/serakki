@@ -16,8 +16,6 @@ import { StudioFormPanelScopeContext } from "~/studio-control/ui/StudioFormPanel
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
-import { useStudioAddChoiceGroup } from "~/studio-control/ui/useStudioAddChoiceGroup";
-import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
@@ -37,7 +35,6 @@ export namespace useStudioCollectionPanelController {
 		readonly onAddFn?: () => void;
 		readonly options: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
-		readonly appendGroups?: readonly StudioCollectionAddGroup[];
 		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
 		readonly onSelectFn: (index: number) => void;
 	}
@@ -52,7 +49,6 @@ export namespace useStudioCollectionPanelController {
 		readonly completeExitFn: () => void;
 		readonly creating: boolean;
 		readonly choiceOptions: readonly ActionMenuOption[];
-		readonly choiceTitle?: string;
 		readonly target: HTMLDivElement | null;
 		readonly childTarget: HTMLDivElement | null;
 		readonly childRef: RefObject<HTMLElement | null>;
@@ -85,7 +81,6 @@ export const useStudioCollectionPanelController = ({
 	onAddFn,
 	options,
 	appendOptions,
-	appendGroups,
 	focusRequest,
 	onSelectFn,
 }: useStudioCollectionPanelController.Props): useStudioCollectionPanelController.Output => {
@@ -162,10 +157,6 @@ export const useStudioCollectionPanelController = ({
 	const canNavigateFn = () =>
 		router.state.location === source && navigation.canNavigateFn() && isCurrentFn(scope);
 	const [creating, setCreatingFn] = useState(false);
-	const choices = useStudioAddChoiceGroup({
-		options: appendOptions ?? [],
-		groups: appendGroups,
-	});
 	const [query, setQueryFn] = useState("");
 	const childRef = useRef<HTMLElement | null>(null);
 	const chooseRef = useRef<((id: string) => void) | undefined>(undefined);
@@ -235,7 +226,7 @@ export const useStudioCollectionPanelController = ({
 	useLayoutEffect(() => {
 		if (!childOpen || !creating) return;
 		chooseRef.current = (id) => {
-			const option = choices.options.find((option) => option.id === id);
+			const option = appendOptions?.find((option) => option.id === id);
 			if (option === undefined || option.disabled) return;
 			if (
 				router.state.location !== source ||
@@ -246,7 +237,7 @@ export const useStudioCollectionPanelController = ({
 			// Consume the committed visit before invoking a synchronous draft mutation.
 			chooseRef.current = undefined;
 			option.onSelectFn();
-			if (!choices.choosingGroup) setCreatingFn(false);
+			setCreatingFn(false);
 		};
 		return () => {
 			chooseRef.current = undefined;
@@ -254,8 +245,7 @@ export const useStudioCollectionPanelController = ({
 	}, [
 		childOpen,
 		creating,
-		choices.options,
-		choices.choosingGroup,
+		appendOptions,
 		router,
 		source,
 		navigation,
@@ -324,7 +314,7 @@ export const useStudioCollectionPanelController = ({
 		event.preventDefault();
 		event.stopPropagation();
 		if (event.repeat || event.nativeEvent.isComposing) return;
-		const option = choices.options[Number(event.key) - 1];
+		const option = appendOptions?.[Number(event.key) - 1];
 		if (option !== undefined) chooseFn(option);
 	};
 	return {
@@ -342,8 +332,7 @@ export const useStudioCollectionPanelController = ({
 			exiting.some((slot) => slot.panelId === panelId && slot.depth === childDepth),
 		completeExitFn,
 		creating,
-		choiceOptions: choices.options,
-		choiceTitle: choices.title,
+		choiceOptions: appendOptions ?? [],
 		target,
 		childTarget,
 		childRef,
@@ -356,7 +345,6 @@ export const useStudioCollectionPanelController = ({
 		createFn: () => {
 			if (!canNavigateFn()) return;
 			chooseRef.current = undefined;
-			choices.resetFn();
 			if (!navigateToFn("entry")) return;
 			if (onAddFn !== undefined) {
 				onAddFn();

@@ -42,8 +42,8 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 	if (line === undefined) return false;
 	return (yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

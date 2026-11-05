@@ -20,24 +20,21 @@ export namespace OutcomeProjection {
 		readonly title?: string;
 		readonly targetItemTitle?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 
 	export interface Time {
 		readonly type: "time";
 		readonly time: GameTimeSchema.Type;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface Replace {
 		readonly type: "replace";
 		readonly itemUid: IdSchema.Type;
 		readonly title: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface SelfDrop {
 		readonly type: "self-drop";
@@ -45,8 +42,7 @@ export namespace OutcomeProjection {
 		readonly destination?: DropDestinationSchema.Type;
 		readonly destinationLabel?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: string;
-		readonly disable?: string;
+		readonly available?: string;
 	}
 
 	export interface Counter
@@ -58,26 +54,23 @@ export namespace OutcomeProjection {
 		readonly title?: string;
 		readonly targetItemTitle?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface Remove {
 		readonly type: "remove";
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface Move {
 		readonly type: "move";
 		readonly target?: MoveOutcomeSchema.Type["target"];
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface Lock extends Omit<Remove, "type"> {
 		readonly type: "lock";
-		readonly unlock: IdSchema.Type;
+		readonly unlock?: IdSchema.Type;
 	}
 
 	export interface Item {
@@ -97,8 +90,7 @@ export namespace OutcomeProjection {
 
 	export interface AuthoredItem extends Item {
 		readonly placement: PlacementSchema.Type;
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 
 	export interface Space {
@@ -106,8 +98,7 @@ export namespace OutcomeProjection {
 		readonly space: SpaceDestinationSchema.Type;
 		readonly spaceTitle?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 
 	export interface SpaceReset {
@@ -116,8 +107,7 @@ export namespace OutcomeProjection {
 		readonly targetSpaceUid?: string;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 
 	export interface Atmosphere {
@@ -125,16 +115,14 @@ export namespace OutcomeProjection {
 		readonly atmosphereUid: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 	export interface Playlist {
 		readonly type: "playlist";
 		readonly playlistUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 	}
 
 	export interface Roll<Item> {
@@ -158,8 +146,7 @@ export namespace OutcomeProjection {
 
 	export type Set<Item> = {
 		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
+		readonly available?: IdSchema.Type;
 		readonly weight?: number;
 	} & (
 		| {

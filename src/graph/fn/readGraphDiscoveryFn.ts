@@ -375,36 +375,18 @@ export const readGraphDiscoveryFn = (
 						uid: operation.reactionConditionUid,
 					}),
 				);
-			if (operation.showConditionUid !== undefined)
-				nodeIds.add(
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: operation.showConditionUid,
-					}),
-				);
-			if (operation.hideConditionUid !== undefined)
-				nodeIds.add(
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: operation.hideConditionUid,
-					}),
-				);
-			nodeIds.add(
-				readGraphLogicIdFn({
-					kind: "condition",
-					...logicOwner,
-					uid: operation.enableConditionUid,
-				}),
-			);
-			nodeIds.add(
-				readGraphLogicIdFn({
-					kind: "condition",
-					...logicOwner,
-					uid: operation.disableConditionUid,
-				}),
-			);
+			for (const uid of [
+				operation.visibleConditionUid,
+				operation.availableConditionUid,
+			])
+				if (uid !== undefined)
+					nodeIds.add(
+						readGraphLogicIdFn({
+							kind: "condition",
+							...logicOwner,
+							uid,
+						}),
+					);
 		}
 		if (operation.kind === "interaction") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);

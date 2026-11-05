@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -29,18 +26,16 @@ const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		forge: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.forge,
 			trigger: "default-production",
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:fallback",
 					title: "Fallback",
 					input: [],
 				},
 				{
-					...constantLineConditions,
 					uid: lineUid,
 					title: "Selected",
 					input: [],
@@ -55,8 +50,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: lineUid,
@@ -64,20 +57,19 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:fixture:defaultLineVisibility:0:hide",
+						visible: "condition:fixture:defaultLineVisibility:0:visible",
 					},
 				],
 			},
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
-					uid: "condition:fixture:defaultLineVisibility:0:hide",
-					title: "hide gate",
+					uid: "condition:fixture:defaultLineVisibility:0:visible",
+					title: "Visibility gate",
 					ruleSets: [
 						{
-							uid: "ruleset:fixture:defaultLineVisibility:0:hide",
-							title: "hide gate",
+							uid: "ruleset:fixture:defaultLineVisibility:0:visible",
+							title: "Visibility gate",
 							rules: [
 								{
 									type: "range",
@@ -92,7 +84,7 @@ const config = GameConfigSchema.parse({
 									not: false,
 								},
 							],
-							not: false,
+							not: true,
 						},
 					],
 				},

@@ -11,7 +11,7 @@ import {
 	createLine,
 	createOutput,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnClockItemFx } from "./clockSchedule.test/fixture";
 import { configFn, costs } from "./ImmediateTimerInputs.test/fixture";
@@ -123,8 +123,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 		readOutcomeSetsFn(config.items.clock.lines[0].outcome!)[0],
 	)[0].outcome.unshift({
 		type: "lock",
-		unlock: "condition:never",
-		...constantOutcomeConditions,
+		unlock: "condition:nighttime",
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -219,8 +218,6 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 					runtimeMs: 1000,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

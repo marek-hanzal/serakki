@@ -8,10 +8,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
@@ -31,7 +28,7 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 		items: {
 			...base.items,
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.result,
 				lifetime: {
 					durationMs: 1000,
@@ -129,7 +126,6 @@ it.each([
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							weight: 1,
 							roll: [
 								{
@@ -137,7 +133,6 @@ it.each([
 									outcome: [
 										{
 											type: "remove",
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -250,7 +245,6 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 									sets: [
 										{
 											type: "roll",
-											...constantOutcomeConditions,
 											weight: 1,
 											roll: [
 												{
@@ -260,7 +254,6 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 															type: "space-reset",
 															targetSpaceUid: "remote",
 															spaceUid: "remote",
-															...constantOutcomeConditions,
 														},
 													],
 												},

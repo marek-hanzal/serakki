@@ -22,8 +22,8 @@ export const resolveLiveJobRulesFx = Effect.fnUntraced(function* ({
 }) {
 	const gate = yield* evaluateConditionGateFx({
 		definitions,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
+
 		origin,
 		runtime,
 		subjectItemId,

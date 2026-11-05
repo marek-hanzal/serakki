@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -54,7 +53,7 @@ const config = GameConfigSchema.parse({
 		source: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -68,7 +67,7 @@ const config = GameConfigSchema.parse({
 		tree: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+
 			uid: "tree",
 			progress: "default",
 			title: "Tree",

@@ -20,7 +20,7 @@ const origin = {
 	},
 } as const;
 
-it("pins both permission and veto to the explicit runtime instead of reading ambient state", () => {
+it("pins the optional availability Condition to the explicit runtime instead of ambient state", () => {
 	const runtime = lineRunRuntime({
 		permit: true,
 	});
@@ -33,8 +33,7 @@ it("pins both permission and veto to the explicit runtime instead of reading amb
 		evaluateConditionGateFx({
 			definitions: lineRunTestConfig.items.workshop,
 			origin,
-			allow: "condition:blocker",
-			veto: "condition:permit",
+			conditionUid: "condition:blocker",
 			runtime,
 		}).pipe(
 			Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)),
@@ -45,56 +44,52 @@ it("pins both permission and veto to the explicit runtime instead of reading amb
 	);
 	expect(gate).toMatchObject({
 		active: false,
-		allow: {
-			active: false,
-		},
-		veto: {
-			active: true,
-		},
 	});
 	expect(readFn).not.toHaveBeenCalled();
 });
 
-it("keeps constant gate explanations and still rejects invalid subjects and a later invalid veto", () => {
+it("permits omitted availability without invented facts and retains real Condition admission failures", () => {
 	const gate = {
 		definitions: logicDefinitions,
-		allow: "pass",
-		veto: "fail",
+		conditionUid: "fail",
 		runtime: snapshot,
 	};
+	expect(
+		Effect.runSync(
+			evaluateConditionGateFx({
+				definitions: logicDefinitions,
+				runtime: snapshot,
+			}).pipe(Effect.provideService(GameConfigFx, logicConfig)),
+		),
+	).toEqual({
+		active: true,
+	});
 	expect(
 		Effect.runSync(
 			evaluateConditionGateFx(gate).pipe(Effect.provideService(GameConfigFx, logicConfig)),
 		),
 	).toEqual({
-		active: true,
-		allow: {
-			active: true,
-			ruleSetUid: "pass",
-			ruleIndex: 0,
-			hintField: "hintFalse",
-			hint: "Observed false",
-		},
-		veto: {
-			active: false,
-			ruleSetUid: "fail",
-			ruleIndex: 1,
-			hintField: "hintTrue",
-			hint: "Observed true",
-		},
+		active: false,
+		ruleSetUid: "fail",
+		ruleIndex: 1,
+		hint: "Observed true",
 	});
 	const subject = snapshot.items[0];
 	if (subject === undefined) throw new Error("Missing fixture subject");
 	const errors = [
 		{
 			...gate,
+			conditionUid: "pass",
 			subject,
 			subjectItemId: "different-subject",
 		},
 		{
 			...gate,
-			allow: "fail",
-			veto: "preflight",
+			conditionUid: "preflight",
+		},
+		{
+			...gate,
+			conditionUid: "missing",
 		},
 	].map((props) => {
 		const result = Effect.runSync(
@@ -118,6 +113,12 @@ it("keeps constant gate explanations and still rejects invalid subjects and a la
 			definitionsUid: "owner",
 			conditionUid: "preflight",
 			reason: "missing-origin",
+		},
+		{
+			_tag: "ConditionEvaluationError",
+			definitionsUid: "owner",
+			conditionUid: "missing",
+			reason: "missing-condition",
 		},
 	]);
 });

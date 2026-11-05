@@ -18,8 +18,6 @@ export const createConfigFn = (small = false) =>
 			{
 				uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: OutcomeTableSchema.parse({
 					type: "roll-set",
@@ -34,8 +32,6 @@ export const createConfigFn = (small = false) =>
 										type: "item",
 										subject: "self",
 										placement: "drop",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},

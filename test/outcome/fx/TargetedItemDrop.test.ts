@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -62,7 +62,7 @@ it("selects pinned local targets from the actual origin and remote targets by ce
 				resolveItemOutcomeFx({
 					definitions: {
 						uid: "author",
-						...constantConditions,
+						...timeConditions,
 					},
 					outcome: targetedFn(target),
 					origin,
@@ -157,7 +157,7 @@ it("blocks a stale captured target without redirecting to another occupant, defi
 			const resolved = yield* resolveItemOutcomeFx({
 				definitions: {
 					uid: "author",
-					...constantConditions,
+					...timeConditions,
 				},
 				outcome: targetedFn(remoteTarget),
 				origin: locationFn(0, home),
@@ -231,7 +231,7 @@ it("retains missing targets until ordered application, and reports invalid refer
 			const invalid = yield* resolveItemOutcomeFx({
 				definitions: {
 					uid: "author",
-					...constantConditions,
+					...timeConditions,
 				},
 				outcome: targetedFn({
 					...remoteTarget,

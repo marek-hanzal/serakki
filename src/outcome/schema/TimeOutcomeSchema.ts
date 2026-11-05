@@ -1,9 +1,11 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const TimeOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Time",
 		]),

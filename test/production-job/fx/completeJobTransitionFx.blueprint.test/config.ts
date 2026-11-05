@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
@@ -13,7 +9,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) =>
 	ItemSchema.parse({
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -39,7 +35,7 @@ const blueprintItem = ({
 	reserveTool?: boolean;
 }) =>
 	ItemSchema.parse({
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -52,7 +48,6 @@ const blueprintItem = ({
 		},
 		lines: [
 			{
-				...constantLineConditions,
 				uid: lineUid,
 				title: lineUid,
 				description: lineUid,
@@ -85,8 +80,6 @@ const blueprintItem = ({
 					runtimeMs: 200,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -104,7 +97,6 @@ const guaranteedOutput = (
 		sets: [
 			{
 				type: "roll",
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1 as const,
@@ -114,7 +106,6 @@ const guaranteedOutput = (
 							itemUid: itemId,
 							quantity,
 							placement,
-							...constantOutcomeConditions,
 						})),
 					},
 				],

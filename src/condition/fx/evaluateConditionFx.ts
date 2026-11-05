@@ -29,7 +29,6 @@ import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
-import { readStaticConditionResultFn } from "~/condition/fn/readStaticConditionResultFn";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -135,8 +134,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					),
 				),
 			);
-		case "constant":
-			return yield* Effect.succeed(rule.value);
 		case "time-fact": {
 			const { atmosphereUid, fact } = rule;
 			return yield* Effect.gen(function* () {
@@ -267,6 +264,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	}
 });
 
+/** A failed group selects the first authored blocking Rule with a hint. NOT reverses which
+ * primitive results explain failure; a passing group never publishes positive hints.
+ */
 const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 	ruleSet,
 	...context
@@ -275,6 +275,9 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 	readonly ruleSet: RuleSetSchema.Type;
 }) {
 	let first: evaluateConditionFx.Result | undefined;
+	let firstHint: evaluateConditionFx.Result | undefined;
+	let failure: evaluateConditionFx.Result | undefined;
+	const lastHintIndex = ruleSet.rules.findLastIndex(({ hint }) => hint !== undefined);
 	for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 		const observed = yield* evaluatePrimitiveFx({
 			...context,
@@ -282,21 +285,30 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 			ruleIndex,
 			rule,
 		});
-		const hintField = observed ? "hintTrue" : "hintFalse";
-		const hint = rule[hintField];
 		const result: evaluateConditionFx.Result = {
 			active: rule.not ? !observed : observed,
 			ruleSetUid: ruleSet.uid,
 			ruleIndex,
-			hintField,
-			...(hint === undefined
+			...(rule.hint === undefined
 				? {}
 				: {
-						hint,
+						hint: rule.hint,
 					}),
 		};
 		first ??= result;
-		if (!result.active) return result;
+		if (result.hint !== undefined) firstHint ??= result;
+		if (!result.active) {
+			if (ruleSet.not)
+				return {
+					active: true,
+					ruleSetUid: result.ruleSetUid,
+					ruleIndex: result.ruleIndex,
+				};
+			failure ??= result;
+			if (result.hint !== undefined) return result;
+		}
+		// Once no later Rule can explain this failed AND, retain ordinary short-circuiting.
+		if (failure !== undefined && ruleIndex >= lastHintIndex) return failure;
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({
@@ -305,7 +317,17 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 			ruleSetUid: ruleSet.uid,
 			reason: "empty-ruleset",
 		});
-	return first;
+	if (ruleSet.not)
+		return {
+			...(firstHint ?? first),
+			active: false,
+		};
+	if (failure !== undefined) return failure;
+	return {
+		active: true,
+		ruleSetUid: first.ruleSetUid,
+		ruleIndex: first.ruleIndex,
+	};
 });
 
 /** Context admission is independent of boolean short-circuiting. */
@@ -426,11 +448,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 			reason: "missing-condition",
 		});
 	const runtime = yield* readRuntimeFx();
-	const staticResult = readStaticConditionResultFn({
-		definitions,
-		conditionUid,
-	});
-	if (staticResult !== undefined) return staticResult;
 	let originValidated = false;
 	for (const ruleSet of condition.ruleSets) {
 		if (ruleSet.rules.length === 0)
@@ -484,7 +501,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 					selectors = [];
 					spatial = true;
 					break;
-				case "constant":
 				case "time-fact":
 				case "time":
 					selectors = [];
@@ -561,7 +577,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 					yield* readTimeFactLightingFx(context, rule.atmosphereUid);
 					break;
 				case "counter":
-				case "constant":
 				case "time":
 				case "pattern":
 				case "illumination":
@@ -600,12 +615,9 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 				read: Effect.succeed(runtime),
 			}),
 		);
-		const result = {
-			...evaluated,
-			active: ruleSet.not ? !evaluated.active : evaluated.active,
-		};
-		first ??= result;
-		if (result.active) return result;
+		first ??= evaluated;
+		if (evaluated.active) return evaluated;
+		if (first.hint === undefined && evaluated.hint !== undefined) first = evaluated;
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({

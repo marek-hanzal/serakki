@@ -10,10 +10,7 @@ import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { boardLocation, multiSpaceTestConfig } from "~test/space/support/multiSpaceTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -35,7 +32,6 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "line:worker:run",
 					title: "Work",
-					...constantLineConditions,
 					input: [],
 				},
 			],
@@ -60,7 +56,7 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "line:worker:run",
@@ -80,7 +76,7 @@ const config = GameConfigSchema.parse({
 						{
 							uid: "cap",
 							title: "Cap",
-							conditionUid: "condition:always",
+							conditionUid: "condition:daytime",
 							modifier: {
 								type: "counter-adjustment",
 								bound: "max",
@@ -97,12 +93,11 @@ const config = GameConfigSchema.parse({
 			? space
 			: {
 					...space,
-					...constantConditions,
+					...timeConditions,
 					lines: [
 						{
 							uid: "space:noop",
 							title: "Watch",
-							...constantLineConditions,
 							input: [],
 						},
 					],
@@ -118,7 +113,7 @@ const config = GameConfigSchema.parse({
 						{
 							uid: "watch",
 							title: "Watch",
-							conditionUid: "condition:always",
+							conditionUid: "condition:daytime",
 							lines: [
 								{
 									lineUid: "space:noop",

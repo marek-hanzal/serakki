@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import {
@@ -39,7 +39,7 @@ export const createConfigFn = () => {
 							uid: "line:first",
 						}),
 						title: "Shared",
-						enable: "condition:first",
+						available: "condition:first",
 					},
 					createLine({
 						uid: "line:second",
@@ -54,8 +54,6 @@ export const createConfigFn = () => {
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "line:second",
@@ -63,13 +61,11 @@ export const createConfigFn = () => {
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "condition:first",
 						title: "First requirement",
@@ -83,22 +79,21 @@ export const createConfigFn = () => {
 										min: 1,
 										query: createQueryFn("first"),
 										not: false,
-										hintTrue: "Find water",
-										hintFalse: "Find water",
+										hint: "Find water",
 									},
 									{
 										type: "range",
 										min: 1,
 										query: createQueryFn("second"),
 										not: true,
-										hintFalse: "Find water",
+										hint: "Find water",
 									},
 									{
 										type: "range",
 										min: 1,
 										query: createQueryFn("second"),
 										not: false,
-										hintFalse: "Find a tool",
+										hint: "Find a tool",
 									},
 								],
 								not: false,
@@ -114,10 +109,11 @@ export const createConfigFn = () => {
 								title: "Unused requirements",
 								rules: [
 									{
-										type: "constant",
-										value: true,
+										type: "time",
+										min: 600,
+										max: 900,
 										not: false,
-										hintTrue: "Find water",
+										hint: "Find water",
 									},
 								],
 								not: false,
@@ -130,7 +126,7 @@ export const createConfigFn = () => {
 				...createSimpleItem("second"),
 				title: "Shared",
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "condition:" + "ruleset:first",
 						title: "Second local requirements",
@@ -140,10 +136,11 @@ export const createConfigFn = () => {
 								title: "Second local requirements",
 								rules: [
 									{
-										type: "constant",
-										value: true,
+										type: "time",
+										min: 600,
+										max: 900,
 										not: false,
-										hintTrue: "Find water",
+										hint: "Find water",
 									},
 								],
 								not: false,

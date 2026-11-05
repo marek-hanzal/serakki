@@ -8,7 +8,7 @@ import {
 } from "./ReplaceOutcome.test/fixture";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareFx, locationFn, order } from "./OrderOutcome.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
@@ -156,7 +156,6 @@ it("keeps dead Self Order a no-op while an exact pinned Query and a later capaci
 								max: 20,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
 						},
 					],
 				]),

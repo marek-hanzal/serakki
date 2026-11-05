@@ -5,10 +5,7 @@ import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeIt
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export const space = readSpaceInstanceIdFn({
@@ -75,7 +72,6 @@ export const createCounterPaymentConfigFn = () => {
 				],
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "self",
 						title: "Work",
 						input: [
@@ -94,7 +90,6 @@ export const createCounterPaymentConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -108,7 +103,6 @@ export const createCounterPaymentConfigFn = () => {
 														max: 1,
 													},
 													placement: "drop",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -118,7 +112,6 @@ export const createCounterPaymentConfigFn = () => {
 						},
 					},
 					{
-						...constantLineConditions,
 						uid: "pair",
 						title: "Split payments",
 						input: [
@@ -127,7 +120,6 @@ export const createCounterPaymentConfigFn = () => {
 						],
 					},
 					{
-						...constantLineConditions,
 						uid: "whole",
 						title: "One whole payment",
 						input: [
@@ -150,8 +142,6 @@ export const createCounterPaymentConfigFn = () => {
 						runtimeMs: 100,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					})),
 				},
 			},
@@ -168,7 +158,7 @@ export const createCounterPaymentConfigFn = () => {
 							{
 								uid: "reserve",
 								title: "Protected reserve",
-								conditionUid: "condition:always",
+								conditionUid: "condition:daytime",
 								modifier: {
 									type: "counter-adjustment",
 									bound: "min",

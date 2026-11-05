@@ -73,6 +73,11 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 			runtime,
 			references,
 		};
+	if (lock.unlockConditionUid === undefined)
+		return {
+			runtime,
+			references: references.filter(({ lineUid }) => lineUid === lock.lineUid),
+		};
 	const unlocked = yield* evaluateConditionFx({
 		conditionUid: lock.unlockConditionUid,
 		definitions,

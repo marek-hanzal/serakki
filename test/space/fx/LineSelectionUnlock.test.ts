@@ -17,10 +17,10 @@ import {
 it("retains Space timer unlocks after blocked attempts without replaying the Lifetime", () => {
 	const config = configFn({
 		a: [
-			lockFn("condition:always"),
+			lockFn("condition:daytime"),
 		],
 		b: [
-			lockFn("condition:never"),
+			lockFn("condition:nighttime"),
 			spawnFn("output:a", 14),
 		],
 	});
@@ -87,7 +87,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 			expect(retried.runtime.spaceExecutionByInstance![space].lineSelectionLocks).toEqual({
 				'["interval"]': {
 					lineUid: "b",
-					unlockConditionUid: "condition:never",
+					unlockConditionUid: "condition:nighttime",
 				},
 			});
 		}).pipe(

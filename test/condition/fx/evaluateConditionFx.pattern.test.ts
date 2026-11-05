@@ -21,7 +21,6 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 		Effect.gen(function* () {
 			expect(yield* readPatternFx()).toMatchObject({
 				active: true,
-				hint: "Aligned",
 			});
 			const duplicateCell = {
 				...world,

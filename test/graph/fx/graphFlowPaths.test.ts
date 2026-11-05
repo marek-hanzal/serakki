@@ -33,8 +33,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 					{
 						uid: "interaction-line:f96006943641dcb92b3ca990:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -42,8 +40,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -51,8 +47,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 												{
 													type: "replace",
 													itemUid: "C",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -64,8 +58,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 					{
 						uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -73,16 +65,12 @@ it("reports authored paths even when a later operation names an earlier consumed
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},

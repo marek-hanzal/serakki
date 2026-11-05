@@ -9,11 +9,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 export const home = readSpaceInstanceIdFn({
 	spaceUid: "home",
@@ -24,7 +20,6 @@ export const room = readSpaceInstanceIdFn({
 export const selectionFn = (atmosphereUid: string): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,
-	...constantOutcomeConditions,
 });
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomeTableSchema.parse({
@@ -33,7 +28,6 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 			{
 				type: "roll",
 				weight: 1,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -49,7 +43,6 @@ export const configFn = () => {
 		uid: "switch",
 		title: "Change Atmosphere",
 		input: [],
-		...constantLineConditions,
 		outcome: tableFn([
 			selectionFn("warm"),
 		]),
@@ -144,8 +137,6 @@ export const configFn = () => {
 							runtimeMs: 0,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -175,7 +166,7 @@ export const settleFx = (
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "proof",
-					...constantConditions,
+					...timeConditions,
 				},
 				origin,
 				placementOrigin: {

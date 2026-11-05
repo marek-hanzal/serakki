@@ -34,37 +34,30 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 	expect(results).toEqual([
 		{
 			active: true,
-			hint: "Observed false",
 			ruleSetUid: "pass",
 			ruleIndex: 0,
-			hintField: "hintFalse",
 		},
 		{
 			active: false,
 			hint: "Observed true",
 			ruleSetUid: "fail",
 			ruleIndex: 1,
-			hintField: "hintTrue",
 		},
 		{
 			active: true,
-			hint: "Observed true",
 			ruleSetUid: "fail",
 			ruleIndex: 1,
-			hintField: "hintTrue",
 		},
 		{
 			active: false,
 			hint: "Observed false",
 			ruleSetUid: "pass",
 			ruleIndex: 0,
-			hintField: "hintFalse",
 		},
 		{
 			active: true,
 			ruleSetUid: "silent",
 			ruleIndex: 0,
-			hintField: "hintTrue",
 		},
 	]);
 	const owner = logicConfig.itemById.get("owner");
@@ -87,8 +80,9 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 								...ruleSet,
 								rules: [
 									{
-										type: "constant",
-										value: false,
+										type: "time",
+										min: 600,
+										max: 900,
 										not: false,
 									},
 								],
@@ -173,10 +167,8 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 	);
 	expect(result).toEqual({
 		active: true,
-		hint: "Frozen facts",
 		ruleSetUid: "world",
 		ruleIndex: 0,
-		hintField: "hintTrue",
 	});
 	expect(readFn).toHaveBeenCalledTimes(1);
 	expect(

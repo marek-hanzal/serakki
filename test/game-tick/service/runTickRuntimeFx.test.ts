@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
@@ -79,7 +79,7 @@ const createLiveRuleConfig = () => {
 	const forge = base.items.forge;
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:runTickRuntimeFx:0:enable",
 				title: "enable gate",
@@ -105,7 +105,7 @@ const createLiveRuleConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 				title: "Permit",
@@ -114,11 +114,11 @@ const createLiveRuleConfig = () => {
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					enable: "condition:fixture:runTickRuntimeFx:0:enable",
+					available: "condition:fixture:runTickRuntimeFx:0:enable",
 				})),
 
 				...localLogic,

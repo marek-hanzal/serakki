@@ -3,11 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -100,10 +96,9 @@ it("rejects invalid Space creation before publication", async () => {
 			x: 0,
 			y: 0,
 		},
-		conditions: constantConditions.conditions,
+		conditions: timeConditions.conditions,
 		lines: [
 			{
-				...constantLineConditions,
 				uid: "mcp-space-line",
 				title: "Rain",
 				input: [
@@ -125,14 +120,12 @@ it("rejects invalid Space creation before publication", async () => {
 					sets: [
 						{
 							type: "roll",
-							...constantOutcomeConditions,
 							weight: 1,
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
-											...constantOutcomeConditions,
 											type: "item",
 											subject: "item",
 											itemUid: "water",
@@ -171,7 +164,7 @@ it("rejects invalid Space creation before publication", async () => {
 			{
 				uid: "rain",
 				title: "Rain",
-				conditionUid: "condition:always",
+				conditionUid: "condition:daytime",
 				lines: [
 					{
 						lineUid: "mcp-space-line",
@@ -247,7 +240,6 @@ it("rejects invalid Space creation before publication", async () => {
 				...behavior,
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "invalid-self",
 						title: "Invalid",
 						input: [],
@@ -256,14 +248,12 @@ it("rejects invalid Space creation before publication", async () => {
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									weight: 1,
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
-													...constantOutcomeConditions,
 													type: "remove",
 												},
 											],

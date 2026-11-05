@@ -102,12 +102,12 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	const current = structuredClone(config);
 
 	current.items.target.conditions.push({
-		uid: "condition:target-close",
-		title: "Target one tile away",
+		uid: "condition:target-not-close",
+		title: "Target not one tile away",
 		ruleSets: [
 			{
 				uid: "ruleset:target-close",
-				title: "Target one tile away",
+				title: "Target not one tile away",
 				rules: [
 					{
 						type: "illumination",
@@ -134,7 +134,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 						not: false,
 					},
 				],
-				not: false,
+				not: true,
 			},
 		],
 	});
@@ -143,7 +143,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	)!.outcome = tableFn([
 		{
 			...output,
-			disable: "condition:target-close",
+			available: "condition:target-not-close",
 		},
 	]);
 	const result = Effect.runSync(
@@ -172,7 +172,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 		),
 	);
 	// The target exists in the new room's ownership snapshot, but not in the
-	// outer job's pinned rule snapshot. That must not newly activate the veto.
+	// outer job's pinned rule snapshot. The absence predicate must keep using that pinned snapshot.
 	expect(result.items.find((item) => item.item.uid === "output")?.location).toMatchObject({
 		scope: "board",
 		space: readSpaceInstanceIdFn({

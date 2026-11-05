@@ -11,7 +11,7 @@ import {
 	createInteractionTestConfig,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const boardItem = (id: "source" | "target", itemId: "source" | "target", x: number) => ({
@@ -128,7 +128,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 					LineSchema.parse({
 						uid: branch,
 						title: branch,
-						...constantLineConditions,
 						input: [
 							{
 								type: "materials",
@@ -155,7 +154,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 								{
 									type: "roll",
 									weight: 1,
-									...constantLineConditions,
 									roll: [
 										{
 											chance: 1,
@@ -163,7 +161,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 												{
 													type: "time",
 													time: branch === ownerBranch ? 900 : 1000,
-													...constantLineConditions,
 												},
 											],
 										},
@@ -246,8 +243,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 				{
 					uid: "interaction-line:924cd225c5f8cd3174be6799:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: guaranteedInteractionOutput({
 						quantity: 2,
@@ -256,8 +251,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 				{
 					uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -265,16 +258,12 @@ describe("applyReceiveItemsFx atomicity", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

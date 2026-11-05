@@ -1,11 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -17,7 +13,6 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const move = {
 	type: "move",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const output = {
 	subject: "item" as const,
@@ -28,15 +23,12 @@ export const output = {
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 const base = createInteractionTestConfig({
 	lines: [
 		{
 			uid: "interaction-line:51abcb9704d700cd711e5d49:target",
 			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -44,16 +36,12 @@ const base = createInteractionTestConfig({
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -65,8 +53,6 @@ const base = createInteractionTestConfig({
 		{
 			uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: OutcomeTableSchema.parse({
 				type: "roll-set",
@@ -76,14 +62,12 @@ const base = createInteractionTestConfig({
 							type: "space-reset",
 							spaceUid: "cleared",
 							targetSpaceUid: "cleared",
-							...constantOutcomeConditions,
 						},
 						output,
 					]),
 				).map((set) => ({
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						...readOutcomeRollsFn(set),
 						{
@@ -93,8 +77,6 @@ const base = createInteractionTestConfig({
 									type: "item",
 									subject: "self",
 									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},
@@ -175,12 +157,11 @@ export const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		source: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.source,
 			lines: [
 				...base.items.source.lines,
 				LineSchema.parse({
-					...constantLineConditions,
 					uid: "walk",
 					title: "Walk",
 					input: [],
@@ -199,14 +180,12 @@ export const config = GameConfigSchema.parse({
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.blocker,
 			interactions: [
 				{
@@ -227,8 +206,6 @@ export const config = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -236,8 +213,6 @@ export const config = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -253,8 +228,6 @@ export const config = GameConfigSchema.parse({
 													},
 													owner: "interaction-target",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

@@ -19,8 +19,9 @@ export const ruleSet = RuleSetSchema.parse({
 	title: "Ready",
 	rules: [
 		{
-			type: "constant",
-			value: true,
+			type: "time",
+			min: 600,
+			max: 900,
 			not: false,
 		},
 	],
@@ -34,8 +35,9 @@ export const condition = ConditionSchema.parse({
 			title: "Ready",
 			rules: [
 				{
-					type: "constant",
-					value: true,
+					type: "time",
+					min: 600,
+					max: 900,
 					not: false,
 				},
 			],
@@ -78,8 +80,6 @@ export const setupFn = async () => {
 		uid: "pulse",
 		title: "Pulse",
 		input: [],
-		enable: "condition:always",
-		disable: "condition:never",
 	});
 	config.items.forge.interval = {
 		intervalMs: 1000,

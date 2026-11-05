@@ -1,7 +1,3 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -33,11 +29,9 @@ describe("player movement hold", () => {
 		};
 		config.items.source.lines = [
 			{
-				...constantLineConditions,
 				uid: "wander",
 				title: "Wander",
 
-				enable: "condition:always",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -45,14 +39,12 @@ describe("player movement hold", () => {
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "move",
-											...constantOutcomeConditions,
 										},
 										{
 											subject: "item" as const,
@@ -63,7 +55,6 @@ describe("player movement hold", () => {
 												max: 1,
 											},
 											placement: "drop",
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -191,8 +182,6 @@ describe("player movement hold", () => {
 				{
 					uid: "interaction-line:a651187b1dc52798f0747d50:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -200,16 +189,12 @@ describe("player movement hold", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -221,8 +206,6 @@ describe("player movement hold", () => {
 				{
 					uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -230,16 +213,12 @@ describe("player movement hold", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

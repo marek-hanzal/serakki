@@ -17,11 +17,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	addRuntimeItemFx,
 	conditionFn,
@@ -40,18 +36,15 @@ it("acknowledges a no-op before the next Reaction removes its owner", () => {
 				{
 					uid: "ack",
 					title: "Acknowledge",
-					...constantLineConditions,
 					input: [],
 				},
 				{
 					uid: "retire",
 					title: "Retire",
-					...constantLineConditions,
 					input: [],
 					outcome: outcomeTableFn([
 						{
 							type: "remove",
-							...constantOutcomeConditions,
 						},
 					]),
 				},
@@ -62,7 +55,7 @@ it("acknowledges a no-op before the next Reaction removes its owner", () => {
 			].map((uid) => ({
 				uid,
 				title: uid,
-				conditionUid: "condition:always",
+				conditionUid: "condition:daytime",
 				lines: [
 					{
 						lineUid: uid,
@@ -137,7 +130,7 @@ it("observes directional Pattern changes per instance, rearms on false and never
 	const config = createReactionConfigFn({
 		source: {
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				sensor.condition,
 			],
 		},
@@ -398,7 +391,7 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "react",

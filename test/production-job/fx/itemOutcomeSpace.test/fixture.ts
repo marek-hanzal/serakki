@@ -1,7 +1,3 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -44,14 +40,11 @@ export const fixtureFn = () => {
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
 	config.items.warehouse!.lines = [
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "produce",
 			title: "Produce",
 			description: "Produce",
@@ -61,7 +54,6 @@ export const fixtureFn = () => {
 				sets: [
 					{
 						type: "roll",
-						...constantOutcomeConditions,
 						roll: [
 							{
 								chance: 1,
@@ -74,7 +66,6 @@ export const fixtureFn = () => {
 											min: 1,
 											max: 1,
 										},
-										...constantOutcomeConditions,
 									},
 									{
 										subject: "item" as const,
@@ -88,7 +79,6 @@ export const fixtureFn = () => {
 											min: 2,
 											max: 2,
 										},
-										...constantOutcomeConditions,
 									},
 								],
 							},

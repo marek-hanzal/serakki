@@ -1,10 +1,8 @@
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { match, P } from "ts-pattern";
@@ -18,8 +16,6 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
@@ -161,20 +157,28 @@ const OperationSummary = ({
 			},
 			({ data, execution, selfItemUids }) => {
 				const conditions = [
-					...LineConditionFields.map((field) => ({
-						field,
-						uid: data[field],
-					})),
+					...(data.available === undefined
+						? []
+						: [
+								{
+									field: "available",
+									uid: data.available,
+								},
+							]),
 					...match(execution)
 						.with(
 							{
 								type: "production",
 							},
 							(production) =>
-								ProductionConditionFields.map((field) => ({
-									field,
-									uid: production[field],
-								})),
+								production.visible === undefined
+									? []
+									: [
+											{
+												field: "visible",
+												uid: production.visible,
+											},
+										],
 						)
 						.with(
 							{
@@ -343,7 +347,7 @@ const Relationship = ({
 	readonly result: GraphResult;
 }) => {
 	const outcome = edge.annotations.outcome;
-	const outcomeConditions = outcome === undefined ? undefined : readOutcomeConditionsFn(outcome);
+	const outcomeConditionUid = outcome?.available;
 	const project = useStudioProject();
 	const logicOwner = match(operation)
 		.with(
@@ -449,24 +453,21 @@ const Relationship = ({
 					}
 				/>
 			</div>
-			{outcomeConditions === undefined ? null : (
+			{outcomeConditionUid === undefined ? null : (
 				<div className="ml-7 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-					{OutcomeConditionFields.map((field) => (
-						<span key={field}>
-							{field[0]?.toUpperCase()}
-							{field.slice(1)}:{" "}
-							{logicOwner === undefined ? null : (
-								<Node
-									id={readGraphLogicIdFn({
-										kind: "condition",
-										...logicOwner,
-										uid: outcomeConditions[field],
-									})}
-									result={result}
-								/>
-							)}
-						</span>
-					))}
+					<span>
+						Available:{" "}
+						{logicOwner === undefined ? null : (
+							<Node
+								id={readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: outcomeConditionUid,
+								})}
+								result={result}
+							/>
+						)}
+					</span>
 				</div>
 			)}
 		</div>
@@ -496,15 +497,14 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const set = match(
+					const setConditionUid = match(
 						setIndex === undefined ? undefined : readOutcomeSetsFn(table)[setIndex],
 					)
 						.with(
 							{
-								enable: P.string,
-								disable: P.string,
+								available: P.string,
 							},
-							(gated) => gated,
+							({ available }) => available,
 						)
 						.otherwise(() => undefined);
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
@@ -526,22 +526,19 @@ const OperationResults = ({
 									<span>Weight {setEdges[0].annotations.setWeight}</span>
 								</div>
 							)}
-							{set === undefined || logicOwner === undefined ? null : (
+							{setConditionUid === undefined || logicOwner === undefined ? null : (
 								<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-									{OutcomeConditionFields.map((field) => (
-										<span key={field}>
-											{field[0]?.toUpperCase()}
-											{field.slice(1)}:{" "}
-											<Node
-												id={readGraphLogicIdFn({
-													kind: "condition",
-													...logicOwner,
-													uid: set[field],
-												})}
-												result={result}
-											/>
-										</span>
-									))}
+									<span>
+										Available:{" "}
+										<Node
+											id={readGraphLogicIdFn({
+												kind: "condition",
+												...logicOwner,
+												uid: setConditionUid,
+											})}
+											result={result}
+										/>
+									</span>
 								</div>
 							)}
 							{Array.from(rolls, ([rollIndex, rollEdges]) => (

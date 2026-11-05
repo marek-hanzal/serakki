@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -33,7 +30,6 @@ export const createConfigFn = (
 		tableFn([
 			{
 				type: "move",
-				...constantOutcomeConditions,
 			},
 		]),
 		width,
@@ -50,7 +46,7 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.owner,
 				lines: [
 					{
@@ -66,14 +62,12 @@ export const createConfigFn = (
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			portal: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "portal",
 				title: "Portal",
@@ -97,8 +91,6 @@ export const createConfigFn = (
 						{
 							uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
 							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -106,8 +98,6 @@ export const createConfigFn = (
 									{
 										type: "roll",
 										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
 										roll: [
 											{
 												chance: 1,
@@ -127,8 +117,6 @@ export const createConfigFn = (
 																}),
 															)
 															.otherwise(() => space),
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},

@@ -30,7 +30,7 @@ it("projects Reaction world inputs and saved activation independently of Product
 					{
 						uid: "react",
 						title: "React",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "line:forge:run",

@@ -132,7 +132,7 @@ const replaceOwnerFn = (boundary: (typeof ownerBoundaries)[number], replacement:
 		.with("registry", () => fixture.replaceRegistryFn())
 		.with("leave", () =>
 			fixture.renderFn({
-				show: false,
+				visible: false,
 			}),
 		)
 		.exhaustive();

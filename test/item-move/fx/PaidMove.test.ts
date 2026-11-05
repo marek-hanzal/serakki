@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import { expect, it } from "vitest";
 import { Effect, Random } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { useGameFx } from "~test/support/useGameFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
@@ -41,7 +38,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		LineSchema.parse({
 			uid: "burn",
 			title: "Paid step",
-			...constantLineConditions,
 			input: [
 				{
 					type: "materials",
@@ -62,14 +58,12 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 					{
 						type: "roll",
 						weight: 1,
-						...constantOutcomeConditions,
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "move",
-										...constantOutcomeConditions,
 									},
 								],
 							},
@@ -86,8 +80,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				uid: "burn-use",
 				lineUid: "burn",
 				runtimeMs: 100,
-				show: "condition:always",
-				hide: "condition:never",
 			}),
 		],
 	};

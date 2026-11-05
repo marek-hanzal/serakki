@@ -152,7 +152,7 @@ it("admits forward local references and removes bindings plus definitions in one
 		{
 			operation: "bind-line",
 			lineUid: "line:forge:run",
-			enable: "ready",
+			available: "ready",
 		},
 		{
 			operation: "replace",
@@ -256,7 +256,7 @@ it("admits forward local references and removes bindings plus definitions in one
 	});
 	expect(after.config.itemById.get("forge")?.lines[0]).toEqual({
 		...original?.lines[0],
-		enable: "ready",
+		available: "ready",
 	});
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
@@ -297,7 +297,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			{
 				operation: "bind-line",
 				lineUid: "line:forge:run",
-				enable: "condition:always",
+				available: null,
 			},
 			{
 				operation: "replace",
@@ -353,7 +353,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	const bounds = {
 		uid: "bounds",
 		title: "Bounds",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
 			type: "counter-adjustment",
 			bound: "max",
@@ -365,7 +365,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			{
 				operation: "bind-line",
 				lineUid: "line:forge:run",
-				enable: "ready",
+				available: "ready",
 			},
 		], // Exists only on water.
 		[
@@ -398,9 +398,14 @@ it("rejects invalid final references, capability violations, bounds, identity an
 		], // Embedded Rule references still require real target definitions.
 		[
 			{
+				operation: "bind-line",
+				lineUid: "line:forge:run",
+				available: "condition:daytime",
+			},
+			{
 				operation: "delete",
 				section: "conditions",
-				uid: "condition:always",
+				uid: "condition:daytime",
 			},
 		],
 		[

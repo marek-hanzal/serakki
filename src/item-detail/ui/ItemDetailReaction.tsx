@@ -251,10 +251,11 @@ const ReactionCandidate = ({
 					)}
 				</GameMarkdown>
 			)}
-			<p className="text-sm text-muted">
-				{translate("Requires")}: {candidate.enableTitle} · {translate("Prevented by")}:{" "}
-				{candidate.disableTitle}
-			</p>
+			{candidate.availableTitle === undefined ? null : (
+				<p className="text-sm text-muted">
+					{translate("Requires")}: {candidate.availableTitle}
+				</p>
+			)}
 			{hint === undefined ? null : (
 				<p className="text-sm text-muted">
 					{translateHintFn(itemUid, hint.ruleSetUid, hint.hint)}

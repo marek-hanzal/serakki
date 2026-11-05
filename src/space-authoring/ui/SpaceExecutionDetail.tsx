@@ -45,12 +45,11 @@ export const SpaceExecutionDetail = ({
 					<h2 className="font-semibold">{line.title}</h2>
 					<p>{line.description}</p>
 					<p className="text-sm text-muted">
-						Enable:{" "}
-						{space.conditions.find(({ uid }) => uid === line.enable)?.title ??
-							line.enable}{" "}
-						· Disable:{" "}
-						{space.conditions.find(({ uid }) => uid === line.disable)?.title ??
-							line.disable}
+						Available:{" "}
+						{line.available === undefined
+							? "Always"
+							: (space.conditions.find(({ uid }) => uid === line.available)?.title ??
+								line.available)}
 					</p>
 					<ul className="grid gap-2">
 						{line.input.map((input, index) => (

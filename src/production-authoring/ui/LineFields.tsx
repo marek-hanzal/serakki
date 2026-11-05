@@ -3,7 +3,6 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioTextAreaControl } from "~/studio-control/ui/StudioTextAreaControl";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
@@ -82,26 +81,19 @@ export const LineFields = ({
 				</div>
 			</StudioFormCard>
 			<StudioFormCard>
-				<StudioFormSectionDivider
-					title="Conditions"
-					description="Enable must pass and Disable must fail wherever this owner uses the Line."
+				<ConditionControl
+					label="Available"
+					optional
+					value={value.available}
+					error={readStudioFormValidationErrorFn(issues, "available")}
+					description="Admit and continue this Line only when the selected Condition passes. Without a Condition it is always available."
+					onChangeFn={(available) =>
+						onChangeFn({
+							...value,
+							available,
+						})
+					}
 				/>
-				<div className="grid grid-cols-2 items-start gap-4">
-					{LineConditionFields.map((field) => (
-						<ConditionControl
-							key={field}
-							label={field === "enable" ? "Enable" : "Disable"}
-							value={value[field]}
-							error={readStudioFormValidationErrorFn(issues, field)}
-							onChangeFn={(uid) =>
-								onChangeFn({
-									...value,
-									[field]: uid,
-								})
-							}
-						/>
-					))}
-				</div>
 			</StudioFormCard>
 			<LineAuthoringContext value={lineAuthoring}>
 				<StudioRootCard

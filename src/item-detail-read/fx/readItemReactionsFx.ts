@@ -26,8 +26,7 @@ export namespace readItemReactionsFx {
 				type: "reaction";
 			}
 		>;
-		readonly enableTitle: string;
-		readonly disableTitle: string;
+		readonly availableTitle?: string;
 		/** Requirements only; this does not predict an Outcome or dispatch a Reaction. */
 		readonly requirements?: evaluateLineFx.Result;
 	}
@@ -93,10 +92,11 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 				});
 			candidates.push({
 				line,
-				enableTitle:
-					item.conditions.find(({ uid }) => uid === line.enable)?.title ?? line.enable,
-				disableTitle:
-					item.conditions.find(({ uid }) => uid === line.disable)?.title ?? line.disable,
+				availableTitle:
+					line.available === undefined
+						? undefined
+						: (item.conditions.find(({ uid }) => uid === line.available)?.title ??
+							line.available),
 				requirements:
 					context === undefined || owner === undefined
 						? undefined

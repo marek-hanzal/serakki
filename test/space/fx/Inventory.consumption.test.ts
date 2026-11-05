@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -21,7 +18,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 	const config = inventoryTestConfigFn();
 	config.items.token!.lines = [
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "consume-container",
 			title: "Consume",
 			description: "Consume",
@@ -56,7 +52,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 				sets: [
 					{
 						type: "roll",
-						...constantOutcomeConditions,
 						roll: [
 							{
 								chance: 1,
@@ -70,7 +65,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 											min: 1,
 											max: 1,
 										},
-										...constantOutcomeConditions,
 									},
 								],
 							},
@@ -89,8 +83,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
@@ -227,7 +219,6 @@ it("removing a container releases its passive input but destroys the room after 
 	const config = inventoryTestConfigFn();
 	config.items.warehouse!.lines.push(
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "storage",
 			title: "Storage",
 			description: "Storage",
@@ -253,8 +244,6 @@ it("removing a container releases its passive input but destroys the room after 
 		runtimeMs: 0,
 		default: false,
 		ui: "default",
-		show: "condition:always",
-		hide: "condition:never",
 	});
 	config.items.upgrade!.interactions = [
 		{
@@ -282,8 +271,6 @@ it("removing a container releases its passive input but destroys the room after 
 		{
 			uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -291,16 +278,12 @@ it("removing a container releases its passive input but destroys the room after 
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -312,8 +295,6 @@ it("removing a container releases its passive input but destroys the room after 
 		{
 			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
 			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -321,16 +302,12 @@ it("removing a container releases its passive input but destroys the room after 
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},

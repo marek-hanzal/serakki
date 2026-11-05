@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -25,7 +21,7 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -47,7 +43,6 @@ export const createConfigFn = (
 				? []
 				: [
 						LineSchema.parse({
-							...constantLineConditions,
 							uid: "remove",
 							title: "Remove",
 							input: [],
@@ -56,14 +51,12 @@ export const createConfigFn = (
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -77,7 +70,6 @@ export const createConfigFn = (
 				? []
 				: [
 						LineSchema.parse({
-							...constantLineConditions,
 							uid: "pulse",
 							title: "Pulse",
 							input: [],
@@ -170,7 +162,6 @@ export const createConfigFn = (
 				lines: [
 					...[
 						LineSchema.parse({
-							...constantLineConditions,
 							uid: "move",
 							title: "Move",
 							input: [],
@@ -180,14 +171,12 @@ export const createConfigFn = (
 									{
 										type: "roll",
 										weight: 1,
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "move",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -200,8 +189,6 @@ export const createConfigFn = (
 					{
 						uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -209,8 +196,6 @@ export const createConfigFn = (
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -218,8 +203,6 @@ export const createConfigFn = (
 												{
 													type: "replace",
 													itemUid: replacement.uid,
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -231,8 +214,6 @@ export const createConfigFn = (
 					{
 						uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -240,16 +221,12 @@ export const createConfigFn = (
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -268,8 +245,6 @@ export const createConfigFn = (
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

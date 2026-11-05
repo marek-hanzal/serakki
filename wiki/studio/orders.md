@@ -29,7 +29,7 @@ Each successful pulse spends one ticket and queues one request. If every machine
 
 Order tries captured candidates nearest first by horizontal plus vertical distance, then in stable Board order. A full queue, failed Line requirement, unavailable Counter payment, or unavailable effective duration makes it try another candidate. It stops at the first acceptance.
 
-Busy Items can accept when their **Queue capacity** has room; active work counts toward that capacity. **Show / Hide** is only presentation: an enabled hidden Production can receive an Order. Use the Line’s **Enable / Disable** to control permission.
+Busy Items can accept when their **Queue capacity** has room; active work counts toward that capacity. **Visible** is only presentation: an enabled hidden Production can receive an Order. Use the Line’s **Available** to control permission.
 
 Removed, stored, or changed-definition candidates are skipped. Newly spawned Items are not added midway through that attempt; a later attempt searches again.
 

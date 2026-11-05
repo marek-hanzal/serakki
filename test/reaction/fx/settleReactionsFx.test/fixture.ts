@@ -8,11 +8,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const outcomeTableFn = (
@@ -25,7 +21,6 @@ export const outcomeTableFn = (
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			weight: 1,
 			roll: [
 				{
@@ -45,7 +40,6 @@ export const addCounterFn = (counterUid: string, amount = 1): OutcomeSchema.Type
 	counterUid,
 	operation: "add",
 	amount,
-	...constantOutcomeConditions,
 });
 
 export const conditionFn = (rule: RuleSchema.Type, uid = "sensor") => ({
@@ -97,8 +91,6 @@ export const createReactionConfigFn = ({
 			{
 				uid: "interaction-line:1910a1f251d920c999ff143a:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -106,8 +98,6 @@ export const createReactionConfigFn = ({
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -116,8 +106,6 @@ export const createReactionConfigFn = ({
 											type: "item",
 											subject: "self",
 											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -184,14 +172,13 @@ export const createReactionConfigFn = ({
 			},
 		],
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			sensor.condition,
 		],
 		lines: [
 			{
 				uid: "react",
 				title: "React",
-				...constantLineConditions,
 				input: [],
 				outcome: outcomeTableFn([
 					addCounterFn("hits"),
@@ -304,7 +291,7 @@ export const createReactionChanceConfigFn = () => {
 					{
 						uid: "watch",
 						title: "Watch",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "react",
@@ -317,14 +304,12 @@ export const createReactionChanceConfigFn = () => {
 					{
 						uid: "react",
 						title: "Reshape",
-						...constantLineConditions,
 						input: [],
 						outcome: {
 							type: "roll-set",
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									weight: 1,
 									roll: [
 										{
@@ -347,7 +332,6 @@ export const createReactionChanceConfigFn = () => {
 														x: 0,
 														y: 0,
 													},
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -386,8 +370,6 @@ export const createReactionChanceConfigFn = () => {
 					{
 						uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -395,8 +377,6 @@ export const createReactionChanceConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -404,8 +384,6 @@ export const createReactionChanceConfigFn = () => {
 												{
 													type: "replace",
 													itemUid: "source",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -417,8 +395,6 @@ export const createReactionChanceConfigFn = () => {
 					{
 						uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -426,16 +402,12 @@ export const createReactionChanceConfigFn = () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
 											outcome: [
 												{
 													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -455,14 +427,13 @@ export const createReactionInputsConfigFn = () => {
 	const config = createReactionConfigFn({
 		source: {
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				sensor.condition,
 			],
 			lines: [
 				{
 					uid: "react",
 					title: "React",
-					...constantLineConditions,
 					input: [
 						{
 							type: "counter",
@@ -516,7 +487,6 @@ export const createReactionInputsConfigFn = () => {
 					{
 						uid: "unaffordable",
 						title: "Unaffordable alternative",
-						...constantLineConditions,
 						input: [
 							{
 								type: "counter",
@@ -563,7 +533,7 @@ export const createReactionBlockedConfigFn = () => {
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "react",
@@ -576,7 +546,6 @@ export const createReactionBlockedConfigFn = () => {
 				{
 					uid: "react",
 					title: "React",
-					...constantLineConditions,
 					input: [
 						{
 							type: "counter",
@@ -610,7 +579,6 @@ export const createReactionBlockedConfigFn = () => {
 								min: 2,
 								max: 2,
 							},
-							...constantOutcomeConditions,
 						},
 					]),
 				},
@@ -629,7 +597,6 @@ export const createReactionBlockedConfigFn = () => {
 					{
 						uid: "safe",
 						title: "Safe alternative",
-						...constantLineConditions,
 						input: [],
 					},
 				],
@@ -637,7 +604,7 @@ export const createReactionBlockedConfigFn = () => {
 					{
 						uid: "watch",
 						title: "Watch",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "react",
@@ -670,7 +637,7 @@ export const createReactionCycleConfigFn = () => {
 				},
 			],
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				low.condition,
 				high.condition,
 			],
@@ -678,7 +645,6 @@ export const createReactionCycleConfigFn = () => {
 				{
 					uid: "up",
 					title: "Up",
-					...constantLineConditions,
 					input: [],
 					outcome: outcomeTableFn([
 						addCounterFn("energy"),
@@ -687,7 +653,6 @@ export const createReactionCycleConfigFn = () => {
 				{
 					uid: "down",
 					title: "Down",
-					...constantLineConditions,
 					input: [],
 					outcome: outcomeTableFn([
 						{
@@ -699,7 +664,6 @@ export const createReactionCycleConfigFn = () => {
 							counterUid: "energy",
 							operation: "subtract",
 							amount: 1,
-							...constantOutcomeConditions,
 						},
 					]),
 				},
@@ -757,14 +721,13 @@ export const createTickReactionConfigFn = () => {
 				initial: 0,
 			})),
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				active.condition,
 			],
 			lines: [
 				{
 					uid: "charge",
 					title: "Charge",
-					...constantLineConditions,
 					input: [],
 					outcome: outcomeTableFn([
 						addCounterFn("energy"),
@@ -773,7 +736,6 @@ export const createTickReactionConfigFn = () => {
 				{
 					uid: "react",
 					title: "React",
-					...constantLineConditions,
 					input: [],
 					outcome: outcomeTableFn([
 						addCounterFn("hits"),
@@ -782,7 +744,6 @@ export const createTickReactionConfigFn = () => {
 							counterUid: "energy",
 							amount: 1,
 							operation: "add",
-							...constantOutcomeConditions,
 							target: {
 								type: "query",
 								query: {
@@ -806,8 +767,6 @@ export const createTickReactionConfigFn = () => {
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -820,7 +779,7 @@ export const createTickReactionConfigFn = () => {
 				initial: 0,
 			})),
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				targetActive.condition,
 			],
 		},
@@ -837,7 +796,7 @@ export const createTickReactionConfigFn = () => {
 								{
 									uid: "cap",
 									title: "Cap",
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 									modifier: {
 										type: "counter-adjustment",
 										bound: "max",
@@ -848,7 +807,7 @@ export const createTickReactionConfigFn = () => {
 						},
 			),
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				empty.condition,
 			],
 		},
@@ -883,7 +842,6 @@ export const createTickReactionConfigFn = () => {
 					{
 						uid: "result:pending",
 						title: "Pending",
-						...constantLineConditions,
 						input: [
 							{
 								type: "counter",
@@ -907,7 +865,7 @@ export const createTickReactionConfigFn = () => {
 					{
 						uid: "pending",
 						title: "Pending",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "result:pending",
@@ -929,7 +887,7 @@ export const createInvalidReactionCounterConfigFn = () => {
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "react",
@@ -947,7 +905,7 @@ export const createInvalidReactionCounterConfigFn = () => {
 								{
 									uid: "invalid",
 									title: "Invalid",
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 									modifier: {
 										type: "counter-adjustment",
 										bound: "min",

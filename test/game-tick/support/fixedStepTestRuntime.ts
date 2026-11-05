@@ -1,10 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -22,7 +18,7 @@ export const createFixedStepTestConfig = () => {
 	const forge = base.items.forge;
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:fixedStepTestRuntime:0:enable",
 				title: "enable gate",
@@ -48,7 +44,7 @@ export const createFixedStepTestConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 				title: "Permit",
@@ -57,14 +53,13 @@ export const createFixedStepTestConfig = () => {
 				...localLogic,
 			},
 			enabler: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "enabler",
 				title: "Enabler",
 				description: "Produces the permit at the end of one step.",
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "line:enabler:run",
 						title: "Enable",
 						description: "Produce one permit.",
@@ -74,7 +69,6 @@ export const createFixedStepTestConfig = () => {
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -88,7 +82,6 @@ export const createFixedStepTestConfig = () => {
 														max: 1,
 													},
 													placement: "drop",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -107,8 +100,6 @@ export const createFixedStepTestConfig = () => {
 							runtimeMs: 200,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -116,19 +107,18 @@ export const createFixedStepTestConfig = () => {
 				...localLogic,
 			},
 			dependent: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "dependent",
 				title: "Dependent",
 				description: "Runs only while the permit exists.",
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "line:dependent:run",
 						title: "Depend",
 						description: "Wait for the permit.",
 						input: [],
-						enable: "condition:fixture:fixedStepTestRuntime:0:enable",
+						available: "condition:fixture:fixedStepTestRuntime:0:enable",
 					},
 				],
 				production: {
@@ -140,8 +130,6 @@ export const createFixedStepTestConfig = () => {
 							runtimeMs: 400,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

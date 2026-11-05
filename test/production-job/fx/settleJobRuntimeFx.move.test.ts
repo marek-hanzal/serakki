@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random } from "effect";
@@ -81,7 +81,6 @@ it("returns reservations across Spaces to a surviving owner while Item outcomes 
 	current.items.walker.lines[0].outcome = tableFn([
 		{
 			type: "move",
-			...constantOutcomeConditions,
 		},
 		{
 			subject: "item" as const,
@@ -92,7 +91,6 @@ it("returns reservations across Spaces to a surviving owner while Item outcomes 
 				max: 1,
 			},
 			placement: "drop",
-			...constantOutcomeConditions,
 		},
 	]);
 	let identity = 0;

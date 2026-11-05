@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { vi } from "vitest";
@@ -18,7 +14,6 @@ export const createBuildFixtureFn = () => {
 	const sourceLine = LineSchema.parse({
 		uid: "line:time",
 		title: "Set time",
-		...constantLineConditions,
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -26,7 +21,6 @@ export const createBuildFixtureFn = () => {
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -34,7 +28,6 @@ export const createBuildFixtureFn = () => {
 								{
 									type: "time",
 									time: 60,
-									...constantOutcomeConditions,
 								},
 							],
 						},
@@ -61,7 +54,7 @@ export const createBuildFixtureFn = () => {
 		},
 		items: {
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...studioTestConfig.items.water,
 				music: "detail",
 				lines: [
@@ -73,7 +66,7 @@ export const createBuildFixtureFn = () => {
 			index === 0
 				? {
 						...space,
-						...constantConditions,
+						...timeConditions,
 						lines: [
 							{
 								...sourceLine,

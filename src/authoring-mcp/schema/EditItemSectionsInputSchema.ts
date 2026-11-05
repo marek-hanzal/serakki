@@ -95,16 +95,14 @@ const operation = z.discriminatedUnion("operation", [
 		operation: z.literal("clear"),
 		section: capabilitySection,
 	}),
-	z
-		.strictObject({
-			operation: z.literal("bind-line"),
-			lineUid: IdSchema,
-			enable: LineSchema.shape.enable.optional(),
-			disable: LineSchema.shape.disable.optional(),
-		})
-		.refine((value) => value.enable !== undefined || value.disable !== undefined, {
-			message: "Provide enable or disable; omitted bindings are preserved.",
-		}),
+	z.strictObject({
+		operation: z.literal("bind-line"),
+		lineUid: IdSchema,
+		available: LineSchema.shape.available
+			.unwrap()
+			.nullable()
+			.describe("The availability Condition UID; null clears the binding."),
+	}),
 ]);
 
 export const EditItemSectionsInputSchema = z

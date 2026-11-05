@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -25,7 +21,6 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -39,7 +34,6 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
 								max: 1,
 							},
 							placement: "drop" as const,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -49,7 +43,6 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
 });
 
 const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
-	...constantLineConditions,
 	uid,
 	title: "Expiry",
 	description: "Expiry",
@@ -98,21 +91,21 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		items: {
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "blocker",
 				}),
 				lines: [],
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "result",
 				}),
 				lines: [],
 			},
 			temporaryPlain: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "temporaryPlain",
 				}),
@@ -123,7 +116,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				},
 			},
 			temporaryOutput: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "temporaryOutput",
 				}),
@@ -146,13 +139,12 @@ export const createTemporaryLifetimeTestConfig = () =>
 				},
 			},
 			producer: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "producer",
 				}),
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "line:producer:temporary",
 						title: "Temporary",
 						description: "Produces one temporary item.",
@@ -171,8 +163,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 							runtimeMs: 200,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

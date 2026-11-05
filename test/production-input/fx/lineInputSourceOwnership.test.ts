@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -83,18 +80,16 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		[workerItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(workerItemId),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: workerRunLineUid,
 					title: "Run",
 					description: "Run without material.",
 					input: [],
 				},
 				{
-					...constantLineConditions,
 					uid: workerFuelLineUid,
 					title: "Fuel",
 					description: "Wait for fuel.",
@@ -122,8 +117,6 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: workerFuelLineUid,
@@ -131,18 +124,15 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		[upgradeItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(upgradeItemId),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: upgradeLineUid,
 					title: "Construct",
 					description: "Consume one idle worker.",
@@ -170,14 +160,12 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		[fuelItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(fuelItemId),
 			lines: [],
 		},

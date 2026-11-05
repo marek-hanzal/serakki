@@ -81,7 +81,10 @@ export const checkLineSelectionStatesFn = ({
 				!definition.lines.some(({ uid }) => uid === lock.lineUid)
 			)
 				reason = "missing-line";
-			else if (!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid))
+			else if (
+				lock.unlockConditionUid !== undefined &&
+				!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid)
+			)
 				reason = "missing-condition";
 			if (reason !== undefined)
 				issues.push({

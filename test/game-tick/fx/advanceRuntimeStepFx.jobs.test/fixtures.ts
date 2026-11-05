@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -26,11 +23,10 @@ export const config = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshop,
 			lines: [
 				{
-					...constantLineConditions,
 					...workshop.lines[0]!,
 					input: [],
 				},
@@ -44,8 +40,6 @@ export const config = GameConfigSchema.parse({
 						runtimeMs: 500000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

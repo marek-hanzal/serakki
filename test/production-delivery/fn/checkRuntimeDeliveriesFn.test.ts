@@ -22,7 +22,7 @@ describe("delivery invariant snapshot indexes", () => {
 				{
 					uid: "reaction:line",
 					title: "React",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
 							lineUid: "line",

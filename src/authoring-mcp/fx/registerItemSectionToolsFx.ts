@@ -142,7 +142,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item at one revision. Create/replace a complete definition, delete, order, configure a capability scalar, clear a capability, or bind-line enable/disable. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Standalone Line edits use existing Line tools. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item at one revision. Create/replace a complete definition, delete, order, configure a capability scalar, clear a capability, or bind-line availability (null clears). Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Standalone Line edits use existing Line tools. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

@@ -14,17 +14,12 @@ import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProje
 import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 it("saves opaque cloud plans and known native builds as the same hashed game in one media pass", async () => {
 	const source = structuredClone(studioTestConfig);
 	source.items.water.lines.push({
 		uid: "line:time",
 		title: "Set time",
-		...constantLineConditions,
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -32,7 +27,6 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -40,7 +34,6 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 								{
 									type: "time",
 									time: 60,
-									...constantOutcomeConditions,
 								},
 							],
 						},

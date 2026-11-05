@@ -316,7 +316,7 @@ const invalidLocalStates: readonly [
 					type: "interval",
 				})]: {
 					lineUid: "missing",
-					unlockConditionUid: "condition:never",
+					unlockConditionUid: "condition:nighttime",
 				},
 			},
 		},

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -35,7 +32,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				lines: [
 					{
@@ -47,7 +44,6 @@ it("does not announce a queued job erased by another job's template outcome in t
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -55,7 +51,6 @@ it("does not announce a queued job erased by another job's template outcome in t
 												{
 													type: "space-reset",
 													spaceUid: "empty",
-													...constantOutcomeConditions,
 												},
 											],
 										},

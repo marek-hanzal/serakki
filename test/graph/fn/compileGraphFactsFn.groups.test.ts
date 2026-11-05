@@ -94,8 +94,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				{
 					uid: "interaction-line:d3e8856d50dba86feb7e4110:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -103,8 +101,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -112,8 +108,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 											{
 												type: "replace",
 												itemUid: "D",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -125,8 +119,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				{
 					uid: "interaction-line:d3e8856d50dba86feb7e4110:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -134,16 +126,12 @@ it("keeps every group member and repeated occurrence without multiplying operati
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

@@ -1,9 +1,8 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -13,7 +12,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it("preserves Item-local catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
@@ -49,8 +47,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
-							show: "has-water",
-							hide: "has-water",
+							visible: "has-water",
 							influences: [
 								{
 									uid: "water-speed",
@@ -71,15 +68,13 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							...createLine({
 								uid: "line:water",
 							}),
-							enable: "has-water",
-							disable: "has-water",
+							available: "has-water",
 							outcome: {
 								type: "roll-set",
 								sets: [
 									{
 										type: "roll",
-										enable: "outcome-only",
-										disable: "has-water",
+										available: "outcome-only",
 										weight: 1,
 										roll: [
 											{
@@ -87,8 +82,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 												outcome: [
 													{
 														type: "remove",
-														enable: "has-water",
-														disable: "outcome-only",
+														available: "has-water",
 													},
 												],
 											},
@@ -101,8 +95,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					{
 						uid: "interaction-line:4551bc04345cdc344e262198:dragged",
 						title: "dragged Apply/Receive",
-						enable: "has-water",
-						disable: "has-water",
+						available: "has-water",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -111,8 +104,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								sets: [
 									{
 										type: "roll",
-										enable: "has-water",
-										disable: "interaction-only",
+										available: "interaction-only",
 										weight: 1,
 										roll: [
 											{
@@ -120,8 +112,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 												outcome: [
 													{
 														type: "remove",
-														enable: "has-water",
-														disable: "has-water",
+														available: "has-water",
 													},
 												],
 											},
@@ -139,8 +130,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												enable: "has-water",
-												disable: "has-water",
+												available: "has-water",
 											},
 										],
 									},
@@ -252,7 +242,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			})),
 		},
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:" + "water-present",
 				title: "Water arrangement",
@@ -399,23 +389,23 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
 	for (const { linePatch, path } of [
-		...LineConditionFields.map((field) => ({
+		{
 			linePatch: {
-				[field]: "missing-condition",
+				available: "missing-condition",
 			},
-			path: field,
-		})),
+			path: "available",
+		},
 		{
 			linePatch: {
 				outcome: {
 					type: "roll-set",
 					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
 						...set,
-						enable: "missing-condition",
+						available: "missing-condition",
 					})),
 				},
 			},
-			path: "outcome.sets.0.enable",
+			path: "outcome.sets.0.available",
 		},
 		{
 			linePatch: {
@@ -427,13 +417,13 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							...roll,
 							outcome: roll.outcome.map((outcome) => ({
 								...outcome,
-								disable: "missing-condition",
+								available: "missing-condition",
 							})),
 						})),
 					})),
 				},
 			},
-			path: "outcome.sets.0.roll.0.outcome.0.disable",
+			path: "outcome.sets.0.roll.0.outcome.0.available",
 		},
 	]) {
 		await expect(
@@ -459,12 +449,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		);
 	}
 	for (const { productionPatch, path } of [
-		...ProductionConditionFields.map((field) => ({
+		{
 			productionPatch: {
-				[field]: "missing-condition",
+				visible: "missing-condition",
 			},
-			path: field,
-		})),
+			path: "visible",
+		},
 		{
 			productionPatch: {
 				influences: [

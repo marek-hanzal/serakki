@@ -26,10 +26,8 @@ export type GraphDiscoveryOperation = {
 			readonly trigger?: LineTriggerEnumSchema.Type | "space-lifetime";
 			readonly terminationCause?: LineUseCauseSchema.Type;
 			readonly weight?: number;
-			readonly showConditionUid?: string;
-			readonly hideConditionUid?: string;
-			readonly enableConditionUid: string;
-			readonly disableConditionUid: string;
+			readonly visibleConditionUid?: string;
+			readonly availableConditionUid?: string;
 	  }
 	| {
 			readonly kind: "interaction";

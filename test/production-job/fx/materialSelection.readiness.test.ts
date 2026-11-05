@@ -36,7 +36,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 										{
 											uid: "observe",
 											title: "Observe",
-											conditionUid: "condition:always",
+											conditionUid: "condition:daytime",
 											lines: [
 												{
 													lineUid,
@@ -95,7 +95,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 											...item.item,
 											lines: item.item.lines.map((line) => ({
 												...line,
-												enable: "condition:never",
+												available: "condition:nighttime",
 											})),
 										},
 									}
@@ -120,7 +120,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 											...item.item,
 											lines: item.item.lines.map((line) => ({
 												...line,
-												enable: "condition:always",
+												available: undefined,
 											})),
 										},
 									}

@@ -41,8 +41,6 @@ it("autonomous transport uses the actual destination center independently of the
 	config.items.reward.lines.push({
 		uid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -50,8 +48,6 @@ it("autonomous transport uses the actual destination center independently of the
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
@@ -64,8 +60,6 @@ it("autonomous transport uses the actual destination center independently of the
 										type: "space",
 										spaceUid: "initial",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

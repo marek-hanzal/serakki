@@ -4,7 +4,6 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 
 it("keeps Apply/Receive Order Self in its actual target namespace and exact Production references outside acquisition outputs", () => {
 	const facts = compileGraphFactsFn(
@@ -35,7 +34,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 									{
 										type: "roll",
 										weight: 1,
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
@@ -46,7 +44,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 															type: "self",
 														},
 														productionUid: "slow",
-														...constantOutcomeConditions,
 													},
 													{
 														type: "order",
@@ -61,7 +58,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 															},
 														},
 														productionUid: "fast",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -85,8 +81,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							uid,
 							lineUid: "recipe",
 							runtimeMs: 100,
-							show: "condition:always",
-							hide: "condition:never",
 						})),
 					},
 				}),

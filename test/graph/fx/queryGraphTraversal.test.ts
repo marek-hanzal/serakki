@@ -279,8 +279,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	requireConfigItem(project.config, "portal").lines.push({
 		uid: "interaction-line:fe9ecfb61b77412944702800:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -288,8 +286,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
@@ -302,8 +298,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 										type: "space",
 										spaceUid: "second",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

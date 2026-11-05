@@ -101,12 +101,6 @@ const ruleHintSchema = z
 	.object({
 		hint: z.string(),
 		ruleSetUid: IdSchema,
-		hintField: z
-			.enum([
-				"hintTrue",
-				"hintFalse",
-			])
-			.optional(),
 	})
 	.strict();
 

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -12,7 +12,7 @@ it("roundtrips a prepared catalog through canonical JSON without leaking mutable
 		...studioTestConfig,
 		items: {
 			constructor: {
-				...constantConditions,
+				...timeConditions,
 				...studioTestConfig.items.water,
 				uid: "constructor",
 			},

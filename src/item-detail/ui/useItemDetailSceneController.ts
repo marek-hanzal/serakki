@@ -23,8 +23,7 @@ export namespace useItemDetailSceneController {
 			readonly lineUid: string;
 			readonly weight: number;
 		};
-		readonly enableTitle: string;
-		readonly disableTitle: string;
+		readonly availableTitle?: string;
 	};
 	export type Reaction = Omit<GameViewSchema.Reaction, "candidates"> & {
 		readonly title: string;
@@ -190,12 +189,11 @@ export const useItemDetailSceneController = ({
 								lineUid: line.uid,
 								weight: reference.weight,
 							},
-							enableTitle:
-								item.conditions.find(({ uid }) => uid === line.enable)?.title ??
-								line.enable,
-							disableTitle:
-								item.conditions.find(({ uid }) => uid === line.disable)?.title ??
-								line.disable,
+							availableTitle:
+								line.available === undefined
+									? undefined
+									: (item.conditions.find(({ uid }) => uid === line.available)
+											?.title ?? line.available),
 						};
 					}),
 				};

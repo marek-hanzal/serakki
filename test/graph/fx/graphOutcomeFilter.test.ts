@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -31,23 +30,19 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 						{
 							type: "roll",
 							weight: 1,
-							...constantOutcomeConditions,
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "move",
-											...constantOutcomeConditions,
 										},
 										{
 											type: "playlist",
 											playlistUid: "global",
-											...constantOutcomeConditions,
 										},
 										{
 											type: "playlist",
-											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -151,7 +146,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 					filter: {
 						outcomeType: "space-reset",
 						trigger: "clock-interval",
-						enableConditionUid: "available",
+						availableConditionUid: "available",
 					},
 				}),
 			),

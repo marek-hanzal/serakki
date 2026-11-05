@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -35,8 +35,6 @@ const makeConfig = (
 			{
 				uid: "interaction-line:9df6d262deba3c104b91096e:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -44,8 +42,6 @@ const makeConfig = (
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -58,8 +54,6 @@ const makeConfig = (
 												type: "space",
 												spaceUid: "room-7",
 											},
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -76,8 +70,6 @@ const makeConfig = (
 			{
 				uid: "interaction-line:8b7094a5340c2ff01d84ffc2:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -85,16 +77,12 @@ const makeConfig = (
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -253,8 +241,6 @@ describe("receiver-owned Space interaction", () => {
 			config.items.blocker.lines.push({
 				uid: "interaction-line:865fd0c32d64feffe9c7e251:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -262,8 +248,6 @@ describe("receiver-owned Space interaction", () => {
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -273,8 +257,6 @@ describe("receiver-owned Space interaction", () => {
 											subject: "self",
 											placement: "drop",
 											destination: returnSpace,
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -301,8 +283,6 @@ describe("receiver-owned Space interaction", () => {
 			config.items.output.lines.push({
 				uid: "interaction-line:8d4a328ab12b0a2034747e84:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -310,8 +290,6 @@ describe("receiver-owned Space interaction", () => {
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -321,8 +299,6 @@ describe("receiver-owned Space interaction", () => {
 											subject: "self",
 											placement: "drop",
 											destination: "previous",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -416,8 +392,6 @@ describe("receiver-owned Space interaction", () => {
 							{
 								uid: "interaction-line:329baa2d2d75fa929bc6c954:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -425,8 +399,6 @@ describe("receiver-owned Space interaction", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -436,8 +408,6 @@ describe("receiver-owned Space interaction", () => {
 															subject: "self",
 															placement: "drop",
 															destination: "previous",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -449,8 +419,6 @@ describe("receiver-owned Space interaction", () => {
 							{
 								uid: "interaction-line:329baa2d2d75fa929bc6c954:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
@@ -463,8 +431,6 @@ describe("receiver-owned Space interaction", () => {
 													{
 														type: "replace",
 														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},
@@ -514,8 +480,6 @@ describe("receiver-owned Space interaction", () => {
 				{
 					uid: "interaction-line:eb88d67dde2a6fa5959d0904:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -523,8 +487,6 @@ describe("receiver-owned Space interaction", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -534,8 +496,6 @@ describe("receiver-owned Space interaction", () => {
 												subject: "self",
 												placement: "drop",
 												destination: space,
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -633,8 +593,6 @@ describe("receiver-owned Space interaction", () => {
 				{
 					uid: "interaction-line:fa6ba5c300e80f5710443b93:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -642,8 +600,6 @@ describe("receiver-owned Space interaction", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -656,8 +612,6 @@ describe("receiver-owned Space interaction", () => {
 													type: "space",
 													spaceUid: "room-7",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -669,8 +623,6 @@ describe("receiver-owned Space interaction", () => {
 				{
 					uid: "interaction-line:fa6ba5c300e80f5710443b93:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
@@ -683,8 +635,6 @@ describe("receiver-owned Space interaction", () => {
 										{
 											type: "replace",
 											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -764,8 +714,6 @@ describe("receiver-owned Space interaction", () => {
 				{
 					uid: "interaction-line:965c3f1d98158adfc7502ee3:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -773,8 +721,6 @@ describe("receiver-owned Space interaction", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -787,8 +733,6 @@ describe("receiver-owned Space interaction", () => {
 													type: "space",
 													spaceUid: "room-7",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -800,8 +744,6 @@ describe("receiver-owned Space interaction", () => {
 				{
 					uid: "interaction-line:965c3f1d98158adfc7502ee3:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
@@ -813,8 +755,6 @@ describe("receiver-owned Space interaction", () => {
 									outcome: [
 										{
 											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -851,11 +791,9 @@ describe("receiver-owned Space interaction", () => {
 		const config = makeConfig();
 		config.items.source.lines = [
 			{
-				...constantLineConditions,
 				uid: "line",
 				title: "line",
 				description: "line",
-				enable: "condition:always",
 
 				input: [
 					{
@@ -882,8 +820,6 @@ describe("receiver-owned Space interaction", () => {
 					runtimeMs: 1_000,
 					default: false,
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		};
@@ -960,8 +896,6 @@ describe("receiver-owned Space interaction", () => {
 					{
 						uid: "interaction-line:57132342adc0ed50fac6e74a:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -969,8 +903,6 @@ describe("receiver-owned Space interaction", () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -980,8 +912,6 @@ describe("receiver-owned Space interaction", () => {
 													subject: "self",
 													placement: "drop",
 													destination: space,
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -993,8 +923,6 @@ describe("receiver-owned Space interaction", () => {
 					{
 						uid: "interaction-line:57132342adc0ed50fac6e74a:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -1009,8 +937,6 @@ describe("receiver-owned Space interaction", () => {
 											{
 												type: "replace",
 												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -1068,8 +994,6 @@ describe("receiver-owned Space interaction", () => {
 					{
 						uid: "interaction-line:a6e4aa7593c8351af0a63fbe:dragged",
 						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: {
 							type: "roll-set",
@@ -1077,8 +1001,6 @@ describe("receiver-owned Space interaction", () => {
 								{
 									type: "roll",
 									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
 									roll: [
 										{
 											chance: 1,
@@ -1088,8 +1010,6 @@ describe("receiver-owned Space interaction", () => {
 													subject: "self",
 													placement: "drop",
 													destination: space,
-													enable: "condition:always",
-													disable: "condition:never",
 												},
 											],
 										},
@@ -1101,8 +1021,6 @@ describe("receiver-owned Space interaction", () => {
 					{
 						uid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
 						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
@@ -1115,8 +1033,6 @@ describe("receiver-owned Space interaction", () => {
 											{
 												type: "replace",
 												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -1180,8 +1096,6 @@ describe("receiver-owned Space interaction", () => {
 		config.items.source.lines.push({
 			uid: "interaction-line:870f74f02a90cccd8c370097:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -1189,16 +1103,12 @@ describe("receiver-owned Space interaction", () => {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
 								outcome: [
 									{
 										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -1240,8 +1150,6 @@ describe("receiver-owned Space interaction", () => {
 		config.items.source.lines.push({
 			uid: "interaction-line:d5b8da35c6400ddea70ab460:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: OutcomeTableSchema.parse({
 				type: "roll-set",
@@ -1258,8 +1166,6 @@ describe("receiver-owned Space interaction", () => {
 									type: "item",
 									subject: "self",
 									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

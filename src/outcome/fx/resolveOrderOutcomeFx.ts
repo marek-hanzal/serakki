@@ -13,7 +13,6 @@ import { queryFx } from "~/item-query/fx/queryFx";
 import { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Capture exact identities in the ordinary pinned query population, never a future successor. */
@@ -38,9 +37,9 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	readonly subjectItemId?: string;
 }) {
 	const runtime = yield* readRuntimeFx();
-	const conditions = readOutcomeConditionsFn(outcome);
+
 	if (
-		conditions !== undefined &&
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
 			definitions,
 			origin,
@@ -48,8 +47,7 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 			subject,
 			subjectItemId,
 			runtime,
-			allow: conditions.enable,
-			veto: conditions.disable,
+			conditionUid: outcome.available,
 		})).active
 	)
 		return undefined;

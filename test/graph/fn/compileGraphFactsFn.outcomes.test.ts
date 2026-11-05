@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -111,7 +111,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			}),
 			[
 				...tablePath,
-				"enable",
+				"available",
 			],
 		],
 		[
@@ -127,7 +127,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				0,
 				"outcome",
 				1,
-				"disable",
+				"available",
 			],
 		],
 		[
@@ -143,7 +143,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				0,
 				"outcome",
 				2,
-				"enable",
+				"available",
 			],
 		],
 	])
@@ -261,7 +261,6 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
@@ -272,12 +271,10 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 															type: "space",
 															spaceUid: "room-7",
 														},
-														...constantOutcomeConditions,
 													},
 													{
 														type: "space-reset",
 														spaceUid: "T",
-														...constantOutcomeConditions,
 													},
 													{
 														type: "space",
@@ -285,12 +282,10 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 															type: "space",
 															spaceUid: "room-8",
 														},
-														...constantOutcomeConditions,
 													},
 													{
 														type: "space-reset",
 														spaceUid: "T",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -353,7 +348,6 @@ it("retains an explicit Space target space without treating it as board-local", 
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
@@ -362,7 +356,6 @@ it("retains an explicit Space target space without treating it as board-local", 
 														type: "space-reset",
 														spaceUid: "T",
 														targetSpaceUid: "room-12",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -481,7 +474,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 							sets: [
 								{
 									type: "roll",
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -489,7 +481,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 												{
 													type: "space",
 													space: "previous",
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -502,8 +493,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 				{
 					uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -511,8 +500,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -522,8 +509,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 												subject: "self",
 												placement: "drop",
 												destination: "previous",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},

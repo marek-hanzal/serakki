@@ -126,26 +126,16 @@ const operationDetailsFn = (
 							`weight=${line.weight}`,
 						]
 					: []),
-				...(line.showConditionUid === undefined
+				...(line.visibleConditionUid === undefined
 					? []
 					: [
-							`show Condition=${labelFn(
-								readConditionIdFn(line.owner, line.showConditionUid),
-							)}`,
+							`visible Condition=${labelFn(readConditionIdFn(line.owner, line.visibleConditionUid))}`,
 						]),
-				...(line.hideConditionUid === undefined
+				...(line.availableConditionUid === undefined
 					? []
 					: [
-							`hide Condition=${labelFn(
-								readConditionIdFn(line.owner, line.hideConditionUid),
-							)}`,
+							`available Condition=${labelFn(readConditionIdFn(line.owner, line.availableConditionUid))}`,
 						]),
-				`enable Condition=${labelFn(
-					readConditionIdFn(line.owner, line.enableConditionUid),
-				)}`,
-				`disable Condition=${labelFn(
-					readConditionIdFn(line.owner, line.disableConditionUid),
-				)}`,
 				`outcomes=${line.hasOutcomes}`,
 				...(line.outcomeForm === undefined
 					? []

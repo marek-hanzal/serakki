@@ -89,8 +89,6 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	requireConfigItem(changed.config, "A").lines.push({
 		uid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
 		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
 		input: [],
 		outcome: {
 			type: "roll-set",
@@ -98,8 +96,6 @@ it("isolates captured revisions during overlapping requests and detaches result 
 				{
 					type: "roll",
 					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
 					roll: [
 						{
 							chance: 1,
@@ -108,8 +104,6 @@ it("isolates captured revisions during overlapping requests and detaches result 
 									type: "item",
 									subject: "self",
 									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
 								},
 							],
 						},

@@ -26,7 +26,7 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 	ConditionControl: () => null,
 }));
 
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 
@@ -51,8 +51,6 @@ it("retains partial origin edits until both coordinates validate and removes the
 			min: 1,
 			max: 1,
 		},
-		enable: "condition:always",
-		disable: "condition:never",
 	};
 	let current: OutcomeSchema.Type = initial;
 	const container = document.createElement("div");
@@ -65,7 +63,7 @@ it("retains partial origin edits until both coordinates validate and removes the
 					value={{
 						definitions: {
 							uid: "author",
-							conditions: constantConditions.conditions,
+							conditions: timeConditions.conditions,
 						},
 						values: current,
 						validationIssues: [],

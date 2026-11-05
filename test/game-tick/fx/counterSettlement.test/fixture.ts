@@ -1,9 +1,6 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 const influencedItemFn = (
@@ -43,7 +40,7 @@ const influencedItemFn = (
 				{
 					uid: "pressure",
 					title: "Independent pressure",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					modifier: {
 						type: "counter-adjustment",
 						bound: "max",
@@ -101,8 +98,6 @@ export const createCounterSettlementConfigFn = () => {
 			{
 				uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
 				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
 				input: [],
 				outcome: {
 					type: "roll-set",
@@ -110,8 +105,6 @@ export const createCounterSettlementConfigFn = () => {
 						{
 							type: "roll",
 							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
 							roll: [
 								{
 									chance: 1,
@@ -120,8 +113,6 @@ export const createCounterSettlementConfigFn = () => {
 											type: "item",
 											subject: "self",
 											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
 										},
 									],
 								},
@@ -157,14 +148,12 @@ export const createCounterSettlementConfigFn = () => {
 						uid: "charge",
 						title: "Charge the other Item",
 						input: [],
-						...constantLineConditions,
 						outcome: {
 							type: "roll-set",
 							sets: [
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -174,7 +163,6 @@ export const createCounterSettlementConfigFn = () => {
 													counterUid: "energy",
 													operation: "add",
 													amount: 8,
-													...constantOutcomeConditions,
 													target: {
 														type: "query",
 														query: {
@@ -203,8 +191,6 @@ export const createCounterSettlementConfigFn = () => {
 							runtimeMs: 0,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

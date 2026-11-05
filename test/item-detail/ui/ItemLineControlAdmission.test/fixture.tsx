@@ -17,10 +17,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import {
-	constantLineConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];
@@ -144,7 +140,6 @@ export const setup = async ({
 						maxQueueSize: 5,
 						lines: [
 							{
-								...constantProductionConditions,
 								uid: "production:main",
 								lineUid: retarget ? "alternate" : "main",
 								ui: lineUi,
@@ -152,7 +147,6 @@ export const setup = async ({
 								runtimeMs: 1000,
 							},
 							{
-								...constantProductionConditions,
 								uid: "production:alternate",
 								lineUid: "alternate",
 								ui: lineUi,
@@ -162,7 +156,6 @@ export const setup = async ({
 					},
 					lines: [
 						{
-							...constantLineConditions,
 							uid: "main",
 							title: "Main",
 							input: [
@@ -188,7 +181,6 @@ export const setup = async ({
 							],
 						},
 						{
-							...constantLineConditions,
 							uid: "alternate",
 							title: "Alternate",
 							input: [

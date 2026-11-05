@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -32,7 +29,6 @@ const boardFn = (
 	},
 });
 const materialLineFn = (uid: string, itemUid: string, quantity: number) => ({
-	...constantLineConditions,
 	uid,
 	title: uid,
 	input: [
@@ -63,7 +59,7 @@ const config = prepareGameConfigFn(
 		items: {
 			...placementTestConfig.items,
 			origin: {
-				...constantConditions,
+				...timeConditions,
 				...placementTestConfig.items.origin,
 				lines: [
 					materialLineFn("line:owner", "log", 2),
@@ -77,14 +73,12 @@ const config = prepareGameConfigFn(
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			log: {
-				...constantConditions,
+				...timeConditions,
 				...placementTestConfig.items.log,
 				lines: [
 					materialLineFn("line:passive", "permit", 1),
@@ -98,8 +92,6 @@ const config = prepareGameConfigFn(
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

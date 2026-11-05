@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -84,13 +81,12 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		outer: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "outer",
 			}),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:outer",
 					title: "Outer",
 					description: "Outer",
@@ -113,20 +109,17 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		worker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "worker",
 			}),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:worker",
 					title: "Worker",
 					description: "Worker",
@@ -144,28 +137,26 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		payload: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "payload",
 			}),
 			lines: [],
 		},
 		material: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "material",
 			}),
 			lines: [],
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),

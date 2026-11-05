@@ -4,9 +4,6 @@ import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
-import type { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
-import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -21,10 +18,8 @@ export interface GraphEdge {
 	readonly annotations: {
 		/** Authored selector shared by its expanded concrete definition participants. */
 		readonly selector?: SelectorSchema.Type;
-		readonly conditionField?:
-			| (typeof LineConditionFields)[number]
-			| (typeof ProductionConditionFields)[number];
-		readonly outcomeConditionField?: (typeof OutcomeConditionFields)[number];
+		readonly conditionField?: "available" | "visible";
+		readonly outcomeConditionField?: "available";
 		readonly influenceIndex?: number;
 		readonly not?: boolean;
 		readonly timeFact?: Extract<

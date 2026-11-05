@@ -18,8 +18,7 @@ const defaultProduction: ProductionSchema.Type = {
 	runtimeMs: 0,
 	default: false,
 	ui: "default",
-	show: "",
-	hide: "",
+	visible: undefined,
 };
 const defaultProps: {
 	readonly lines: readonly ProductionDraft.Line[];
@@ -138,40 +137,19 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				</group.Subscribe>
 			</StudioFormCard>
 			<StudioFormCard>
-				<StudioFormSectionDivider
-					title="Visibility"
-					description={
-						<Markdown>
-							{
-								"**Show** must pass and **Hide** must fail for this Production to be visible. The Line's Enable and Disable Conditions independently control whether it can run."
-							}
-						</Markdown>
-					}
-				/>
-				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="show">
-						{(field) => (
-							<ConditionControl
-								label="Show"
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-					<group.AppField name="hide">
-						{(field) => (
-							<ConditionControl
-								label="Hide"
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-				</div>
+				<group.AppField name="visible">
+					{(field) => (
+						<ConditionControl
+							label="Visible"
+							optional
+							value={field.state.value}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+							description="Show this Production only when the selected Condition passes. Without a Condition it is always visible. The Line's Available Condition independently controls whether it can run."
+						/>
+					)}
+				</group.AppField>
 			</StudioFormCard>
 			<StudioFormCard>
 				<StudioFormSectionDivider

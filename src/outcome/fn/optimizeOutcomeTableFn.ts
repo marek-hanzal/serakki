@@ -1,71 +1,13 @@
-import { match, P } from "ts-pattern";
-import { readStaticConditionResultFn } from "~/condition/fn/readStaticConditionResultFn";
-import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
+import { match } from "ts-pattern";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 
-/** Only wholly static neutral gates and certainty disappear; chance zero retains its draw. */
+/** Certainty can remove rolls; chance zero retains its seeded draw. */
 export const optimizeOutcomeTableFn = (
 	outcome: OutcomeTableSchema.Type,
-	definitions: ConditionDefinitions,
 ): OutcomeTableSchema.Type => {
-	const neutralFn = ({ enable, disable }: OutcomeConditionsSchema.Type) =>
-		readStaticConditionResultFn({
-			definitions,
-			conditionUid: enable,
-		})?.active === true &&
-		readStaticConditionResultFn({
-			definitions,
-			conditionUid: disable,
-		})?.active === false;
-	const optimizeLeafFn = (leaf: OutcomeSchema.Type): OutcomeSchema.Type =>
-		match(leaf)
-			.returnType<OutcomeSchema.Type>()
-			.with(
-				{
-					enable: P.string,
-					disable: P.string,
-				},
-				({ enable, disable, ...operation }) =>
-					neutralFn({
-						enable,
-						disable,
-					})
-						? operation
-						: leaf,
-			)
-			.otherwise(() => leaf);
-	const optimizeLeavesFn = (
-		leaves: OutcomeSequenceSchema.Type["outcome"],
-	): OutcomeSequenceSchema.Type["outcome"] => {
-		const next = [
-			optimizeLeafFn(leaves[0]),
-			...leaves.slice(1).map(optimizeLeafFn),
-		] satisfies OutcomeSequenceSchema.Type["outcome"];
-		return next.every((leaf, index) => leaf === leaves[index]) ? leaves : next;
-	};
-	const optimizeRollsFn = (
-		rolls: OutcomeRollSchema.Type["roll"],
-	): OutcomeRollSchema.Type["roll"] => {
-		const optimizeRollFn = (roll: OutcomeRollSchema.Type["roll"][number]) => {
-			const outcome = optimizeLeavesFn(roll.outcome);
-			return outcome === roll.outcome
-				? roll
-				: {
-						...roll,
-						outcome,
-					};
-		};
-		const next = [
-			optimizeRollFn(rolls[0]),
-			...rolls.slice(1).map(optimizeRollFn),
-		] satisfies OutcomeRollSchema.Type["roll"];
-		return next.every((roll, index) => roll === rolls[index]) ? rolls : next;
-	};
 	const flattenCertainFn = (
 		rolls: OutcomeRollSchema.Type["roll"],
 	): OutcomeSequenceSchema.Type["outcome"] => [
@@ -79,36 +21,26 @@ export const optimizeOutcomeTableFn = (
 				{
 					type: "sequence",
 				},
-				(sequence) => {
-					const outcome = optimizeLeavesFn(sequence.outcome);
-					return outcome === sequence.outcome
-						? sequence
-						: {
-								...sequence,
-								outcome,
-							};
-				},
+				(sequence) => sequence,
 			)
 			.with(
 				{
 					type: "roll",
 				},
 				(entry) => {
-					const roll = optimizeRollsFn(entry.roll);
+					const roll = entry.roll;
 					if (roll.every(({ chance }) => chance === 1))
 						return {
 							type: "sequence",
 							weight: entry.weight,
-							enable: entry.enable,
-							disable: entry.disable,
+							...(entry.available === undefined
+								? {}
+								: {
+										available: entry.available,
+									}),
 							outcome: flattenCertainFn(roll),
 						};
-					return roll === entry.roll
-						? entry
-						: {
-								...entry,
-								roll,
-							};
+					return entry;
 				},
 			)
 			.exhaustive();
@@ -118,33 +50,20 @@ export const optimizeOutcomeTableFn = (
 			{
 				type: "sequence",
 			},
-			(sequence) => {
-				const outcome = optimizeLeavesFn(sequence.outcome);
-				return outcome === sequence.outcome
-					? sequence
-					: {
-							...sequence,
-							outcome,
-						};
-			},
+			(sequence) => sequence,
 		)
 		.with(
 			{
 				type: "roll",
 			},
 			(entry) => {
-				const roll = optimizeRollsFn(entry.roll);
-				if (neutralFn(entry) && roll.every(({ chance }) => chance === 1))
+				const roll = entry.roll;
+				if (entry.available === undefined && roll.every(({ chance }) => chance === 1))
 					return {
 						type: "sequence",
 						outcome: flattenCertainFn(roll),
 					};
-				return roll === entry.roll
-					? entry
-					: {
-							...entry,
-							roll,
-						};
+				return entry;
 			},
 		)
 		.with(
@@ -158,7 +77,7 @@ export const optimizeOutcomeTableFn = (
 				] satisfies OutcomeSetSchema.Type[];
 				const first = sets[0];
 				if (sets.length === 1) {
-					if (first.type === "sequence" && neutralFn(first))
+					if (first.type === "sequence" && first.available === undefined)
 						return {
 							type: "sequence",
 							outcome: first.outcome,

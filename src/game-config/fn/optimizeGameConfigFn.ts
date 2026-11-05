@@ -14,7 +14,7 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	const spaces = config.spaces.map((space) => {
 		const lines = space.lines.map((line) => {
 			if (line.outcome === undefined) return line;
-			const outcome = optimizeOutcomeTableFn(line.outcome, space);
+			const outcome = optimizeOutcomeTableFn(line.outcome);
 			return outcome === line.outcome
 				? line
 				: {

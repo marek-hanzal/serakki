@@ -10,11 +10,10 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readOutcomeConditionsFn } from "~/outcome/fn/readOutcomeConditionsFn";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
@@ -38,11 +37,26 @@ vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
 	StudioItemReferenceControl: () => null,
 }));
 vi.mock("~/condition/ui/ConditionControl", () => ({
-	ConditionControl: () => null,
+	ConditionControl: ({ onChangeFn }: { onChangeFn: (value: string | undefined) => void }) => (
+		<>
+			<button
+				data-action="assign availability"
+				onClick={() => onChangeFn("condition:daytime")}
+			>
+				Assign
+			</button>
+			<button
+				data-action="clear availability"
+				onClick={() => onChangeFn(undefined)}
+			>
+				Clear
+			</button>
+		</>
+	),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("chooses the Outcome capability before appending, resets abandoned creation, and preserves each variant through operation edits", async () => {
+it("retires abandoned creation and preserves optional availability through operation edits", async () => {
 	let current: OutcomeSchema.Type[] = [];
 	const changes = vi.fn();
 	const Fixture = () => {
@@ -52,7 +66,7 @@ it("chooses the Outcome capability before appending, resets abandoned creation, 
 				value={{
 					definitions: {
 						uid: "author",
-						conditions: constantConditions.conditions,
+						conditions: timeConditions.conditions,
 					},
 					values: {
 						outcome: value,
@@ -116,43 +130,29 @@ it("chooses the Outcome capability before appending, resets abandoned creation, 
 			),
 		);
 		await createFn();
-		await chooseFn("conditional-outcome");
 		expect(changes).not.toHaveBeenCalled();
-		const abandoned = buttonFn('[data-ui-id="conditional-drop-local"]');
+		const abandoned = buttonFn('[data-ui-id="drop-local"]');
 		await act(async () => {
 			buttonFn('[data-action="return to line"]').click();
 			abandoned.click();
 		});
 		expect(changes).not.toHaveBeenCalled();
 		await createFn();
-		expect(document.querySelector('[data-ui-id="conditional-outcome"]')).not.toBeNull();
-		await chooseFn("outcome");
 		await chooseFn("drop-local");
 		expect(current).toHaveLength(1);
-		expect(readOutcomeConditionsFn(current[0])).toBeUndefined();
+		expect(current[0].available).toBeUndefined();
+		await clickFn('[data-action="assign availability"]');
 		await clickFn('[data-action="choose destination"]');
 		await clickFn('[data-action="select destination previous"]');
 		expect(current[0]).toMatchObject({
 			destination: "previous",
+			available: "condition:daytime",
 		});
-		expect(readOutcomeConditionsFn(current[0])).toBeUndefined();
-		await clickFn('[data-action="return to line"]');
-		await createFn();
-		await chooseFn("conditional-outcome");
-		await chooseFn("conditional-drop-local");
-		expect(current).toHaveLength(2);
-		expect(readOutcomeConditionsFn(current[1])).toEqual({
-			enable: "condition:always",
-			disable: "condition:never",
-		});
+		await clickFn('[data-action="clear availability"]');
 		await clickFn('[data-action="choose destination"]');
-		await clickFn('[data-action="select destination previous"]');
-		expect(current[1]).toMatchObject({
-			destination: "previous",
-			enable: "condition:always",
-			disable: "condition:never",
-		});
-		expect(readOutcomeConditionsFn(current[0])).toBeUndefined();
+		await clickFn('[data-action="select destination origin"]');
+		expect(current[0]).toHaveProperty("destination", undefined);
+		expect(current[0].available).toBeUndefined();
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();

@@ -1,5 +1,5 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
@@ -69,7 +69,6 @@ const createSet = (itemId: string, weight = 1): OutcomeSetSchema.Type => {
 	return {
 		type: "roll",
 		weight,
-		...constantOutcomeConditions,
 		roll: [
 			{
 				chance: 1,
@@ -83,7 +82,6 @@ const createSet = (itemId: string, weight = 1): OutcomeSetSchema.Type => {
 							max: 1,
 						},
 						placement: "drop",
-						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -100,7 +98,7 @@ describe("selectOutcomeSetFx", () => {
 			selectOutcomeSetFx({
 				definitions: {
 					uid: "source",
-					...constantConditions,
+					...timeConditions,
 				},
 				origin,
 				set: [

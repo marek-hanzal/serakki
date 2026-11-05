@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
@@ -36,15 +36,13 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
-										enable: "guard",
+										available: "guard",
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														...constantOutcomeConditions,
 													},
 													{
 														type: "counter",
@@ -52,7 +50,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 														operation: "subtract",
 														amount: 0.5,
 														target,
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -154,7 +151,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	expect(line.outputs).toEqual([]);
 	expect(
 		facts.edges.find(
-			({ kind, source }) => kind === "outcome-set-condition" && source.at(-1) === "enable",
+			({ kind, source }) => kind === "outcome-set-condition" && source.at(-1) === "available",
 		),
 	).toMatchObject({
 		to: readGraphLogicIdFn({
@@ -170,7 +167,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"outcome",
 			"sets",
 			0,
-			"enable",
+			"available",
 		],
 	});
 });

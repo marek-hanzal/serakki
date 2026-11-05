@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -25,7 +21,6 @@ const guaranteedOutput = (itemId: string) => ({
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			roll: [
 				{
 					chance: 1 as const,
@@ -39,7 +34,6 @@ const guaranteedOutput = (itemId: string) => ({
 								max: 1,
 							},
 							placement: "drop" as const,
-							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -89,11 +83,10 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		},
 		items: {
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("owner"),
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "line:owner",
 						title: "Temporary material",
 						description: "Consumes the required temporary materials.",
@@ -123,18 +116,15 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			temporary: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("temporary"),
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "expiry:temporary",
 						title: "Expiry",
 						description: "Expiry",
@@ -148,7 +138,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 									outcome: [
 										{
 											type: "remove",
-											...constantOutcomeConditions,
 										},
 										...roll.outcome,
 									],
@@ -168,17 +157,17 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 				},
 			},
 			residue: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("residue"),
 				lines: [],
 			},
 			product: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("product"),
 				lines: [],
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("blocker"),
 				lines: [],
 			},

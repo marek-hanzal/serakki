@@ -19,8 +19,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly weight?: never;
 				readonly trigger: "manual";
 				readonly artwork?: ProductionSchema.Type["artwork"];
-				readonly show: IdSchema.Type;
-				readonly hide: IdSchema.Type;
+				readonly visible?: IdSchema.Type;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -31,8 +30,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly trigger: "clock-interval";
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -44,8 +42,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly trigger: "item-termination";
 				readonly terminationCause: "expired";
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 		  }
 		| {
 				readonly type: "interaction";
@@ -57,8 +54,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly ui?: never;
 				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -71,8 +67,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly ui?: never;
 				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 	);

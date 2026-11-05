@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { configFn, itemFn, lineFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -21,7 +21,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -29,7 +28,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 								{
 									type: "move",
 									target,
-									...constantOutcomeConditions,
 								},
 							],
 						},

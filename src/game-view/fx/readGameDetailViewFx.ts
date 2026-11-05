@@ -33,7 +33,6 @@ const readRuleHintFn = (value: evaluateConditionFx.Result): GameViewSchema.RuleH
 		: {
 				hint: value.hint,
 				ruleSetUid: value.ruleSetUid,
-				hintField: value.hintField,
 			};
 
 const readBlockingHintFn = ({
@@ -43,7 +42,7 @@ const readBlockingHintFn = ({
 	readonly gate: evaluateConditionGateFx.Result;
 	readonly visible: boolean;
 }): GameViewSchema.RuleHint | undefined =>
-	!visible || gate.active ? undefined : readRuleHintFn(gate.veto.active ? gate.veto : gate.allow);
+	!visible || gate.active ? undefined : readRuleHintFn(gate);
 
 const projectInputFn = (
 	input: readItemLineInputsFx.Input,
@@ -174,8 +173,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	});
 	const visibility = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
 		origin,
 		subjectItemId: owner.id,
 		runtime,
@@ -194,8 +192,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		};
 	const availability = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
 		origin,
 		subjectItemId: owner.id,
 		runtime,
@@ -382,8 +379,7 @@ const readDetachedJobsFx = Effect.fnUntraced(function* ({
 				live.location.scope === "board" &&
 				(yield* evaluateConditionGateFx({
 					definitions: item,
-					allow: line.enable,
-					veto: line.disable,
+					conditionUid: line.available,
 					origin: live.location,
 					subjectItemId: live.id,
 					runtime,

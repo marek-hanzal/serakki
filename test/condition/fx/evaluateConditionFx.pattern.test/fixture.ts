@@ -142,8 +142,7 @@ export const readPatternFx = ({
 									{
 										type: "pattern",
 										cells: expected,
-										hintTrue: "Aligned",
-										hintFalse: "Not aligned",
+										hint: "Not aligned",
 									},
 								],
 								not: false,

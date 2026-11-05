@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
@@ -39,8 +38,6 @@ const cascadeConfigFn = (moves = false) =>
 				{
 					uid: "interaction-line:8886305aeb84afdc45140888:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -48,22 +45,17 @@ const cascadeConfigFn = (moves = false) =>
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 											...(moves
 												? [
 														{
 															type: "move",
-															...constantOutcomeConditions,
 														} satisfies OutcomeSchema.Type,
 													]
 												: []),
@@ -77,8 +69,6 @@ const cascadeConfigFn = (moves = false) =>
 				{
 					uid: "interaction-line:8886305aeb84afdc45140888:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: tableFn([
 						dropFn(),
@@ -88,7 +78,6 @@ const cascadeConfigFn = (moves = false) =>
 								type: "space",
 								spaceUid: "room-7",
 							},
-							...constantOutcomeConditions,
 						},
 					]),
 				},

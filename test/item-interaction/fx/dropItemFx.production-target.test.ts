@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, type Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -28,7 +28,7 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...inputRuntimeTestConfig.items.water,
 			interactions: [
 				{
@@ -50,8 +50,6 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:fe280111f340a5fd15656924:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -59,16 +57,12 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -96,7 +90,7 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshopDefinition,
 			production: {
 				...workshopDefinition.production,

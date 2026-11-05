@@ -1,11 +1,7 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Option, Result } from "effect";
@@ -23,7 +19,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
-	...constantConditions,
+	...timeConditions,
 	ui: "simple-production",
 	trigger: "open",
 	uid: id,
@@ -55,7 +51,6 @@ const producerItem = ({
 	interactions,
 	lines: [
 		{
-			...constantLineConditions,
 			uid: `line:${id}`,
 			title: `line:${id}`,
 			description: `line:${id}`,
@@ -84,8 +79,6 @@ const producerItem = ({
 				runtimeMs: 1_000,
 				default: false,
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -157,7 +150,6 @@ const createLifecycleConfig = ({
 
 	source.lines.push(
 		LineSchema.parse({
-			...constantLineConditions,
 			uid: "lifecycle-dragged",
 			title: "Dragged Item",
 			input: [],
@@ -167,7 +159,6 @@ const createLifecycleConfig = ({
 					{
 						type: "roll",
 						weight: 1,
-						...constantLineConditions,
 						roll: [
 							{
 								chance: 1,
@@ -175,13 +166,11 @@ const createLifecycleConfig = ({
 									action === "consume"
 										? {
 												type: "remove",
-												...constantLineConditions,
 											}
 										: {
 												type: "item",
 												subject: "self",
 												placement: "drop",
-												...constantLineConditions,
 											},
 								],
 							},
@@ -194,7 +183,6 @@ const createLifecycleConfig = ({
 	if (effect !== "keep")
 		source.lines.push(
 			LineSchema.parse({
-				...constantLineConditions,
 				uid: "lifecycle-target",
 				title: "Target Item",
 				input: [],
@@ -204,7 +192,6 @@ const createLifecycleConfig = ({
 						{
 							type: "roll",
 							weight: 1,
-							...constantLineConditions,
 							roll: [
 								{
 									chance: 1,
@@ -213,11 +200,9 @@ const createLifecycleConfig = ({
 											? {
 													type: "replace",
 													itemUid: "result",
-													...constantLineConditions,
 												}
 											: {
 													type: "remove",
-													...constantLineConditions,
 												},
 									],
 								},
@@ -325,7 +310,7 @@ const createLifecycleConfig = ({
 							},
 						},
 			material: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "material",
 				}),
@@ -803,7 +788,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				items: {
 					...base.items,
 					source: {
-						...constantConditions,
+						...timeConditions,
 						...base.items.source,
 						interval: {
 							intervalMs: 5_000,
@@ -1060,7 +1045,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				max: 10,
 			},
 		];
-		config.items.source.conditions = structuredClone(constantConditions.conditions);
+		config.items.source.conditions = structuredClone(timeConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
 		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = {
@@ -1069,7 +1054,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				{
 					type: "roll",
 					weight: 1,
-					...constantOutcomeConditions,
 					roll: [
 						{
 							chance: 1,
@@ -1089,7 +1073,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 											distance: "any",
 										},
 									},
-									...constantOutcomeConditions,
 								},
 							],
 						},

@@ -174,7 +174,7 @@ describe("activateRuntimeItemFx", () => {
 						lines:
 							base.items.forge.production?.lines.map((line) => ({
 								...line,
-								hide: "condition:always",
+								visible: "condition:nighttime",
 							})) ?? [],
 					},
 				},
@@ -184,7 +184,7 @@ describe("activateRuntimeItemFx", () => {
 				{
 					lines: base.items.forge.lines.map((line) => ({
 						...line,
-						disable: "condition:always",
+						available: "condition:nighttime",
 					})),
 				},
 				false,
@@ -251,6 +251,10 @@ describe("activateRuntimeItemFx", () => {
 			}).pipe(
 				useGameFx({
 					config: configFn({
+						lines: invalid.items.forge.lines.map((line) => ({
+							...line,
+							available: "condition:daytime",
+						})),
 						conditions: invalid.items.forge.conditions.map((condition) => ({
 							...condition,
 							ruleSets: condition.ruleSets.map((ruleSet) => ({

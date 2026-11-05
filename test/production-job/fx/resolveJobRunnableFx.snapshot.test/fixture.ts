@@ -26,6 +26,43 @@ export const config = GameConfigSchema.parse({
 			conditions: [
 				...baseConfig.items.forge.conditions,
 				{
+					uid: "condition:runnable:ready",
+					title: "Water without tool",
+					ruleSets: [
+						{
+							uid: "ruleset:runnable:ready",
+							title: "Water without tool",
+							not: false,
+							rules: [
+								{
+									type: "range",
+									min: 1,
+									not: false,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "close",
+									},
+								},
+								{
+									type: "range",
+									min: 1,
+									not: true,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+										distance: "any",
+									},
+								},
+							],
+						},
+					],
+				},
+				{
 					uid: "condition:runnable:water",
 					title: "Nearby water",
 					ruleSets: [
@@ -195,8 +232,7 @@ export const liveOwnerFn = () =>
 		lines: [
 			{
 				...line,
-				enable: "condition:runnable:water",
-				disable: "condition:runnable:tool",
+				available: "condition:runnable:ready",
 			},
 		],
 	});

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -84,11 +81,10 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:employer": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:employer"),
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:employer:run",
 					title: "Run",
 					description: "Reserve one worker.",
@@ -106,14 +102,12 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"producer:worker": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:worker"),
 			lifetime: {
 				durationMs: 10000,
@@ -121,7 +115,6 @@ const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
-					...constantLineConditions,
 					uid: "line:worker:reserve",
 					title: "Reserve",
 					description: "Reserve one payload.",
@@ -139,19 +132,17 @@ const config = GameConfigSchema.parse({
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"item:payload": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:payload"),
 			lines: [],
 		},
 		"item:blocker": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:blocker"),
 			lines: [],
 		},

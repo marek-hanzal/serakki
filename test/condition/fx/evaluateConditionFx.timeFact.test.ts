@@ -24,8 +24,7 @@ const definitions = {
 						type: "time-fact",
 						atmosphereUid: "calendar",
 						fact,
-						hintTrue: "Observed time",
-						hintFalse: "Other time",
+						hint: "Other time",
 					},
 				],
 				not: false,
@@ -211,7 +210,7 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 					),
 				);
 				expect(result.active, `${fact} at ${sampleTime}`).toBe(observed);
-				expect(result.hint).toBe(observed ? "Observed time" : "Other time");
+				expect(result.hint).toBe(observed ? undefined : "Other time");
 			}
 		}
 	}
@@ -279,8 +278,6 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 		),
 	).toMatchObject({
 		active: true,
-		hint: "Other time",
-		hintField: "hintFalse",
 	});
 });
 
@@ -300,8 +297,9 @@ it("rejects a missing selected Atmosphere before a passing alternative can short
 									title: "Pass",
 									rules: [
 										{
-											type: "constant",
-											value: true,
+											type: "time",
+											min: 0,
+											max: 360,
 										},
 									],
 									not: false,

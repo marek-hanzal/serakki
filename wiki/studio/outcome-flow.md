@@ -6,9 +6,9 @@
 
 ## Choose results before applying them
 
-1. **Direct outcomes** use their ordered list immediately. **Rolls** first check their root Enable / Disable. **Weighted sets** check each alternative’s gates and choose one eligible set by Set weight.
+1. **Direct outcomes** use their ordered list immediately. **Rolls** first check their optional Available Condition. **Weighted sets** check each alternative’s optional Available Condition and choose one eligible set by Set weight.
 2. Direct outcomes need no Chance check. For Rolls, resolve groups in authored order; each Chance is shared by its whole group. **100%** passes without a random draw; separate rolls are independent.
-3. Check gates only for **Conditional outcomes**, resolve each admitted result’s quantities and targets, then apply all resolved results in order. Ordinary **Outcome** has no Enable / Disable check.
+3. Check each result’s optional **Available** Condition, resolve admitted quantities and targets, then apply all resolved results in order. An unset Available field requires no Condition evaluation.
 
 All selected results resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
 
@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Line’s Enable or the Reaction’s Condition instead of only gating its results.
+> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Line’s Available or the Reaction’s Condition instead of only gating its results.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 

@@ -1,9 +1,11 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
 /** Removes exact Self without selecting another Item or running ending actions. */
 export const RemoveOutcomeSchema = z
 	.object({
 		type: z.literal("remove"),
+		available: IdSchema.optional(),
 	})
 	.strict()
 	.meta({

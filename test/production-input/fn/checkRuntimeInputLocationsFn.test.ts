@@ -93,7 +93,7 @@ describe("checkRuntimeInputLocationsFn", () => {
 											weight: 1,
 										},
 									],
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 								},
 							],
 						},

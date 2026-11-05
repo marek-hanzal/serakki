@@ -2,10 +2,7 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export type TimeOutcomePath = "job" | "interval" | "lifetime" | "reaction";
@@ -17,7 +14,6 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 			{
 				type: "roll",
 				weight: 1,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1 as const,
@@ -31,7 +27,6 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 export const timeFn = (time: number): OutcomeSchema.Type => ({
 	type: "time",
 	time,
-	...constantOutcomeConditions,
 });
 
 /** One assignment competes with the fixed quantum and pinned gates; unrelated work stays live. */
@@ -86,16 +81,15 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 		uid: "set-time",
 		title: "Set world time",
 		input: [],
-		...constantLineConditions,
 		outcome: tableFn([
 			timeFn(0),
 			{
 				...timeFn(720),
-				enable: "window",
+				available: "window",
 			},
 			{
 				...timeFn(360),
-				enable: "midnight",
+				available: "midnight",
 			},
 		]),
 	};
@@ -148,8 +142,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 										runtimeMs: 100,
 										default: true,
 										ui: "default",
-										show: "condition:always",
-										hide: "condition:never",
 									},
 								],
 							}
@@ -209,7 +201,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "observe",
 						title: "Observe noon",
 						input: [],
-						...constantLineConditions,
 						outcome: tableFn([
 							{
 								type: "counter",
@@ -219,7 +210,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								},
 								operation: "add",
 								amount: 1,
-								...constantOutcomeConditions,
 							},
 						]),
 					},
@@ -245,7 +235,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "work",
 						title: "Work",
 						input: [],
-						...constantLineConditions,
 					},
 				],
 				production: {
@@ -257,8 +246,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 							runtimeMs: 10000,
 							default: true,
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

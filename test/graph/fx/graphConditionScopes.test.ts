@@ -1,11 +1,11 @@
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { constantProductionConditions } from "~test/condition/support/constantConditions";
+
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	configFn,
 	itemFn,
@@ -20,7 +20,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		{
 			owner: itemFn("owner", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "global",
 						title: "Global marker",
@@ -73,11 +73,10 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 					maxQueueSize: 1,
 					lines: [
 						{
-							...constantProductionConditions,
 							uid: "production:produce",
 							lineUid: "produce",
 							runtimeMs: 30000,
-							show: "local",
+							visible: "local",
 							influences: [
 								{
 									uid: "wind",
@@ -94,7 +93,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				},
 				lines: [
 					lineFn("produce", {
-						enable: "global",
+						available: "global",
 
 						input: [
 							{
@@ -109,8 +108,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 							sets: [
 								{
 									...outputFn("result").sets[0],
-									enable: "global",
-									disable: "global",
+									available: "global",
 									roll: [
 										{
 											chance: 1,
@@ -118,8 +116,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 												{
 													...outputFn("result").sets[0].roll[0]
 														.outcome[0],
-													enable: "global",
-													disable: "global",
+													available: "global",
 												},
 											],
 										},
@@ -210,25 +207,9 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			readGraphLogicIdFn({
 				kind: "condition",
 				ownerItemUid: "owner",
-				uid: "condition:never",
-			}),
-			"disable",
-		],
-		[
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "owner",
 				uid: "global",
 			}),
-			"enable",
-		],
-		[
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "owner",
-				uid: "condition:never",
-			}),
-			"hide",
+			"available",
 		],
 		[
 			readGraphLogicIdFn({
@@ -236,7 +217,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				ownerItemUid: "owner",
 				uid: "local",
 			}),
-			"show",
+			"visible",
 		],
 	]);
 	const flow = await Effect.runPromise(
@@ -247,7 +228,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		}),
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"enable Condition: Global marker [" +
+		"Available Condition: Global marker [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
@@ -352,24 +333,13 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		{
 			alternative: false,
 			outcomeForm: "roll-set",
-			outcomeConditionField: "disable",
-		},
-		{
-			alternative: false,
-			outcomeForm: "roll-set",
-			outcomeConditionField: "enable",
+			outcomeConditionField: "available",
 		},
 		{
 			alternative: false,
 			outcomeForm: "roll-set",
 			chance: 1,
-			outcomeConditionField: "disable",
-		},
-		{
-			alternative: false,
-			outcomeForm: "roll-set",
-			chance: 1,
-			outcomeConditionField: "enable",
+			outcomeConditionField: "available",
 		},
 	]);
 	expect(

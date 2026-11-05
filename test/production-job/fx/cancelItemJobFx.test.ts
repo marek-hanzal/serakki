@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -165,7 +165,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 		items: {
 			...clearItemJobQueueConfig.items,
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...clearItemJobQueueConfig.items.tool,
 			},
 		},

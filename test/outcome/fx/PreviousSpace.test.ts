@@ -1,6 +1,6 @@
 import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -174,7 +174,6 @@ describe("Previous Space", () => {
 				]);
 				const mixed = OutcomeRollSchema.parse({
 					type: "roll",
-					...constantOutcomeConditions,
 					roll: readOutcomeRollsFn(first),
 				});
 				mixed.roll.push({

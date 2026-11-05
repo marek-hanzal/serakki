@@ -1,7 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -27,7 +27,6 @@ const locationFn = (x: number, y: number) => ({
 });
 const move = {
 	type: "move" as const,
-	...constantOutcomeConditions,
 };
 const tableFn = (
 	outcomes: readonly OutcomeSchema.Type[] = [
@@ -40,7 +39,6 @@ const tableFn = (
 			{
 				type: "roll",
 				weight: 1,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
@@ -56,7 +54,7 @@ const runMoveFx = () =>
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "moving",
-					...constantConditions,
+					...timeConditions,
 				},
 				ownerItemId: "moving",
 				origin: locationFn(1, 1),
@@ -151,8 +149,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -160,8 +156,6 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -169,8 +163,6 @@ describe("Move outcome", () => {
 														{
 															type: "replace",
 															itemUid: "result",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -182,8 +174,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -191,16 +181,12 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
 															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -283,8 +269,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -292,8 +276,6 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
@@ -301,8 +283,6 @@ describe("Move outcome", () => {
 														{
 															type: "replace",
 															itemUid: "result",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -314,8 +294,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -323,16 +301,12 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
 															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -399,8 +373,6 @@ describe("Move outcome", () => {
 				{
 					uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -408,16 +380,12 @@ describe("Move outcome", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -464,8 +432,6 @@ describe("Move outcome", () => {
 		config.items.target.lines.push({
 			uid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -473,8 +439,6 @@ describe("Move outcome", () => {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
@@ -487,8 +451,6 @@ describe("Move outcome", () => {
 											type: "space",
 											spaceUid: "room-7",
 										},
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -542,8 +504,6 @@ describe("Move outcome", () => {
 				{
 					uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -551,16 +511,12 @@ describe("Move outcome", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -607,8 +563,6 @@ describe("Move outcome", () => {
 		config.items.target.lines.push({
 			uid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -616,8 +570,6 @@ describe("Move outcome", () => {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
@@ -627,8 +579,6 @@ describe("Move outcome", () => {
 										subject: "self",
 										placement: "drop",
 										destination: "previous",
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -682,8 +632,6 @@ describe("Move outcome", () => {
 				{
 					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
 					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -691,8 +639,6 @@ describe("Move outcome", () => {
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
@@ -700,8 +646,6 @@ describe("Move outcome", () => {
 											{
 												type: "replace",
 												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -713,8 +657,6 @@ describe("Move outcome", () => {
 				{
 					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
@@ -774,8 +716,6 @@ describe("Move outcome", () => {
 		config.items.result.lines.push({
 			uid: "interaction-line:f0d742404f098741c987776b:dragged",
 			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
 			input: [],
 			outcome: {
 				type: "roll-set",
@@ -783,8 +723,6 @@ describe("Move outcome", () => {
 					{
 						type: "roll",
 						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
 						roll: [
 							{
 								chance: 1,
@@ -797,8 +735,6 @@ describe("Move outcome", () => {
 											type: "space",
 											spaceUid: "room-7",
 										},
-										enable: "condition:always",
-										disable: "condition:never",
 									},
 								],
 							},
@@ -867,8 +803,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:d411c50ad94ff03290516df8:target",
 								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: tableFn([
 									{
@@ -880,15 +814,12 @@ describe("Move outcome", () => {
 											max: 2,
 										},
 										placement: "drop",
-										...constantOutcomeConditions,
 									},
 								]),
 							},
 							{
 								uid: "interaction-line:d411c50ad94ff03290516df8:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -896,16 +827,12 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
 															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -980,8 +907,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:3e5259138379966f51bca538:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: {
 									type: "roll-set",
@@ -989,16 +914,12 @@ describe("Move outcome", () => {
 										{
 											type: "roll",
 											weight: 1,
-											enable: "condition:always",
-											disable: "condition:never",
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
 															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
 														},
 													],
 												},
@@ -1067,8 +988,6 @@ describe("Move outcome", () => {
 							{
 								uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
 								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
@@ -1083,8 +1002,6 @@ describe("Move outcome", () => {
 														type: "item",
 														subject: "self",
 														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
 													},
 												],
 											},

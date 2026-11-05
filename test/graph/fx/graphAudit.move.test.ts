@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -13,14 +12,12 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 			{
 				type: "roll",
 				weight: 1,
-				...constantOutcomeConditions,
 				roll: [
 					{
 						chance: 1,
 						outcome: [
 							{
 								type: "move",
-								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -40,14 +37,12 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "playlist",
-														...constantOutcomeConditions,
 													},
 												],
 											},
@@ -77,7 +72,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 									{
 										type: "roll",
 										weight: 1,
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
@@ -107,14 +101,12 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								sets: [
 									{
 										type: "roll",
-										...constantOutcomeConditions,
 										roll: [
 											{
 												chance: 1,
 												outcome: [
 													{
 														type: "remove",
-														...constantOutcomeConditions,
 													},
 												],
 											},

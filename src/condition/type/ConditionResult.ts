@@ -5,5 +5,4 @@ export interface ConditionResult {
 	readonly hint?: string;
 	readonly ruleSetUid: IdSchema.Type;
 	readonly ruleIndex: number;
-	readonly hintField: "hintTrue" | "hintFalse";
 }

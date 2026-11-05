@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
@@ -48,7 +45,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		return receipt;
 	};
 	let receipt = await callFn("create_item", {
-		...constantConditions,
+		...timeConditions,
 		title: "Receipt fixture",
 		ui: "simple-production",
 		trigger: "default-production",
@@ -56,7 +53,6 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			maxQueueSize: 1,
 			lines: [
 				{
-					...constantProductionConditions,
 					uid: "receipt:production",
 					lineUid: "receipt:first-line",
 					default: true,

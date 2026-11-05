@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -33,7 +29,7 @@ const portalConfig = GameConfigSchema.parse({
 	items: {
 		...configInput.items,
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...configInput.items.water,
 			interactions: [
 				{
@@ -55,8 +51,6 @@ const portalConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -64,16 +58,12 @@ const portalConfig = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -85,7 +75,7 @@ const portalConfig = GameConfigSchema.parse({
 			],
 		},
 		portal: {
-			...constantConditions,
+			...timeConditions,
 			...configInput.items.stone,
 			uid: "portal",
 			title: "Portal",
@@ -109,7 +99,6 @@ const portalConfig = GameConfigSchema.parse({
 			lines: [
 				...[
 					{
-						...constantLineConditions,
 						uid: "travel",
 						title: "Travel",
 						description: "Travel",
@@ -120,7 +109,6 @@ const portalConfig = GameConfigSchema.parse({
 								{
 									type: "roll",
 									weight: 1,
-									...constantOutcomeConditions,
 									roll: [
 										{
 											chance: 1,
@@ -131,7 +119,6 @@ const portalConfig = GameConfigSchema.parse({
 														type: "space",
 														spaceUid: "room-7",
 													},
-													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -144,8 +131,6 @@ const portalConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
 					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
 					input: [],
 					outcome: {
 						type: "roll-set",
@@ -153,16 +138,12 @@ const portalConfig = GameConfigSchema.parse({
 							{
 								type: "roll",
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
 								roll: [
 									{
 										chance: 1,
 										outcome: [
 											{
 												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
 											},
 										],
 									},
@@ -181,8 +162,6 @@ const portalConfig = GameConfigSchema.parse({
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

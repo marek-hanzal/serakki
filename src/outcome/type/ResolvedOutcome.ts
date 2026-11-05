@@ -31,7 +31,7 @@ export namespace ResolvedOutcome {
 		readonly type: "lock";
 		readonly pool: LineSelectionPool;
 		readonly lineUid: IdSchema.Type;
-		readonly unlockConditionUid: IdSchema.Type;
+		readonly unlockConditionUid?: IdSchema.Type;
 	}
 	export interface DropTarget {
 		readonly itemId: IdSchema.Type;

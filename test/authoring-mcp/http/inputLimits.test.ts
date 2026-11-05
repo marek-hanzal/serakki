@@ -1,4 +1,3 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
@@ -85,7 +84,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const linesPerItem = 100;
+	const linesPerItem = 150;
 	const input = {
 		revision: project.revision,
 		items: items.map((item) => ({
@@ -97,7 +96,6 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 					},
 					(_, index) =>
 						LineSchema.parse({
-							...constantLineConditions,
 							uid: `${item.uid}:line:${index}`,
 							title: 'Output "quoted"',
 							description:

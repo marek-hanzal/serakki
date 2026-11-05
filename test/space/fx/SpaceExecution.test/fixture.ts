@@ -10,15 +10,10 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn } from "~test/space/support/inventoryTestConfig";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 export const logic = {
-	conditions: constantConditions.conditions,
+	conditions: timeConditions.conditions,
 };
 export const tableFn = (
 	outcome: [
@@ -30,7 +25,6 @@ export const tableFn = (
 	sets: [
 		{
 			type: "roll",
-			...constantOutcomeConditions,
 			weight: 1,
 			roll: [
 				{
@@ -50,7 +44,6 @@ export const spawnFn = (itemUid: string): OutcomeSchema.Type => ({
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 });
 export const costs: InputSchema.Type[] = [
 	{
@@ -92,7 +85,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 	const transform = {
 		uid: "space:transform",
 		title: "Transform",
-		...constantLineConditions,
 		input: costs,
 		outcome: tableFn([
 			spawnFn("bar"),
@@ -135,7 +127,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 							runtimeMs: 100,
 							default: true,
 							ui: "default",
-							...constantProductionConditions,
 						},
 					],
 				},
@@ -181,7 +172,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "space:fog",
 						title: "Fog",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							spawnFn("fog"),
@@ -190,7 +180,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "space:spark",
 						title: "Spark",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							spawnFn("spark"),
@@ -219,7 +208,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "weather",
 						title: "Weather",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
 								lineUid: "space:fog",
@@ -252,7 +241,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "alternate:spawn",
 						title: "Spawn",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							spawnFn("spark"),

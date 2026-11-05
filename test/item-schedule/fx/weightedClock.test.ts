@@ -46,7 +46,7 @@ describe("weighted Clock admission", () => {
 			evaluateFx(props).pipe(
 				Effect.tap(() =>
 					Effect.sync(() => {
-						if (props.allow === "condition:clock:self") evaluations++;
+						if (props.conditionUid === "condition:clock:self") evaluations++;
 					}),
 				),
 			),
@@ -82,7 +82,7 @@ describe("weighted Clock admission", () => {
 							lines: [
 								{
 									...weightedLines[0],
-									enable: "condition:clock:self",
+									available: "condition:clock:self",
 								},
 							],
 						}),
@@ -93,7 +93,7 @@ describe("weighted Clock admission", () => {
 			spy.mockRestore();
 		}
 	});
-	it("excludes failed gates and disable vetoes before selecting a timer Line", () => {
+	it("excludes failed positive and negated gates before selecting a timer Line", () => {
 		const selected = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
@@ -130,18 +130,18 @@ describe("weighted Clock admission", () => {
 							{
 								...weightedLines[0],
 								uid: "gated",
-								enable: "condition:clock:permit",
+								available: "condition:clock:permit",
 							},
 							{
 								...weightedLines[0],
 								uid: "vetoed",
-								disable: "condition:clock:self",
+								available: "condition:clock:not-self",
 							},
 							{
 								...weightedLines[0],
 								uid: "hidden",
 
-								enable: "condition:clock:self",
+								available: "condition:clock:self",
 							},
 						],
 					}),
@@ -358,7 +358,7 @@ describe("weighted Clock admission", () => {
 								...owner.item,
 								lines: owner.item.lines.map((line) => ({
 									...line,
-									enable: "condition:never",
+									available: "condition:nighttime",
 								})),
 							},
 						},

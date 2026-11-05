@@ -4,8 +4,6 @@ import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "r
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
-import { useStudioAddChoiceGroup } from "~/studio-control/ui/useStudioAddChoiceGroup";
-import type { StudioCollectionAddGroup } from "~/studio-control/type/StudioCollectionAddGroup";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 interface Opening {
@@ -15,7 +13,6 @@ interface Opening {
 export namespace useStudioAddChoiceController {
 	export interface Props {
 		readonly options: readonly ActionMenuOption[];
-		readonly groups?: readonly StudioCollectionAddGroup[];
 	}
 
 	export interface Output {
@@ -26,7 +23,6 @@ export namespace useStudioAddChoiceController {
 			| {
 					readonly chooseFn: (option: ActionMenuOption) => void;
 					readonly options: readonly ActionMenuOption[];
-					readonly title?: string;
 					readonly closeFn: () => void;
 					readonly restoreFocusFn: () => void;
 			  }
@@ -37,12 +33,7 @@ export namespace useStudioAddChoiceController {
 /** One opening admits one current domain callback from the exact routed form visit. */
 export const useStudioAddChoiceController = ({
 	options,
-	groups,
 }: useStudioAddChoiceController.Props): useStudioAddChoiceController.Output => {
-	const choices = useStudioAddChoiceGroup({
-		options,
-		groups,
-	});
 	const router = useRouter();
 	const source = useRouterState({
 		select: (state) => state.resolvedLocation ?? state.location,
@@ -86,14 +77,9 @@ export const useStudioAddChoiceController = ({
 				router.state.location !== source ||
 				!navigation.canNavigateFn() ||
 				option.disabled ||
-				!choices.options.includes(option)
+				!options.includes(option)
 			)
 				return;
-			if (choices.choosingGroup) {
-				committedChooseRef.current = undefined;
-				option.onSelectFn();
-				return;
-			}
 			// Release synchronously before the callback can publish or receive another queued key/click.
 			claim.releaseFn(opening);
 			option.onSelectFn();
@@ -106,8 +92,7 @@ export const useStudioAddChoiceController = ({
 			claim.releaseFn,
 			router,
 			navigation,
-			choices.options,
-			choices.choosingGroup,
+			options,
 		],
 	);
 	useLayoutEffect(() => {
@@ -147,7 +132,6 @@ export const useStudioAddChoiceController = ({
 				Effect.runSync(readTopOverlayFx(document)) !== undefined
 			)
 				return;
-			choices.resetFn();
 			claim.claimFn({
 				source,
 			});
@@ -157,8 +141,7 @@ export const useStudioAddChoiceController = ({
 				? undefined
 				: {
 						chooseFn,
-						options: choices.options,
-						title: choices.title,
+						options,
 						closeFn,
 						restoreFocusFn,
 					},
