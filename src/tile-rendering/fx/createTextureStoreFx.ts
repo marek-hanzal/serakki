@@ -1,4 +1,5 @@
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
+import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
@@ -236,6 +237,20 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							: Effect.failCause(cause),
 					),
 				);
+			const maskFx = (
+				imageFx: Effect.Effect<Texture, unknown> | undefined,
+				data: Readonly<MaterialBakeSchema.Type["mask"]> | undefined,
+			) =>
+				imageFx === undefined || data === undefined
+					? Effect.succeed(undefined)
+					: optionalFx(
+							imageFx.pipe(
+								Effect.map((texture) => ({
+									texture,
+									...data,
+								})),
+							),
+						);
 			return {
 				acquireMaterialFn: (material, options) => {
 					const leases: Array<ReturnType<typeof acquireFn>> = [];
@@ -250,18 +265,21 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						if (source === undefined) return undefined;
 						const lease = acquireFn(source, linear, dimensions);
 						leases.push(lease);
-						return lease.textureFx;
+						return lease;
 					};
 					const definition = material.definition;
-					const textureFx = takeFn(material.albedo)!;
-					const normalTextureFx = takeFn(material.normal, true);
-					const surface = takeFn(material.surface, true);
+					const albedo = acquireFn(material.albedo);
+					leases.push(albedo);
+					const normalTextureFx = takeFn(material.normal, true)?.textureFx;
+					const surface = takeFn(material.surface, true)?.textureFx;
 					const emission = definition.emissive;
 					const glow = definition.glow;
 					const emissiveTextureFx = takeFn(
 						emission?.intensity === 0 ? undefined : material.emissive,
-					);
-					const glowTextureFx = takeFn(glow?.intensity === 0 ? undefined : material.glow);
+					)?.textureFx;
+					const glowTextureFx = takeFn(
+						glow?.intensity === 0 ? undefined : material.glow,
+					)?.textureFx;
 					const bloom = takeFn(
 						emission === undefined ||
 							emission.intensity === 0 ||
@@ -271,7 +289,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							: material.bloom,
 						true,
 						definition.baked?.bloom,
-					);
+					)?.textureFx;
 					const glowBloom = takeFn(
 						glow === undefined ||
 							glow.intensity === 0 ||
@@ -281,26 +299,19 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							: material.glowBloom,
 						true,
 						definition.baked?.glowBloom,
-					);
-					const maskFn = (source: MediaUrl | undefined) => {
-						const data = definition.baked?.mask;
-						const image = takeFn(
-							options?.shadow && data !== undefined ? source : undefined,
-							true,
-						);
-						return image === undefined || data === undefined
-							? Effect.succeed(undefined)
-							: optionalFx(
-									image.pipe(
-										Effect.map((texture) => ({
-											texture,
-											...data,
-										})),
-									),
-								);
-					};
+					)?.textureFx;
+					const mask = definition.baked?.mask;
+					const masksEnabled = options?.shadow && mask !== undefined;
+					const shadowImageFx = takeFn(
+						masksEnabled ? material.shadow : undefined,
+						true,
+					)?.textureFx;
+					const occlusionImageFx = takeFn(
+						masksEnabled ? material.occlusion : undefined,
+						true,
+					)?.textureFx;
 					return {
-						textureFx,
+						textureFx: albedo.textureFx,
 						normalTextureFx,
 						emissiveTextureFx,
 						glowTextureFx,
@@ -312,8 +323,8 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),
 						glowBloomTextureFx:
 							glowBloom === undefined ? undefined : optionalFx(glowBloom),
-						shadowTextureFx: maskFn(material.shadow),
-						occlusionTextureFx: maskFn(material.occlusion),
+						shadowTextureFx: maskFx(shadowImageFx, mask),
+						occlusionTextureFx: maskFx(occlusionImageFx, mask),
 						releaseFn: () => {
 							for (const lease of leases) lease.releaseFn();
 						},

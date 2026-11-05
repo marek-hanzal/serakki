@@ -1,7 +1,7 @@
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
-import { isMatching } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
@@ -36,13 +36,45 @@ const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
 	settings: ArtworkSurfaceLighting | undefined,
 ) =>
-	material !== undefined &&
-	settings?.enabled === true &&
-	(settings.view !== "lit" ||
-		material.normal !== undefined ||
-		material.roughness !== undefined ||
-		material.metallic !== undefined ||
-		material.specular !== undefined);
+	match({
+		material,
+		settings,
+	})
+		.with(
+			{
+				material: P.not(undefined),
+				settings: {
+					enabled: true,
+				},
+			},
+			({ material, settings }) =>
+				!isMatching(
+					{
+						view: "lit",
+					},
+					settings,
+				) ||
+				match(material)
+					.with(
+						P.union(
+							{
+								normal: P.not(undefined),
+							},
+							{
+								roughness: P.not(undefined),
+							},
+							{
+								metallic: P.not(undefined),
+							},
+							{
+								specular: P.not(undefined),
+							},
+						),
+						() => true,
+					)
+					.otherwise(() => false),
+		)
+		.otherwise(() => false);
 
 const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number) =>
 	environment.transition !== undefined ||

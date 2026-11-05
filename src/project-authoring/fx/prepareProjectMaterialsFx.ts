@@ -1,4 +1,5 @@
 import { Effect, FileSystem, Option } from "effect";
+import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
@@ -26,14 +27,25 @@ export namespace prepareProjectMaterialsFx {
 }
 
 const readBytesFx = Effect.fnUntraced(function* (source: MemoryProjectResource["source"]) {
-	if ("resource" in source) return source.resource.bytes;
-	if ("path" in source) {
-		const fs = yield* Effect.serviceOption(FileSystem.FileSystem);
-		if (Option.isNone(fs))
-			return yield* Effect.fail(new Error("Material source requires filesystem access."));
-		return yield* fs.value.readFile(source.path);
-	}
-	return yield* readMediaBytesFx(source.download ?? source.url);
+	return yield* match(source)
+		.with(
+			{
+				resource: P.select(),
+			},
+			(resource) => Effect.succeed(resource.bytes),
+		)
+		.with(
+			{
+				path: P.select(),
+			},
+			(path) =>
+				Effect.flatMap(Effect.serviceOption(FileSystem.FileSystem), (fs) =>
+					Option.isNone(fs)
+						? Effect.fail(new Error("Material source requires filesystem access."))
+						: fs.value.readFile(path),
+				),
+		)
+		.otherwise((source) => readMediaBytesFx(source.download ?? source.url));
 });
 
 /** The repository publishes complete prepared files and placement metadata in its ordinary Save. */

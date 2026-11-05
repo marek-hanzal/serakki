@@ -152,9 +152,10 @@ authored Material or Engine state.
   finishes an in-flight fade without waiting for rAF. Close cancels the native animation, wakes
   preparation and restores the original inline opacity without waiting for assets or a frame.
   No outgoing actor set, screenshot, second Scene or GPU target belongs to this handoff.
-  Cold alpha scans, packed Material maps and bloom convolution yield browser tasks in bounded pixel
-  batches. Intermediate texture completion cannot redraw the partially prepared scene; the final
-  frame still uses the ordinary renderer and shadow cache.
+  Save and unsaved Material previews bake alpha bounds, masks, packed maps and bloom pixels in
+  the image worker. Cold preparation still waits for image decode and GPU upload. Intermediate
+  texture completion cannot redraw the partially prepared scene; the final frame still uses the
+  ordinary renderer and shadow cache.
   Frame preparation updates lighting and dynamic GPU texture dimensions before the main PassNode's
   native `compileAsync`; it does not acknowledge after-render work. Compilation borrows render state
   and resources until it settles, so retargeting and close join it before retiring those resources.
@@ -193,16 +194,17 @@ ordinary React overlays outside the canvas. There is no DOM gameplay mirror.
 [drawMaskFx](fx/drawMaskFx.ts) builds the real shallow floor from the authored rounded rectangle
 or enabled cell spans, including internal holes. [createMainSurfaceFx](fx/createMainSurfaceFx.ts)
 owns that geometry, retained actor groups, optional grid lines and native raycasting. Artwork
-is an upright alpha-cut plane. The decoded albedo alpha bounds determine its visible horizontal center and bottom. That point uses the shared
+is an upright alpha-cut plane. The baked albedo alpha bounds determine its visible horizontal
+center and bottom. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
 `(x + 2/3, y + 2/3)`, one third of the projected cell height above its front tip.
 Artwork, contact AO, sources, cast masks and origin ghosts share this ground pose;
 Locate reports the visible image center, and picking excludes transparent padding outside those bounds.
 Pickup springs center that same visible alpha area under the pointer using the camera's ground inverse,
 independently of image padding, camera pan and zoom.
-The shared TextureStore computes source-resolution alpha bounds once per albedo revision before
-publishing a ready face, and joins pending analysis before disposing its last lease. All PBR maps
-keep their original UVs; image, contact, optical and cast placement receive the same translation.
+The shared TextureStore loads prepared AVIF and f16 textures and uses `Material.baked` metadata
+for placement and masks. All PBR maps keep their original UVs; image, contact, optical and cast
+placement receive the same translation.
 Item previews frame the visible image plus its optical quads. Tutorial framing includes the same
 anchor. Engine cells retain their authored coordinates. It uses native
 depth ordering; the held Item moves into the

@@ -118,18 +118,17 @@ export const runVisualReadinessFx = Effect.fnUntraced(function* (
 				{
 					kind: "when-ready",
 				},
-				(action) => {
-					if (visual.textureState === "ready") {
-						invokeListenerFn(visual, action.listener.onReadyFn);
-						return;
-					}
-					if (visual.textureState === "destroyed" || visual.textureState === "failed") {
-						if (action.listener.onCancelFn !== undefined)
-							invokeListenerFn(visual, action.listener.onCancelFn);
-						return;
-					}
-					visual.readyListeners.add(action.listener);
-				},
+				(action) =>
+					match(visual.textureState)
+						.with("ready", () => invokeListenerFn(visual, action.listener.onReadyFn))
+						.with("destroyed", "failed", () => {
+							if (action.listener.onCancelFn !== undefined)
+								invokeListenerFn(visual, action.listener.onCancelFn);
+						})
+						.with("loading", () => {
+							visual.readyListeners.add(action.listener);
+						})
+						.exhaustive(),
 			)
 			.exhaustive();
 	});
