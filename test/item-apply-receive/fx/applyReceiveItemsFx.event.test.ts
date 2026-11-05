@@ -52,11 +52,10 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
+							uid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -75,17 +74,15 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:3e4a732d11cff60b2a95b366:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
+							uid: "interaction-line:3e4a732d11cff60b2a95b366:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -105,7 +102,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
@@ -247,11 +243,10 @@ it("publishes exact interaction output placement facts after the interaction out
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
+							uid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -270,18 +265,15 @@ it("publishes exact interaction output placement facts after the interaction out
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:6c051d41a3a46353fd13bc15:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: guaranteedInteractionOutput(),
-							},
+							uid: "interaction-line:6c051d41a3a46353fd13bc15:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: guaranteedInteractionOutput(),
 							weight: 1,
 						},
 					],

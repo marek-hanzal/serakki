@@ -414,7 +414,7 @@ describe("Outcome settlement", () => {
 			}),
 		]);
 		const config = configFn(outcome, 2);
-		config.items.owner!.production!.lines[0]!.line.input = [
+		config.items.owner!.production!.lines[0]!.input = [
 			{
 				type: "materials",
 				mode: "reserve",

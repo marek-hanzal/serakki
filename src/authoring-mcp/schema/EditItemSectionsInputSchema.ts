@@ -5,7 +5,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
@@ -45,7 +45,7 @@ const definitionWrite = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("production.lines"),
-		value: ProductionSchema,
+		value: ProductionLineSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,
@@ -107,7 +107,7 @@ export const EditItemSectionsInputSchema = z
 	.meta({
 		id: "urn:serakki:schema:mcp:edit-item-sections-input",
 		description:
-			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only the named capability scalar, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Timer reference identity is lineUid. Final canonical and reference admission runs before one guarded commit.",
+			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only the named capability scalar, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Line collections address the authored Line UID. Final canonical and reference admission runs before one guarded commit.",
 	});
 export type EditItemSectionsInputSchema = typeof EditItemSectionsInputSchema;
 export namespace EditItemSectionsInputSchema {

@@ -84,11 +84,9 @@ export const setupFn = async () => {
 		intervalMs: 1000,
 		lines: [
 			{
-				line: {
-					uid: "pulse:interval",
-					title: "Pulse",
-					input: [],
-				},
+				uid: "pulse:interval",
+				title: "Pulse",
+				input: [],
 				weight: 7,
 			},
 		],

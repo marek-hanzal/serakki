@@ -28,7 +28,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "light-test",
 		title: "Light",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 3,
 		},

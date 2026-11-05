@@ -35,8 +35,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -52,59 +52,55 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "remove",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+									uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									line: {
-										uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
-										title: "target Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "replace",
-																	itemUid: "replacement",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+									uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "replacement",
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},
@@ -118,35 +114,33 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																	destination: {
-																		type: "space",
-																		spaceUid: "room-9",
-																	},
+									uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "room-9",
 																},
-															],
-														},
-													],
-												},
-											],
-										},
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},
@@ -237,10 +231,10 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 						production: {
 							lines: [
 								{
-									uid: "use:disabled",
-									line: lineFn("disabled", {
+									...lineFn("disabled", {
 										outcome: outputFn("product"),
 									}),
+									uid: "use:disabled",
 									available: "condition:nighttime",
 									runtimeMs: 0,
 								},
@@ -258,7 +252,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 								}),
 								lineFn("outputless"),
 							].map((line) => ({
-								line,
+								...line,
 								weight: 1,
 							})),
 						},
@@ -273,7 +267,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		({ operation }) => operation.kind === "line" && operation.data.uid === "active",
 	)!;
 	const disabled = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "disabled",
+		({ operation }) => operation.kind === "line" && operation.data.uid === "use:disabled",
 	)!;
 	const outputless = index.operations.find(
 		({ operation }) => operation.kind === "line" && operation.data.uid === "outputless",

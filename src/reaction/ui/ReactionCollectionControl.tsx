@@ -58,9 +58,9 @@ export const ReactionCollectionControl = ({
 					conditionUid,
 					definitions.conditions.find((condition) => condition.uid === conditionUid)
 						?.title ?? "",
-					...lines.flatMap(({ line }) => [
-						line.uid,
-						line.title,
+					...lines.flatMap(({ uid, title }) => [
+						uid,
+						title,
 					]),
 				];
 			}}
@@ -98,10 +98,9 @@ export const ReactionCollectionControl = ({
 					copyFn: (reaction) => ({
 						...reaction,
 						uid: freshUidFn(),
-						lines: reaction.lines.map((candidate) => ({
-							...candidate,
-							line: duplicateLineFn(candidate.line, freshUidFn()),
-						})),
+						lines: reaction.lines.map((candidate) =>
+							duplicateLineFn(candidate, freshUidFn()),
+						),
 					}),
 				})
 			}

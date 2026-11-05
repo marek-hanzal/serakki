@@ -238,7 +238,7 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => 
 		`Game ID: ${project.config.meta.id}`,
 		`Game version: ${formatVersionFn(project.version)}`,
 		`Revision: ${project.revision}`,
-		`Board: ${project.config.meta.board.width} × ${project.config.meta.board.height}`,
+		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
 		`Hero artwork: ${project.config.resources.hero}`,
 		...(avatarResourceUids.length === 0
 			? []

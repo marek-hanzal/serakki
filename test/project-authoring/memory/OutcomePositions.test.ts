@@ -53,7 +53,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 					}),
 				}),
 			].map((line) => ({
-				line,
+				...line,
 				weight: 1,
 			})),
 		},
@@ -66,10 +66,8 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			...positioned.interval!,
 			lines: positioned.interval!.lines.map((candidate) => ({
 				...candidate,
-				line: {
-					...candidate.line,
-					uid: "unfinished:line",
-				},
+				...candidate,
+				uid: "unfinished:line",
 			})),
 		},
 	});

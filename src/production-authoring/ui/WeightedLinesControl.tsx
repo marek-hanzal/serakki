@@ -42,7 +42,7 @@ export const WeightedLinesControl = ({
 	const lines = value ?? [];
 	const issues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
-	const selectedIndex = lines.findIndex(({ line }) => line.uid === selection.lineUid);
+	const selectedIndex = lines.findIndex(({ uid }) => uid === selection.lineUid);
 	const freshUidFn = () =>
 		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.WeightedLine>) =>
@@ -68,13 +68,14 @@ export const WeightedLinesControl = ({
 			initialSelectedIndex={Math.max(0, selectedIndex)}
 			error={error}
 			focusRequest={focusRequest}
-			itemLabelFn={(index) => lines[index].line.title || `Line ${index + 1}`}
+			itemLabelFn={(index) => lines[index].title || `Line ${index + 1}`}
 			itemSearchTermsFn={(index) => [
-				lines[index].line.uid,
-				lines[index].line.description ?? "",
+				lines[index].uid,
+				lines[index].description ?? "",
 			]}
 			itemRelatedSearchTermsFn={(index) => {
-				const { line, available } = lines[index];
+				const line = lines[index];
+				const { available } = line;
 				return readCapabilityRelatedTermsFn(
 					line,
 					project.config,
@@ -92,16 +93,14 @@ export const WeightedLinesControl = ({
 					icon={Workflow}
 					details={`Weight ${lines[index].weight}`}
 				>
-					<span className="truncate text-xs text-subtle">
-						{lines[index].line.description}
-					</span>
+					<span className="truncate text-xs text-subtle">{lines[index].description}</span>
 				</StudioCollectionOption>
 			)}
 			onAddFn={() =>
 				onEditFn({
 					type: "append",
 					value: {
-						line: createLineFn("", "", freshUidFn()),
+						...createLineFn("", "", freshUidFn()),
 						weight: 1,
 					},
 				})
@@ -110,10 +109,7 @@ export const WeightedLinesControl = ({
 				onEditFn({
 					type: "duplicate",
 					index,
-					copyFn: (candidate) => ({
-						...candidate,
-						line: duplicateLineFn(candidate.line, freshUidFn()),
-					}),
+					copyFn: (candidate) => duplicateLineFn(candidate, freshUidFn()),
 				})
 			}
 			onMoveFn={(from, to) =>
@@ -172,12 +168,12 @@ export const WeightedLinesControl = ({
 						</StudioFormCard>
 						<LineFields
 							label={null}
-							value={candidate.line}
+							value={candidate}
 							name={name}
-							onChangeFn={(line) =>
+							onChangeFn={(change) =>
 								replaceFn({
 									...candidate,
-									line,
+									...change,
 								})
 							}
 						/>

@@ -49,7 +49,7 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			intervalMs: 100,
 			lines: [
 				{
-					line: pulseLine,
+					...pulseLine,
 					available: "condition:clock:permit",
 					weight: 1,
 				},

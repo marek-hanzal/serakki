@@ -23,57 +23,53 @@ const cascadeConfigFn = (moves = false) =>
 				selector: replaceRule.rule.selector,
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:8886305aeb84afdc45140888:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-													...(moves
-														? [
-																{
-																	type: "move",
-																} satisfies OutcomeSchema.Type,
-															]
-														: []),
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:8886305aeb84afdc45140888:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+												...(moves
+													? [
+															{
+																type: "move",
+															} satisfies OutcomeSchema.Type,
+														]
+													: []),
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:8886305aeb84afdc45140888:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: tableFn([
-								dropFn(),
-								{
+						uid: "interaction-line:8886305aeb84afdc45140888:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: tableFn([
+							dropFn(),
+							{
+								type: "space",
+								space: {
 									type: "space",
-									space: {
-										type: "space",
-										spaceUid: "room-7",
-									},
+									spaceUid: "room-7",
 								},
-							]),
-						},
+							},
+						]),
 						weight: 1,
 					},
 				],

@@ -40,10 +40,9 @@ it("cancels exact active work without refunding consumed material or cancelling 
 					...base.items.forge.production!,
 					lines: base.items.forge.production!.lines.map((production) => ({
 						...production,
-						line: {
-							...production.line,
-							input: [
-								...production.line.input,
+						...production,
+						input: [
+								...production.input,
 								{
 									type: "counter",
 									target: {
@@ -53,7 +52,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 									cost: 1,
 								},
 							],
-						},
+						uid: production.uid,
 					})),
 				},
 			},
@@ -160,7 +159,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 		})),
 		meta: {
 			...clearItemJobQueueConfig.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},

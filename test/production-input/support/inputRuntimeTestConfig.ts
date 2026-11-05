@@ -43,7 +43,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:input-runtime",
 		title: "Input runtime",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 2,
 		},
@@ -67,24 +67,21 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:workshop:build",
-						line: {
-							uid: "line:workshop:build",
-							title: "Build",
-							description: "Build something.",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+						title: "Build",
+						description: "Build something.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									quantity: 3,
 								},
-							],
-						},
+								quantity: 3,
+							},
+						],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

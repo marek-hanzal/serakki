@@ -21,7 +21,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: lineFn("shared", {
+								...lineFn("shared", {
 									input: [
 										{
 											type: "counter",
@@ -53,7 +53,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								weight: 3,
 							},
 							{
-								line: lineFn("unused", {
+								...lineFn("unused", {
 									outcome: outputFn("B"),
 								}),
 								available: "condition:daytime",
@@ -120,7 +120,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				production: {
 					lines: [
 						{
-							uid: "energy",
 							influences: [
 								{
 									uid: "wind",
@@ -132,7 +131,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 									},
 								},
 							],
-							line: lineFn("shared:production:energy", {
+							...lineFn("shared:production:energy", {
 								input: [
 									{
 										type: "counter",
@@ -160,12 +159,12 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								],
 								outcome: outputFn("B"),
 							}),
+							uid: "energy",
 							available: "condition:daytime",
 							runtimeMs: 100,
 						},
 						{
-							uid: "second",
-							line: lineFn("shared:production:second", {
+							...lineFn("shared:production:second", {
 								input: [
 									{
 										type: "counter",
@@ -193,6 +192,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								],
 								outcome: outputFn("B"),
 							}),
+							uid: "second",
 							available: "condition:daytime",
 							runtimeMs: 200,
 						},
@@ -207,7 +207,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: lineFn("b-reaction", {}),
+								...lineFn("b-reaction", {}),
 								available: "condition:daytime",
 								weight: 1,
 							},

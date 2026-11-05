@@ -30,7 +30,7 @@ export const materialFn = (
 
 export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 	const base = inputRuntimeTestConfig.items.workshop!;
-	const baseLine = base.production!.lines[0].line;
+	const baseLine = base.production!.lines[0];
 	const material = {
 		...baseLine.input[0]!,
 		quantity: 1,
@@ -46,28 +46,22 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...baseLine,
+						input: [
+							material,
+							material,
+						],
 						uid: "c",
-						line: {
-							...baseLine,
-							uid: "c",
-							input: [
-								material,
-								material,
-							],
-						},
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
 					},
 					{
+						...baseLine,
+						input: [
+							material,
+						],
 						uid: "other",
-						line: {
-							...baseLine,
-							uid: "other",
-							input: [
-								material,
-							],
-						},
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -87,14 +81,11 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...baseLine,
+						input: [
+							material,
+						],
 						uid: "b|c",
-						line: {
-							...baseLine,
-							uid: "b|c",
-							input: [
-								material,
-							],
-						},
 						runtimeMs: 0,
 						default: false,
 						ui: "default",

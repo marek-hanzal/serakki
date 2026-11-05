@@ -15,8 +15,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 						production: {
 							lines: [
 								{
-									uid: "use:digest",
-									line: lineFn("digest", {
+									...lineFn("digest", {
 										input: [
 											{
 												type: "materials",
@@ -61,6 +60,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 											],
 										},
 									}),
+									uid: "use:digest",
 									available: "condition:nighttime",
 									runtimeMs: 0,
 								},

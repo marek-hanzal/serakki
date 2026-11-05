@@ -83,11 +83,11 @@ export const createProducerItem = ({
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: "line:test",
-								line: createLine({
+								...createLine({
 									input,
 									outcome,
 								}),
+								uid: "line:test",
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -98,9 +98,8 @@ export const createProducerItem = ({
 						maxQueueSize: production?.maxQueueSize ?? 1,
 						lines: [
 							...(production?.lines ?? []),
-							...lines.map((line, index) => ({
-								uid: `test:production:${index}`,
-								line,
+							...lines.map((line) => ({
+								...line,
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -194,7 +193,7 @@ export const createRootSource = ({
 		meta: {
 			id: "game:test",
 			title: "Test",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},

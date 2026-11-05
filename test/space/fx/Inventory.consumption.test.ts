@@ -20,8 +20,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
-				uid: "consume-container",
-				line: LineSchema.parse({
+				...LineSchema.parse({
 					uid: "consume-container:production:consume-container",
 					title: "Consume",
 					description: "Consume",
@@ -77,6 +76,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 						],
 					},
 				}),
+				uid: "consume-container",
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
@@ -233,8 +233,8 @@ it("removing a container releases its passive input but destroys the room after 
 		],
 	});
 	config.items.warehouse!.production!.lines.push({
+		...storage,
 		uid: "storage",
-		line: storage,
 		runtimeMs: 0,
 		default: false,
 		ui: "default",
@@ -249,58 +249,54 @@ it("removing a container releases its passive input but destroys the room after 
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					line: {
-						uid: "interaction-line:06388f2c16350ac2ea534baf:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:06388f2c16350ac2ea534baf:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},

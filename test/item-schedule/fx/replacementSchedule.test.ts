@@ -108,7 +108,7 @@ it.each([
 								durationMs: 100,
 								lines: [
 									{
-										line: removeLine,
+										...removeLine,
 										weight: 1,
 									},
 								],
@@ -157,7 +157,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 						intervalMs: 100,
 						lines: [
 							{
-								line: pulseLine,
+								...pulseLine,
 								weight: 1,
 							},
 						],
@@ -198,7 +198,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 						durationMs: 100,
 						lines: [
 							{
-								line: removeLine,
+								...removeLine,
 								weight: 1,
 							},
 						],
@@ -229,35 +229,33 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-7",
-													},
+					uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},

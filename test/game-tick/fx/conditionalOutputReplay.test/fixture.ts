@@ -38,7 +38,7 @@ const outcome = (itemId: string, conditional = false) => ({
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
 	const producer = base.items.producer;
-	const line = producer.production!.lines[0].line;
+	const line = producer.production!.lines[0];
 	const localLogic = {
 		conditions: [
 			...timeConditions.conditions,
@@ -78,7 +78,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				atmosphereUid: "atmosphere:default",
 				uid: "home",
 				title: "Start",
-				...base.meta.board,
+				...base.meta.defaultSpaceSize,
 				board: [],
 			},
 		],
@@ -99,13 +99,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					durationMs: markerDuration,
 					lines: [
 						{
-							line: {
-								uid: "expiry:temporaryPlain",
-								title: "Expiry",
-								description: "Expiry",
-								input: [],
-								outcome: outcome("blocker"),
-							},
+							uid: "expiry:temporaryPlain",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: outcome("blocker"),
 							weight: 1,
 						},
 					],
@@ -121,13 +119,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					durationMs: 600,
 					lines: [
 						{
-							line: {
-								uid: "expiry:temporaryOutput",
-								title: "Expiry",
-								description: "Expiry",
-								input: [],
-								outcome: outcome("result", true),
-							},
+							uid: "expiry:temporaryOutput",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: outcome("result", true),
 							weight: 1,
 						},
 					],
@@ -143,11 +139,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					lines: [
 						{
 							...producer.production!.lines[0],
-							line: {
-								...line,
-								input: [],
-								outcome: path === "line" ? outcome("result", true) : undefined,
-							},
+							...line,
+							input: [],
+							outcome: path === "line" ? outcome("result", true) : undefined,
+							uid: producer.production!.lines[0].uid,
 							runtimeMs: 600,
 						},
 					],
@@ -158,8 +153,8 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		},
 	});
 	const endingLines = [
-		config.items.temporaryPlain.lifetime!.lines[0].line,
-		config.items.temporaryOutput.lifetime!.lines[0].line,
+		config.items.temporaryPlain.lifetime!.lines[0],
+		config.items.temporaryOutput.lifetime!.lines[0],
 	];
 	for (const ending of endingLines)
 		for (const set of readOutcomeSetsFn(ending.outcome) ?? {

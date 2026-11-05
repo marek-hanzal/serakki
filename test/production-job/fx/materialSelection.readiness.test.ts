@@ -19,8 +19,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			const initial = yield* readRuntimeFx();
-			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0]
-				?.line;
+			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0];
 			if (line === undefined) throw new Error("Expected the owner's authored Line.");
 			const reactionOnly = {
 				...initial,
@@ -38,7 +37,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 											conditionUid: "condition:daytime",
 											lines: [
 												{
-													line,
+													...line,
 													weight: 1,
 												},
 											],

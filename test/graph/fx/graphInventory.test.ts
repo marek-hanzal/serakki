@@ -40,8 +40,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 							},
 						}),
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -58,35 +58,33 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	...space,
-																	owner: "interaction-target" as const,
-																},
+								uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...space,
+																owner: "interaction-target" as const,
 															},
-														],
-													},
-												],
-											},
-										],
-									},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
@@ -104,38 +102,36 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:b98c46884837e6d111a44184:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	...{
-																		type: "inventory",
-																		spaceUid: "missing",
-																	},
-																	owner: "interaction-target",
+								uid: "interaction-line:b98c46884837e6d111a44184:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...{
+																	type: "inventory",
+																	spaceUid: "missing",
 																},
+																owner: "interaction-target",
 															},
-														],
-													},
-												],
-											},
-										],
-									},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
@@ -192,7 +188,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -214,7 +209,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					0,
 					"dragged",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,

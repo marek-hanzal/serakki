@@ -71,7 +71,7 @@ export const readCapabilityRelatedTermsFn = (
 				line,
 			],
 		)
-		.otherwise(() => candidates.map(({ line }) => line));
+		.otherwise(() => candidates);
 	const target = match(capability)
 		.with(
 			{

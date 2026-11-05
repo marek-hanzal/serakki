@@ -85,10 +85,9 @@ const readLineFx = (
 		if (production === undefined)
 			throw new Error("Detail projection references an unavailable Production definition.");
 		return {
-			...production.line,
 			...production,
 			uid: projected.executionUid,
-			lineUid: production.line.uid,
+			lineUid: production.uid,
 			sourceUid: production.uid,
 			type: "production",
 			trigger: "manual",
@@ -160,7 +159,7 @@ export const useItemDetailSceneController = ({
 						authored.conditionUid,
 					candidates: reaction.candidates.map((candidate) => {
 						const reference = authored.lines.find(
-							({ line }) => line.uid === candidate.lineUid,
+							({ uid }) => uid === candidate.lineUid,
 						);
 						if (reference === undefined)
 							throw new Error(
@@ -169,9 +168,9 @@ export const useItemDetailSceneController = ({
 						return {
 							...candidate,
 							line: {
-								...reference.line,
+								...reference,
 								uid: candidate.executionUid,
-								lineUid: reference.line.uid,
+								lineUid: reference.uid,
 								weight: reference.weight,
 								available: reference.available,
 							},

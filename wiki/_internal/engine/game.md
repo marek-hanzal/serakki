@@ -254,7 +254,7 @@ Every activation captured at phase entry may attempt once, regardless of the ent
 
 ## Scheduled Line reactions
 
-Item and Space `interval` and `lifetime` each own their duration and an ordered pool of `{ line, weight, available? }` candidates. Reactions own the same weighted candidate shape. Production owns a single embedded Line and its work duration.
+Item and Space `interval` and `lifetime` each own their duration and an ordered pool of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Reactions own the same weighted candidate shape. Production owns a single embedded Line and its work duration.
 
 Each pulse evaluates current availability and draws one eligible candidate from its embedded Line pool by `weight`. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
@@ -278,7 +278,7 @@ Space Outcomes may create Items (local, explicit global or Previous destinations
 
 ### Line triggers and authoring
 
-Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval, Lifetime, Reactions and Apply/Receive use ordered pools of `{ line, weight, available? }` candidates. Each pool chooses one eligible recipe using its authored weight (integer 1–999, default 1). Production selection stores an exact Production UID or `null`, independently of the definition UID.
+Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval, Lifetime, Reactions and Apply/Receive use ordered pools of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Each pool chooses one eligible recipe using its authored weight (integer 1–999, default 1). Production selection stores an exact Production UID or `null`, independently of the definition UID.
 
 Studio authors each recipe under the capability that runs it. Removing a consumer removes its recipes. Save checks the owner’s Condition references. A Game session uses one immutable configuration. Jobs address their exact Production through `executionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
 

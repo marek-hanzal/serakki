@@ -28,12 +28,10 @@ describe("Clock schedule boundaries", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...createLine({
+							uid: "b",
+						}),
 						uid: "b",
-						line: {
-							...createLine({
-								uid: "b",
-							}),
-						},
 						available: "condition:clock:permit",
 						runtimeMs: 600,
 						default: false,
@@ -105,7 +103,7 @@ describe("Clock schedule boundaries", () => {
 				intervalMs: 250,
 				lines: [
 					{
-						line: createLine({
+						...createLine({
 							uid: "conditional",
 							outcome: createOutput([
 								{

@@ -117,7 +117,10 @@ it("keeps named Item references small when another bundle registers the same sch
 		"ConditionGroupSchema",
 		"ConditionSchema",
 		"InfluenceSchema",
+		"ProductionInfluenceSchema",
+		"CounterInfluenceSchema",
 		"ProductionSchema",
+		"ProductionLineSchema",
 	];
 	const readSchemaFn = async (client: Client, id: string) => {
 		const result = await client.callTool({

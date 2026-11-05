@@ -113,7 +113,7 @@ it.each([
 			durationMs: 100,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "remove",
 						outcome: {
 							type: "roll-set",
@@ -239,7 +239,7 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 							intervalMs: 100,
 							lines: [
 								{
-									line: createLine({
+									...createLine({
 										uid: "pulse",
 										outcome: {
 											type: "roll-set",
@@ -271,7 +271,7 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 							durationMs: 100,
 							lines: [
 								{
-									line: createLine({
+									...createLine({
 										uid: "pulse:lifetime:2",
 										outcome: {
 											type: "roll-set",

@@ -168,8 +168,8 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 												),
 											}),
 									).map((line) => ({
+										...line,
 										uid: line.uid,
-										line,
 										runtimeMs: 0,
 										default: false,
 										ui: "default",

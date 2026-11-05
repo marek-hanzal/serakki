@@ -396,7 +396,7 @@ describe("fromStateFx job material invariants", () => {
 it("hydrates one stateful reserved instance with its passive owned subtree intact", () => {
 	const spentConfig = createJobTestConfig();
 	const worker = spentConfig.items.forge;
-	const reservedInput = worker.production!.lines[0].line.input[1];
+	const reservedInput = worker.production!.lines[0].input[1];
 	if (reservedInput.type !== "materials") throw new Error("Expected material fixture.");
 	reservedInput.query.selector = {
 		type: "item",

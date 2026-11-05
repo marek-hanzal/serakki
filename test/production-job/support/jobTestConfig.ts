@@ -65,7 +65,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		meta: {
 			id: `game:job:${maxQueueSize}`,
 			title: "Job test",
-			board: {
+			defaultSpaceSize: {
 				width: 5,
 				height: 2,
 			},
@@ -89,11 +89,9 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 					lines: [
 						{
 							uid: "line:forge:run",
-							line: {
-								uid: "line:forge:run",
-								title: "Run",
-								description: "Run the forge.",
-								input: [
+							title: "Run",
+							description: "Run the forge.",
+							input: [
 									{
 										type: "materials",
 										query: {
@@ -119,7 +117,6 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 										mode: "reserve",
 									},
 								],
-							},
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",

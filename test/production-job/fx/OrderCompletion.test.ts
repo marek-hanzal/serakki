@@ -12,16 +12,17 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
 	const config = configFn();
 	const source = config.items.water;
-	const orderLine = source.reactions![0].lines[0].line;
+	const { title, outcome } = source.reactions![0].lines[0];
 	source.reactions = undefined;
-	orderLine.input = [];
 
 	source.production = {
 		maxQueueSize: 1,
 		lines: [
 			{
 				uid: "source:order",
-				line: orderLine,
+				title,
+				input: [],
+				outcome,
 				runtimeMs: 0,
 				default: true,
 				ui: "default",

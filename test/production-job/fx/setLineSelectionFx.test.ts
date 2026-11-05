@@ -46,7 +46,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:default-line",
 		title: "Default line",
-		board: {
+		defaultSpaceSize: {
 			width: 1,
 			height: 1,
 		},
@@ -94,15 +94,15 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
+						...line("line:first", "First"),
 						uid: "line:first",
-						line: line("line:first", "First"),
 						runtimeMs: 1000,
 						default: true,
 						ui: "default",
 					},
 					{
+						...line("line:second", "Second"),
 						uid: "line:second",
-						line: line("line:second", "Second"),
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

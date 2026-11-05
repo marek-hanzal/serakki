@@ -45,17 +45,14 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 					maxQueueSize: 1,
 					lines: [
 						{
+							...inputRuntimeTestConfig.items.workshop.production!.lines[0],
+							input: queries.map((query) => ({
+								type: "materials",
+								mode: "consume",
+								quantity: 1,
+								query,
+							})),
 							uid: "build",
-							line: {
-								...inputRuntimeTestConfig.items.workshop.production!.lines[0].line,
-								uid: "build",
-								input: queries.map((query) => ({
-									type: "materials",
-									mode: "consume",
-									quantity: 1,
-									query,
-								})),
-							},
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -323,7 +320,7 @@ it.each([
 		query,
 	]);
 	// Large capacity exposes every selected source, not just the first match.
-	const line = config.items.workshop.production!.lines[0]!.line;
+	const line = config.items.workshop.production!.lines[0]!;
 	const input = line.input[0]!;
 	if (input.type !== "materials") throw new Error("Expected material");
 	input.quantity = 20;

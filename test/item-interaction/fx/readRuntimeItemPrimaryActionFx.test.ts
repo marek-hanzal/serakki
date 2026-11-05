@@ -34,7 +34,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:item-primary-action",
 		title: "Item primary action",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -86,12 +86,9 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:produce",
-						line: {
-							uid: "line:produce",
-							title: "Produce",
-							description: "Produce one resource.",
-							input: [],
-						},
+						title: "Produce",
+						description: "Produce one resource.",
+						input: [],
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",

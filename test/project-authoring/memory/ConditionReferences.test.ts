@@ -12,7 +12,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it("preserves Item-local catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
 	const config = GameConfigSchema.parse({
@@ -42,21 +41,19 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "production:water",
-							line: {
-								...createLine({
-									uid: "line:water-production",
-								}),
-								outcome: {
-									type: "sequence",
-									outcome: [
-										{
-											type: "remove",
-											available: "has-water",
-										},
-									],
-								},
+							...createLine({
+								uid: "line:water-production",
+							}),
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "remove",
+										available: "has-water",
+									},
+								],
 							},
+							uid: "production:water",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -108,7 +105,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							},
 						],
 					].map((line) => ({
-						line,
+						...line,
 						weight: 1,
 					})),
 				},
@@ -122,51 +119,49 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:4551bc04345cdc344e262198:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: OutcomePlanSchema.parse({
+								uid: "interaction-line:4551bc04345cdc344e262198:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: OutcomePlanSchema.parse({
+									type: "roll-set",
+									sets: {
 										type: "roll-set",
-										sets: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													available: "interaction-only",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "remove",
-																	available: "has-water",
-																},
-															],
-														},
-													],
-												},
-											],
-										}.sets.map((set) => ({
-											...set,
-											roll: [
-												...set.roll,
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															available: "has-water",
-														},
-													],
-												},
-											],
-										})),
-									}),
-								},
+										sets: [
+											{
+												type: "roll",
+												available: "interaction-only",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+																available: "has-water",
+															},
+														],
+													},
+												],
+											},
+										],
+									}.sets.map((set) => ({
+										...set,
+										roll: [
+											...set.roll,
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														available: "has-water",
+													},
+												],
+											},
+										],
+									})),
+								}),
 								available: "has-water",
 								weight: 1,
 							},
@@ -410,23 +405,23 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	for (const { linePatch, path } of [
 		{
 			linePatch: {
-				outcome: {
+				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].line.outcome).map(
+					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].outcome).map(
 						(set) => ({
 							...set,
 							available: "missing-condition",
 						}),
 					),
-				},
+				}),
 			},
 			path: "outcome.sets.0.available",
 		},
 		{
 			linePatch: {
-				outcome: {
+				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].line.outcome).map(
+					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].outcome).map(
 						(set) => ({
 							...set,
 							roll: readOutcomeRollsFn(set).map((roll) => ({
@@ -438,7 +433,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							})),
 						}),
 					),
-				},
+				}),
 			},
 			path: "outcome.sets.0.roll.0.outcome.0.available",
 		},
@@ -454,18 +449,16 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							...config.items.water.interval!,
 							lines: [
 								{
+									...config.items.water.interval!.lines[0],
+									...linePatch,
 									weight: 1,
-									line: LineSchema.parse({
-										...config.items.water.interval!.lines[0].line,
-										...linePatch,
-									}),
 								},
 							],
 						},
 					},
 				}),
 			),
-		).rejects.toThrow(`items.water.interval.lines.0.line.${path}`);
+		).rejects.toThrow(`items.water.interval.lines.0.${path}`);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

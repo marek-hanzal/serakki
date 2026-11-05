@@ -397,7 +397,7 @@ const Relationship = ({
 				const production = target?.production?.lines.find(
 					({ uid }) => uid === order.productionUid,
 				);
-				const line = production?.line;
+				const line = production;
 				const reach = match(order.target)
 					.with(
 						{

@@ -30,9 +30,7 @@ const applyInventoryOutcomeFx = (
 ) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const table = structuredClone(
-				config.items.warehouse!.production!.lines[0]!.line.outcome!,
-			);
+			const table = structuredClone(config.items.warehouse!.production!.lines[0]!.outcome!);
 			if (destination !== undefined) {
 				const entry = readOutcomeRollsFn(readOutcomeSetsFn(table)[0]!)[0]!.outcome[0]!;
 				if (entry.type !== "space") throw new Error("Expected navigation outcome");
@@ -74,7 +72,7 @@ describe("Inventory", () => {
 			uid: secondSpaceUid,
 		});
 		const firstSet = structuredClone(
-			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
 		);
 		if (!("weight" in firstSet)) throw new Error("Expected a weighted Inventory alternative.");
 		const secondSet = structuredClone(firstSet);
@@ -84,7 +82,7 @@ describe("Inventory", () => {
 		if (secondDestination.type !== "space" || typeof secondDestination.space !== "object")
 			throw new Error("Expected an Inventory outcome");
 		secondDestination.space.spaceUid = secondSpaceUid;
-		config.items.warehouse!.production!.lines[0]!.line.outcome = {
+		config.items.warehouse!.production!.lines[0]!.outcome = {
 			type: "roll-set",
 			sets: [
 				firstSet,
@@ -175,7 +173,7 @@ describe("Inventory", () => {
 	it("rejects a template UID that cannot survive JSON record parsing", () => {
 		const config = inventoryTestConfigFn();
 		const destination = readOutcomeRollsFn(
-			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
 		)[0]!.outcome[0]!;
 		if (destination.type !== "space" || typeof destination.space !== "object")
 			throw new Error("Expected Inventory outcome");

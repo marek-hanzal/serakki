@@ -35,8 +35,7 @@ export const fixtureFn = () => {
 		maxQueueSize: 1,
 		lines: [
 			{
-				uid: "produce",
-				line: LineSchema.parse({
+				...LineSchema.parse({
 					uid: "produce",
 					title: "Produce",
 					description: "Produce",
@@ -79,6 +78,7 @@ export const fixtureFn = () => {
 						],
 					},
 				}),
+				uid: "produce",
 				runtimeMs: 0,
 				default: true,
 				ui: "default",

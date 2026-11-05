@@ -35,22 +35,16 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:fallback",
-						line: {
-							uid: "line:fallback",
-							title: "Fallback",
-							input: [],
-						},
+						title: "Fallback",
+						input: [],
 						runtimeMs: 1_000,
 						default: true,
 						ui: "default",
 					},
 					{
 						uid: lineUid,
-						line: {
-							uid: lineUid,
-							title: "Selected",
-							input: [],
-						},
+						title: "Selected",
+						input: [],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

@@ -149,8 +149,7 @@ describe("Clock lifetime boundaries", () => {
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: "buffer",
-								line: createLine({
+								...createLine({
 									uid: "buffer",
 									input: [
 										{
@@ -167,6 +166,7 @@ describe("Clock lifetime boundaries", () => {
 										},
 									],
 								}),
+								uid: "buffer",
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -177,7 +177,7 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								line: createLine({
+								...createLine({
 									uid: "remove",
 									outcome: {
 										type: "roll-set",
@@ -286,24 +286,20 @@ describe("Clock lifetime boundaries", () => {
 						maxQueueSize: 2,
 						lines: [
 							{
+								...createLine({
+									uid: "first",
+								}),
 								uid: "first",
-								line: {
-									...createLine({
-										uid: "first",
-									}),
-								},
 								runtimeMs: 100,
 								default: false,
 								ui: "default",
 							},
 							{
-								uid: owner.production!.lines[0].line.uid,
-								line: {
-									...owner.production!.lines[0].line,
-									input: owner.production!.lines[0].line.input.map((input) => ({
-										...input,
-									})),
-								},
+								...owner.production!.lines[0],
+								input: owner.production!.lines[0].input.map((input) => ({
+									...input,
+								})),
+								uid: owner.production!.lines[0].uid,
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -318,7 +314,7 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								line: base.items.temporary.lifetime!.lines[0].line,
+								...base.items.temporary.lifetime!.lines[0],
 								weight: 1,
 							},
 						],

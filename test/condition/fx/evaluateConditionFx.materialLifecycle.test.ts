@@ -72,21 +72,18 @@ it.each([
 						lines: [
 							{
 								uid: "build",
-								line: {
-									uid: "build",
-									title: "Build",
-									input: [
-										{
-											type: "materials",
-											mode,
-											query: {
-												...query,
-												distance: "far",
-											},
-											quantity: 1,
+								title: "Build",
+								input: [
+									{
+										type: "materials",
+										mode,
+										query: {
+											...query,
+											distance: "far",
 										},
-									],
-								},
+										quantity: 1,
+									},
+								],
 								available: "condition:material-present",
 								runtimeMs: 1000,
 								default: false,

@@ -7,15 +7,12 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 	const rekeyLinesFn = (owner: string, lines: WeightedLinesSchema.Type) =>
 		lines.map((candidate, index) => ({
 			...candidate,
-			line: {
-				...candidate.line,
-				uid: JSON.stringify([
-					"space-line",
-					uid,
-					owner,
-					index,
-				]),
-			},
+			uid: JSON.stringify([
+				"space-line",
+				uid,
+				owner,
+				index,
+			]),
 		}));
 	return {
 		...copy,

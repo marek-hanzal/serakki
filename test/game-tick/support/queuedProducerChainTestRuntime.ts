@@ -91,18 +91,15 @@ const producer = ({
 		lines: [
 			{
 				uid: `line:${id}:run`,
-				line: {
-					uid: `line:${id}:run`,
-					title: "Run",
-					description: "Run",
-					input:
-						input === null
-							? []
-							: [
-									input,
-								],
-					outcome: outcome(outputItemId),
-				},
+				title: "Run",
+				description: "Run",
+				input:
+					input === null
+						? []
+						: [
+								input,
+							],
+				outcome: outcome(outputItemId),
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
@@ -138,7 +135,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:queued-producer-chain",
 		title: "Queued producer chain",
-		board: {
+		defaultSpaceSize: {
 			width: 8,
 			height: 3,
 		},

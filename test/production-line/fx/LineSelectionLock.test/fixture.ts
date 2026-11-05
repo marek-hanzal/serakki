@@ -89,14 +89,14 @@ export const configFn = ({
 			},
 			dragged: [
 				{
-					line: lineFn("interaction:a", a),
+					...lineFn("interaction:a", a),
 					available: "unblocked",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					line: lineFn("interaction:b", b),
+					...lineFn("interaction:b", b),
 					available: "blocked",
 					weight: 1,
 				},
@@ -168,12 +168,12 @@ export const configFn = ({
 			intervalMs: 100,
 			lines: [
 				{
-					line: lineFn("a", a),
+					...lineFn("a", a),
 					available: "unblocked",
 					weight: 1,
 				},
 				{
-					line: lineFn("b", b),
+					...lineFn("b", b),
 					available: "blocked",
 					weight: 1,
 				},
@@ -183,12 +183,12 @@ export const configFn = ({
 			durationMs: 100,
 			lines: [
 				{
-					line: lineFn("lifetime:a", a),
+					...lineFn("lifetime:a", a),
 					available: "unblocked",
 					weight: 1,
 				},
 				{
-					line: lineFn("lifetime:b", b),
+					...lineFn("lifetime:b", b),
 					available: "blocked",
 					weight: 1,
 				},
@@ -203,16 +203,12 @@ export const configFn = ({
 			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					line: {
-						...lineFn(uid === "r1" ? "reaction:a" : "reaction:r2:a", a),
-					},
+					...lineFn(uid === "r1" ? "reaction:a" : "reaction:r2:a", a),
 					available: "unblocked",
 					weight: 1,
 				},
 				{
-					line: {
-						...lineFn(uid === "r1" ? "reaction:b" : "reaction:r2:b", b),
-					},
+					...lineFn(uid === "r1" ? "reaction:b" : "reaction:r2:b", b),
 					available: "blocked",
 					weight: 1,
 				},

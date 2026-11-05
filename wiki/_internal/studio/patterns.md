@@ -79,13 +79,13 @@ For a key puzzle, route the player through a portal Line while its Receive rule 
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Lifetime and put an input-free Line in `lifetime.lines` as `{ line, weight: 1 }`. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+For a timed room, give an Item finite Lifetime and put an input-free Line in `lifetime.lines` as `a weighted Line with `weight: 1``. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
 
 ## Timed World Transitions
 
 Hint: Lifetime, Item Termination, Rules, Reset Space Outcome
 
-For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Put mutually exclusive `{ line, weight, available? }` candidates in its `lifetime.lines` pool: use the success Condition as Available for the good result and author an opposite Condition as Available for the bad result. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without mutually exclusive Conditions, the available candidates’ weights choose the ending by chance.
+For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Put mutually exclusive `{ uid, title, description?, input, outcome?, weight, available? }` candidates in its `lifetime.lines` pool: use the success Condition as Available for the good result and author an opposite Condition as Available for the bad result. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without mutually exclusive Conditions, the available candidates’ weights choose the ending by chance.
 
 ## Interdependent Production Chains
 

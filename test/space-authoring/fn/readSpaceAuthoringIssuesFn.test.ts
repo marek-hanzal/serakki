@@ -26,7 +26,7 @@ it("validates the addressed Space's exact local references without blocking an u
 						input: [],
 					},
 				].map((line) => ({
-					line,
+					...line,
 					weight: 1,
 				})),
 			},
@@ -40,10 +40,8 @@ it("validates the addressed Space's exact local references without blocking an u
 			intervalMs: 100,
 			lines: [
 				{
-					line: {
-						...candidate.reactions![0].lines[0].line,
-						uid: "line:unfinished",
-					},
+					...candidate.reactions![0].lines[0],
+					uid: "line:unfinished",
 					weight: 1,
 					available: "not-finished",
 				},
@@ -70,11 +68,11 @@ it("validates the addressed Space's exact local references without blocking an u
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								...candidate.reactions![0].lines[0].line,
-								uid: peer.interval.lines[0].line.uid,
+								...candidate.reactions![0].lines[0],
+								uid: peer.interval.lines[0].uid,
 							},
 						].map((line) => ({
-							line,
+							...line,
 							weight: 1,
 						})),
 					},
@@ -89,7 +87,6 @@ it("validates the addressed Space's exact local references without blocking an u
 				0,
 				"lines",
 				0,
-				"line",
 				"uid",
 			],
 		}),
@@ -104,7 +101,7 @@ it("validates the addressed Space's exact local references without blocking an u
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							...candidate.reactions![0].lines[0].line,
+							...candidate.reactions![0].lines[0],
 							input: [
 								{
 									type: "counter" as const,
@@ -124,7 +121,7 @@ it("validates the addressed Space's exact local references without blocking an u
 							],
 						},
 					].map((line) => ({
-						line,
+						...line,
 						weight: 1,
 					})),
 				},
@@ -133,10 +130,8 @@ it("validates the addressed Space's exact local references without blocking an u
 				durationMs: 100,
 				lines: [
 					{
-						line: {
-							...candidate.reactions![0].lines[0].line,
-							uid: "line:lifetime",
-						},
+						...candidate.reactions![0].lines[0],
+						uid: "line:lifetime",
 						available: "missing-condition",
 						weight: 1,
 					},
@@ -158,7 +153,6 @@ it("validates the addressed Space's exact local references without blocking an u
 				0,
 				"lines",
 				0,
-				"line",
 				"input",
 				0,
 				"counterUid",

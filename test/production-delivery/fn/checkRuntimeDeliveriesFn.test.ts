@@ -25,10 +25,8 @@ describe("delivery invariant snapshot indexes", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: {
-								...owner.item.production!.lines[0].line,
-								uid: "reaction-line",
-							},
+							...owner.item.production!.lines[0],
+							uid: "reaction-line",
 							weight: 1,
 						},
 					],
@@ -164,11 +162,8 @@ describe("delivery invariant snapshot indexes", () => {
 		const owner = ownerFn(a.ownerItemId, "c");
 		owner.item.production!.lines.push({
 			...owner.item.production!.lines[0]!,
+			...owner.item.production!.lines[0]!,
 			uid: "other",
-			line: {
-				...owner.item.production!.lines[0]!.line,
-				uid: "other",
-			},
 		});
 		const storedStone = {
 			...storedFn("stored:a", a),

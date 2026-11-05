@@ -76,7 +76,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 		meta: {
 			id: "navigation-replay",
 			title: "Navigation replay",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -123,11 +123,11 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "outward-line",
-							line: line("outward-line", {
+							...line("outward-line", {
 								type: "space",
 								spaceUid: "remote",
 							}),
+							uid: "outward-line",
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -143,8 +143,8 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 					maxQueueSize: 1,
 					lines: [
 						{
+							...line("inward-line", destination),
 							uid: "inward-line",
-							line: line("inward-line", destination),
 							runtimeMs: 200,
 							default: false,
 							ui: "default",

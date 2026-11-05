@@ -21,12 +21,12 @@ it.each([
 			spaceUid,
 		});
 		const { config, state } = fixtureFn();
-		config.meta.board = {
+		config.meta.defaultSpaceSize = {
 			width: 9,
 			height: 5,
 		};
-		for (const space of config.spaces) Object.assign(space, config.meta.board);
-		Object.assign(config.spaces![0]!, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
+		Object.assign(config.spaces![0]!, config.meta.defaultSpaceSize);
 		config.items.warehouse!.interactions = [
 			{
 				uid: "interaction:7633afc1a10d59d458ec1123",
@@ -36,11 +36,10 @@ it.each([
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
+						uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
 								type: "roll-set",
 								sets: [
 									{
@@ -65,7 +64,6 @@ it.each([
 									},
 								],
 							},
-						},
 						weight: 1,
 					},
 				],
@@ -90,7 +88,7 @@ it.each([
 			};
 		}
 		const output = readOutcomeRollsFn(
-			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
 		)[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
@@ -192,7 +190,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	});
 	state.items = state.items.filter(({ id }) => id === "first");
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.line.outcome!)[0]!,
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
 	)[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;

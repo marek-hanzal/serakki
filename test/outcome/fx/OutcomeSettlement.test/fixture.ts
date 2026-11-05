@@ -150,7 +150,7 @@ export const configFn = (
 		meta: {
 			id: "outcome-settlement",
 			title: "Outcomes",
-			board: {
+			defaultSpaceSize: {
 				width,
 				height: 1,
 			},
@@ -186,13 +186,10 @@ export const configFn = (
 					lines: [
 						{
 							uid: "run",
-							line: {
-								uid: "run",
-								title: "Run",
-								description: "Run",
-								input: [],
-								outcome,
-							},
+							title: "Run",
+							description: "Run",
+							input: [],
+							outcome,
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

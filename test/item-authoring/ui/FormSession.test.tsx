@@ -318,7 +318,7 @@ beforeEach(() => {
 			meta: {
 				id: "studio-test",
 				title: "Studio test",
-				board: {
+				defaultSpaceSize: {
 					width: 2,
 					height: 2,
 				},
@@ -461,11 +461,9 @@ describe("item section form session", () => {
 					dragged: [],
 					receiver: [
 						{
-							line: {
-								uid: "shared-line",
-								title: "Shared",
-								input: [],
-							},
+							uid: "shared-line",
+							title: "Shared",
+							input: [],
 							weight: 5,
 							available: "condition:daytime",
 						},
@@ -479,11 +477,9 @@ describe("item section form session", () => {
 					},
 					receiver: [
 						{
-							line: {
-								uid: "shared-line:embedded:2",
-								title: "Shared",
-								input: [],
-							},
+							uid: "shared-line:embedded:2",
+							title: "Shared",
+							input: [],
 							weight: 3,
 						},
 					],
@@ -576,11 +572,9 @@ describe("item section form session", () => {
 		await changeInput(title, "Dragged recipe");
 		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([
 			expect.objectContaining({
-				line: expect.objectContaining({
-					uid: expect.any(String),
-					title: "Dragged recipe",
-					input: [],
-				}),
+				uid: expect.any(String),
+				title: "Dragged recipe",
+				input: [],
 				weight: 1,
 			}),
 		]);
@@ -628,11 +622,9 @@ describe("item section form session", () => {
 				intervalMs: 100,
 				lines: [
 					{
-						line: {
-							uid: "line",
-							title: "Existing",
-							input: [],
-						},
+						uid: "line",
+						title: "Existing",
+						input: [],
 						weight: 1,
 					},
 				],
@@ -707,8 +699,8 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(option.isConnected).toBe(true);
-		expect(session!.form.state.values.interval!.lines[0].line.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].line.input).toEqual([]);
+		expect(session!.form.state.values.interval!.lines[0].input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
@@ -725,7 +717,7 @@ describe("item section form session", () => {
 		).toBe(entryPanel);
 		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
-		expect(session!.form.state.values.interval!.lines[0].line.input).toEqual([
+		expect(session!.form.state.values.interval!.lines[0].input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 				mode: "consume",
@@ -734,7 +726,7 @@ describe("item section form session", () => {
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
 			session!.form.setFieldValue(
-				"interval.lines[0].line.input[0].query.selector.itemUid",
+				"interval.lines[0].input[0].query.selector.itemUid",
 				item.uid,
 			);
 		});
@@ -753,7 +745,7 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(session!.form.state.values.interval!.lines[0].line.input).toHaveLength(1);
+		expect(session!.form.state.values.interval!.lines[0].input).toHaveLength(1);
 		await act(async () => open.click());
 		await act(async () =>
 			panel
@@ -766,10 +758,8 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to lines"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(session!.form.state.values.interval?.lines[0].line.title).toBe(
-			"Changed before save",
-		);
-		expect(session!.form.state.values.interval?.lines[0].line.input).toHaveLength(1);
+		expect(session!.form.state.values.interval?.lines[0].title).toBe("Changed before save");
+		expect(session!.form.state.values.interval?.lines[0].input).toHaveLength(1);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
@@ -782,7 +772,7 @@ describe("item section form session", () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].line.input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toHaveLength(1);
 	});
 
 	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
@@ -864,11 +854,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			intervalMs: 100,
 			lines: [
 				{
-					line: {
-						uid: "line:original",
-						title: "Original",
-						input: [],
-					},
+					uid: "line:original",
+					title: "Original",
+					input: [],
 					weight: 1,
 				},
 			],
@@ -879,11 +867,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 				{
 					uid: "production:original",
 					available: "condition:daytime",
-					line: {
-						uid: "line:production-original",
-						title: "Original",
-						input: [],
-					},
+					title: "Original",
+					input: [],
 					runtimeMs: 1_000,
 					default: true,
 				},
@@ -937,10 +922,10 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
 		),
 	).toBeNull();
-	const duplicateUid = session?.form.state.values.interval?.lines[1].line.uid;
+	const duplicateUid = session?.form.state.values.interval?.lines[1].uid;
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
-	expect(session?.form.state.values.interval?.lines.map(({ line }) => line.input)).toEqual([
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
 		[],
 		[],
 	]);
@@ -974,11 +959,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		removeTemp.click();
 		tempChoice.click();
 	});
-	expect(session?.form.state.values.interval?.lines.map(({ line }) => line.uid)).toEqual([
+	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
 		"line:original",
 		duplicateUid,
 	]);
-	expect(session?.form.state.values.interval?.lines.map(({ line }) => line.input)).toEqual([
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
 		[],
 		[],
 	]);
@@ -1012,11 +997,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		moveParent.click();
 		movingChoice.click();
 	});
-	expect(session?.form.state.values.interval?.lines.map(({ line }) => line.uid)).toEqual([
+	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
 		duplicateUid,
 		"line:original",
 	]);
-	expect(session?.form.state.values.interval?.lines.map(({ line }) => line.input)).toEqual([
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
 		[],
 		[],
 	]);
@@ -1029,9 +1014,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
-	await act(async () =>
-		session?.form.setFieldValue("interval.lines[1].line.title", "Draft action"),
-	);
+	await act(async () => session?.form.setFieldValue("interval.lines[1].title", "Draft action"));
 
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
@@ -1264,7 +1247,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		'input[name="line.title"]',
 	)!;
 	await changeInput(reactionLineTitle, "Draft action");
-	const reactionLine = session.form.state.values.reactions[0].lines[0].line;
+	const reactionLine = session.form.state.values.reactions[0].lines[0];
 	expect(reactionLine.uid).not.toBe(duplicateUid);
 	const weight = container.querySelector<HTMLInputElement>(
 		'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] input[type="number"]',
@@ -1288,7 +1271,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			conditionUid: reactionConditionUid,
 			lines: [
 				{
-					line: reactionLine,
+					...reactionLine,
 					weight: 4,
 					available: reactionLineConditionUid,
 				},
@@ -1310,22 +1293,14 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(productionUid).toBeTruthy();
 	expect(productionUid).not.toBe("production:original");
 	expect(productionUid).not.toBe(duplicateUid);
-	const productionLineUid = session?.form.state.values.production?.lines[1].line.uid;
-	expect(productionLineUid).toBeTruthy();
-	expect(productionLineUid).not.toBe("line:production-original");
-	expect(productionLineUid).not.toBe(productionUid);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
-		line: {
-			title: "Original",
-		},
+		title: "Original",
 		default: false,
 	});
-	const recipeTitle = container.querySelector<HTMLInputElement>(
-		'input[name="production.line.title"]',
-	);
-	if (recipeTitle === null) throw new Error("Missing embedded recipe editor.");
+	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
+	if (recipeTitle === null) throw new Error("Missing Production Line editor.");
 	await changeInput(recipeTitle, "Copied recipe");
-	expect(session?.form.state.values.production?.lines[0].line.title).toBe("Original");
+	expect(session?.form.state.values.production?.lines[0].title).toBe("Original");
 	const setDefault = container.querySelector<HTMLButtonElement>(
 		'button[data-action="choose default"]',
 	);
@@ -1346,7 +1321,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.interval.lines[1].line.uid).toBe(duplicateUid);
+	expect(saved.interval.lines[1].uid).toBe(duplicateUid);
 	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
@@ -1354,10 +1329,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
 		available: conditionUid,
-		line: {
-			uid: productionLineUid,
-			title: "Copied recipe",
-		},
+		title: "Copied recipe",
 		default: true,
 		runtimeMs: 1_000,
 	});
@@ -1382,10 +1354,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			conditionUid: reactionConditionUid,
 			lines: [
 				{
-					line: {
-						...reactionLine,
-						description: undefined,
-					},
+					...reactionLine,
+					description: undefined,
 					weight: 4,
 					available: reactionLineConditionUid,
 				},

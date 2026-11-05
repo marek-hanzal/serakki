@@ -30,7 +30,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "studio-test",
 		title: "Studio test",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 2,
 		},

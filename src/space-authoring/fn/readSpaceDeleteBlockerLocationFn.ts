@@ -103,13 +103,12 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							P.number,
 							"lines",
 							P.number,
-							"line",
 							...P.array(),
 						],
 						([, reactionIndex, , index]) => {
 							const reaction = space.reactions?.[reactionIndex];
 							return {
-								line: reaction?.lines[index]?.line,
+								line: reaction?.lines[index],
 								sectionId: "reactions" as const,
 								reactionUid: reaction?.uid,
 							};
@@ -120,11 +119,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							P.union("interval", "lifetime"),
 							"lines",
 							P.number,
-							"line",
 							...P.array(),
 						],
 						([kind, , index]) => ({
-							line: space[kind]?.lines[index]?.line,
+							line: space[kind]?.lines[index],
 							sectionId: kind,
 							reactionUid: undefined,
 						}),
@@ -161,10 +159,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							1: P.select("reactionIndex", P.number),
 							2: "lines",
 							3: P.select("index", P.number),
-							4: "line",
 						},
 						({ reactionIndex, index }) => {
-							const line = item.reactions?.[reactionIndex]?.lines[index]?.line;
+							const line = item.reactions?.[reactionIndex]?.lines[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,
@@ -181,8 +178,8 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						({ index }) => {
 							const production = item.production?.lines[index];
 							return {
-								label: production?.line.title || `Production ${index + 1}`,
-								lineUid: production?.line.uid,
+								label: production?.title || `Production ${index + 1}`,
+								lineUid: production?.uid,
 								productionUid: production?.uid,
 							};
 						},
@@ -193,11 +190,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							1: P.select("interactionIndex", P.number),
 							2: P.select("branch", P.union("dragged", "receiver")),
 							3: P.select("index", P.number),
-							4: "line",
 						},
 						({ interactionIndex, branch, index }) => {
-							const line =
-								item.interactions?.[interactionIndex]?.[branch]?.[index]?.line;
+							const line = item.interactions?.[interactionIndex]?.[branch]?.[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,
@@ -210,10 +205,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							0: P.select("kind", P.union("interval", "lifetime")),
 							1: "lines",
 							2: P.select("index", P.number),
-							3: "line",
 						},
 						({ kind, index }) => {
-							const line = item[kind]?.lines[index]?.line;
+							const line = item[kind]?.lines[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,

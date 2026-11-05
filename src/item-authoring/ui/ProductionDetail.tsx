@@ -56,17 +56,14 @@ export const ProductionDetail = ({
 				label="Production"
 				navigationCard
 				count={production.lines.length}
-				itemLabelFn={(index) =>
-					production.lines[index].line.title || `Production ${index + 1}`
-				}
+				itemLabelFn={(index) => production.lines[index].title || `Production ${index + 1}`}
 				itemSearchTermsFn={(index) => [
 					production.lines[index].uid,
-					production.lines[index].line.uid,
 					production.lines[index].available ?? "",
 					production.lines[index].visible ?? "",
 				]}
 				itemRelatedSearchTermsFn={(index) => {
-					const line = production.lines[index].line;
+					const line = production.lines[index];
 					return readCapabilityRelatedTermsFn(
 						line,
 						project.config,
@@ -84,7 +81,7 @@ export const ProductionDetail = ({
 					);
 				}}
 				renderItemContentFn={(index, label) => {
-					const line = production.lines[index].line;
+					const line = production.lines[index];
 					return (
 						<ProductionLineOption
 							ownerItem={item}

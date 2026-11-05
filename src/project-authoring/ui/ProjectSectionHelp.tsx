@@ -28,7 +28,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 		content: (
 			<Markdown>
 				{
-					"Set the game's title, default Board size and **Initial time**. Enter **13** for 13:00 or **13:30** for half past one. This sets the clock for a new game; loading a save restores its saved time. **Board** chooses the starting layouts, **Export** saves an editable copy of the whole project, and **Build** creates a Serapack that players can open.\n\n**Project ID** is how the game recognizes which saves belong to it. Changing it makes the game appear as a different game, with a separate set of saves. Changing the title does not do this."
+					"Set the game's title, default Space dimensions and **Initial time**. Enter **13** for 13:00 or **13:30** for half past one. This sets the clock for a new game; loading a save restores its saved time. **Board** chooses the starting layouts, **Export** saves an editable copy of the whole project, and **Build** creates a Serapack that players can open.\n\n**Project ID** is how the game recognizes which saves belong to it. Changing it makes the game appear as a different game, with a separate set of saves. Changing the title does not do this."
 				}
 			</Markdown>
 		),

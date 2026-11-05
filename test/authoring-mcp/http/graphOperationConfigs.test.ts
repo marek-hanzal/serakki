@@ -18,7 +18,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		}),
 	);
 	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
-	const line = config.items.puppy!.interactions![0].dragged![0].line;
+	const line = config.items.puppy!.interactions![0].dragged![0];
 	const lineRow = discovery.text.split("\n").find((row) => row.includes(`lineUid=${line.uid}`));
 	const lineId = /operationId=(\S+)/.exec(lineRow ?? "")?.[1];
 	expect(lineId).toBeDefined();

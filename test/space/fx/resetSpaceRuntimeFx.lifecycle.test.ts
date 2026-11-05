@@ -46,25 +46,22 @@ it("replaces one space and its full ownership tree while retaining another space
 					lines: [
 						{
 							uid: "water:buffer",
-							line: {
-								uid: "water:buffer",
-								title: "Buffer",
-								description: "Buffer",
-								input: [
-									{
-										type: "materials",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "tool",
-											},
+							title: "Buffer",
+							description: "Buffer",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "tool",
 										},
-										quantity: 1,
-										mode: "consume",
 									},
-								],
-							},
+									quantity: 1,
+									mode: "consume",
+								},
+							],
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -410,12 +407,9 @@ it("discards the owner and its active Job when replacing its Space", () => {
 					lines: [
 						{
 							uid: "line:forge:run",
-							line: {
-								uid: "line:forge:run",
-								title: "Run",
-								description: "Wait for the scheduled reset.",
-								input: [],
-							},
+							title: "Run",
+							description: "Wait for the scheduled reset.",
+							input: [],
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",

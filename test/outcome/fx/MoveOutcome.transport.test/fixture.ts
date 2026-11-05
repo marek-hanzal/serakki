@@ -53,8 +53,8 @@ export const createConfigFn = (
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: base.items.owner.production!.lines[0]!.line.uid,
-							line: base.items.owner.production!.lines[0]!.line,
+							...base.items.owner.production!.lines[0]!,
+							uid: base.items.owner.production!.lines[0]!.uid,
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -76,42 +76,40 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: match(space)
-																	.with(
-																		{
-																			type: "inventory",
-																		},
-																		(inventory) => ({
-																			...inventory,
-																			owner: "interaction-target" as const,
-																		}),
-																	)
-																	.otherwise(() => space),
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: match(space)
+																.with(
+																	{
+																		type: "inventory",
+																	},
+																	(inventory) => ({
+																		...inventory,
+																		owner: "interaction-target" as const,
+																	}),
+																)
+																.otherwise(() => space),
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

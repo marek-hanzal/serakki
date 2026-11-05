@@ -51,7 +51,13 @@ describe("createFormSchema", () => {
 		};
 		const schema = createFormSchema(project, producer.uid);
 		const values = readFormValues(producer);
-		const timerLine = producer.production!.lines[0].line;
+		const { title, description, input, outcome } = producer.production!.lines[0];
+		const timerLine = {
+			title,
+			description,
+			input,
+			outcome,
+		};
 		expect(schema.safeParse(values).success).toBe(true);
 
 		const result = schema.safeParse({
@@ -60,10 +66,8 @@ describe("createFormSchema", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						line: {
-							...timerLine,
-							uid: "line:interval",
-						},
+						...timerLine,
+						uid: "line:interval",
 						weight: 1,
 					},
 				],
@@ -72,10 +76,8 @@ describe("createFormSchema", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						line: {
-							...timerLine,
-							uid: "line:lifetime",
-						},
+						...timerLine,
+						uid: "line:lifetime",
 						weight: 1,
 					},
 				],
@@ -126,18 +128,16 @@ describe("createFormSchema", () => {
 											lines: [
 												{
 													weight: 1,
-													line: {
-														uid: "space:stock",
-														title: "Spend stock",
-														input: [
-															{
-																type: "counter",
-																target,
-																counterUid: "stock",
-																cost: 1,
-															},
-														],
-													},
+													uid: "space:stock",
+													title: "Spend stock",
+													input: [
+														{
+															type: "counter",
+															target,
+															counterUid: "stock",
+															cost: 1,
+														},
+													],
 												},
 											],
 										},

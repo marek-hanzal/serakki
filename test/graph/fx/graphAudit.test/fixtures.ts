@@ -56,8 +56,8 @@ export const auditProjectFn = () => ({
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -72,8 +72,8 @@ export const auditProjectFn = () => ({
 								outcome: outputFn("finished"),
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -97,8 +97,8 @@ export const auditProjectFn = () => ({
 								outcome: outputFn("product"),
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -130,8 +130,8 @@ export const auditProjectFn = () => ({
 								outcome: outputFn("cycleB"),
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -146,8 +146,8 @@ export const auditProjectFn = () => ({
 								outcome: outputFn("cycleA"),
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -219,8 +219,8 @@ export const factualAuditProjectFn = () => ({
 						lines: [
 							lineFn("empty"),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -233,8 +233,8 @@ export const factualAuditProjectFn = () => ({
 						lines: [
 							expiryLineFn("activeClock-expiry", outputFn("product")),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -290,8 +290,8 @@ export const factualAuditProjectFn = () => ({
 								});
 							},
 						).map((line, index) => ({
+							...line,
 							uid: `build-use-${index}`,
-							line,
 							runtimeMs: 0,
 							available: "condition:nighttime",
 						})),
@@ -314,31 +314,29 @@ export const factualAuditProjectFn = () => ({
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+									uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},
@@ -358,35 +356,33 @@ export const factualAuditProjectFn = () => ({
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																	destination: {
-																		type: "space",
-																		spaceUid: "remote",
-																	},
+									uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "remote",
 																},
-															],
-														},
-													],
-												},
-											],
-										},
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},

@@ -47,7 +47,7 @@ export const createCounterPaymentConfigFn = () => {
 		...base,
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -132,8 +132,8 @@ export const createCounterPaymentConfigFn = () => {
 							],
 						},
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 100,
 						default: false,
 						ui: "default",

@@ -39,59 +39,55 @@ it("reports authored paths even when a later operation names an earlier consumed
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								line: {
-									uid: "interaction-line:f96006943641dcb92b3ca990:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "C",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:f96006943641dcb92b3ca990:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "C",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
@@ -116,8 +112,8 @@ it("reports authored paths even when a later operation names an earlier consumed
 							outcome: outputFn("D"),
 						}),
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -156,8 +152,8 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 						outcome: outputFn("D"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -175,8 +171,8 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 						outcome: outputFn("D"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -251,8 +247,8 @@ it("marks a result limit only when further candidates remain", async () => {
 						outcome: outputFn("B"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -270,8 +266,8 @@ it("marks a result limit only when further candidates remain", async () => {
 						outcome: outputFn("C"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -302,8 +298,8 @@ it("marks a result limit only when further candidates remain", async () => {
 						outcome: outputFn("B"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",

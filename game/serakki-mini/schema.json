@@ -250,7 +250,7 @@
 					"description": "Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
 					"type": "string"
 				},
-				"board": {
+				"defaultSpaceSize": {
 					"description": "Authoring defaults for the dimensions of a newly created Space definition.",
 					"$ref": "urn:serakki:schema:project#/$defs/grid.SizeSchema"
 				}
@@ -258,10 +258,10 @@
 			"required": [
 				"id",
 				"title",
-				"board"
+				"defaultSpaceSize"
 			],
 			"additionalProperties": false,
-			"description": "Core metadata and player-available layouts for a game."
+			"description": "Core game metadata and default dimensions for newly created Spaces."
 		},
 		"resource.RolesSchema": {
 			"type": "object",
@@ -2250,8 +2250,28 @@
 					"items": {
 						"type": "object",
 						"properties": {
-							"line": {
-								"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+							"uid": {
+								"description": "The immutable UID of this Line definition, unique across the project.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"title": {
+								"description": "The human-readable name of this Line.",
+								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+							},
+							"description": {
+								"description": "Optional explanation of this Line.",
+								"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+							},
+							"input": {
+								"type": "array",
+								"items": {
+									"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+								},
+								"description": "The inputs the caller validates and commits before executing this Line."
+							},
+							"outcome": {
+								"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+								"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 							},
 							"available": {
 								"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
@@ -2266,7 +2286,9 @@
 							}
 						},
 						"required": [
-							"line"
+							"uid",
+							"title",
+							"input"
 						],
 						"additionalProperties": false
 					},
@@ -2285,41 +2307,6 @@
 			],
 			"additionalProperties": false,
 			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
-		},
-		"LineSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this Line definition, unique across the project.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"description": "The human-readable name of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"description": {
-					"description": "Optional explanation of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-				},
-				"input": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
-					},
-					"description": "The inputs the caller validates and commits before executing this Line."
-				},
-				"outcome": {
-					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"input"
-			],
-			"additionalProperties": false,
-			"description": "An atemporal Line definition with inputs and Outcomes. Its consumer owns availability."
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -3387,8 +3374,28 @@
 			"items": {
 				"type": "object",
 				"properties": {
-					"line": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+					"uid": {
+						"description": "The immutable UID of this Line definition, unique across the project.",
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"title": {
+						"description": "The human-readable name of this Line.",
+						"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+					},
+					"description": {
+						"description": "Optional explanation of this Line.",
+						"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+					},
+					"input": {
+						"type": "array",
+						"items": {
+							"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+						},
+						"description": "The inputs the caller validates and commits before executing this Line."
+					},
+					"outcome": {
+						"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 					},
 					"available": {
 						"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
@@ -3403,7 +3410,9 @@
 					}
 				},
 				"required": [
-					"line"
+					"uid",
+					"title",
+					"input"
 				],
 				"additionalProperties": false
 			},
@@ -3772,23 +3781,7 @@
 				},
 				"production": {
 					"description": "Optional Production capability and its shared queue capacity.",
-					"type": "object",
-					"properties": {
-						"maxQueueSize": {
-							"default": 1,
-							"description": "Maximum accepted active and queued work for this Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						},
-						"lines": {
-							"default": [],
-							"description": "Timed Productions with their own Lines.",
-							"type": "array",
-							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
-							}
-						}
-					},
-					"additionalProperties": false
+					"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
 				}
 			},
 			"required": [
@@ -3972,7 +3965,7 @@
 					"description": "Ordered inline Influences changing this Counter's existing minimum or maximum.",
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/CounterInfluenceSchema"
 					}
 				}
 			},
@@ -4000,7 +3993,7 @@
 			],
 			"description": "An Item-local named Counter with explicit initial value, at least one gameplay bound and optional conditional bound changes."
 		},
-		"InfluenceSchema": {
+		"CounterInfluenceSchema": {
 			"type": "object",
 			"properties": {
 				"uid": {
@@ -4065,7 +4058,167 @@
 								"adjust"
 							],
 							"additionalProperties": false
-						},
+						}
+					]
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"conditionUid",
+				"modifier"
+			],
+			"additionalProperties": false,
+			"description": "A Condition-gated change to an existing bound on the owning Counter."
+		},
+		"InteractionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"available": {
+					"description": "Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"dragged": {
+					"description": "Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+				},
+				"receiver": {
+					"description": "Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+				},
+				"on": {
+					"type": "string",
+					"enum": [
+						"apply",
+						"receive"
+					],
+					"description": "Apply selects the target from the dragged Item and runs dragged first; Receive selects the incoming Item from the target and runs target first. First matching Apply wins before Receive; selected rejection never falls through. Both branches commit together."
+				},
+				"selector": {
+					"description": "The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				}
+			},
+			"required": [
+				"uid",
+				"on",
+				"selector"
+			],
+			"additionalProperties": false,
+			"description": "One atomic immediate interaction with two exact Self subjects and embedded weighted Line pools. No implicit participant effects."
+		},
+		"ProductionSchema": {
+			"type": "object",
+			"properties": {
+				"maxQueueSize": {
+					"default": 1,
+					"description": "Maximum accepted active and queued work for this Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				},
+				"lines": {
+					"default": [],
+					"description": "Timed Lines owned by this Production.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ProductionLineSchema"
+					}
+				}
+			},
+			"additionalProperties": false,
+			"description": "An Item capability with timed Lines and shared queue capacity."
+		},
+		"ProductionLineSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Line definition, unique across the project.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The human-readable name of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"description": {
+					"description": "Optional explanation of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"input": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+					},
+					"description": "The inputs the caller validates and commits before executing this Line."
+				},
+				"outcome": {
+					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"artwork": {
+					"description": "Optional Artwork shown for this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"runtimeMs": {
+					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"default": {
+					"default": false,
+					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
+					"type": "boolean"
+				},
+				"ui": {
+					"default": "default",
+					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
+					"type": "string",
+					"enum": [
+						"default",
+						"simple"
+					]
+				},
+				"visible": {
+					"description": "Optional owner-local Condition required for visibility; omission shows this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"influences": {
+					"description": "Ordered inline duration Influences evaluated when this Production starts.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ProductionInfluenceSchema"
+					},
+					"uniqueItems": true
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"input",
+				"runtimeMs"
+			],
+			"additionalProperties": false,
+			"description": "One timed Line owned by an Item's Production capability."
+		},
+		"ProductionInfluenceSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "Immutable Influence UID, unique within its owning Production or Counter.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"conditionUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"modifier": {
+					"oneOf": [
 						{
 							"type": "object",
 							"properties": {
@@ -4115,104 +4268,7 @@
 				"modifier"
 			],
 			"additionalProperties": false,
-			"description": "A conditional change embedded in one Production or Counter. Its Condition belongs to the containing Item; its consumer accepts compatible change types and supplies the required context."
-		},
-		"InteractionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"available": {
-					"description": "Optional author-local Condition required for the selected interaction, evaluated with its author as Self. Rejection never falls through to another rule or Swap.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"dragged": {
-					"description": "Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
-				},
-				"receiver": {
-					"description": "Owned weighted Lines executed with the exact receiving identity as Self. Conditions belong to this interaction's Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
-				},
-				"on": {
-					"type": "string",
-					"enum": [
-						"apply",
-						"receive"
-					],
-					"description": "Apply selects the target from the dragged Item and runs dragged first; Receive selects the incoming Item from the target and runs target first. First matching Apply wins before Receive; selected rejection never falls through. Both branches commit together."
-				},
-				"selector": {
-					"description": "The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"on",
-				"selector"
-			],
-			"additionalProperties": false,
-			"description": "One atomic immediate interaction with two exact Self subjects and embedded weighted Line pools. No implicit participant effects."
-		},
-		"ProductionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this Production, distinct from its referenced Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"line": {
-					"description": "The Line owned and executed exclusively by this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required for admission and continuation of this Production; omission permits availability.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"artwork": {
-					"description": "Optional Artwork shown for this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"runtimeMs": {
-					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"default": {
-					"default": false,
-					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
-					"type": "boolean"
-				},
-				"ui": {
-					"default": "default",
-					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
-					"type": "string",
-					"enum": [
-						"default",
-						"simple"
-					]
-				},
-				"visible": {
-					"description": "Optional owner-local Condition required for visibility; omission shows this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"influences": {
-					"description": "Ordered inline duration Influences evaluated when this Production starts.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
-					},
-					"uniqueItems": true
-				}
-			},
-			"required": [
-				"uid",
-				"line",
-				"runtimeMs"
-			],
-			"additionalProperties": false,
-			"description": "One timed, optionally Default use of an Item's Line definition."
+			"description": "A Condition-gated duration change on the owning Production."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

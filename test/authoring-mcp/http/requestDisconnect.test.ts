@@ -133,7 +133,7 @@ it("retains authoring commit and invalidation settlement after client disconnect
 					patch: {
 						meta: {
 							title: "Committed after disconnect",
-							board: project.config.meta.board,
+							defaultSpaceSize: project.config.meta.defaultSpaceSize,
 						},
 					},
 				}),

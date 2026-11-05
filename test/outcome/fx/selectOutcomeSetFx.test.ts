@@ -40,7 +40,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:set-test",
 		title: "Set test",
-		board: {
+		defaultSpaceSize: {
 			width: 1,
 			height: 1,
 		},

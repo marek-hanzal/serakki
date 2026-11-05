@@ -3,14 +3,12 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
-type OwnedLine<Entry, Outcome> = Omit<Entry, "line"> & {
-	readonly line: Omit<LineSchema.Type, "outcome"> & {
-		readonly outcome?: Outcome;
-	};
+type OwnedLine<Entry, Outcome> = Omit<Entry, "outcome"> & {
+	readonly outcome?: Outcome;
 };
 
 type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
@@ -18,7 +16,7 @@ type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
 export namespace readItemLineUsesFn {
 	export interface Definition<Outcome> {
 		readonly production?: {
-			readonly lines: readonly OwnedLine<ProductionSchema.Type, Outcome>[];
+			readonly lines: readonly OwnedLine<ProductionLineSchema.Type, Outcome>[];
 		};
 		readonly interval?: {
 			readonly lines: readonly Candidate<Outcome>[];
@@ -46,15 +44,14 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 	readonly item: readItemLineUsesFn.Definition<Outcome>;
 }) => {
 	const executions: ItemLineUse<Outcome>[] = [];
-	for (const { line, ...production } of item.production?.lines ?? []) {
+	for (const production of item.production?.lines ?? []) {
 		executions.push({
-			...line,
 			...production,
 			uid: readItemLineUseUidFn({
 				type: "production",
 				uid: production.uid,
 			}),
-			lineUid: line.uid,
+			lineUid: production.uid,
 			type: "production",
 			sourceUid: production.uid,
 			trigger: "manual",
@@ -64,7 +61,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 		"interval",
 		"lifetime",
 	] as const) {
-		for (const { line, weight, available } of item[type]?.lines ?? []) {
+		for (const line of item[type]?.lines ?? []) {
 			const context = match(type)
 				.with(
 					"interval",
@@ -93,8 +90,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 				.exhaustive();
 			executions.push({
 				...line,
-				weight,
-				available,
+				available: line.available,
 				uid: readItemLineUseUidFn({
 					type,
 					uid: line.uid,
@@ -102,14 +98,14 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 				lineUid: line.uid,
 				...context,
 				sourceUid: line.uid,
-				runtimeMs: 0,
-				default: false,
+				runtimeMs: 0 as const,
+				default: false as const,
 				ui: "simple",
 			});
 		}
 	}
 	for (const reaction of item.reactions ?? []) {
-		for (const { line, weight, available } of reaction.lines) {
+		for (const line of reaction.lines) {
 			const lineUid = line.uid;
 			executions.push({
 				...line,
@@ -119,8 +115,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 					lineUid,
 				}),
 				lineUid,
-				weight,
-				available,
+				available: line.available,
 				type: "reaction",
 				sourceUid: reaction.uid,
 				trigger: "condition",
@@ -134,7 +129,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 			"dragged",
 			"target",
 		] as const) {
-			for (const { line, weight, available } of (branch === "dragged"
+			for (const line of (branch === "dragged"
 				? interaction.dragged
 				: interaction.receiver) ?? []) {
 				const lineUid = line.uid;
@@ -147,8 +142,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 						lineUid,
 					}),
 					lineUid,
-					weight,
-					available,
+					available: line.available,
 					type: "interaction",
 					sourceUid: interaction.uid,
 					trigger: "interaction",

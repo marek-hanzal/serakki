@@ -35,7 +35,7 @@ export const projectFn = (
 		meta: {
 			id: "graph",
 			title: "Graph",
-			board: {
+			defaultSpaceSize: {
 				width: 4,
 				height: 4,
 			},

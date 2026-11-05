@@ -42,17 +42,17 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							line: createExpiryLine(waterOutput, "expiry:clock:dragged"),
+							...createExpiryLine(waterOutput, "expiry:clock:dragged"),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: createExpiryLine(waterOutput, "expiry:clock:receiver"),
+							...createExpiryLine(waterOutput, "expiry:clock:receiver"),
 							weight: 5,
 						},
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock:embedded:1",
 							}),
 							weight: 2,
@@ -67,7 +67,7 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock:embedded:2",
 							}),
 							weight: 3,
@@ -79,7 +79,7 @@ describe("forceDeleteFx", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						line: createExpiryLine(waterOutput, "expiry:clock:lifetime"),
+						...createExpiryLine(waterOutput, "expiry:clock:lifetime"),
 						weight: 1,
 					},
 				],
@@ -91,7 +91,7 @@ describe("forceDeleteFx", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: createExpiryLine(waterOutput, "expiry:clock:reaction"),
+							...createExpiryLine(waterOutput, "expiry:clock:reaction"),
 							weight: 1,
 						},
 					],
@@ -102,11 +102,11 @@ describe("forceDeleteFx", () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: createExpiryLine(waterOutput, "expiry:clock:retained"),
+							...createExpiryLine(waterOutput, "expiry:clock:retained"),
 							weight: 5,
 						},
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock",
 							}),
 							weight: 2,
@@ -118,7 +118,7 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						line: createExpiryLine(waterOutput, "expiry:clock:interval:2"),
+						...createExpiryLine(waterOutput, "expiry:clock:interval:2"),
 						weight: 1,
 					},
 				],
@@ -127,8 +127,8 @@ describe("forceDeleteFx", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...createExpiryLine(waterOutput, "production:clock:recipe"),
 						uid: "production:clock",
-						line: createExpiryLine(waterOutput, "production:clock:recipe"),
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",
@@ -160,7 +160,7 @@ describe("forceDeleteFx", () => {
 					dragged: undefined,
 					receiver: [
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock:embedded:1",
 							}),
 							weight: 2,
@@ -175,7 +175,7 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock:embedded:2",
 							}),
 							weight: 3,
@@ -188,7 +188,7 @@ describe("forceDeleteFx", () => {
 					uid: "reaction:retained",
 					lines: [
 						{
-							line: createLine({
+							...createLine({
 								uid: "safe:clock",
 							}),
 							weight: 2,
@@ -241,31 +241,29 @@ describe("forceDeleteFx", () => {
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
+									uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
 									},
 									weight: 1,
 								},
@@ -307,11 +305,7 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [
-					{
-						line: {
-							uid: "oil-line",
-						},
-					},
+					{},
 				],
 			},
 		});

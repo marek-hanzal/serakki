@@ -52,11 +52,11 @@ it.each([
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: `line:${id}`,
-								line: createLine({
+								...createLine({
 									uid: `line:${id}`,
 									input: materialsFn(acceptedUid),
 								}),
+								uid: `line:${id}`,
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

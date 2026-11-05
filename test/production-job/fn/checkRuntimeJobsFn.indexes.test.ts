@@ -133,7 +133,7 @@ describe("job checker snapshot indexes", () => {
 					reason: "remaining-exceeds-duration",
 				}),
 			),
-			...owner.item.production!.lines[0].line.input.flatMap((input, inputIndex) =>
+			...owner.item.production!.lines[0].input.flatMap((input, inputIndex) =>
 				input.type === "materials"
 					? [
 							{

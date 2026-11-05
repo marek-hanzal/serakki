@@ -40,7 +40,7 @@ export const checkLineSelectionStatesFn = ({
 					readLineSelectionPoolUidFn({
 						type,
 					}),
-					timer.lines.map(({ line }) => line.uid),
+					timer.lines.map(({ uid }) => uid),
 				);
 		}
 		for (const reaction of definition.reactions ?? [])
@@ -49,7 +49,7 @@ export const checkLineSelectionStatesFn = ({
 					type: "reaction",
 					uid: reaction.uid,
 				}),
-				reaction.lines.map(({ line }) => line.uid),
+				reaction.lines.map(({ uid }) => uid),
 			);
 		for (const interaction of definition.interactions ?? []) {
 			if (interaction.dragged !== undefined)
@@ -59,7 +59,7 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "dragged",
 					}),
-					interaction.dragged.map(({ line }) => line.uid),
+					interaction.dragged.map(({ uid }) => uid),
 				);
 			if (interaction.receiver !== undefined)
 				pools.set(
@@ -68,7 +68,7 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "target",
 					}),
-					interaction.receiver.map(({ line }) => line.uid),
+					interaction.receiver.map(({ uid }) => uid),
 				);
 		}
 		for (const [poolUid, lock] of Object.entries(locks)) {

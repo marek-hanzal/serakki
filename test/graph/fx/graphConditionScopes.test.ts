@@ -73,8 +73,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "production:produce",
-							line: lineFn("produce", {
+							...lineFn("produce", {
 								input: [
 									{
 										type: "materials",
@@ -105,6 +104,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 									],
 								},
 							}),
+							uid: "production:produce",
 							available: "global",
 							runtimeMs: 30000,
 							visible: "local",
@@ -267,7 +267,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	expect(bound.operations).toMatchObject([
 		{
 			kind: "line",
-			lineUid: "produce",
+			lineUid: "production:produce",
 			runtimeSeconds: 30,
 		},
 	]);

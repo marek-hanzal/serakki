@@ -41,29 +41,27 @@ const portalConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -87,45 +85,8 @@ const portalConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-							weight: 1,
-						},
-					],
-				},
-			],
-
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						uid: "travel",
-						line: {
-							uid: "travel",
-							title: "Travel",
-							description: "Travel",
+							uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
+							title: "dragged Apply/Receive",
 							input: [],
 							outcome: {
 								type: "roll-set",
@@ -138,11 +99,7 @@ const portalConfig = GameConfigSchema.parse({
 												chance: 1,
 												outcome: [
 													{
-														type: "space",
-														space: {
-															type: "space",
-															spaceUid: "room-7",
-														},
+														type: "remove",
 													},
 												],
 											},
@@ -150,6 +107,42 @@ const portalConfig = GameConfigSchema.parse({
 									},
 								],
 							},
+							weight: 1,
+						},
+					],
+				},
+			],
+
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "travel",
+						title: "Travel",
+						description: "Travel",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space",
+													space: {
+														type: "space",
+														spaceUid: "room-7",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						runtimeMs: 0,
 						default: true,

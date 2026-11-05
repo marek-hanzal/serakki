@@ -59,7 +59,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 								type,
 							},
 						},
-						lineUid: home[type]!.lines[0].line.uid,
+						lineUid: home[type]!.lines[0].uid,
 						unlockConditionUid: "permit",
 					},
 				});

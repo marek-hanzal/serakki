@@ -44,7 +44,7 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			? item.production?.lines[suffix[2]]
 			: undefined;
 	const line =
-		production?.line ??
+		production ??
 		match(suffix)
 			.with(
 				[
@@ -52,20 +52,18 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 					P.number,
 					"lines",
 					P.number,
-					"line",
 					...P.array(),
 				],
-				([, reactionIndex, , index]) => item.reactions?.[reactionIndex]?.lines[index]?.line,
+				([, reactionIndex, , index]) => item.reactions?.[reactionIndex]?.lines[index],
 			)
 			.with(
 				[
 					P.union("interval", "lifetime"),
 					"lines",
 					P.number,
-					"line",
 					...P.array(),
 				],
-				([kind, , index]) => item[kind]?.lines[index]?.line,
+				([kind, , index]) => item[kind]?.lines[index],
 			)
 			.with(
 				[
@@ -73,11 +71,10 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 					P.number,
 					P.union("dragged", "receiver"),
 					P.number,
-					"line",
 					...P.array(),
 				],
 				([, interactionIndex, branch, index]) =>
-					item.interactions?.[interactionIndex]?.[branch]?.[index]?.line,
+					item.interactions?.[interactionIndex]?.[branch]?.[index],
 			)
 			.otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");

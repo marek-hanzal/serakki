@@ -1,4 +1,4 @@
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -18,22 +18,21 @@ export const searchProjectFn = () => {
 	requireConfigItem(project.config, "A").production = {
 		maxQueueSize: 1,
 		lines: [
-			ProductionSchema.parse({
-				uid: "production:b",
-				line: LineSchema.parse(
+			ProductionLineSchema.parse({
+				...LineSchema.parse(
 					lineFn("b", {
 						title: "Digest",
 
 						outcome: outputFn("B"),
 					}),
 				),
+				uid: "production:b",
 				available: "condition:daytime",
 				runtimeMs: 2000,
 				visible: "condition:nighttime",
 			}),
-			ProductionSchema.parse({
-				uid: "production:c",
-				line: LineSchema.parse(
+			ProductionLineSchema.parse({
+				...LineSchema.parse(
 					lineFn("c", {
 						title: "Plague Exposure",
 
@@ -47,6 +46,7 @@ export const searchProjectFn = () => {
 						],
 					}),
 				),
+				uid: "production:c",
 				available: "condition:nighttime",
 				runtimeMs: 3000,
 			}),
@@ -57,7 +57,7 @@ export const searchProjectFn = () => {
 		intervalMs: 1000,
 		lines: [
 			{
-				line: lineFn("a", {
+				...lineFn("a", {
 					title: "Digest Food",
 				}),
 				weight: 15,

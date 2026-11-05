@@ -772,15 +772,7 @@ const validateItemLogicReferencesFn = ({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 					referenceId: influence.conditionUid,
 				});
-			const compatible = match(influence.modifier)
-				.with(
-					{
-						type: P.union("counter-multiplier", "counter-adjustment"),
-					},
-					(modifier) => counter[modifier.bound] !== undefined,
-				)
-				.otherwise(() => false);
-			if (compatible) continue;
+			if (counter[influence.modifier.bound] !== undefined) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -824,7 +816,7 @@ const validateItemLineUsesFn = ({
 				path: [
 					"items",
 					itemUid,
-					...path.slice(0, -1),
+					...path,
 				],
 				source,
 			}),
@@ -849,14 +841,14 @@ const validateItemLineUsesFn = ({
 			"dragged",
 			"receiver",
 		] as const)
-			for (const [candidateIndex, { line, available }] of (
+			for (const [candidateIndex, { uid, available }] of (
 				interaction[branch] ?? []
 			).entries())
 				diagnostics.push(
 					...validateConditionReferencesFn({
 						item,
 						available,
-						label: `Line use ${line.uid}`,
+						label: `Line use ${uid}`,
 						path: [
 							...path,
 							branch,
@@ -927,26 +919,6 @@ const validateItemLineUsesFn = ({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 					referenceId: influence.conditionUid,
 				});
-			if (
-				isMatching(
-					{
-						modifier: {
-							type: P.union("duration-multiplier", "duration-adjustment"),
-						},
-					},
-					influence,
-				)
-			)
-				continue;
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				source,
-				path: influencePath,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-				referenceId: influence.uid,
-				message: `Production ${production.uid} requires a duration Influence; ${influence.title} changes a Counter bound.`,
-			});
 		}
 	}
 
@@ -1086,7 +1058,7 @@ const validateSpaceReferencesFn = ({
 		...readTimerLineEntriesFn(space),
 	])
 		conditionFn(available, [
-			...path.slice(0, -1),
+			...path,
 			"available",
 		]);
 	for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {

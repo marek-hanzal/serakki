@@ -50,7 +50,7 @@ export const inventoryTestConfigFn = () =>
 		meta: {
 			id: "inventory-test",
 			title: "Inventory",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 1,
 			},
@@ -140,38 +140,36 @@ export const inventoryTestConfigFn = () =>
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	...{
-																		type: "inventory",
-																		spaceUid: "room",
-																	},
-																	owner: "interaction-target",
+								uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...{
+																	type: "inventory",
+																	spaceUid: "room",
 																},
+																owner: "interaction-target",
 															},
-														],
-													},
-												],
-											},
-										],
-									},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
@@ -184,33 +182,30 @@ export const inventoryTestConfigFn = () =>
 					lines: [
 						{
 							uid: "enter",
-							line: {
-								uid: "enter",
-								title: "Enter",
-								description: "Enter",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "space",
-															space: {
-																type: "inventory",
-																spaceUid: "room",
-															},
+							title: "Enter",
+							description: "Enter",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space: {
+															type: "inventory",
+															spaceUid: "room",
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							runtimeMs: 0,
 							default: true,
@@ -232,59 +227,55 @@ export const inventoryTestConfigFn = () =>
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								line: {
-									uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "warehouse",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "warehouse",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

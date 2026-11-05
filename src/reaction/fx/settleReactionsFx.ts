@@ -577,18 +577,20 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 				pool,
 				definitions: owner.definitions,
 				candidates: reaction?.lines ?? [],
-				readLineUidFn: ({ line }) => line.uid,
+				readLineUidFn: ({ uid }) => uid,
 				origin: owner.origin,
 				runtime: draft,
 				subject: owner.subject,
 				subjectItemId: owner.subject?.id,
 			});
 			const candidates = prepared.candidates.map((candidate) => ({
-				...candidate,
+				line: candidate,
+				weight: candidate.weight,
+				available: candidate.available,
 				executionUid: readItemLineUseUidFn({
 					type: "reaction",
 					uid: activation.reactionUid,
-					lineUid: candidate.line.uid,
+					lineUid: candidate.uid,
 				}),
 			}));
 			const applied = yield* attemptImmediateLineFx({

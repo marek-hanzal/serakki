@@ -57,7 +57,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "expired-input",
 		title: "Expired input",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 1,
 		},
@@ -97,24 +97,21 @@ export const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "work",
-						line: {
-							uid: "work",
-							title: "Work",
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "food",
-										},
+						title: "Work",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "food",
 									},
-									quantity: 1,
 								},
-							],
-						},
+								quantity: 1,
+							},
+						],
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -130,8 +127,7 @@ export const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "rot",
-						line: createLine({
+						...createLine({
 							uid: "rot:production:rot",
 							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
@@ -159,6 +155,7 @@ export const config = GameConfigSchema.parse({
 								],
 							}),
 						}),
+						uid: "rot",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -169,8 +166,8 @@ export const config = GameConfigSchema.parse({
 				durationMs: 10_000,
 				lines: [
 					{
-						line: createLine({
-							uid: "rot",
+						...createLine({
+							uid: "rot:lifetime",
 							outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: [

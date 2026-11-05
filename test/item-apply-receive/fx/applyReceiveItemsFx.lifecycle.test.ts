@@ -54,11 +54,9 @@ const producerItem = ({
 		lines: [
 			{
 				uid: `line:${id}`,
-				line: {
-					uid: `line:${id}`,
-					title: `line:${id}`,
-					description: `line:${id}`,
-					input: [
+				title: `line:${id}`,
+				description: `line:${id}`,
+				input: [
 						{
 							type: "materials" as const,
 							query: {
@@ -72,7 +70,6 @@ const producerItem = ({
 							mode: "reserve" as const,
 						},
 					],
-				},
 				runtimeMs: 1_000,
 				default: false,
 				ui: "default",
@@ -110,11 +107,10 @@ const createLifecycleConfig = ({
 		selector: targetSelector,
 		dragged: [
 			{
-				line: {
-					uid: "lifecycle-dragged",
-					title: "Dragged Item",
-					input: [],
-					outcome: {
+				uid: "lifecycle-dragged",
+				title: "Dragged Item",
+				input: [],
+				outcome: {
 						type: "roll-set",
 						sets: [
 							{
@@ -139,7 +135,6 @@ const createLifecycleConfig = ({
 							},
 						],
 					},
-				},
 				weight: 1,
 			},
 		],
@@ -148,11 +143,10 @@ const createLifecycleConfig = ({
 			: {
 					receiver: [
 						{
-							line: {
-								uid: "lifecycle-target",
-								title: "Target Item",
-								input: [],
-								outcome: {
+							uid: "lifecycle-target",
+							title: "Target Item",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -176,7 +170,6 @@ const createLifecycleConfig = ({
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
@@ -260,7 +253,7 @@ const createLifecycleConfig = ({
 		meta: {
 			id: "game:interactions-lifecycle",
 			title: "Apply/Receive lifecycle",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -434,7 +427,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					ownerInputItemId: participant,
 				});
 				if (scope === "job") {
-					const input = config.items.owner.production!.lines[0].line.input[0];
+					const input = config.items.owner.production!.lines[0].input[0];
 					if (input.type !== "materials")
 						throw new Error("Expected Material fixture input.");
 					input.mode = "consume";
@@ -1029,7 +1022,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.source.conditions = structuredClone(timeConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
-		interactions.dragged![0].line.outcome = {
+		interactions.dragged![0].outcome = {
 			type: "roll-set",
 			sets: [
 				{

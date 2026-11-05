@@ -75,10 +75,10 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 					.exhaustive(),
 				uid: readItemLineUseUidFn({
 					type,
-					uid: reference.line.uid,
+					uid: reference.uid,
 				}),
-				lineUid: reference.line.uid,
-				sourceUid: reference.line.uid,
+				lineUid: reference.uid,
+				sourceUid: reference.uid,
 				weight: reference.weight,
 				available: reference.available,
 			});
@@ -91,9 +91,9 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				uid: readItemLineUseUidFn({
 					type: "reaction",
 					uid: reaction.uid,
-					lineUid: reference.line.uid,
+					lineUid: reference.uid,
 				}),
-				lineUid: reference.line.uid,
+				lineUid: reference.uid,
 				sourceUid: reaction.uid,
 				weight: reference.weight,
 				available: reference.available,
@@ -1245,7 +1245,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						index,
 						branch,
 						(authoredItem?.interactions?.[index]?.[branch] ?? []).findIndex(
-							({ line }) => line.uid === lineUid,
+							({ uid }) => uid === lineUid,
 						),
 					];
 				},
@@ -1277,7 +1277,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						index,
 						"lines",
 						definition.reactions?.[index]?.lines.findIndex(
-							(reference) => reference.line.uid === lineUid,
+							(reference) => reference.uid === lineUid,
 						) ?? -1,
 					];
 				},
@@ -1286,9 +1286,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...base,
 				execution.type,
 				"lines",
-				(definition[execution.type]?.lines ?? []).findIndex(
-					({ line: candidate }) => candidate.uid === line.uid,
-				),
+				(definition[execution.type]?.lines ?? []).findIndex(({ uid }) => uid === line.uid),
 			]);
 
 		const interaction = match(execution)

@@ -10,8 +10,8 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	const project = searchProjectFn();
 	const item = requireConfigItem(project.config, "A");
 	const lines = [
-		...(item.interval?.lines ?? []).map(({ line }) => line),
-		...(item.production?.lines ?? []).map(({ line }) => line),
+		...(item.interval?.lines ?? []).map((line) => line),
+		...(item.production?.lines ?? []).map((line) => line),
 	];
 	const searchFn = createFuzzySearchFn({
 		candidates: lines.map((line) => ({
@@ -127,7 +127,7 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	);
 	expect(all.operations[0].title).toBe("Plague Exposure");
 	const refreshed = structuredClone(project);
-	requireConfigItem(refreshed.config, "A").production!.lines[1].line.title = "Rest";
+	requireConfigItem(refreshed.config, "A").production!.lines[1].title = "Rest";
 	const changed = await Effect.runPromise(
 		graph.publishFx(refreshed).pipe(
 			Effect.flatMap((publishedGraph) =>

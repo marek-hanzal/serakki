@@ -53,7 +53,7 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line,
+							...line,
 							weight: 1,
 						},
 					],
@@ -68,7 +68,7 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line,
+							...line,
 							weight: 1,
 						},
 					],
@@ -98,8 +98,8 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 		};
 		const path =
 			owner === "item"
-				? "items.water.reactions.0.lines.0.line.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
-				: "spaces.0.reactions.0.lines.0.line.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
+				? "items.water.reactions.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
+				: "spaces.0.reactions.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
 		const diagnostics = validateConfigReferencesFn({
 			config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 			provenance: {

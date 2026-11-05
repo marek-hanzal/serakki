@@ -81,7 +81,7 @@ export const createInteractionTestConfig = ({
 		meta: {
 			id: "game:interactions-test",
 			title: "Apply/Receive test",
-			board,
+			defaultSpaceSize: board,
 		},
 		start: {
 			time: 720,

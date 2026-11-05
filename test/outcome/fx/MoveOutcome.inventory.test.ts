@@ -23,7 +23,7 @@ it.each([
 	(separateRolls) => {
 		const current = structuredClone(config);
 		const set = readOutcomeSetsFn(
-			current.items.target.interactions![0].dragged![0].line.outcome!,
+			current.items.target.interactions![0].dragged![0].outcome!,
 		)[0];
 		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
 		if (separateRolls) {
@@ -136,7 +136,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			not: true,
 		},
 	});
-	current.items.target.interactions![0].dragged![0].line.outcome = tableFn([
+	current.items.target.interactions![0].dragged![0].outcome = tableFn([
 		{
 			...output,
 			available: "condition:target-not-close",

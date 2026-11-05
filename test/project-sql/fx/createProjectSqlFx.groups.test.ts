@@ -37,8 +37,8 @@ it("retains authored group selectors separately from expanded definition members
 							},
 						}),
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -51,59 +51,55 @@ it("retains authored group selectors separately from expanded definition members
 						selector: selector,
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								line: {
-									uid: "interaction-line:f80e11681e372cb23b14dcc7:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "D",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:f80e11681e372cb23b14dcc7:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "D",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

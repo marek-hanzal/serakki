@@ -25,8 +25,8 @@ it("bounds node-owned operation results", async () => {
 								outcome: outputFn("C"),
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

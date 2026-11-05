@@ -52,7 +52,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 						},
 						receiver: [
 							{
-								line: lineFn("L", {
+								...lineFn("L", {
 									outcome: outcomesFn({
 										type: "item",
 										itemUid: "B",
@@ -80,7 +80,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 							}),
 						}),
 					].map((line) => ({
-						line,
+						...line,
 						weight: 1,
 					})),
 				},
@@ -137,7 +137,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 		0,
 		"receiver",
 		0,
-		"line",
 		"outcome",
 		"sets",
 		0,
@@ -221,7 +220,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 					0,
 					"receiver",
 					0,
-					"line",
 				]),
 				candidate_source: JSON.stringify([
 					"items",
@@ -243,7 +241,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 					"interval",
 					"lines",
 					0,
-					"line",
 				]),
 				candidate_source: null,
 			},

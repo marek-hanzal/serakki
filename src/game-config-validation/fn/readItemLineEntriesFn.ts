@@ -17,14 +17,13 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 	...(item.production?.lines ?? []).map(
 		(production, index) =>
 			({
-				line: production.line,
+				line: production,
 				path: [
 					"items",
 					itemUid,
 					"production",
 					"lines",
 					index,
-					"line",
 				],
 			}) satisfies ItemLineEntrySchema.Type,
 	),
@@ -36,7 +35,7 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 			] as const
 		).flatMap((branch) =>
 			(interaction[branch] ?? []).map(
-				({ line }, candidateIndex) =>
+				(line, candidateIndex) =>
 					({
 						line,
 						path: [
@@ -46,7 +45,6 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 							interactionIndex,
 							branch,
 							candidateIndex,
-							"line",
 						],
 					}) satisfies ItemLineEntrySchema.Type,
 			),

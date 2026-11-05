@@ -19,7 +19,8 @@ import {
 
 it("rejects Lock in fixed Production even behind false gates and zero chance", () => {
 	const config = configFn();
-	config.items.source.reactions![0].lines[0].line.outcome = {
+	const candidate = config.items.source.reactions![0].lines[0];
+	candidate.outcome = {
 		type: "roll-set",
 		sets: [
 			{
@@ -45,10 +46,9 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 		lines: [
 			{
 				uid: "production:a",
-				line: {
-					...config.items.source.reactions![0].lines[0].line,
-					uid: "a:production",
-				},
+				title: candidate.title,
+				input: candidate.input,
+				outcome: candidate.outcome,
 				runtimeMs: 100,
 				default: false,
 				ui: "default",
@@ -66,7 +66,6 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 				],
 				message: expect.stringContaining("weighted Line pool"),
@@ -80,7 +79,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				definitions: owner.item,
 				ownerItemId: owner.id,
 				origin: locationFn(),
-				outcome: owner.item.reactions![0].lines[0].line.outcome!,
+				outcome: owner.item.reactions![0].lines[0].outcome!,
 			}).pipe(Effect.result);
 			expect(result._tag).toBe("Failure");
 			if (result._tag === "Failure")

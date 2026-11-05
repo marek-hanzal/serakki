@@ -149,14 +149,14 @@ const DeleteItemInputSchema = z
 const EditProjectLayoutInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		board: SizeSchema.describe("The complete replacement board size."),
+		defaultSpaceSize: SizeSchema.describe("Default dimensions for newly created Spaces."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:edit-project-layout-input",
 		minProperties: 2,
 		title: "Edit project layout tool input",
-		description: "A revision-pinned patch of the board size.",
+		description: "A revision-pinned patch of the new-Space dimension preset.",
 	});
 
 const SetStartSpaceInputSchema = z
@@ -329,12 +329,12 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 				"Change new-Space default dimensions at revision from project_json; existing Spaces retain their dimensions.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditProjectLayoutInputSchema),
 		},
-		async ({ board, revision }) =>
+		async ({ defaultSpaceSize, revision }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project) =>
 						editProjectLayoutFx({
-							board,
+							defaultSpaceSize,
 							notifyProjectChangedFn,
 							project,
 							repository,

@@ -85,15 +85,14 @@ it("fills only genuinely free input capacity and counts delivery claims even for
 					...config.items.producer.production!,
 					lines: config.items.producer.production!.lines.map((production) => ({
 						...production,
-						line: {
-							...config.items.producer.production!.lines[0].line,
-							input: [
-								{
-									...config.items.producer.production!.lines[0].line.input[0],
-									quantity: 2,
-								},
-							],
-						},
+						...config.items.producer.production!.lines[0],
+						input: [
+							{
+								...config.items.producer.production!.lines[0].input[0],
+								quantity: 2,
+							},
+						],
+						uid: production.uid,
 					})),
 				},
 			},

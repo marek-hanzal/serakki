@@ -12,7 +12,7 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 const config = createJobTestConfig();
-const input = config.items.forge.production!.lines[0].line.input[1];
+const input = config.items.forge.production!.lines[0].input[1];
 if (input.type !== "materials") throw new Error("Expected material fixture.");
 input.query.selector = {
 	type: "item",

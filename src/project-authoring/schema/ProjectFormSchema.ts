@@ -25,7 +25,7 @@ export const ProjectFormSchema = z
 				"avatar-08": z.string(),
 			})
 			.strict(),
-		board: SizeSchema,
+		defaultSpaceSize: SizeSchema,
 		spaces: z.array(
 			// Draft guides may occupy masked cells; createProjectFormSchema validates the saved config.
 			z

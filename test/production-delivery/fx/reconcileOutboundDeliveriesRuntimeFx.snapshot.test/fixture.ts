@@ -17,11 +17,8 @@ export const producer = {
 				...owner.item.production!.lines,
 				{
 					...owner.item.production!.lines[0],
+					...owner.item.production!.lines[0]!,
 					uid: otherLineUid,
-					line: {
-						...owner.item.production!.lines[0]!.line,
-						uid: otherLineUid,
-					},
 				},
 			],
 		},

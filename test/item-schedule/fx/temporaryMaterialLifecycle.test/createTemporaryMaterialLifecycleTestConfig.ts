@@ -69,7 +69,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		meta: {
 			id: "game:temporary-material-lifecycle",
 			title: "Temporary material lifecycle",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -91,26 +91,23 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 					lines: [
 						{
 							uid: "line:owner",
-							line: {
-								uid: "line:owner",
-								title: "Temporary material",
-								description: "Consumes the required temporary materials.",
-								input: [
-									{
-										type: "materials",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "temporary",
-											},
+							title: "Temporary material",
+							description: "Consumes the required temporary materials.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "temporary",
 										},
-										quantity: quantity,
-										mode: "consume",
 									},
-								],
-								outcome: guaranteedOutput("product"),
-							},
+									quantity: quantity,
+									mode: "consume",
+								},
+							],
+							outcome: guaranteedOutput("product"),
 							runtimeMs: runtimeMs,
 							default: false,
 							ui: "default",
@@ -126,26 +123,24 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 					durationMs: 600,
 					lines: [
 						{
-							line: {
-								uid: "expiry:temporary",
-								title: "Expiry",
-								description: "Expiry",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: guaranteedOutput("residue").sets.map((set) => ({
-										...set,
-										roll: set.roll.map((roll) => ({
-											...roll,
-											outcome: [
-												{
-													type: "remove",
-												},
-												...roll.outcome,
-											],
-										})),
+							uid: "expiry:temporary",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: guaranteedOutput("residue").sets.map((set) => ({
+									...set,
+									roll: set.roll.map((roll) => ({
+										...roll,
+										outcome: [
+											{
+												type: "remove",
+											},
+											...roll.outcome,
+										],
 									})),
-								},
+								})),
 							},
 							weight: 1,
 						},

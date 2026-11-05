@@ -79,7 +79,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			},
 			dragged: [
 				{
-					line: branch,
+					...branch,
 					weight: 1,
 				},
 			],
@@ -96,8 +96,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "wander",
-							line: LineSchema.parse({
+							...LineSchema.parse({
 								uid: "wander",
 								title: "Wander",
 								input: [],
@@ -106,6 +105,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 									move,
 								]),
 							}),
+							uid: "wander",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

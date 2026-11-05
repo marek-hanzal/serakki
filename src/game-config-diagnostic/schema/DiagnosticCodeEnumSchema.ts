@@ -15,7 +15,6 @@ export const DiagnosticCodeEnumSchema = z
 		OutcomePositionInvalid: "outcome:position-invalid",
 		ConfigSchema: "config:schema",
 		LineDuplicateUid: "line:duplicate-uid",
-		ProductionDuplicateUid: "production:duplicate-uid",
 		ProductionMultipleSelections: "production:multiple-selections",
 		ItemMissingDefaultProduction: "item:missing-default-production",
 		ConfigKeyUidMismatch: "config:key-uid-mismatch",

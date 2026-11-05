@@ -30,19 +30,16 @@ const config = GameConfigSchema.parse({
 					"c",
 				].map((uid) => ({
 					...workshop.production!.lines[0],
+					...workshop.production!.lines[0]!,
+					input: workshop.production!.lines[0]!.input.map((input) =>
+						input.type === "materials"
+							? {
+									...input,
+									quantity: 1,
+								}
+							: input,
+					),
 					uid,
-					line: {
-						...workshop.production!.lines[0]!.line,
-						uid,
-						input: workshop.production!.lines[0]!.line.input.map((input) =>
-							input.type === "materials"
-								? {
-										...input,
-										quantity: 1,
-									}
-								: input,
-						),
-					},
 				})),
 			},
 		},

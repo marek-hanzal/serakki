@@ -96,7 +96,7 @@ export const createConfigFn = (
 		meta: {
 			id: "replacement-schedule",
 			title: "Replacement schedule",
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 1,
 			},
@@ -138,59 +138,55 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								line: {
-									uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: replacement.uid,
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: replacement.uid,
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
@@ -202,8 +198,7 @@ export const createConfigFn = (
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "move",
-							line: LineSchema.parse({
+							...LineSchema.parse({
 								uid: "move",
 								title: "Move",
 								input: [],
@@ -227,6 +222,7 @@ export const createConfigFn = (
 									],
 								}),
 							}),
+							uid: "move",
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

@@ -59,7 +59,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 					lines: [
 						line,
 					].map((line) => ({
-						line,
+						...line,
 						weight: 1,
 					})),
 				},
@@ -107,26 +107,25 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	readOutcomeRollsFn(
-		readOutcomeSetsFn(invalid.interval!.lines[0].line.outcome!)[0]!,
-	)[0]!.outcome[0] = {
-		type: "item",
-		subject: "item",
-		itemUid: "water",
-		placement: "drop",
-		quantity: {
-			min: 2,
-			max: 2,
-		},
-		target: {
-			type: "space",
-			spaceUid: source.spaces[0]!.uid,
-			selector: {
-				type: "item",
-				itemUid: "missing",
+	readOutcomeRollsFn(readOutcomeSetsFn(invalid.interval!.lines[0].outcome!)[0]!)[0]!.outcome[0] =
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "water",
+			placement: "drop",
+			quantity: {
+				min: 2,
+				max: 2,
 			},
-		},
-	};
+			target: {
+				type: "space",
+				spaceUid: source.spaces[0]!.uid,
+				selector: {
+					type: "item",
+					itemUid: "missing",
+				},
+			},
+		};
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({

@@ -3,7 +3,6 @@ import { MissingDefaultProductionDiagnosticSchema } from "./MissingDefaultProduc
 import { InfluenceCompatibilityDiagnosticSchema } from "./InfluenceCompatibilityDiagnosticSchema";
 
 import { ConfigSchemaDiagnosticSchema } from "./ConfigSchemaDiagnosticSchema";
-import { DuplicateProductionUidDiagnosticSchema } from "./DuplicateProductionUidDiagnosticSchema";
 import { DuplicateLineUidDiagnosticSchema } from "./DuplicateLineUidDiagnosticSchema";
 import { UnusedResourceDiagnosticSchema } from "./UnusedResourceDiagnosticSchema";
 import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSchema";
@@ -33,7 +32,6 @@ export const GameDiagnosticSchema = z
 		SourceJsonDiagnosticSchema,
 		SourceSchemaDiagnosticSchema,
 		DuplicateLineUidDiagnosticSchema,
-		DuplicateProductionUidDiagnosticSchema,
 		MultipleProductionSelectionsDiagnosticSchema,
 	])
 	.meta({

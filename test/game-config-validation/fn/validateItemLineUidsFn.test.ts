@@ -37,31 +37,23 @@ describe("validateItemLineUidsFn", () => {
 	it("rejects duplicate line UIDs within one owner", async () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
-			lines: [
-				createLine({
-					uid: "line:plank",
-				}),
-				createLine({
-					uid: "line:plank",
-				}),
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:1",
 						}),
+						uid: "line:plank",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
 					},
 					{
-						uid: "line:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:2",
 						}),
+						uid: "line:plank",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -84,8 +76,7 @@ describe("validateItemLineUidsFn", () => {
 						owner.uid,
 						"production",
 						"lines",
-						2,
-						"line",
+						0,
 						"uid",
 					],
 					[
@@ -93,8 +84,7 @@ describe("validateItemLineUidsFn", () => {
 						owner.uid,
 						"production",
 						"lines",
-						3,
-						"line",
+						1,
 						"uid",
 					],
 				],
@@ -102,22 +92,17 @@ describe("validateItemLineUidsFn", () => {
 		]);
 	});
 
-	it("rejects the same line UID on different owners with both exact source paths", async () => {
+	it("rejects the same line UID across Production and Interval owners with both exact source paths", async () => {
 		const first = createProducerItem({
 			id: "producer:sawmill",
-			lines: [
-				createLine({
-					uid: "line:plank",
-				}),
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:3",
 						}),
+						uid: "line:plank",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -127,22 +112,14 @@ describe("validateItemLineUidsFn", () => {
 		});
 		const second = createProducerItem({
 			id: "producer:advanced-sawmill",
-			lines: [
-				createLine({
-					uid: "line:plank",
-				}),
-			],
-			production: {
-				maxQueueSize: 1,
+			interval: {
+				intervalMs: 1000,
 				lines: [
 					{
-						uid: "line:plank",
-						line: createLine({
-							uid: "embedded-line:4",
+						...createLine({
+							uid: "line:plank",
 						}),
-						runtimeMs: 0,
-						default: false,
-						ui: "default",
+						weight: 1,
 					},
 				],
 			},
@@ -162,10 +139,9 @@ describe("validateItemLineUidsFn", () => {
 				path: [
 					"items",
 					second.uid,
-					"production",
+					"interval",
 					"lines",
-					1,
-					"line",
+					0,
 					"uid",
 				],
 				paths: [
@@ -174,17 +150,15 @@ describe("validateItemLineUidsFn", () => {
 						first.uid,
 						"production",
 						"lines",
-						1,
-						"line",
+						0,
 						"uid",
 					],
 					[
 						"items",
 						second.uid,
-						"production",
+						"interval",
 						"lines",
-						1,
-						"line",
+						0,
 						"uid",
 					],
 				],
@@ -207,19 +181,19 @@ describe("validateItemLineUidsFn", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "production:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:5",
 						}),
+						uid: "production:plank",
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
 					},
 					{
-						uid: "production:beam",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:6",
 						}),
+						uid: "production:beam",
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
@@ -267,13 +241,13 @@ describe("validateItemLineUidsFn", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						line: createLine({
+						...createLine({
 							uid: "line:plank",
 						}),
 						weight: 1,
 					},
 					{
-						line: createLine({
+						...createLine({
 							uid: "line:beam",
 						}),
 						weight: 3,
@@ -309,19 +283,19 @@ describe("validateItemLineUidsFn", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:7",
 						}),
+						uid: "line:plank",
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
 					},
 					{
-						uid: "line:plank",
-						line: createLine({
+						...createLine({
 							uid: "embedded-line:8",
 						}),
+						uid: "line:plank",
 						runtimeMs: 0,
 						default: true,
 						ui: "default",

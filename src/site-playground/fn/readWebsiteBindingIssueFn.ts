@@ -1,3 +1,4 @@
+import { WebsiteStartProductionUid } from "~/site-playground/constant/WebsiteStartProductionUid";
 import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 import type { websiteDiscoverySlots as WebsiteDiscoverySlot } from "~/site-playground/constant/websiteDiscoverySlots";
 import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
@@ -44,7 +45,7 @@ export const readWebsiteBindingIssueFn = (
 			},
 			() =>
 				playground.production === undefined
-					? "Production: name one Space “line”, place Item UID “line” exactly once, and give it Line UID “line-start”. Fix it in the Studio."
+					? `Production: name one Space “line”, place Item UID “line” exactly once, and give it Production Line UID “${WebsiteStartProductionUid}”. Fix it in the Studio.`
 					: undefined,
 		)
 		.exhaustive();

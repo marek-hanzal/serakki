@@ -69,7 +69,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:multi-space",
 		title: "Multi-space test",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -109,29 +109,27 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -156,13 +154,10 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:worker:run",
-						line: {
-							uid: "line:worker:run",
-							title: "Run",
-							description: "Produces one log.",
-							input: [],
-							outcome: guaranteedOutput("log"),
-						},
+						title: "Run",
+						description: "Produces one log.",
+						input: [],
+						outcome: guaranteedOutput("log"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -180,26 +175,24 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				durationMs: 600,
 				lines: [
 					{
-						line: {
-							uid: "expiry:temporary",
-							title: "Expiry",
-							description: "Expiry",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: guaranteedOutput("log").sets.map((set) => ({
-									...set,
-									roll: set.roll.map((roll) => ({
-										...roll,
-										outcome: [
-											{
-												type: "remove",
-											},
-											...roll.outcome,
-										],
-									})),
+						uid: "expiry:temporary",
+						title: "Expiry",
+						description: "Expiry",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: guaranteedOutput("log").sets.map((set) => ({
+								...set,
+								roll: set.roll.map((roll) => ({
+									...roll,
+									outcome: [
+										{
+											type: "remove",
+										},
+										...roll.outcome,
+									],
 								})),
-							},
+							})),
 						},
 						weight: 1,
 					},

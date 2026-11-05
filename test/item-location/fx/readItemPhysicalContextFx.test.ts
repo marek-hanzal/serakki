@@ -39,17 +39,16 @@ describe("readItemPhysicalContextFx", () => {
 						...base.items.owner.production!,
 						lines: base.items.owner.production!.lines.map((production) => ({
 							...production,
-							line: {
-								...production.line,
-								input: production.line.input.map((input) =>
-									input.type === "materials"
-										? {
-												...input,
-												mode: "reserve" as const,
-											}
-										: input,
-								),
-							},
+							...production,
+							input: production.input.map((input) =>
+								input.type === "materials"
+									? {
+											...input,
+											mode: "reserve" as const,
+										}
+									: input,
+							),
+							uid: production.uid,
 						})),
 					},
 				},
@@ -61,8 +60,7 @@ describe("readItemPhysicalContextFx", () => {
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: "buffer",
-								line: createLine({
+								...createLine({
 									uid: "buffer",
 									input: [
 										{
@@ -79,6 +77,7 @@ describe("readItemPhysicalContextFx", () => {
 										},
 									],
 								}),
+								uid: "buffer",
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

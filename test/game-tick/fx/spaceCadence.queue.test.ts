@@ -23,22 +23,19 @@ it("leaves a request queued when a preceding placement interaction moves its own
 		...replaceRule,
 		rule: {
 			...replaceRule.rule,
-			receiver: replaceRule.rule.receiver.map(({ line, ...candidate }) => ({
+			receiver: replaceRule.rule.receiver.map((candidate) => ({
 				...candidate,
-				line: {
-					...line,
-					outcome: tableFn([
-						{
-							type: "item",
-							subject: "self",
-							placement: "drop",
-							destination: {
-								type: "space",
-								spaceUid: "room-2",
-							},
+				outcome: tableFn([
+					{
+						type: "item",
+						subject: "self",
+						placement: "drop",
+						destination: {
+							type: "space",
+							spaceUid: "room-2",
 						},
-					]),
-				},
+					},
+				]),
 			})),
 		},
 	});
@@ -46,8 +43,8 @@ it("leaves a request queued when a preceding placement interaction moves its own
 		maxQueueSize: 1,
 		lines: [
 			{
+				...line,
 				uid: line.uid,
-				line,
 				runtimeMs,
 				default: false,
 				ui: "default",

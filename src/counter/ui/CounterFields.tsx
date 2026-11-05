@@ -89,11 +89,9 @@ export const CounterFields = ({
 		<StudioFormCard>
 			<StudioFormSectionDivider title="Influences" />
 			<InfluenceCollectionControl
-				consumer={{
-					type: "counter",
-					min: value.min,
-					max: value.max,
-				}}
+				consumer="counter"
+				min={value.min}
+				max={value.max}
 				value={value.influences}
 				error={readStudioFormValidationErrorFn(validationIssues, "influences")}
 				onChangeFn={(influences) =>

@@ -10,7 +10,7 @@ import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
@@ -40,13 +40,9 @@ export namespace ProductionDraft {
 		readonly outcome?: OutcomeTable;
 	};
 
-	export type Production = Omit<ProductionSchema.Type, "line"> & {
-		readonly line: Line;
-	};
+	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;
 
-	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "line"> & {
-		readonly line: Line;
-	};
+	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "outcome"> & Line;
 
 	export type Reaction = Omit<ReactionSchema.Type, "lines"> & {
 		readonly lines: WeightedLine[];

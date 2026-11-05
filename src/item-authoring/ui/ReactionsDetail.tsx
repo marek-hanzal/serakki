@@ -42,9 +42,9 @@ export const ReactionsDetail = ({
 					reaction.uid,
 					reaction.conditionUid,
 					item.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ?? "",
-					...reaction.lines.flatMap(({ line }) => [
-						line.uid,
-						line.title,
+					...reaction.lines.flatMap(({ uid, title }) => [
+						uid,
+						title,
 					]),
 				];
 			}}

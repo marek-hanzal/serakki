@@ -14,7 +14,7 @@ import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldError
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
-/** Each Production owns its recipe; copying replaces both immutable identities. */
+/** Each Production Line owns its recipe and immutable identity. */
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
 	const panels = useContext(StudioFormPanelsContext);
@@ -51,17 +51,14 @@ export const ProductionBindingsControl = () => {
 						0,
 						productions.findIndex(({ uid }) => uid === productionUid),
 					)}
-					itemLabelFn={(index) =>
-						productions[index].line.title || `Production ${index + 1}`
-					}
+					itemLabelFn={(index) => productions[index].title || `Production ${index + 1}`}
 					itemSearchTermsFn={(index) => [
 						productions[index].uid,
-						productions[index].line.uid,
 					]}
 					renderItemContentFn={(index, label) => (
 						<ProductionLineOption
 							ownerItem={ownerItem}
-							line={productions[index].line}
+							line={productions[index]}
 							label={label}
 							items={project.config.itemById}
 						/>
@@ -69,9 +66,6 @@ export const ProductionBindingsControl = () => {
 					onAddFn={() =>
 						field.pushValue(
 							createProductionFn(
-								RendererRuntime.runSync(
-									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-								),
 								RendererRuntime.runSync(
 									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 								),
@@ -85,30 +79,38 @@ export const ProductionBindingsControl = () => {
 							uid: RendererRuntime.runSync(
 								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 							),
-							line: {
-								...copy.line,
-								uid: RendererRuntime.runSync(
-									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-								),
-							},
 							default: false,
 						});
 					}}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
 					onRemoveFn={(index) => field.removeValue(index)}
 				>
-					{(index) => (
-						<ProductionFields
-							form={form}
-							fields={`production.lines[${index}]`}
-							onDefaultChangeFn={(value) =>
-								form.setFieldValue(
-									"production.lines",
-									setProductionDefaultFn(productions, index, value),
-								)
-							}
-						/>
-					)}
+					{(index) => {
+						const line = productions[index];
+						return (
+							<ProductionFields
+								form={form}
+								fields={`production.lines[${index}]`}
+								line={line}
+								onLineChangeFn={(change) =>
+									form.setFieldValue(`production.lines[${index}]`, (current) =>
+										current?.uid === line.uid
+											? {
+													...current,
+													...change,
+												}
+											: current,
+									)
+								}
+								onDefaultChangeFn={(value) =>
+									form.setFieldValue(
+										"production.lines",
+										setProductionDefaultFn(productions, index, value),
+									)
+								}
+							/>
+						);
+					}}
 				</StudioCollectionSelector>
 			)}
 		</form.AppField>

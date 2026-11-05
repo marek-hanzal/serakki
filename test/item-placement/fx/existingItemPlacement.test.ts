@@ -51,7 +51,7 @@ const config = prepareGameConfigFn(
 		...placementTestConfig,
 		meta: {
 			...placementTestConfig.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},
@@ -66,8 +66,8 @@ const config = prepareGameConfigFn(
 					maxQueueSize: 1,
 					lines: [
 						{
+							...materialLineFn("line:owner", "log", 2),
 							uid: "line:owner",
-							line: materialLineFn("line:owner", "log", 2),
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -83,8 +83,8 @@ const config = prepareGameConfigFn(
 					maxQueueSize: 1,
 					lines: [
 						{
+							...materialLineFn("line:passive", "permit", 1),
 							uid: "line:passive",
-							line: materialLineFn("line:passive", "permit", 1),
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",

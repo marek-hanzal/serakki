@@ -29,10 +29,7 @@ export namespace readOutcomePresentationFn {
 		readonly selfItemUid?: string | null;
 		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
 			readonly production?: {
-				readonly lines: readonly {
-					readonly uid: string;
-					readonly line: Pick<LineSchema.Type, "uid" | "title">;
-				}[];
+				readonly lines: readonly Pick<LineSchema.Type, "uid" | "title">[];
 			};
 		};
 		readonly items?: GameConfig["itemById"];
@@ -88,7 +85,6 @@ export const readOutcomePresentationFn = ({
 				const production = item?.production?.lines.find(
 					({ uid }) => uid === value.productionUid,
 				);
-				const line = production?.line;
 				const target = match(value.target)
 					.with(
 						{
@@ -111,10 +107,9 @@ export const readOutcomePresentationFn = ({
 						target,
 						selectedItemUid ?? "",
 						value.productionUid,
-						line?.uid ?? "",
-						line?.title ?? "",
+						production?.title ?? "",
 					],
-					summary: `${target} · ${line?.title || value.productionUid || "Choose a Production"} · One request`,
+					summary: `${target} · ${production?.title || value.productionUid || "Choose a Production"} · One request`,
 				};
 			},
 		)

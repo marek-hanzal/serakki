@@ -24,30 +24,28 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 			conditionUid: "condition:daytime",
 			lines: [
 				{
-					line: {
-						uid: "line:time",
-						title: "Set time",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "time",
-													time: 60,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "line:time",
+					title: "Set time",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "time",
+												time: 60,
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -192,8 +190,8 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
-	expect(pack.config.items.water.reactions![0].lines[0].line.outcome?.type).toBe("sequence");
-	expect(project.config.itemById.get("water")?.reactions![0].lines[0].line.outcome?.type).toBe(
+	expect(pack.config.items.water.reactions![0].lines[0].outcome?.type).toBe("sequence");
+	expect(project.config.itemById.get("water")?.reactions![0].lines[0].outcome?.type).toBe(
 		"roll-set",
 	);
 	const expectedBodies = new Map([

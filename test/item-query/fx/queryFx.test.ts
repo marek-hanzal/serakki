@@ -38,7 +38,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:query-test",
 		title: "Query test",
-		board: {
+		defaultSpaceSize: {
 			width: 10,
 			height: 10,
 		},

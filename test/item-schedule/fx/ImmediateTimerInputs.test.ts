@@ -70,7 +70,7 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 	const pool = config.items.clock.interval!.lines;
 	pool[0].weight = 999;
 	pool.push({
-		line: createLine({
+		...createLine({
 			uid: "free",
 			outcome: createOutput([
 				{
@@ -102,7 +102,7 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 
 it("rolls back timer payment and a new Lock when its selected output blocks", () => {
 	const config = configFn();
-	config.items.clock.interval!.lines[0].line.outcome = createOutput(
+	config.items.clock.interval!.lines[0].outcome = createOutput(
 		Array.from(
 			{
 				length: 13,
@@ -113,7 +113,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 		),
 	);
 	readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.clock.interval!.lines[0].line.outcome!)[0],
+		readOutcomeSetsFn(config.items.clock.interval!.lines[0].outcome!)[0],
 	)[0].outcome.unshift({
 		type: "lock",
 		unlock: "condition:nighttime",
@@ -143,7 +143,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 
 it("pays input-only timer Lines even when they have no Outcomes", () => {
 	const config = configFn();
-	delete config.items.clock.interval!.lines[0].line.outcome;
+	delete config.items.clock.interval!.lines[0].outcome;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();
@@ -168,7 +168,7 @@ it("pays input-only timer Lines even when they have no Outcomes", () => {
 
 it("uses the holder's physical origin for held Lifetime Materials and the held Item for Self costs", () => {
 	const config = configFn("lifetime");
-	config.items.clock.lifetime!.lines[0].line.input = [
+	config.items.clock.lifetime!.lines[0].input = [
 		costs[0],
 		costs[2],
 	];
@@ -188,8 +188,7 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 			maxQueueSize: 1,
 			lines: [
 				{
-					uid: "store",
-					line: createLine({
+					...createLine({
 						uid: "store",
 						input: [
 							{
@@ -206,6 +205,7 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 							},
 						],
 					}),
+					uid: "store",
 					runtimeMs: 1000,
 					default: false,
 					ui: "default",

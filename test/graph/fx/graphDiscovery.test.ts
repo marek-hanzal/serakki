@@ -22,7 +22,7 @@ it("discovers indexed operations without a root, including owners with no relati
 		intervalMs: 1000,
 		lines: [
 			{
-				line: LineSchema.parse({
+				...LineSchema.parse({
 					uid: "idle",
 					title: "Idle",
 					description: "Idle operation",
@@ -305,31 +305,29 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		},
 		dragged: [
 			{
-				line: {
-					uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+				uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+				title: "dragged Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 				weight: 1,
 			},

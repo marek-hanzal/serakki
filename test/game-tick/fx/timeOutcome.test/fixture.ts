@@ -95,7 +95,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 	};
 	const references = [
 		{
-			line: clockLine,
+			...clockLine,
 			weight: 1,
 		},
 	];
@@ -134,8 +134,8 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								maxQueueSize: 1,
 								lines: [
 									{
+										...clockLine,
 										uid: "set-time",
-										line: clockLine,
 										runtimeMs: 100,
 										default: true,
 										ui: "default",
@@ -149,7 +149,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								intervalMs: 200,
 								lines: [
 									{
-										line: clockLine,
+										...clockLine,
 										weight: 1,
 									},
 								],
@@ -161,7 +161,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								durationMs: 200,
 								lines: [
 									{
-										line: clockLine,
+										...clockLine,
 										weight: 1,
 									},
 								],
@@ -211,22 +211,20 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						conditionUid: "noon",
 						lines: [
 							{
-								line: {
-									uid: "observe",
-									title: "Observe noon",
-									input: [],
-									outcome: tableFn([
-										{
-											type: "counter",
-											counterUid: "seen",
-											target: {
-												type: "self",
-											},
-											operation: "add",
-											amount: 1,
+								uid: "observe",
+								title: "Observe noon",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "counter",
+										counterUid: "seen",
+										target: {
+											type: "self",
 										},
-									]),
-								},
+										operation: "add",
+										amount: 1,
+									},
+								]),
 								weight: 1,
 							},
 						],
@@ -241,11 +239,8 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					lines: [
 						{
 							uid: "work",
-							line: {
-								uid: "work",
-								title: "Work",
-								input: [],
-							},
+							title: "Work",
+							input: [],
 							runtimeMs: 10000,
 							default: true,
 							ui: "default",

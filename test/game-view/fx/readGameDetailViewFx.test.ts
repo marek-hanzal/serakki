@@ -125,12 +125,12 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 	).toEqual([
 		[
 			"first-use",
-			"material:first-use",
+			"first-use",
 			2000,
 		],
 		[
 			"second-use",
-			"material:second-use",
+			"second-use",
 			3000,
 		],
 	]);
@@ -144,7 +144,7 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 	});
 	expect(detail.defaultLine).toMatchObject({
 		productionUid: "hidden-default",
-		lineUid: "material:hidden-default",
+		lineUid: "hidden-default",
 		enabled: false,
 		queueReady: false,
 		playReady: false,

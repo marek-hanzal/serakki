@@ -63,7 +63,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "color-rule-proof",
 		title: "Color rule",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 2,
 		},
@@ -162,10 +162,8 @@ export const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "work",
-						line: {
-							uid: "work",
-							title: "Work",
-							input: [
+						title: "Work",
+						input: [
 								{
 									type: "counter",
 									target: {
@@ -175,7 +173,7 @@ export const config = GameConfigSchema.parse({
 									cost: 1,
 								},
 							],
-							outcome: {
+						outcome: {
 								type: "roll-set",
 								sets: [
 									{
@@ -200,7 +198,6 @@ export const config = GameConfigSchema.parse({
 									},
 								],
 							},
-						},
 						available: "blue",
 						runtimeMs: 300,
 						default: true,

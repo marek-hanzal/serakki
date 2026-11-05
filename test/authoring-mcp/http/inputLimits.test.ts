@@ -98,7 +98,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 						},
 						(_, index) => ({
 							weight: 1,
-							line: LineSchema.parse({
+							...LineSchema.parse({
 								uid: `${item.uid}:line:${index}`,
 								title: 'Output "quoted"',
 								description:
@@ -113,9 +113,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	};
 	// Canonical Line fields alone exceed the SDK budget; serialized input needs its larger budget.
 	expect(
-		items.length *
-			linesPerItem *
-			Object.keys(input.items[0]!.patch.interval.lines[0]!.line).length,
+		items.length * linesPerItem * Object.keys(input.items[0]!.patch.interval.lines[0]!).length,
 	).toBeGreaterThan(McpInputLimits.toolElements);
 	const arguments_ = jsonToolInputFn(input);
 	expect(

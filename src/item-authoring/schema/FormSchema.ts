@@ -7,10 +7,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import type { FormValues } from "~/item-authoring/type/FormValues";
 
 const normalizeWeightedLinesFn = (branch: ProductionDraft.WeightedLine[] | undefined) =>
-	branch?.map((candidate) => ({
-		...candidate,
-		line: normalizeLineDraftFn(candidate.line),
-	}));
+	branch?.map(normalizeLineDraftFn);
 
 /**
  * Validates the local item-form representation and emits one canonical item.
@@ -36,10 +33,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 			: {
 					production: {
 						...item.production,
-						lines: item.production.lines.map((production) => ({
-							...production,
-							line: normalizeLineDraftFn(production.line),
-						})),
+						lines: item.production.lines.map(normalizeLineDraftFn),
 					},
 				}),
 		...(item.interval === undefined

@@ -53,11 +53,9 @@ const config = GameConfigSchema.parse({
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: {
-								uid: "line:worker:run",
-								title: "Work",
-								input: [],
-							},
+							uid: "line:worker:run",
+							title: "Work",
+							input: [],
 							weight: 1,
 						},
 					],
@@ -108,11 +106,9 @@ const config = GameConfigSchema.parse({
 							conditionUid: "condition:daytime",
 							lines: [
 								{
-									line: {
-										uid: "space:noop",
-										title: "Watch",
-										input: [],
-									},
+									uid: "space:noop",
+									title: "Watch",
+									input: [],
 									weight: 1,
 								},
 							],

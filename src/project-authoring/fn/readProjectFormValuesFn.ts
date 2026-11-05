@@ -19,8 +19,8 @@ export const readProjectFormValuesFn = (
 		"avatar-07": project.config.resources["avatar-07"] ?? "",
 		"avatar-08": project.config.resources["avatar-08"] ?? "",
 	},
-	board: {
-		...project.config.meta.board,
+	defaultSpaceSize: {
+		...project.config.meta.defaultSpaceSize,
 	},
 	spaces: (project.config.spaces ?? []).map((space) => ({
 		...space,

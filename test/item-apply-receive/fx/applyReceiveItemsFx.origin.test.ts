@@ -79,11 +79,10 @@ describe("interaction interaction origin", () => {
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:699d61617eb609a046e2ddf5:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: OutcomePlanSchema.parse({
+							uid: "interaction-line:699d61617eb609a046e2ddf5:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput({
 										quantity: 3,
@@ -104,17 +103,15 @@ describe("interaction interaction origin", () => {
 										],
 									})),
 								}),
-							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:699d61617eb609a046e2ddf5:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
+							uid: "interaction-line:699d61617eb609a046e2ddf5:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -133,7 +130,6 @@ describe("interaction interaction origin", () => {
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
@@ -178,11 +174,10 @@ describe("interaction interaction origin", () => {
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:5ec78399d07dbea380a721ae:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
+							uid: "interaction-line:5ec78399d07dbea380a721ae:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
 									type: "roll-set",
 									sets: [
 										{
@@ -201,17 +196,15 @@ describe("interaction interaction origin", () => {
 										},
 									],
 								},
-							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:5ec78399d07dbea380a721ae:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: OutcomePlanSchema.parse({
+							uid: "interaction-line:5ec78399d07dbea380a721ae:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: OutcomePlanSchema.parse({
 									type: "roll-set",
 									sets: guaranteedInteractionOutput().sets.map((set) => ({
 										...set,
@@ -229,7 +222,6 @@ describe("interaction interaction origin", () => {
 										],
 									})),
 								}),
-							},
 							weight: 1,
 						},
 					],
@@ -267,11 +259,10 @@ describe("interaction interaction origin", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:8304509f9a82f34ed913489a:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
+						uid: "interaction-line:8304509f9a82f34ed913489a:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: outcome.sets.map((set) => ({
 									...set,
@@ -290,17 +281,15 @@ describe("interaction interaction origin", () => {
 									],
 								})),
 							}),
-						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:8304509f9a82f34ed913489a:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
+						uid: "interaction-line:8304509f9a82f34ed913489a:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
 								type: "roll-set",
 								sets: [
 									{
@@ -319,7 +308,6 @@ describe("interaction interaction origin", () => {
 									},
 								],
 							},
-						},
 						weight: 1,
 					},
 				],

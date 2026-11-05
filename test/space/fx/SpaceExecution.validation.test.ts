@@ -7,7 +7,6 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { configFn, initializeFx, globalRoom, tableFn } from "./SpaceExecution.test/fixture";
@@ -47,24 +46,21 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 					...original.interval!,
 					lines: original.interval!.lines.map((candidate) => ({
 						...candidate,
-						line: LineSchema.parse({
-							...candidate.line,
-							input: [
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "energy",
-									cost: 1,
+						input: [
+							{
+								type: "counter" as const,
+								target: {
+									type: "self" as const,
 								},
-							],
-							outcome: tableFn([
-								{
-									type: "remove",
-								},
-							]),
-						}),
+								counterUid: "energy",
+								cost: 1,
+							},
+						],
+						outcome: tableFn([
+							{
+								type: "remove",
+							},
+						]),
 					})),
 				},
 			};
@@ -107,7 +103,6 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 									"interval",
 									"lines",
 									0,
-									"line",
 									"input",
 									0,
 									"target",
@@ -119,7 +114,6 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 									"interval",
 									"lines",
 									0,
-									"line",
 									"outcome",
 									"sets",
 									0,
@@ -148,8 +142,10 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 				attemptImmediateLineFx({
 					definitions: invalid,
 					candidates: invalid.interval.lines.map((candidate) => ({
-						...candidate,
-						executionUid: candidate.line.uid,
+						line: candidate,
+						available: candidate.available,
+						weight: candidate.weight,
+						executionUid: candidate.uid,
 					})),
 					origin: readSpaceExecutionOriginFn({
 						definition: invalid,

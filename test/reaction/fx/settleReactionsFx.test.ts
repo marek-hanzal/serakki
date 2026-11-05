@@ -55,7 +55,7 @@ it("acknowledges a no-op before the next Reaction removes its owner", () => {
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						line,
+						...line,
 						weight: 1,
 					},
 				],
@@ -391,7 +391,7 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: createReactionConfigFn().items.source.reactions![0].lines[0].line,
+							...createReactionConfigFn().items.source.reactions![0].lines[0],
 							weight: 1,
 						},
 					],

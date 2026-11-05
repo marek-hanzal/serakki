@@ -24,7 +24,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:test",
 		title: "Test game",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 2,
 		},

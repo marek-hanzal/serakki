@@ -1,6 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
@@ -14,16 +14,16 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 	readonly lineUid: IdSchema.Type;
 	readonly sourceUid: IdSchema.Type;
 	readonly available?: IdSchema.Type;
-	readonly influences?: ProductionSchema.Type["influences"];
+	readonly influences?: ProductionLineSchema.Type["influences"];
 } & (
 		| {
 				readonly type: "production";
-				readonly runtimeMs: ProductionSchema.Type["runtimeMs"];
+				readonly runtimeMs: ProductionLineSchema.Type["runtimeMs"];
 				readonly default: boolean;
-				readonly ui: ProductionSchema.Type["ui"];
+				readonly ui: ProductionLineSchema.Type["ui"];
 				readonly weight?: never;
 				readonly trigger: "manual";
-				readonly artwork?: ProductionSchema.Type["artwork"];
+				readonly artwork?: ProductionLineSchema.Type["artwork"];
 				readonly visible?: IdSchema.Type;
 				readonly terminationCause?: never;
 		  }

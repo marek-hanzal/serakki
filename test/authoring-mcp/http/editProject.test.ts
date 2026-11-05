@@ -106,7 +106,7 @@ describe("Studio MCP project configuration", () => {
 					},
 					meta: {
 						title: "Renamed game",
-						board: {
+						defaultSpaceSize: {
 							width: 3,
 							height: 2,
 						},
@@ -121,7 +121,7 @@ describe("Studio MCP project configuration", () => {
 			...studioTestPayload.config.meta,
 			id: "project-json",
 			title: "Renamed game",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 2,
 			},
@@ -202,7 +202,7 @@ describe("Studio MCP project configuration", () => {
 					cursors: {},
 					meta: {
 						title: "Keep working",
-						board: project.config.meta.board,
+						defaultSpaceSize: project.config.meta.defaultSpaceSize,
 					},
 				},
 			}),

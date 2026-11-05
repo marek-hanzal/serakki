@@ -145,8 +145,7 @@ it("rejects global line collisions and changed broken Space references while all
 			maxQueueSize: 1,
 			lines: [
 				{
-					uid: "unfinished-line",
-					line: createLine({
+					...createLine({
 						uid: "unfinished-line",
 						outcome: {
 							type: "roll-set",
@@ -169,6 +168,7 @@ it("rejects global line collisions and changed broken Space references while all
 							],
 						},
 					}),
+					uid: "unfinished-line",
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -235,8 +235,7 @@ it("rejects global line collisions and changed broken Space references while all
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "shared",
-							line: createLine({
+							...createLine({
 								uid: "shared",
 								outcome: {
 									type: "roll-set",
@@ -263,6 +262,7 @@ it("rejects global line collisions and changed broken Space references while all
 									],
 								},
 							}),
+							uid: "shared",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -337,8 +337,7 @@ it("rejects global line collisions and changed broken Space references while all
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: "bad-playlist-line",
-								line: createLine({
+								...createLine({
 									uid: "bad-playlist-line",
 									outcome: {
 										type: "roll-set",
@@ -361,6 +360,7 @@ it("rejects global line collisions and changed broken Space references while all
 										],
 									},
 								}),
+								uid: "bad-playlist-line",
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

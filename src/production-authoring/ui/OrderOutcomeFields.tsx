@@ -177,19 +177,15 @@ export const OrderOutcomeFields = ({
 				value={value.productionUid}
 				error={readStudioFormValidationErrorFn(issues, "productionUid")}
 				description="Choose one exact Production. Its recipe and duration belong to that Production. Renaming it keeps this reference."
-				options={productions.map((production) => {
-					const line = production.line;
-					return {
-						id: production.uid,
-						label: `${line.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
-						meta: `${production.uid} · ${production.ui}${production.default ? " · Default" : ""}`,
-						terms: [
-							production.uid,
-							line.uid,
-							line.title,
-						],
-					};
-				})}
+				options={productions.map((production) => ({
+					id: production.uid,
+					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
+					meta: `${production.uid} · ${production.ui}${production.default ? " · Default" : ""}`,
+					terms: [
+						production.uid,
+						production.title,
+					],
+				}))}
 				displaySelectedLabel
 				required
 				placeholder="Choose a Production…"

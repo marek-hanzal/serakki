@@ -59,7 +59,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "live-rules",
 		title: "Live rules",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -99,11 +99,8 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "work",
-						line: {
-							uid: "work",
-							title: "Work",
-							input: [],
-						},
+						title: "Work",
+						input: [],
 						runtimeMs: 5000,
 						default: false,
 						ui: "default",
@@ -180,7 +177,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 			});
 			const selected = yield* selectImmediateLineFx({
 				definitions: config.items.owner,
-				candidates: runtime.items[0].item.production!.lines.map(({ line }) => ({
+				candidates: runtime.items[0].item.production!.lines.map((line) => ({
 					line,
 					weight: 1,
 					executionUid: line.uid,

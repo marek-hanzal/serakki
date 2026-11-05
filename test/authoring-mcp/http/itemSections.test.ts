@@ -170,11 +170,9 @@ it("admits forward local references and removes bindings plus definitions in one
 				conditionUid: "ready",
 				lines: [
 					{
-						line: {
-							uid: "pulse",
-							title: "Pulse",
-							input: [],
-						},
+						uid: "pulse",
+						title: "Pulse",
+						input: [],
 						weight: 2,
 					},
 				],
@@ -199,10 +197,8 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "replace",
 			section: "interval.lines",
 			value: {
-				line: {
-					...original!.interval!.lines[0].line,
-					uid: "pulse:interval",
-				},
+				...original!.interval!.lines[0],
+				uid: "pulse:interval",
 				weight: 3,
 			},
 		},
@@ -215,10 +211,8 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "create",
 			section: "lifetime.lines",
 			value: {
-				line: {
-					...original!.interval!.lines[0].line,
-					uid: "pulse:lifetime",
-				},
+				...original!.interval!.lines[0],
+				uid: "pulse:lifetime",
 				weight: 4,
 			},
 		},
@@ -246,9 +240,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			intervalMs: 2000,
 			lines: [
 				{
-					line: {
-						uid: "pulse:interval",
-					},
+					uid: "pulse:interval",
 					weight: 3,
 				},
 			],
@@ -257,15 +249,13 @@ it("admits forward local references and removes bindings plus definitions in one
 			durationMs: 4000,
 			lines: [
 				{
-					line: {
-						uid: "pulse:lifetime",
-					},
+					uid: "pulse:lifetime",
 					weight: 4,
 				},
 			],
 		},
 	});
-	expect(after.config.itemById.get("forge")?.reactions?.[0].lines[0].line.uid).toBe("pulse");
+	expect(after.config.itemById.get("forge")?.reactions?.[0].lines[0].uid).toBe("pulse");
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
@@ -365,6 +355,24 @@ it("rejects invalid final references, capability violations, bounds, identity an
 		},
 	};
 	const invalidBatches = [
+		[
+			{
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					influences: [
+						{
+							...bounds,
+							modifier: {
+								type: "duration-multiplier",
+								multiplier: 2,
+							},
+						},
+					],
+				},
+			},
+		],
 		[
 			{
 				operation: "replace",

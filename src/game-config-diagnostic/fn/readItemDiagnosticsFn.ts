@@ -205,7 +205,7 @@ const readPaymentFindingsFn = (
 ): readItemDiagnosticsFn.Finding[] => {
 	const findings: readItemDiagnosticsFn.Finding[] = [];
 	for (const [productionIndex, production] of (item.production?.lines ?? []).entries()) {
-		const line = production.line;
+		const line = production;
 		for (const [inputIndex, input] of line.input.entries()) {
 			if (input.type !== "counter") continue;
 			const payer = readTargetFn(item.uid, input.target);
@@ -256,7 +256,6 @@ const readPaymentFindingsFn = (
 								"production",
 								"lines",
 								productionIndex,
-								"line",
 								"input",
 								inputIndex,
 							],

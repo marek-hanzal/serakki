@@ -92,8 +92,8 @@ it("keeps every group member and repeated occurrence without multiplying operati
 						outcome: outputFn("D"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -106,59 +106,55 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					selector: selector,
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:d3e8856d50dba86feb7e4110:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:d3e8856d50dba86feb7e4110:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:d3e8856d50dba86feb7e4110:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "D",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:d3e8856d50dba86feb7e4110:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "D",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},

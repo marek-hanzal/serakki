@@ -11,7 +11,7 @@ import {
 
 const material = queueConfig.itemById
 	.get("producer")!
-	.production!.lines.find(({ uid }) => uid === "material")!.line;
+	.production!.lines.find(({ uid }) => uid === "material")!;
 const materialLineFn = (uid: string) => ({
 	...material,
 	uid,
@@ -35,22 +35,22 @@ export const producer = ItemSchema.parse({
 		maxQueueSize: 4,
 		lines: [
 			{
+				...materialLineFn("material:hidden-default"),
 				uid: "hidden-default",
-				line: materialLineFn("material:hidden-default"),
 				runtimeMs: 1000,
 				default: true,
 				ui: "simple",
 				visible: "condition:nighttime",
 			},
 			{
+				...materialLineFn("material:first-use"),
 				uid: "first-use",
-				line: materialLineFn("material:first-use"),
 				runtimeMs: 2000,
 				ui: "default",
 			},
 			{
+				...materialLineFn("material:second-use"),
 				uid: "second-use",
-				line: materialLineFn("material:second-use"),
 				runtimeMs: 3000,
 				ui: "simple",
 			},

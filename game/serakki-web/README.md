@@ -38,7 +38,7 @@ The website selects exactly one Space definition with each title:
   dollar banknote. It retires old jobs and materials and stops further production.
 - `line`: the production Space definition. Place Item UID `line` exactly once alongside
   its supplies. That Item owns the real production Lines; successful job start
-  for Line UID `line-start` triggers the healthy bear. Display titles remain
+  for Production Line UID `11eaf4bb-8ce1-47b1-8a21-96759a429933` triggers the healthy bear. Display titles remain
   player-facing copy and do not identify the production root or event.
 
 The browser Studio loads the complete project and its authored start spaces. It

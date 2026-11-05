@@ -6,7 +6,7 @@ Hint: Apply, Receive, Item, Group, Any, Dragged Item, Target Item, weighted Line
 
 Item `interactions` contains ordered `{ uid, on: "apply" | "receive", selector, available?, dragged?, receiver? }` rules. Apply belongs to the dragged Item and selects the target; Receive belongs to the target and selects the incoming Item. Both use the same explicit Item / Group / Any selector. First matching Apply precedes first matching Receive; **Apply Any shadows all Receive rules**. Multiple rules in either direction retain authored order. A selected rejection never tries another rule, direction or Swap; no match keeps caller policy.
 
-Each branch owns its candidates as `{ line, weight, available? }`. The complete Line is embedded in the candidate. Dragged Self is the incoming Item; Target Self is the receiver. Conditions/RuleSets remain local to the author, but Self Counter UIDs resolve on each actual participant definition. Canonical validation checks every consuming use and every Group member. Each branch's Condition origin is its own captured physical cell. Both observe one pinned world; placement separately anchors at the captured Target location.
+Each branch owns complete Line records with selection weight and optional availability on each record. Dragged Self is the incoming Item; Target Self is the receiver. Conditions/RuleSets remain local to the author, but Self Counter UIDs resolve on each actual participant definition. Canonical validation checks every consuming use and every Group member. Each branch's Condition origin is its own captured physical cell. Both observe one pinned world; placement separately anchors at the captured Target location.
 
 An absent branch succeeds neutrally; a configured branch without a ready Line rejects. In fixed owner-first order (Apply: Dragged then Target; Receive: Target then Dragged), ordinary immediate-Line readiness and weighted selection claim complete disjoint input plans. The other branch sees those claims; there is no backtracking or reroll. All Counter costs are paid before Material cleanup, then Outcomes apply in that same order. Reserve checks presence; Consume removes selected identities. Chance with no results can be paid success. Both branches, placement, cleanup, facts and validation commit atomically, with no Job, delivery or waiting activation. Destruction or definition replacement of a mandatory later Self rejects the whole attempt.
 
@@ -37,8 +37,8 @@ const washAtWater = {
 const washBrush = {
   uid: washBrushInteractionUid, on: 'apply',
   selector: { type: 'item', itemUid: waterUid },
-  dragged: [{ line: removeBrush, weight: 1 }],
-  receiver: [{ line: washAtWater, weight: 1 }]
+  dragged: [{ ...removeBrush, weight: 1 }],
+  receiver: [{ ...washAtWater, weight: 1 }]
 };
 ```
 

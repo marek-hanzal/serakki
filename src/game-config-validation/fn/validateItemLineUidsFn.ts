@@ -17,11 +17,10 @@ export namespace validateItemLineUidsFn {
 	}
 }
 
-/** Definitions and their Production uses have independent project-wide identities. */
+/** Every authored Line, including Production rows, owns one project-wide identity. */
 export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineUidsFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const firstLineByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
-	const firstProductionByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
 	for (const [ownerItemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(ownerItemUid);
 		diagnostics.push(...readMissingDefaultProductionDiagnosticsFn(ownerItemUid, item, source));
@@ -56,34 +55,6 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 				ownerItemUid,
 				lineUid: entry.line.uid,
 				message: `Line UID ${entry.line.uid} is duplicated across the project.`,
-				paths: [
-					previous,
-					path,
-				],
-			});
-		}
-		for (const [index, production] of (item.production?.lines ?? []).entries()) {
-			const path = [
-				"items",
-				ownerItemUid,
-				"production",
-				"lines",
-				index,
-				"uid",
-			] satisfies DiagnosticPathSchema.Type;
-			const previous = firstProductionByUid.get(production.uid);
-			if (previous === undefined) {
-				firstProductionByUid.set(production.uid, path);
-				continue;
-			}
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ProductionDuplicateUid,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path,
-				source,
-				ownerItemUid,
-				productionUid: production.uid,
-				message: `Production UID ${production.uid} is duplicated across the project.`,
 				paths: [
 					previous,
 					path,

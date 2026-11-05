@@ -431,11 +431,8 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 		maxQueueSize: 1,
 		lines: [
 			{
+				...config.items.A!.production!.lines[0],
 				uid: "A-production",
-				line: {
-					...config.items.A!.production!.lines[0].line,
-					uid: "A-L:production",
-				},
 				available: "available",
 				runtimeMs: 0,
 				default: false,
@@ -610,7 +607,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -635,7 +631,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -693,7 +688,8 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
 	expect(
 		reordered.every(
-			({ source }) => source[2] === "production" && source[4] === 0 && source[5] === "line",
+			({ source }) =>
+				source[2] === "production" && source[4] === 0 && source[5] === "outcome",
 		),
 	).toBe(true);
 });
@@ -712,8 +708,8 @@ it("retains unresolved authoring references and self output without importing ru
 									outcome: outputFn("A"),
 								}),
 							].map((line) => ({
+								...line,
 								uid: line.uid,
-								line,
 								runtimeMs: 0,
 								default: false,
 								ui: "default",
@@ -736,31 +732,29 @@ it("retains unresolved authoring references and self output without importing ru
 								},
 								dragged: [
 									{
-										line: {
-											uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
-											title: "dragged Apply/Receive",
-											input: [],
-											outcome: {
-												type: "roll-set",
-												sets: [
-													{
-														type: "roll",
-														weight: 1,
-														roll: [
-															{
-																chance: 1,
-																outcome: [
-																	{
-																		type: "item",
-																		subject: "self",
-																		placement: "drop",
-																	},
-																],
-															},
-														],
-													},
-												],
-											},
+										uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "item",
+																	subject: "self",
+																	placement: "drop",
+																},
+															],
+														},
+													],
+												},
+											],
 										},
 										available: "missing-condition",
 										weight: 1,
@@ -849,7 +843,7 @@ it("retains unresolved authoring references and self output without importing ru
 it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
 	const a = 'A:line:["L"]';
 	const l = "L:outcome:[0]";
-	const influences: InfluenceSchema.Type[] = [
+	const influences: InfluenceSchema.Production[] = [
 		{
 			uid: "wind",
 			title: "Wind",
@@ -880,7 +874,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: lineFn(`B:${l}`, {
+								...lineFn(`B:${l}`, {
 									outcome: outputFn(a),
 								}),
 								weight: 1,
@@ -900,13 +894,13 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			conditionUid: "condition:daytime",
 			lines: [
 				{
-					line: lineFn(l, {
+					...lineFn(l, {
 						outcome: outputFn("B"),
 					}),
 					weight: 3,
 				},
 				{
-					line: lineFn("second", {
+					...lineFn("second", {
 						outcome: outputFn("B"),
 					}),
 					weight: 7,
@@ -919,7 +913,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					line: lineFn(`${l}:R2`, {
+					...lineFn(`${l}:R2`, {
 						outcome: outputFn("B"),
 					}),
 					weight: 1,
@@ -935,7 +929,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		intervalMs: 100,
 		lines: [
 			{
-				line: lineFn(collisionUid, {
+				...lineFn(collisionUid, {
 					outcome: outputFn("B"),
 				}),
 				weight: 1,
@@ -946,21 +940,20 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		maxQueueSize: 2,
 		lines: [
 			{
+				...lineFn(l, {
+					outcome: outputFn("B"),
+				}),
 				uid: boundUid,
-				line: {
-					...config.items[a]!.reactions![0].lines[0].line,
-					uid: `${l}:production:${boundUid}`,
-				},
 				runtimeMs: 1000,
 				default: true,
 				ui: "default",
 				influences,
 			},
 			{
-				uid: "P2",
-				line: lineFn("second:production:P2", {
+				...lineFn("second:production:P2", {
 					outcome: outputFn("B"),
 				}),
+				uid: "P2",
 				runtimeMs: 2000,
 				default: false,
 				ui: "default",
@@ -1161,7 +1154,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	expect(before.operations.find(({ id }) => id === boundOperationId)).toMatchObject({
 		kind: "line",
 		data: {
-			uid: `${l}:production:${boundUid}`,
+			uid: boundUid,
 		},
 		execution: {
 			sourceUid: boundUid,
@@ -1200,7 +1193,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		1,
 		"lines",
 		1,
-		"line",
 		"outcome",
 		"sets",
 		0,
@@ -1290,8 +1282,8 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 						outcome: outputFn("B"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -1303,7 +1295,7 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 	});
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
-	const input = edited.items.A!.production!.lines[0].line.input[0];
+	const input = edited.items.A!.production!.lines[0].input[0];
 	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
 	input.query.selector = {
 		type: "item",

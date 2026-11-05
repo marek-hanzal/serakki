@@ -27,11 +27,10 @@ export const createConfigFn = (small = false) =>
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomePlanSchema.parse({
+					uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: weightedInteractionOutput().sets.map((set) => ({
 								...set,
@@ -50,7 +49,6 @@ export const createConfigFn = (small = false) =>
 								],
 							})),
 						}),
-					},
 					weight: 1,
 				},
 			],

@@ -91,10 +91,8 @@ const craftItem = ({
 			lines: [
 				{
 					uid: `line:${id}`,
-					line: {
-						description: `line:${id}`,
-						uid: `line:${id}`,
-						input:
+					description: `line:${id}`,
+					input:
 							inputItemUid === undefined
 								? []
 								: [
@@ -111,7 +109,7 @@ const craftItem = ({
 											type: "materials",
 										},
 									],
-						outcome: OutcomePlanSchema.parse({
+					outcome: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: (
 								outcome?.sets ?? [
@@ -135,8 +133,7 @@ const craftItem = ({
 								],
 							})),
 						}),
-						title: `line:${id}`,
-					},
+					title: `line:${id}`,
 					runtimeMs: 200,
 					default: false,
 					ui: "default",
@@ -214,7 +211,7 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 		"item:tool": simpleItem("item:tool"),
 	},
 	meta: {
-		board: {
+		defaultSpaceSize: {
 			height: 2,
 			width: 3,
 		},

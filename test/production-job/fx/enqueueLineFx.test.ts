@@ -99,10 +99,9 @@ const createTimedQueueJobConfig = () => {
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						line: {
-							...production.line,
-							input: [],
-						},
+						...production,
+						input: [],
+						uid: production.uid,
 					})),
 				},
 			},

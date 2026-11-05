@@ -23,7 +23,7 @@ export const createConfigFn = () => {
 			id: "pack",
 			title: "Shared",
 			introduction: "# Welcome\n\nExact **Markdown**.\n",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},
@@ -38,23 +38,21 @@ export const createConfigFn = () => {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...createLine({
+								uid: "line:first",
+							}),
+							title: "Shared",
 							uid: "line:first",
-							line: {
-								...createLine({
-									uid: "line:first",
-								}),
-								title: "Shared",
-							},
 							available: "condition:first",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
-							uid: "line:second",
-							line: createLine({
+							...createLine({
 								uid: "line:second",
 							}),
+							uid: "line:second",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

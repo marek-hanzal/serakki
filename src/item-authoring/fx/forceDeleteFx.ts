@@ -69,14 +69,14 @@ const pruneInteractionsFn = (
 	interactions: readonly InteractionSchema.Type[],
 	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionLines">,
 ) => {
-	const removedLines: WeightedLinesSchema.Candidate["line"][] = [];
+	const removedLines: WeightedLinesSchema.Candidate[] = [];
 	const removedRuleNumbers: number[] = [];
 	const pruneBranchFn = (
 		lines: WeightedLinesSchema.Candidate[] | undefined,
 		removals: ReadonlySet<number>,
 	) => {
 		if (removals.size === 0) return lines;
-		const retained = lines?.filter(({ line }, index) => {
+		const retained = lines?.filter((line, index) => {
 			if (!removals.has(index)) return true;
 			removedLines.push(line);
 			return false;
@@ -156,7 +156,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					P.select("rule", P.number),
 					P.select("branch", P.union("dragged", "receiver")),
 					P.select("index", P.number),
-					"line",
 					...P.array(),
 				],
 				({ owner, rule, branch, index }) => {
@@ -176,7 +175,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					"production",
 					"lines",
 					P.select("index", P.number),
-					"line",
 					...P.array(),
 				],
 				({ owner, index }) => cleanupForFn(owner).productionIndexes.add(index),
@@ -189,7 +187,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					P.select("reaction", P.number),
 					"lines",
 					P.select("index", P.number),
-					"line",
 					...P.array(),
 				],
 				({ owner, reaction, index }) => {
@@ -206,7 +203,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					P.select("kind", P.union("interval", "lifetime")),
 					"lines",
 					P.select("index", P.number),
-					"line",
 					...P.array(),
 				],
 				({ owner, kind, index }) => cleanupForFn(owner).timerIndexes[kind].add(index),
@@ -255,7 +251,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					return [
 						reaction,
 					];
-				const lines = reaction.lines.filter(({ line }, candidateIndex) => {
+				const lines = reaction.lines.filter((line, candidateIndex) => {
 					if (!indexes.has(candidateIndex)) return true;
 					removedLines.push({
 						ownerItemUid,
@@ -281,7 +277,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				),
 			};
 			for (const index of cleanup.productionIndexes) {
-				const line = owner.production.lines[index]?.line;
+				const line = owner.production.lines[index];
 				if (line !== undefined)
 					removedLines.push({
 						ownerItemUid,
@@ -297,7 +293,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			const timer = owner[kind];
 			const indexes = cleanup.timerIndexes[kind];
 			if (timer === undefined || indexes.size === 0) continue;
-			const lines = timer.lines.filter(({ line }, index) => {
+			const lines = timer.lines.filter((line, index) => {
 				if (!indexes.has(index)) return true;
 				removedLines.push({
 					ownerItemUid,

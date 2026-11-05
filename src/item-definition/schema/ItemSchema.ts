@@ -13,7 +13,6 @@ import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
-import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
@@ -145,19 +144,9 @@ export const ItemSchema = z
 					"unique-item-reaction-uids",
 				],
 			}),
-		production: z
-			.object({
-				maxQueueSize: PositiveIntegerSchema.default(1).describe(
-					"Maximum accepted active and queued work for this Item.",
-				),
-				lines: z
-					.array(ProductionSchema)
-					.default([])
-					.describe("Timed Productions with their own Lines."),
-			})
-			.strict()
-			.optional()
-			.describe("Optional Production capability and its shared queue capacity."),
+		production: ProductionSchema.optional().describe(
+			"Optional Production capability and its shared queue capacity.",
+		),
 	})
 	.strict()
 	.superRefine((item, context) => {
@@ -179,14 +168,13 @@ export const ItemSchema = z
 				groups.add(group.uid);
 			}
 		for (const [index, production] of (item.production?.lines ?? []).entries()) {
-			if (requiresLineSelectionFn(production.line.outcome))
+			if (requiresLineSelectionFn(production.outcome))
 				context.addIssue({
 					code: "custom",
 					path: [
 						"production",
 						"lines",
 						index,
-						"line",
 						"outcome",
 					],
 					message:

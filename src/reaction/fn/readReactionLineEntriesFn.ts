@@ -5,15 +5,14 @@ export const readReactionLineEntriesFn = (owner: {
 	readonly reactions?: readonly ReactionSchema.Type[];
 }) =>
 	(owner.reactions ?? []).flatMap((reaction, reactionIndex) =>
-		reaction.lines.map(({ line, available }, index) => ({
+		reaction.lines.map((line, index) => ({
 			line,
-			available,
+			available: line.available,
 			path: [
 				"reactions",
 				reactionIndex,
 				"lines",
 				index,
-				"line",
 			] satisfies Array<string | number>,
 		})),
 	);

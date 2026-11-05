@@ -1,3 +1,4 @@
+import { WebsiteStartProductionUid } from "~/site-playground/constant/WebsiteStartProductionUid";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readWebsiteSpaceFn } from "~/site-playground/fn/readWebsiteSpaceFn";
 
@@ -6,7 +7,8 @@ export const readWebsiteLineBindingFn = (config: GameConfigSchema.Type) => {
 	const space = readWebsiteSpaceFn(config, "line");
 	const owner = config.items.line;
 	if (space === undefined || owner === undefined) return undefined;
-	const starts = owner.production?.lines.filter(({ line }) => line.uid === "line-start") ?? [];
+	const starts =
+		owner.production?.lines.filter(({ uid }) => uid === WebsiteStartProductionUid) ?? [];
 	const [production] = starts;
 	if (production === undefined || starts.length !== 1) return undefined;
 	if (space.board.filter(({ itemUid }) => itemUid === owner.uid).length !== 1) return undefined;

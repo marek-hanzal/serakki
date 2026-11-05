@@ -54,59 +54,55 @@ export const configFn = () =>
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					line: {
-						uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "result",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},

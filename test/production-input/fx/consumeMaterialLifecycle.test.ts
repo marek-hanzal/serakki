@@ -104,7 +104,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:consume-material-lifecycle",
 		title: "Consume material lifecycle",
-		board: {
+		defaultSpaceSize: {
 			width: 6,
 			height: 2,
 		},
@@ -125,8 +125,8 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
+						...line("line:converter:run", "producer:inner", "item:product"),
 						uid: "line:converter:run",
-						line: line("line:converter:run", "producer:inner", "item:product"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -142,8 +142,8 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
+						...line("line:inner:load", "producer:middle"),
 						uid: "line:inner:load",
-						line: line("line:inner:load", "producer:middle"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -159,8 +159,8 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
+						...line("line:middle:load", "item:payload"),
 						uid: "line:middle:load",
-						line: line("line:middle:load", "item:payload"),
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

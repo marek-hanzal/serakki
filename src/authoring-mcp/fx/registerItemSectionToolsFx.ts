@@ -35,17 +35,6 @@ const readAddressFn = (operation: unknown): string =>
 		.with(
 			{
 				section: P.string,
-				value: {
-					line: {
-						uid: P.string,
-					},
-				},
-			},
-			(op) => `${op.section} ${op.value.line.uid}`,
-		)
-		.with(
-			{
-				section: P.string,
 				uid: P.string,
 			},
 			(op) => `${op.section} ${op.uid}`,
@@ -108,16 +97,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 							return yield* failFx(
 								"Select a collection section containing this UID.",
 							);
-						const definition = value.find((entry) =>
-							match(entry)
-								.with(
-									{
-										uid: P.string,
-									},
-									(entry) => entry.uid === input.uid,
-								)
-								.otherwise((entry) => entry.line.uid === input.uid),
-						);
+						const definition = value.find((entry) => entry.uid === input.uid);
 						if (definition === undefined)
 							return yield* failFx("Definition does not exist in this Item section.");
 						return JSON.stringify({

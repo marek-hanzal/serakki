@@ -52,7 +52,7 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 		durationMs: 100,
 		lines: [
 			{
-				line,
+				...line,
 				weight: 1,
 			},
 		],

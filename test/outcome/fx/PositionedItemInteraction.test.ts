@@ -125,58 +125,54 @@ it("never interactions a newly placed identity with itself even when its selecto
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:bfa400232821d9b3c8606357:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:bfa400232821d9b3c8606357:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					line: {
-						uid: "interaction-line:bfa400232821d9b3c8606357:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:bfa400232821d9b3c8606357:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -311,35 +307,33 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	type: "space",
-																	spaceUid: "room-2",
-																},
+								uid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-2",
 															},
-														],
-													},
-												],
-											},
-										],
-									},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

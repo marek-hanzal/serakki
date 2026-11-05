@@ -60,8 +60,8 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 					maxQueueSize: 1,
 					lines: [
 						{
+							...send,
 							uid: "send",
-							line: send,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -77,8 +77,8 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 					maxQueueSize: 1,
 					lines: [
 						{
+							...work,
 							uid: "work",
-							line: work,
 							runtimeMs: 1000,
 							default: false,
 							ui: "default",
@@ -94,8 +94,8 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 					maxQueueSize: 1,
 					lines: [
 						{
+							...independent,
 							uid: "independent",
-							line: independent,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -199,38 +199,36 @@ it.each([
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination:
-																	mode === "previous"
-																		? "previous"
-																		: {
-																				type: "space",
-																				spaceUid: "room-2",
-																			},
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination:
+																mode === "previous"
+																	? "previous"
+																	: {
+																			type: "space",
+																			spaceUid: "room-2",
+																		},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

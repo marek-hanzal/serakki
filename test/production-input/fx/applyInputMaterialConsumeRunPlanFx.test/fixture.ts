@@ -24,11 +24,8 @@ export const createConsumeFixtureFn = () => {
 					lines: [
 						{
 							uid: "line:water:idle",
-							line: {
-								uid: "line:water:idle",
-								title: "Idle",
-								input: [],
-							},
+							title: "Idle",
+							input: [],
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

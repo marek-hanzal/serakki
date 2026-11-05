@@ -92,11 +92,9 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						line: {
-							uid: "line:original",
-							title: "Line",
-							input: [],
-						},
+						uid: "line:original",
+						title: "Line",
+						input: [],
 						weight: 2,
 					},
 				],
@@ -106,11 +104,9 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			intervalMs: 100,
 			lines: [
 				{
-					line: {
-						uid: "line:original:interval",
-						title: "Line",
-						input: [],
-					},
+					uid: "line:original:interval",
+					title: "Line",
+					input: [],
 					weight: 3,
 				},
 			],
@@ -119,11 +115,9 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			durationMs: 100,
 			lines: [
 				{
-					line: {
-						uid: "line:original:lifetime:2",
-						title: "Line",
-						input: [],
-					},
+					uid: "line:original:lifetime:2",
+					title: "Line",
+					input: [],
 					weight: 4,
 				},
 			],
@@ -131,11 +125,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 	});
 	let previous = original;
 	const lineUids = new Set([
-		original.reactions![0].lines[0].line.uid,
+		original.reactions![0].lines[0].uid,
 	]);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		const lineUid = copied.reactions![0].lines[0].line.uid;
+		const lineUid = copied.reactions![0].lines[0].uid;
 		expect(lineUids.has(lineUid)).toBe(false);
 		expect(lineUid.length).toBeLessThan(128);
 		expect(copied.conditions).toEqual(original.conditions);
@@ -144,10 +138,8 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				...original.reactions?.[0],
 				lines: [
 					{
-						line: {
-							...original.reactions![0].lines[0].line,
-							uid: lineUid,
-						},
+						...original.reactions![0].lines[0],
+						uid: lineUid,
 						weight: 2,
 					},
 				],
@@ -158,24 +150,21 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			"lifetime",
 		] as const) {
 			const candidate = copied[kind]!.lines[0];
-			expect(lineUids.has(candidate.line.uid)).toBe(false);
-			expect(candidate.line.uid).not.toBe(lineUid);
+			expect(lineUids.has(candidate.uid)).toBe(false);
+			expect(candidate.uid).not.toBe(lineUid);
 			expect(copied[kind]).toEqual({
 				...original[kind],
 				lines: [
 					{
 						...original[kind]!.lines[0],
-						line: {
-							...original[kind]!.lines[0].line,
-							uid: candidate.line.uid,
-						},
+						uid: candidate.uid,
 					},
 				],
 			});
-			lineUids.add(candidate.line.uid);
+			lineUids.add(candidate.uid);
 		}
 		lineUids.add(lineUid);
 		previous = copied;
 	}
-	expect(original.reactions![0].lines[0].line.uid).toBe("line:original");
+	expect(original.reactions![0].lines[0].uid).toBe("line:original");
 });

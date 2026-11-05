@@ -89,13 +89,13 @@ export const prepareProjectConfigFn = ({
 			: candidate;
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	if (checkAll || metaChanged) {
-		const board = SizeSchema.safeParse(config.meta.board);
-		if (!board.success)
-			for (const issue of board.error.issues)
+		const defaultSpaceSize = SizeSchema.safeParse(config.meta.defaultSpaceSize);
+		if (!defaultSpaceSize.success)
+			for (const issue of defaultSpaceSize.error.issues)
 				issues.push({
 					path: [
 						"meta",
-						"board",
+						"defaultSpaceSize",
 						...issue.path,
 					],
 					message: issue.message,

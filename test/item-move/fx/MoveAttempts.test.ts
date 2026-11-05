@@ -12,7 +12,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -169,9 +169,8 @@ describe("Move Outcome routing and atomic attempts", () => {
 		config.items.target.production = {
 			maxQueueSize: 1,
 			lines: [
-				ProductionSchema.parse({
-					uid: "receive-fuel-use",
-					line: LineSchema.parse({
+				ProductionLineSchema.parse({
+					...LineSchema.parse({
 						uid: "receive-fuel",
 						title: "Receive fuel",
 						input: [
@@ -189,6 +188,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 							},
 						],
 					}),
+					uid: "receive-fuel-use",
 					runtimeMs: 100,
 				}),
 			],

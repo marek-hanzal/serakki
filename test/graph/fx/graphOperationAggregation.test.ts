@@ -210,7 +210,7 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		intervalMs: 1000,
 		lines: [
 			{
-				line: LineSchema.parse(
+				...LineSchema.parse(
 					lineFn("digest-b", {
 						title: "Digest",
 					}),

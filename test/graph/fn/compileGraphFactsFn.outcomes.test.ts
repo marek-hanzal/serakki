@@ -98,7 +98,6 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 		"production",
 		"lines",
 		0,
-		"line",
 		"outcome",
 		"sets",
 		0,
@@ -299,8 +298,8 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -378,8 +377,8 @@ it("retains an explicit Space target space without treating it as board-local", 
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -415,7 +414,7 @@ it("retains authored interval and termination line outcomes", () => {
 						intervalMs: 100,
 						lines: [
 							{
-								line: lineFn("L", {
+								...lineFn("L", {
 									outcome: outputFn("B"),
 								}),
 								weight: 3,
@@ -428,7 +427,7 @@ it("retains authored interval and termination line outcomes", () => {
 						durationMs: 100,
 						lines: [
 							{
-								line: expiryLineFn("B-expiry", outputFn("A")),
+								...expiryLineFn("B-expiry", outputFn("A")),
 								weight: 1,
 							},
 						],
@@ -505,8 +504,8 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 						},
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -521,32 +520,30 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: "previous",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: "previous",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -571,7 +568,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		"production",
 		"lines",
 		0,
-		"line",
 		"outcome",
 		"sets",
 		0,
@@ -588,7 +584,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		0,
 		"dragged",
 		0,
-		"line",
 		"outcome",
 		"sets",
 		0,

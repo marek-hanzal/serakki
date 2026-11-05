@@ -41,11 +41,9 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 						},
 						dragged: [
 							{
-								line: {
-									uid: "receive-line",
-									title: "Receive",
-									input: [],
-								},
+								uid: "receive-line",
+								title: "Receive",
+								input: [],
 								available: "condition:nighttime",
 								weight: 1,
 							},

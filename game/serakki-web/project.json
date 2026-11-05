@@ -10,7 +10,7 @@
 			"id": "serakki-web",
 			"title": "Serakki Web",
 			"introduction": "# A quiet valley\n\nThere may be more to these mountains than meets the eye.\n\nClick to explore. Drag things onto other things to see what they can become.",
-			"board": {
+			"defaultSpaceSize": {
 				"width": 6,
 				"height": 4
 			}
@@ -2455,49 +2455,45 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "4bf2b0fa8d063f76b54bcfd5",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "4bf2b0fa8d063f76b54bcfd5",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "94953c4c5520e64e41ecadbc",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "cfznq7k62gylkkvmiwt66jt3"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												}
+								"uid": "94953c4c5520e64e41ecadbc",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "cfznq7k62gylkkvmiwt66jt3"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+											"quantity": {
+												"min": 2,
+												"max": 2
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -2512,48 +2508,44 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "3099fd8e4bcaf833f929285f",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "3099fd8e4bcaf833f929285f",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "fd7291bcd78113b2fbf5cbb4",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "if1zsw3gjjyoow6ke163gtm9",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												}
+								"uid": "fd7291bcd78113b2fbf5cbb4",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "if1zsw3gjjyoow6ke163gtm9",
+											"quantity": {
+												"min": 2,
+												"max": 2
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -2610,37 +2602,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "32933d2703f17c6a81efe59e",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "32933d2703f17c6a81efe59e",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "bc08931af72d40d35e75a62d",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "brush"
-											}
-										]
-									}
+								"uid": "bc08931af72d40d35e75a62d",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "brush"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -2695,29 +2683,27 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"line": {
-								"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
-								"title": "Expiry",
-								"description": "Resolves this item’s outcome when its lifetime ends.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "embers",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
+							"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
+							"title": "Expiry",
+							"description": "Resolves this item’s outcome when its lifetime ends.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "embers",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -2739,29 +2725,27 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"line": {
-								"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
-								"title": "Expiry",
-								"description": "Resolves this item’s outcome when its lifetime ends.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ash",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
+							"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
+							"title": "Expiry",
+							"description": "Resolves this item’s outcome when its lifetime ends.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ash",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -2798,28 +2782,26 @@
 					"durationMs": 12000,
 					"lines": [
 						{
-							"line": {
-								"uid": "z3p8ey74dup9wrxxs76khaao",
-								"title": "Regrow fleece",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ft14zypl6q6f7j8knx9hdwel",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
+							"uid": "z3p8ey74dup9wrxxs76khaao",
+							"title": "Regrow fleece",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ft14zypl6q6f7j8knx9hdwel",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -2849,37 +2831,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "eeb14131712ca38865e8fc96",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "eeb14131712ca38865e8fc96",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "9538c614e75f88f57c24b61f",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "xsble6k1kybumex6ffmtmowu"
-											}
-										]
-									}
+								"uid": "9538c614e75f88f57c24b61f",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "xsble6k1kybumex6ffmtmowu"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -2931,96 +2909,90 @@
 					"lines": [
 						{
 							"uid": "f7b46c60-f586-45de-8ae1-0521b0cb3470",
-							"runtimeMs": 4000,
-							"default": true,
-							"ui": "default",
-							"artwork": "qud54xyf49cxjosjci8qos91",
-							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d",
-							"line": {
-								"uid": "noz4jbvwhwqtvseuep4gm23z",
-								"title": "Saw two planks",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-											},
-											"distance": "far"
+							"title": "Saw two planks",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
 										},
-										"mode": "consume",
-										"quantity": 1
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+									"cost": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										}
 									},
 									{
 										"type": "counter",
 										"target": {
 											"type": "self"
 										},
-										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-										"cost": 1
+										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+										"operation": "add",
+										"amount": 1
 									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"operation": "add",
-											"amount": 1
-										}
-									]
-								}
-							}
+								]
+							},
+							"runtimeMs": 4000,
+							"default": true,
+							"ui": "default",
+							"artwork": "qud54xyf49cxjosjci8qos91",
+							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
 						},
 						{
 							"uid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
+							"title": "Take a breather",
+							"description": "Rest for a moment to regain focus and ease fatigue.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+										"operation": "add",
+										"amount": 4
+									},
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+										"operation": "subtract",
+										"amount": 4
+									}
+								]
+							},
 							"runtimeMs": 5000,
 							"default": false,
-							"ui": "default",
-							"line": {
-								"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
-								"title": "Take a breather",
-								"description": "Rest for a moment to regain focus and ease fatigue.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-											"operation": "add",
-											"amount": 4
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"operation": "subtract",
-											"amount": 4
-										}
-									]
-								}
-							}
+							"ui": "default"
 						}
 					]
 				},
@@ -3135,34 +3107,32 @@
 						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
 						"lines": [
 							{
-								"line": {
-									"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
-									"title": "Take a breather",
-									"description": "Rest for a moment to regain focus and ease fatigue.",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "counter",
-												"target": {
-													"type": "self"
-												},
-												"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-												"operation": "add",
-												"amount": 4
+								"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+								"title": "Take a breather",
+								"description": "Rest for a moment to regain focus and ease fatigue.",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
 											},
-											{
-												"type": "counter",
-												"target": {
-													"type": "self"
-												},
-												"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-												"operation": "subtract",
-												"amount": 4
-											}
-										]
-									}
+											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+											"operation": "add",
+											"amount": 4
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+											"operation": "subtract",
+											"amount": 4
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3192,37 +3162,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "e583481cd1e8130adaf17abd",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "e583481cd1e8130adaf17abd",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "bfb9a4de62de8d12b3ff908d",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "vn0zx5ux88l44xfrn0wab4zj"
-											}
-										]
-									}
+								"uid": "bfb9a4de62de8d12b3ff908d",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "vn0zx5ux88l44xfrn0wab4zj"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3338,109 +3304,103 @@
 					"lines": [
 						{
 							"uid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63",
+							"title": "A respectable excuse to chop trees",
+							"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "paper"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "wood"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "lumber-camp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lumber-camp",
-							"line": {
-								"uid": "studio-production-lumber-plan",
-								"title": "A respectable excuse to chop trees",
-								"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "paper"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									},
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "wood"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "lumber-camp",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "lumber-camp"
 						},
 						{
 							"uid": "6b585b0a-4293-4711-92b0-f34c822cd087",
+							"title": "Give that rock a day job",
+							"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "paper"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "stone"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "stonemason-camp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 4000,
 							"default": false,
 							"ui": "default",
-							"artwork": "stonemason-camp",
-							"line": {
-								"uid": "studio-production-stone-plan",
-								"title": "Give that rock a day job",
-								"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "paper"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									},
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stone"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "stonemason-camp",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "stonemason-camp"
 						}
 					]
 				},
@@ -3507,39 +3467,35 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "39130012eac673128968194c",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "39130012eac673128968194c",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "a96e82d2df1ecacc92249782",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "zdiftp3pubszy1653s4uw15u"
-											}
-										]
-									}
+								"uid": "a96e82d2df1ecacc92249782",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "zdiftp3pubszy1653s4uw15u"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3570,66 +3526,62 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "e8e2ce002dad53e2ab75eb70",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "e8e2ce002dad53e2ab75eb70",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "8a19e25b6e7bd56e489c98fd",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
-												"quantity": {
-													"min": 3,
-													"max": 3
-												}
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "8a19e25b6e7bd56e489c98fd",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
+											"quantity": {
+												"min": 3,
+												"max": 3
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3672,47 +3624,43 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "acb01e9b61d52ebb56e2ce6a",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "acb01e9b61d52ebb56e2ce6a",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "bd1afc1ac81d9b8f8bef51b5",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "campfire"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "ash",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "bd1afc1ac81d9b8f8bef51b5",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "campfire"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ash",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3783,25 +3731,23 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "b8e17a230daff652da5d62ee",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "inventory",
-													"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
-													"owner": "interaction-target"
-												},
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "b8e17a230daff652da5d62ee",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "inventory",
+												"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
+												"owner": "interaction-target"
+											},
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -3813,27 +3759,24 @@
 					"lines": [
 						{
 							"uid": "68ed17b7-e348-4da1-aaeb-f8948da5f988",
+							"title": "Enter woodland",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "space",
+										"space": {
+											"type": "inventory",
+											"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
+										}
+									}
+								]
+							},
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "uxaz9eg7nvckhiyqmwbip29g",
-							"line": {
-								"uid": "do6bjv61e5pdee9or5v7eh32",
-								"title": "Enter woodland",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "inventory",
-												"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
-											}
-										}
-									]
-								}
-							}
+							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
 						}
 					]
 				},
@@ -3918,31 +3861,28 @@
 					"lines": [
 						{
 							"uid": "a809fe5e-b436-45fa-8244-acd5fd7e272a",
+							"title": "Put another idea on paper",
+							"description": "There is always room for one more questionable plan.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "paper",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 5000,
 							"default": true,
 							"ui": "default",
-							"artwork": "paper",
-							"line": {
-								"uid": "demo-paper-supply",
-								"title": "Put another idea on paper",
-								"description": "There is always room for one more questionable plan.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "paper",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "paper"
 						}
 					]
 				},
@@ -3970,37 +3910,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "49cfb9d4ab0b88814578c127",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "49cfb9d4ab0b88814578c127",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "3dc3289e1df36b0e2ab90630",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "kmptk68shmkkgcm0f05jblls"
-											}
-										]
-									}
+								"uid": "3dc3289e1df36b0e2ab90630",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "kmptk68shmkkgcm0f05jblls"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4031,39 +3967,35 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "0dd6e6b33c290015dc4ab911",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "0dd6e6b33c290015dc4ab911",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "4c7c06cb3f2312f4d088f685",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "nmti3cz4jf1q6p25qg5tjmt6"
-											}
-										]
-									}
+								"uid": "4c7c06cb3f2312f4d088f685",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "nmti3cz4jf1q6p25qg5tjmt6"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4094,37 +4026,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "c2716be4a42542dd641237bf",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "c2716be4a42542dd641237bf",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "3807902f3466bd1ef72886cc",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "f1rloiyod1fsbztwu7bbcslr"
-											}
-										]
-									}
+								"uid": "3807902f3466bd1ef72886cc",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "f1rloiyod1fsbztwu7bbcslr"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4154,25 +4082,23 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "7e6526b1fd99fe01d33f78fb",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "inventory",
-													"spaceUid": "ng1z600etliyugp5d98dfioq",
-													"owner": "interaction-target"
-												},
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "7e6526b1fd99fe01d33f78fb",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "inventory",
+												"spaceUid": "ng1z600etliyugp5d98dfioq",
+												"owner": "interaction-target"
+											},
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4184,27 +4110,24 @@
 					"lines": [
 						{
 							"uid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3",
+							"title": "Visit the Ghost Inn",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "space",
+										"space": {
+											"type": "inventory",
+											"spaceUid": "ng1z600etliyugp5d98dfioq"
+										}
+									}
+								]
+							},
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "svdp9jh1bebxypwt1zty9447",
-							"line": {
-								"uid": "ivix8p26gkmr10409mce6m5o",
-								"title": "Visit the Ghost Inn",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "inventory",
-												"spaceUid": "ng1z600etliyugp5d98dfioq"
-											}
-										}
-									]
-								}
-							}
+							"artwork": "svdp9jh1bebxypwt1zty9447"
 						}
 					]
 				},
@@ -4231,24 +4154,22 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "2eb1fe74ed042caaedf42cec",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "space",
-													"spaceUid": "jachymov-opening"
-												},
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "2eb1fe74ed042caaedf42cec",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											},
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4260,27 +4181,24 @@
 					"lines": [
 						{
 							"uid": "7ef5626c-476c-4696-96ed-28a649911a2e",
+							"title": "Return home",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "space",
+										"space": {
+											"type": "space",
+											"spaceUid": "jachymov-opening"
+										}
+									}
+								]
+							},
 							"runtimeMs": 0,
 							"default": true,
 							"ui": "default",
-							"artwork": "f6we97er19p92doqfom7j3ao",
-							"line": {
-								"uid": "cj0t9qe7npl4x4g3rijz2j7w",
-								"title": "Return home",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										}
-									]
-								}
-							}
+							"artwork": "f6we97er19p92doqfom7j3ao"
 						}
 					]
 				},
@@ -4308,39 +4226,35 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "37d3cc8cca5fd5d74a36b423",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "37d3cc8cca5fd5d74a36b423",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "16d530a0f6a76ee2de39c6b5",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "yeiapq3xzvi13mid2c1tl0ce"
-											}
-										]
-									}
+								"uid": "16d530a0f6a76ee2de39c6b5",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "yeiapq3xzvi13mid2c1tl0ce"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4385,85 +4299,81 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "1a68582605b9ef566e0ce534",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "1a68582605b9ef566e0ce534",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "9818c2a663b881025e59adb3",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "roll-set",
-										"sets": [
-											{
-												"type": "sequence",
-												"outcome": [
-													{
-														"type": "item",
-														"placement": "drop",
-														"subject": "item",
-														"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-														"quantity": {
-															"min": 2,
-															"max": 2
-														}
-													},
-													{
-														"type": "item",
-														"placement": "drop",
-														"subject": "item",
-														"itemUid": "ow8akld4d75sswi5wgkbcl25",
-														"quantity": {
-															"min": 1,
-															"max": 1
-														}
+								"uid": "9818c2a663b881025e59adb3",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "roll-set",
+									"sets": [
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "item",
+													"placement": "drop",
+													"subject": "item",
+													"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+													"quantity": {
+														"min": 2,
+														"max": 2
 													}
-												],
-												"weight": 1
-											},
-											{
-												"type": "sequence",
-												"outcome": [
-													{
-														"type": "item",
-														"placement": "drop",
-														"subject": "item",
-														"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-														"quantity": {
-															"min": 2,
-															"max": 2
-														}
-													},
-													{
-														"type": "item",
-														"placement": "drop",
-														"subject": "item",
-														"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-														"quantity": {
-															"min": 1,
-															"max": 1
-														}
+												},
+												{
+													"type": "item",
+													"placement": "drop",
+													"subject": "item",
+													"itemUid": "ow8akld4d75sswi5wgkbcl25",
+													"quantity": {
+														"min": 1,
+														"max": 1
 													}
-												],
-												"weight": 1
-											}
-										]
-									}
+												}
+											],
+											"weight": 1
+										},
+										{
+											"type": "sequence",
+											"outcome": [
+												{
+													"type": "item",
+													"placement": "drop",
+													"subject": "item",
+													"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+													"quantity": {
+														"min": 2,
+														"max": 2
+													}
+												},
+												{
+													"type": "item",
+													"placement": "drop",
+													"subject": "item",
+													"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+													"quantity": {
+														"min": 1,
+														"max": 1
+													}
+												}
+											],
+											"weight": 1
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4494,37 +4404,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "166c6680b636249889c7f293",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "166c6680b636249889c7f293",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "be52622409be2eaf502a0731",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "lypnthu2englrpiffxrq97zw"
-											}
-										]
-									}
+								"uid": "be52622409be2eaf502a0731",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "lypnthu2englrpiffxrq97zw"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4549,6 +4455,59 @@
 					"lines": [
 						{
 							"uid": "b80e8947-e692-41d8-a541-fdda380dc61a",
+							"title": "Prepare a Healing Kit",
+							"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "medicine-jar"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "cotton-fabric"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "healing-kit",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "healing-unlocked",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": false,
 							"ui": "default",
@@ -4565,105 +4524,46 @@
 							],
 							"artwork": "healing-kit",
 							"visible": "4eb9a1bc-5121-5053-920c-0b8ec0372f2a",
-							"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba",
-							"line": {
-								"uid": "healing-pack-kit",
-								"title": "Prepare a Healing Kit",
-								"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "medicine-jar"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									},
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "cotton-fabric"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "healing-kit",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "healing-unlocked",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba"
 						},
 						{
 							"uid": "11eaf4bb-8ce1-47b1-8a21-96759a429933",
+							"title": "Cure the bear",
+							"description": "Patch him up. Those stitches have seen enough.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "healing-kit"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "healing-complete",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 1000,
 							"default": false,
 							"ui": "default",
 							"artwork": "teddy-bear",
-							"available": "ac3e98f3-7076-5070-bb88-74e03904af52",
-							"line": {
-								"uid": "line-start",
-								"title": "Cure the bear",
-								"description": "Patch him up. Those stitches have seen enough.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "healing-kit"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "healing-complete",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "ac3e98f3-7076-5070-bb88-74e03904af52"
 						}
 					]
 				},
@@ -4845,37 +4745,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "13aa689a510a6774bc64770d",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "13aa689a510a6774bc64770d",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "1df2ce5e25b46a2cdb8c05a2",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "qnq9ozf02kcos7yx12kuue6z"
-											}
-										]
-									}
+								"uid": "1df2ce5e25b46a2cdb8c05a2",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -4900,31 +4796,28 @@
 					"lines": [
 						{
 							"uid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331",
+							"title": "Politely ask a tree for wood",
+							"description": "Three seconds of forestry. The tree would like a word.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "wood",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "wood",
-							"line": {
-								"uid": "demo-lumber-supply",
-								"title": "Politely ask a tree for wood",
-								"description": "Three seconds of forestry. The tree would like a word.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "wood",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "wood"
 						}
 					]
 				},
@@ -4974,31 +4867,28 @@
 					"lines": [
 						{
 							"uid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7",
+							"title": "Gather two logs",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										}
+									}
+								]
+							},
 							"runtimeMs": 2500,
 							"default": true,
 							"ui": "default",
 							"artwork": "hzgy418nxmqmapwtgw8yfit9",
-							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef",
-							"line": {
-								"uid": "d083mnds79opl7qxf3jb92z5",
-								"title": "Gather two logs",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										}
-									]
-								}
-							}
+							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
 						}
 					]
 				},
@@ -5100,37 +4990,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "35525a3674fbff1e15d4bd4c",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "35525a3674fbff1e15d4bd4c",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "aac95d83b7948eecfd8a1e98",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "tep897ki7dxw393zs4ad55f2"
-											}
-										]
-									}
+								"uid": "aac95d83b7948eecfd8a1e98",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "tep897ki7dxw393zs4ad55f2"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5174,43 +5060,39 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "9499240b9a3ca9afe6918278",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "9499240b9a3ca9afe6918278",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "8855ceb48172d1ce8672fc64",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "ash",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "8855ceb48172d1ce8672fc64",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "ash",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5236,31 +5118,28 @@
 					"lines": [
 						{
 							"uid": "414db96f-d5df-4832-bbbb-ce858683a131",
+							"title": "Collect beeswax",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ow8akld4d75sswi5wgkbcl25",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
 							"artwork": "z1pya02t17lubxl4q8uvdjca",
-							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25",
-							"line": {
-								"uid": "ixkoll4gvdwmccpilib69hkz",
-								"title": "Collect beeswax",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ow8akld4d75sswi5wgkbcl25",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
 						}
 					]
 				},
@@ -5332,37 +5211,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "2b4516a3e2c85150d215c608",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "2b4516a3e2c85150d215c608",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "a2466ac84d6e483d3c04e2e3",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "puppy-with-fawn"
-											}
-										]
-									}
+								"uid": "a2466ac84d6e483d3c04e2e3",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "puppy-with-fawn"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5393,37 +5268,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "82a0845c3d29c3d8c9e0c0c1",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "82a0845c3d29c3d8c9e0c0c1",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "cf3c769b33edc675c3d5cbb7",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "ryajbc1rounp4t93arnnljo3"
-											}
-										]
-									}
+								"uid": "cf3c769b33edc675c3d5cbb7",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "ryajbc1rounp4t93arnnljo3"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5438,47 +5309,43 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "5cf99df2f8b9fe588c799137",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "5cf99df2f8b9fe588c799137",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "b392af9b85a911331dd2f1a0",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "b392af9b85a911331dd2f1a0",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5489,18 +5356,16 @@
 					"intervalMs": 8000,
 					"lines": [
 						{
-							"line": {
-								"uid": "t8lp4q6baa1lwv963wkrf2rg",
-								"title": "Look for a comfortable bed",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									]
-								}
+							"uid": "t8lp4q6baa1lwv963wkrf2rg",
+							"title": "Look for a comfortable bed",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "move"
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -5558,37 +5423,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "df6c12605f413c9b705bd4c8",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "df6c12605f413c9b705bd4c8",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "bf9062f34ee7cb168378dda5",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "sn4ym5arwf19ujn6vm2bv842"
-											}
-										]
-									}
+								"uid": "bf9062f34ee7cb168378dda5",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5631,38 +5492,36 @@
 					"durationMs": 3000,
 					"lines": [
 						{
-							"line": {
-								"uid": "fm7nh3vi6p8cxuw52mxwzftm",
-								"title": "Burn out",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "m2vyde4ms688cb0nht5fse6p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
+							"uid": "fm7nh3vi6p8cxuw52mxwzftm",
+							"title": "Burn out",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "m2vyde4ms688cb0nht5fse6p",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -5686,38 +5545,36 @@
 					"durationMs": 18000,
 					"lines": [
 						{
-							"line": {
-								"uid": "b83f32b9pa1e90lwmrgvrdin",
-								"title": "Escape the lonely bed",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qnq9ozf02kcos7yx12kuue6z",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
+							"uid": "b83f32b9pa1e90lwmrgvrdin",
+							"title": "Escape the lonely bed",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -5747,43 +5604,39 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "2d2bbd20fb068fce1cfbe75a",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "2d2bbd20fb068fce1cfbe75a",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "ff0a069dbe9bbbd337f785f1",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												}
+								"uid": "ff0a069dbe9bbbd337f785f1",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+											"quantity": {
+												"min": 2,
+												"max": 2
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5813,47 +5666,43 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "1eacf2f87574b142a6fe17bd",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "1eacf2f87574b142a6fe17bd",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "1d21c724c5100dfd96988d65",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "trimmed-dirty-brush"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "dirty-scissors",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "1d21c724c5100dfd96988d65",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "trimmed-dirty-brush"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "dirty-scissors",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -5918,31 +5767,28 @@
 					"lines": [
 						{
 							"uid": "4e904418-b1c7-476e-845f-529c8c4ead68",
+							"title": "Find a rock with ambition",
+							"description": "A determined stone. Ready for its next career.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "stone",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 4000,
 							"default": true,
 							"ui": "default",
-							"artwork": "stone",
-							"line": {
-								"uid": "demo-stone-supply",
-								"title": "Find a rock with ambition",
-								"description": "A determined stone. Ready for its next career.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "stone",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "stone"
 						}
 					]
 				},
@@ -5964,49 +5810,47 @@
 					"durationMs": 2000,
 					"lines": [
 						{
-							"line": {
-								"uid": "vmfd704jvuyc8opclp9sauvg",
-								"title": "Finish tearing the pillow",
-								"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qbv2klas87hu7auweh5evbf9",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ywkzczx3u03bbd0epskakt1n",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ldepd31bi8694p7z05oawntb",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
+							"uid": "vmfd704jvuyc8opclp9sauvg",
+							"title": "Finish tearing the pillow",
+							"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "qbv2klas87hu7auweh5evbf9",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										}
-									]
-								}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ywkzczx3u03bbd0epskakt1n",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "ldepd31bi8694p7z05oawntb",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -6090,39 +5934,35 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "a891004081e714457bdb0ca9",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "a891004081e714457bdb0ca9",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "520eaa4f27f48b3ab8a1b634",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "bkfdzuejije3s3w2zebli81g"
-											}
-										]
-									}
+								"uid": "520eaa4f27f48b3ab8a1b634",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "bkfdzuejije3s3w2zebli81g"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6148,44 +5988,41 @@
 					"lines": [
 						{
 							"uid": "16daaf17-c3c1-445b-bc13-b5e8026a1322",
+							"title": "Spin four balls of yarn",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro",
+										"quantity": {
+											"min": 4,
+											"max": 4
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
-							"available": "984fcfc7-41db-520d-a12b-2f94d364580c",
-							"line": {
-								"uid": "wbjdy44vmzpsghs5dcm7u5i9",
-								"title": "Spin four balls of yarn",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qo5hsoqmfmud38gjgqnproro",
-											"quantity": {
-												"min": 4,
-												"max": 4
-											}
-										}
-									]
-								}
-							}
+							"available": "984fcfc7-41db-520d-a12b-2f94d364580c"
 						}
 					]
 				},
@@ -6246,47 +6083,43 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "f6b5a2bf2fc40102dbc9c3e6",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "f6b5a2bf2fc40102dbc9c3e6",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "932cfed374418fa05c3055f4",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "well-with-water-bucket"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "empty-bucket",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "932cfed374418fa05c3055f4",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "well-with-water-bucket"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "empty-bucket",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6312,44 +6145,41 @@
 					"lines": [
 						{
 							"uid": "1b233525-3ff2-441c-ba07-2efef347662e",
+							"title": "Spin two balls of yarn",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										}
+									}
+								]
+							},
 							"runtimeMs": 5000,
 							"default": true,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
-							"available": "6007fb56-75f5-5855-abfd-8b60421a265d",
-							"line": {
-								"uid": "x088ju52r0yxtwaii8xb060o",
-								"title": "Spin two balls of yarn",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qo5hsoqmfmud38gjgqnproro",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										}
-									]
-								}
-							}
+							"available": "6007fb56-75f5-5855-abfd-8b60421a265d"
 						}
 					]
 				},
@@ -6430,109 +6260,103 @@
 					"lines": [
 						{
 							"uid": "864e162a-687c-41b3-b48c-9fbf084e942a",
+							"title": "A respectable excuse to chop trees",
+							"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "paper"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "wood"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "lumber-plan",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 3000,
 							"default": true,
 							"ui": "default",
-							"artwork": "lumber-camp",
-							"line": {
-								"uid": "production-lumber-plan",
-								"title": "A respectable excuse to chop trees",
-								"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "paper"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									},
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "wood"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "lumber-plan",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "lumber-camp"
 						},
 						{
 							"uid": "17766481-6acb-4fda-bfa0-28d71affe8a1",
+							"title": "Give that rock a day job",
+							"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "paper"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								},
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "stone"
+										},
+										"distance": "far"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "stone-plan",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 4000,
 							"default": false,
 							"ui": "default",
-							"artwork": "stonemason-camp",
-							"line": {
-								"uid": "production-stone-plan",
-								"title": "Give that rock a day job",
-								"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "paper"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									},
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "stone"
-											},
-											"distance": "far"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "stone-plan",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"artwork": "stonemason-camp"
 						}
 					]
 				},
@@ -6588,37 +6412,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "1d7ad6d15c50e61e08ac3e3a",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "1d7ad6d15c50e61e08ac3e3a",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "3b14ecb2f45ae6e4a1965194",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "cmuyqd2cceboajekqutu9t2c"
-											}
-										]
-									}
+								"uid": "3b14ecb2f45ae6e4a1965194",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "cmuyqd2cceboajekqutu9t2c"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6633,47 +6453,43 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "66001eb642ae1504362e2c6f",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "66001eb642ae1504362e2c6f",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "8c483e808284df221a3d8c5f",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
-											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "item",
-												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												}
+								"uid": "8c483e808284df221a3d8c5f",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "item",
+											"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+											"quantity": {
+												"min": 1,
+												"max": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6722,37 +6538,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "08a1570c003898d9586ef6e1",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "08a1570c003898d9586ef6e1",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "42aa1e772de372c924db4c1e",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "ur4yte8at9kw8gvn6mnl7yvw"
-											}
-										]
-									}
+								"uid": "42aa1e772de372c924db4c1e",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "ur4yte8at9kw8gvn6mnl7yvw"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6797,39 +6609,35 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "2acaead946904b73c03ce1b6",
-									"title": "Drop dragged Self",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"subject": "self"
-											}
-										]
-									}
+								"uid": "2acaead946904b73c03ce1b6",
+								"title": "Drop dragged Self",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"subject": "self"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "cd70f78a7e7f60d76955d1ef",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "r71h9hunog2bxw9yh1frfmcd"
-											}
-										]
-									}
+								"uid": "cd70f78a7e7f60d76955d1ef",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "r71h9hunog2bxw9yh1frfmcd"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6860,37 +6668,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "6ffeafca7d06fe460650b298",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "6ffeafca7d06fe460650b298",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "426d2d1066138e78d3cfb0b6",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "n31j5lvwmiwct63x5ce2c54n"
-											}
-										]
-									}
+								"uid": "426d2d1066138e78d3cfb0b6",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "n31j5lvwmiwct63x5ce2c54n"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -6943,30 +6747,27 @@
 					"lines": [
 						{
 							"uid": "932c6cbf-076d-4138-b640-05cd41bb317c",
+							"title": "Gather wood",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "vx30zo9tn3xq258f2ota02m2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 700,
 							"default": true,
 							"ui": "default",
-							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
-							"line": {
-								"uid": "llk2h1knmv8odxp90rps73v8",
-								"title": "Gather wood",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "vx30zo9tn3xq258f2ota02m2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
 						}
 					]
 				},
@@ -7033,37 +6834,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "f56512937d3f729173d10bb7",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "f56512937d3f729173d10bb7",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "39a937fef0950d9f03330cf9",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "aegjbjttr0h2gylp6l52lowu"
-											}
-										]
-									}
+								"uid": "39a937fef0950d9f03330cf9",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "aegjbjttr0h2gylp6l52lowu"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7078,37 +6875,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "ddc3f3d384b586086c91d05e",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "ddc3f3d384b586086c91d05e",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "a3a5b6b17095b4a7a6b80005",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "g18kbci7lcixpzoe42rmczxf"
-											}
-										]
-									}
+								"uid": "a3a5b6b17095b4a7a6b80005",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "g18kbci7lcixpzoe42rmczxf"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7133,30 +6926,27 @@
 					"lines": [
 						{
 							"uid": "fe06032b-f032-4af6-9589-4462a972fd5a",
+							"title": "Gather stone",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "hw8np1ssdcbeotg4d2adm06a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 700,
 							"default": true,
 							"ui": "default",
-							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549",
-							"line": {
-								"uid": "f67reaqqidieoo462ky5iemd",
-								"title": "Gather stone",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "hw8np1ssdcbeotg4d2adm06a",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549"
 						}
 					]
 				},
@@ -7223,37 +7013,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "4e1ac92cb84ee0207c526311",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "4e1ac92cb84ee0207c526311",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "72a8a6a031a3ee3aaabf0f0c",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
-											}
-										]
-									}
+								"uid": "72a8a6a031a3ee3aaabf0f0c",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7278,40 +7064,37 @@
 					"lines": [
 						{
 							"uid": "178bfe48-2683-44ef-a8c8-145e519d9b01",
+							"title": "Explore the silver seam",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "dsxhi03t9worja0cneczpf29",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "hj6quq65z4hqngyciqowyt7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 1200,
 							"default": true,
 							"ui": "default",
-							"available": "834d9956-68ce-5021-b734-b28ce04586d0",
-							"line": {
-								"uid": "oss1d6ya6hp0guxvox7nxlth",
-								"title": "Explore the silver seam",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "dsxhi03t9worja0cneczpf29",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "hj6quq65z4hqngyciqowyt7g",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "834d9956-68ce-5021-b734-b28ce04586d0"
 						}
 					]
 				},
@@ -7390,37 +7173,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "d882bec6e677c221123b93c8",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "d882bec6e677c221123b93c8",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "243b71f4ebaccf1ada851938",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "sr2x2xttp2e9wbxkodwsn957"
-											}
-										]
-									}
+								"uid": "243b71f4ebaccf1ada851938",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7450,55 +7229,51 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "614701cb8e33ad01e3bc515a",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "614701cb8e33ad01e3bc515a",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "f42a567d24a5e7b09b79ece9",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "vuwo8nhlf0z53nofbd8usxmi"
+								"uid": "f42a567d24a5e7b09b79ece9",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "vuwo8nhlf0z53nofbd8usxmi"
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
 											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "space",
-													"spaceUid": "jachymov-opening"
-												},
-												"subject": "item",
-												"itemUid": "tmh5e9x414mts48wb9xbt29u",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"position": {
-													"x": 3,
-													"y": 1
-												}
+											"subject": "item",
+											"itemUid": "tmh5e9x414mts48wb9xbt29u",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 3,
+												"y": 1
 											}
-										]
-									}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7523,30 +7298,27 @@
 					"lines": [
 						{
 							"uid": "61bbceda-98c2-461c-a84b-31e97222aaaa",
+							"title": "Mine silver ore",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "dsxhi03t9worja0cneczpf29",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 1500,
 							"default": true,
 							"ui": "default",
-							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
-							"line": {
-								"uid": "ju80c5zcsfl2ojfa67li8pwb",
-								"title": "Mine silver ore",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "dsxhi03t9worja0cneczpf29",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
 						}
 					]
 				},
@@ -7604,69 +7376,65 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "d73c58988eecb3afbbd7f049",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "d73c58988eecb3afbbd7f049",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "bb755fa100b4fbd47f50708a",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "space",
-													"spaceUid": "jachymov-opening"
-												},
-												"subject": "item",
-												"itemUid": "b3jjfitl405m7l1wtwoxju4t",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"position": {
-													"x": 3,
-													"y": 2
-												}
+								"uid": "bb755fa100b4fbd47f50708a",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
 											},
-											{
-												"type": "item",
-												"placement": "drop",
-												"destination": {
-													"type": "space",
-													"spaceUid": "jachymov-opening"
-												},
-												"subject": "item",
-												"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"position": {
-													"x": 4,
-													"y": 2
-												}
+											"subject": "item",
+											"itemUid": "b3jjfitl405m7l1wtwoxju4t",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 3,
+												"y": 2
 											}
-										]
-									}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "jachymov-opening"
+											},
+											"subject": "item",
+											"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 4,
+												"y": 2
+											}
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7717,43 +7485,40 @@
 					"lines": [
 						{
 							"uid": "c3d536d9-ddaf-4032-a0d4-11786727df04",
+							"title": "Smelt silver",
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "dsxhi03t9worja0cneczpf29"
+										},
+										"distance": "any"
+									},
+									"mode": "consume",
+									"quantity": 1
+								}
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "item",
+										"placement": "drop",
+										"subject": "item",
+										"itemUid": "inid28dy9jvxhabt910clc03",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										}
+									}
+								]
+							},
 							"runtimeMs": 1600,
 							"default": true,
 							"ui": "default",
-							"available": "e7efa191-a2be-5133-85db-789386b071ef",
-							"line": {
-								"uid": "aet9s4v98ikifb5nw5iox2i0",
-								"title": "Smelt silver",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "dsxhi03t9worja0cneczpf29"
-											},
-											"distance": "any"
-										},
-										"mode": "consume",
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "inid28dy9jvxhabt910clc03",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								}
-							}
+							"available": "e7efa191-a2be-5133-85db-789386b071ef"
 						}
 					]
 				},
@@ -7884,37 +7649,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "8bd336e7929f7b3c918cac0e",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "8bd336e7929f7b3c918cac0e",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "32df029a831a6d0cb8fb8ff3",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "y7ewsb47rx0i4xjqd826oocw"
-											}
-										]
-									}
+								"uid": "32df029a831a6d0cb8fb8ff3",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -7983,37 +7744,33 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "bf0fcf088d07991f6ae01271",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "bf0fcf088d07991f6ae01271",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "85ea3d1959baa43b0fe3bc18",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "replace",
-												"itemUid": "d0r61m5nhqt4g4zgna2xww18"
-											}
-										]
-									}
+								"uid": "85ea3d1959baa43b0fe3bc18",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -8050,72 +7807,70 @@
 					"durationMs": 4500,
 					"lines": [
 						{
-							"line": {
-								"uid": "vzyc7mphzup1bl84r3u999qh",
-								"title": "Land on the far shore",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
+							"uid": "vzyc7mphzup1bl84r3u999qh",
+							"title": "Land on the far shore",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"destination": {
+											"type": "space",
+											"spaceUid": "jachymov-opening"
 										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
-											"subject": "item",
-											"itemUid": "mdknfes2en5a2ajatbfs8atz",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"position": {
-												"x": 4,
-												"y": 1
-											}
+										"subject": "item",
+										"itemUid": "mdknfes2en5a2ajatbfs8atz",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
-											"subject": "item",
-											"itemUid": "p33k2uyh7x18nnc9z876ofys",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"position": {
-												"x": 5,
-												"y": 0
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
-											"subject": "item",
-											"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"position": {
-												"x": 4,
-												"y": 0
-											}
+										"position": {
+											"x": 4,
+											"y": 1
 										}
-									]
-								}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"destination": {
+											"type": "space",
+											"spaceUid": "jachymov-opening"
+										},
+										"subject": "item",
+										"itemUid": "p33k2uyh7x18nnc9z876ofys",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"position": {
+											"x": 5,
+											"y": 0
+										}
+									},
+									{
+										"type": "item",
+										"placement": "drop",
+										"destination": {
+											"type": "space",
+											"spaceUid": "jachymov-opening"
+										},
+										"subject": "item",
+										"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"position": {
+											"x": 4,
+											"y": 0
+										}
+									}
+								]
 							},
 							"weight": 1
 						}
@@ -8170,38 +7925,34 @@
 						},
 						"dragged": [
 							{
-								"line": {
-									"uid": "e3f70ec361624fe846dd0687",
-									"title": "Remove dragged Item",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										]
-									}
+								"uid": "e3f70ec361624fe846dd0687",
+								"title": "Remove dragged Item",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "remove"
+										}
+									]
 								},
 								"weight": 1
 							}
 						],
 						"receiver": [
 							{
-								"line": {
-									"uid": "13bfb99eab3837a770992330",
-									"title": "Apply/Receive target result",
-									"input": [],
-									"outcome": {
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "space-reset",
-												"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
-												"targetSpaceUid": "jachymov-opening"
-											}
-										]
-									}
+								"uid": "13bfb99eab3837a770992330",
+								"title": "Apply/Receive target result",
+								"input": [],
+								"outcome": {
+									"type": "sequence",
+									"outcome": [
+										{
+											"type": "space-reset",
+											"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
+											"targetSpaceUid": "jachymov-opening"
+										}
+									]
 								},
 								"weight": 1
 							}
@@ -8328,7 +8079,7 @@
 				{
 					"target": {
 						"type": "line",
-						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"lineUid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
 						"field": "title"
 					},
 					"value": "Take a breather",
@@ -8337,7 +8088,7 @@
 				{
 					"target": {
 						"type": "line",
-						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"lineUid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
 						"field": "description"
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",
@@ -8395,7 +8146,7 @@
 				{
 					"target": {
 						"type": "line",
-						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"lineUid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
 						"field": "title"
 					},
 					"value": "Take a breather",
@@ -8404,7 +8155,7 @@
 				{
 					"target": {
 						"type": "line",
-						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87:production:4d950e2e-44c0-518d-914c-61aa8f6452a3",
+						"lineUid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
 						"field": "description"
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",

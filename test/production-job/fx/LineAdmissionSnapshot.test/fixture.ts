@@ -28,8 +28,8 @@ export const definition = ItemSchema.parse({
 		maxQueueSize: 3,
 		lines: [
 			{
+				...line,
 				uid: "line",
-				line: line,
 				runtimeMs: 0,
 				default: true,
 				ui: "default",
@@ -121,15 +121,15 @@ export const identityRuntimeFn = () => {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...firstLine,
 					uid: "line",
-					line: firstLine,
 					runtimeMs: 0,
 					default: true,
 					ui: "default",
 				},
 				{
+					...firstLine,
 					uid: "line",
-					line: firstLine,
 					runtimeMs: 0,
 					default: true,
 					ui: "default",

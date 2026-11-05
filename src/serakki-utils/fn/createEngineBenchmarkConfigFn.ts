@@ -50,7 +50,7 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
 			const courier = structuredClone(template.items["stress:courier:0"]);
-			for (const { line } of courier.production?.lines ?? [])
+			for (const line of courier.production?.lines ?? [])
 				for (const set of readOutcomeSetsFn(line.outcome))
 					for (const roll of readOutcomeRollsFn(set))
 						for (const outcome of roll.outcome)
@@ -127,7 +127,7 @@ export const createEngineBenchmarkConfigFn = (
 			...template,
 			meta: {
 				...template.meta,
-				board: {
+				defaultSpaceSize: {
 					width: 17,
 					height: 15,
 				},

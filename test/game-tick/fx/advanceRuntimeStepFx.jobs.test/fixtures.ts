@@ -16,7 +16,7 @@ export const config = GameConfigSchema.parse({
 	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
-		board: {
+		defaultSpaceSize: {
 			width: 15,
 			height: 10,
 		},
@@ -29,11 +29,9 @@ export const config = GameConfigSchema.parse({
 				maxQueueSize: 2,
 				lines: [
 					{
-						uid: workshop.production!.lines[0]!.line.uid,
-						line: {
-							...workshop.production!.lines[0]!.line,
-							input: [],
-						},
+						...workshop.production!.lines[0]!,
+						input: [],
+						uid: workshop.production!.lines[0]!.uid,
 						runtimeMs: 500000,
 						default: false,
 						ui: "default",

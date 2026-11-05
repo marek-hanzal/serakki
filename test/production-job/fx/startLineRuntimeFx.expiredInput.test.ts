@@ -35,16 +35,15 @@ it.each([
 						...owner.production!,
 						lines: owner.production!.lines.map((production) => ({
 							...production,
-							line: {
-								...owner.production!.lines[0].line,
-								input: [
+							...owner.production!.lines[0],
+							input: [
 									{
-										...owner.production!.lines[0].line.input[0],
+										...owner.production!.lines[0].input[0],
 										mode,
 										quantity: 2,
 									},
 								],
-							},
+							uid: production.uid,
 						})),
 					},
 				},

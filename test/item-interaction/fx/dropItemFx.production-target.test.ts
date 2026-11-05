@@ -40,29 +40,27 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:fe280111f340a5fd15656924:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:fe280111f340a5fd15656924:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},

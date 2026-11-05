@@ -19,17 +19,15 @@ it("does not age a Clock created by a job completion until the next simulation b
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "a",
+						outcome: createOutput([
+							{
+								itemUid: "clock",
+							},
+						]),
+					}),
 					uid: "a",
-					line: {
-						...createLine({
-							uid: "a",
-							outcome: createOutput([
-								{
-									itemUid: "clock",
-								},
-							]),
-						}),
-					},
 					runtimeMs: 100,
 					default: true,
 					ui: "default",
@@ -69,12 +67,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			maxQueueSize: 2,
 			lines: [
 				{
+					...createLine({
+						uid: "manual",
+					}),
 					uid: "manual",
-					line: {
-						...createLine({
-							uid: "manual",
-						}),
-					},
 					runtimeMs: 700,
 					default: false,
 					ui: "default",
@@ -85,7 +81,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			intervalMs: 500,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "automatic",
 					}),
 					weight: 1,

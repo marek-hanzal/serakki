@@ -85,38 +85,36 @@ describe("held item drop", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
+						uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: {
 								type: "roll-set",
-								sets: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "move",
-														},
-													],
-												},
-											],
-										},
-									],
-								}.sets.map((set) => ({
-									...set,
-									roll: [
-										...set.roll,
-									],
-								})),
-							}),
-						},
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "move",
+													},
+												],
+											},
+										],
+									},
+								],
+							}.sets.map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],

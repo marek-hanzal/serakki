@@ -51,11 +51,9 @@ const blueprintItem = ({
 			lines: [
 				{
 					uid: lineUid,
-					line: {
-						uid: lineUid,
-						title: lineUid,
-						description: lineUid,
-						input: reserveTool
+					title: lineUid,
+					description: lineUid,
+					input: reserveTool
 							? [
 									{
 										type: "materials" as const,
@@ -72,8 +70,7 @@ const blueprintItem = ({
 									},
 								]
 							: [],
-						outcome,
-					},
+					outcome,
 					runtimeMs: 200,
 					default: false,
 					ui: "default",
@@ -156,7 +153,7 @@ export const blueprintConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:blueprint-completion",
 		title: "Blueprint completion",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},

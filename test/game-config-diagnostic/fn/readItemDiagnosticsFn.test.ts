@@ -189,18 +189,15 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			maxQueueSize: 1,
 			lines: [
 				...rows.map((row, index) => ({
+					...lines[index],
 					uid: `use:${row.uid}`,
-					line: lines[index],
 					available: row.available,
 					runtimeMs: 1000,
 					visible: "balance",
 				})),
 				{
+					...lines[0],
 					uid: "second-use",
-					line: {
-						...lines[0],
-						uid: "paid-second",
-					},
 					available: "balance",
 					runtimeMs: 2000,
 				},
@@ -240,7 +237,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
 	expect(paid?.sources.map(({ path }) => path)).toContain(
-		"/items/forge/production/lines/0/line/input/0",
+		"/items/forge/production/lines/0/input/0",
 	);
 	expect(paid?.sources.map(({ path }) => path)).toContain(
 		"/items/forge/conditions/2/root/children/0/children/0",
@@ -278,7 +275,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 						conditionUid: "balance",
 						lines: [
 							{
-								line: lines[0],
+								...lines[0],
 								available: "balance",
 								weight: 1,
 							},

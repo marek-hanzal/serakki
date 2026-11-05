@@ -42,35 +42,33 @@ it("returns locally admitted deliveries after their transported owner is erased 
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	type: "space",
-																	spaceUid: "room-7",
-																},
+								uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-7",
 															},
-														],
-													},
-												],
-											},
-										],
-									},
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},

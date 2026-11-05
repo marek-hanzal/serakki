@@ -42,7 +42,7 @@ export const readGameDiagnosticRuntimeFn = ({
 						type: "production",
 						uid,
 					}) === job.executionUid,
-			)?.line.uid,
+			)?.uid,
 			executionUid: job.executionUid,
 			owner: readOwnerFn(job.ownerItemId),
 			durationMs: job.durationMs,

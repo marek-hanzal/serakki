@@ -1,7 +1,7 @@
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 
-/** Timer bodies are stored one level below their selection metadata. */
+/** Enumerates timer Lines and their gates relative to the authored owner. */
 export const readTimerLineEntriesFn = (owner: {
 	readonly interval?: IntervalSchema.Type;
 	readonly lifetime?: LifetimeSchema.Type;
@@ -12,14 +12,13 @@ export const readTimerLineEntriesFn = (owner: {
 			"lifetime",
 		] as const
 	).flatMap((kind) =>
-		(owner[kind]?.lines ?? []).map(({ line, available }, index) => ({
+		(owner[kind]?.lines ?? []).map((line, index) => ({
 			line,
-			available,
+			available: line.available,
 			path: [
 				kind,
 				"lines",
 				index,
-				"line",
 			] satisfies Array<string | number>,
 		})),
 	);

@@ -15,7 +15,7 @@ const interval = {
 	intervalMs: 100,
 	lines: [
 		{
-			line,
+			...line,
 			weight: 1,
 		},
 	],
@@ -44,10 +44,8 @@ export const loaded = prepareGameConfigFn({
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							line: {
-								...line,
-								uid: "reaction:repeat",
-							},
+							...line,
+							uid: "reaction:repeat",
 							weight: 1,
 						},
 					],
@@ -64,10 +62,8 @@ export const loaded = prepareGameConfigFn({
 						...interval,
 						lines: [
 							{
-								line: {
-									...line,
-									uid: "space:repeat",
-								},
+								...line,
+								uid: "space:repeat",
 								weight: 1,
 							},
 						],

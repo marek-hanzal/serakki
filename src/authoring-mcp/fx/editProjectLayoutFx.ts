@@ -9,13 +9,13 @@ import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx"
 
 /** Patches new-Space default dimensions; spaces retain their independent dimensions. */
 export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
-	board,
+	defaultSpaceSize,
 	notifyProjectChangedFn,
 	project,
 	repository,
 	revision,
 }: {
-	readonly board?: SizeSchema.Type;
+	readonly defaultSpaceSize: SizeSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
@@ -29,11 +29,7 @@ export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
 		);
 	const meta = {
 		...project.config.meta,
-		...(board === undefined
-			? {}
-			: {
-					board,
-				}),
+		defaultSpaceSize,
 	};
 	const commit = yield* commitProjectConfigFx({
 		config: {
@@ -49,6 +45,6 @@ export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
 		"Edited project layout.",
 		`Project ID: ${project.projectId}`,
 		`Revision: ${commit.revision}`,
-		`Board: ${meta.board.width} x ${meta.board.height}`,
+		`Default Space size: ${meta.defaultSpaceSize.width} x ${meta.defaultSpaceSize.height}`,
 	].join("\n");
 });

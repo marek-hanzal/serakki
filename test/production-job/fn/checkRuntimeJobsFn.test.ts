@@ -41,7 +41,7 @@ const job = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> 
 describe("checkRuntimeJobsFn", () => {
 	it("rejects timer buckets in Production work even when their Line definition exists", () => {
 		const terminalLine = {
-			...config.items.forge!.production!.lines[0]!.line,
+			...config.items.forge!.production!.lines[0]!,
 			uid: "line:forge:terminal",
 		};
 		const terminalOwner = {
@@ -52,7 +52,7 @@ describe("checkRuntimeJobsFn", () => {
 					durationMs: 100,
 					lines: [
 						{
-							line: terminalLine,
+							...terminalLine,
 							weight: 1,
 						},
 					],

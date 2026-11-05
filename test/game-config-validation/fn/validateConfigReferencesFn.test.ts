@@ -161,7 +161,7 @@ describe("completed config reference validation", () => {
 			}),
 		};
 		readOutcomeRollsFn(
-			readOutcomeSetsFn(producer.production?.lines[0]?.line.outcome)?.[0],
+			readOutcomeSetsFn(producer.production?.lines[0]?.outcome)?.[0],
 		)[0]?.outcome.push(
 			{
 				type: "playlist",
@@ -188,59 +188,55 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:3185109c54ec656e48b6e923:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "item:missing-interaction-form",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:3185109c54ec656e48b6e923:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "item:missing-interaction-form",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},
@@ -276,7 +272,6 @@ describe("completed config reference validation", () => {
 						"production",
 						"lines",
 						0,
-						"line",
 						"outcome",
 						"sets",
 						0,
@@ -300,7 +295,6 @@ describe("completed config reference validation", () => {
 						"production",
 						"lines",
 						0,
-						"line",
 						"outcome",
 						"sets",
 						0,
@@ -321,7 +315,6 @@ describe("completed config reference validation", () => {
 						0,
 						"receiver",
 						0,
-						"line",
 						"outcome",
 						"sets",
 						0,
@@ -390,7 +383,7 @@ describe("completed config reference validation", () => {
 						},
 					}),
 				].map((line) => ({
-					line,
+					...line,
 					weight: 1,
 				})),
 			},
@@ -398,10 +391,10 @@ describe("completed config reference validation", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:test",
-						line: createLine({
+						...createLine({
 							uid: "line:test:production",
 						}),
+						uid: "line:test",
 						runtimeMs: 0,
 						default: true,
 						ui: "default",
@@ -436,7 +429,6 @@ describe("completed config reference validation", () => {
 						"interval",
 						"lines",
 						0,
-						"line",
 						"outcome",
 						"sets",
 						0,
@@ -456,7 +448,6 @@ describe("completed config reference validation", () => {
 						"interval",
 						"lines",
 						0,
-						"line",
 						"outcome",
 						"sets",
 						0,
@@ -485,19 +476,19 @@ describe("completed config reference validation", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:first",
-						line: createLine({
+						...createLine({
 							uid: "line:first:production",
 						}),
+						uid: "line:first",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
 					},
 					{
-						uid: "line:second",
-						line: createLine({
+						...createLine({
 							uid: "line:second:production",
 						}),
+						uid: "line:second",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -508,9 +499,8 @@ describe("completed config reference validation", () => {
 								title: "First",
 								conditionUid: "condition:daytime",
 								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 1,
+									type: "duration-adjustment",
+									adjustMs: 1,
 								},
 							},
 							{
@@ -530,6 +520,26 @@ describe("completed config reference validation", () => {
 		const result = await compileItems({
 			[producer.uid]: {
 				...producer,
+				counters: [
+					{
+						uid: "energy",
+						title: "Energy",
+						initial: 1,
+						max: 10,
+						influences: [
+							{
+								uid: "influence:absent-bound",
+								title: "Absent bound",
+								conditionUid: "condition:daytime",
+								modifier: {
+									type: "counter-adjustment",
+									bound: "min",
+									adjust: 1,
+								},
+							},
+						],
+					},
+				],
 				reactions: [
 					{
 						uid: "reaction:valid",
@@ -537,7 +547,7 @@ describe("completed config reference validation", () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: createLine({
+								...createLine({
 									uid: "line:first",
 								}),
 								weight: 1,
@@ -550,16 +560,14 @@ describe("completed config reference validation", () => {
 						conditionUid: "condition:missing-reaction",
 						lines: [
 							{
-								line: {
-									...createLine({
-										uid: "line:first",
-									}),
-									uid: "line:first:reaction:missing",
-								},
+								...createLine({
+									uid: "line:first",
+								}),
+								uid: "line:first:reaction:missing",
 								weight: 2,
 							},
 							{
-								line: createLine({
+								...createLine({
 									uid: "line:reaction-second",
 								}),
 								available: "condition:missing-candidate",
@@ -604,13 +612,12 @@ describe("completed config reference validation", () => {
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-				referenceId: "influence:first",
+				referenceId: "influence:absent-bound",
 				path: [
 					"items",
 					producer.uid,
-					"production",
-					"lines",
-					1,
+					"counters",
+					0,
 					"influences",
 					0,
 				],
@@ -696,51 +703,49 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
+						uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: {
 								type: "roll-set",
-								sets: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											available: "condition:missing-interaction-set",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-															available:
-																"condition:missing-interaction-leaf",
-														},
-													],
-												},
-											],
-										},
-									],
-								}.sets.map((set) => ({
-									...set,
-									roll: [
-										...set.roll,
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								})),
-							}),
-						},
+								sets: [
+									{
+										type: "roll",
+										available: "condition:missing-interaction-set",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														available:
+															"condition:missing-interaction-leaf",
+													},
+												],
+											},
+										],
+									},
+								],
+							}.sets.map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
@@ -758,7 +763,6 @@ describe("completed config reference validation", () => {
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -778,7 +782,6 @@ describe("completed config reference validation", () => {
 					0,
 					"dragged",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -794,7 +797,6 @@ describe("completed config reference validation", () => {
 					0,
 					"dragged",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,

@@ -1,4 +1,3 @@
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -36,7 +35,6 @@ type Result<Value> =
 	  };
 
 const readUidFn = (value: { readonly uid: string }) => value.uid;
-const readLineUidFn = (value: WeightedLinesSchema.Candidate) => value.line.uid;
 
 /** Only the selected array changes; identity and order checks never normalize peers. */
 const editCollectionFn = <Value>(
@@ -195,7 +193,7 @@ const editDefinitionsFn = (
 							success: false,
 							message: "Interval is absent; configure it before editing its pool.",
 						}
-					: updateFn(interval.lines, op, readLineUidFn, (lines) => ({
+					: updateFn(interval.lines, op, readUidFn, (lines) => ({
 							...item,
 							interval: {
 								...interval,
@@ -215,7 +213,7 @@ const editDefinitionsFn = (
 							success: false,
 							message: "Lifetime is absent; configure it before editing its pool.",
 						}
-					: updateFn(lifetime.lines, op, readLineUidFn, (lines) => ({
+					: updateFn(lifetime.lines, op, readUidFn, (lines) => ({
 							...item,
 							lifetime: {
 								...lifetime,
@@ -336,18 +334,6 @@ const readChangeFn = (
 				section,
 				uids: [
 					uid,
-				],
-			}),
-		)
-		.with(
-			{
-				section: P.union("interval.lines", "lifetime.lines"),
-			},
-			({ operation, section, value }) => ({
-				operation,
-				section,
-				uids: [
-					value.line.uid,
 				],
 			}),
 		)

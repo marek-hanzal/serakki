@@ -44,7 +44,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "main-surface",
 		title: "Main Surface",
-		board: {
+		defaultSpaceSize: {
 			height: 7,
 			width: 11,
 		},

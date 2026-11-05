@@ -67,7 +67,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:reserved-material-lifecycle",
 		title: "Reserved material lifecycle",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 2,
 		},
@@ -89,14 +89,11 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:employer:run",
-						line: {
-							uid: "line:employer:run",
-							title: "Run",
-							description: "Reserve one worker.",
-							input: [
+						title: "Run",
+						description: "Reserve one worker.",
+						input: [
 								reserveInput("producer:worker"),
 							],
-						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
@@ -117,14 +114,11 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:worker:reserve",
-						line: {
-							uid: "line:worker:reserve",
-							title: "Reserve",
-							description: "Reserve one payload.",
-							input: [
+						title: "Reserve",
+						description: "Reserve one payload.",
+						input: [
 								reserveInput("item:payload"),
 							],
-						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

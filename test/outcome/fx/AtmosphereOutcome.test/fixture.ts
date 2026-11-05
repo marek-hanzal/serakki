@@ -130,8 +130,8 @@ export const configFn = () => {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...line,
 							uid: "switch",
-							line: line,
 							runtimeMs: 0,
 							default: true,
 							ui: "default",

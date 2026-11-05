@@ -50,7 +50,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		meta: {
 			id: projectId,
 			title,
-			board: {
+			defaultSpaceSize: {
 				width: 15,
 				height: 9,
 			},

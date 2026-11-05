@@ -38,30 +38,29 @@ it("does not announce a queued job erased by another job's template outcome in t
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						line: {
-							...forge.production!.lines[0].line,
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "space-reset",
-														spaceUid: "empty",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						...forge.production!.lines[0],
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "empty",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
+						uid: production.uid,
 					})),
 				},
 			},

@@ -4,6 +4,10 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { matchesItemSelectorFn } from "./matchesItemSelectorFn";
 import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
 
+interface LineIdentity {
+	readonly uid: string;
+}
+
 export namespace readItemLineSubjectsFn {
 	/** Only consumer identities decide Self; unfinished authored Line bodies are irrelevant. */
 	export interface Definition extends Pick<ItemSchema.Type, "uid" | "groups"> {
@@ -11,46 +15,21 @@ export namespace readItemLineSubjectsFn {
 			InteractionSchema.Type,
 			"uid" | "on" | "selector"
 		> & {
-			readonly dragged?: readonly {
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
-			readonly receiver?: readonly {
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
+			readonly dragged?: readonly LineIdentity[];
+			readonly receiver?: readonly LineIdentity[];
 		})[];
 		readonly production?: {
-			readonly lines: readonly {
-				readonly uid: string;
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
+			readonly lines: readonly LineIdentity[];
 		};
 		readonly interval?: {
-			readonly lines: readonly {
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
+			readonly lines: readonly LineIdentity[];
 		};
 		readonly lifetime?: {
-			readonly lines: readonly {
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
+			readonly lines: readonly LineIdentity[];
 		};
 		readonly reactions?: readonly {
 			readonly uid: string;
-			readonly lines: readonly {
-				readonly line: {
-					readonly uid: string;
-				};
-			}[];
+			readonly lines: readonly LineIdentity[];
 		}[];
 	}
 }
@@ -72,23 +51,23 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 		...(item.production?.lines ?? []).map((use) => ({
 			type: "production" as const,
 			uid: use.uid,
-			lineUid: use.line.uid,
+			lineUid: use.uid,
 		})),
 		...(item.interval?.lines ?? []).map((use) => ({
 			type: "interval" as const,
-			uid: use.line.uid,
-			lineUid: use.line.uid,
+			uid: use.uid,
+			lineUid: use.uid,
 		})),
 		...(item.lifetime?.lines ?? []).map((use) => ({
 			type: "lifetime" as const,
-			uid: use.line.uid,
-			lineUid: use.line.uid,
+			uid: use.uid,
+			lineUid: use.uid,
 		})),
 		...(item.reactions ?? []).flatMap((reaction) =>
 			reaction.lines.map((use) => ({
 				type: "reaction" as const,
 				uid: reaction.uid,
-				lineUid: use.line.uid,
+				lineUid: use.uid,
 			})),
 		),
 	];
@@ -119,7 +98,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			for (const use of (branch === "dragged" ? interaction.dragged : interaction.receiver) ??
 				[]) {
 				if (
-					use.line.uid !== lineUid ||
+					use.uid !== lineUid ||
 					(executionUid !== undefined &&
 						readItemLineUseUidFn({
 							type: "interaction",

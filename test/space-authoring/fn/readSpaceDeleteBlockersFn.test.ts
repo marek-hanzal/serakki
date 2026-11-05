@@ -48,11 +48,11 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: "line:test",
-							line: createLine({
+							...createLine({
 								uid: "line:production",
 								outcome,
 							}),
+							uid: "line:test",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -68,51 +68,47 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 						},
 						dragged: [
 							{
-								line: {
-									uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination:
-																	typeof space === "object" &&
-																	space.type === "inventory"
-																		? {
-																				...space,
-																				owner: "interaction-target" as const,
-																			}
-																		: space,
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+								uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination:
+																typeof space === "object" &&
+																space.type === "inventory"
+																	? {
+																			...space,
+																			owner: "interaction-target" as const,
+																		}
+																	: space,
+														},
+													],
+												},
+											],
+										},
+									],
 								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								line: {
-									uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: outcome,
-								},
+								uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: outcome,
 								weight: 1,
 							},
 						],
@@ -148,7 +144,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				"production",
 				"lines",
 				0,
-				"line",
 				"outcome",
 				"sets",
 				0,
@@ -166,7 +161,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				0,
 				"dragged",
 				0,
-				"line",
 				"outcome",
 				"sets",
 				0,
@@ -184,7 +178,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				0,
 				"receiver",
 				0,
-				"line",
 				"outcome",
 				"sets",
 				0,
@@ -247,7 +240,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 						}),
 					}),
 				].map((line) => ({
-					line,
+					...line,
 					weight: 1,
 				})),
 			},
@@ -269,7 +262,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		0,
 		"lines",
 		0,
-		"line",
 		"outcome",
 		"sets",
 		0,

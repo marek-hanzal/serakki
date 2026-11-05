@@ -90,8 +90,8 @@ it("keeps each production input bound to its own outputs and never follows owner
 							},
 						}),
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -181,59 +181,55 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:045b153df4c09550c2f23ad4:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "lit",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:045b153df4c09550c2f23ad4:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "lit",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -247,7 +243,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 				durationMs: 1000,
 				lines: [
 					{
-						line: expiryLineFn("lit-expiry", outputFn("ash")),
+						...expiryLineFn("lit-expiry", outputFn("ash")),
 						weight: 1,
 					},
 				],
@@ -264,65 +260,61 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																type: "space",
-																spaceUid: "room-9",
-															},
+							uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-9",
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: {
-								uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "ash",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "ash",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -419,10 +411,10 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 			production: {
 				lines: [
 					{
-						uid: "use:disabled",
-						line: lineFn("disabled", {
+						...lineFn("disabled", {
 							outcome: outputFn("missing"),
 						}),
+						uid: "use:disabled",
 						available: "condition:nighttime",
 						runtimeMs: 0,
 					},
@@ -447,7 +439,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 						},
 					}),
 				].map((line) => ({
-					line,
+					...line,
 					weight: 1,
 				})),
 			},
@@ -499,8 +491,8 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 						outcome: outputFn("B"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -515,8 +507,8 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 						outcome: outputFn("C"),
 					}),
 				].map((line) => ({
+					...line,
 					uid: line.uid,
-					line,
 					runtimeMs: 0,
 					default: false,
 					ui: "default",

@@ -11,7 +11,7 @@ describe("applyProjectFormDraftFn", () => {
 		const baseline = readProjectFormValuesFn(boardSpaceProject);
 		const draft = structuredClone(baseline);
 		draft.title = "Local title";
-		draft.board.width = 7;
+		draft.defaultSpaceSize.width = 7;
 		draft.avatars["avatar-01"] = "local-avatar";
 		draft.start.currentSpaceUid = "second";
 		draft.start.time = 360;
@@ -54,7 +54,7 @@ describe("applyProjectFormDraftFn", () => {
 			id: "agent-id",
 			title: "Agent title",
 			introduction: "Agent introduction",
-			board: {
+			defaultSpaceSize: {
 				width: 8,
 				height: 9,
 			},
@@ -131,7 +131,7 @@ describe("applyProjectFormDraftFn", () => {
 			id: "agent-id",
 			title: "Local title",
 			introduction: "Agent introduction",
-			board: {
+			defaultSpaceSize: {
 				width: 7,
 				height: 9,
 			},

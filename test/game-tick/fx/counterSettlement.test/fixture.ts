@@ -103,31 +103,29 @@ export const createCounterSettlementConfigFn = () => {
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -146,42 +144,39 @@ export const createCounterSettlementConfigFn = () => {
 					lines: [
 						{
 							uid: "charge",
-							line: {
-								uid: "charge",
-								title: "Charge the other Item",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "counter",
-															counterUid: "energy",
-															operation: "add",
-															amount: 8,
-															target: {
-																type: "query",
-																query: {
-																	selector: {
-																		type: "item",
-																		itemUid: "target",
-																	},
-																	distance: "far",
+							title: "Charge the other Item",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														counterUid: "energy",
+														operation: "add",
+														amount: 8,
+														target: {
+															type: "query",
+															query: {
+																selector: {
+																	type: "item",
+																	itemUid: "target",
 																},
+																distance: "far",
 															},
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							runtimeMs: 0,
 							default: true,

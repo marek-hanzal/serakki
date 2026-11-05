@@ -38,11 +38,8 @@ const config = GameConfigSchema.parse({
 					...queuedInputTestConfig.items.workshop.production!.lines,
 					{
 						...queuedInputTestConfig.items.workshop.production!.lines[0],
+						...queuedInputTestConfig.items.workshop.production!.lines[0],
 						uid: otherLineUid,
-						line: {
-							...queuedInputTestConfig.items.workshop.production!.lines[0].line,
-							uid: otherLineUid,
-						},
 					},
 				],
 			},

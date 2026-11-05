@@ -32,24 +32,23 @@ const twoInputTestConfig = GameConfigSchema.parse({
 				...inputTestWorkshop.production!,
 				lines: inputTestWorkshop.production!.lines.map((production) => ({
 					...production,
-					line: {
-						...production.line,
-						input: [
-							production.line.input[0],
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "stone",
-									},
+					...production,
+					input: [
+						production.input[0],
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "stone",
 								},
-								quantity: 2,
 							},
-							...production.line.input.slice(1),
-						],
-					},
+							quantity: 2,
+						},
+						...production.input.slice(1),
+					],
+					uid: production.uid,
 				})),
 			},
 		},
@@ -64,7 +63,7 @@ const blockedPlacementTestConfig = GameConfigSchema.parse({
 	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -81,34 +80,33 @@ const competingInputTestConfig = GameConfigSchema.parse({
 				...inputTestWorkshop.production!,
 				lines: inputTestWorkshop.production!.lines.map((production) => ({
 					...production,
-					line: {
-						...production.line,
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
+					...production,
+					input: [
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "water",
 								},
-								quantity: 2,
 							},
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
+							quantity: 2,
+						},
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "water",
 								},
-								quantity: 2,
 							},
-							...production.line.input.slice(1),
-						],
-					},
+							quantity: 2,
+						},
+						...production.input.slice(1),
+					],
+					uid: production.uid,
 				})),
 			},
 		},

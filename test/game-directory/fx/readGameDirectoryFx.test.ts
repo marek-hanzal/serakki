@@ -26,7 +26,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "fixture",
 		title: "Fixture",
-		board: {
+		defaultSpaceSize: {
 			width: 64,
 			height: 64,
 		},
@@ -65,7 +65,7 @@ describe("compiled game admission", () => {
 			const loaded = yield* readGameDirectoryFx({
 				input: root,
 			});
-			expect(loaded.config.meta.board).toEqual(config.meta.board);
+			expect(loaded.config.meta.defaultSpaceSize).toEqual(config.meta.defaultSpaceSize);
 			expect(loaded.config.spaces).toEqual(config.spaces);
 			const packPath = path.join(root, "pack.json");
 			const source = yield* fs.readFileString(packPath);
@@ -79,7 +79,9 @@ describe("compiled game admission", () => {
 				]) {
 					const pack = JSON.parse(source);
 					const board =
-						target === "fallback" ? pack.config.meta.board : pack.config.spaces[0];
+						target === "fallback"
+							? pack.config.meta.defaultSpaceSize
+							: pack.config.spaces[0];
 					board.width = dimension;
 					board.height = dimension;
 					yield* fs.writeFileString(packPath, JSON.stringify(pack));
@@ -100,7 +102,7 @@ describe("compiled game admission", () => {
 									path: [
 										"config",
 										target === "fallback" ? "meta" : "spaces",
-										target === "fallback" ? "board" : 0,
+										target === "fallback" ? "defaultSpaceSize" : 0,
 										"width",
 									],
 								}),

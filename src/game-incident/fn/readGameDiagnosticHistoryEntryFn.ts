@@ -38,7 +38,7 @@ const readJobsFn = (
 					type: "production",
 					uid,
 				}) === job.executionUid,
-		)?.line.uid,
+		)?.uid,
 		executionUid: job.executionUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,

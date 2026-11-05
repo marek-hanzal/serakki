@@ -18,31 +18,29 @@ describe("readDeleteBlockersFn", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},

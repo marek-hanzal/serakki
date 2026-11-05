@@ -38,68 +38,64 @@ const base = createInteractionTestConfig({
 		},
 		dragged: [
 			{
-				line: {
-					uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: OutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: readOutcomeSetsFn(
-							tableFn([
-								{
-									type: "space-reset",
-									spaceUid: "cleared",
-									targetSpaceUid: "cleared",
-								},
-								output,
-							]),
-						).map((set) => ({
-							type: "roll",
-							weight: 1,
-							roll: [
-								...readOutcomeRollsFn(set),
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-										},
-									],
-								},
-							],
-						})),
-					}),
-				},
+				uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
+				title: "dragged Apply/Receive",
+				input: [],
+				outcome: OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: readOutcomeSetsFn(
+						tableFn([
+							{
+								type: "space-reset",
+								spaceUid: "cleared",
+								targetSpaceUid: "cleared",
+							},
+							output,
+						]),
+					).map((set) => ({
+						type: "roll",
+						weight: 1,
+						roll: [
+							...readOutcomeRollsFn(set),
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+									},
+								],
+							},
+						],
+					})),
+				}),
 				weight: 1,
 			},
 		],
 		receiver: [
 			{
-				line: {
-					uid: "interaction-line:51abcb9704d700cd711e5d49:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+				uid: "interaction-line:51abcb9704d700cd711e5d49:target",
+				title: "target Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 				weight: 1,
 			},
@@ -158,8 +154,7 @@ export const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "walk",
-						line: LineSchema.parse({
+						...LineSchema.parse({
 							uid: "walk",
 							title: "Walk",
 							input: [],
@@ -168,6 +163,7 @@ export const config = GameConfigSchema.parse({
 								move,
 							]),
 						}),
+						uid: "walk",
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -187,38 +183,36 @@ export const config = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																...{
-																	type: "inventory",
-																	spaceUid: "room",
-																},
-																owner: "interaction-target",
+							uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															...{
+																type: "inventory",
+																spaceUid: "room",
 															},
+															owner: "interaction-target",
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},

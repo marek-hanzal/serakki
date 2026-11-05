@@ -38,13 +38,10 @@ it("captures nested input ancestry before removal without requiring that identit
 					lines: [
 						{
 							uid: "outer-line",
-							line: {
-								uid: "outer-line",
-								title: "Outer",
-								input: [
-									materialFn("inner"),
-								],
-							},
+							title: "Outer",
+							input: [
+								materialFn("inner"),
+							],
 							runtimeMs: 100,
 							default: false,
 							ui: "default",
@@ -62,13 +59,10 @@ it("captures nested input ancestry before removal without requiring that identit
 					lines: [
 						{
 							uid: "inner-line",
-							line: {
-								uid: "inner-line",
-								title: "Inner",
-								input: [
-									materialFn("payload"),
-								],
-							},
+							title: "Inner",
+							input: [
+								materialFn("payload"),
+							],
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

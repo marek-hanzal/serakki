@@ -67,7 +67,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:release-owner-inputs",
 		title: "Release owner inputs",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -91,19 +91,16 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:outer",
-						line: {
-							uid: "line:outer",
-							title: "Outer",
-							description: "Outer",
-							input: [
-								materialInput("worker"),
-								materialInput("worker"),
-								{
-									...materialInput("material"),
-									quantity: 3,
-								},
-							],
-						},
+						title: "Outer",
+						description: "Outer",
+						input: [
+							materialInput("worker"),
+							materialInput("worker"),
+							{
+								...materialInput("material"),
+								quantity: 3,
+							},
+						],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
@@ -122,14 +119,11 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:worker",
-						line: {
-							uid: "line:worker",
-							title: "Worker",
-							description: "Worker",
-							input: [
-								materialInput("payload"),
-							],
-						},
+						title: "Worker",
+						description: "Worker",
+						input: [
+							materialInput("payload"),
+						],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

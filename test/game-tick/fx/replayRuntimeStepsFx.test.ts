@@ -43,32 +43,32 @@ describe("replayRuntimeStepsFx", () => {
 						...queueConfig.items.forge!.production!,
 						lines: queueConfig.items.forge!.production!.lines.map((production) => ({
 							...production,
-							line:
-								production.line.uid === "line:later"
-									? {
-											...production.line,
-											outcome: {
-												type: "roll-set",
-												sets: [
-													{
-														type: "roll",
-														weight: 1,
-														roll: [
-															{
-																chance: 1,
-																outcome: [
-																	{
-																		type: "space-reset",
-																		spaceUid: "empty",
-																	},
-																],
-															},
-														],
-													},
-												],
-											},
-										}
-									: production.line,
+							...(production.uid === "line:later"
+								? {
+										...production,
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	spaceUid: "empty",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}
+								: production),
+							uid: production.uid,
 						})),
 					},
 				},

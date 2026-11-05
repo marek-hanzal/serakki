@@ -99,7 +99,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 			id: "entry",
 			title: "Entry",
 			introduction,
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},

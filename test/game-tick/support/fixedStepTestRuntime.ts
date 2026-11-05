@@ -64,36 +64,33 @@ export const createFixedStepTestConfig = () => {
 					lines: [
 						{
 							uid: "line:enabler:run",
-							line: {
-								uid: "line:enabler:run",
-								title: "Enable",
-								description: "Produce one permit.",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															subject: "item" as const,
-															type: "item" as const,
-															itemUid: "permit",
-															quantity: {
-																min: 1,
-																max: 1,
-															},
-															placement: "drop",
+							title: "Enable",
+							description: "Produce one permit.",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "permit",
+														quantity: {
+															min: 1,
+															max: 1,
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							runtimeMs: 200,
 							default: false,
@@ -116,12 +113,9 @@ export const createFixedStepTestConfig = () => {
 					lines: [
 						{
 							uid: "line:dependent:run",
-							line: {
-								uid: "line:dependent:run",
-								title: "Depend",
-								description: "Wait for the permit.",
-								input: [],
-							},
+							title: "Depend",
+							description: "Wait for the permit.",
+							input: [],
 							available: "condition:fixture:fixedStepTestRuntime:0:enable",
 							runtimeMs: 400,
 							default: false,

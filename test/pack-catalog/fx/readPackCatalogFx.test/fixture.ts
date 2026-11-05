@@ -97,7 +97,7 @@ export const packFn = (id: string, title = id) => ({
 		meta: {
 			id,
 			title,
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},

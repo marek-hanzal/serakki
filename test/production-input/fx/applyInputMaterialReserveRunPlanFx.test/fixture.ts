@@ -43,7 +43,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			meta: {
 				id: "game:reserve",
 				title: "Reserve",
-				board: {
+				defaultSpaceSize: {
 					width: 64,
 					height: 64,
 				},
@@ -65,24 +65,21 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 						lines: [
 							{
 								uid: "line:reserve",
-								line: {
-									uid: "line:reserve",
-									title: "Reserve",
-									input: [
-										{
-											type: "materials",
-											mode: "reserve",
-											query: {
-												distance: "far",
-												selector: {
-													type: "item",
-													itemUid: "material",
-												},
+								title: "Reserve",
+								input: [
+									{
+										type: "materials",
+										mode: "reserve",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "material",
 											},
-											quantity: quantity,
 										},
-									],
-								},
+										quantity: quantity,
+									},
+								],
 								runtimeMs: 1000,
 								default: false,
 								ui: "default",
@@ -99,11 +96,8 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 						lines: [
 							{
 								uid: "line:material",
-								line: {
-									uid: "line:material",
-									title: "Passive",
-									input: [],
-								},
+								title: "Passive",
+								input: [],
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

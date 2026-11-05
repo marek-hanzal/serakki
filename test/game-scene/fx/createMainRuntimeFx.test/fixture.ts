@@ -368,7 +368,7 @@ const game = {
 			meta: {
 				id: "scene",
 				title: "Scene",
-				board: {
+				defaultSpaceSize: {
 					width: 3,
 					height: 3,
 				},

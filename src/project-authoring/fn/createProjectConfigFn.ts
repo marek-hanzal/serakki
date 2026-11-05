@@ -30,7 +30,7 @@ export const createProjectConfigFn = (
 			...project.config.meta,
 			title: value.title,
 			introduction: value.introduction.trim().length > 0 ? value.introduction : undefined,
-			board: value.board,
+			defaultSpaceSize: value.defaultSpaceSize,
 		},
 		resources: {
 			...avatarResources,

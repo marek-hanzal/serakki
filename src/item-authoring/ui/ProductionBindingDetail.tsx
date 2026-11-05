@@ -1,7 +1,7 @@
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
@@ -17,9 +17,9 @@ export const ProductionBindingDetail = ({
 	production,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly production: ProductionSchema.Type;
+	readonly production: ProductionLineSchema.Type;
 }) => {
-	const line = production.line;
+	const line = production;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"

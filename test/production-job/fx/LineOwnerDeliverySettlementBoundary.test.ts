@@ -70,7 +70,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:line-owner-delivery-boundary",
 		title: "Line owner delivery boundary",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 1,
 		},
@@ -95,8 +95,8 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 2,
 				lines: [
 					{
+						...makeLine("line:producer"),
 						uid: "line:producer",
-						line: makeLine("line:producer"),
 						runtimeMs: 1000,
 						default: false,
 						ui: "default",

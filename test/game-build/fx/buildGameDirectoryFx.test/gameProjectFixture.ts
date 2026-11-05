@@ -58,7 +58,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		meta: {
 			id: "project-game",
 			title: "Project game",
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 2,
 			},

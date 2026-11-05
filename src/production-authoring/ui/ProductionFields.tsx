@@ -13,12 +13,9 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 
 const defaultProduction: ProductionDraft.Production = {
 	uid: "",
-	line: {
-		uid: "",
-		title: "",
-		description: "",
-		input: [],
-	},
+	title: "",
+	description: "",
+	input: [],
 	runtimeMs: 0,
 	default: false,
 	ui: "default",
@@ -26,32 +23,34 @@ const defaultProduction: ProductionDraft.Production = {
 	visible: undefined,
 };
 const defaultProps: {
+	readonly line: ProductionDraft.Line;
+	readonly onLineChangeFn: (change: LineFields.Change) => void;
 	readonly onDefaultChangeFn: (value: boolean) => void;
 } = {
+	line: defaultProduction,
+	onLineChangeFn: () => {
+		throw new Error("Production Line handler is missing.");
+	},
 	onDefaultChangeFn: () => {
 		throw new Error("Production Default handler is missing.");
 	},
 };
 
-/** Authors Production settings and its owned recipe in the same draft. */
+/** Edits the timed Line and its Production settings in the same draft. */
 export const ProductionFields = StudioForm.withFieldGroup({
 	defaultValues: defaultProduction,
 	props: defaultProps,
-	render: ({ group, onDefaultChangeFn }) => (
+	render: ({ group, line, onLineChangeFn, onDefaultChangeFn }) => (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
 		>
-			<group.AppField name="line">
-				{(field) => (
-					<LineFields
-						value={field.state.value}
-						label={null}
-						name="production.line"
-						onChangeFn={field.handleChange}
-					/>
-				)}
-			</group.AppField>
+			<LineFields
+				value={line}
+				label={null}
+				name="production"
+				onChangeFn={onLineChangeFn}
+			/>
 			<StudioFormCard>
 				<StudioFormSectionDivider title="Production" />
 				<div className="grid gap-4">
@@ -116,7 +115,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					{(isDefault) => (
 						<StudioChoiceControl
 							label="Default"
-							description="Only one Production binding on this Item can be Default."
+							description="Only one Production Line on this Item can be Default."
 							value={isDefault ? "yes" : "no"}
 							onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
 							options={[
@@ -180,9 +179,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				<group.AppField name="influences">
 					{(field) => (
 						<InfluenceCollectionControl
-							consumer={{
-								type: "duration",
-							}}
+							consumer="duration"
 							value={field.state.value}
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onChangeFn={field.handleChange}

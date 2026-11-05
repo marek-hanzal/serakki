@@ -94,7 +94,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:completion-lifecycle",
 		title: "Completion lifecycle",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -116,11 +116,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:trader:trade",
-						line: {
-							uid: "line:trader:trade",
-							title: "Trade",
-							description: "Trade once.",
-							input: [
+						title: "Trade",
+						description: "Trade once.",
+						input: [
 								{
 									type: "materials",
 
@@ -134,19 +132,16 @@ const lifecycleConfig = GameConfigSchema.parse({
 									quantity: 1,
 								},
 							],
-							outcome: removingOutcome,
-						},
+						outcome: removingOutcome,
 						runtimeMs: 200,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:trader:stored",
-						line: {
-							uid: "line:trader:stored",
-							title: "Stored material",
-							description: "Hold material for another trade.",
-							input: [
+						title: "Stored material",
+						description: "Hold material for another trade.",
+						input: [
 								{
 									type: "materials",
 									query: {
@@ -159,7 +154,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 									quantity: 1,
 								},
 							],
-						},
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

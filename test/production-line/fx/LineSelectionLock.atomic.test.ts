@@ -49,7 +49,7 @@ describe("atomic Line selection locks", () => {
 					},
 					dragged: [
 						{
-							line: lineFn("contact", [
+							...lineFn("contact", [
 								lockFn("condition:nighttime"),
 								count,
 							]),

@@ -42,7 +42,7 @@ export const startTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:start",
 		title: "Start",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},

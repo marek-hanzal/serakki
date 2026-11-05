@@ -31,7 +31,7 @@ export const configInput = {
 	meta: {
 		id: "game:drop-item",
 		title: "Drop item",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},
@@ -114,29 +114,27 @@ export const interactionConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+							uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},

@@ -1,4 +1,4 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
@@ -22,28 +22,20 @@ export const SpaceExecutionDetail = ({
 	readonly conditionUid?: string;
 }) => {
 	const { config } = useStudioProject();
-	const lineDetail = (
-		line: LineSchema.Type,
-		candidate?: {
-			readonly weight: number;
-			readonly available?: string;
-		},
-	) => (
+	const renderLineFn = (line: WeightedLinesSchema.Candidate) => (
 		<StudioRootCard
 			key={line.uid}
 			dataUi="SpaceLineDetail"
 		>
 			<h2 className="font-semibold">{line.title}</h2>
 			<p>{line.description}</p>
-			{candidate && (
-				<p>
-					Weight {candidate.weight} · Available:{" "}
-					{candidate.available === undefined
-						? "Always"
-						: (space.conditions.find(({ uid }) => uid === candidate.available)?.title ??
-							candidate.available)}
-				</p>
-			)}
+			<p>
+				Weight {line.weight} · Available:{" "}
+				{line.available === undefined
+					? "Always"
+					: (space.conditions.find(({ uid }) => uid === line.available)?.title ??
+						line.available)}
+			</p>
 			<ul className="grid gap-2">
 				{line.input.map((input, index) => (
 					<li key={index}>
@@ -141,7 +133,7 @@ export const SpaceExecutionDetail = ({
 						{space.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ??
 							reaction.conditionUid}
 					</p>
-					{reaction.lines.map((candidate) => lineDetail(candidate.line, candidate))}
+					{reaction.lines.map(renderLineFn)}
 				</StudioRootCard>
 			)),
 		)
@@ -149,7 +141,7 @@ export const SpaceExecutionDetail = ({
 			space.interval === undefined ? null : (
 				<StudioRootCard dataUi="SpaceIntervalDetail">
 					<p>Every {space.interval.intervalMs / 1000} seconds; one attempt per pulse.</p>
-					{space.interval.lines.map((candidate) => lineDetail(candidate.line, candidate))}
+					{space.interval.lines.map(renderLineFn)}
 				</StudioRootCard>
 			),
 		)
@@ -160,7 +152,7 @@ export const SpaceExecutionDetail = ({
 						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
 						remains active.
 					</p>
-					{space.lifetime.lines.map((candidate) => lineDetail(candidate.line, candidate))}
+					{space.lifetime.lines.map(renderLineFn)}
 				</StudioRootCard>
 			),
 		)

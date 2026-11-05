@@ -89,10 +89,8 @@ describe("checkRuntimeInputLocationsFn", () => {
 									title: "Build now",
 									lines: [
 										{
-											line: {
-												...owner.item.production!.lines[0].line,
-												uid: "reaction:build-line",
-											},
+											...owner.item.production!.lines[0],
+											uid: "reaction:build-line",
 											weight: 1,
 										},
 									],

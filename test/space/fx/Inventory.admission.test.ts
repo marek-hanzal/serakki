@@ -17,8 +17,7 @@ it("room destruction during first material admission discards later allocations 
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
-				uid: "consume-buffers",
-				line: LineSchema.parse({
+				...LineSchema.parse({
 					uid: "consume-buffers",
 					title: "Consume",
 					description: "Consume",
@@ -37,6 +36,7 @@ it("room destruction during first material admission discards later allocations 
 						},
 					],
 				}),
+				uid: "consume-buffers",
 				runtimeMs: 100,
 				default: true,
 				ui: "default",
@@ -48,8 +48,7 @@ it("room destruction during first material admission discards later allocations 
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
-				uid: "stash",
-				line: LineSchema.parse({
+				...LineSchema.parse({
 					uid: "stash",
 					title: "Stash",
 					description: "Stash",
@@ -68,6 +67,7 @@ it("room destruction during first material admission discards later allocations 
 						},
 					],
 				}),
+				uid: "stash",
 				runtimeMs: 100,
 				default: false,
 				ui: "default",

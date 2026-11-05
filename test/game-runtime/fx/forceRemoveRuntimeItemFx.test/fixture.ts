@@ -28,7 +28,7 @@ export const fixtureFn = (width = 2) => {
 		})),
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width,
 				height: 1,
 			},
@@ -44,49 +44,43 @@ export const fixtureFn = (width = 2) => {
 						base.items.forge.production!.lines[0],
 						{
 							...base.items.forge.production!.lines[0],
-							uid: "line:forge:stored-holder",
-							line: {
-								...base.items.forge.production!.lines[0].line,
-								uid: "line:forge:stored-holder",
-								title: "Stored holder",
-								input: [
-									{
-										type: "materials",
-										query: {
-											distance: "far" as const,
-											selector: {
-												type: "item",
-												itemUid: "holder",
-											},
+							...base.items.forge.production!.lines[0],
+							title: "Stored holder",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "holder",
 										},
-										quantity: 1,
-										mode: "consume",
 									},
-								],
-							},
+									quantity: 1,
+									mode: "consume",
+								},
+							],
+							uid: "line:forge:stored-holder",
 						},
 						{
 							...base.items.forge.production!.lines[0],
-							uid: "line:forge:stored-water",
-							line: {
-								...base.items.forge.production!.lines[0].line,
-								uid: "line:forge:stored-water",
-								title: "Stored water",
-								input: [
-									{
-										type: "materials",
-										query: {
-											distance: "far" as const,
-											selector: {
-												type: "item",
-												itemUid: "water",
-											},
+							...base.items.forge.production!.lines[0],
+							title: "Stored water",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "water",
 										},
-										quantity: 5,
-										mode: "consume",
 									},
-								],
-							},
+									quantity: 5,
+									mode: "consume",
+								},
+							],
+							uid: "line:forge:stored-water",
 						},
 					],
 				},

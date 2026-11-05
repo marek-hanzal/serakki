@@ -25,62 +25,53 @@ export const queueConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:older",
-						line: {
-							uid: "line:older",
-							title: "Older",
-							description: "Wait for two tools.",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
+						title: "Older",
+						description: "Wait for two tools.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "tool",
 									},
-									quantity: 2,
-									mode: "consume",
 								},
-							],
-						},
+								quantity: 2,
+								mode: "consume",
+							},
+						],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:later",
-						line: {
-							uid: "line:later",
-							title: "Later",
-							description: "Run without materials.",
-							input: [],
-						},
+						title: "Later",
+						description: "Run without materials.",
+						input: [],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",
 					},
 					{
 						uid: "line:water",
-						line: {
-							uid: "line:water",
-							title: "Water",
-							description: "Compete for the shared water.",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+						title: "Water",
+						description: "Compete for the shared water.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									quantity: 1,
-									mode: "consume",
 								},
-							],
-						},
+								quantity: 1,
+								mode: "consume",
+							},
+						],
 						runtimeMs: 1_000,
 						default: false,
 						ui: "default",

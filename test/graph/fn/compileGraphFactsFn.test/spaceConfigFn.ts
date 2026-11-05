@@ -35,8 +35,8 @@ export const spaceConfigFn = () =>
 							outcome: outputFn("B"),
 						}),
 					].map((line) => ({
+						...line,
 						uid: line.uid,
-						line,
 						runtimeMs: 0,
 						default: false,
 						ui: "default",
@@ -102,7 +102,7 @@ export const spaceConfigFn = () =>
 							conditionUid: "gate",
 							lines: [
 								{
-									line: lineFn("space-line", {
+									...lineFn("space-line", {
 										input: [
 											{
 												type: "materials",
@@ -132,7 +132,7 @@ export const spaceConfigFn = () =>
 						intervalMs: 500,
 						lines: [
 							{
-								line: lineFn("space-line:interval", {
+								...lineFn("space-line:interval", {
 									input: [
 										{
 											type: "materials",
@@ -161,7 +161,7 @@ export const spaceConfigFn = () =>
 						durationMs: 1000,
 						lines: [
 							{
-								line: lineFn("space-line:lifetime:2", {
+								...lineFn("space-line:lifetime:2", {
 									input: [
 										{
 											type: "materials",

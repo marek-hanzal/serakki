@@ -186,7 +186,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:line-run",
 		title: "Line run",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 2,
 		},
@@ -208,11 +208,9 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 				lines: [
 					{
 						uid: "line:workshop:build",
-						line: {
-							uid: "line:workshop:build",
-							title: "Build",
-							description: "Build something.",
-							input: [
+						title: "Build",
+						description: "Build something.",
+						input: [
 								{
 									type: "materials",
 									query: {
@@ -225,7 +223,6 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 									quantity: 3,
 								},
 							],
-						},
 						available: "condition:ready",
 						runtimeMs: 1000,
 						default: false,

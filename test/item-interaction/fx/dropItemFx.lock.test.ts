@@ -94,7 +94,7 @@ describe("interaction Line selection locks", () => {
 					},
 					dragged: [
 						{
-							line: lineFn("interaction:a", [
+							...lineFn("interaction:a", [
 								lockFn("full"),
 								count,
 							]),
@@ -103,7 +103,7 @@ describe("interaction Line selection locks", () => {
 					],
 					receiver: [
 						{
-							line: lineFn("interaction:b", [
+							...lineFn("interaction:b", [
 								lockFn("full"),
 								count,
 							]),

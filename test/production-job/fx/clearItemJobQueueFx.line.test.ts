@@ -37,19 +37,13 @@ const config = GameConfigSchema.parse({
 					...production.lines,
 					{
 						...firstProduction,
+						...clearItemJobQueueConfig.items.forge!.production!.lines[0],
 						uid: otherLineUid,
-						line: {
-							...clearItemJobQueueConfig.items.forge!.production!.lines[0].line,
-							uid: otherLineUid,
-						},
 					},
 					{
 						...firstProduction,
+						...clearItemJobQueueConfig.items.forge!.production!.lines[0],
 						uid: "line:active",
-						line: {
-							...clearItemJobQueueConfig.items.forge!.production!.lines[0].line,
-							uid: "line:active",
-						},
 					},
 				],
 			},
@@ -207,7 +201,7 @@ it("rolls back the selected line clear when its buffered material cannot return"
 		})),
 		meta: {
 			...config.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 1,
 			},

@@ -8,7 +8,7 @@
 | --- | --- |
 | **General — Title** | The name players recognize. |
 | **General — Initial time** | The clock for a new game. Enter **13** for 13:00 or **13:30**. Loading a save keeps its saved time. |
-| **General — Default board width / height** | Starting dimensions for newly created Spaces. Existing Spaces keep their size. |
+| **General — Default Space width / height** | Starting dimensions for newly created Spaces. Existing Spaces keep their size. |
 | **Board — Starting Space** | Where a new game opens. |
 | **Board — Initialize at startup** | Global rooms that should begin simulating immediately, even before a visit. |
 | **Images** | Welcome and About pictures from the Images library. |

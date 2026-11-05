@@ -149,7 +149,6 @@ export const createItemAuthoringValidatorFn = (
 							P.number,
 							"lines",
 							P.number,
-							"line",
 							...P.array(),
 						],
 						[
@@ -158,7 +157,6 @@ export const createItemAuthoringValidatorFn = (
 							P.union("interval", "lifetime"),
 							"lines",
 							P.number,
-							"line",
 							...P.array(),
 						],
 					),

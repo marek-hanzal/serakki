@@ -15,38 +15,50 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
-interface InfluenceCollectionControlProps {
-	readonly value?: readonly InfluenceSchema.Type[];
-	readonly consumer:
-		| {
-				readonly type: "duration";
-		  }
-		| {
-				readonly type: "counter";
-				readonly min?: number;
-				readonly max?: number;
-		  };
+type InfluenceCollectionControlProps = {
 	readonly error?: string;
-	readonly onChangeFn: (value: InfluenceSchema.Type[] | undefined) => void;
-}
+} & (
+	| {
+			readonly consumer: "duration";
+			readonly value?: readonly InfluenceSchema.Production[];
+			readonly onChangeFn: (value: InfluenceSchema.Production[] | undefined) => void;
+	  }
+	| {
+			readonly consumer: "counter";
+			readonly min?: number;
+			readonly max?: number;
+			readonly value?: readonly InfluenceSchema.Counter[];
+			readonly onChangeFn: (value: InfluenceSchema.Counter[] | undefined) => void;
+	  }
+);
+
+const isCounterInfluenceFn = (
+	influence: InfluenceSchema.Type,
+): influence is InfluenceSchema.Counter =>
+	influence.modifier.type === "counter-multiplier" ||
+	influence.modifier.type === "counter-adjustment";
+const isProductionInfluenceFn = (
+	influence: InfluenceSchema.Type,
+): influence is InfluenceSchema.Production =>
+	influence.modifier.type === "duration-multiplier" ||
+	influence.modifier.type === "duration-adjustment";
 
 /** Each consumer owns its changes; the shared chooser offers only supported modifiers. */
-export const InfluenceCollectionControl = ({
-	value,
-	consumer,
-	error,
-	onChangeFn,
-}: InfluenceCollectionControlProps) => {
+export const InfluenceCollectionControl = (props: InfluenceCollectionControlProps) => {
+	const { value, error } = props;
 	const { influenceUid } = useFormSession();
 	const panels = useContext(StudioFormPanelsContext);
-	const influences = value ?? [];
+	const influences: readonly InfluenceSchema.Type[] = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
 	const freshUidFn = () =>
 		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
 	const onEditFn = (edit: editStudioCollectionFn.Edit<InfluenceSchema.Type>) => {
 		const next = editStudioCollectionFn(influences, edit);
-		onChangeFn(next.length === 0 ? undefined : next);
+		if (props.consumer === "counter" && next.every(isCounterInfluenceFn))
+			props.onChangeFn(next.length === 0 ? undefined : next);
+		if (props.consumer === "duration" && next.every(isProductionInfluenceFn))
+			props.onChangeFn(next.length === 0 ? undefined : next);
 	};
 	const addOptions = useMemo(() => {
 		const appendFn = (modifier: InfluenceSchema.Type["modifier"]) =>
@@ -59,7 +71,7 @@ export const InfluenceCollectionControl = ({
 					modifier,
 				},
 			});
-		return consumer.type === "duration"
+		return props.consumer === "duration"
 			? [
 					{
 						id: "duration-multiplier",
@@ -90,7 +102,7 @@ export const InfluenceCollectionControl = ({
 						"max",
 					] as const
 				)
-					.filter((bound) => consumer[bound] !== undefined)
+					.filter((bound) => props[bound] !== undefined)
 					.flatMap((bound) => [
 						{
 							id: `counter-${bound}-multiplier`,
@@ -118,9 +130,7 @@ export const InfluenceCollectionControl = ({
 						},
 					]);
 	}, [
-		consumer,
-		value,
-		onChangeFn,
+		props,
 	]);
 	return (
 		<div

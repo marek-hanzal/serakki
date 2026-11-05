@@ -34,13 +34,10 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 				conditionUid: "condition:daytime",
 				lines: outcomes.map((outcome, index) => ({
 					weight: 1,
-					line: {
-						uid: `line:${index}`,
-						title: `Line ${index}`,
-
-						input: [],
-						outcome,
-					},
+					uid: `line:${index}`,
+					title: `Line ${index}`,
+					input: [],
+					outcome,
 				})),
 			},
 		],
@@ -146,10 +143,8 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			},
 			dragged: [
 				{
-					line: {
-						...item.reactions![0].lines.map(({ line }) => line)[0],
-						uid: "embedded",
-					},
+					...item.reactions![0].lines[0],
+					uid: "embedded",
 					weight: 2,
 				},
 			],
@@ -157,9 +152,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
-	expect(
-		optimized.reactions![0].lines.map(({ line }) => line).map(({ outcome }) => outcome),
-	).toEqual([
+	expect(optimized.reactions![0].lines.map(({ outcome }) => outcome)).toEqual([
 		{
 			type: "sequence",
 			outcome: [
@@ -218,17 +211,15 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			...item.interactions[0],
 			dragged: [
 				{
+					...item.reactions![0].lines[0],
 					weight: 2,
-					line: {
-						...item.reactions![0].lines.map(({ line }) => line)[0],
-						uid: "embedded",
-						outcome: {
-							type: "sequence",
-							outcome: [
-								move,
-								drop,
-							],
-						},
+					uid: "embedded",
+					outcome: {
+						type: "sequence",
+						outcome: [
+							move,
+							drop,
+						],
 					},
 				},
 			],
@@ -236,8 +227,8 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	expect(item).toEqual(baseline);
 	expect(optimized.uid).toBe(item.uid);
-	expect(optimized.reactions![0].lines.map(({ line }) => line).map(({ uid }) => uid)).toEqual(
-		item.reactions![0].lines.map(({ line }) => line).map(({ uid }) => uid),
+	expect(optimized.reactions![0].lines.map(({ uid }) => uid)).toEqual(
+		item.reactions![0].lines.map(({ uid }) => uid),
 	);
 	expect(optimized.artwork).toBe(item.artwork);
 	expect(optimized.conditions).toBe(item.conditions);
@@ -344,7 +335,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			},
 		],
 	});
-	expect(optimized.reactions?.[0].lines.map(({ line }) => line.outcome)).toEqual([
+	expect(optimized.reactions?.[0].lines.map((line) => line.outcome)).toEqual([
 		{
 			type: "sequence",
 			available: "mixed",

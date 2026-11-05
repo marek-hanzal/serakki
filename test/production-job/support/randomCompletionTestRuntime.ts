@@ -16,7 +16,7 @@ const stableJobId = "job:completion-random-test";
 export const createRandomCompletionConfig = () => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
-	const line = forge.production!.lines[0].line;
+	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -28,7 +28,7 @@ export const createRandomCompletionConfig = () => {
 		})),
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 2,
 			},
@@ -63,10 +63,9 @@ export const createRandomCompletionConfig = () => {
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						line: {
-							...line,
-							input: [],
-							outcome: {
+						...line,
+						input: [],
+						outcome: {
 								type: "roll-set",
 								sets: [
 									{
@@ -113,7 +112,7 @@ export const createRandomCompletionConfig = () => {
 									},
 								],
 							},
-						},
+						uid: production.uid,
 					})),
 				},
 			},

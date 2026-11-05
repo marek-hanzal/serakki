@@ -34,11 +34,8 @@ const configFn = () => {
 					lines: [
 						{
 							uid: "make",
-							line: {
-								uid: "make",
-								title: "Make",
-								input: [],
-							},
+							title: "Make",
+							input: [],
 							runtimeMs: 0,
 							default: true,
 							ui: "default",
@@ -49,34 +46,32 @@ const configFn = () => {
 					intervalMs: 100,
 					lines: [
 						{
-							line: {
-								uid: "charge",
-								title: "Charge",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "counter",
-															target: {
-																type: "self",
-															},
-															counterUid: "charge",
-															operation: "add",
-															amount: 1,
+							uid: "charge",
+							title: "Charge",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														target: {
+															type: "self",
 														},
-													],
-												},
-											],
-										},
-									],
-								},
+														counterUid: "charge",
+														operation: "add",
+														amount: 1,
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},

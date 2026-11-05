@@ -1,5 +1,4 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -52,31 +51,26 @@ export namespace useSpaceFormController {
 }
 
 const readSpaceSaveValueFn = (value: SpaceDraft) => {
-	const linesFn = (lines: ProductionDraft.WeightedLine[]) =>
-		lines.map((candidate) => ({
-			...candidate,
-			line: normalizeLineDraftFn(candidate.line),
-		}));
 	return {
 		...value,
 		board: readSpaceSaveBoardFn(value),
 		reactions: value.reactions?.map((reaction) => ({
 			...reaction,
-			lines: linesFn(reaction.lines),
+			lines: reaction.lines.map(normalizeLineDraftFn),
 		})),
 		interval:
 			value.interval === undefined
 				? undefined
 				: {
 						...value.interval,
-						lines: linesFn(value.interval.lines),
+						lines: value.interval.lines.map(normalizeLineDraftFn),
 					},
 		lifetime:
 			value.lifetime === undefined
 				? undefined
 				: {
 						...value.lifetime,
-						lines: linesFn(value.lifetime.lines),
+						lines: value.lifetime.lines.map(normalizeLineDraftFn),
 					},
 	};
 };
@@ -97,7 +91,7 @@ export const useSpaceFormController = ({
 			),
 			title: "",
 			atmosphereUid: "",
-			...project.config.meta.board,
+			...project.config.meta.defaultSpaceSize,
 			board: [],
 			mask: [],
 			conditions: [],

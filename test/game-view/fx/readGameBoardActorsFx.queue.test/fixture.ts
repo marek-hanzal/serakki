@@ -30,7 +30,7 @@ export const queueConfig = prepareGameConfigFn(
 		meta: {
 			id: "queue-actors",
 			title: "Queue actors",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -62,11 +62,8 @@ export const queueConfig = prepareGameConfigFn(
 					lines: [
 						{
 							uid: "timed",
-							line: {
-								uid: "timed",
-								title: "Timed",
-								input: [],
-							},
+							title: "Timed",
+							input: [],
 							available: "condition:timed-available",
 							runtimeMs: 1000,
 							default: true,
@@ -74,34 +71,28 @@ export const queueConfig = prepareGameConfigFn(
 						},
 						{
 							uid: "instant",
-							line: {
-								uid: "instant",
-								title: "Instant",
-								input: [],
-							},
+							title: "Instant",
+							input: [],
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "material",
-							line: {
-								uid: "material",
-								title: "Material",
-								input: [
-									{
-										type: "materials",
-										quantity: 1,
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "supply",
-											},
+							title: "Material",
+							input: [
+								{
+									type: "materials",
+									quantity: 1,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "supply",
 										},
 									},
-								],
-							},
+								},
+							],
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

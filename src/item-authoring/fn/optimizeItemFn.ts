@@ -42,15 +42,7 @@ const optimizeInteractionsFn = (
 export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const conditions = optimizeConditionsFn(item.conditions);
 	const reactions = optimizeReactionsFn(item.reactions);
-	const productions = item.production?.lines.map((production) => {
-		const line = optimizeLineFn(production.line);
-		return line === production.line
-			? production
-			: {
-					...production,
-					line,
-				};
-	});
+	const productions = item.production?.lines.map(optimizeLineFn);
 	const production =
 		item.production === undefined ||
 		productions === undefined ||

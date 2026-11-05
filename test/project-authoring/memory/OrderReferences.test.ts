@@ -72,8 +72,8 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					maxQueueSize: 1,
 					lines: [
 						{
+							...orderLine,
 							uid: "order",
-							line: orderLine,
 							runtimeMs: 0,
 						},
 					],
@@ -88,7 +88,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						},
 						dragged: [
 							{
-								line: interactionLine,
+								...interactionLine,
 								weight: 1,
 							},
 						],
@@ -106,11 +106,8 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						100,
 						500,
 					].map((runtimeMs) => ({
+						...recipe,
 						uid: runtimeMs === 100 ? "fast" : "slow",
-						line: {
-							...recipe,
-							uid: `recipe:${runtimeMs}`,
-						},
 						runtimeMs,
 					})),
 				},
@@ -129,7 +126,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 									uid: "space-order",
 								},
 							].map((line) => ({
-								line,
+								...line,
 								weight: 1,
 							})),
 						},
@@ -181,7 +178,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining("spaces.0.interval.lines.0.line"),
+				message: expect.stringContaining("spaces.0.interval.lines.0"),
 			}),
 		]),
 	);
@@ -209,7 +206,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					"production",
 					"lines",
 					0,
-					"line",
 					"outcome",
 					"sets",
 					0,
@@ -237,7 +233,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
 	readOutcomeRollsFn(
-		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged![0].line.outcome!)[0]!,
+		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged![0].outcome!)[0]!,
 	)[0]!.outcome[0] = {
 		type: "order",
 		target: {

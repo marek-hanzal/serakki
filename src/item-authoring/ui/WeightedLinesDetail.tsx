@@ -58,15 +58,16 @@ export const WeightedLinesDetail = ({
 			label="Lines"
 			navigationCard
 			count={value.length}
-			itemLabelFn={(index) => value[index].line.title}
+			itemLabelFn={(index) => value[index].title}
 			itemSearchTermsFn={(index) => [
-				value[index].line.uid,
+				value[index].uid,
 				value[index].available ?? "",
 				item.conditions.find(({ uid }) => uid === value[index].available)?.title ?? "",
-				value[index].line.description ?? "",
+				value[index].description ?? "",
 			]}
 			itemRelatedSearchTermsFn={(index) => {
-				const { line, available } = value[index];
+				const line = value[index];
+				const { available } = line;
 				return readCapabilityRelatedTermsFn(
 					line,
 					project.config,
@@ -81,15 +82,15 @@ export const WeightedLinesDetail = ({
 			renderItemContentFn={(index, label) => (
 				<ProductionLineOption
 					ownerItem={item}
-					selfItemUid={selfItemUidFn(value[index].line.uid)}
-					line={value[index].line}
+					selfItemUid={selfItemUidFn(value[index].uid)}
+					line={value[index]}
 					label={label}
 					items={project.config.itemById}
 				/>
 			)}
 		>
 			{(index) => {
-				const line = value[index].line;
+				const line = value[index];
 				return (
 					<div className="grid gap-[var(--ak-viewport-gap)]">
 						<FactList>

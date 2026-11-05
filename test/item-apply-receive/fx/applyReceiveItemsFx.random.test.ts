@@ -120,11 +120,10 @@ describe("interaction random stream lifecycle", () => {
 							},
 							dragged: [
 								{
-									line: {
-										uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
+									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
 											type: "roll-set",
 											sets: [
 												{
@@ -143,17 +142,15 @@ describe("interaction random stream lifecycle", () => {
 												},
 											],
 										},
-									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									line: {
-										uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
-										title: "target Apply/Receive",
-										input: [],
-										outcome: {
+									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
 											type: "roll-set",
 											sets: [
 												{
@@ -173,7 +170,6 @@ describe("interaction random stream lifecycle", () => {
 												},
 											],
 										},
-									},
 									weight: 1,
 								},
 							],

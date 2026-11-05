@@ -20,7 +20,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							},
 							receiver: [
 								{
-									line: lineFn("L", {
+									...lineFn("L", {
 										outcome: {
 											type: "roll-set",
 											sets: [
@@ -72,8 +72,8 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							"slow",
 							"fast",
 						].map((uid) => ({
+							...lineFn("recipe"),
 							uid,
-							line: lineFn("recipe"),
 							runtimeMs: 100,
 						})),
 					},
@@ -97,13 +97,13 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 			from: "item:A",
 			to: "item:B",
 			uid: "slow",
-			source: "items.A.interactions.0.receiver.0.line.outcome.sets.0.roll.0.outcome.0.productionUid",
+			source: "items.A.interactions.0.receiver.0.outcome.sets.0.roll.0.outcome.0.productionUid",
 		},
 		{
 			from: "item:A",
 			to: "item:B",
 			uid: "fast",
-			source: "items.A.interactions.0.receiver.0.line.outcome.sets.0.roll.0.outcome.1.productionUid",
+			source: "items.A.interactions.0.receiver.0.outcome.sets.0.roll.0.outcome.1.productionUid",
 		},
 	]);
 	const index = compileGraphOperationIndexFn(facts);

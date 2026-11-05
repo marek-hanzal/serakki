@@ -64,7 +64,7 @@ export const createBuildFixtureFn = () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: sourceLine,
+								...sourceLine,
 								weight: 1,
 							},
 						],
@@ -84,10 +84,8 @@ export const createBuildFixtureFn = () => {
 								conditionUid: "condition:daytime",
 								lines: [
 									{
-										line: {
-											...sourceLine,
-											uid: "space-line:time",
-										},
+										...sourceLine,
+										uid: "space-line:time",
 										weight: 1,
 									},
 								],

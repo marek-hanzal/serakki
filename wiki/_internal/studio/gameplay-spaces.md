@@ -48,9 +48,9 @@ const carryIntoBag = {
     { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' } }
   ] }
 };
-const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ line: carryIntoBag, weight: 1 }] };
+const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryIntoBag, weight: 1 }] };
 const enterBag = {
-  uid: 'line:open-bag', title: 'Open bag',
+  uid: openBagProductionUid, title: 'Open bag',
   input: [],
   outcome: { type: 'sequence', outcome: [
     { type: 'space', space: destination }
@@ -62,21 +62,21 @@ const carryOutside = {
     { type: 'item', subject: 'self', placement: 'drop', destination: 'previous' }
   ] }
 };
-const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ line: carryOutside, weight: 1 }] };
+const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryOutside, weight: 1 }] };
 const leaveBag = {
-  uid: 'line:look-outside', title: 'Look outside',
+  uid: lookOutsideProductionUid, title: 'Look outside',
   input: [],
   outcome: { type: 'sequence', outcome: [
     { type: 'space', space: 'previous' }
   ] }
 };
 const enterBagProduction = {
-  uid: openBagProductionUid, line: enterBag,
+  ...enterBag,
   runtimeMs: 0, default: true, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,
-  uid: lookOutsideProductionUid, line: leaveBag
+  ...leaveBag
 };
 ```
 

@@ -28,11 +28,8 @@ describe("startLineRuntimeFx", () => {
 			throw new Error("Expected Production fixture.");
 		const slow = {
 			...first,
+			...first,
 			uid: "production:slow",
-			line: {
-				...first.line,
-				uid: "line:forge:slow",
-			},
 			runtimeMs: 3000,
 		};
 		const slowExecutionUid = readItemLineUseUidFn({

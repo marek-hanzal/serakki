@@ -5,7 +5,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 
 import { useGameFx } from "~test/support/useGameFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -38,9 +38,8 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [
-			ProductionSchema.parse({
-				uid: "burn-use",
-				line: LineSchema.parse({
+			ProductionLineSchema.parse({
+				...LineSchema.parse({
 					uid: "burn",
 					title: "Paid step",
 					input: [
@@ -77,6 +76,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 						],
 					},
 				}),
+				uid: "burn-use",
 				runtimeMs: 100,
 			}),
 		],

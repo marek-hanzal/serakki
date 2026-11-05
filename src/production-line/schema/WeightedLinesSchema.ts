@@ -2,8 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
-const CandidateSchema = z.strictObject({
-	line: LineSchema,
+const CandidateSchema = LineSchema.extend({
 	available: IdSchema.optional().describe(
 		"Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
 	),
@@ -21,12 +20,9 @@ const CandidateSchema = z.strictObject({
 /** An ordered pool of complete Lines, with availability and weight at the point of selection. */
 export const WeightedLinesSchema = z
 	.array(CandidateSchema)
-	.refine(
-		(candidates) => new Set(candidates.map(({ line }) => line.uid)).size === candidates.length,
-		{
-			message: "Each candidate Line must have its own identity.",
-		},
-	)
+	.refine((candidates) => new Set(candidates.map(({ uid }) => uid)).size === candidates.length, {
+		message: "Each candidate Line must have its own identity.",
+	})
 	.meta({
 		id: "WeightedLinesSchema",
 		"x-serakki-canonical-validation": [

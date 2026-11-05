@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+import { CounterInfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { CounterBoundsSchema } from "./CounterBoundsSchema";
@@ -13,7 +13,7 @@ export const CounterSchema = CounterBoundsSchema.safeExtend({
 	),
 	initial: CounterNumberSchema.describe("Required explicit initial value for a fresh instance."),
 	influences: z
-		.array(InfluenceSchema)
+		.array(CounterInfluenceSchema)
 		.refine(
 			(values) => new Set(values.map(({ uid }) => uid)).size === values.length,
 			"Influence UIDs must be unique within this Counter.",

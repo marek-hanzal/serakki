@@ -102,48 +102,46 @@ it("rejects invalid Space creation before publication", async () => {
 			intervalMs: 100,
 			lines: [
 				{
-					line: {
-						uid: "mcp-space-line:interval",
-						title: "Rain",
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-									distance: "any",
+					uid: "mcp-space-line:interval",
+					title: "Rain",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "water",
 								},
-								quantity: 1,
+								distance: "any",
+							},
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "item",
+												itemUid: "water",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
+									},
+								],
 							},
 						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "item",
-													itemUid: "water",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
 					},
 					weight: 1,
 				},
@@ -153,48 +151,46 @@ it("rejects invalid Space creation before publication", async () => {
 			durationMs: 500,
 			lines: [
 				{
-					line: {
-						uid: "mcp-space-line:lifetime:2",
-						title: "Rain",
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-									distance: "any",
+					uid: "mcp-space-line:lifetime:2",
+					title: "Rain",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "water",
 								},
-								quantity: 1,
+								distance: "any",
+							},
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "item",
+												itemUid: "water",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
+									},
+								],
 							},
 						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "item",
-													itemUid: "water",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
 					},
 					weight: 2,
 				},
@@ -207,48 +203,46 @@ it("rejects invalid Space creation before publication", async () => {
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						line: {
-							uid: "mcp-space-line",
-							title: "Rain",
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "any",
+						uid: "mcp-space-line",
+						title: "Rain",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									quantity: 1,
+									distance: "any",
+								},
+								quantity: 1,
+							},
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "water",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
 								},
 							],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "item",
-														itemUid: "water",
-														quantity: {
-															min: 1,
-															max: 1,
-														},
-													},
-												],
-											},
-										],
-									},
-								],
-							},
 						},
 						weight: 3,
 					},
@@ -289,7 +283,7 @@ it("rejects invalid Space creation before publication", async () => {
 				board: [
 					{
 						...water,
-						x: (await readFn()).config.meta.board.width,
+						x: (await readFn()).config.meta.defaultSpaceSize.width,
 					},
 				],
 			},
@@ -356,11 +350,9 @@ it("rejects invalid Space creation before publication", async () => {
 					intervalMs: 100,
 					lines: [
 						{
-							line: {
-								uid: "timer",
-								title: "Timer",
-								input: [],
-							},
+							uid: "timer",
+							title: "Timer",
+							input: [],
 							available: "missing-condition",
 							weight: 1,
 						},
@@ -393,8 +385,8 @@ it("rejects invalid Space creation before publication", async () => {
 			expect(
 				after.config.spaces!.find((template) => template.title === input.title),
 			).toMatchObject({
-				width: scenario.fields.width ?? before.config.meta.board.width,
-				height: scenario.fields.height ?? before.config.meta.board.height,
+				width: scenario.fields.width ?? before.config.meta.defaultSpaceSize.width,
+				height: scenario.fields.height ?? before.config.meta.defaultSpaceSize.height,
 				board: scenario.fields.board ?? [],
 				mask: scenario.fields.mask ?? [],
 			});

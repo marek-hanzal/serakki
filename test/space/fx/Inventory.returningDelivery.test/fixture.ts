@@ -41,8 +41,8 @@ export const returningInventoryConfigFn = (expires = false) => {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
+				...materialLineFn("work", "upgrade"),
 				uid: "work",
-				line: materialLineFn("work", "upgrade"),
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",
@@ -54,8 +54,8 @@ export const returningInventoryConfigFn = (expires = false) => {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
+				...materialLineFn("hold", "token"),
 				uid: "hold",
-				line: materialLineFn("hold", "token"),
 				runtimeMs: 1000,
 				default: false,
 				ui: "default",
@@ -67,7 +67,7 @@ export const returningInventoryConfigFn = (expires = false) => {
 			durationMs: 100,
 			lines: [
 				{
-					line: LineSchema.parse({
+					...LineSchema.parse({
 						uid: "remove",
 						title: "Remove",
 						input: [],

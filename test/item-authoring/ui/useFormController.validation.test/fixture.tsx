@@ -36,11 +36,9 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 				lines: [
 					{
 						weight: 1,
-						line: {
-							uid: "own-line",
-							title: "Produce",
-							input: [],
-						},
+						uid: "own-line",
+						title: "Produce",
+						input: [],
 					},
 				],
 			},

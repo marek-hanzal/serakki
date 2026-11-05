@@ -251,7 +251,7 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 							intervalMs: 100,
 							lines: [
 								{
-									line: transform,
+									...transform,
 									weight: 1,
 								},
 							],
@@ -330,18 +330,16 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 						intervalMs: 100,
 						lines: [
 							{
-								line: {
-									uid: "space:reset",
-									title: "Reset",
-									input: [],
-									outcome: tableFn([
-										{
-											type: "space-reset",
-											spaceUid: "alternate",
-										},
-										spawnFn("spark"),
-									]),
-								},
+								uid: "space:reset",
+								title: "Reset",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "space-reset",
+										spaceUid: "alternate",
+									},
+									spawnFn("spark"),
+								]),
 								weight: 1,
 							},
 						],
@@ -366,14 +364,12 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 				conditionUid: "condition:daytime",
 				lines: [
 					{
-						line: {
-							uid: "space:fog",
-							title: "Spawn actor",
-							input: [],
-							outcome: tableFn([
-								spawnFn("producer"),
-							]),
-						},
+						uid: "space:fog",
+						title: "Spawn actor",
+						input: [],
+						outcome: tableFn([
+							spawnFn("producer"),
+						]),
 						weight: 1,
 					},
 				],
@@ -395,17 +391,15 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: {
-									uid: "producer:reset",
-									title: "Reset",
-									input: [],
-									outcome: tableFn([
-										{
-											type: "space-reset",
-											spaceUid: "room",
-										},
-									]),
-								},
+								uid: "producer:reset",
+								title: "Reset",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "space-reset",
+										spaceUid: "room",
+									},
+								]),
 								weight: 1,
 							},
 						],
@@ -454,27 +448,25 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 				"spark",
 			].map((uid) => ({
 				weight: uid === "fog" ? 2 : 5,
-				line: {
-					uid: `space:${uid}`,
-					title: uid,
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 0.65,
-										outcome: [
-											spawnFn(uid),
-										],
-									},
-								],
-							},
-						],
-					},
+				uid: `space:${uid}`,
+				title: uid,
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 0.65,
+									outcome: [
+										spawnFn(uid),
+									],
+								},
+							],
+						},
+					],
 				},
 			})),
 		},

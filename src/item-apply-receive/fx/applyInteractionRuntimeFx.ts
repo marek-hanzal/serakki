@@ -103,7 +103,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				pool,
 				definitions: owner.item,
 				candidates: lines,
-				readLineUidFn: ({ line }) => line.uid,
+				readLineUidFn: ({ uid }) => uid,
 				runtime: selectionRuntime,
 				conditionRuntime,
 				origin: subject.location,
@@ -111,10 +111,10 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				subject,
 			});
 			selectionRuntime = selection.runtime;
-			const candidates = selection.candidates.map(({ line, weight, available }) => ({
+			const candidates = selection.candidates.map((line) => ({
 				line,
-				weight,
-				available,
+				weight: line.weight,
+				available: line.available,
 				executionUid: readItemLineUseUidFn({
 					type: "interaction",
 					uid: rule.uid,

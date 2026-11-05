@@ -109,7 +109,7 @@ describe("Studio MCP authoring schema registry", () => {
 				lines: [
 					{
 						weight: 1,
-						line: createLine({
+						...createLine({
 							uid: "line:new-portal",
 						}),
 					},

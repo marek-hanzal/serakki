@@ -13,7 +13,6 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 	operation: "upsert-item" | "replace-config",
 ) {
 	const boardsChanged =
-		!equalProjectValueFn(config.meta.board, previous.meta.board) ||
 		!equalProjectValueFn(config.start.initialSpaceUids, previous.start.initialSpaceUids) ||
 		!equalProjectValueFn(config.spaces, previous.spaces);
 	const owners = [

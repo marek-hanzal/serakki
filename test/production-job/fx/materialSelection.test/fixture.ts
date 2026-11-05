@@ -32,11 +32,8 @@ export const createConfigFn = (
 					maxQueueSize,
 					lines: [
 						{
-							uid: "work",
-							line: {
-								...base.items.forge.production!.lines[0].line,
-								uid: "work",
-								input: [
+							...base.items.forge.production!.lines[0],
+							input: [
 									{
 										type: "materials",
 										mode,
@@ -50,7 +47,7 @@ export const createConfigFn = (
 										},
 									},
 								],
-							},
+							uid: "work",
 							runtimeMs: 2000,
 							default: false,
 							ui: "default",

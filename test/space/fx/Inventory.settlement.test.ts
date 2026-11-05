@@ -1,5 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -21,9 +22,8 @@ describe("Inventory settlement", () => {
 			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 			lines: [
 				{
-					uid: "work",
-					line: LineSchema.parse({
-						...config.items.warehouse!.production!.lines[0]!.line,
+					...ProductionLineSchema.parse({
+						...config.items.warehouse!.production!.lines[0]!,
 						uid: "work",
 						title: "Work",
 						description: "Work",
@@ -54,6 +54,7 @@ describe("Inventory settlement", () => {
 							],
 						},
 					}),
+					uid: "work",
 					runtimeMs: 1000,
 					default: true,
 					ui: "default",
@@ -112,7 +113,7 @@ describe("Inventory settlement", () => {
 			durationMs: 100,
 			lines: [
 				{
-					line: LineSchema.parse({
+					...LineSchema.parse({
 						uid: "expiry:warehouse",
 						title: "Close the warehouse",
 						input: [],

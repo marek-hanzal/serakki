@@ -153,13 +153,13 @@ describe("applyReceiveItemsFx atomicity", () => {
 					},
 					dragged: [
 						{
-							line: lineFn("dragged"),
+							...lineFn("dragged"),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							line: lineFn("target"),
+							...lineFn("target"),
 							weight: 1,
 						},
 					],
@@ -244,11 +244,10 @@ describe("applyReceiveItemsFx atomicity", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
+						uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
 								type: "roll-set",
 								sets: [
 									{
@@ -267,20 +266,17 @@ describe("applyReceiveItemsFx atomicity", () => {
 									},
 								],
 							},
-						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:924cd225c5f8cd3174be6799:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: guaranteedInteractionOutput({
+						uid: "interaction-line:924cd225c5f8cd3174be6799:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: guaranteedInteractionOutput({
 								quantity: 2,
 							}),
-						},
 						weight: 1,
 					},
 				],

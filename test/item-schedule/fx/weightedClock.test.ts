@@ -90,7 +90,7 @@ describe("weighted Clock admission", () => {
 								intervalMs: 100,
 								lines: [
 									{
-										line: weightedLines[0],
+										...weightedLines[0],
 										available: "condition:clock:self",
 										weight: 1,
 									},
@@ -124,26 +124,20 @@ describe("weighted Clock admission", () => {
 							intervalMs: 100,
 							lines: [
 								{
-									line: {
-										...weightedLines[0],
-										uid: "gated",
-									},
+									...weightedLines[0],
+									uid: "gated",
 									available: "condition:clock:permit",
 									weight: 999,
 								},
 								{
-									line: {
-										...weightedLines[0],
-										uid: "vetoed",
-									},
+									...weightedLines[0],
+									uid: "vetoed",
 									available: "condition:clock:not-self",
 									weight: 999,
 								},
 								{
-									line: {
-										...weightedLines[0],
-										uid: "hidden",
-									},
+									...weightedLines[0],
+									uid: "hidden",
 									available: "condition:clock:self",
 									weight: 1,
 								},
@@ -238,17 +232,13 @@ describe("weighted Clock admission", () => {
 							durationMs: 10_000,
 							lines: [
 								{
-									line: {
-										...chanceLines[0],
-										uid: "lifetime:light",
-									},
+									...chanceLines[0],
+									uid: "lifetime:light",
 									weight: 9,
 								},
 								{
-									line: {
-										...chanceLines[1],
-										uid: "lifetime:heavy",
-									},
+									...chanceLines[1],
+									uid: "lifetime:heavy",
 									weight: 1,
 								},
 							],
@@ -258,11 +248,11 @@ describe("weighted Clock admission", () => {
 							intervalMs: 100,
 							lines: [
 								{
-									line: chanceLines[0],
+									...chanceLines[0],
 									weight: 1,
 								},
 								{
-									line: chanceLines[1],
+									...chanceLines[1],
 									weight: 9,
 								},
 							],
@@ -326,22 +316,20 @@ describe("weighted Clock admission", () => {
 								interval: {
 									...owner.item.interval!,
 									lines: owner.item.interval!.lines.map((candidate) =>
-										candidate.line.uid === selectedLine.uid
+										candidate.uid === selectedLine.uid
 											? {
 													...candidate,
-													line: {
-														...candidate.line,
-														outcome: createOutput(
-															Array.from(
-																{
-																	length: 13,
-																},
-																() => ({
-																	itemUid: "result",
-																}),
-															),
+													...candidate,
+													outcome: createOutput(
+														Array.from(
+															{
+																length: 13,
+															},
+															() => ({
+																itemUid: "result",
+															}),
 														),
-													},
+													),
 												}
 											: candidate,
 									),
@@ -389,11 +377,11 @@ describe("weighted Clock admission", () => {
 							intervalMs: 100,
 							lines: [
 								{
-									line: weightedLines[0],
+									...weightedLines[0],
 									weight: 1,
 								},
 								{
-									line: weightedLines[1],
+									...weightedLines[1],
 									weight: 9,
 								},
 							],

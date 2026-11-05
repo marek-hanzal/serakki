@@ -51,13 +51,13 @@ it.each([
 				},
 				dragged: [
 					{
-						line: lineFn("dragged"),
+						...lineFn("dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: lineFn("target"),
+						...lineFn("target"),
 						weight: 1,
 					},
 				],

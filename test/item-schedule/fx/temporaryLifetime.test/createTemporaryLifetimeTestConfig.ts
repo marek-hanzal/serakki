@@ -77,7 +77,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 		meta: {
 			id: "game:temporary-lifetime",
 			title: "Temporary lifetime test",
-			board: {
+			defaultSpaceSize: {
 				width: 4,
 				height: 1,
 			},
@@ -123,7 +123,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 					durationMs: 600,
 					lines: [
 						{
-							line: expiryLineFn(
+							...expiryLineFn(
 								"expiry:temporaryOutput",
 								guaranteedOutput({
 									itemId: "result",
@@ -145,15 +145,12 @@ export const createTemporaryLifetimeTestConfig = () =>
 					lines: [
 						{
 							uid: "line:producer:temporary",
-							line: {
-								uid: "line:producer:temporary",
-								title: "Temporary",
-								description: "Produces one temporary item.",
-								input: [],
-								outcome: guaranteedOutput({
-									itemId: "temporaryPlain",
-								}),
-							},
+							title: "Temporary",
+							description: "Produces one temporary item.",
+							input: [],
+							outcome: guaranteedOutput({
+								itemId: "temporaryPlain",
+							}),
 							runtimeMs: 200,
 							default: false,
 							ui: "default",

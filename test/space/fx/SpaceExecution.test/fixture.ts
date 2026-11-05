@@ -118,11 +118,8 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					maxQueueSize: 1,
 					lines: [
 						{
+							...transform,
 							uid: "item:work",
-							line: {
-								...transform,
-								uid: "item:transform",
-							},
 							runtimeMs: 100,
 							default: true,
 							ui: "default",
@@ -171,7 +168,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					intervalMs: 200,
 					lines: [
 						{
-							line: transform,
+							...transform,
 							weight: 1,
 						},
 					],
@@ -180,14 +177,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					durationMs: 300,
 					lines: [
 						{
-							line: {
-								uid: "space:spark",
-								title: "Spark",
-								input: [],
-								outcome: tableFn([
-									spawnFn("spark"),
-								]),
-							},
+							uid: "space:spark",
+							title: "Spark",
+							input: [],
+							outcome: tableFn([
+								spawnFn("spark"),
+							]),
 							weight: 1,
 						},
 					],
@@ -199,14 +194,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								line: {
-									uid: "space:fog",
-									title: "Fog",
-									input: [],
-									outcome: tableFn([
-										spawnFn("fog"),
-									]),
-								},
+								uid: "space:fog",
+								title: "Fog",
+								input: [],
+								outcome: tableFn([
+									spawnFn("fog"),
+								]),
 								weight: 1,
 							},
 						],
@@ -237,14 +230,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					intervalMs: 100,
 					lines: [
 						{
-							line: {
-								uid: "alternate:spawn",
-								title: "Spawn",
-								input: [],
-								outcome: tableFn([
-									spawnFn("spark"),
-								]),
-							},
+							uid: "alternate:spawn",
+							title: "Spawn",
+							input: [],
+							outcome: tableFn([
+								spawnFn("spark"),
+							]),
 							weight: 1,
 						},
 					],

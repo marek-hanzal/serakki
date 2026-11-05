@@ -31,7 +31,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const line = {
-		...readLineAuthoringFn(config.items.forge.production!.lines[0].line),
+		...readLineAuthoringFn(config.items.forge.production!.lines[0]),
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
@@ -53,11 +53,8 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			maxQueueSize: 1,
 			lines: [
 				{
+					...line,
 					uid: "receipt:production",
-					line: {
-						...line,
-						uid: "receipt:owned-line",
-					},
 					default: true,
 					runtimeMs: 0,
 					ui: "simple",
@@ -67,12 +64,10 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	});
 	const itemUid = receipt.itemUids[0]!;
 	const firstLineUid = receipt.lineUids?.[0];
-	expect(firstLineUid).toBe("receipt:owned-line");
+	expect(firstLineUid).toBe("receipt:production");
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.line.uid).toBe(
-		firstLineUid,
-	);
+	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.uid).toBe(firstLineUid);
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 

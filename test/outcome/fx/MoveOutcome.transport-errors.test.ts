@@ -30,7 +30,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0]?.line;
+	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0];
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
 	const transport = OutcomeRollsSchema.parse({
 		type: "roll",
@@ -62,7 +62,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			durationMs: 300,
 			lines: [
 				{
-					line: LineSchema.parse({
+					...LineSchema.parse({
 						uid: "blocker-expiry",
 						title: "Expire",
 						input: [],

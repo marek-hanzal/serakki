@@ -14,19 +14,19 @@ export const ProjectGeneralSection = () => {
 					{(field) => <field.TextField label="Title" />}
 				</form.AppField>
 				<div className="grid grid-cols-2 gap-4">
-					<form.AppField name="board.width">
+					<form.AppField name="defaultSpaceSize.width">
 						{(field) => (
 							<field.NumberField
-								label="Default board width"
+								label="Default Space width"
 								min={1}
 								max={SizeSchema.shape.width.maxValue ?? undefined}
 							/>
 						)}
 					</form.AppField>
-					<form.AppField name="board.height">
+					<form.AppField name="defaultSpaceSize.height">
 						{(field) => (
 							<field.NumberField
-								label="Default board height"
+								label="Default Space height"
 								min={1}
 								max={SizeSchema.shape.height.maxValue ?? undefined}
 							/>

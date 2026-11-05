@@ -45,7 +45,7 @@ export const ProjectGeneralDetail = ({
 }: {
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const { board } = project.config.meta;
+	const { defaultSpaceSize } = project.config.meta;
 	const identityRename = useProjectIdentityRenameController({
 		project,
 	});
@@ -73,13 +73,14 @@ export const ProjectGeneralDetail = ({
 							}
 						/>
 						<DetailFact
-							label="Board"
+							label="Default Space size"
 							value={
 								<ProjectSectionValueLink
 									projectId={project.projectId}
-									sectionId="board"
+									sectionId="general"
 								>
-									{board.width} × {board.height} = {board.width * board.height}
+									{defaultSpaceSize.width} × {defaultSpaceSize.height} ={" "}
+									{defaultSpaceSize.width * defaultSpaceSize.height}
 								</ProjectSectionValueLink>
 							}
 						/>

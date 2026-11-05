@@ -21,12 +21,10 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				maxQueueSize: 2,
 				lines: [
 					{
-						uid: "line:bounded",
-						line: {
-							...createLine({
+						...createLine({
 								uid: "line:bounded",
 							}),
-							input: [
+						input: [
 								{
 									type: "materials",
 									mode: "consume",
@@ -40,7 +38,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									quantity: 1,
 								},
 							],
-						},
+						uid: "line:bounded",
 						available: modifiesDuration ? undefined : "condition:unblocked",
 						runtimeMs: 1000,
 						default: false,
@@ -128,7 +126,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				durationMs: 200,
 				lines: [
 					{
-						line: createLine({
+						...createLine({
 							uid: "remove:modifier",
 							outcome: {
 								type: "roll-set",

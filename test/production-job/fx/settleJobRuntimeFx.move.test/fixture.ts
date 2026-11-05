@@ -1,5 +1,5 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -44,9 +44,9 @@ const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	});
 
 const productionFn = (line: LineSchema.Type, runtimeMs = 0) =>
-	ProductionSchema.parse({
+	ProductionLineSchema.parse({
+		...line,
 		uid: line.uid,
-		line,
 		runtimeMs,
 	});
 
@@ -78,7 +78,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "reservation-move",
 		title: "Reservation Move",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -149,40 +149,38 @@ export const config = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							line: {
-								uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																type: "space",
-																spaceUid: "room-7",
-															},
+							uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-7",
 														},
-														{
-															type: "space-reset",
-															targetSpaceUid: "initial",
-															spaceUid: "cleared",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+													},
+													{
+														type: "space-reset",
+														targetSpaceUid: "initial",
+														spaceUid: "cleared",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
 							weight: 1,
 						},
@@ -210,7 +208,7 @@ export const config = GameConfigSchema.parse({
 				durationMs: 100000,
 				lines: [
 					{
-						line: lineFn("expire-tool", {
+						...lineFn("expire-tool", {
 							outcome: tableFn([
 								{
 									subject: "item" as const,

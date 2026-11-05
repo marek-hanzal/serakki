@@ -47,7 +47,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				},
 				dragged: [
 					{
-						line: createLine({
+						...createLine({
 							uid: "line:test:interaction",
 							outcome,
 						}),
@@ -63,7 +63,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					outcome,
 				}),
 			].map((line) => ({
-				line,
+				...line,
 				weight: 1,
 			})),
 		},
@@ -71,11 +71,11 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			maxQueueSize: 1,
 			lines: [
 				{
-					uid: "line:test",
-					line: createLine({
+					...createLine({
 						uid: "line:test:production",
 						outcome,
 					}),
+					uid: "line:test",
 					runtimeMs: 0,
 					default: false,
 					ui: "default",
@@ -126,20 +126,17 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"production",
 				"lines",
 				0,
-				"line",
 			],
 			[
 				"interactions",
 				0,
 				"dragged",
 				0,
-				"line",
 			],
 			[
 				"interval",
 				"lines",
 				0,
-				"line",
 			],
 		].flatMap((prefix) =>
 			[
@@ -216,7 +213,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 					}),
 				}),
 			].map((line) => ({
-				line,
+				...line,
 				weight: 1,
 			})),
 		},
@@ -224,10 +221,10 @@ it("rejects a missing named destination instead of applying the project dimensio
 			maxQueueSize: 1,
 			lines: [
 				{
-					uid: "line:test",
-					line: createLine({
+					...createLine({
 						uid: "line:test:production",
 					}),
+					uid: "line:test",
 					runtimeMs: 0,
 					default: false,
 					ui: "default",

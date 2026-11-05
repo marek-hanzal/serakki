@@ -139,51 +139,45 @@ export const setup = async ({
 						lines: [
 							{
 								uid: "production:main",
-								line: {
-									uid: "main",
-									title: "Main",
-									input: [
-										{
-											type: "materials",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "water",
-												},
-												distance: "any",
+								title: "Main",
+								input: [
+									{
+										type: "materials",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
 											},
-											quantity: 1,
+											distance: "any",
 										},
-										{
-											type: "counter",
-											target: {
-												type: "self",
-											},
-											counterUid: "charge",
-											cost: 2,
+										quantity: 1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "self",
 										},
-									],
-								},
+										counterUid: "charge",
+										cost: 2,
+									},
+								],
 								ui: lineUi,
 								default: true,
 								runtimeMs: 1000,
 							},
 							{
 								uid: "production:alternate",
-								line: {
-									uid: "alternate",
-									title: "Alternate",
-									input: [
-										{
-											type: "counter",
-											target: {
-												type: "self",
-											},
-											counterUid: "charge",
-											cost: 7,
+								title: "Alternate",
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
 										},
-									],
-								},
+										counterUid: "charge",
+										cost: 7,
+									},
+								],
 								ui: lineUi,
 								runtimeMs: 1000,
 							},

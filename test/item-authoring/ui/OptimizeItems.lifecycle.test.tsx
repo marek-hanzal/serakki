@@ -49,6 +49,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 							uid: `${uid}-line`,
 							title: "Time",
 							input: [],
+							weight: 1,
 							outcome: {
 								type: "roll",
 								roll: [
@@ -64,10 +65,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 								],
 							},
 						},
-					].map((line) => ({
-						line,
-						weight: 1,
-					})),
+					],
 				},
 			}),
 		);
@@ -125,13 +123,13 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 		await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 		expect(writeFn.mock.calls[0]?.[0].expectedRevision).toBe(source.revision);
 		const candidate = GameConfigSchema.parse(writeFn.mock.calls[0]?.[0].config);
-		expect(candidate.items.water.interval?.lines[0].line.outcome?.type).toBe("sequence");
-		expect(candidate.items.stone.interval?.lines[0].line.outcome?.type).toBe("sequence");
+		expect(candidate.items.water.interval?.lines[0].outcome?.type).toBe("sequence");
+		expect(candidate.items.stone.interval?.lines[0].outcome?.type).toBe("sequence");
 		expect(candidate.spaces).toEqual(original.config.spaces);
 		await f.navigateFn("/desktop/studio/view-a/project");
 		await act(async () => gate.resolve());
 		await vi.waitFor(() => expect(readProjectFn().revision).toBe(source.revision + 1));
-		expect(readProjectFn().config.itemById.get("stone")?.interval?.lines[0].line.uid).toBe(
+		expect(readProjectFn().config.itemById.get("stone")?.interval?.lines[0].uid).toBe(
 			"stone-line",
 		);
 		expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/project");

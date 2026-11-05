@@ -39,7 +39,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 		name: "edit_project_layout",
 		arguments: {
 			revision: created.revision,
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},
@@ -49,7 +49,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	const readFn = () => Effect.runPromise(repository.readProjectFx(created.projectId));
 	const resizedProject = (await readFn())!;
 	expect(resizedProject.config.spaces).toEqual(config.spaces);
-	expect(resizedProject.config.meta.board).toEqual({
+	expect(resizedProject.config.meta.defaultSpaceSize).toEqual({
 		width: 1,
 		height: 1,
 	});

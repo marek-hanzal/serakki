@@ -22,40 +22,37 @@ describe("player movement hold", () => {
 			intervalMs: 100,
 			lines: [
 				{
-					line: {
-						uid: "wander",
-						title: "Wander",
-
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "move",
+					uid: "wander",
+					title: "Wander",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "move",
+											},
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "output",
+												quantity: {
+													min: 1,
+													max: 1,
 												},
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "output",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -94,11 +91,11 @@ describe("player movement hold", () => {
 
 	it("retires a held target through Replace and gives its successor no gesture hold", () => {
 		const config = configFn();
-		config.meta.board = {
+		config.meta.defaultSpaceSize = {
 			width: 2,
 			height: 1,
 		};
-		for (const space of config.spaces) Object.assign(space, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -182,58 +179,54 @@ describe("player movement hold", () => {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:a651187b1dc52798f0747d50:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+						uid: "interaction-line:a651187b1dc52798f0747d50:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						weight: 1,
 					},

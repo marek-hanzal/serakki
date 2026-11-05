@@ -51,7 +51,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		...base,
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -81,14 +81,11 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 					lines: [
 						{
 							uid: "blocked",
-							line: {
-								uid: "blocked",
-								title: "Blocked",
-								description: "Blocked work",
-								input: [
+							title: "Blocked",
+							description: "Blocked work",
+							input: [
 									material,
 								],
-							},
 							available:
 								blocker === "rule"
 									? "condition:fixture:fixture:0:enable"
@@ -99,12 +96,9 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 						},
 						{
 							uid: "ready",
-							line: {
-								uid: "ready",
-								title: "Ready",
-								description: "Ready work",
-								input: [],
-							},
+							title: "Ready",
+							description: "Ready work",
+							input: [],
 							runtimeMs: 1_000,
 							default: false,
 							ui: "default",

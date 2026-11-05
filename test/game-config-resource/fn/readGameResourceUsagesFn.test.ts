@@ -252,11 +252,8 @@ it("retains every authored resource identity and field path without inventing op
 					lines: [
 						{
 							uid: "gather",
-							line: {
-								uid: "gather",
-								title: "Gather",
-								input: [],
-							},
+							title: "Gather",
+							input: [],
 							artwork: "line-art",
 							runtimeMs: 0,
 							default: false,

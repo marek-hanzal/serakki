@@ -14,19 +14,17 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
 	const transport = readOutcomeRollsFn(
-		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].line.outcome!)[0],
+		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].outcome!)[0],
 	)[0];
 	transport.outcome.splice(1);
 	current.items.forbidden.lifetime = {
 		durationMs: 500,
 		lines: [
 			{
-				line: {
-					uid: "remove",
-					title: "Remove",
-
-					input: [],
-					outcome: {
+				uid: "remove",
+				title: "Remove",
+				input: [],
+				outcome: {
 						type: "roll-set",
 						sets: [
 							{
@@ -45,7 +43,6 @@ it("retains a strict completed job when the live moved destination cannot return
 							},
 						],
 					},
-				},
 				weight: 1,
 			},
 		],
@@ -148,11 +145,10 @@ it("rejects a self-contained saved owner before its detached reservations can se
 			},
 			dragged: [
 				{
-					line: {
-						uid: "interaction-line:90558a03544c8f1a78560992:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
+					uid: "interaction-line:90558a03544c8f1a78560992:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
 							type: "roll-set",
 							sets: [
 								{
@@ -171,7 +167,6 @@ it("rejects a self-contained saved owner before its detached reservations can se
 								},
 							],
 						},
-					},
 					weight: 1,
 				},
 			],

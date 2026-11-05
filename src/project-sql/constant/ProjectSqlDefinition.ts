@@ -31,24 +31,24 @@ CREATE TABLE behavior_owners AS SELECT 'item:'||i.uid AS owner_id, i.uid AS owne
  UNION ALL SELECT 'space:'||s.uid, NULL, s.uid, json_array('spaces',s.space_index), s.json FROM spaces s;
 CREATE UNIQUE INDEX behavior_owners_id ON behavior_owners(owner_id);
 CREATE TABLE lines AS WITH line_bodies AS (SELECT i.owner_item_uid AS item_uid,i.owner_space_uid,i.owner_id,c.key AS line_index,
- NULL AS production_uid,json_insert(i.source_json,'$[#]','reactions','$[#]',r.key,'$[#]','lines','$[#]',c.key,'$[#]','line') AS source_json,
- json_extract(c.value,'$.line.uid') AS uid,json_extract(c.value,'$.line.title') AS title,
- json_extract(c.value,'$.line.outcome.type') AS outcome_form,json_extract(c.value,'$.line') AS json
+ NULL AS production_uid,json_insert(i.source_json,'$[#]','reactions','$[#]',r.key,'$[#]','lines','$[#]',c.key) AS source_json,
+ json_extract(c.value,'$.uid') AS uid,json_extract(c.value,'$.title') AS title,
+ json_extract(c.value,'$.outcome.type') AS outcome_form,c.value AS json
  FROM behavior_owners i,json_each(i.json,'$.reactions') r,json_each(r.value,'$.lines') c
  UNION ALL SELECT i.uid,NULL,'item:'||i.uid,p.key,json_extract(p.value,'$.uid'),
- json_array('items',i.uid,'production','lines',p.key,'line'),
- json_extract(p.value,'$.line.uid'),json_extract(p.value,'$.line.title'),
- json_extract(p.value,'$.line.outcome.type'),json_extract(p.value,'$.line')
+ json_array('items',i.uid,'production','lines',p.key),
+ json_extract(p.value,'$.uid'),json_extract(p.value,'$.title'),
+ json_extract(p.value,'$.outcome.type'),p.value
  FROM items i,json_each(i.json,'$.production.lines') p
  UNION ALL SELECT i.uid,NULL,'item:'||i.uid,c.key,NULL,
- json_array('items',i.uid,'interactions',m.key,b.value,c.key,'line'),
- json_extract(c.value,'$.line.uid'),json_extract(c.value,'$.line.title'),
- json_extract(c.value,'$.line.outcome.type'),json_extract(c.value,'$.line')
+ json_array('items',i.uid,'interactions',m.key,b.value,c.key),
+ json_extract(c.value,'$.uid'),json_extract(c.value,'$.title'),
+ json_extract(c.value,'$.outcome.type'),c.value
  FROM items i,json_each(i.json,'$.interactions') m,json_each('["dragged","receiver"]') b,json_each(m.value,'$.'||b.value) c
  UNION ALL SELECT i.owner_item_uid,i.owner_space_uid,i.owner_id,c.key,NULL,
- json_insert(i.source_json,'$[#]',t.value,'$[#]','lines','$[#]',c.key,'$[#]','line'),
- json_extract(c.value,'$.line.uid'),json_extract(c.value,'$.line.title'),
- json_extract(c.value,'$.line.outcome.type'),json_extract(c.value,'$.line')
+ json_insert(i.source_json,'$[#]',t.value,'$[#]','lines','$[#]',c.key),
+ json_extract(c.value,'$.uid'),json_extract(c.value,'$.title'),
+ json_extract(c.value,'$.outcome.type'),c.value
  FROM behavior_owners i,json_each('["interval","lifetime"]') t,json_each(i.json,'$.'||t.value||'.lines') c)
  SELECT *,json_extract(json,'$.outcome.available') AS outcome_available_condition_uid FROM line_bodies;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
@@ -79,7 +79,7 @@ CREATE TABLE reactions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id
  FROM behavior_owners i,json_each(i.json,'$.reactions') r;
 CREATE UNIQUE INDEX reactions_owner_uid ON reactions(owner_id,uid);
 CREATE TABLE reaction_lines AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.uid AS reaction_uid,
- l.key AS line_index, json_extract(l.value,'$.line.uid') AS line_uid,
+ l.key AS line_index, json_extract(l.value,'$.uid') AS line_uid,
  json_extract(l.value,'$.weight') AS weight, json_extract(l.value,'$.available') AS available_condition_uid,
  json_insert(r.source_json,'$[#]','lines','$[#]',l.key) AS source_json, l.value AS json
  FROM reactions r,json_each(r.json,'$.lines') l;
@@ -110,7 +110,7 @@ CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_inde
  FROM items i, json_each(i.json,'$.interactions') m;
 CREATE UNIQUE INDEX interactions_owner_uid ON interactions(item_uid,uid);
 CREATE TABLE interaction_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS interaction_uid,
- b.value AS branch, l.key AS line_index, json_extract(l.value,'$.line.uid') AS line_uid,
+ b.value AS branch, l.key AS line_index, json_extract(l.value,'$.uid') AS line_uid,
  json_extract(l.value,'$.weight') AS weight, json_extract(l.value,'$.available') AS available_condition_uid,
  json_insert(m.source_json,'$[#]',b.value,'$[#]',l.key) AS source_json
  FROM interactions m,json_each('["dragged","receiver"]') b,json_each(m.json,'$.'||b.value) l;

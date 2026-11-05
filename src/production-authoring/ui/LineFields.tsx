@@ -13,6 +13,10 @@ import { useMemo } from "react";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
+export namespace LineFields {
+	export type Change = Partial<Omit<ProductionDraft.Line, "uid">>;
+}
+
 /** The owning Item or Space draft controls the same atemporal Line fields. */
 export const LineFields = ({
 	value,
@@ -23,7 +27,7 @@ export const LineFields = ({
 	readonly value: ProductionDraft.Line;
 	readonly label?: string | null;
 	readonly name?: string;
-	readonly onChangeFn: (line: ProductionDraft.Line) => void;
+	readonly onChangeFn: (change: LineFields.Change) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
 	const authoring = useLineAuthoring();
@@ -58,7 +62,6 @@ export const LineFields = ({
 						error={readStudioFormValidationErrorFn(issues, "title")}
 						onChangeFn={(title) =>
 							onChangeFn({
-								...value,
 								title,
 							})
 						}
@@ -72,7 +75,6 @@ export const LineFields = ({
 						rows={4}
 						onChangeFn={(description) =>
 							onChangeFn({
-								...value,
 								description,
 							})
 						}
@@ -89,7 +91,6 @@ export const LineFields = ({
 						value={value.input}
 						onChangeFn={(input) =>
 							onChangeFn({
-								...value,
 								input,
 							})
 						}
@@ -110,7 +111,6 @@ export const LineFields = ({
 							value={value.outcome}
 							onChangeFn={(outcome) =>
 								onChangeFn({
-									...value,
 									outcome,
 								})
 							}

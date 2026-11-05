@@ -7,7 +7,7 @@ export const ItemSectionReadInputSchema = z
 		itemUid: IdSchema,
 		section: ItemSectionSchema,
 		uid: IdSchema.optional().describe(
-			"One local definition UID; weighted timer references use lineUid. Omit for the section. Not valid for singleton capabilities.",
+			"The selected record’s uid, including a Production or weighted Line. Omit to read the whole section. Singleton capabilities have no selectable UID.",
 		),
 	})
 	.meta({

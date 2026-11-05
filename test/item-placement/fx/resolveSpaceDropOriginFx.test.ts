@@ -18,32 +18,30 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 			},
 			dragged: [
 				{
-					line: {
-						uid: "transport",
-						title: "Transport",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: "previous",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+					uid: "transport",
+					title: "Transport",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: "previous",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 					weight: 1,
 				},

@@ -64,7 +64,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	owner.interval = {
 		intervalMs: 100,
 		lines: lines.map((line) => ({
-			line: LineSchema.parse(line),
+			...LineSchema.parse(line),
 			weight: 1,
 		})),
 	};
@@ -86,7 +86,6 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"interval",
 		"lines",
 		0,
-		"line",
 		"outcome",
 		"outcome",
 		0,
@@ -103,7 +102,6 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"interval",
 		"lines",
 		1,
-		"line",
 		"outcome",
 		"sets",
 		0,
@@ -127,7 +125,6 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			"interval",
 			"lines",
 			1,
-			"line",
 			"outcome",
 			"sets",
 			0,

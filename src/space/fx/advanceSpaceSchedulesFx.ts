@@ -90,15 +90,17 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				pool,
 				definitions: definition,
 				candidates: definition[type]?.lines ?? [],
-				readLineUidFn: ({ line }) => line.uid,
+				readLineUidFn: ({ uid }) => uid,
 				runtime: draft,
 				origin,
 			});
 			const candidates = prepared.candidates.map((candidate) => ({
-				...candidate,
+				line: candidate,
+				weight: candidate.weight,
+				available: candidate.available,
 				executionUid: readItemLineUseUidFn({
 					type,
-					uid: candidate.line.uid,
+					uid: candidate.uid,
 				}),
 			}));
 			const attempted = yield* attemptImmediateLineFx({

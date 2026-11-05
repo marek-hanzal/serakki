@@ -49,7 +49,7 @@ export const placementTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:placement",
 		title: "Placement",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 1,
 		},

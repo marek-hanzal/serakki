@@ -32,7 +32,7 @@ import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 const ProjectFormPathLabelBySegment = {
 	avatars: "About avatars",
-	board: "Board",
+	defaultSpaceSize: "Default Space size",
 	height: "Height",
 	hero: "Hero image",
 	start: "Initial layout",

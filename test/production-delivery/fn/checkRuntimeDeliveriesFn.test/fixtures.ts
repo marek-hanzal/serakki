@@ -27,7 +27,7 @@ export const targetFn = (
 
 export const ownerFn = (id = "owner", lineUid = "line", quantity = 2): RuntimeItemSchema.Type => {
 	const base = inputRuntimeTestConfig.items.workshop!;
-	const line = base.production!.lines[0]!.line;
+	const line = base.production!.lines[0]!;
 	const material = MaterialSchema.parse(line.input[0]);
 	return {
 		id,
@@ -41,21 +41,18 @@ export const ownerFn = (id = "owner", lineUid = "line", quantity = 2): RuntimeIt
 				lines: [
 					{
 						...base.production!.lines[0],
+						...line,
+						input: [
+							{
+								...material,
+								quantity: quantity,
+							},
+							{
+								...material,
+								quantity: quantity,
+							},
+						],
 						uid: lineUid,
-						line: {
-							...line,
-							uid: lineUid,
-							input: [
-								{
-									...material,
-									quantity: quantity,
-								},
-								{
-									...material,
-									quantity: quantity,
-								},
-							],
-						},
 					},
 				],
 			},

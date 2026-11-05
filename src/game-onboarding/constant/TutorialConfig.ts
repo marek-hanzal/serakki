@@ -74,26 +74,23 @@ const items = {
 				},
 				dragged: [
 					{
-						line: toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
+						...toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:cb70162a8ae3194597d9d417:target",
-							title: "Target interaction",
-
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.wood,
-									},
-								],
-							},
+						uid: "interaction-line:cb70162a8ae3194597d9d417:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.wood,
+								},
+							],
 						},
 						weight: 1,
 					},
@@ -150,26 +147,23 @@ const items = {
 				},
 				dragged: [
 					{
-						line: toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
+						...toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:11f39633032b9647763d383b:target",
-							title: "Target interaction",
-
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.fire,
-									},
-								],
-							},
+						uid: "interaction-line:11f39633032b9647763d383b:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.fire,
+								},
+							],
 						},
 						weight: 1,
 					},
@@ -219,19 +213,16 @@ const items = {
 			intervalMs: 2800,
 			lines: [
 				{
-					line: {
-						uid: "puppy-wander",
-						title: "Explore the surroundings",
-
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "move",
-								},
-							],
-						},
+					uid: "puppy-wander",
+					title: "Explore the surroundings",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "move",
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -261,39 +252,33 @@ const items = {
 				},
 				dragged: [
 					{
-						line: {
-							uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
-							title: "Dragged interaction",
-
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "remove",
-									},
-								],
-							},
+						uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+						title: "Dragged interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "remove",
+								},
+							],
 						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						line: {
-							uid: "interaction-line:c03080739c523d3eaea168ba:target",
-							title: "Target interaction",
-
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.playfulPuppy,
-									},
-								],
-							},
+						uid: "interaction-line:c03080739c523d3eaea168ba:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.playfulPuppy,
+								},
+							],
 						},
 						weight: 1,
 					},
@@ -317,36 +302,33 @@ const items = {
 			durationMs: 2000,
 			lines: [
 				{
-					line: {
-						uid: "puppy-finish-playing",
-						title: "Finish the masterpiece",
-
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									subject: "item",
-									type: "item",
-									itemUid: ItemUid.puppy,
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
+					uid: "puppy-finish-playing",
+					title: "Finish the masterpiece",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.puppy,
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-								{
-									subject: "item",
-									type: "item",
-									itemUid: ItemUid.fluff,
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
+								placement: "drop",
+							},
+							{
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.fluff,
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-							],
-						},
+								placement: "drop",
+							},
+						],
 					},
 					weight: 1,
 				},
@@ -397,51 +379,47 @@ const items = {
 				{
 					uid: "production:prepare-campfire",
 					artwork: "fire-art",
-					line: {
-						uid: "prepare-campfire",
-						title: "Make a campfire",
-
-						input: [
-							{
-								type: "materials",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: ItemUid.wood,
-									},
-									distance: "far",
+					title: "Make a campfire",
+					input: [
+						{
+							type: "materials",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: ItemUid.wood,
 								},
-								mode: "consume",
-								quantity: 1,
+								distance: "far",
 							},
-							{
-								type: "materials",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: ItemUid.stone,
-									},
-									distance: "far",
+							mode: "consume",
+							quantity: 1,
+						},
+						{
+							type: "materials",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: ItemUid.stone,
 								},
-								mode: "consume",
-								quantity: 1,
+								distance: "far",
+							},
+							mode: "consume",
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.fire,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
 							},
 						],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									subject: "item",
-									type: "item",
-									itemUid: ItemUid.fire,
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
-								},
-							],
-						},
 					},
 					runtimeMs: 5000,
 					default: false,
@@ -467,23 +445,19 @@ const items = {
 			lines: [
 				{
 					uid: "production:visit-woodland",
-					line: {
-						uid: "visit-woodland",
-						title: "Go to the clearing",
-
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
+					title: "Go to the clearing",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "space",
+								space: {
 									type: "space",
-									space: {
-										type: "space",
-										spaceUid: TutorialPortal.woodlandSpaceUid,
-									},
+									spaceUid: TutorialPortal.woodlandSpaceUid,
 								},
-							],
-						},
+							},
+						],
 					},
 					runtimeMs: 0,
 					default: true,
@@ -509,23 +483,19 @@ const items = {
 			lines: [
 				{
 					uid: "production:return-to-campfire",
-					line: {
-						uid: "return-to-campfire",
-						title: "Return to the campfire",
-
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
+					title: "Return to the campfire",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "space",
+								space: {
 									type: "space",
-									space: {
-										type: "space",
-										spaceUid: TutorialPortal.campSpaceUid,
-									},
+									spaceUid: TutorialPortal.campSpaceUid,
 								},
-							],
-						},
+							},
+						],
 					},
 					runtimeMs: 0,
 					default: true,
@@ -553,7 +523,7 @@ const config = {
 	meta: {
 		id: "tutorial-sketch",
 		title: "First discoveries",
-		board: {
+		defaultSpaceSize: {
 			width: 7,
 			height: 5,
 		},

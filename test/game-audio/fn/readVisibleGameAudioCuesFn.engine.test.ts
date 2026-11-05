@@ -43,37 +43,34 @@ it("keeps each completion at its event-time Space after portal transport and own
 					maxQueueSize: 2,
 					lines: [
 						{
+							...movementProduction,
 							uid: movementProduction.uid,
-							line: movementProduction.line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
 						},
 						{
 							uid: "work",
-							line: {
-								uid: "work",
-								title: "Work",
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-								input: [],
+							title: "Work",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
+							input: [],
 							runtimeMs: 100,
 							default: false,
 							ui: "default",

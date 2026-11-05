@@ -127,7 +127,7 @@ export const createClockConfig = (
 		meta: {
 			id: "game:clock",
 			title: "Clock",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -149,8 +149,7 @@ export const createClockConfig = (
 					maxQueueSize: 3,
 					lines: [
 						{
-							uid: "b",
-							line: createLine({
+							...createLine({
 								uid: "b",
 								outcome: createOutput([
 									{
@@ -158,6 +157,7 @@ export const createClockConfig = (
 									},
 								]),
 							}),
+							uid: "b",
 							runtimeMs: 100,
 							default: true,
 							ui: "default",
@@ -172,7 +172,7 @@ export const createClockConfig = (
 								intervalMs: 250,
 								lines: [
 									{
-										line: createLine({
+										...createLine({
 											uid: "a",
 											outcome: createOutput([
 												{

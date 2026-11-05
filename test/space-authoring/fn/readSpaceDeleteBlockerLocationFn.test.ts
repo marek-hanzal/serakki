@@ -24,7 +24,7 @@ const config = prepareGameConfigFn({
 							uid: "line:expired",
 						}),
 					].map((line) => ({
-						line,
+						...line,
 						weight: 1,
 					})),
 				},
@@ -33,8 +33,7 @@ const config = prepareGameConfigFn({
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:expired",
-						line: createLine({
+						...createLine({
 							uid: "line:production-expired",
 						}),
 						runtimeMs: 0,
@@ -91,14 +90,12 @@ it.each([
 							"production",
 							"lines",
 							0,
-							"line",
 						]
 					: [
 							"reactions",
 							0,
 							"lines",
 							0,
-							"line",
 						]),
 				"outcome",
 				"sets",
@@ -115,7 +112,7 @@ it.each([
 			sectionId: production ? "production" : "reactions",
 			search: {
 				lineUid: production ? "line:production-expired" : "line:expired",
-				productionUid: production ? "line:expired" : undefined,
+				productionUid: production ? "line:production-expired" : undefined,
 				reactionUid: production ? undefined : "react",
 				interaction: undefined,
 				outcomeSet: 2,

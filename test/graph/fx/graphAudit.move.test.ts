@@ -54,8 +54,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -73,8 +73,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								outcome: move,
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -107,8 +107,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -121,8 +121,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						lines: [
 							lineFn("empty"),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -154,8 +154,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								},
 							}),
 						].map((line) => ({
+							...line,
 							uid: line.uid,
-							line,
 							runtimeMs: 0,
 							default: false,
 							ui: "default",

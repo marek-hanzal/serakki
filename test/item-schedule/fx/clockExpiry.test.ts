@@ -20,10 +20,10 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			maxQueueSize: 1,
 			lines: [
 				{
-					uid: "work",
-					line: createLine({
+					...createLine({
 						uid: "work",
 					}),
+					uid: "work",
 					runtimeMs: 300,
 					default: false,
 					ui: "default",
@@ -34,7 +34,7 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			intervalMs: 100,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "pulse",
 					}),
 					weight: 1,
@@ -45,7 +45,7 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			durationMs: 100,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "expiry",
 						outcome: createOutput([
 							{
@@ -140,7 +140,7 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 			intervalMs: 100,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "attempt",
 						input: [],
 						outcome: createOutput([
@@ -157,7 +157,7 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 			durationMs: 100,
 			lines: [
 				{
-					line: createLine({
+					...createLine({
 						uid: "attempt:lifetime:2",
 						input: [],
 						outcome: createOutput([
