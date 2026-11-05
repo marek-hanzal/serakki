@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -108,7 +109,7 @@ const readItemSidesFn = (
 			ownerItem,
 		),
 	);
-	for (const set of line.outcome ?? []) {
+	for (const set of readOutcomeSetsFn(line.outcome)) {
 		outputs.push(
 			...readConditionSelectorsFn(
 				OutcomeConditionFields.map((field) => set[field]),

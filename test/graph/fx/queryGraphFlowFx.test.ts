@@ -80,12 +80,15 @@ it("keeps each production input bound to its own outputs and never follows owner
 						input: [
 							materialFn("fuel"),
 						],
-						outcome: [
-							{
-								...outputFn("product")[0],
-								enable: "marker-condition",
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...outputFn("product").sets[0],
+									enable: "marker-condition",
+								},
+							],
+						},
 					}),
 				],
 			}),
@@ -163,26 +166,29 @@ it("follows interaction replacement and expiry through exact operations", async 
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "lit",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "lit",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
@@ -190,25 +196,28 @@ it("follows interaction replacement and expiry through exact operations", async 
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			interactions: [
@@ -258,26 +267,29 @@ it("follows interaction replacement and expiry through exact operations", async 
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "ash",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "ash",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
@@ -285,31 +297,34 @@ it("follows interaction replacement and expiry through exact operations", async 
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-9",
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-9",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
 											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			interactions: [
@@ -415,8 +430,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 
 it("keeps disabled, zero-chance, missing and parallel authored output occurrences discoverable", async () => {
 	const chanceFn = (chance: number) => ({
-		...outputFn("B")[0].roll[0],
-		type: "chance",
+		...outputFn("B").sets[0].roll[0],
 		chance,
 	});
 	const config = configFn({
@@ -428,15 +442,18 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					outcome: outputFn("missing"),
 				}),
 				lineFn("parallel", {
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							roll: [
-								chanceFn(0),
-								chanceFn(0.25),
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								...constantOutcomeConditions,
+								roll: [
+									chanceFn(0),
+									chanceFn(0.25),
+								],
+							},
+						],
+					},
 				}),
 			],
 			lifetime: {

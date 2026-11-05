@@ -25,29 +25,27 @@ export const RollControl = ({
 			className="grid gap-4"
 			data-ui="StudioRollFields"
 		>
-			{roll.type === "chance" ? (
-				<StudioNumberControl
-					error={readStudioFormValidationErrorFn(validationIssues, "chance")}
-					description={
-						<Markdown>
-							{
-								"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
-							}
-						</Markdown>
-					}
-					label="Chance (%)"
-					value={readChancePercentFn(roll.chance)}
-					min={0}
-					max={100}
-					step={0.1}
-					onChangeFn={(chancePercent) =>
-						onChangeFn({
-							...roll,
-							chance: readChanceFn(chancePercent),
-						})
-					}
-				/>
-			) : null}
+			<StudioNumberControl
+				error={readStudioFormValidationErrorFn(validationIssues, "chance")}
+				description={
+					<Markdown>
+						{
+							"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
+						}
+					</Markdown>
+				}
+				label="Chance (%)"
+				value={readChancePercentFn(roll.chance)}
+				min={0}
+				max={100}
+				step={0.1}
+				onChangeFn={(chancePercent) =>
+					onChangeFn({
+						...roll,
+						chance: readChanceFn(chancePercent),
+					})
+				}
+			/>
 			<OutcomeList
 				value={roll.outcome}
 				initialOutcomeIndex={initialOutcomeIndex}

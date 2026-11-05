@@ -46,22 +46,25 @@ it("keeps each completion at its event-time Space after portal transport and own
 						...constantLineConditions,
 						uid: "work",
 						title: "Work",
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						input: [],
 					},
 				],

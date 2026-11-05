@@ -736,7 +736,7 @@ describe("item section form session", () => {
 			cachedInputCreate.click();
 		});
 		const outcomesPanel = container.querySelector(
-			'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"]',
+			'[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]',
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);

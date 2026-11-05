@@ -52,6 +52,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

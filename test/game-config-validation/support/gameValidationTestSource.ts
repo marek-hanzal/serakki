@@ -114,27 +114,30 @@ export const createOutput = (
 		placement?: "drop" | "random";
 	}>,
 ) =>
-	OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: drops.map(({ itemUid, placement = "drop" }) => ({
-						subject: "item" as const,
-						type: "item",
-						itemUid,
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						placement,
-						...constantOutcomeConditions,
-					})),
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: drops.map(({ itemUid, placement = "drop" }) => ({
+							subject: "item" as const,
+							type: "item",
+							itemUid,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement,
+							...constantOutcomeConditions,
+						})),
+					},
+				],
+			},
+		],
+	});
 
 export const createRootSource = ({
 	path = "/game/project.json",

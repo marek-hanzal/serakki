@@ -118,6 +118,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 									"lines",
 									1,
 									"outcome",
+									"sets",
 									0,
 									"roll",
 									0,

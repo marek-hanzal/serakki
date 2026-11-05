@@ -167,23 +167,26 @@ describe("Clock lifetime boundaries", () => {
 						}),
 						createLine({
 							uid: "remove",
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 					production: {

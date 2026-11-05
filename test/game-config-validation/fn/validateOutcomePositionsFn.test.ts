@@ -14,36 +14,39 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
-	const outcome = OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "producer",
-							quantity: {
-								min: 1,
-								max: 1,
+	const outcome = OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "producer",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								destination: {
+									type: "space",
+									spaceUid: "target",
+								},
+								position: {
+									x: 2,
+									y: 1,
+								},
+								...constantOutcomeConditions,
 							},
-							destination: {
-								type: "space",
-								spaceUid: "target",
-							},
-							position: {
-								x: 2,
-								y: 1,
-							},
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	]);
+						],
+					},
+				],
+			},
+		],
+	});
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
 		interactions: [
@@ -127,6 +130,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,
@@ -144,6 +148,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,
@@ -174,36 +179,39 @@ it("rejects a missing named destination instead of applying the project dimensio
 		...createSimpleItem("producer"),
 		lines: [
 			createLine({
-				outcome: OutcomeTableSchema.parse([
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "producer",
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											subject: "item" as const,
+											type: "item",
+											itemUid: "producer",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											destination: {
+												type: "space",
+												spaceUid: "target",
+											},
+											position: {
+												x: 2,
+												y: 2,
+											},
+											...constantOutcomeConditions,
 										},
-										destination: {
-											type: "space",
-											spaceUid: "target",
-										},
-										position: {
-											x: 2,
-											y: 2,
-										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				]),
+									],
+								},
+							],
+						},
+					],
+				}),
 			}),
 		],
 		production: {

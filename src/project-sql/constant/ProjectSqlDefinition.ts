@@ -33,7 +33,7 @@ CREATE UNIQUE INDEX behavior_owners_id ON behavior_owners(owner_id);
 CREATE TABLE lines AS SELECT i.owner_item_uid AS item_uid, i.owner_space_uid, i.owner_id, l.key AS line_index,
  json_extract(l.value,'$.uid') AS uid, json_extract(l.value,'$.title') AS title,
  json_extract(l.value,'$.enable') AS enable_condition_uid,
- json_extract(l.value,'$.disable') AS disable_condition_uid, l.value AS json
+ json_extract(l.value,'$.disable') AS disable_condition_uid, json_extract(l.value,'$.outcome.type') AS outcome_form, l.value AS json
  FROM behavior_owners i, json_each(i.json,'$.lines') l;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
@@ -99,15 +99,15 @@ CREATE TABLE interaction_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS 
  FROM interactions m,json_each('["dragged","receiver"]') b,json_each(m.json,'$.'||b.value) l;
 CREATE UNIQUE INDEX interaction_lines_owner_branch_uid ON interaction_lines(owner_item_uid,interaction_uid,branch,line_uid);
 
-CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CASE WHEN substr(o.owner_id,1,5)='item:' THEN CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(o.owner_id,1,6)='space:' THEN CAST(substr(CAST(o.owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, o.owner_id, s.key AS set_index,
+CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CASE WHEN substr(o.owner_id,1,5)='item:' THEN CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(o.owner_id,1,6)='space:' THEN CAST(substr(CAST(o.owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, o.owner_id, json_extract(o.json,'$.data.outcome.type') AS outcome_form, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
  json_extract(s.value,'$.enable') AS enable_condition_uid,
  json_extract(s.value,'$.disable') AS disable_condition_uid, s.value AS json
- FROM graph_operations o, json_each(o.json,'$.data.outcome') s;
-CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.owner_space_uid, s.owner_id, s.set_index, r.key AS roll_index,
- json_extract(r.value,'$.type') AS type, json_extract(r.value,'$.chance') AS chance, r.value AS json
+ FROM graph_operations o, json_each(CASE json_extract(o.json,'$.data.outcome.type') WHEN 'roll' THEN json_array(json_set(json_remove(json_extract(o.json,'$.data.outcome'),'$.type'),'$.weight',1)) WHEN 'roll-set' THEN json_extract(o.json,'$.data.outcome.sets') END) s;
+CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.owner_space_uid, s.owner_id, s.outcome_form, s.set_index, r.key AS roll_index,
+ json_extract(r.value,'$.chance') AS chance, r.value AS json
  FROM outcome_sets s, json_each(s.json,'$.roll') r;
-CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.owner_space_uid, r.owner_id, r.set_index, r.roll_index, o.key AS outcome_index,
+CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.owner_space_uid, r.owner_id, r.outcome_form, r.set_index, r.roll_index, o.key AS outcome_index,
  json_extract(o.value,'$.time') AS game_time, json_extract(o.value,'$.atmosphereUid') AS atmosphere_uid,
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.subject') AS subject, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.placement') AS placement, json_extract(o.value,'$.destination') AS destination_json,
@@ -206,7 +206,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		outcome_sets:
 			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_id qualifies their enable/disable references into conditions.",
 		outcome_rolls:
-			"One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is 0..1 for chance rolls; NULL for guaranteed rolls.",
+			"outcome_form preserves the authored root (roll or roll-set); roll has no authored sets, represented here by implicit set_index 0 and weight 1. One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is the shared probability from 0 to 1; 1 always passes without a random draw.",
 		outcomes:
 			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_id qualifies enable/disable references into conditions; item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Order uses production_uid plus order_owner_item_uid for a query target; Self leaves its owner NULL and binds through line_use_subjects, never the author. order_target_type and order_distance retain selection scope. Join line_uses with use_type=production, owner_item_uid=order_owner_item_uid and source_uid=production_uid; the referenced Line UID alone is insufficient. Order is one queue intent, never an authored Item output. Move uses move_selector_type, move_item_uid and move_group_name for its direct optional target; NULL selector means Wander. line_use_subjects identifies actual Self independently of that target. Lock uses unlock_condition_uid joined to conditions on owner_id + uid. It is a local expiry reference, not an eligibility gate or Item output; no saved pool choice is projected. Some Outcome types have no item_uid or quantity bounds; inspect json.",
 		spaces: "One Space definition, uid -> authored destinations; atmosphere_uid -> atmospheres.uid. lifetime_ms/interval_ms are authored schedules; origin_x/y are optional zero-based coordinates (NULL means conventional geometry center). No live room instances, timer phase or occupancy.",

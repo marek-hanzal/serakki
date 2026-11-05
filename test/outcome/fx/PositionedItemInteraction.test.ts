@@ -146,25 +146,28 @@ it("never interactions a newly placed identity with itself even when its selecto
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 			{
 				uid: "interaction-line:bfa400232821d9b3c8606357:target",
@@ -172,25 +175,28 @@ it("never interactions a newly placed identity with itself even when its selecto
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	});
@@ -335,31 +341,34 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "room-2",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-2",
+													},
+													enable: "condition:always",
+													disable: "condition:never",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},

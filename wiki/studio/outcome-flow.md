@@ -7,10 +7,10 @@
 ## Choose results before applying them
 
 1. Check each set’s **Enable / Disable**. Choose one eligible set by **Set weight**.
-2. Resolve its rolls in authored order. **Guaranteed** includes eligible results; **Chance** makes one shared check for its group. Separate Chance groups are independent.
+2. Resolve its rolls in authored order. Each roll has a **Chance** shared by its whole group: **100%** always passes without a random draw. Separate rolls are independent.
 3. Check each result’s gates, resolve its quantities and targets, then apply all resolved rolls in order.
 
-Rolls resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. Guaranteed does not guarantee that placement will fit.
+Rolls resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
 
 ## Fixed facts, ordered changes
 

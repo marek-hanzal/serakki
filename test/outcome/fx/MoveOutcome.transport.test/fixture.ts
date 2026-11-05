@@ -100,38 +100,41 @@ export const createConfigFn = (
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: match(space)
-														.with(
-															{
-																type: "inventory",
-															},
-															(inventory) => ({
-																...inventory,
-																owner: "interaction-target" as const,
-															}),
-														)
-														.otherwise(() => space),
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: match(space)
+															.with(
+																{
+																	type: "inventory",
+																},
+																(inventory) => ({
+																	...inventory,
+																	owner: "interaction-target" as const,
+																}),
+															)
+															.otherwise(() => space),
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 				],

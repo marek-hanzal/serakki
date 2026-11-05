@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -303,7 +304,10 @@ export const GraphEdgeRow = ({
 			({ data }) => data.outcome,
 		)
 		.otherwise(() => undefined);
-	const set = annotations.setIndex === undefined ? undefined : table?.[annotations.setIndex];
+	const set =
+		annotations.setIndex === undefined
+			? undefined
+			: readOutcomeSetsFn(table)[annotations.setIndex];
 	const selectedOutcome = match(annotations)
 		.with(
 			{
@@ -430,9 +434,9 @@ export const GraphEdgeRow = ({
 				{annotations.rollIndex === undefined ? null : (
 					<span>
 						Roll {annotations.rollIndex + 1} ·{" "}
-						{annotations.rollType === "chance"
-							? `Chance ${(annotations.chance ?? 0) * 100}%`
-							: "Guaranteed"}
+						{annotations.chance === undefined
+							? null
+							: `${annotations.chance * 100}% chance`}
 					</span>
 				)}
 				{annotations.position === undefined ? null : (

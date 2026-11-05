@@ -12,6 +12,7 @@ export interface GraphDiscoveryEdge {
 		GraphEdge["annotations"],
 		| "alternative"
 		| "chance"
+		| "outcomeForm"
 		| "inputIndex"
 		| "role"
 		| "boardLocal"

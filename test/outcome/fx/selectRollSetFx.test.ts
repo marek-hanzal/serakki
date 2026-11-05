@@ -71,7 +71,7 @@ const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
 		...constantOutcomeConditions,
 		roll: [
 			{
-				type: "guaranteed",
+				chance: 1,
 				outcome: [
 					{
 						subject: "item" as const,

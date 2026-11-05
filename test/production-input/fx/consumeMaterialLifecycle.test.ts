@@ -56,29 +56,32 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 	outcome:
 		outputItemId === undefined
 			? undefined
-			: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed" as const,
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item" as const,
-										itemUid: outputItemId,
-										quantity: {
-											min: 1,
-											max: 1,
+			: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1 as const,
+									outcome: [
+										{
+											subject: "item" as const,
+											type: "item" as const,
+											itemUid: outputItemId,
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											placement: "drop" as const,
+											...constantOutcomeConditions,
 										},
-										placement: "drop" as const,
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 });
 
 const config = GameConfigSchema.parse({

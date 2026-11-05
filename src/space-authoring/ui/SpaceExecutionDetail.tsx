@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match } from "ts-pattern";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
@@ -78,7 +79,7 @@ export const SpaceExecutionDetail = ({
 							</li>
 						))}
 					</ul>
-					{line.outcome?.map((set, setIndex) => (
+					{readOutcomeSetsFn(line.outcome).map((set, setIndex) => (
 						<div
 							className="grid gap-2"
 							key={setIndex}

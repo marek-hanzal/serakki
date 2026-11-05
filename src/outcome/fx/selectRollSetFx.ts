@@ -7,13 +7,12 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace selectRollSetFx {
 	export interface Props {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
-		readonly set: OutcomeTableSchema.Type;
+		readonly set: readonly RollSetSchema.Type[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;

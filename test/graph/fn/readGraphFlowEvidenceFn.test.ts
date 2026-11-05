@@ -60,40 +60,42 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 										mode: "reserve",
 									},
 								],
-								outcome: [
-									{
-										weight: 7,
-										...constantOutcomeConditions,
-										enable: "set-guard",
-										roll: [
-											{
-												type: "chance",
-												chance: 0,
-												outcome: [
-													{
-														subject: "item" as const,
-														type: "item",
-														itemUid: "result",
-														destination: {
-															type: "space",
-															spaceUid: "room-7",
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 7,
+											...constantOutcomeConditions,
+											enable: "set-guard",
+											roll: [
+												{
+													chance: 0,
+													outcome: [
+														{
+															subject: "item" as const,
+															type: "item",
+															itemUid: "result",
+															destination: {
+																type: "space",
+																spaceUid: "room-7",
+															},
+															quantity: {
+																min: 1,
+																max: 2,
+															},
+															...constantOutcomeConditions,
+															disable: "leaf-veto",
 														},
-														quantity: {
-															min: 1,
-															max: 2,
-														},
-														...constantOutcomeConditions,
-														disable: "leaf-veto",
-													},
-												],
-											},
-										],
-									},
-									{
-										...outputFn("other")[0],
-										disable: "unrelated-guard",
-									},
-								],
+													],
+												},
+											],
+										},
+										{
+											...outputFn("other").sets[0],
+											disable: "unrelated-guard",
+										},
+									],
+								},
 							}),
 						],
 					}),
@@ -171,7 +173,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			"]" +
 			"",
 	);
-	expect(text).toContain("Roll 1/1: chance; chance=0; outcome 1/1");
+	expect(text).toContain("Roll 1/1: chance=0; outcome 1/1");
 	expect(text).toContain(
 		'Output: result [item:result] ×1–2; placement=drop; destination={"type":"space","spaceUid":"room-7"}',
 	);

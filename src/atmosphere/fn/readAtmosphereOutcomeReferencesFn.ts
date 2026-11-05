@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { isMatching } from "ts-pattern";
 
@@ -17,7 +18,7 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 	];
 	return owners.flatMap(({ ownerKind, owner }) =>
 		owner.lines.flatMap((line) =>
-			(line.outcome ?? []).flatMap((set, setIndex) =>
+			readOutcomeSetsFn(line.outcome).flatMap((set, setIndex) =>
 				set.roll.flatMap((roll, rollIndex) =>
 					roll.outcome.flatMap((outcome, outcomeIndex) =>
 						isMatching(

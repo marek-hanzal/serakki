@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
@@ -20,20 +21,22 @@ it.each([
 	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
-		const set = current.items.target.lines.find(
-			(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
-		)!.outcome![0];
+		const set = readOutcomeSetsFn(
+			current.items.target.lines.find(
+				(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
+			)!.outcome!,
+		)[0];
 		if (separateRolls) {
 			const [reset, drop] = set.roll[0].outcome;
 			set.roll = [
 				{
-					type: "guaranteed",
+					chance: 1,
 					outcome: [
 						reset,
 					],
 				},
 				{
-					type: "guaranteed",
+					chance: 1,
 					outcome: [
 						drop,
 					],

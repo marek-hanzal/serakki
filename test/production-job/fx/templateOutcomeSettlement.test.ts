@@ -25,24 +25,27 @@ it("commits a production template reset without resurrecting captured reserved m
 			board: [],
 		},
 	];
-	config.items.forge!.lines[0]!.outcome = [
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space-reset",
-							spaceUid: "empty",
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	];
+	config.items.forge!.lines[0]!.outcome = {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "space-reset",
+								spaceUid: "empty",
+								...constantOutcomeConditions,
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* prepareJobLineFx();

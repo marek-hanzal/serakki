@@ -50,18 +50,21 @@ export const spawnFn = (itemUid: string, quantity = 1): OutcomeSchema.Type => ({
 	placement: "random",
 	...constantOutcomeConditions,
 });
-export const tableFn = (outcomes: readonly OutcomeSchema.Type[]) => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: outcomes,
-			},
-		],
-	},
-];
+export const tableFn = (outcomes: readonly OutcomeSchema.Type[]) => ({
+	type: "roll-set",
+	sets: [
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: outcomes,
+				},
+			],
+		},
+	],
+});
 export const lineFn = (
 	uid: string,
 	outcomes: readonly OutcomeSchema.Type[] = [

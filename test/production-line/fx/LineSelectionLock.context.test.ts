@@ -19,25 +19,27 @@ import {
 
 it("rejects Lock in fixed Production even behind false gates and zero chance", () => {
 	const config = configFn();
-	config.items.source.lines[0].outcome = [
-		{
-			weight: 1,
-			enable: "condition:never",
-			disable: "condition:never",
-			roll: [
-				{
-					type: "chance",
-					chance: 0,
-					outcome: [
-						{
-							...lockFn(),
-							enable: "condition:never",
-						},
-					],
-				},
-			],
-		},
-	];
+	config.items.source.lines[0].outcome = {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				enable: "condition:never",
+				disable: "condition:never",
+				roll: [
+					{
+						chance: 0,
+						outcome: [
+							{
+								...lockFn(),
+								enable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [

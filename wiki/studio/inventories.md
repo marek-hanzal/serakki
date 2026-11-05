@@ -12,7 +12,7 @@
 ## Make an opening chest
 
 1. Create a **Chest room** Space and a **Chest** Item.
-2. On Chest, add a **Logic → Lines → Open chest** Line with a Guaranteed **Inventory** Outcome. Select Chest room as its Space.
+2. On Chest, add a **Logic → Lines → Open chest** Line with a **100%** Inventory** Outcome. Select Chest room as its Space.
 3. In **Behavior → Production**, enable Production, bind Open chest, set **Duration (seconds) → 0**, and select **Default**. Save.
 4. Add an **Exit** Item to Chest room. Give it the same kind of zero-duration default Production, using **Previous Space** instead of Inventory.
 
@@ -22,7 +22,7 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 
 Define the receiving interaction on **Chest**:
 
-1. Add a **Store item** Line with a Guaranteed **Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Interaction Target Item**.
+1. Add a **Store item** Line with a **100%** Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Interaction Target Item**.
 2. In **Behavior → Receive**, add a rule with **+**, then choose **Receive from → Any**.
 3. Choose **Lines → Dragged Item** and use **+** to add **Store item**. Leave Target Item unconfigured. Save.
 

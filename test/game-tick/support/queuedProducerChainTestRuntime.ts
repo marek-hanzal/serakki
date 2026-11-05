@@ -31,29 +31,32 @@ const simpleItem = (id: string) => ({
 	lines: [],
 });
 
-const outcome = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
+							...constantOutcomeConditions,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 const materialInput = (itemId: string) => ({
 	type: "materials" as const,

@@ -51,29 +51,32 @@ it("consuming a container destroys its interior producer and detached job reserv
 					quantity: 1,
 				},
 			],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "token",
-									placement: "drop",
-									quantity: {
-										min: 1,
-										max: 1,
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						...constantOutcomeConditions,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "token",
+										placement: "drop",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										...constantOutcomeConditions,
 									},
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
+								],
+							},
+						],
+					},
+				],
+			},
 		}),
 	];
 	config.items.token!.production = {
@@ -281,25 +284,28 @@ it("removing a container releases its passive input but destroys the room after 
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 		{
 			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
@@ -307,25 +313,28 @@ it("removing a container releases its passive input but destroys the room after 
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 	);
 	const state = inventoryStateFn([

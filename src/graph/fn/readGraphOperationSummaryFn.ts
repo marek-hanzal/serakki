@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
@@ -18,8 +19,9 @@ export const readGraphOperationSummaryFn = (
 	const base = {
 		id: operation.id,
 		owner: operation.owner,
-		hasOutcomes:
-			outcomes?.some((set) => set.roll.some((roll) => roll.outcome.length > 0)) ?? false,
+		hasOutcomes: readOutcomeSetsFn(outcomes).some((set) =>
+			set.roll.some((roll) => roll.outcome.length > 0),
+		),
 	};
 	return match(operation)
 		.returnType<GraphDiscoveryOperation>()
@@ -71,6 +73,7 @@ export const readGraphOperationSummaryFn = (
 					kind: "line",
 					title: data.title,
 					lineUid: data.uid,
+					outcomeForm: data.outcome?.type,
 					selfItemUids,
 					artworkUid: executionSummary.artworkUid,
 					runtimeSeconds:

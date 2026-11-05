@@ -20,18 +20,21 @@ export const outcomeTableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => [
-	{
-		...constantOutcomeConditions,
-		weight: 1,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome,
-			},
-		],
-	},
-];
+): OutcomeTableSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome,
+				},
+			],
+		},
+	],
+});
 
 export const addCounterFn = (counterUid: string, amount = 1): OutcomeSchema.Type => ({
 	type: "counter",
@@ -96,27 +99,30 @@ export const createReactionConfigFn = ({
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 		board: {
@@ -311,39 +317,41 @@ export const createReactionChanceConfigFn = () => {
 						title: "Reshape",
 						...constantLineConditions,
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								weight: 1,
-								roll: [
-									{
-										type: "chance",
-										chance: 0.5,
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "output",
-												quantity: {
-													min: 1,
-													max: 1,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									weight: 1,
+									roll: [
+										{
+											chance: 0.5,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "output",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "home",
+													},
+													position: {
+														x: 0,
+														y: 0,
+													},
+													...constantOutcomeConditions,
 												},
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "home",
-												},
-												position: {
-													x: 0,
-													y: 0,
-												},
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},
@@ -378,26 +386,29 @@ export const createReactionChanceConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "source",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "source",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:dragged",
@@ -405,25 +416,28 @@ export const createReactionChanceConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},

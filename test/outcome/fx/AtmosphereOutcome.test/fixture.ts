@@ -27,18 +27,21 @@ export const selectionFn = (atmosphereUid: string): OutcomeSchema.Type => ({
 	...constantOutcomeConditions,
 });
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome,
+					},
+				],
+			},
+		],
+	});
 export const configFn = () => {
 	const base = createJobTestConfig();
 	const line = {

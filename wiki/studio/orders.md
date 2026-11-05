@@ -4,7 +4,7 @@
 
 ## Choose the action
 
-Add **Line → Outcomes → Guaranteed → Order**:
+Add **Line → Outcomes → Roll → Order**:
 
 | Field | Meaning |
 | --- | --- |

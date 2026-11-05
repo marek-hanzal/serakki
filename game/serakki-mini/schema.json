@@ -2334,26 +2334,19 @@
 			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
 		},
 		"OutcomeTableSchema": {
-			"type": "array",
-			"prefixItems": [
+			"oneOf": [
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSetSchema"
 				}
 			],
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
-			},
-			"minItems": 1,
-			"description": "One or more alternative roll sets produced by a gameplay source."
+			"description": "Ordered rolls, optionally grouped into weighted alternative sets."
 		},
-		"roll.SetSchema": {
+		"OutcomeRollSchema": {
 			"type": "object",
 			"properties": {
-				"weight": {
-					"default": 1,
-					"description": "The positive relative weight used to select this roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				},
 				"enable": {
 					"description": "The Condition that must pass for this outcome or roll set to be available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -2374,35 +2367,30 @@
 					},
 					"minItems": 1,
 					"description": "One or more rolls evaluated after this set is selected."
+				},
+				"type": {
+					"type": "string",
+					"const": "roll"
 				}
 			},
 			"required": [
 				"enable",
 				"disable",
-				"roll"
+				"roll",
+				"type"
 			],
 			"additionalProperties": false,
-			"description": "An alternative non-empty collection of outcome rolls."
+			"description": "Ordered rolls without alternative sets."
 		},
 		"RollSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/roll.GuaranteedSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/roll.ChanceSchema"
-				}
-			],
-			"description": "A typed roll that an outcome may produce."
-		},
-		"roll.GuaranteedSchema": {
 			"type": "object",
 			"properties": {
-				"type": {
-					"type": "string",
-					"enum": [
-						"guaranteed"
-					]
+				"chance": {
+					"default": 1,
+					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
 				},
 				"outcome": {
 					"type": "array",
@@ -2419,11 +2407,10 @@
 				}
 			},
 			"required": [
-				"type",
 				"outcome"
 			],
 			"additionalProperties": false,
-			"description": "A roll that guarantees its outcome when its rules allow it."
+			"description": "An ordered group of outcomes sharing one probability check."
 		},
 		"OutcomeSchema": {
 			"anyOf": [
@@ -3279,46 +3266,70 @@
 			"additionalProperties": false,
 			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
-		"roll.ChanceSchema": {
+		"OutcomeRollSetSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
-					"enum": [
-						"chance"
-					]
+					"const": "roll-set"
 				},
-				"chance": {
-					"description": "The probability that this roll provides its outcome, from 0 to 1 inclusive.",
-					"$ref": "urn:serakki:schema:project#/$defs/ChanceSchema"
-				},
-				"outcome": {
+				"sets": {
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
 					},
-					"minItems": 1,
-					"description": "One or more outcomes emitted when this roll succeeds."
+					"minItems": 1
 				}
 			},
 			"required": [
 				"type",
-				"chance",
-				"outcome"
+				"sets"
 			],
 			"additionalProperties": false,
-			"description": "A roll that provides its outcome according to a probability."
+			"description": "Weighted alternative sets of ordered rolls."
 		},
-		"ChanceSchema": {
-			"type": "number",
-			"minimum": 0,
-			"maximum": 1,
-			"description": "A probability from zero to one inclusive."
+		"roll.SetSchema": {
+			"type": "object",
+			"properties": {
+				"weight": {
+					"default": 1,
+					"description": "The positive relative weight used to select this roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"roll": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RollSchema"
+					},
+					"minItems": 1,
+					"description": "One or more rolls evaluated after this set is selected."
+				}
+			},
+			"required": [
+				"enable",
+				"disable",
+				"roll"
+			],
+			"additionalProperties": false,
+			"description": "An alternative non-empty collection of outcome rolls."
 		},
 		"ReactionSchema": {
 			"type": "object",

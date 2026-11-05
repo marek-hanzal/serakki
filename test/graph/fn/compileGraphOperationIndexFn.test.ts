@@ -23,12 +23,15 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 										quantity: 1,
 									},
 								],
-								outcome: [
-									{
-										...outputFn("product")[0],
-										enable: "guard-condition",
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("product").sets[0],
+											enable: "guard-condition",
+										},
+									],
+								},
 							}),
 						],
 						{
@@ -37,26 +40,29 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "replacement",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "replacement",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 						{
 							uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
@@ -64,25 +70,28 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 						{
 							uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
@@ -90,31 +99,34 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-9",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-9",
+														},
+														enable: "condition:always",
+														disable: "condition:never",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					interactions: [

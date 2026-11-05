@@ -14,7 +14,7 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
    | Wood | 2 | Close |
    | Stone | 1 | Close |
 
-3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → House**.
+3. Under **Outcomes**, add one set, a roll at **100%**, then **Replace**. Choose **Item → House**.
 4. Open **Behavior → Apply**, click **+**, and use these settings:
 
    | Field | Choose |

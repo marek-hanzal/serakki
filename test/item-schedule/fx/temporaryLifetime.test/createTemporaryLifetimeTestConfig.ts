@@ -20,29 +20,32 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-const guaranteedOutput = ({ itemId }: { itemId: string }) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
+							...constantOutcomeConditions,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
 	...constantLineConditions,

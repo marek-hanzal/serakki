@@ -104,25 +104,29 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 								mode: "consume",
 							},
 						],
-						outcome: [
-							{
-								...outputFn("result")[0],
-								enable: "global",
-								disable: "global",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												...outputFn("result")[0].roll[0].outcome[0],
-												enable: "global",
-												disable: "global",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...outputFn("result").sets[0],
+									enable: "global",
+									disable: "global",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													...outputFn("result").sets[0].roll[0]
+														.outcome[0],
+													enable: "global",
+													disable: "global",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					}),
 				],
 			}),
@@ -347,18 +351,24 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	).toEqual([
 		{
 			alternative: false,
+			outcomeForm: "roll-set",
 			outcomeConditionField: "disable",
 		},
 		{
 			alternative: false,
+			outcomeForm: "roll-set",
 			outcomeConditionField: "enable",
 		},
 		{
 			alternative: false,
+			outcomeForm: "roll-set",
+			chance: 1,
 			outcomeConditionField: "disable",
 		},
 		{
 			alternative: false,
+			outcomeForm: "roll-set",
+			chance: 1,
 			outcomeConditionField: "enable",
 		},
 	]);

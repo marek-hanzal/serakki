@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import {
@@ -29,6 +30,7 @@ export namespace useStudioCollectionPanelController {
 		readonly onRemoveFn?: (index: number) => void;
 		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly root?: boolean;
+		readonly inline?: boolean;
 		readonly initialOpen?: boolean;
 		readonly onAddFn?: () => void;
 		readonly options: readonly StudioSearchOption[];
@@ -73,6 +75,7 @@ export const useStudioCollectionPanelController = ({
 	onRemoveFn,
 	onMoveFn,
 	root = false,
+	inline = false,
 	initialOpen = false,
 	onAddFn,
 	options,
@@ -97,25 +100,59 @@ export const useStudioCollectionPanelController = ({
 		navigateFn,
 		retireFn,
 		completeExitFn: completePanelExitFn,
+		returnToFn,
 	} = panels;
 	const panelId = useId();
-	const listDepth = root ? 0 : (scope?.depth ?? 0) + 1;
+	const listDepth = match({
+		inline,
+		root,
+	})
+		.with(
+			{
+				inline: true,
+			},
+			() => scope?.depth ?? 0,
+		)
+		.with(
+			{
+				root: true,
+			},
+			() => 0,
+		)
+		.otherwise(() => (scope?.depth ?? 0) + 1);
 	const childDepth = listDepth + 1;
 	const navigateToFn = useCallback(
-		(destination: StudioFormPanelsContext.Destination) =>
-			navigateFn(panelId, listDepth, scope, destination, {
+		(destination: StudioFormPanelsContext.Destination): boolean => {
+			if (inline) {
+				if (destination === "list") {
+					if (scope === undefined || !isCurrentFn(scope)) return false;
+					returnToFn(scope, scope);
+					return true;
+				}
+				return navigateFn(panelId, childDepth, scope, "detail", {
+					list: listTitle,
+					entry: entryTitle,
+				});
+			}
+			return navigateFn(panelId, listDepth, scope, destination, {
 				list: listTitle,
 				entry: entryTitle,
-			}),
+			});
+		},
 		[
+			inline,
+			scope,
+			isCurrentFn,
+			returnToFn,
 			navigateFn,
 			panelId,
+			childDepth,
 			listDepth,
-			scope,
 			listTitle,
 			entryTitle,
 		],
 	);
+
 	const canNavigateFn = () =>
 		router.state.location === source && navigation.canNavigateFn() && isCurrentFn(scope);
 	const [creating, setCreatingFn] = useState(false);
@@ -124,7 +161,9 @@ export const useStudioCollectionPanelController = ({
 	const chooseRef = useRef<((id: string) => void) | undefined>(undefined);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const open =
-		root || active.some((slot) => slot.panelId === panelId && slot.depth === listDepth);
+		inline ||
+		root ||
+		active.some((slot) => slot.panelId === panelId && slot.depth === listDepth);
 	const child = active.find((slot) => slot.panelId === panelId && slot.depth === childDepth);
 	const renderedVisit = useRef({
 		selectionKey,
@@ -283,7 +322,9 @@ export const useStudioCollectionPanelController = ({
 		listVisible:
 			open || exiting.some((slot) => slot.panelId === panelId && slot.depth === listDepth),
 		completeListExitFn,
-		listScope: active.find((slot) => slot.panelId === panelId && slot.depth === listDepth),
+		listScope: inline
+			? scope
+			: active.find((slot) => slot.panelId === panelId && slot.depth === listDepth),
 		childScope: child,
 		childVisible:
 			childOpen ||

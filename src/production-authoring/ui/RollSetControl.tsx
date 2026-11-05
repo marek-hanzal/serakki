@@ -8,14 +8,12 @@ import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeCondi
 
 /** Controlled set fields compose their Rolls; placement and Save belong to the host. */
 export const RollSetControl = ({
-	index,
 	showWeight,
 	initialRollIndex,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
-	readonly index: number;
 	readonly showWeight: boolean;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
@@ -67,11 +65,15 @@ export const RollSetControl = ({
 				}
 			/>
 			<RollList
-				index={index}
 				initialRollIndex={initialRollIndex}
 				initialOutcomeIndex={initialOutcomeIndex}
-				value={value}
-				onChangeFn={onChangeFn}
+				value={value.roll}
+				onChangeFn={(roll) =>
+					onChangeFn({
+						...value,
+						roll,
+					})
+				}
 			/>
 		</section>
 	);

@@ -92,29 +92,32 @@ const createConfig = () => {
 				lines: forge.lines.map((line) => ({
 					...line,
 					enable: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item" as const,
-											itemUid: "ingot",
-											quantity: {
-												min: 1,
-												max: 1,
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								...constantOutcomeConditions,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item" as const,
+												itemUid: "ingot",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												placement: "drop",
+												...constantOutcomeConditions,
 											},
-											placement: "drop",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				})),
 
 				...localLogic,

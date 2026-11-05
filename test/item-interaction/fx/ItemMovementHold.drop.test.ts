@@ -79,30 +79,34 @@ describe("held item drop", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: OutcomeTableSchema.parse(
-						[
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "move",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						].map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "move",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						}.sets.map((set) => ({
 							...set,
 							roll: [
 								...set.roll,
 							],
 						})),
-					),
+					}),
 				},
 			],
 			board: {

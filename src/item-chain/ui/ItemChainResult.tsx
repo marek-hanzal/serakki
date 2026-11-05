@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -417,17 +418,8 @@ const Relationship = ({
 			<div className="ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
 				<span>{GraphEdgeKindLabels[edge.kind]}</span>
 				{orderDetail === undefined ? null : <span>{orderDetail}</span>}
-				{edge.annotations.rollIndex === undefined ? null : (
-					<span>
-						{match(edge.annotations)
-							.with(
-								{
-									rollType: "chance",
-								},
-								({ chance }) => `${(chance ?? 0) * 100}% chance`,
-							)
-							.otherwise(() => "Guaranteed")}
-					</span>
+				{edge.annotations.chance === undefined ? null : (
+					<span>{edge.annotations.chance * 100}% chance</span>
 				)}
 				{itemOutcome === undefined ? null : (
 					<span>
@@ -502,7 +494,8 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const set = setIndex === undefined ? undefined : table?.[setIndex];
+					const set =
+						setIndex === undefined ? undefined : readOutcomeSetsFn(table)[setIndex];
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
 					return (
 						<div

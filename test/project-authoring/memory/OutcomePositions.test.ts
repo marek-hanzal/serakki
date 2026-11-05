@@ -18,36 +18,39 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 		...studioTestPayload.config.items.water,
 		lines: [
 			createLine({
-				outcome: OutcomeTableSchema.parse([
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "water",
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											subject: "item" as const,
+											type: "item",
+											itemUid: "water",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											destination: {
+												type: "space",
+												spaceUid: "initial",
+											},
+											position: {
+												x: 1,
+												y: 1,
+											},
+											...constantOutcomeConditions,
 										},
-										destination: {
-											type: "space",
-											spaceUid: "initial",
-										},
-										position: {
-											x: 1,
-											y: 1,
-										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				]),
+									],
+								},
+							],
+						},
+					],
+				}),
 			}),
 		],
 		production: undefined,

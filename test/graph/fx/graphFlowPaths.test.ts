@@ -36,26 +36,29 @@ it("reports authored paths even when a later operation names an earlier consumed
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "C",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "C",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
@@ -63,25 +66,28 @@ it("reports authored paths even when a later operation names an earlier consumed
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				interactions: [

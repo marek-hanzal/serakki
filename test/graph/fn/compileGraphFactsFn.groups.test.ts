@@ -97,26 +97,29 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "D",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "D",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:d3e8856d50dba86feb7e4110:dragged",
@@ -124,25 +127,28 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			interactions: [

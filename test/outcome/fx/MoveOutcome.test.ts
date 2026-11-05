@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -32,18 +33,21 @@ const tableFn = (
 		move,
 	],
 ) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: outcomes,
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: outcomes,
+					},
+				],
+			},
+		],
+	});
 const runMoveFx = () =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
@@ -148,26 +152,29 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "result",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 							{
 								uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
@@ -175,25 +182,28 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						board: {
@@ -272,26 +282,29 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "result",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 							{
 								uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
@@ -299,25 +312,28 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						board: {
@@ -380,25 +396,28 @@ describe("Move outcome", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			board: {
@@ -441,31 +460,34 @@ describe("Move outcome", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "room-7",
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "room-7",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -515,25 +537,28 @@ describe("Move outcome", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			board: {
@@ -576,28 +601,31 @@ describe("Move outcome", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: "previous",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: "previous",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -647,26 +675,29 @@ describe("Move outcome", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
@@ -674,14 +705,15 @@ describe("Move outcome", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: OutcomeTableSchema.parse(
-						tableFn().map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 							...set,
 							roll: [
 								...set.roll,
 							],
 						})),
-					),
+					}),
 				},
 			],
 			board: {
@@ -734,31 +766,34 @@ describe("Move outcome", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "room-7",
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "room-7",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -843,25 +878,28 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						board: {
@@ -932,25 +970,28 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						board: {
@@ -1015,13 +1056,14 @@ describe("Move outcome", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: OutcomeTableSchema.parse(
-									tableFn().map((set) => ({
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 										...set,
 										roll: [
 											...set.roll,
 											{
-												type: "guaranteed",
+												chance: 1,
 												outcome: [
 													{
 														type: "item",
@@ -1034,7 +1076,7 @@ describe("Move outcome", () => {
 											},
 										],
 									})),
-								),
+								}),
 							},
 						],
 						board: {

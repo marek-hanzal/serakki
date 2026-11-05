@@ -159,26 +159,29 @@ export const inventoryTestConfigFn = () =>
 							title: "Enter",
 							description: "Enter",
 							input: [],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: {
-														type: "inventory",
-														spaceUid: "room",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space: {
+															type: "inventory",
+															spaceUid: "room",
+														},
+														...constantOutcomeConditions,
 													},
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					{
@@ -187,34 +190,37 @@ export const inventoryTestConfigFn = () =>
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													...{
-														type: "inventory",
-														spaceUid: "room",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														...{
+															type: "inventory",
+															spaceUid: "room",
+														},
+														owner: "interaction-target",
 													},
-													owner: "interaction-target",
+													enable: "condition:always",
+													disable: "condition:never",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: {
@@ -264,26 +270,29 @@ export const inventoryTestConfigFn = () =>
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "warehouse",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "warehouse",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
@@ -291,25 +300,28 @@ export const inventoryTestConfigFn = () =>
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},

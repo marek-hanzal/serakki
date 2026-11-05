@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
@@ -115,7 +116,9 @@ export const OutcomeDetail = ({
 					}
 				/>
 			</h4>
-			{outcome?.length === 1 ? <div className="mb-3 border-t border-line" /> : null}
+			{readOutcomeSetsFn(outcome).length === 1 ? (
+				<div className="mb-3 border-t border-line" />
+			) : null}
 			<Outcomes
 				emptyLabel={emptyLabel ?? "No outcome configured."}
 				outcome={projectAuthoredOutcomeFn(

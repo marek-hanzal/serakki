@@ -129,25 +129,28 @@ export const interactionConfig = GameConfigSchema.parse({
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		},

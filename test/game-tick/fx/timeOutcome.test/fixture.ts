@@ -11,18 +11,21 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 export type TimeOutcomePath = "job" | "interval" | "lifetime" | "reaction";
 
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1 as const,
+						outcome,
+					},
+				],
+			},
+		],
+	});
 
 export const timeFn = (time: number): OutcomeSchema.Type => ({
 	type: "time",

@@ -1,10 +1,11 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
 const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] => [
 	line.enable,
 	line.disable,
-	...(line.outcome ?? []).flatMap((set) => [
+	...readOutcomeSetsFn(line.outcome).flatMap((set) => [
 		set.enable,
 		set.disable,
 		...set.roll.flatMap((roll) =>

@@ -1,6 +1,5 @@
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -20,17 +19,10 @@ const itemOutcome = {
 
 const drops: OutcomeSchema.Type[] = [];
 
-const rolls = {
-	guaranteed: {
-		type: "guaranteed",
-		outcome: drops,
-	},
-	chance: {
-		type: "chance",
-		chance: 0.5,
-		outcome: drops,
-	},
-} satisfies Record<RollSchema.Type["type"], ProductionDraft.Roll>;
+const roll = {
+	chance: 1,
+	outcome: drops,
+} satisfies ProductionDraft.Roll;
 
 const query = {
 	distance: "far",
@@ -59,13 +51,11 @@ export const DraftDefaults = {
 		},
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
-	rolls,
-	outcome: [
-		{
-			weight: 1,
-			enable: "",
-			disable: "",
-			roll: [],
-		},
-	] satisfies ProductionDraft.OutcomeTable,
+	roll,
+	outcomeSet: {
+		weight: 1,
+		enable: "",
+		disable: "",
+		roll: [],
+	} satisfies ProductionDraft.RollSet,
 } as const;

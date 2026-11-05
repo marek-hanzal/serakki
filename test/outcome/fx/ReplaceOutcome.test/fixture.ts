@@ -28,16 +28,19 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 				definitions: config.items.forge,
 				ownerItemId: "near",
 				origin: locationFn(1),
-				outcome: OutcomeTableSchema.parse([
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: rolls.map((outcome) => ({
-							type: "guaranteed",
-							outcome,
-						})),
-					},
-				]),
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: rolls.map((outcome) => ({
+								chance: 1,
+								outcome,
+							})),
+						},
+					],
+				}),
 			});
 			const applied = yield* applyOutcomeTableFx({
 				outcome,

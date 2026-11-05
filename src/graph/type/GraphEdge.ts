@@ -1,3 +1,4 @@
+import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -43,12 +44,12 @@ export interface GraphEdge {
 		readonly counterRule?: CounterRuleSchema.Type;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;
+		readonly outcomeForm?: OutcomeTableSchema.Type["type"];
 		readonly setIndex?: number;
 		readonly setWeight?: number;
 		readonly alternative?: boolean;
 		readonly rollId?: string;
 		readonly rollIndex?: number;
-		readonly rollType?: "guaranteed" | "chance";
 		readonly chance?: number;
 		readonly outcomeIndex?: number;
 		readonly ruleIndex?: number;

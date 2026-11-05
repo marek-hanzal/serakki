@@ -1,5 +1,6 @@
+import { Button } from "~/ui/ui/Button";
 import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
-import { ArrowRight, List, Plus, type LucideIcon } from "lucide-react";
+import { List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import "./studio-form-panels.css";
@@ -12,7 +13,7 @@ import { StudioCollectionActions } from "~/studio-control/ui/StudioCollectionAct
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { useStudioCollectionPanelController } from "~/studio-control/ui/useStudioCollectionPanelController";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
-import { Button } from "~/ui/ui/Button";
+import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { SearchInput } from "~/ui/ui/SearchInput";
@@ -30,11 +31,17 @@ export namespace StudioCollectionPanel {
 	} & (
 		| {
 				readonly root: true;
+				readonly inline?: false;
 		  }
 		| {
 				readonly root?: false;
+				readonly inline?: false;
 				readonly openLabel: string;
 				readonly openAction: string;
+		  }
+		| {
+				readonly inline: true;
+				readonly root?: false;
 		  }
 	);
 }
@@ -357,6 +364,7 @@ export const StudioCollectionPanel = ({
 		onRemoveFn,
 		onMoveFn,
 		root: content.root === true,
+		inline: content.inline === true,
 		initialOpen: content.initialOpen,
 	});
 	const Icon = content.icon ?? List;
@@ -386,24 +394,22 @@ export const StudioCollectionPanel = ({
 
 	return (
 		<>
-			{content.root === true ? null : (
-				<Button
+			{content.root === true || content.inline === true ? null : (
+				<StudioPanelOpenButton
 					data-action={content.openAction}
-					data-ui="StudioCollectionPanelOpen"
-					className="w-full justify-start gap-3 border border-control-border px-3 text-left shadow-none"
-					onClick={controller.openFn}
-				>
-					<List className="size-4 shrink-0 text-accent" />
-					<span className="min-w-0 flex-1">{content.openLabel}</span>
-					<span className="text-xs text-muted">{options.length}</span>
-					<ArrowRight className="size-4 shrink-0 text-accent" />
-				</Button>
+					label={content.openLabel}
+					count={options.length}
+					onOpenFn={controller.openFn}
+				/>
 			)}
 			{error === undefined ? null : (
 				<span className="mt-1.5 text-xs text-danger">{error}</span>
 			)}
-			{content.root === true ? list : null}
-			{content.root !== true && controller.listVisible && controller.target !== null
+			{content.root === true || content.inline === true ? list : null}
+			{content.root !== true &&
+			content.inline !== true &&
+			controller.listVisible &&
+			controller.target !== null
 				? createPortal(list, controller.target)
 				: null}
 			{!controller.childVisible || controller.childTarget === null

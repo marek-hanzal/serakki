@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
@@ -247,13 +248,20 @@ export const readGraphFlowEvidenceFn = (
 			],
 		)
 		.exhaustive();
-	const table = operation.kind === "line" ? operation.data.outcome : undefined;
+	const root = operation.kind === "line" ? operation.data.outcome : undefined;
+	const table = readOutcomeSetsFn(root);
+	if (root !== undefined)
+		facts.push(
+			`Outcome form=${root.type}; ${root.type === "roll" ? "ordered rolls without sets" : "weighted alternative sets"}`,
+		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
-	const set = setIndex === undefined ? undefined : table?.[setIndex];
+	const set = setIndex === undefined ? undefined : table[setIndex];
 	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
 	if (set !== undefined && setIndex !== undefined) {
 		facts.push(
-			`Output set ${setIndex + 1}/${table?.length}; relative weight=${set.weight}; weighted selection of one Condition-eligible set`,
+			root?.type === "roll"
+				? "Rolls run when their root Conditions allow them"
+				: `Output set ${setIndex + 1}/${table.length}; relative weight=${set.weight}; weighted selection of one Condition-eligible set`,
 		);
 		facts.push(
 			...OutcomeConditionFields.map(
@@ -271,7 +279,7 @@ export const readGraphFlowEvidenceFn = (
 	}
 	if (roll !== undefined && rollIndex !== undefined) {
 		facts.push(
-			`Roll ${rollIndex + 1}/${set?.roll.length}: ${roll.type}${roll.type === "chance" ? `; chance=${roll.chance}` : ""}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
+			`Roll ${rollIndex + 1}/${set?.roll.length}: chance=${roll.chance}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
 		);
 	}
 	if (outcome !== undefined) {

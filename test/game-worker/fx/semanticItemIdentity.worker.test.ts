@@ -43,28 +43,31 @@ const configFn = () => {
 						uid: "charge",
 						title: "Charge",
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												...constantOutcomeConditions,
-												type: "counter",
-												target: {
-													type: "self",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													...constantOutcomeConditions,
+													type: "counter",
+													target: {
+														type: "self",
+													},
+													counterUid: "charge",
+													operation: "add",
+													amount: 1,
 												},
-												counterUid: "charge",
-												operation: "add",
-												amount: 1,
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: {

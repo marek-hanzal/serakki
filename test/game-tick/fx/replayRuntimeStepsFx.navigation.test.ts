@@ -37,23 +37,26 @@ const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 	uid,
 	title: uid,
 	input: [],
-	outcome: [
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space",
-							space,
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	],
+	outcome: {
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "space",
+								space,
+								...constantOutcomeConditions,
+							},
+						],
+					},
+				],
+			},
+		],
+	},
 });
 const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({

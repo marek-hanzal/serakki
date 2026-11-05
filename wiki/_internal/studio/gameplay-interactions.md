@@ -24,17 +24,17 @@ Schemas: `InteractionSchema`, `LineSchema`, `ReplaceOutcomeSchema`, `ItemOutcome
 const removeBrush = {
   uid: removeBrushLineUid, title: 'Spend dirty brush', input: [],
   enable: alwaysConditionUid, disable: neverConditionUid,
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
-    roll: [{ type: 'guaranteed', outcome: [{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }] }] }]
+  outcome: { "type": "roll-set", "sets": [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
+    roll: [{ chance: 1, outcome: [{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }] }] }] }
 };
 const washAtWater = {
   uid: washAtWaterLineUid, title: 'Wash brush', input: [],
   enable: alwaysConditionUid, disable: neverConditionUid,
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
-    roll: [{ type: 'guaranteed', outcome: [
+  outcome: { "type": "roll-set", "sets": [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
+    roll: [{ chance: 1, outcome: [
       { type: 'replace', itemUid: dirtyWaterUid, enable: alwaysConditionUid, disable: neverConditionUid },
       { type: 'item', subject: 'item', itemUid: cleanBrushUid, quantity: { min: 1, max: 1 }, placement: 'drop', enable: alwaysConditionUid, disable: neverConditionUid }
-    ] }] }]
+    ] }] }] }
 };
 const washBrush = {
   uid: washBrushInteractionUid, on: 'apply',

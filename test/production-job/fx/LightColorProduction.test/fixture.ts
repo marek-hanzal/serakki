@@ -178,29 +178,32 @@ export const config = GameConfigSchema.parse({
 							cost: 1,
 						},
 					],
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							weight: 1,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											...constantOutcomeConditions,
-											type: "counter",
-											target: {
-												type: "self",
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								...constantOutcomeConditions,
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												...constantOutcomeConditions,
+												type: "counter",
+												target: {
+													type: "self",
+												},
+												counterUid: "energy",
+												operation: "add",
+												amount: 1,
 											},
-											counterUid: "energy",
-											operation: "add",
-											amount: 1,
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			production: {

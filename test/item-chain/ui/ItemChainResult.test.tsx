@@ -155,6 +155,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -166,7 +167,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			setWeight: 1,
 			alternative: true,
 			rollIndex: 0,
-			rollType: "chance",
 			chance: 0,
 			outcomeIndex: 0,
 			outcome,
@@ -193,6 +193,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			1,
 			"roll",
 			0,
@@ -467,20 +468,23 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 				cost: 3,
 			},
 		],
-		outcome: [
-			{
-				...constantOutcomeConditions,
-				weight: 1,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							outcome,
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					...constantOutcomeConditions,
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								outcome,
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const result: GraphResult = {
 		projectId: "project",
@@ -540,6 +544,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -550,7 +555,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 						setIndex: 0,
 						setWeight: 1,
 						rollIndex: 0,
-						rollType: "guaranteed",
+						chance: 1,
 						outcomeIndex: 0,
 						outcome,
 					},

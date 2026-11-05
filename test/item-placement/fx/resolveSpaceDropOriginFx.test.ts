@@ -30,28 +30,31 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: "previous",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	});

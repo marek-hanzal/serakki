@@ -1,3 +1,5 @@
+import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -91,7 +93,7 @@ export const readSpaceExecutionContextIssuesFn = (
 					"Space inputs require a query Counter target; Space has no Self Item.",
 					"unsupported-input",
 				);
-		for (const [setIndex, set] of (line.outcome ?? []).entries())
+		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					const unsupported = match(outcome)
@@ -136,7 +138,7 @@ export const readSpaceExecutionContextIssuesFn = (
 								"lines",
 								lineIndex,
 								"outcome",
-								setIndex,
+								...readOutcomeSetSourceFn(line.outcome, setIndex),
 								"roll",
 								rollIndex,
 								"outcome",

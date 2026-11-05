@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
@@ -80,25 +81,28 @@ export const replaceRule = {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 		{
 			uid: "interaction-line:e209771915300fefa928c18f:target",
@@ -106,26 +110,29 @@ export const replaceRule = {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: "result",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "replace",
+										itemUid: "result",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 	],
 } satisfies createInteractionTestConfig.Binding;
@@ -137,15 +144,16 @@ export const targetOutcomeBindingFn = (
 		line.uid === replaceRule.rule.receiver?.[0].lineUid
 			? {
 					...line,
-					outcome: OutcomeTableSchema.parse(
-						outcome.map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(outcome).map((set) => ({
 							...set,
 							roll: [
-								...(line.outcome?.[0].roll ?? []),
+								...(line.outcome.sets?.[0].roll ?? []),
 								...set.roll,
 							],
 						})),
-					),
+					}),
 				}
 			: line,
 	),

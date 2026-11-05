@@ -124,23 +124,26 @@ it.each([
 		lines: [
 			createLine({
 				uid: "remove",
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						weight: 1,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		],
 	});
@@ -241,25 +244,28 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 						lines: [
 							createLine({
 								uid: "pulse",
-								outcome: [
-									{
-										...constantOutcomeConditions,
-										weight: 1,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "space-reset",
-														targetSpaceUid: "remote",
-														spaceUid: "remote",
-														...constantOutcomeConditions,
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...constantOutcomeConditions,
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															targetSpaceUid: "remote",
+															spaceUid: "remote",
+															...constantOutcomeConditions,
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							}),
 						],
 						interval: {

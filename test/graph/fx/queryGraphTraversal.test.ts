@@ -282,31 +282,34 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "second",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: {
+										type: "space",
+										spaceUid: "second",
+									},
+									enable: "condition:always",
+									disable: "condition:never",
 								},
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const connected = await Effect.runPromise(
@@ -336,6 +339,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

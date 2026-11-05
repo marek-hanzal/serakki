@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import {
 	constantConditions,
@@ -36,25 +37,28 @@ const base = createInteractionTestConfig({
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 		{
 			uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
@@ -62,21 +66,24 @@ const base = createInteractionTestConfig({
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: OutcomeTableSchema.parse(
-				tableFn([
-					{
-						type: "space-reset",
-						spaceUid: "cleared",
-						targetSpaceUid: "cleared",
-						...constantOutcomeConditions,
-					},
-					output,
-				]).map((set) => ({
+			outcome: OutcomeTableSchema.parse({
+				type: "roll-set",
+				sets: readOutcomeSetsFn(
+					tableFn([
+						{
+							type: "space-reset",
+							spaceUid: "cleared",
+							targetSpaceUid: "cleared",
+							...constantOutcomeConditions,
+						},
+						output,
+					]),
+				).map((set) => ({
 					...set,
 					roll: [
 						...set.roll,
 						{
-							type: "guaranteed",
+							chance: 1,
 							outcome: [
 								{
 									type: "item",
@@ -89,7 +96,7 @@ const base = createInteractionTestConfig({
 						},
 					],
 				})),
-			),
+			}),
 		},
 	],
 	board: {
@@ -219,34 +226,37 @@ export const config = GameConfigSchema.parse({
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												...{
-													type: "inventory",
-													spaceUid: "room",
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													...{
+														type: "inventory",
+														spaceUid: "room",
+													},
+													owner: "interaction-target",
 												},
-												owner: "interaction-target",
+												enable: "condition:always",
+												disable: "condition:never",
 											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		},

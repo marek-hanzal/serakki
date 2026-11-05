@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
@@ -34,20 +35,22 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		(line) => line.uid === config.items.portal.interactions![0].dragged?.[0].lineUid,
 	);
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
-	incomingLine.outcome[0].roll.push(
-		...tableFn([
-			{
-				subject: "item" as const,
-				type: "item",
-				itemUid: "reward",
-				quantity: {
-					min: 2,
-					max: 2,
+	readOutcomeSetsFn(incomingLine.outcome)[0].roll.push(
+		...readOutcomeSetsFn(
+			tableFn([
+				{
+					subject: "item" as const,
+					type: "item",
+					itemUid: "reward",
+					quantity: {
+						min: 2,
+						max: 2,
+					},
+					placement: "drop",
+					...constantOutcomeConditions,
 				},
-				placement: "drop",
-				...constantOutcomeConditions,
-			},
-		])[0].roll,
+			]),
+		)[0].roll,
 	);
 	config.items.blocker = {
 		...config.items.reward,

@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -625,6 +626,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"enable",
 				],
@@ -647,6 +649,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
@@ -687,7 +690,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 	)) {
 		const leaves =
 			operation.kind === "line"
-				? (operation.data.outcome?.reduce(
+				? (readOutcomeSetsFn(operation.data.outcome).reduce(
 						(sum, set) =>
 							sum + 1 + set.roll.reduce((sum, roll) => sum + roll.outcome.length, 0),
 						0,
@@ -731,27 +734,30 @@ it("retains unresolved authoring references and self output without importing ru
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						lifetime: {
@@ -1189,6 +1195,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"lines",
 		2,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

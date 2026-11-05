@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -71,25 +72,28 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							}),
 							enable: "has-water",
 							disable: "has-water",
-							outcome: [
-								{
-									enable: "outcome-only",
-									disable: "has-water",
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "has-water",
-													disable: "outcome-only",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										enable: "outcome-only",
+										disable: "has-water",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														enable: "has-water",
+														disable: "outcome-only",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					{
@@ -98,31 +102,35 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						enable: "has-water",
 						disable: "has-water",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							[
-								{
-									enable: "has-water",
-									disable: "interaction-only",
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "has-water",
-													disable: "has-water",
-												},
-											],
-										},
-									],
-								},
-							].map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: {
+								type: "roll-set",
+								sets: [
+									{
+										enable: "has-water",
+										disable: "interaction-only",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														enable: "has-water",
+														disable: "has-water",
+													},
+												],
+											},
+										],
+									},
+								],
+							}.sets.map((set) => ({
 								...set,
 								roll: [
 									...set.roll,
 									{
-										type: "guaranteed",
+										chance: 1,
 										outcome: [
 											{
 												type: "item",
@@ -135,7 +143,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									},
 								],
 							})),
-						),
+						}),
 					},
 				],
 				interactions: [
@@ -396,27 +404,33 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		})),
 		{
 			linePatch: {
-				outcome: config.items.water.lines[0].outcome?.map((set) => ({
-					...set,
-					enable: "missing-condition",
-				})),
+				outcome: {
+					type: "roll-set",
+					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
+						...set,
+						enable: "missing-condition",
+					})),
+				},
 			},
-			path: "outcome.0.enable",
+			path: "outcome.sets.0.enable",
 		},
 		{
 			linePatch: {
-				outcome: config.items.water.lines[0].outcome?.map((set) => ({
-					...set,
-					roll: set.roll.map((roll) => ({
-						...roll,
-						outcome: roll.outcome.map((outcome) => ({
-							...outcome,
-							disable: "missing-condition",
+				outcome: {
+					type: "roll-set",
+					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
+						...set,
+						roll: set.roll.map((roll) => ({
+							...roll,
+							outcome: roll.outcome.map((outcome) => ({
+								...outcome,
+								disable: "missing-condition",
+							})),
 						})),
 					})),
-				})),
+				},
 			},
-			path: "outcome.0.roll.0.outcome.0.disable",
+			path: "outcome.sets.0.roll.0.outcome.0.disable",
 		},
 	]) {
 		await expect(

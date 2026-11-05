@@ -19,12 +19,12 @@ const logDrop: OutcomeSchema.Type = {
 };
 
 describe("rollFx", () => {
-	it("dispatches guaranteed rolls without asking for random input", () => {
+	it("dispatches 100% rolls without asking for random input", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const outcome = yield* rollFx({
 					roll: {
-						type: "guaranteed",
+						chance: 1,
 						outcome: [
 							logDrop,
 						],
@@ -65,7 +65,6 @@ describe("rollFx", () => {
 		const result = Effect.runSync(
 			rollFx({
 				roll: {
-					type: "chance",
 					chance: 0.5,
 					outcome: [
 						logDrop,

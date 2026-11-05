@@ -31,31 +31,34 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 									target,
 								},
 							],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									enable: "guard",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "counter",
-													counterUid: "energy",
-													operation: "subtract",
-													amount: 0.5,
-													target,
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										enable: "guard",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														...constantOutcomeConditions,
+													},
+													{
+														type: "counter",
+														counterUid: "energy",
+														operation: "subtract",
+														amount: 0.5,
+														target,
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -114,6 +117,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -137,6 +141,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -162,6 +167,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"enable",
 		],

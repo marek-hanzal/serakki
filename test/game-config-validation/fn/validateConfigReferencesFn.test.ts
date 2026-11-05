@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
@@ -158,7 +159,7 @@ describe("completed config reference validation", () => {
 				]),
 			}),
 		};
-		producer.lines[0]?.outcome?.[0]?.roll[0]?.outcome.push(
+		readOutcomeSetsFn(producer.lines[0]?.outcome)?.[0]?.roll[0]?.outcome.push(
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
@@ -207,25 +208,28 @@ describe("completed config reference validation", () => {
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 			{
 				uid: "interaction-line:3185109c54ec656e48b6e923:target",
@@ -233,26 +237,29 @@ describe("completed config reference validation", () => {
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: "item:missing-interaction-form",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "item:missing-interaction-form",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		);
 		const result = await compileItems(
@@ -284,6 +291,7 @@ describe("completed config reference validation", () => {
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -305,6 +313,7 @@ describe("completed config reference validation", () => {
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -322,6 +331,7 @@ describe("completed config reference validation", () => {
 						"lines",
 						2,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -350,28 +360,31 @@ describe("completed config reference validation", () => {
 					input: [
 						materialInput("item:missing-material"),
 					],
-					outcome: [
-						{
-							weight: 1,
-							...constantOutcomeConditions,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "space",
-											space: {
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								...constantOutcomeConditions,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
 												type: "space",
-												spaceUid: "remote",
+												space: {
+													type: "space",
+													spaceUid: "remote",
+												},
+												...constantOutcomeConditions,
+												enable: "condition:missing-leaf",
 											},
-											...constantOutcomeConditions,
-											enable: "condition:missing-leaf",
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				}),
 			],
 			production: {
@@ -409,6 +422,7 @@ describe("completed config reference validation", () => {
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -598,31 +612,34 @@ describe("completed config reference validation", () => {
 			lines: [
 				{
 					...createLine({}),
-					outcome: [
-						{
-							weight: 1,
-							...constantOutcomeConditions,
-							disable: "condition:missing-set",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "item:producer",
-											quantity: {
-												min: 1,
-												max: 1,
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								...constantOutcomeConditions,
+								disable: "condition:missing-set",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "item:producer",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												placement: "drop",
+												...constantOutcomeConditions,
 											},
-											placement: "drop",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		});
@@ -648,31 +665,35 @@ describe("completed config reference validation", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: OutcomeTableSchema.parse(
-				[
-					{
-						...constantOutcomeConditions,
-						enable: "condition:missing-interaction-set",
-						weight: 1,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-										disable: "condition:missing-interaction-leaf",
-									},
-								],
-							},
-						],
-					},
-				].map((set) => ({
+			outcome: OutcomeTableSchema.parse({
+				type: "roll-set",
+				sets: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							enable: "condition:missing-interaction-set",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+											disable: "condition:missing-interaction-leaf",
+										},
+									],
+								},
+							],
+						},
+					],
+				}.sets.map((set) => ({
 					...set,
 					roll: [
 						...set.roll,
 						{
-							type: "guaranteed" as const,
+							chance: 1 as const,
 							outcome: [
 								{
 									type: "item",
@@ -685,7 +706,7 @@ describe("completed config reference validation", () => {
 						},
 					],
 				})),
-			),
+			}),
 		});
 		const result = await compileItems({
 			[producer.uid]: producer,
@@ -699,6 +720,7 @@ describe("completed config reference validation", () => {
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"disable",
 				],
@@ -715,6 +737,7 @@ describe("completed config reference validation", () => {
 					"lines",
 					1,
 					"outcome",
+					"sets",
 					0,
 					"enable",
 				],
@@ -727,6 +750,7 @@ describe("completed config reference validation", () => {
 					"lines",
 					1,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,

@@ -29,42 +29,45 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 					],
 					lines: [
 						lineFn("L", {
-							outcome: [
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "order",
-													target: {
-														type: "self",
-													},
-													productionUid: "slow",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "order",
-													target: {
-														type: "query",
-														query: {
-															selector: {
-																type: "item",
-																itemUid: "B",
-															},
-															distance: "near",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "order",
+														target: {
+															type: "self",
 														},
+														productionUid: "slow",
+														...constantOutcomeConditions,
 													},
-													productionUid: "fast",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+													{
+														type: "order",
+														target: {
+															type: "query",
+															query: {
+																selector: {
+																	type: "item",
+																	itemUid: "B",
+																},
+																distance: "near",
+															},
+														},
+														productionUid: "fast",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -105,13 +108,13 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 			from: "item:A",
 			to: "item:B",
 			uid: "slow",
-			source: "items.A.lines.0.outcome.0.roll.0.outcome.0.productionUid",
+			source: "items.A.lines.0.outcome.sets.0.roll.0.outcome.0.productionUid",
 		},
 		{
 			from: "item:A",
 			to: "item:B",
 			uid: "fast",
-			source: "items.A.lines.0.outcome.0.roll.0.outcome.1.productionUid",
+			source: "items.A.lines.0.outcome.sets.0.roll.0.outcome.1.productionUid",
 		},
 	]);
 	const index = compileGraphOperationIndexFn(facts);

@@ -68,52 +68,55 @@ export const createRandomCompletionConfig = () => {
 						...constantLineConditions,
 						...line,
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "outputA",
-												placement: "random",
-												quantity: {
-													min: 1,
-													max: 3,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputA",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
+													},
+													...constantOutcomeConditions,
 												},
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "outputB",
-												placement: "random",
-												quantity: {
-													min: 1,
-													max: 3,
+											],
+										},
+									],
+								},
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputB",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
+													},
+													...constantOutcomeConditions,
 												},
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: forge.production,

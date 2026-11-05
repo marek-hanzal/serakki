@@ -1,3 +1,5 @@
+import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -157,7 +159,7 @@ const validateLineReferencesFn = ({
 		(use) => use.type === "interaction" && use.interactionBranch === "target",
 	);
 	if (requiresOrdinaryContext || targetSelfUse) {
-		for (const [setIndex, set] of (line.outcome ?? []).entries())
+		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
@@ -182,7 +184,7 @@ const validateLineReferencesFn = ({
 						path: [
 							...path,
 							"outcome",
-							setIndex,
+							...readOutcomeSetSourceFn(line.outcome, setIndex),
 							"roll",
 							rollIndex,
 							"outcome",
@@ -556,14 +558,14 @@ const validateOutcomeReferencesFn = ({
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [setIndex, set] of outcome.entries()) {
+	for (const [setIndex, set] of readOutcomeSetsFn(outcome).entries()) {
 		diagnostics.push(
 			...validateConditionReferencesFn({
 				item,
 				gates: set,
 				path: [
 					...path,
-					setIndex,
+					...readOutcomeSetSourceFn(outcome, setIndex),
 				],
 				source,
 			}),
@@ -579,7 +581,7 @@ const validateOutcomeReferencesFn = ({
 						source,
 						path: [
 							...path,
-							setIndex,
+							...readOutcomeSetSourceFn(outcome, setIndex),
 							"roll",
 							rollIndex,
 							"outcome",

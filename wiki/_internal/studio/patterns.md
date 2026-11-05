@@ -34,7 +34,7 @@ Give the Closed/Open Bookcase variants a short Interval with input-free Lines ga
 
 ### A time lever transforms selected room objects
 
-A Past/Present/Future selector can offer three-second Production bindings whose Lines consume the chosen room objects. One Guaranteed roll explicitly Removes the current selector and creates its next state plus the selected objects in their new age. Set Target space and Drop origin X/Y for each placed result; these are placement origins, not reservations. Use a named Enable Condition and its hints for prerequisites such as a repaired clock.
+A Past/Present/Future selector can offer three-second Production bindings whose Lines consume the chosen room objects. One 100% roll explicitly Removes the current selector and creates its next state plus the selected objects in their new age. Set Target space and Drop origin X/Y for each placed result; these are placement origins, not reservations. Use a named Enable Condition and its hints for prerequisites such as a repaired clock.
 
 Production interface Simple hides the delivery list while retaining the Line's requirements. Keep separate recipes or Item states to preserve a lamp's switch state or whether a book's key was taken, so revisiting an age does not recreate a reward. Unlisted belongings stay untouched. This changes Item states, not the game clock; reaching Lifetime zero does not implicitly remove the selector.
 

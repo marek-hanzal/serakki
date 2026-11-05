@@ -56,42 +56,45 @@ export const fixtureFn = () => {
 			title: "Produce",
 			description: "Produce",
 			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "upgrade",
-									quantity: {
-										min: 1,
-										max: 1,
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						...constantOutcomeConditions,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "upgrade",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										...constantOutcomeConditions,
 									},
-									...constantOutcomeConditions,
-								},
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "token",
-									destination: {
-										type: "space",
-										spaceUid: "room",
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "token",
+										destination: {
+											type: "space",
+											spaceUid: "room",
+										},
+										quantity: {
+											min: 2,
+											max: 2,
+										},
+										...constantOutcomeConditions,
 									},
-									quantity: {
-										min: 2,
-										max: 2,
-									},
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
+								],
+							},
+						],
+					},
+				],
+			},
 		}),
 	];
 	const state = inventoryStateFn([

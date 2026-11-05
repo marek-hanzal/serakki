@@ -340,32 +340,14 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			.exhaustive();
 	const eyebrow = (
 		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-			{match(roll)
-				.with(
-					{
-						kind: "guaranteed",
-					},
-					() => translate("Guaranteed"),
-				)
-				.with(
-					{
-						kind: "chance",
-					},
-					({ chance }) => (
-						<>
-							{Math.round(chance * 100)}
-							{translate("% chance")}
-						</>
-					),
-				)
-				.exhaustive()}
+			{Math.round(roll.chance * 100)}
+			{translate("% chance")}
 		</span>
 	);
 	return (
 		<div
 			className={variant === "studio-tree" ? "flex flex-col gap-3" : "flex flex-col gap-1.5"}
 			data-ui="TileLineOutcomeRoll"
-			data-roll-kind={roll.kind}
 		>
 			{roll.outcome.map((item, index) =>
 				isItemOutcomeFn(item) ? (
@@ -476,7 +458,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 							>
 								{set.roll.map((roll, rollIndex) => (
 									<OutcomeRoll
-										key={`${roll.kind}:${rollIndex}`}
+										key={rollIndex}
 										roll={roll}
 										renderItemDetailFn={renderItemDetailFn}
 										renderNonItemDetailFn={renderNonItemDetailFn}

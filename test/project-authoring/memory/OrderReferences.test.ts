@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -29,29 +30,32 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		title: "Order",
 		input: [],
 		...constantLineConditions,
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "order",
-								target,
-								productionUid: "slow",
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "order",
+									target,
+									productionUid: "slow",
+									...constantOutcomeConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const interactionLine = structuredClone(orderLine);
 	interactionLine.uid = "interaction-order";
-	interactionLine.outcome![0]!.roll[0]!.outcome[0] = {
+	readOutcomeSetsFn(interactionLine.outcome!)[0]!.roll[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
@@ -212,6 +216,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
@@ -236,7 +241,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		),
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
-	invalid.items.water.lines[1]!.outcome![0]!.roll[0]!.outcome[0] = {
+	readOutcomeSetsFn(invalid.items.water.lines[1]!.outcome!)[0]!.roll[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",

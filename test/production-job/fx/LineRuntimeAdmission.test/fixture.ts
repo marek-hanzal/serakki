@@ -107,23 +107,26 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			lines: [
 				createLine({
 					uid: "remove:modifier",
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							weight: 1,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								...constantOutcomeConditions,
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												...constantOutcomeConditions,
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				}),
 			],
 			lifetime: {

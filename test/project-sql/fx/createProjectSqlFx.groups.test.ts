@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -30,7 +31,11 @@ it("retains authored group selectors separately from expanded definition members
 									quantity: 1,
 								},
 							],
-							outcome: outputFn("D"),
+							outcome: {
+								type: "roll",
+								...constantOutcomeConditions,
+								roll: outputFn("D").sets[0].roll,
+							},
 						}),
 					],
 					{
@@ -39,26 +44,29 @@ it("retains authored group selectors separately from expanded definition members
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "D",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "D",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
@@ -66,25 +74,28 @@ it("retains authored group selectors separately from expanded definition members
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				interactions: [
@@ -145,7 +156,10 @@ it("retains authored group selectors separately from expanded definition members
 			(SELECT count(*) FROM interactions) AS interactions,
 			(SELECT count(*) FROM graph_edges WHERE kind='line-material') AS material_participants,
 			(SELECT count(*) FROM graph_operations) AS operations,
-			(SELECT count(*) FROM outcomes) AS outcomes
+			(SELECT count(*) FROM outcomes) AS outcomes,
+ (SELECT count(*) FROM outcomes WHERE outcome_form='roll') AS direct_outcomes,
+ (SELECT outcome_form FROM lines WHERE uid='L') AS line_outcome_form,
+ (SELECT json_extract(json,'$.outcome.type') FROM lines WHERE uid='L') AS authored_outcome_form
 			FROM line_inputs i CROSS JOIN interactions m`,
 			}),
 		);
@@ -164,6 +178,9 @@ it("retains authored group selectors separately from expanded definition members
 			material_participants: 2,
 			operations: 4,
 			outcomes: 3,
+			direct_outcomes: 1,
+			line_outcome_form: "roll",
+			authored_outcome_form: "roll",
 		});
 		const members = await Effect.runPromise(
 			owner.handleFx({

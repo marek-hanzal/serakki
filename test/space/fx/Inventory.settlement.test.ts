@@ -28,29 +28,32 @@ describe("Inventory settlement", () => {
 				title: "Work",
 				description: "Work",
 				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "token",
-										placement: "drop",
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											subject: "item" as const,
+											type: "item",
+											itemUid: "token",
+											placement: "drop",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											...constantOutcomeConditions,
 										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		];
 		config.items.token!.production = {
@@ -130,30 +133,33 @@ describe("Inventory settlement", () => {
 				uid: "expiry:warehouse",
 				title: "Close the warehouse",
 				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "space",
-										space: {
-											type: "inventory",
-											spaceUid: "room",
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
 										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+										{
+											type: "space",
+											space: {
+												type: "inventory",
+												spaceUid: "room",
+											},
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		);
 		const state = inventoryStateFn([

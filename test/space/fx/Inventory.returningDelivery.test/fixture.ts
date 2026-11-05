@@ -81,22 +81,25 @@ export const returningInventoryConfigFn = (expires = false) => {
 				uid: "remove",
 				title: "Remove",
 				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		);
 		config.items.warehouse!.lifetime = {

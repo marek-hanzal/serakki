@@ -39,34 +39,37 @@ describe("player movement hold", () => {
 
 				enable: "condition:always",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										...constantOutcomeConditions,
-									},
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "output",
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "move",
+											...constantOutcomeConditions,
 										},
-										placement: "drop",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+										{
+											subject: "item" as const,
+											type: "item",
+											itemUid: "output",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											placement: "drop",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		];
 		config.items.source.production = undefined;
@@ -190,25 +193,28 @@ describe("player movement hold", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
@@ -216,25 +222,28 @@ describe("player movement hold", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			board: {

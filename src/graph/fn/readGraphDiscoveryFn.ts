@@ -272,6 +272,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						distance,
 					}),
 			...quantityMetadata,
+			...(annotations.outcomeForm === undefined
+				? {}
+				: {
+						outcomeForm: annotations.outcomeForm,
+					}),
 			...(annotations.alternative === undefined
 				? {}
 				: {

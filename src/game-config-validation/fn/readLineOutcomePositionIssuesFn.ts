@@ -1,3 +1,5 @@
+import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { isMatching, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -16,7 +18,7 @@ export const readLineOutcomePositionIssuesFn = (
 ): readLineOutcomePositionIssuesFn.Issue[] => {
 	const issues: readLineOutcomePositionIssuesFn.Issue[] = [];
 	for (const [lineIndex, line] of lines.entries())
-		for (const [setIndex, set] of (line.outcome ?? []).entries())
+		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
@@ -38,7 +40,7 @@ export const readLineOutcomePositionIssuesFn = (
 						"lines",
 						lineIndex,
 						"outcome",
-						setIndex,
+						...readOutcomeSetSourceFn(line.outcome, setIndex),
 						"roll",
 						rollIndex,
 						"outcome",

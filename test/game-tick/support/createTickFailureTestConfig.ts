@@ -32,29 +32,32 @@ export const createTickFailureTestConfig = () => {
 						...constantLineConditions,
 						...line,
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "completionOutput",
-												quantity: {
-													min: 1,
-													max: 1,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "completionOutput",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+													...constantOutcomeConditions,
 												},
-												placement: "drop",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: {

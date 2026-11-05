@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 
@@ -19,12 +20,6 @@ vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 }));
 vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
 	StudioItemSearchThumbnail: () => null,
-}));
-vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
-	useFormValidationFocus: () => undefined,
-}));
-vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
-	useFormValidationIssues: () => [],
 }));
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
@@ -92,32 +87,37 @@ import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("keeps a set's outcomes and route-selected nested editors through Condition edits and moves", async () => {
-	const value = OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			enable: "condition:set-enable",
-			disable: "condition:set-disable",
-			roll: [
+	const value = readOutcomeSetsFn(
+		OutcomeTableSchema.parse({
+			type: "roll-set",
+			sets: [
 				{
-					type: "guaranteed",
-					outcome: [
+					weight: 1,
+					enable: "condition:set-enable",
+					disable: "condition:set-disable",
+					roll: [
 						{
-							subject: "item" as const,
-							itemUid: "ore",
-							type: "item",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-							enable: "condition:leaf-enable",
-							disable: "condition:leaf-disable",
+							chance: 1,
+							outcome: [
+								{
+									subject: "item" as const,
+									itemUid: "ore",
+									type: "item",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+									enable: "condition:leaf-enable",
+									disable: "condition:leaf-disable",
+								},
+							],
 						},
 					],
 				},
 			],
-		},
-	])[0];
+		}),
+	)[0];
 	const roll = value.roll[0];
 	roll.outcome = [
 		...roll.outcome,
@@ -128,17 +128,23 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		structuredClone(roll),
 		structuredClone(roll),
 	];
-	const initial = [
-		structuredClone(value),
-		value,
-	];
+	const initial: ProductionDraft.OutcomeTable = {
+		type: "roll-set",
+		sets: [
+			structuredClone(value),
+			value,
+		],
+	};
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
 	const onChangeFn = vi.fn();
+	let invalidateFn: (() => void) | undefined;
 	const route = createRootRoute({
 		component: () => {
-			const [table, setTableFn] = useState<ProductionDraft.OutcomeTable>(initial);
+			const [table, setTableFn] = useState<ProductionDraft.OutcomeTable | undefined>(initial);
+			const [attempt, setAttemptFn] = useState(0);
+			invalidateFn = () => setAttemptFn((current) => current + 1);
 			return (
 				<LineAuthoringContext
 					value={{
@@ -146,9 +152,23 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 							uid: "author",
 							conditions: constantConditions.conditions,
 						},
-						values: value,
-						validationIssues: [],
-						submissionAttempts: 0,
+						values: table ?? {},
+						validationIssues:
+							attempt === 0
+								? []
+								: [
+										{
+											path: [
+												"sets",
+												0,
+												"roll",
+												1,
+												"chance",
+											],
+											message: "Chance must be between 0 and 100%.",
+										},
+									],
+						submissionAttempts: attempt,
 						selection: {
 							outcomeSetIndex: 1,
 							outcomeRollIndex: 2,
@@ -163,7 +183,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 							value={table}
 							onChangeFn={(next) => {
 								onChangeFn(next);
-								setTableFn(next ?? []);
+								setTableFn(next);
 							}}
 						/>
 					</StudioFormPanels>
@@ -199,7 +219,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		expect(disable?.textContent).toBe("condition:set-disable");
 		if (disable === null) throw new Error("Missing set Disable Condition.");
 		await act(async () => disable.click());
-		const next = onChangeFn.mock.lastCall?.[0][1];
+		const next = onChangeFn.mock.lastCall?.[0].sets[1];
 		expect(next.enable).toBe(value.enable);
 		expect(next.disable).toBe("condition:updated");
 		expect(next.roll).toBe(value.roll);
@@ -222,8 +242,8 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		expect(selectedFn(3)).toBe("2");
 		expect(selectedFn(5)).toBe("1");
 		await moveFn(1, disable);
-		expect(onChangeFn.mock.lastCall?.[0][0]).toBe(next);
-		expect(onChangeFn.mock.lastCall?.[0][1]).toBe(initial[0]);
+		expect(onChangeFn.mock.lastCall?.[0].sets[0]).toBe(next);
+		expect(onChangeFn.mock.lastCall?.[0].sets[1]).toBe(initial.sets[0]);
 		expect(selectedFn(3)).toBe("2");
 		expect(selectedFn(5)).toBe("1");
 		const leafDisable = container.querySelector<HTMLButtonElement>(
@@ -231,14 +251,31 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		);
 		if (leafDisable === null) throw new Error("Missing leaf Disable Condition.");
 		await moveFn(3, leafDisable);
-		expect(onChangeFn.mock.lastCall?.[0][0].roll[1]).toBe(next.roll[2]);
+		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1]).toBe(next.roll[2]);
 		expect(selectedFn(3)).toBe("1");
 		expect(selectedFn(5)).toBe("1");
 		await act(async () => leafDisable.click());
-		expect(onChangeFn.mock.lastCall?.[0][0].roll[1].outcome[1].disable).toBe(
+		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[1].disable).toBe(
 			"condition:updated",
 		);
-		expect(onChangeFn.mock.lastCall?.[0][0].roll[1].outcome[0]).toBe(next.roll[2].outcome[0]);
+		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[0]).toBe(
+			next.roll[2].outcome[0],
+		);
+		for (let attempt = 0; attempt < 2; attempt++) {
+			const home = container.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioFormDetailPanel"] [data-action="return to line"]',
+			);
+			if (home === null) throw new Error("Missing root breadcrumb");
+			await act(async () => home.click());
+			await act(async () => {
+				await new Promise((resolve) => setTimeout(resolve, 350));
+			});
+			expect(container.querySelector('[data-ui="StudioOutcomeSetFields"]')).toBeNull();
+			await act(async () => invalidateFn?.());
+			expect(container.querySelector('[data-ui="StudioOutcomeSetFields"]')).not.toBeNull();
+			expect(selectedFn(3)).toBe("1");
+			expect(container.textContent).toContain("Chance must be between 0 and 100%.");
+		}
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

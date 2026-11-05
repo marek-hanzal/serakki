@@ -28,24 +28,27 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 	];
 	const line = createLine({
 		uid: "expiry",
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space-reset",
-								spaceUid: "empty",
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "space-reset",
+									spaceUid: "empty",
+									...constantOutcomeConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	config.items.forge.lines.push(line);
 	config.items.forge.lifetime = {

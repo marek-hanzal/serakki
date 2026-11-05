@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
@@ -304,36 +305,15 @@ export const projectAuthoredOutcomeFn = (
 		readonly title: string;
 	}[],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
-	table?.map((set) => ({
+	readOutcomeSetsFn(table).map((set) => ({
 		activeRuleHints: [],
 		enable: set.enable,
 		disable: set.disable,
-		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
-			const outcome = roll.outcome.map((outcome) =>
+		roll: set.roll.map((roll) => ({
+			chance: roll.chance,
+			outcome: roll.outcome.map((outcome) =>
 				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid, atmospheres),
-			);
-			return match(roll)
-				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()
-				.with(
-					{
-						type: "guaranteed",
-					},
-					() => ({
-						outcome,
-						kind: "guaranteed",
-					}),
-				)
-				.with(
-					{
-						type: "chance",
-					},
-					(roll) => ({
-						chance: roll.chance,
-						outcome,
-						kind: "chance",
-					}),
-				)
-				.exhaustive();
-		}),
+			),
+		})),
 		weight: set.weight,
-	})) ?? [];
+	}));

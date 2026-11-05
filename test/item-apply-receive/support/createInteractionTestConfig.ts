@@ -197,74 +197,80 @@ export const guaranteedInteractionOutput = ({
 	itemUid?: string;
 	placement?: "drop" | "random";
 	quantity?: number;
-} = {}): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid,
-						placement,
-						quantity: {
-							min: quantity,
-							max: quantity,
+} = {}): OutcomeTableSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid,
+							placement,
+							quantity: {
+								min: quantity,
+								max: quantity,
+							},
+							...constantOutcomeConditions,
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
-export const weightedInteractionOutput = (): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "output:a",
-						placement: "drop",
-						quantity: {
-							min: 2,
-							max: 2,
+export const weightedInteractionOutput = (): OutcomeTableSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "output:a",
+							placement: "drop",
+							quantity: {
+								min: 2,
+								max: 2,
+							},
+							...constantOutcomeConditions,
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "output:b",
-						placement: "drop",
-						quantity: {
-							min: 2,
-							max: 2,
+					],
+				},
+			],
+		},
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "output:b",
+							placement: "drop",
+							quantity: {
+								min: 2,
+								max: 2,
+							},
+							...constantOutcomeConditions,
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});

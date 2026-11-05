@@ -30,13 +30,16 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("lines[0].outcome", [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [],
-			},
-		]),
+		readFn().form.setFieldValue("lines[0].outcome", {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [],
+				},
+			],
+		}),
 	);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(readFn().form.state.isValid).toBe(false);

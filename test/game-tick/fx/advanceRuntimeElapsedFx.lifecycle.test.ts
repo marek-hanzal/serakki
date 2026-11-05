@@ -67,32 +67,35 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 						title: "Expire",
 						...constantLineConditions,
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "counter",
-												target: {
-													type: "self",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "counter",
+													target: {
+														type: "self",
+													},
+													counterUid: "energy",
+													operation: "subtract",
+													amount: 1,
+													...constantOutcomeConditions,
 												},
-												counterUid: "energy",
-												operation: "subtract",
-												amount: 1,
-												...constantOutcomeConditions,
-											},
-											{
-												type: "remove",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+												{
+													type: "remove",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},

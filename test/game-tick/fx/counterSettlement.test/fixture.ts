@@ -104,27 +104,30 @@ export const createCounterSettlementConfigFn = () => {
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 		rule: {
@@ -154,36 +157,39 @@ export const createCounterSettlementConfigFn = () => {
 						title: "Charge the other Item",
 						input: [],
 						...constantLineConditions,
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "counter",
-												counterUid: "energy",
-												operation: "add",
-												amount: 8,
-												...constantOutcomeConditions,
-												target: {
-													type: "query",
-													query: {
-														selector: {
-															type: "item",
-															itemUid: "target",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "counter",
+													counterUid: "energy",
+													operation: "add",
+													amount: 8,
+													...constantOutcomeConditions,
+													target: {
+														type: "query",
+														query: {
+															selector: {
+																type: "item",
+																itemUid: "target",
+															},
+															distance: "far",
 														},
-														distance: "far",
 													},
 												},
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: {

@@ -15,24 +15,27 @@ import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
 
 it("keeps direct Move targets distinct from actual counterparty Self through admission, deletion, Graph and SQL", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
-		OutcomeTableSchema.parse([
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "move",
-								target,
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		]);
+		OutcomeTableSchema.parse({
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "move",
+									target,
+									...constantOutcomeConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
@@ -130,6 +133,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

@@ -65,18 +65,21 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 				title: "Attempt",
 				...constantLineConditions,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: outcomes,
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: outcomes,
+								},
+							],
+						},
+					],
+				},
 			});
 			const applied: attemptImmediateLineFx.Result = yield* attemptImmediateLineFx({
 				definitions: owner.item,

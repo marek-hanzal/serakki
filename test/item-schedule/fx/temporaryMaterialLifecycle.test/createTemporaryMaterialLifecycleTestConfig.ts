@@ -20,29 +20,32 @@ const baseItem = (id: string) => ({
 	},
 });
 
-const guaranteedOutput = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
+							...constantOutcomeConditions,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
 	GameConfigSchema.parse({
@@ -135,19 +138,22 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 						title: "Expiry",
 						description: "Expiry",
 						input: [],
-						outcome: guaranteedOutput("residue").map((set) => ({
-							...set,
-							roll: set.roll.map((roll) => ({
-								...roll,
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-									...roll.outcome,
-								],
+						outcome: {
+							type: "roll-set",
+							sets: guaranteedOutput("residue").sets.map((set) => ({
+								...set,
+								roll: set.roll.map((roll) => ({
+									...roll,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+										},
+										...roll.outcome,
+									],
+								})),
 							})),
-						})),
+						},
 					},
 				],
 				lifetime: {

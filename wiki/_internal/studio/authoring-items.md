@@ -133,10 +133,10 @@ const operations = selections.map(({ itemUid, lineUid }) => {
     operation: 'replace', itemUid, lineUid: uid,
     line: {
       ...line,
-      outcome: [{
+      outcome: { "type": "roll-set", "sets": [{
         weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
-        roll: [{ type: 'guaranteed', outcome: [{ type: 'move', enable: alwaysConditionUid, disable: neverConditionUid }] }]
-      }]
+        roll: [{ chance: 1, outcome: [{ type: 'move', enable: alwaysConditionUid, disable: neverConditionUid }] }]
+      }] }
     }
   };
 });

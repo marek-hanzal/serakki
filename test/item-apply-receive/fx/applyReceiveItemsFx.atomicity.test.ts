@@ -149,24 +149,27 @@ describe("applyReceiveItemsFx atomicity", () => {
 								},
 							},
 						],
-						outcome: [
-							{
-								weight: 1,
-								...constantLineConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "time",
-												time: branch === ownerBranch ? 900 : 1000,
-												...constantLineConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantLineConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "time",
+													time: branch === ownerBranch ? 900 : 1000,
+													...constantLineConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					}),
 				),
 				board: {
@@ -255,25 +258,28 @@ describe("applyReceiveItemsFx atomicity", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			board: {

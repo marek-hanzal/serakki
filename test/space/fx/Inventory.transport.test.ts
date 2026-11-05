@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { isMatching } from "ts-pattern";
@@ -57,7 +58,7 @@ describe("Inventory transport", () => {
 		const line = config.items.warehouse!.lines.find(
 			({ uid }) => uid === interaction.dragged?.[0].lineUid,
 		);
-		const drop = line?.outcome?.[0].roll[0].outcome[0];
+		const drop = readOutcomeSetsFn(line?.outcome)?.[0].roll[0].outcome[0];
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
 		const destination = drop.destination;
 		if (

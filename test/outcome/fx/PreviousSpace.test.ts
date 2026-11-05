@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -169,8 +170,8 @@ describe("Previous Space", () => {
 					}),
 					spaceFn("previous"),
 				]);
-				mixed[0]!.roll.push({
-					type: "guaranteed",
+				readOutcomeSetsFn(mixed)[0]!.roll.push({
+					chance: 1,
 					outcome: [
 						spaceFn("previous"),
 					],

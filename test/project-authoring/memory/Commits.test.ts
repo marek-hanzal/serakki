@@ -144,24 +144,27 @@ it("rejects global line collisions and changed broken Space references while all
 		lines: [
 			createLine({
 				uid: "unfinished-line",
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space-reset",
-										spaceUid: "not-authored",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "space-reset",
+											spaceUid: "not-authored",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		],
 		production: {
@@ -236,29 +239,32 @@ it("rejects global line collisions and changed broken Space references while all
 				lines: [
 					createLine({
 						uid: "shared",
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space-reset",
-												spaceUid: "initial",
-												...constantOutcomeConditions,
-											},
-											{
-												type: "playlist",
-												playlistUid: "ambient",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "initial",
+													...constantOutcomeConditions,
+												},
+												{
+													type: "playlist",
+													playlistUid: "ambient",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					}),
 				],
 				production: {
@@ -341,24 +347,27 @@ it("rejects global line collisions and changed broken Space references while all
 					lines: [
 						createLine({
 							uid: "bad-playlist-line",
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "playlist",
-													playlistUid: "missing",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "playlist",
+														playlistUid: "missing",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 					production: {

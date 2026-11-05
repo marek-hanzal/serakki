@@ -41,24 +41,27 @@ it("does not announce a queued job erased by another job's template outcome in t
 					{
 						...forge.lines[0],
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space-reset",
-												spaceUid: "empty",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "empty",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: forge.production,

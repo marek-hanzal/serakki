@@ -61,7 +61,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			1,
 			0,
 			7,
-			undefined,
+			1,
 		],
 		[
 			"item:A",
@@ -70,7 +70,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 			0,
 			2,
-			undefined,
+			1,
 		],
 		[
 			"item:A",
@@ -79,7 +79,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 			0,
 			1,
-			undefined,
+			1,
 		],
 	]);
 	expect(new Set(outputs.map((edge) => edge.id)).size).toBe(5);
@@ -98,6 +98,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 	];
 	for (const [kind, to, path] of [
@@ -255,44 +256,47 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 				A: itemFn("A", {
 					lines: [
 						lineFn("L", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: {
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
 														type: "space",
-														spaceUid: "room-7",
+														space: {
+															type: "space",
+															spaceUid: "room-7",
+														},
+														...constantOutcomeConditions,
 													},
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space-reset",
-													spaceUid: "T",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space",
-													space: {
+													{
+														type: "space-reset",
+														spaceUid: "T",
+														...constantOutcomeConditions,
+													},
+													{
 														type: "space",
-														spaceUid: "room-8",
+														space: {
+															type: "space",
+															spaceUid: "room-8",
+														},
+														...constantOutcomeConditions,
 													},
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space-reset",
-													spaceUid: "T",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+													{
+														type: "space-reset",
+														spaceUid: "T",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -343,24 +347,27 @@ it("retains an explicit Space target space without treating it as board-local", 
 				A: itemFn("A", {
 					lines: [
 						lineFn("L", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space-reset",
-													spaceUid: "T",
-													targetSpaceUid: "room-12",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "space-reset",
+														spaceUid: "T",
+														targetSpaceUid: "room-12",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -467,23 +474,26 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 			lines: [
 				...[
 					lineFn("return", {
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: "previous",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space",
+													space: "previous",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					}),
 				],
 				{
@@ -492,28 +502,31 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: "previous",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: "previous",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			interactions: [
@@ -549,6 +562,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,
@@ -562,6 +576,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		"lines",
 		1,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

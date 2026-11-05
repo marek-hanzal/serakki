@@ -137,44 +137,24 @@ export namespace OutcomeProjection {
 		readonly disable?: IdSchema.Type;
 	}
 
-	export type Roll<Item> =
-		| {
-				readonly kind: "guaranteed";
-				readonly outcome: readonly (
-					| Item
-					| Move
-					| Lock
-					| Space
-					| SpaceReset
-					| Playlist
-					| Atmosphere
-					| Time
-					| Replace
-					| SelfDrop
-					| Remove
-					| Counter
-					| Order
-				)[];
-		  }
-		| {
-				readonly kind: "chance";
-				readonly chance: number;
-				readonly outcome: readonly (
-					| Item
-					| Move
-					| Lock
-					| Space
-					| SpaceReset
-					| Playlist
-					| Atmosphere
-					| Time
-					| Replace
-					| SelfDrop
-					| Remove
-					| Counter
-					| Order
-				)[];
-		  };
+	export interface Roll<Item> {
+		readonly chance: number;
+		readonly outcome: readonly (
+			| Item
+			| Move
+			| Lock
+			| Space
+			| SpaceReset
+			| Playlist
+			| Atmosphere
+			| Time
+			| Replace
+			| SelfDrop
+			| Remove
+			| Counter
+			| Order
+		)[];
+	}
 
 	export interface Set<Item> {
 		readonly activeRuleHints: readonly string[];

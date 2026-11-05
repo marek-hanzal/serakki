@@ -147,6 +147,11 @@ const operationDetailsFn = (
 					readConditionIdFn(line.owner, line.disableConditionUid),
 				)}`,
 				`outcomes=${line.hasOutcomes}`,
+				...(line.outcomeForm === undefined
+					? []
+					: [
+							`outcomeForm=${line.outcomeForm}`,
+						]),
 			],
 		)
 		.with(

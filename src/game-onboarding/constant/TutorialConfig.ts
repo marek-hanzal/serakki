@@ -21,27 +21,30 @@ const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
 	enable: ConditionUid.always,
 	disable: ConditionUid.never,
 	input: [],
-	outcome: [
-		{
-			weight: 1,
-			enable: ConditionUid.always,
-			disable: ConditionUid.never,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item",
-							subject: "self",
-							placement: "drop",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
-						},
-					],
-				},
-			],
-		},
-	],
+	outcome: {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								enable: ConditionUid.always,
+								disable: ConditionUid.never,
+							},
+						],
+					},
+				],
+			},
+		],
+	},
 });
 
 const ItemUid = {
@@ -123,26 +126,29 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.wood,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "replace",
+											itemUid: ItemUid.wood,
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 			toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
 		],
@@ -217,26 +223,29 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.fire,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "replace",
+											itemUid: ItemUid.fire,
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 			toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
 		],
@@ -320,25 +329,28 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "move",
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},
@@ -362,26 +374,29 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.playfulPuppy,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "replace",
+											itemUid: ItemUid.playfulPuppy,
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 			{
 				uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
@@ -389,25 +404,28 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 		interactions: [
@@ -462,44 +480,47 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.puppy,
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											subject: "item",
+											type: "item",
+											itemUid: ItemUid.puppy,
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											placement: "drop",
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
 										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.fluff,
-										quantity: {
-											min: 1,
-											max: 1,
+										{
+											subject: "item",
+											type: "item",
+											itemUid: ItemUid.fluff,
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											placement: "drop",
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
 										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},
@@ -591,32 +612,35 @@ const items = {
 						quantity: 1,
 					},
 				],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.fire,
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											subject: "item",
+											type: "item",
+											itemUid: ItemUid.fire,
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											placement: "drop",
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
 										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},
@@ -654,29 +678,32 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: {
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
 											type: "space",
-											spaceUid: TutorialPortal.woodlandSpaceUid,
+											space: {
+												type: "space",
+												spaceUid: TutorialPortal.woodlandSpaceUid,
+											},
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
 										},
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},
@@ -714,29 +741,32 @@ const items = {
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: {
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
 											type: "space",
-											spaceUid: TutorialPortal.campSpaceUid,
+											space: {
+												type: "space",
+												spaceUid: TutorialPortal.campSpaceUid,
+											},
+											enable: ConditionUid.always,
+											disable: ConditionUid.never,
 										},
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},

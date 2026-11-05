@@ -95,7 +95,7 @@ export const StudioCollectionSelector = ({
 				{...readDataUiFn({
 					dataUi,
 					state: {
-						root: panel.root === true,
+						root: panel.root === true || panel.inline === true,
 					},
 				})}
 			>

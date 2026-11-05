@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
@@ -68,7 +69,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectRollSetFx({
 			definitions,
-			set: outcome,
+			set: readOutcomeSetsFn(outcome),
 			subjectItemId: ownerItemId,
 			origin,
 			contextRuntime,

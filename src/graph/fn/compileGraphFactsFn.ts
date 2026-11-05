@@ -1,3 +1,5 @@
+import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
@@ -1065,12 +1067,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			owner,
 		],
 	) => {
-		for (const [setIndex, set] of (table ?? []).entries()) {
+		const sets = readOutcomeSetsFn(table);
+		for (const [setIndex, set] of sets.entries()) {
 			const setPath = [
 				...path,
-				setIndex,
+				...readOutcomeSetSourceFn(table, setIndex),
 			];
 			const setAnnotations = {
+				outcomeForm: table?.type,
 				setId: JSON.stringify([
 					operationId,
 					"set",
@@ -1078,7 +1082,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				]),
 				setIndex,
 				setWeight: set.weight,
-				alternative: (table?.length ?? 0) > 1,
+				alternative: sets.length > 1,
 			};
 			outcomeConditionsFn(
 				owner,
@@ -1104,8 +1108,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						rollIndex,
 					]),
 					rollIndex,
-					rollType: roll.type,
-					chance: roll.type === "chance" ? roll.chance : undefined,
+					chance: roll.chance,
 				};
 				for (const [outcomeIndex, outcome] of roll.outcome.entries())
 					compileOutcomeLeafFn({

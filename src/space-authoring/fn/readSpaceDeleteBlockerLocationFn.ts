@@ -142,7 +142,8 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					return position >= 0 && typeof value === "number" ? value : undefined;
 				};
 				const tablePosition = itemPath.indexOf("outcome");
-				const setValue = itemPath[tablePosition + 1];
+				const setValue =
+					itemPath[tablePosition + 1] === "sets" ? itemPath[tablePosition + 2] : 0;
 				const outcomePosition = itemPath.lastIndexOf("outcome");
 				const outcomeValue = itemPath[outcomePosition + 1];
 				const outcomeSet =
@@ -173,7 +174,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						: [
 								`Interaction ${interactionIndex + 1}`,
 							]),
-					...(outcomeSet === undefined
+					...(outcomeSet === undefined || itemPath[tablePosition + 1] !== "sets"
 						? []
 						: [
 								`Outcome set ${outcomeSet + 1}`,

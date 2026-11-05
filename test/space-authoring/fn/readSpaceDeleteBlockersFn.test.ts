@@ -20,23 +20,26 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 		type: "inventory",
 		spaceUid: "interior",
 	};
-	const outcome = OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space",
-							space,
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	]);
+	const outcome = OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "space",
+								space,
+								...constantOutcomeConditions,
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		items: {
@@ -93,35 +96,38 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination:
-														typeof space === "object" &&
-														space.type === "inventory"
-															? {
-																	...space,
-																	owner: "interaction-target" as const,
-																}
-															: space,
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination:
+															typeof space === "object" &&
+															space.type === "inventory"
+																? {
+																		...space,
+																		owner: "interaction-target" as const,
+																	}
+																: space,
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 						{
 							uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
@@ -163,6 +169,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,
@@ -177,6 +184,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 				"lines",
 				1,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,
@@ -191,6 +199,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 				"lines",
 				2,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,
@@ -221,27 +230,30 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		lines: [
 			createLine({
 				uid: "line:B",
-				outcome: OutcomeTableSchema.parse([
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: {
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
 											type: "space",
-											spaceUid: "A",
+											space: {
+												type: "space",
+												spaceUid: "A",
+											},
+											...constantOutcomeConditions,
 										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				]),
+									],
+								},
+							],
+						},
+					],
+				}),
 			}),
 		],
 	});
@@ -260,6 +272,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

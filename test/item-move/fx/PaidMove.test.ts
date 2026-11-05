@@ -56,23 +56,26 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 					},
 				},
 			],
-			outcome: [
-				{
-					weight: 1,
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "move",
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						...constantOutcomeConditions,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "move",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		}),
 	];
 	config.items.source.production = {

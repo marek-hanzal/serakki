@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
@@ -37,31 +38,34 @@ const makeConfig = (
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: {
-											type: "space",
-											spaceUid: "room-7",
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "room-7",
+											},
+											enable: "condition:always",
+											disable: "condition:never",
 										},
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	},
@@ -74,25 +78,28 @@ const makeConfig = (
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 		rule: {
@@ -247,28 +254,31 @@ describe("receiver-owned Space interaction", () => {
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: returnSpace,
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: returnSpace,
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			});
 			config.items.output.interactions = [
 				{
@@ -291,28 +301,31 @@ describe("receiver-owned Space interaction", () => {
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: "previous",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			});
 			const state = makeState();
 			state.currentSpace = readSpaceInstanceIdFn({
@@ -402,28 +415,31 @@ describe("receiver-owned Space interaction", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: "previous",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: "previous",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 							{
 								uid: "interaction-line:329baa2d2d75fa929bc6c954:target",
@@ -431,25 +447,28 @@ describe("receiver-owned Space interaction", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: OutcomeTableSchema.parse(
-									guaranteedInteractionOutput().map((set) => ({
-										...set,
-										roll: [
-											{
-												type: "guaranteed" as const,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-											...set.roll,
-										],
-									})),
-								),
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map(
+										(set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1 as const,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "result",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+												...set.roll,
+											],
+										}),
+									),
+								}),
 							},
 						],
 					}),
@@ -495,28 +514,31 @@ describe("receiver-owned Space interaction", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: space,
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: space,
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		});
@@ -610,31 +632,34 @@ describe("receiver-owned Space interaction", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-7",
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
 											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:fa6ba5c300e80f5710443b93:target",
@@ -642,12 +667,13 @@ describe("receiver-owned Space interaction", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: OutcomeTableSchema.parse(
-						guaranteedInteractionOutput().map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
 							...set,
 							roll: [
 								{
-									type: "guaranteed" as const,
+									chance: 1 as const,
 									outcome: [
 										{
 											type: "replace",
@@ -660,7 +686,7 @@ describe("receiver-owned Space interaction", () => {
 								...set.roll,
 							],
 						})),
-					),
+					}),
 				},
 			],
 		});
@@ -736,31 +762,34 @@ describe("receiver-owned Space interaction", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-7",
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
 											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:965c3f1d98158adfc7502ee3:target",
@@ -768,12 +797,13 @@ describe("receiver-owned Space interaction", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: OutcomeTableSchema.parse(
-						guaranteedInteractionOutput().map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
 							...set,
 							roll: [
 								{
-									type: "guaranteed" as const,
+									chance: 1 as const,
 									outcome: [
 										{
 											type: "remove",
@@ -785,7 +815,7 @@ describe("receiver-owned Space interaction", () => {
 								...set.roll,
 							],
 						})),
-					),
+					}),
 				},
 			],
 		});
@@ -927,28 +957,31 @@ describe("receiver-owned Space interaction", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: space,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:57132342adc0ed50fac6e74a:target",
@@ -956,14 +989,17 @@ describe("receiver-owned Space interaction", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput({
-								quantity: 9,
-							}).map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: readOutcomeSetsFn(
+								guaranteedInteractionOutput({
+									quantity: 9,
+								}),
+							).map((set) => ({
 								...set,
 								roll: [
 									{
-										type: "guaranteed" as const,
+										chance: 1 as const,
 										outcome: [
 											{
 												type: "replace",
@@ -976,7 +1012,7 @@ describe("receiver-owned Space interaction", () => {
 									...set.roll,
 								],
 							})),
-						),
+						}),
 					},
 				],
 			});
@@ -1030,28 +1066,31 @@ describe("receiver-owned Space interaction", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: space,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
@@ -1059,12 +1098,13 @@ describe("receiver-owned Space interaction", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput().map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
 								...set,
 								roll: [
 									{
-										type: "guaranteed" as const,
+										chance: 1 as const,
 										outcome: [
 											{
 												type: "replace",
@@ -1077,7 +1117,7 @@ describe("receiver-owned Space interaction", () => {
 									...set.roll,
 								],
 							})),
-						),
+						}),
 					},
 				],
 			});
@@ -1137,25 +1177,28 @@ describe("receiver-owned Space interaction", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			attemptFx(true).pipe(
@@ -1193,15 +1236,18 @@ describe("receiver-owned Space interaction", () => {
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: OutcomeTableSchema.parse(
-				guaranteedInteractionOutput({
-					quantity: 100,
-				}).map((set) => ({
+			outcome: OutcomeTableSchema.parse({
+				type: "roll-set",
+				sets: readOutcomeSetsFn(
+					guaranteedInteractionOutput({
+						quantity: 100,
+					}),
+				).map((set) => ({
 					...set,
 					roll: [
 						...set.roll,
 						{
-							type: "guaranteed" as const,
+							chance: 1 as const,
 							outcome: [
 								{
 									type: "item",
@@ -1214,7 +1260,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				})),
-			),
+			}),
 		});
 		const state = makeState();
 		const result = Effect.runSync(

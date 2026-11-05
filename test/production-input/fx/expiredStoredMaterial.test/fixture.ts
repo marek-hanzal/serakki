@@ -137,29 +137,32 @@ export const config = GameConfigSchema.parse({
 			lines: [
 				createLine({
 					uid: "rot",
-					outcome: OutcomeTableSchema.parse([
-						{
-							...constantOutcomeConditions,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "waste",
-											placement: "drop",
-											quantity: {
-												min: 2,
-												max: 2,
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: [
+							{
+								...constantOutcomeConditions,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "waste",
+												placement: "drop",
+												quantity: {
+													min: 2,
+													max: 2,
+												},
+												...constantOutcomeConditions,
 											},
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					]),
+										],
+									},
+								],
+							},
+						],
+					}),
 				}),
 			],
 			production: {

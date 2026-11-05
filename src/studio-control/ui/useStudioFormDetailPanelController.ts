@@ -9,6 +9,7 @@ export namespace useStudioFormDetailPanelController {
 		readonly title: string;
 		readonly selectionKey: string;
 		readonly initialOpen?: boolean;
+		readonly focusAttempt?: number;
 	}
 	export interface Output {
 		readonly scope: StudioFormPanelsContext.Slot | undefined;
@@ -24,6 +25,7 @@ export const useStudioFormDetailPanelController = ({
 	title,
 	selectionKey,
 	initialOpen = false,
+	focusAttempt,
 }: useStudioFormDetailPanelController.Props): useStudioFormDetailPanelController.Output => {
 	const panels = useContext(StudioFormPanelsContext);
 	const parent = useContext(StudioFormPanelScopeContext);
@@ -62,6 +64,15 @@ export const useStudioFormDetailPanelController = ({
 		initialOpen,
 		openFn,
 	]);
+	const lastFocus = useRef<number | undefined>(undefined);
+	useLayoutEffect(() => {
+		if (focusAttempt === undefined || lastFocus.current === focusAttempt) return;
+		if (openFn()) lastFocus.current = focusAttempt;
+	}, [
+		focusAttempt,
+		openFn,
+	]);
+
 	const previous = useRef(selectionKey);
 	useLayoutEffect(() => {
 		if (previous.current !== selectionKey && scope !== undefined) openFn();

@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -97,15 +98,18 @@ describe("interaction interaction origin", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput({
-								quantity: 3,
-							}).map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: readOutcomeSetsFn(
+								guaranteedInteractionOutput({
+									quantity: 3,
+								}),
+							).map((set) => ({
 								...set,
 								roll: [
 									...set.roll,
 									{
-										type: "guaranteed" as const,
+										chance: 1 as const,
 										outcome: [
 											{
 												type: "item",
@@ -118,7 +122,7 @@ describe("interaction interaction origin", () => {
 									},
 								],
 							})),
-						),
+						}),
 					},
 					{
 						uid: "interaction-line:699d61617eb609a046e2ddf5:target",
@@ -126,25 +130,28 @@ describe("interaction interaction origin", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			}),
@@ -205,25 +212,28 @@ describe("interaction interaction origin", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:5ec78399d07dbea380a721ae:target",
@@ -231,12 +241,13 @@ describe("interaction interaction origin", () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput().map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
 								...set,
 								roll: [
 									{
-										type: "guaranteed" as const,
+										chance: 1 as const,
 										outcome: [
 											{
 												type: "replace",
@@ -249,7 +260,7 @@ describe("interaction interaction origin", () => {
 									...set.roll,
 								],
 							})),
-						),
+						}),
 					},
 				],
 			}),
@@ -270,8 +281,8 @@ describe("interaction interaction origin", () => {
 
 	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
 		const outcome = guaranteedInteractionOutput();
-		outcome[0].enable = "condition:target-at-origin";
-		outcome[0].roll[0].outcome[0].enable = "condition:target-at-origin";
+		readOutcomeSetsFn(outcome)[0].enable = "condition:target-at-origin";
+		readOutcomeSetsFn(outcome)[0].roll[0].outcome[0].enable = "condition:target-at-origin";
 		const rule = {
 			rule: {
 				uid: "interaction:8304509f9a82f34ed913489a",
@@ -300,13 +311,14 @@ describe("interaction interaction origin", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: OutcomeTableSchema.parse(
-						outcome.map((set) => ({
+					outcome: OutcomeTableSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(outcome).map((set) => ({
 							...set,
 							roll: [
 								...set.roll,
 								{
-									type: "guaranteed" as const,
+									chance: 1 as const,
 									outcome: [
 										{
 											type: "item",
@@ -319,7 +331,7 @@ describe("interaction interaction origin", () => {
 								},
 							],
 						})),
-					),
+					}),
 				},
 				{
 					uid: "interaction-line:8304509f9a82f34ed913489a:target",
@@ -327,25 +339,28 @@ describe("interaction interaction origin", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		} satisfies createInteractionTestConfig.Binding;

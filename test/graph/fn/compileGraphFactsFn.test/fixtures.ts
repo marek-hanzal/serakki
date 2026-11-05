@@ -41,28 +41,31 @@ export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) 
 		input: [],
 		outcome,
 	});
-export const outputFn = (itemUid: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item",
-						itemUid,
-						quantity: {
-							min: 1,
-							max: 1,
+export const outputFn = (itemUid: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item",
+							itemUid,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							...constantOutcomeConditions,
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
 		materials: [
@@ -132,94 +135,96 @@ export const adversarialConfigFn = () => {
 		max: 3,
 		query: queryFn("B", "near-close"),
 	};
-	const mixedOutcome = [
-		{
-			weight: 7,
-			...constantOutcomeConditions,
-			enable: "blocked",
-			roll: [
-				{
-					type: "chance",
-					chance: 0,
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "B",
-							quantity: {
-								min: 2,
-								max: 4,
+	const mixedOutcome = {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 7,
+				...constantOutcomeConditions,
+				enable: "blocked",
+				roll: [
+					{
+						chance: 0,
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "B",
+								quantity: {
+									min: 2,
+									max: 4,
+								},
+								placement: "random",
+								...constantOutcomeConditions,
+								enable: "blocked",
 							},
-							placement: "random",
-							...constantOutcomeConditions,
-							enable: "blocked",
-						},
-						{
-							type: "space",
-							space: {
+							{
 								type: "space",
+								space: {
+									type: "space",
+									spaceUid: "T",
+								},
+								...constantOutcomeConditions,
+								disable: "hidden",
+							},
+							{
+								type: "space-reset",
 								spaceUid: "T",
+								...constantOutcomeConditions,
+								enable: "blocked",
 							},
-							...constantOutcomeConditions,
-							disable: "hidden",
-						},
-						{
-							type: "space-reset",
-							spaceUid: "T",
-							...constantOutcomeConditions,
-							enable: "blocked",
-						},
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "B",
-							quantity: {
-								min: 1,
-								max: 1,
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "B",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								...constantOutcomeConditions,
 							},
-							...constantOutcomeConditions,
-						},
-					],
-				},
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "B",
-							quantity: {
-								min: 3,
-								max: 3,
+						],
+					},
+					{
+						chance: 1,
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "B",
+								quantity: {
+									min: 3,
+									max: 3,
+								},
+								...constantOutcomeConditions,
 							},
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-		{
-			weight: 2,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "B",
-							quantity: {
-								min: 5,
-								max: 8,
+						],
+					},
+				],
+			},
+			{
+				weight: 2,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "B",
+								quantity: {
+									min: 5,
+									max: 8,
+								},
+								...constantOutcomeConditions,
 							},
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	];
+						],
+					},
+				],
+			},
+		],
+	};
 	return configFn(
 		{
 			A: itemFn("A", {
@@ -300,13 +305,14 @@ export const adversarialConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							outputFn("B").map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: outputFn("B").sets.map((set) => ({
 								...set,
 								roll: [
 									...set.roll,
 									{
-										type: "guaranteed",
+										chance: 1,
 										outcome: [
 											{
 												type: "item",
@@ -319,7 +325,7 @@ export const adversarialConfigFn = () => {
 									},
 								],
 							})),
-						),
+						}),
 					},
 					{
 						uid: "interaction-line:fc8c05994609f0ea31c2e446:target",
@@ -327,26 +333,29 @@ export const adversarialConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "D",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "D",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
@@ -354,25 +363,28 @@ export const adversarialConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
@@ -380,12 +392,13 @@ export const adversarialConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							outputFn("B").map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: outputFn("B").sets.map((set) => ({
 								...set,
 								roll: [
 									{
-										type: "guaranteed",
+										chance: 1,
 										outcome: [
 											{
 												type: "replace",
@@ -398,7 +411,7 @@ export const adversarialConfigFn = () => {
 									...set.roll,
 								],
 							})),
-						),
+						}),
 					},
 					{
 						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
@@ -406,31 +419,34 @@ export const adversarialConfigFn = () => {
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "T",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "T",
+													},
+													enable: "condition:always",
+													disable: "condition:never",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				interactions: [

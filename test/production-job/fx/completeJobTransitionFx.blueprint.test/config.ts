@@ -99,24 +99,27 @@ const guaranteedOutput = (
 		placement?: "drop";
 	}>,
 ) =>
-	OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
-						type: "item" as const,
-						subject: "item" as const,
-						itemUid: itemId,
-						quantity,
-						placement,
-						...constantOutcomeConditions,
-					})),
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1 as const,
+						outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
+							type: "item" as const,
+							subject: "item" as const,
+							itemUid: itemId,
+							quantity,
+							placement,
+							...constantOutcomeConditions,
+						})),
+					},
+				],
+			},
+		],
+	});
 
 const blueprintOutput = (
 	primaryItemId: string,

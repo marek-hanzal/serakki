@@ -23,7 +23,7 @@ Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 1. Add a **Cook fish** Line.
 2. Add **Materials — Consume → Raw fish**, Quantity **1**.
 3. Add **Materials — Reserve → Pan**, Quantity **1**.
-4. Set both Search areas to **Close** and add a Guaranteed **Drop - Local → Cooked fish** result, quantity **1**.
+4. Set both Search areas to **Close** and add a **100%** Drop - Local → Cooked fish** result, quantity **1**.
 5. Bind Cook fish under **Behavior → Production**, select **Default**, set its duration, and Save.
 
 Place the Stove, fish and pan beside each other. Starting the job delivers the ingredients. On completion, the fish is spent and the pan returns.

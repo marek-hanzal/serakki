@@ -29,24 +29,27 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 			title: "Select Atmosphere",
 			input: [],
 			...constantLineConditions,
-			outcome: [
-				{
-					weight: 1,
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed" as const,
-							outcome: [
-								{
-									type: "atmosphere" as const,
-									atmosphereUid: "choice",
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						...constantOutcomeConditions,
+						roll: [
+							{
+								chance: 1 as const,
+								outcome: [
+									{
+										type: "atmosphere" as const,
+										atmosphereUid: "choice",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		if (owner === "item")
 			source.items.water.lines = [
@@ -81,8 +84,8 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 		};
 		const path =
 			owner === "item"
-				? "items.water.lines.0.outcome.0.roll.0.outcome.0.atmosphereUid"
-				: "spaces.0.lines.0.outcome.0.roll.0.outcome.0.atmosphereUid";
+				? "items.water.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
+				: "spaces.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
 		const diagnostics = validateConfigReferencesFn({
 			config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 			provenance: {

@@ -4,7 +4,7 @@
 
 ## Make a creature wander
 
-1. Add an input-free Line with **Outcomes → Guaranteed → Move**.
+1. Add an input-free Line with **Outcomes → Roll → Move**.
 2. Leave **Destination → Wander** and set any movement requirements on the Line or Outcome.
 3. Assign the Line to **Interval**, choose the time between attempts, and Save.
 

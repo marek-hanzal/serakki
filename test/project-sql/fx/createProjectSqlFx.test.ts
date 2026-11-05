@@ -253,7 +253,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				],
 			}),
 		);
-		expect(JSON.parse(JSON.parse(raw).json).outcome[0].roll[0].outcome[0].itemUid).toBe("B");
+		expect(JSON.parse(JSON.parse(raw).json).outcome.sets[0].roll[0].outcome[0].itemUid).toBe(
+			"B",
+		);
 		const scoped = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 5,

@@ -88,12 +88,15 @@ const factsFn = (count: number) =>
 										quantity: 2,
 									},
 								],
-								outcome: [
-									{
-										...outputFn("D")[0],
-										enable: "unselected-guard",
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("D").sets[0],
+											enable: "unselected-guard",
+										},
+									],
+								},
 							}),
 						],
 						{
@@ -102,27 +105,33 @@ const factsFn = (count: number) =>
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: OutcomeTableSchema.parse(
-								[
-									{
-										...constantOutcomeConditions,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: Array.from(
-													{
-														length: count,
-													},
-													() => outputFn("D")[0].roll[0].outcome[0],
-												),
-											},
-										],
-									},
-								].map((set) => ({
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: {
+									type: "roll-set",
+									sets: [
+										{
+											...constantOutcomeConditions,
+											roll: [
+												{
+													chance: 1,
+													outcome: Array.from(
+														{
+															length: count,
+														},
+														() =>
+															outputFn("D").sets[0].roll[0]
+																.outcome[0],
+													),
+												},
+											],
+										},
+									],
+								}.sets.map((set) => ({
 									...set,
 									roll: [
 										{
-											type: "guaranteed",
+											chance: 1,
 											outcome: [
 												{
 													type: "replace",
@@ -135,7 +144,7 @@ const factsFn = (count: number) =>
 										...set.roll,
 									],
 								})),
-							),
+							}),
 						},
 						{
 							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
@@ -143,25 +152,28 @@ const factsFn = (count: number) =>
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					interactions: [
@@ -218,26 +230,29 @@ describe("compact graph discovery", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "missing",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "missing",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 							{
 								uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
@@ -245,31 +260,34 @@ describe("compact graph discovery", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-9",
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-9",
+															},
+															enable: "condition:always",
+															disable: "condition:never",
 														},
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						title: "Portal",
@@ -343,6 +361,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 		facts,
 	);
 	expect(compact.edges[0].metadata).toEqual({
+		outcomeForm: "roll-set",
 		quantityMin: 2,
 		quantityMax: 4,
 		alternative: true,

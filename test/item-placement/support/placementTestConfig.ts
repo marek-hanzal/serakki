@@ -157,16 +157,19 @@ export const configuredOutput = (
 		...ItemOutcomeSchema.Type[],
 	],
 ) => {
-	return [
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					outcome,
-					type: "guaranteed",
-				},
-			],
-		},
-	] satisfies OutcomeTableSchema.Type;
+	return {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						outcome,
+						chance: 1,
+					},
+				],
+			},
+		],
+	} satisfies OutcomeTableSchema.Type;
 };

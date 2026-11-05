@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -264,8 +265,8 @@ describe("Outcome settlement", () => {
 				spaceUid: "remote",
 			}),
 		]);
-		outcome[0].roll.push({
-			type: "guaranteed",
+		readOutcomeSetsFn(outcome)[0].roll.push({
+			chance: 1,
 			outcome: [
 				{
 					type: "remove",

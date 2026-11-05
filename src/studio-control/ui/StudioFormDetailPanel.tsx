@@ -11,6 +11,7 @@ import { useStudioFormDetailPanelController } from "~/studio-control/ui/useStudi
 interface Props extends useStudioFormDetailPanelController.Props {
 	readonly icon: LucideIcon;
 	readonly fill?: boolean;
+	readonly showHeading?: boolean;
 	readonly triggerFn: (openFn: () => boolean) => ReactNode;
 	readonly children: (openFn: () => boolean) => ReactNode;
 }
@@ -20,8 +21,10 @@ export const StudioFormDetailPanel = ({
 	title,
 	selectionKey,
 	initialOpen,
+	focusAttempt,
 	icon,
 	fill = false,
+	showHeading = true,
 	triggerFn,
 	children,
 }: Props) => {
@@ -29,6 +32,7 @@ export const StudioFormDetailPanel = ({
 		title,
 		selectionKey,
 		initialOpen,
+		focusAttempt,
 	});
 	return (
 		<>
@@ -58,19 +62,22 @@ export const StudioFormDetailPanel = ({
 								>
 									<StudioPanelControls
 										scope={controller.scope}
-										className="grid min-w-0 content-start gap-4 border-0 p-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:grid-rows-[auto_minmax(0,1fr)]"
+										className="grid min-w-0 content-start gap-4 border-0 p-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:grid-rows-[minmax(0,1fr)] data-[ui-fill=true]:data-[ui-heading=true]:grid-rows-[auto_minmax(0,1fr)]"
 										data-ui-fill={fill}
+										data-ui-heading={showHeading}
 									>
 										<StudioFormPanelScopeContext value={controller.scope}>
-											<StudioFormSectionDivider
-												title={title}
-												icon={icon}
-												afterTitle={
-													<StudioFormPanelBreadcrumbs
-														scope={controller.scope}
-													/>
-												}
-											/>
+											{showHeading ? (
+												<StudioFormSectionDivider
+													title={title}
+													icon={icon}
+													afterTitle={
+														<StudioFormPanelBreadcrumbs
+															scope={controller.scope}
+														/>
+													}
+												/>
+											) : null}
 											{children(controller.openFn)}
 										</StudioFormPanelScopeContext>
 									</StudioPanelControls>

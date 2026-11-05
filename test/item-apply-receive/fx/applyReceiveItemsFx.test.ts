@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -161,29 +162,33 @@ describe("applyReceiveItemsFx", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: OutcomeTableSchema.parse(
-									[
-										{
-											weight: 1,
-											...constantOutcomeConditions,
-											roll: [
-												{
-													type: "guaranteed",
-													outcome: [
-														{
-															type: "move",
-															...constantOutcomeConditions,
-														},
-													],
-												},
-											],
-										},
-									].map((set) => ({
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: {
+										type: "roll-set",
+										sets: [
+											{
+												weight: 1,
+												...constantOutcomeConditions,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "move",
+																...constantOutcomeConditions,
+															},
+														],
+													},
+												],
+											},
+										],
+									}.sets.map((set) => ({
 										...set,
 										roll: [
 											...set.roll,
 											{
-												type: "guaranteed",
+												chance: 1,
 												outcome: [
 													{
 														type: "item",
@@ -196,7 +201,7 @@ describe("applyReceiveItemsFx", () => {
 											},
 										],
 									})),
-								),
+								}),
 							},
 						],
 						board: {
@@ -275,27 +280,30 @@ describe("applyReceiveItemsFx", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						board: {
@@ -347,24 +355,27 @@ describe("applyReceiveItemsFx", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: OutcomeTableSchema.parse(
-									guaranteedInteractionOutput().map((set) => ({
-										...set,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-											...set.roll,
-										],
-									})),
-								),
+								outcome: OutcomeTableSchema.parse({
+									type: "roll-set",
+									sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map(
+										(set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+												...set.roll,
+											],
+										}),
+									),
+								}),
 							},
 							{
 								uid: "interaction-line:2613b79e1b72d04c76f61410:dragged",
@@ -372,25 +383,28 @@ describe("applyReceiveItemsFx", () => {
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											weight: 1,
+											enable: "condition:always",
+											disable: "condition:never",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															enable: "condition:always",
+															disable: "condition:never",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 						rule: {
@@ -440,27 +454,30 @@ describe("applyReceiveItemsFx", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:f76292976ab463d098d32fb4:target",
@@ -468,26 +485,29 @@ describe("applyReceiveItemsFx", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 				{
 					uid: "interaction-line:f76292976ab463d098d32fb4:dragged",
@@ -495,27 +515,30 @@ describe("applyReceiveItemsFx", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			rule: [
@@ -619,25 +642,28 @@ describe("applyReceiveItemsFx", () => {
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 			rule: {

@@ -18,23 +18,26 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			A: itemFn("A", {
 				lines: [
 					lineFn("entry", {
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space,
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space",
+													space,
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					}),
 				],
 			}),
@@ -62,31 +65,34 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														...space,
-														owner: "interaction-target" as const,
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															...space,
+															owner: "interaction-target" as const,
+														},
+														enable: "condition:always",
+														disable: "condition:never",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 				],
@@ -99,34 +105,37 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													...{
-														type: "inventory",
-														spaceUid: "missing",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														...{
+															type: "inventory",
+															spaceUid: "missing",
+														},
+														owner: "interaction-target",
 													},
-													owner: "interaction-target",
+													enable: "condition:always",
+													disable: "condition:never",
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				interactions: [
@@ -194,6 +203,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
@@ -212,6 +222,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,

@@ -88,30 +88,33 @@ export const createCounterPaymentConfigFn = () => {
 								cost: 1,
 							},
 						],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "tool",
-												quantity: {
-													min: 1,
-													max: 1,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "tool",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+													...constantOutcomeConditions,
 												},
-												placement: "drop",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						...constantLineConditions,

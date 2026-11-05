@@ -48,18 +48,21 @@ export const tableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome,
-			},
-		],
-	},
-];
+): OutcomeTableSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome,
+				},
+			],
+		},
+	],
+});
 export const configFn = (material = false) => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;

@@ -43,18 +43,21 @@ export const itemOutcome = {
 	...constantOutcomeConditions,
 } as const;
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome,
+					},
+				],
+			},
+		],
+	});
 export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type => ({
 	type: "space",
 	space,

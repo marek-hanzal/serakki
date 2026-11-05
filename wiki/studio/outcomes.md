@@ -1,6 +1,6 @@
 # Outcomes
 
-**An Outcome is one change made by an action.** Add it inside a Line’s **Outcomes → outcome set → Guaranteed → +**.
+**An Outcome is one change made by an action.** Add it inside a Line’s **Outcomes → Rolls → Roll → Outcomes**. Choose **Weighted sets** when you need several alternatives.
 
 ## Change Items
 
@@ -61,11 +61,11 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 
 ## Control the result
 
-- Start with **one outcome set** and **one Guaranteed roll**.
+- Choose **Rolls** for ordinary results. Start with **one roll at 100%**.
 - Add Outcomes in the order they should run.
-- Use **Chance** for a group of results that share one chance check.
-- Add several sets with **Set weight** when only one alternative should be chosen.
-- Each set and result can have its own **Enable / Disable** Conditions; Disable wins.
+- Lower a roll’s **Chance** for a group of results that should happen only sometimes.
+- Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain several rolls.
+- Direct Rolls, each weighted set, and each result can have **Enable / Disable** Conditions; Disable wins.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, but returning unused ingredients and reserved tools still needs space.
 

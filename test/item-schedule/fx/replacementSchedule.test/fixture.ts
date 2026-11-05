@@ -51,22 +51,25 @@ export const createConfigFn = (
 							uid: "remove",
 							title: "Remove",
 							input: [],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					]),
 			...(timer.interval === undefined
@@ -170,23 +173,26 @@ export const createConfigFn = (
 							uid: "move",
 							title: "Move",
 							input: [],
-							outcome: OutcomeTableSchema.parse([
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "move",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							]),
+							outcome: OutcomeTableSchema.parse({
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "move",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
 						}),
 					],
 					{
@@ -195,26 +201,29 @@ export const createConfigFn = (
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: replacement.uid,
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: replacement.uid,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 					{
 						uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
@@ -222,25 +231,28 @@ export const createConfigFn = (
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 				production: {

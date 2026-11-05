@@ -25,32 +25,35 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	project.config.itemById.get("A")!.lines.push(
 		LineSchema.parse(
 			lineFn("A-move", {
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "playlist",
-										playlistUid: "global",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "playlist",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "move",
+											...constantOutcomeConditions,
+										},
+										{
+											type: "playlist",
+											playlistUid: "global",
+											...constantOutcomeConditions,
+										},
+										{
+											type: "playlist",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		),
 	);

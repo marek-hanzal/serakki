@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -25,33 +26,37 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 });
 
 const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
-					type: "guaranteed",
-				},
-			],
-		},
-	]);
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				...constantOutcomeConditions,
+				roll: [
+					{
+						outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
+						chance: 1,
+					},
+				],
+			},
+		],
+	});
 
 const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse(
-		itemUids.map((itemUid) => ({
+	OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: itemUids.map((itemUid) => ({
 			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome: [
 						fixedDrop(itemUid, 2),
 					],
-					type: "guaranteed" as const,
+					chance: 1 as const,
 				},
 			],
 			weight: 1,
 		})),
-	);
+	});
 
 const craftItem = ({
 	id,
@@ -96,30 +101,46 @@ const craftItem = ({
 									type: "materials",
 								},
 							],
-				outcome: OutcomeTableSchema.parse(
-					(
-						outcome ?? [
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: match(outcome)
+						.with(
+							{
+								type: "roll-set",
+							},
+							({ sets }) => sets,
+						)
+						.with(
+							{
+								type: "roll",
+							},
+							(root) => [
+								root,
+							],
+						)
+						.with(undefined, () => [
 							{
 								...constantOutcomeConditions,
 								roll: [],
 							},
-						]
-					).map((set) => ({
-						...set,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-							...set.roll,
-						],
-					})),
-				),
+						])
+						.exhaustive()
+						.map((set) => ({
+							...set,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+								...set.roll,
+							],
+						})),
+				}),
 				title: `line:${id}`,
 			},
 		],

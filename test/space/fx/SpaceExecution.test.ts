@@ -471,21 +471,23 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 			title: uid,
 			...constantLineConditions,
 			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					weight: 1,
-					roll: [
-						{
-							type: "chance",
-							chance: 0.65,
-							outcome: [
-								spawnFn(uid),
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						...constantOutcomeConditions,
+						weight: 1,
+						roll: [
+							{
+								chance: 0.65,
+								outcome: [
+									spawnFn(uid),
+								],
+							},
+						],
+					},
+				],
+			},
 		})),
 	});
 	let ordinal = 0;

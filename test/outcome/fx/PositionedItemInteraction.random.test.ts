@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -44,23 +45,26 @@ it("replays nested Move interaction randomness against two fresh participants ac
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse(
-							tableFn([
-								{
-									...dropFn(),
-									position: undefined,
-									itemUid: "blocker",
-								},
-								{
-									type: "move",
-									...constantOutcomeConditions,
-								},
-							]).map((set) => ({
+						outcome: OutcomeTableSchema.parse({
+							type: "roll-set",
+							sets: readOutcomeSetsFn(
+								tableFn([
+									{
+										...dropFn(),
+										position: undefined,
+										itemUid: "blocker",
+									},
+									{
+										type: "move",
+										...constantOutcomeConditions,
+									},
+								]),
+							).map((set) => ({
 								...set,
 								roll: [
 									...set.roll,
 									{
-										type: "guaranteed" as const,
+										chance: 1 as const,
 										outcome: [
 											{
 												type: "item",
@@ -73,7 +77,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 									},
 								],
 							})),
-						),
+						}),
 					},
 					{
 						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
@@ -81,31 +85,35 @@ it("replays nested Move interaction randomness against two fresh participants ac
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},
 			draggedOutcomeBindingFn(
-				OutcomeTableSchema.parse(
-					[
+				OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: [
 						{
 							type: "space",
 							spaceUid: "room-7",
@@ -123,7 +131,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 						...constantOutcomeConditions,
 						roll: [
 							{
-								type: "guaranteed",
+								chance: 1,
 								outcome: [
 									{
 										type: "space",
@@ -134,7 +142,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 							},
 						],
 					})),
-				),
+				}),
 				{
 					type: "item",
 					itemUid: "blocker",

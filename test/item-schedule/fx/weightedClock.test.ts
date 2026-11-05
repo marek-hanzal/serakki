@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -243,14 +244,16 @@ describe("weighted Clock admission", () => {
 						lines: weightedLines.map((line) =>
 							LineSchema.parse({
 								...line,
-								outcome: line.outcome?.map((set) => ({
-									...set,
-									roll: set.roll.map((roll) => ({
-										...roll,
-										type: "chance",
-										chance: 0.5,
+								outcome: {
+									type: "roll-set",
+									sets: readOutcomeSetsFn(line.outcome).map((set) => ({
+										...set,
+										roll: set.roll.map((roll) => ({
+											...roll,
+											chance: 0.5,
+										})),
 									})),
-								})),
+								},
 							}),
 						),
 						interval: {

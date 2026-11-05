@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -85,7 +86,7 @@ export const readCapabilityRelatedTermsFn = (
 			({ selector }) => selectorTermsFn(selector),
 		)
 		.otherwise(() => []);
-	const sets = lines.flatMap((line) => line.outcome ?? []);
+	const sets = lines.flatMap((line) => readOutcomeSetsFn(line.outcome));
 	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
 	const conditionUids = new Set([
 		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),

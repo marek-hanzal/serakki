@@ -20,29 +20,32 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-const guaranteedOutput = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
+							...constantOutcomeConditions,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
 	materials: [
@@ -127,25 +130,28 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		},
@@ -198,19 +204,22 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					title: "Expiry",
 					description: "Expiry",
 					input: [],
-					outcome: guaranteedOutput("log").map((set) => ({
-						...set,
-						roll: set.roll.map((roll) => ({
-							...roll,
-							outcome: [
-								{
-									type: "remove",
-									...constantOutcomeConditions,
-								},
-								...roll.outcome,
-							],
+					outcome: {
+						type: "roll-set",
+						sets: guaranteedOutput("log").sets.map((set) => ({
+							...set,
+							roll: set.roll.map((roll) => ({
+								...roll,
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+									...roll.outcome,
+								],
+							})),
 						})),
-					})),
+					},
 				},
 			],
 			lifetime: {

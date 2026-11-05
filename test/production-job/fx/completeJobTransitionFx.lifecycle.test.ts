@@ -15,46 +15,52 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-const outcome = [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "item:gift",
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = {
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "item:gift",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
+							...constantOutcomeConditions,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
-const removingOutcome = [
-	{
-		...outcome[0],
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						type: "remove" as const,
-						...constantOutcomeConditions,
-					},
-					...outcome[0].roll[0].outcome,
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+};
+const removingOutcome = {
+	type: "roll-set",
+	sets: [
+		{
+			...outcome.sets[0],
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							type: "remove" as const,
+							...constantOutcomeConditions,
+						},
+						...outcome.sets[0].roll[0].outcome,
+					],
+				},
+			],
+		},
+	],
+};
 
 const base = (id: string) => ({
 	uid: id,

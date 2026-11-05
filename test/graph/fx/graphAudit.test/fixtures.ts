@@ -43,12 +43,15 @@ export const auditProjectFn = () => ({
 					...referenceCatalog,
 					lines: [
 						lineFn("grow", {
-							outcome: [
-								{
-									...outputFn("middle")[0],
-									disable: "reference-guard",
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...outputFn("middle").sets[0],
+										disable: "reference-guard",
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -201,24 +204,26 @@ export const factualAuditProjectFn = () => ({
 										quantity: 1,
 									},
 								],
-								outcome: [
-									{
-										...outcome[0],
-										disable: "reference-guard",
-										weight: 1,
-										roll: [
-											{
-												...outcome[0].roll[0],
-												type: "chance",
-												chance: 0,
-												outcome: [
-													...outcome[0].roll[0].outcome,
-													...outcome[0].roll[0].outcome,
-												],
-											},
-										],
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outcome.sets[0],
+											disable: "reference-guard",
+											weight: 1,
+											roll: [
+												{
+													...outcome.sets[0].roll[0],
+													chance: 0,
+													outcome: [
+														...outcome.sets[0].roll[0].outcome,
+														...outcome.sets[0].roll[0].outcome,
+													],
+												},
+											],
+										},
+									],
+								},
 							});
 						},
 					),
@@ -237,27 +242,30 @@ export const factualAuditProjectFn = () => ({
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					interactions: [
@@ -286,31 +294,34 @@ export const factualAuditProjectFn = () => ({
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "remote",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "remote",
+														},
+														enable: "condition:always",
+														disable: "condition:never",
 													},
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 					interactions: [

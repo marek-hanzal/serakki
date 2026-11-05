@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	constantConditions,
@@ -9,33 +10,36 @@ import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/tempor
 
 export type OutputPath = "expiry" | "line";
 
-const outcome = (itemId: string, conditional = false) => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = (itemId: string, conditional = false) => ({
+	type: "roll-set",
+	sets: [
+		{
+			weight: 1,
+			...constantOutcomeConditions,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							...constantOutcomeConditions,
+							enable: conditional
+								? "condition:blocker"
+								: constantOutcomeConditions.enable,
 						},
-						placement: "drop",
-						...constantOutcomeConditions,
-						enable: conditional
-							? "condition:blocker"
-							: constantOutcomeConditions.enable,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
@@ -173,7 +177,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		config.items.temporaryOutput.lines[0],
 	];
 	for (const ending of endingLines)
-		for (const set of ending.outcome ?? [])
+		for (const set of readOutcomeSetsFn(ending.outcome) ?? {
+			type: "roll-set",
+			sets: [],
+		})
 			for (const roll of set.roll)
 				roll.outcome.unshift({
 					type: "remove",

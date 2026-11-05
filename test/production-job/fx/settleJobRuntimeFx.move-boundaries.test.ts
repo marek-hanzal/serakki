@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import {
 	constantLineConditions,
@@ -14,7 +15,7 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	const transport = current.items.portal.lines[0].outcome![0].roll[0];
+	const transport = readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0].roll[0];
 	transport.outcome = [
 		transport.outcome[0],
 	];
@@ -25,23 +26,26 @@ it("retains a strict completed job when the live moved destination cannot return
 			...constantLineConditions,
 
 			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					weight: 1,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						...constantOutcomeConditions,
+						weight: 1,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
 		},
 	];
 	current.items.forbidden.lifetime = {
@@ -163,25 +167,28 @@ it("rejects a self-contained saved owner before its detached reservations can se
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "remove",
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	let identity = 0;
 	const prepared = Effect.runSync(

@@ -20,20 +20,23 @@ export const placeDropForTestFx = Effect.fn("placeDropForTestFx")(function* ({
 }: PlaceDropForTestProps) {
 	const output = yield* placeOutputForTestFx({
 		originItemId,
-		output: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						outcome: [
-							drop,
-						],
-						type: "guaranteed",
-					},
-				],
-			},
-		] satisfies OutcomeTableSchema.Type,
+		output: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							outcome: [
+								drop,
+							],
+							chance: 1,
+						},
+					],
+				},
+			],
+		} satisfies OutcomeTableSchema.Type,
 	});
 	return output.effects.find((effect) => effect.type === "item");
 });

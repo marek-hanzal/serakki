@@ -7,23 +7,26 @@ import { configFn, itemFn, lineFn, outputFn } from "../fn/compileGraphFactsFn.te
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
 it("counts command-only Lines as behavior without inventing producers", async () => {
-	const move = [
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "move",
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	];
+	const move = {
+		type: "roll-set",
+		sets: [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "move",
+								...constantOutcomeConditions,
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	const project = {
 		...projectFn([]),
 		config: prepareGameConfigFn(
@@ -31,22 +34,25 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				dj: itemFn("dj", {
 					lines: [
 						lineFn("switch-music", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "playlist",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "playlist",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -63,21 +69,25 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				mixed: itemFn("mixed", {
 					lines: [
 						lineFn("wander-and-create", {
-							outcome: [
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												...move[0]!.roll[0]!.outcome,
-												...outputFn("product")[0]!.roll[0]!.outcome,
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										weight: 1,
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													...move.sets[0]!.roll[0]!.outcome,
+													...outputFn("product").sets[0]!.roll[0]!
+														.outcome,
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),
@@ -89,22 +99,25 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				remover: itemFn("remover", {
 					lines: [
 						lineFn("clear", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						}),
 					],
 				}),

@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -17,38 +18,41 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		title: "Spawn",
 		...constantLineConditions,
 		input: [],
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "item",
-								itemUid: "water",
-								placement: "drop",
-								quantity: {
-									min: 2,
-									max: 2,
-								},
-								target: {
-									type: "space",
-									spaceUid: source.spaces[0]!.uid,
-									selector: {
-										type: "item",
-										itemUid: "receiver",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "item",
+									subject: "item",
+									itemUid: "water",
+									placement: "drop",
+									quantity: {
+										min: 2,
+										max: 2,
 									},
+									target: {
+										type: "space",
+										spaceUid: source.spaces[0]!.uid,
+										selector: {
+											type: "item",
+											itemUid: "receiver",
+										},
+									},
+									...constantOutcomeConditions,
 								},
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const config = GameConfigSchema.parse({
 		...source,
@@ -103,7 +107,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	invalid.lines[0]!.outcome![0]!.roll[0]!.outcome[0] = {
+	readOutcomeSetsFn(invalid.lines[0]!.outcome!)[0]!.roll[0]!.outcome[0] = {
 		type: "item",
 		subject: "item",
 		itemUid: "water",

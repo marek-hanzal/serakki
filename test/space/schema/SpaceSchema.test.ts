@@ -54,25 +54,28 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 						cost: 1,
 					},
 				],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantOutcomeConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	});
@@ -99,6 +102,7 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,

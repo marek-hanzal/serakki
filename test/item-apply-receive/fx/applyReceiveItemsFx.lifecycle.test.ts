@@ -161,30 +161,33 @@ const createLifecycleConfig = ({
 			uid: "lifecycle-dragged",
 			title: "Dragged Item",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					...constantLineConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								action === "consume"
-									? {
-											type: "remove",
-											...constantLineConditions,
-										}
-									: {
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											...constantLineConditions,
-										},
-							],
-						},
-					],
-				},
-			],
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						...constantLineConditions,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									action === "consume"
+										? {
+												type: "remove",
+												...constantLineConditions,
+											}
+										: {
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												...constantLineConditions,
+											},
+								],
+							},
+						],
+					},
+				],
+			},
 		}),
 	);
 	if (effect !== "keep")
@@ -194,29 +197,32 @@ const createLifecycleConfig = ({
 				uid: "lifecycle-target",
 				title: "Target Item",
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantLineConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									effect === "replace"
-										? {
-												type: "replace",
-												itemUid: "result",
-												...constantLineConditions,
-											}
-										: {
-												type: "remove",
-												...constantLineConditions,
-											},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							weight: 1,
+							...constantLineConditions,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										effect === "replace"
+											? {
+													type: "replace",
+													itemUid: "result",
+													...constantLineConditions,
+												}
+											: {
+													type: "remove",
+													...constantLineConditions,
+												},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		);
 
@@ -1055,36 +1061,39 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.source.conditions = structuredClone(constantConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
-		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "counter",
-								counterUid: "coincidental",
-								operation: "add",
-								amount: 5,
-								target: {
-									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "target",
+		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = {
+			type: "roll-set",
+			sets: [
+				{
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: "coincidental",
+									operation: "add",
+									amount: 5,
+									target: {
+										type: "query",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "target",
+											},
+											distance: "any",
 										},
-										distance: "any",
 									},
+									...constantOutcomeConditions,
 								},
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		];
+							],
+						},
+					],
+				},
+			],
+		};
 		const state = {
 			cheats: {
 				enabled: false,

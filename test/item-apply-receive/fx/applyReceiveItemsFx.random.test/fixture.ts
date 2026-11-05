@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -20,13 +21,14 @@ export const createConfigFn = (small = false) =>
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
-				outcome: OutcomeTableSchema.parse(
-					weightedInteractionOutput().map((set) => ({
+				outcome: OutcomeTableSchema.parse({
+					type: "roll-set",
+					sets: readOutcomeSetsFn(weightedInteractionOutput()).map((set) => ({
 						...set,
 						roll: [
 							...set.roll,
 							{
-								type: "guaranteed",
+								chance: 1,
 								outcome: [
 									{
 										type: "item",
@@ -39,7 +41,7 @@ export const createConfigFn = (small = false) =>
 							},
 						],
 					})),
-				),
+				}),
 			},
 		],
 		board: {

@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -46,31 +47,34 @@ it.each([
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "home",
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "home",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
 									},
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
+								],
+							},
+						],
+					},
+				],
+			},
 		});
 		for (const item of state.items) {
 			if (item.id === "first") continue;
@@ -90,7 +94,8 @@ it.each([
 							},
 			};
 		}
-		const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+		const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
+			.outcome;
 		output.shift();
 		const positioned = output[0]!;
 		if (positioned.type !== "item" || positioned.subject !== "item")
@@ -188,7 +193,8 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		board: [],
 	});
 	state.items = state.items.filter(({ id }) => id === "first");
-	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+	const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
+		.outcome;
 	output.shift();
 	const positioned = output[0]!;
 	if (positioned.type !== "item" || positioned.subject !== "item")

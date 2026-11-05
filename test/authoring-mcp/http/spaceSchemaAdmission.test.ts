@@ -120,29 +120,32 @@ it("rejects invalid Space creation before publication", async () => {
 						quantity: 1,
 					},
 				],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						weight: 1,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										...constantOutcomeConditions,
-										type: "item",
-										subject: "item",
-										itemUid: "water",
-										quantity: {
-											min: 1,
-											max: 1,
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							...constantOutcomeConditions,
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											...constantOutcomeConditions,
+											type: "item",
+											subject: "item",
+											itemUid: "water",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
 										},
-									},
-								],
-							},
-						],
-					},
-				],
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 		interval: {
@@ -247,23 +250,26 @@ it("rejects invalid Space creation before publication", async () => {
 						uid: "invalid-self",
 						title: "Invalid",
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								weight: 1,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												...constantOutcomeConditions,
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									...constantOutcomeConditions,
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													...constantOutcomeConditions,
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},

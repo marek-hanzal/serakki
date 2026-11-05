@@ -25,18 +25,21 @@ export const tableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => [
-	{
-		...constantOutcomeConditions,
-		weight: 1,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome,
-			},
-		],
-	},
-];
+): OutcomeTableSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			...constantOutcomeConditions,
+			weight: 1,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome,
+				},
+			],
+		},
+	],
+});
 export const spawnFn = (itemUid: string): OutcomeSchema.Type => ({
 	type: "item",
 	subject: "item",
