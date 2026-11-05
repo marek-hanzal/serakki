@@ -219,7 +219,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					const dy = destination.y - from.y;
 					const distance = Math.hypot(dx, dy);
 					const tile = Math.max(1, destination.size);
-					const peak = Math.min(0.32 * tile, 0.24 * distance);
+					const peak = Math.min(0.8 * tile, 0.6 * distance);
 					const bend = Math.min(1, (2 * tile) / Math.max(1, distance)) / 4;
 					yield* animator.animateFx({
 						actor,
