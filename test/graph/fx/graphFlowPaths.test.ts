@@ -40,6 +40,7 @@ it("reports authored paths even when a later operation names an earlier consumed
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -70,6 +71,7 @@ it("reports authored paths even when a later operation names an earlier consumed
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

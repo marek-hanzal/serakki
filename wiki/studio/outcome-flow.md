@@ -6,11 +6,11 @@
 
 ## Choose results before applying them
 
-1. Check each set’s **Enable / Disable**. Choose one eligible set by **Set weight**.
-2. Resolve its rolls in authored order. Each roll has a **Chance** shared by its whole group: **100%** always passes without a random draw. Separate rolls are independent.
-3. Check each result’s gates, resolve its quantities and targets, then apply all resolved rolls in order.
+1. **Direct outcomes** use their ordered list immediately. **Rolls** first check their root Enable / Disable. **Weighted sets** check each alternative’s gates and choose one eligible set by Set weight.
+2. Direct outcomes need no Chance check. For Rolls, resolve groups in authored order; each Chance is shared by its whole group. **100%** passes without a random draw; separate rolls are independent.
+3. Check each result’s gates, resolve its quantities and targets, then apply all resolved results in order.
 
-Rolls resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
+All selected results resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
 
 ## Fixed facts, ordered changes
 

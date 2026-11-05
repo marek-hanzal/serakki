@@ -96,15 +96,17 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	);
 };
 
-const OutcomeRoll = <Item extends OutcomeProjection.Item>({
-	roll,
+const OutcomeGroup = <Item extends OutcomeProjection.Item>({
+	outcome,
+	chance,
 	renderItemDetailFn,
 	renderNonItemDetailFn,
 	renderItemFn,
 	renderSpaceReferenceFn,
 	variant,
 }: {
-	readonly roll: OutcomeProjection.Roll<Item>;
+	readonly outcome: OutcomeProjection.Roll<Item>["outcome"];
+	readonly chance?: number;
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
 	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
@@ -338,18 +340,19 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				),
 			)
 			.exhaustive();
-	const eyebrow = (
-		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-			{Math.round(roll.chance * 100)}
-			{translate("% chance")}
-		</span>
-	);
+	const eyebrow =
+		chance === undefined ? undefined : (
+			<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
+				{Math.round(chance * 100)}
+				{translate("% chance")}
+			</span>
+		);
 	return (
 		<div
 			className={variant === "studio-tree" ? "flex flex-col gap-3" : "flex flex-col gap-1.5"}
-			data-ui="TileLineOutcomeRoll"
+			data-ui={chance === undefined ? "TileLineOutcomeSequence" : "TileLineOutcomeRoll"}
 		>
-			{roll.outcome.map((item, index) =>
+			{outcome.map((item, index) =>
 				isItemOutcomeFn(item) ? (
 					<OutcomeItem
 						key={index}
@@ -407,7 +410,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 }) => {
 	const { translate } = useGameTranslation();
 
-	const totalWeight = outcome.reduce((total, set) => total + set.weight, 0);
+	const totalWeight = outcome.reduce((total, set) => total + (set.weight ?? 0), 0);
 	return (
 		<section
 			className="min-w-0"
@@ -434,7 +437,10 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 									<span className="min-w-0 flex-1 border-t border-line-strong" />
 									<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
 										{translate("Weight")} {set.weight} ·{" "}
-										{Number(((set.weight / totalWeight) * 100).toFixed(1))} %
+										{Number(
+											(((set.weight ?? 0) / totalWeight) * 100).toFixed(1),
+										)}{" "}
+										%
 									</span>
 								</header>
 							) : null}
@@ -456,17 +462,41 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 										: "flex flex-col gap-1.5"
 								}
 							>
-								{set.roll.map((roll, rollIndex) => (
-									<OutcomeRoll
-										key={rollIndex}
-										roll={roll}
-										renderItemDetailFn={renderItemDetailFn}
-										renderNonItemDetailFn={renderNonItemDetailFn}
-										renderItemFn={renderItemFn}
-										renderSpaceReferenceFn={renderSpaceReferenceFn}
-										variant={variant}
-									/>
-								))}
+								{match(set)
+									.with(
+										{
+											type: "sequence",
+										},
+										({ outcome }) => (
+											<OutcomeGroup
+												outcome={outcome}
+												renderItemDetailFn={renderItemDetailFn}
+												renderNonItemDetailFn={renderNonItemDetailFn}
+												renderItemFn={renderItemFn}
+												renderSpaceReferenceFn={renderSpaceReferenceFn}
+												variant={variant}
+											/>
+										),
+									)
+									.with(
+										{
+											type: "roll",
+										},
+										({ roll }) =>
+											roll.map((entry, rollIndex) => (
+												<OutcomeGroup
+													key={rollIndex}
+													outcome={entry.outcome}
+													chance={entry.chance}
+													renderItemDetailFn={renderItemDetailFn}
+													renderNonItemDetailFn={renderNonItemDetailFn}
+													renderItemFn={renderItemFn}
+													renderSpaceReferenceFn={renderSpaceReferenceFn}
+													variant={variant}
+												/>
+											)),
+									)
+									.exhaustive()}
 							</div>
 						</div>
 					))}

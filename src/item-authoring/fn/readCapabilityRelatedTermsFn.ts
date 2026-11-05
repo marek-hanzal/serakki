@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -87,10 +88,22 @@ export const readCapabilityRelatedTermsFn = (
 		)
 		.otherwise(() => []);
 	const sets = lines.flatMap((line) => readOutcomeSetsFn(line.outcome));
-	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
+	const outcomes = sets.flatMap((set) =>
+		readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+	);
 	const conditionUids = new Set([
 		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),
-		...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
+		...sets.flatMap((set) =>
+			match(set)
+				.with(
+					{
+						enable: P.string,
+						disable: P.string,
+					},
+					(gated) => OutcomeConditionFields.map((field) => gated[field]),
+				)
+				.otherwise(() => []),
+		),
 		...outcomes.flatMap((outcome) => [
 			...OutcomeConditionFields.map((field) => outcome[field]),
 			...(outcome.type === "lock"
@@ -148,7 +161,17 @@ export const readCapabilityRelatedTermsFn = (
 		]),
 		...readConditionItemUidsFn(
 			[
-				...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
+				...sets.flatMap((set) =>
+					match(set)
+						.with(
+							{
+								enable: P.string,
+								disable: P.string,
+							},
+							(gated) => OutcomeConditionFields.map((field) => gated[field]),
+						)
+						.otherwise(() => []),
+				),
 				...outcomes.flatMap((outcome) =>
 					OutcomeConditionFields.map((field) => outcome[field]),
 				),

@@ -73,6 +73,7 @@ export const createFixedStepTestConfig = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{

@@ -64,6 +64,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 7,
 											...constantOutcomeConditions,
 											enable: "set-guard",

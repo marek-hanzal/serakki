@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -26,8 +27,9 @@ it.each([
 				(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
 			)!.outcome!,
 		)[0];
+		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
 		if (separateRolls) {
-			const [reset, drop] = set.roll[0].outcome;
+			const [reset, drop] = readOutcomeRollsFn(set)[0].outcome;
 			set.roll = [
 				{
 					chance: 1,

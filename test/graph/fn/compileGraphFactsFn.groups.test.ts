@@ -101,6 +101,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -131,6 +132,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

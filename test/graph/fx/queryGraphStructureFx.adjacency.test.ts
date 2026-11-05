@@ -235,6 +235,7 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",

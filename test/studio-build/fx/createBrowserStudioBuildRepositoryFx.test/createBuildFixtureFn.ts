@@ -1,4 +1,9 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -10,6 +15,34 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 export const createBuildFixtureFn = () => {
+	const sourceLine = LineSchema.parse({
+		uid: "line:time",
+		title: "Set time",
+		...constantLineConditions,
+		input: [],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					...constantOutcomeConditions,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "time",
+									time: 60,
+									...constantOutcomeConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	});
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		$schema: "source-only-schema.json",
@@ -31,8 +64,25 @@ export const createBuildFixtureFn = () => {
 				...constantConditions,
 				...studioTestConfig.items.water,
 				music: "detail",
+				lines: [
+					sourceLine,
+				],
 			},
 		},
+		spaces: studioTestConfig.spaces.map((space, index) =>
+			index === 0
+				? {
+						...space,
+						...constantConditions,
+						lines: [
+							{
+								...sourceLine,
+								uid: "space-line:time",
+							},
+						],
+					}
+				: space,
+		),
 	});
 	const project: ProjectPayloadSchema.Type = {
 		projectId: config.meta.id,

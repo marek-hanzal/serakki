@@ -307,13 +307,67 @@ export const projectAuthoredOutcomeFn = (
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	readOutcomeSetsFn(table).map((set) => ({
 		activeRuleHints: [],
-		enable: set.enable,
-		disable: set.disable,
-		roll: set.roll.map((roll) => ({
-			chance: roll.chance,
-			outcome: roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid, atmospheres),
-			),
-		})),
-		weight: set.weight,
+		...match(set)
+			.with(
+				{
+					enable: P.string,
+					disable: P.string,
+				},
+				({ enable, disable }) => ({
+					enable,
+					disable,
+				}),
+			)
+			.otherwise(() => ({})),
+		...match(set)
+			.with(
+				{
+					weight: P.number,
+				},
+				({ weight }) => ({
+					weight,
+				}),
+			)
+			.otherwise(() => ({})),
+		...match(set)
+			.with(
+				{
+					type: "sequence",
+				},
+				({ outcome }) => ({
+					type: "sequence" as const,
+					outcome: outcome.map((entry) =>
+						projectOutcomeFn(
+							entry,
+							items,
+							spaces,
+							playlists,
+							ownerItemUid,
+							atmospheres,
+						),
+					),
+				}),
+			)
+			.with(
+				{
+					type: "roll",
+				},
+				({ roll }) => ({
+					type: "roll" as const,
+					roll: roll.map(({ chance, outcome }) => ({
+						chance,
+						outcome: outcome.map((entry) =>
+							projectOutcomeFn(
+								entry,
+								items,
+								spaces,
+								playlists,
+								ownerItemUid,
+								atmospheres,
+							),
+						),
+					})),
+				}),
+			)
+			.exhaustive(),
 	}));

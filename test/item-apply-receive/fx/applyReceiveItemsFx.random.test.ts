@@ -143,6 +143,7 @@ describe("interaction random stream lifecycle", () => {
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -173,6 +174,7 @@ describe("interaction random stream lifecycle", () => {
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",

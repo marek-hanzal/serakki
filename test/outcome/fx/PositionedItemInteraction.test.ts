@@ -150,6 +150,7 @@ it("never interactions a newly placed identity with itself even when its selecto
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -179,6 +180,7 @@ it("never interactions a newly placed identity with itself even when its selecto
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -345,6 +347,7 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

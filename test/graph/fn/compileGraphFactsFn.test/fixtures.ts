@@ -45,6 +45,7 @@ export const outputFn = (itemUid: string) => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			...constantOutcomeConditions,
 			roll: [
 				{
@@ -139,6 +140,7 @@ export const adversarialConfigFn = () => {
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				weight: 7,
 				...constantOutcomeConditions,
 				enable: "blocked",
@@ -203,6 +205,7 @@ export const adversarialConfigFn = () => {
 				],
 			},
 			{
+				type: "roll",
 				weight: 2,
 				...constantOutcomeConditions,
 				roll: [
@@ -337,6 +340,7 @@ export const adversarialConfigFn = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -367,6 +371,7 @@ export const adversarialConfigFn = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -423,6 +428,7 @@ export const adversarialConfigFn = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

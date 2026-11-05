@@ -1,3 +1,5 @@
+import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
@@ -1073,43 +1075,64 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...path,
 				...readOutcomeSetSourceFn(table, setIndex),
 			];
-			const setAnnotations = {
-				outcomeForm: table?.type,
-				setId: JSON.stringify([
-					operationId,
-					"set",
-					setIndex,
-				]),
-				setIndex,
-				setWeight: set.weight,
-				alternative: sets.length > 1,
-			};
-			outcomeConditionsFn(
-				owner,
-				operationId,
-				set,
-				setPath,
-				"outcome-set-condition",
-				setAnnotations,
-			);
-			for (const [rollIndex, roll] of set.roll.entries()) {
-				const rollPath = [
-					...setPath,
-					"roll",
-					rollIndex,
-				];
-				const rollAnnotations = {
-					...setAnnotations,
-					rollId: JSON.stringify([
+			const setAnnotations = match(table?.type)
+				.with("sequence", () => ({
+					outcomeForm: table?.type,
+				}))
+				.otherwise(() => ({
+					outcomeForm: table?.type,
+					setId: JSON.stringify([
 						operationId,
 						"set",
 						setIndex,
-						"roll",
-						rollIndex,
 					]),
-					rollIndex,
-					chance: roll.chance,
-				};
+					setIndex,
+					setWeight: match(set)
+						.with(
+							{
+								weight: P.number,
+							},
+							({ weight }) => weight,
+						)
+						.otherwise(() => 1),
+					alternative: sets.length > 1,
+				}));
+			match(set)
+				.with(
+					{
+						enable: P.string,
+						disable: P.string,
+					},
+					(gates) =>
+						outcomeConditionsFn(
+							owner,
+							operationId,
+							gates,
+							setPath,
+							"outcome-set-condition",
+							setAnnotations,
+						),
+				)
+				.otherwise(() => undefined);
+			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries()) {
+				const rollPath = [
+					...setPath,
+					...readOutcomeRollSourceFn(set, rollIndex),
+				];
+				const rollAnnotations = match(set.type)
+					.with("sequence", () => setAnnotations)
+					.otherwise(() => ({
+						...setAnnotations,
+						rollId: JSON.stringify([
+							operationId,
+							"set",
+							setIndex,
+							"roll",
+							rollIndex,
+						]),
+						rollIndex,
+						chance: roll.chance,
+					}));
 				for (const [outcomeIndex, outcome] of roll.outcome.entries())
 					compileOutcomeLeafFn({
 						owner,

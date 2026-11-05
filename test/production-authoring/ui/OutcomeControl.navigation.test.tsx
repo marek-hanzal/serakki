@@ -1,4 +1,3 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 
@@ -24,6 +23,7 @@ vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {
+			atmospheres: [],
 			items: {},
 			itemById: new Map(),
 			spaces: [
@@ -87,37 +87,39 @@ import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("keeps a set's outcomes and route-selected nested editors through Condition edits and moves", async () => {
-	const value = readOutcomeSetsFn(
-		OutcomeTableSchema.parse({
-			type: "roll-set",
-			sets: [
-				{
-					weight: 1,
-					enable: "condition:set-enable",
-					disable: "condition:set-disable",
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									subject: "item" as const,
-									itemUid: "ore",
-									type: "item",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
-									enable: "condition:leaf-enable",
-									disable: "condition:leaf-disable",
+	const parsed = OutcomeTableSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				enable: "condition:set-enable",
+				disable: "condition:set-disable",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								subject: "item" as const,
+								itemUid: "ore",
+								type: "item",
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-							],
-						},
-					],
-				},
-			],
-		}),
-	)[0];
+								placement: "drop",
+								enable: "condition:leaf-enable",
+								disable: "condition:leaf-disable",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
+	if (parsed.type !== "roll-set") throw new Error("Expected weighted outcomes.");
+	const value = parsed.sets[0];
+	if (value.type !== "roll") throw new Error("Expected a Roll alternative.");
 	const roll = value.roll[0];
 	roll.outcome = [
 		...roll.outcome,

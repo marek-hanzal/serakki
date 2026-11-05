@@ -92,6 +92,7 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [

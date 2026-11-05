@@ -55,6 +55,7 @@ export const createConfigFn = (
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										roll: [
 											{
@@ -177,6 +178,7 @@ export const createConfigFn = (
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										...constantOutcomeConditions,
 										roll: [
@@ -205,6 +207,7 @@ export const createConfigFn = (
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -235,6 +238,7 @@ export const createConfigFn = (
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

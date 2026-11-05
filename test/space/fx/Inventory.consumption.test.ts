@@ -55,6 +55,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						...constantOutcomeConditions,
 						roll: [
 							{
@@ -288,6 +289,7 @@ it("removing a container releases its passive input but destroys the room after 
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -317,6 +319,7 @@ it("removing a container releases its passive input but destroys the room after 
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",

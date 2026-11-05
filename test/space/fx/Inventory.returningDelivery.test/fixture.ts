@@ -85,6 +85,7 @@ export const returningInventoryConfigFn = (expires = false) => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{

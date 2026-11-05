@@ -11,6 +11,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				weight: 1,
 				...constantOutcomeConditions,
 				roll: [
@@ -38,6 +39,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										roll: [
 											{
@@ -73,6 +75,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										...constantOutcomeConditions,
 										roll: [
@@ -103,6 +106,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										roll: [
 											{

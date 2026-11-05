@@ -1,8 +1,15 @@
 import { Effect, Random } from "effect";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 /** One check gates the whole group; certainty preserves the random stream. */
-export const rollFx = Effect.fnUntraced(function* ({ roll }: { readonly roll: RollSchema.Type }) {
+export const rollFx = Effect.fnUntraced(function* ({
+	roll,
+}: {
+	readonly roll: {
+		readonly chance: number;
+		readonly outcome: readonly OutcomeSchema.Type[];
+	};
+}) {
 	const passed = roll.chance === 1 || (yield* Random.next) < roll.chance;
 	return passed ? roll.outcome : [];
 });

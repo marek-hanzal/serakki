@@ -108,6 +108,7 @@ export const createCounterSettlementConfigFn = () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -161,6 +162,7 @@ export const createCounterSettlementConfigFn = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [

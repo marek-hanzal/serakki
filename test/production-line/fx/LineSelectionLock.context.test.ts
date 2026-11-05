@@ -23,6 +23,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				weight: 1,
 				enable: "condition:never",
 				disable: "condition:never",

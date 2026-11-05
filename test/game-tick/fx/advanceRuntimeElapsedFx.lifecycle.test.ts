@@ -71,6 +71,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{

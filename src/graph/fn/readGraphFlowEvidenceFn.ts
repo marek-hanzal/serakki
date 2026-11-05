@@ -252,36 +252,76 @@ export const readGraphFlowEvidenceFn = (
 	const table = readOutcomeSetsFn(root);
 	if (root !== undefined)
 		facts.push(
-			`Outcome form=${root.type}; ${root.type === "roll" ? "ordered rolls without sets" : "weighted alternative sets"}`,
+			`Outcome form=${root.type}; ${match(root.type)
+				.with("sequence", () => "direct ordered outcomes")
+				.with("roll", () => "ordered rolls without sets")
+				.with("roll-set", () => "weighted alternative sets")
+				.exhaustive()}`,
 		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
-	const set = setIndex === undefined ? undefined : table[setIndex];
-	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
-	if (set !== undefined && setIndex !== undefined) {
-		facts.push(
-			root?.type === "roll"
-				? "Rolls run when their root Conditions allow them"
-				: `Output set ${setIndex + 1}/${table.length}; relative weight=${set.weight}; weighted selection of one Condition-eligible set`,
-		);
-		facts.push(
-			...OutcomeConditionFields.map(
-				(field) =>
-					`Output set ${setIndex + 1} ${field} Condition: ${labelFn(
-						nodes,
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid: set[field],
-						}),
-					)}`,
-			),
-		);
-	}
-	if (roll !== undefined && rollIndex !== undefined) {
-		facts.push(
-			`Roll ${rollIndex + 1}/${set?.roll.length}: chance=${roll.chance}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
-		);
-	}
+	const set = table[setIndex ?? 0];
+	match(set)
+		.with(
+			{
+				enable: P.string,
+				disable: P.string,
+			},
+			(group) => {
+				facts.push(
+					root?.type === "roll"
+						? "Rolls run when their root Conditions allow them"
+						: `Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${match(
+								group,
+							)
+								.with(
+									{
+										weight: P.number,
+									},
+									({ weight }) => weight,
+								)
+								.otherwise(
+									() => 1,
+								)}; weighted selection of one Condition-eligible set`,
+				);
+				facts.push(
+					...OutcomeConditionFields.map(
+						(field) =>
+							`Output set ${(setIndex ?? 0) + 1} ${field} Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: group[field],
+								}),
+							)}`,
+					),
+				);
+			},
+		)
+		.otherwise(() => undefined);
+	match(set)
+		.with(
+			{
+				type: "sequence",
+			},
+			({ outcome }) =>
+				facts.push(
+					`Direct sequence: outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${outcome.length}; outcomes run in authored order with their own Condition gates`,
+				),
+		)
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) => {
+				const selected = rollIndex === undefined ? undefined : roll[rollIndex];
+				if (selected === undefined || rollIndex === undefined) return;
+				facts.push(
+					`Roll ${rollIndex + 1}/${roll.length}: chance=${selected.chance}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${selected.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
+				);
+			},
+		)
+		.otherwise(() => undefined);
 	if (outcome !== undefined) {
 		facts.push(
 			match(outcome)

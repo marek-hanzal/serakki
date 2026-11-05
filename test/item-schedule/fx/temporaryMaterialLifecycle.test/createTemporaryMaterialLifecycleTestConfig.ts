@@ -24,6 +24,7 @@ const guaranteedOutput = (itemId: string) => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			...constantOutcomeConditions,
 			roll: [
 				{

@@ -165,6 +165,7 @@ const createLifecycleConfig = ({
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						...constantLineConditions,
 						roll: [
@@ -201,6 +202,7 @@ const createLifecycleConfig = ({
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantLineConditions,
 							roll: [
@@ -1065,6 +1067,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					...constantOutcomeConditions,
 					roll: [

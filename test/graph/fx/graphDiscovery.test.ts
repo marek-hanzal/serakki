@@ -320,6 +320,7 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",

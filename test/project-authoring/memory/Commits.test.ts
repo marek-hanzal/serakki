@@ -148,6 +148,7 @@ it("rejects global line collisions and changed broken Space references while all
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [
@@ -243,6 +244,7 @@ it("rejects global line collisions and changed broken Space references while all
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [
@@ -351,6 +353,7 @@ it("rejects global line collisions and changed broken Space references while all
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										weight: 1,
 										roll: [

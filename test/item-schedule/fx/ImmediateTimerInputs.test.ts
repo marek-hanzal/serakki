@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -118,7 +119,9 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 			}),
 		),
 	);
-	readOutcomeSetsFn(config.items.clock.lines[0].outcome!)[0].roll[0].outcome.unshift({
+	readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.clock.lines[0].outcome!)[0],
+	)[0].outcome.unshift({
 		type: "lock",
 		unlock: "condition:never",
 		...constantOutcomeConditions,

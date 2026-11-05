@@ -26,7 +26,17 @@ import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcome
 import { MoveOutcomeFields } from "~/production-authoring/ui/MoveOutcomeFields";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { ListMusic, Minus, Plus } from "lucide-react";
+import {
+	Backpack,
+	Box,
+	History,
+	ListMusic,
+	Map as MapIcon,
+	MapPin,
+	Minus,
+	Move,
+	Plus,
+} from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
@@ -301,6 +311,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 					{
 						value: "item",
 						label: "Item",
+						icon: Box,
 						description: "Create the selected Item definition in this quantity.",
 					},
 					...(selfItem === undefined
@@ -309,6 +320,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 								{
 									value: "self" as const,
 									label: "Self",
+									icon: Move,
 									description:
 										"Relocate exactly this existing identity, preserving its state.",
 								},
@@ -489,10 +501,14 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 							{
 								value: "origin",
 								label: "Placement anchor",
+								icon: MapPin,
+								description: "Use the action's origin or interaction target.",
 							},
 							{
 								value: "space",
 								label: "Global Space",
+								icon: MapIcon,
+								description: "Place in the selected global Space.",
 							},
 							...(selfItem === undefined
 								? []
@@ -500,11 +516,16 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 										{
 											value: "inventory" as const,
 											label: "Inventory",
+											icon: Backpack,
+											description:
+												"Place inside the selected owner's Inventory.",
 										},
 									]),
 							{
 								value: "previous",
 								label: "Previous Space",
+								icon: History,
+								description: "Place in the last Space left.",
 							},
 						]}
 						onChangeFn={(selected) =>
@@ -864,10 +885,10 @@ export const OutcomeFields = ({
 				validationIssues={validationIssues}
 				description={
 					<Markdown>
-						**Enable** must pass and **Disable** must fail after this outcome's roll
-						succeeds. Disable wins. A failed Condition skips this result without a
-						replacement roll. An admitted result that cannot settle blocks the complete
-						attempt, including inputs and earlier results.
+						**Enable** must pass and **Disable** must fail for this outcome to be
+						included. Disable wins. A failed Condition skips this result without
+						selecting a replacement. An admitted result that cannot settle blocks the
+						complete attempt, including inputs and earlier results.
 					</Markdown>
 				}
 				onChangeFn={(conditions) =>

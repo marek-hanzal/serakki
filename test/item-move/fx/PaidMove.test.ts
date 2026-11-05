@@ -60,6 +60,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						...constantOutcomeConditions,
 						roll: [

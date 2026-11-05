@@ -1,4 +1,4 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -100,14 +100,12 @@ describe("interaction interaction origin", () => {
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
-							sets: readOutcomeSetsFn(
-								guaranteedInteractionOutput({
-									quantity: 3,
-								}),
-							).map((set) => ({
+							sets: guaranteedInteractionOutput({
+								quantity: 3,
+							}).sets.map((set) => ({
 								...set,
 								roll: [
-									...set.roll,
+									...readOutcomeRollsFn(set),
 									{
 										chance: 1 as const,
 										outcome: [
@@ -134,6 +132,7 @@ describe("interaction interaction origin", () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -216,6 +215,7 @@ describe("interaction interaction origin", () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -243,7 +243,7 @@ describe("interaction interaction origin", () => {
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
-							sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
 								...set,
 								roll: [
 									{
@@ -257,7 +257,7 @@ describe("interaction interaction origin", () => {
 											},
 										],
 									},
-									...set.roll,
+									...readOutcomeRollsFn(set),
 								],
 							})),
 						}),
@@ -281,8 +281,8 @@ describe("interaction interaction origin", () => {
 
 	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
 		const outcome = guaranteedInteractionOutput();
-		readOutcomeSetsFn(outcome)[0].enable = "condition:target-at-origin";
-		readOutcomeSetsFn(outcome)[0].roll[0].outcome[0].enable = "condition:target-at-origin";
+		outcome.sets[0].enable = "condition:target-at-origin";
+		readOutcomeRollsFn(outcome.sets[0])[0].outcome[0].enable = "condition:target-at-origin";
 		const rule = {
 			rule: {
 				uid: "interaction:8304509f9a82f34ed913489a",
@@ -313,10 +313,10 @@ describe("interaction interaction origin", () => {
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
-						sets: readOutcomeSetsFn(outcome).map((set) => ({
+						sets: outcome.sets.map((set) => ({
 							...set,
 							roll: [
-								...set.roll,
+								...readOutcomeRollsFn(set),
 								{
 									chance: 1 as const,
 									outcome: [
@@ -343,6 +343,7 @@ describe("interaction interaction origin", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

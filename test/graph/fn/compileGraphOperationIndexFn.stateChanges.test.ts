@@ -35,6 +35,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										enable: "guard",
 										roll: [

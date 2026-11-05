@@ -121,3 +121,5 @@ Usually not affected:
 - Pixi lifecycle and interaction when completed runtime facts are unchanged.
 
 A portable filename, persisted schema, compatibility or provenance change crosses into [`VERSION.md`](../../wiki/_internal/engineering/version.md) and the Studio persistence map at [`../../electron/main/studio-project/README.md`](../../electron/main/studio-project/README.md).
+
+Build admission retains the original authored config for diagnostics. Native and browser Build then call [`optimizeGameConfigFn`](fn/optimizeGameConfigFn.ts) for pure Item/Space outcome simplification, reusing the exact Studio Item/outcome operations. Authored reads and portable project persistence never receive this compiled projection.

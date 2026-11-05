@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
@@ -14,6 +15,7 @@ const outcome = (itemId: string, conditional = false) => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			weight: 1,
 			...constantOutcomeConditions,
 			roll: [
@@ -181,7 +183,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			type: "roll-set",
 			sets: [],
 		})
-			for (const roll of set.roll)
+			for (const roll of readOutcomeRollsFn(set))
 				roll.outcome.unshift({
 					type: "remove",
 					...constantOutcomeConditions,

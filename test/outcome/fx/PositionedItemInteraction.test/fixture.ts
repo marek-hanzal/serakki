@@ -1,3 +1,5 @@
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -85,6 +87,7 @@ export const replaceRule = {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -114,6 +117,7 @@ export const replaceRule = {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -137,7 +141,7 @@ export const replaceRule = {
 	],
 } satisfies createInteractionTestConfig.Binding;
 export const targetOutcomeBindingFn = (
-	outcome: OutcomeTableSchema.Type,
+	outcome: OutcomeSequenceSchema.Type,
 ): createInteractionTestConfig.Binding => ({
 	...replaceRule,
 	lines: replaceRule.lines.map((line) =>
@@ -147,10 +151,12 @@ export const targetOutcomeBindingFn = (
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
 						sets: readOutcomeSetsFn(outcome).map((set) => ({
-							...set,
+							type: "roll",
+							weight: 1,
+							...constantOutcomeConditions,
 							roll: [
 								...(line.outcome.sets?.[0].roll ?? []),
-								...set.roll,
+								...readOutcomeRollsFn(set),
 							],
 						})),
 					}),

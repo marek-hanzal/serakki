@@ -150,22 +150,32 @@ export const OutcomeDetail = ({
 						description={item.placement === "random" ? "Random" : "Drop"}
 					/>
 				)}
-				renderSetDetailFn={(set) => (
-					<div className="mb-3 grid gap-3">
-						<StudioFormSectionDivider
-							title="Conditions"
-							variant="secondary"
-						/>
-						<OutcomeConditionsDetail
-							value={set}
-							item={item}
-						/>
-						<StudioFormSectionDivider
-							title="Outcomes"
-							variant="secondary"
-						/>
-					</div>
-				)}
+				renderSetDetailFn={(set) =>
+					match(set)
+						.with(
+							{
+								enable: P.string,
+								disable: P.string,
+							},
+							(gated) => (
+								<div className="mb-3 grid gap-3">
+									<StudioFormSectionDivider
+										title="Conditions"
+										variant="secondary"
+									/>
+									<OutcomeConditionsDetail
+										value={gated}
+										item={item}
+									/>
+									<StudioFormSectionDivider
+										title="Outcomes"
+										variant="secondary"
+									/>
+								</div>
+							),
+						)
+						.otherwise(() => null)
+				}
 				renderSpaceReferenceFn={(spaceUid, label) => (
 					<SpaceDetailReference spaceUid={spaceUid}>{label}</SpaceDetailReference>
 				)}

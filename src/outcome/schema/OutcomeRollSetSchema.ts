@@ -1,21 +1,21 @@
 import { z } from "zod";
-import { RollSetSchema } from "./RollSetSchema";
+import { OutcomeSetSchema } from "./OutcomeSetSchema";
 
-/** One available weighted set is selected before its ordered rolls run. */
+/** One available weighted set is selected before its direct outcomes or rolls resolve. */
 export const OutcomeRollSetSchema = z
 	.object({
 		type: z.literal("roll-set"),
 		sets: z.tuple(
 			[
-				RollSetSchema,
+				OutcomeSetSchema,
 			],
-			RollSetSchema,
+			OutcomeSetSchema,
 		),
 	})
 	.strict()
 	.meta({
 		id: "OutcomeRollSetSchema",
-		description: "Weighted alternative sets of ordered rolls.",
+		description: "Weighted alternative sets of direct outcomes or ordered rolls.",
 	});
 
 export type OutcomeRollSetSchema = typeof OutcomeRollSetSchema;

@@ -304,17 +304,43 @@ export const GraphEdgeRow = ({
 			({ data }) => data.outcome,
 		)
 		.otherwise(() => undefined);
-	const set =
-		annotations.setIndex === undefined
-			? undefined
-			: readOutcomeSetsFn(table)[annotations.setIndex];
-	const selectedOutcome = match(annotations)
+	const set = readOutcomeSetsFn(table)[annotations.setIndex ?? 0];
+	const selectedOutcome = match({
+		set,
+		annotations,
+	})
 		.with(
 			{
-				rollIndex: P.number,
-				outcomeIndex: P.number,
+				set: {
+					type: "sequence",
+				},
+				annotations: {
+					outcomeIndex: P.number,
+				},
 			},
-			({ rollIndex, outcomeIndex }) => set?.roll[rollIndex]?.outcome[outcomeIndex],
+			({ set, annotations: { outcomeIndex } }) => set.outcome[outcomeIndex],
+		)
+		.with(
+			{
+				set: {
+					type: "roll",
+				},
+				annotations: {
+					rollIndex: P.number,
+					outcomeIndex: P.number,
+				},
+			},
+			({ set, annotations: { rollIndex, outcomeIndex } }) =>
+				set.roll[rollIndex]?.outcome[outcomeIndex],
+		)
+		.otherwise(() => undefined);
+	const setGates = match(set)
+		.with(
+			{
+				enable: P.string,
+				disable: P.string,
+			},
+			(gates) => gates,
 		)
 		.otherwise(() => undefined);
 	const quantity = match(annotations)
@@ -517,7 +543,7 @@ export const GraphEdgeRow = ({
 						{[
 							{
 								label: "Output set",
-								gates: set,
+								gates: setGates,
 							},
 							{
 								label: "Outcome",

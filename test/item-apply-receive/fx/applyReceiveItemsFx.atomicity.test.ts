@@ -153,6 +153,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantLineConditions,
 									roll: [
@@ -262,6 +263,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

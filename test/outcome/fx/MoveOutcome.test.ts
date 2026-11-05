@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -37,6 +38,7 @@ const tableFn = (
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				weight: 1,
 				...constantOutcomeConditions,
 				roll: [
@@ -156,6 +158,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -186,6 +189,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -286,6 +290,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -316,6 +321,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -400,6 +406,7 @@ describe("Move outcome", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -464,6 +471,7 @@ describe("Move outcome", () => {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -541,6 +549,7 @@ describe("Move outcome", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -605,6 +614,7 @@ describe("Move outcome", () => {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -679,6 +689,7 @@ describe("Move outcome", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -710,7 +721,7 @@ describe("Move outcome", () => {
 						sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 							...set,
 							roll: [
-								...set.roll,
+								...readOutcomeRollsFn(set),
 							],
 						})),
 					}),
@@ -770,6 +781,7 @@ describe("Move outcome", () => {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -882,6 +894,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -974,6 +987,7 @@ describe("Move outcome", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -1061,7 +1075,7 @@ describe("Move outcome", () => {
 									sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 										...set,
 										roll: [
-											...set.roll,
+											...readOutcomeRollsFn(set),
 											{
 												chance: 1,
 												outcome: [

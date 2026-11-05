@@ -50,6 +50,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{

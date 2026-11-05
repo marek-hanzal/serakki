@@ -246,6 +246,7 @@ export const factualAuditProjectFn = () => ({
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -298,6 +299,7 @@ export const factualAuditProjectFn = () => ({
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",

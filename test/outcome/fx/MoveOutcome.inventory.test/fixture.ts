@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import {
@@ -41,6 +42,7 @@ const base = createInteractionTestConfig({
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -79,9 +81,11 @@ const base = createInteractionTestConfig({
 						output,
 					]),
 				).map((set) => ({
-					...set,
+					type: "roll",
+					weight: 1,
+					...constantOutcomeConditions,
 					roll: [
-						...set.roll,
+						...readOutcomeRollsFn(set),
 						{
 							chance: 1,
 							outcome: [
@@ -230,6 +234,7 @@ export const config = GameConfigSchema.parse({
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

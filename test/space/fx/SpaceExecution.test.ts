@@ -475,6 +475,7 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						...constantOutcomeConditions,
 						weight: 1,
 						roll: [

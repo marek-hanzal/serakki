@@ -15,35 +15,25 @@ import {
 
 it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
 	const outcome = OutcomeTableSchema.parse({
-		type: "roll-set",
-		sets: [
+		type: "sequence",
+		outcome: [
 			{
+				subject: "item",
+				type: "item",
+				itemUid: "producer",
+				quantity: {
+					min: 1,
+					max: 1,
+				},
+				destination: {
+					type: "space",
+					spaceUid: "target",
+				},
+				position: {
+					x: 2,
+					y: 1,
+				},
 				...constantOutcomeConditions,
-				roll: [
-					{
-						chance: 1,
-						outcome: [
-							{
-								subject: "item" as const,
-								type: "item",
-								itemUid: "producer",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								destination: {
-									type: "space",
-									spaceUid: "target",
-								},
-								position: {
-									x: 2,
-									y: 1,
-								},
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
 			},
 		],
 	});
@@ -130,10 +120,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"lines",
 				0,
 				"outcome",
-				"sets",
-				0,
-				"roll",
-				0,
 				"outcome",
 				0,
 				"position",
@@ -148,10 +134,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"lines",
 				0,
 				"outcome",
-				"sets",
-				0,
-				"roll",
-				0,
 				"outcome",
 				0,
 				"position",
@@ -183,6 +165,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{

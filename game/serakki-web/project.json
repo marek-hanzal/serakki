@@ -1179,21 +1179,14 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "self"
 								}
 							]
 						}
@@ -1205,39 +1198,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "cfznq7k62gylkkvmiwt66jt3",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "cfznq7k62gylkkvmiwt66jt3",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -1247,38 +1228,26 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "if1zsw3gjjyoow6ke163gtm9",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "if1zsw3gjjyoow6ke163gtm9",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -1391,19 +1360,12 @@
 						"disable": "faadfa010577f62cd4f049c3",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "69ad4552d3e947465f4dab01",
-							"disable": "faadfa010577f62cd4f049c3",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "69ad4552d3e947465f4dab01",
-											"disable": "faadfa010577f62cd4f049c3"
-										}
-									]
+									"type": "remove",
+									"enable": "69ad4552d3e947465f4dab01",
+									"disable": "faadfa010577f62cd4f049c3"
 								}
 							]
 						}
@@ -1415,20 +1377,13 @@
 						"disable": "faadfa010577f62cd4f049c3",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "69ad4552d3e947465f4dab01",
-							"disable": "faadfa010577f62cd4f049c3",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "brush",
-											"enable": "69ad4552d3e947465f4dab01",
-											"disable": "faadfa010577f62cd4f049c3"
-										}
-									]
+									"type": "replace",
+									"itemUid": "brush",
+									"enable": "69ad4552d3e947465f4dab01",
+									"disable": "faadfa010577f62cd4f049c3"
 								}
 							]
 						}
@@ -1534,38 +1489,26 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "embers",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "embers",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -1636,38 +1579,26 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "ash",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ash",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -1753,38 +1684,26 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "ft14zypl6q6f7j8knx9hdwel",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ft14zypl6q6f7j8knx9hdwel",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -1869,19 +1788,12 @@
 						"disable": "0f78c837480a73bcafbdd431",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "49eb524ca6ea7960d388e326",
-							"disable": "0f78c837480a73bcafbdd431",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "49eb524ca6ea7960d388e326",
-											"disable": "0f78c837480a73bcafbdd431"
-										}
-									]
+									"type": "remove",
+									"enable": "49eb524ca6ea7960d388e326",
+									"disable": "0f78c837480a73bcafbdd431"
 								}
 							]
 						}
@@ -1893,20 +1805,13 @@
 						"disable": "0f78c837480a73bcafbdd431",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "49eb524ca6ea7960d388e326",
-							"disable": "0f78c837480a73bcafbdd431",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "xsble6k1kybumex6ffmtmowu",
-											"enable": "49eb524ca6ea7960d388e326",
-											"disable": "0f78c837480a73bcafbdd431"
-										}
-									]
+									"type": "replace",
+									"itemUid": "xsble6k1kybumex6ffmtmowu",
+									"enable": "49eb524ca6ea7960d388e326",
+									"disable": "0f78c837480a73bcafbdd431"
 								}
 							]
 						}
@@ -2020,39 +1925,32 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"operation": "add",
-											"amount": 1,
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								},
+								{
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+									"operation": "add",
+									"amount": 1,
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -2063,36 +1961,29 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-											"operation": "add",
-											"amount": 4,
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"operation": "subtract",
-											"amount": 4,
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+									"operation": "add",
+									"amount": 4,
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+								},
+								{
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+									"operation": "subtract",
+									"amount": 4,
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -2331,19 +2222,12 @@
 						"disable": "99d36e46bce1d71fbf387bfd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "f135c7aad1ff61ec8afacf2d",
-							"disable": "99d36e46bce1d71fbf387bfd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "f135c7aad1ff61ec8afacf2d",
-											"disable": "99d36e46bce1d71fbf387bfd"
-										}
-									]
+									"type": "remove",
+									"enable": "f135c7aad1ff61ec8afacf2d",
+									"disable": "99d36e46bce1d71fbf387bfd"
 								}
 							]
 						}
@@ -2355,20 +2239,13 @@
 						"disable": "99d36e46bce1d71fbf387bfd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "f135c7aad1ff61ec8afacf2d",
-							"disable": "99d36e46bce1d71fbf387bfd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "vn0zx5ux88l44xfrn0wab4zj",
-											"enable": "f135c7aad1ff61ec8afacf2d",
-											"disable": "99d36e46bce1d71fbf387bfd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "vn0zx5ux88l44xfrn0wab4zj",
+									"enable": "f135c7aad1ff61ec8afacf2d",
+									"disable": "99d36e46bce1d71fbf387bfd"
 								}
 							]
 						}
@@ -2556,28 +2433,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "lumber-camp",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "lumber-camp",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -2613,28 +2483,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "stonemason-camp",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "stonemason-camp",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -2786,21 +2649,14 @@
 						"disable": "c938c661e671e33f984a9db2",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "1e5f575d8640f8661e920a67",
-							"disable": "c938c661e671e33f984a9db2",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "1e5f575d8640f8661e920a67",
-											"disable": "c938c661e671e33f984a9db2"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "1e5f575d8640f8661e920a67",
+									"disable": "c938c661e671e33f984a9db2",
+									"subject": "self"
 								}
 							]
 						}
@@ -2812,20 +2668,13 @@
 						"disable": "c938c661e671e33f984a9db2",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "1e5f575d8640f8661e920a67",
-							"disable": "c938c661e671e33f984a9db2",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "zdiftp3pubszy1653s4uw15u",
-											"enable": "1e5f575d8640f8661e920a67",
-											"disable": "c938c661e671e33f984a9db2"
-										}
-									]
+									"type": "replace",
+									"itemUid": "zdiftp3pubszy1653s4uw15u",
+									"enable": "1e5f575d8640f8661e920a67",
+									"disable": "c938c661e671e33f984a9db2"
 								}
 							]
 						}
@@ -2912,19 +2761,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -2936,62 +2778,50 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
-											"quantity": {
-												"min": 3,
-												"max": 3
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
+									"quantity": {
+										"min": 3,
+										"max": 3
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -3089,19 +2919,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -3113,39 +2936,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "campfire",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "campfire",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "ash",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ash",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -3267,25 +3078,18 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "inventory",
-												"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "space",
+									"space": {
+										"type": "inventory",
+										"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -3295,26 +3099,19 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"destination": {
-												"type": "inventory",
-												"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
-												"owner": "interaction-target"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "inventory",
+										"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
+										"owner": "interaction-target"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "self"
 								}
 							]
 						}
@@ -3462,28 +3259,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "paper",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "paper",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -3583,19 +3373,12 @@
 						"disable": "5946196b2a8d430a90f8ba1e",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "61ce3f38304a15a190a7bfac",
-							"disable": "5946196b2a8d430a90f8ba1e",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "61ce3f38304a15a190a7bfac",
-											"disable": "5946196b2a8d430a90f8ba1e"
-										}
-									]
+									"type": "remove",
+									"enable": "61ce3f38304a15a190a7bfac",
+									"disable": "5946196b2a8d430a90f8ba1e"
 								}
 							]
 						}
@@ -3607,20 +3390,13 @@
 						"disable": "5946196b2a8d430a90f8ba1e",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "61ce3f38304a15a190a7bfac",
-							"disable": "5946196b2a8d430a90f8ba1e",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "kmptk68shmkkgcm0f05jblls",
-											"enable": "61ce3f38304a15a190a7bfac",
-											"disable": "5946196b2a8d430a90f8ba1e"
-										}
-									]
+									"type": "replace",
+									"itemUid": "kmptk68shmkkgcm0f05jblls",
+									"enable": "61ce3f38304a15a190a7bfac",
+									"disable": "5946196b2a8d430a90f8ba1e"
 								}
 							]
 						}
@@ -3707,21 +3483,14 @@
 						"disable": "60d8ad5142aff2ddae3ef437",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "6ec0bc81689bcef79a832711",
-							"disable": "60d8ad5142aff2ddae3ef437",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "6ec0bc81689bcef79a832711",
-											"disable": "60d8ad5142aff2ddae3ef437"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "6ec0bc81689bcef79a832711",
+									"disable": "60d8ad5142aff2ddae3ef437",
+									"subject": "self"
 								}
 							]
 						}
@@ -3733,20 +3502,13 @@
 						"disable": "60d8ad5142aff2ddae3ef437",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "6ec0bc81689bcef79a832711",
-							"disable": "60d8ad5142aff2ddae3ef437",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "nmti3cz4jf1q6p25qg5tjmt6",
-											"enable": "6ec0bc81689bcef79a832711",
-											"disable": "60d8ad5142aff2ddae3ef437"
-										}
-									]
+									"type": "replace",
+									"itemUid": "nmti3cz4jf1q6p25qg5tjmt6",
+									"enable": "6ec0bc81689bcef79a832711",
+									"disable": "60d8ad5142aff2ddae3ef437"
 								}
 							]
 						}
@@ -3833,19 +3595,12 @@
 						"disable": "28d9a89be210cebc7bc08229",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "20081e059087a2e6a2673941",
-							"disable": "28d9a89be210cebc7bc08229",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "20081e059087a2e6a2673941",
-											"disable": "28d9a89be210cebc7bc08229"
-										}
-									]
+									"type": "remove",
+									"enable": "20081e059087a2e6a2673941",
+									"disable": "28d9a89be210cebc7bc08229"
 								}
 							]
 						}
@@ -3857,20 +3612,13 @@
 						"disable": "28d9a89be210cebc7bc08229",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "20081e059087a2e6a2673941",
-							"disable": "28d9a89be210cebc7bc08229",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "f1rloiyod1fsbztwu7bbcslr",
-											"enable": "20081e059087a2e6a2673941",
-											"disable": "28d9a89be210cebc7bc08229"
-										}
-									]
+									"type": "replace",
+									"itemUid": "f1rloiyod1fsbztwu7bbcslr",
+									"enable": "20081e059087a2e6a2673941",
+									"disable": "28d9a89be210cebc7bc08229"
 								}
 							]
 						}
@@ -3950,25 +3698,18 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "inventory",
-												"spaceUid": "ng1z600etliyugp5d98dfioq"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "space",
+									"space": {
+										"type": "inventory",
+										"spaceUid": "ng1z600etliyugp5d98dfioq"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -3978,26 +3719,19 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"destination": {
-												"type": "inventory",
-												"spaceUid": "ng1z600etliyugp5d98dfioq",
-												"owner": "interaction-target"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "inventory",
+										"spaceUid": "ng1z600etliyugp5d98dfioq",
+										"owner": "interaction-target"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "self"
 								}
 							]
 						}
@@ -4092,25 +3826,18 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "space",
-											"space": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "space",
+									"space": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -4120,25 +3847,18 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "self"
 								}
 							]
 						}
@@ -4240,21 +3960,14 @@
 						"disable": "113f26e6701502b7b5437f9e",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "80a860f8da94eeb0e442f1e8",
-							"disable": "113f26e6701502b7b5437f9e",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "80a860f8da94eeb0e442f1e8",
-											"disable": "113f26e6701502b7b5437f9e"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "80a860f8da94eeb0e442f1e8",
+									"disable": "113f26e6701502b7b5437f9e",
+									"subject": "self"
 								}
 							]
 						}
@@ -4266,20 +3979,13 @@
 						"disable": "113f26e6701502b7b5437f9e",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "80a860f8da94eeb0e442f1e8",
-							"disable": "113f26e6701502b7b5437f9e",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "yeiapq3xzvi13mid2c1tl0ce",
-											"enable": "80a860f8da94eeb0e442f1e8",
-											"disable": "113f26e6701502b7b5437f9e"
-										}
-									]
+									"type": "replace",
+									"itemUid": "yeiapq3xzvi13mid2c1tl0ce",
+									"enable": "80a860f8da94eeb0e442f1e8",
+									"disable": "113f26e6701502b7b5437f9e"
 								}
 							]
 						}
@@ -4381,19 +4087,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -4408,76 +4107,68 @@
 							"type": "roll-set",
 							"sets": [
 								{
+									"type": "sequence",
 									"weight": 1,
-									"roll": [
-										{
-											"chance": 1,
-											"outcome": [
-												{
-													"type": "item",
-													"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-													"quantity": {
-														"min": 2,
-														"max": 2
-													},
-													"placement": "drop",
-													"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-													"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-													"subject": "item"
-												},
-												{
-													"type": "item",
-													"itemUid": "ow8akld4d75sswi5wgkbcl25",
-													"quantity": {
-														"min": 1,
-														"max": 1
-													},
-													"placement": "drop",
-													"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-													"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-													"subject": "item"
-												}
-											]
-										}
-									],
 									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+											"subject": "item",
+											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+											"subject": "item",
+											"itemUid": "ow8akld4d75sswi5wgkbcl25",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
 								},
 								{
+									"type": "sequence",
 									"weight": 1,
-									"roll": [
-										{
-											"chance": 1,
-											"outcome": [
-												{
-													"type": "item",
-													"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-													"quantity": {
-														"min": 2,
-														"max": 2
-													},
-													"placement": "drop",
-													"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-													"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-													"subject": "item"
-												},
-												{
-													"type": "item",
-													"itemUid": "s7lrf44cltn5d438vsoa7vt6",
-													"quantity": {
-														"min": 1,
-														"max": 1
-													},
-													"placement": "drop",
-													"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-													"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-													"subject": "item"
-												}
-											]
-										}
-									],
 									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+											"subject": "item",
+											"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+											"quantity": {
+												"min": 2,
+												"max": 2
+											}
+										},
+										{
+											"type": "item",
+											"placement": "drop",
+											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+											"subject": "item",
+											"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											}
+										}
+									]
 								}
 							]
 						}
@@ -4564,19 +4255,12 @@
 						"disable": "05026a4061745b2419fc87ed",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "b9a9fd7bf9bdbdab091ae9eb",
-							"disable": "05026a4061745b2419fc87ed",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "b9a9fd7bf9bdbdab091ae9eb",
-											"disable": "05026a4061745b2419fc87ed"
-										}
-									]
+									"type": "remove",
+									"enable": "b9a9fd7bf9bdbdab091ae9eb",
+									"disable": "05026a4061745b2419fc87ed"
 								}
 							]
 						}
@@ -4588,20 +4272,13 @@
 						"disable": "05026a4061745b2419fc87ed",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "b9a9fd7bf9bdbdab091ae9eb",
-							"disable": "05026a4061745b2419fc87ed",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "lypnthu2englrpiffxrq97zw",
-											"enable": "b9a9fd7bf9bdbdab091ae9eb",
-											"disable": "05026a4061745b2419fc87ed"
-										}
-									]
+									"type": "replace",
+									"itemUid": "lypnthu2englrpiffxrq97zw",
+									"enable": "b9a9fd7bf9bdbdab091ae9eb",
+									"disable": "05026a4061745b2419fc87ed"
 								}
 							]
 						}
@@ -4691,40 +4368,33 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "healing-kit",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "healing-unlocked",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "healing-kit",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "healing-unlocked",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -4748,28 +4418,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "healing-complete",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "healing-complete",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -5020,19 +4683,12 @@
 						"disable": "b09f626d95902c2544de39bb",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "8667387b462a19e6cfa51d47",
-							"disable": "b09f626d95902c2544de39bb",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "8667387b462a19e6cfa51d47",
-											"disable": "b09f626d95902c2544de39bb"
-										}
-									]
+									"type": "remove",
+									"enable": "8667387b462a19e6cfa51d47",
+									"disable": "b09f626d95902c2544de39bb"
 								}
 							]
 						}
@@ -5044,20 +4700,13 @@
 						"disable": "b09f626d95902c2544de39bb",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "8667387b462a19e6cfa51d47",
-							"disable": "b09f626d95902c2544de39bb",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "qnq9ozf02kcos7yx12kuue6z",
-											"enable": "8667387b462a19e6cfa51d47",
-											"disable": "b09f626d95902c2544de39bb"
-										}
-									]
+									"type": "replace",
+									"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+									"enable": "8667387b462a19e6cfa51d47",
+									"disable": "b09f626d95902c2544de39bb"
 								}
 							]
 						}
@@ -5122,28 +4771,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "wood",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "wood",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -5250,28 +4892,21 @@
 						"disable": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -5440,19 +5075,12 @@
 						"disable": "1f31624ae24bf7c405fdd466",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "e21994e8c0f63fb86ab781f7",
-							"disable": "1f31624ae24bf7c405fdd466",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "e21994e8c0f63fb86ab781f7",
-											"disable": "1f31624ae24bf7c405fdd466"
-										}
-									]
+									"type": "remove",
+									"enable": "e21994e8c0f63fb86ab781f7",
+									"disable": "1f31624ae24bf7c405fdd466"
 								}
 							]
 						}
@@ -5464,20 +5092,13 @@
 						"disable": "1f31624ae24bf7c405fdd466",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "e21994e8c0f63fb86ab781f7",
-							"disable": "1f31624ae24bf7c405fdd466",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "tep897ki7dxw393zs4ad55f2",
-											"enable": "e21994e8c0f63fb86ab781f7",
-											"disable": "1f31624ae24bf7c405fdd466"
-										}
-									]
+									"type": "replace",
+									"itemUid": "tep897ki7dxw393zs4ad55f2",
+									"enable": "e21994e8c0f63fb86ab781f7",
+									"disable": "1f31624ae24bf7c405fdd466"
 								}
 							]
 						}
@@ -5578,19 +5199,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -5602,28 +5216,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "ash",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ash",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -5686,28 +5293,21 @@
 						"disable": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "ow8akld4d75sswi5wgkbcl25",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ow8akld4d75sswi5wgkbcl25",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -5844,19 +5444,12 @@
 						"disable": "a17301b66a28b6337e348230",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "7b2d046b46116144940aafd6",
-							"disable": "a17301b66a28b6337e348230",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "7b2d046b46116144940aafd6",
-											"disable": "a17301b66a28b6337e348230"
-										}
-									]
+									"type": "remove",
+									"enable": "7b2d046b46116144940aafd6",
+									"disable": "a17301b66a28b6337e348230"
 								}
 							]
 						}
@@ -5868,20 +5461,13 @@
 						"disable": "a17301b66a28b6337e348230",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "7b2d046b46116144940aafd6",
-							"disable": "a17301b66a28b6337e348230",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "puppy-with-fawn",
-											"enable": "7b2d046b46116144940aafd6",
-											"disable": "a17301b66a28b6337e348230"
-										}
-									]
+									"type": "replace",
+									"itemUid": "puppy-with-fawn",
+									"enable": "7b2d046b46116144940aafd6",
+									"disable": "a17301b66a28b6337e348230"
 								}
 							]
 						}
@@ -5997,21 +5583,14 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "move",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "move",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -6021,19 +5600,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -6045,20 +5617,13 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "ryajbc1rounp4t93arnnljo3",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "ryajbc1rounp4t93arnnljo3",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -6070,39 +5635,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6217,19 +5770,12 @@
 						"disable": "d3a82a34b73e629393062b9c",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "79735bb33ab945164582d94e",
-							"disable": "d3a82a34b73e629393062b9c",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "79735bb33ab945164582d94e",
-											"disable": "d3a82a34b73e629393062b9c"
-										}
-									]
+									"type": "remove",
+									"enable": "79735bb33ab945164582d94e",
+									"disable": "d3a82a34b73e629393062b9c"
 								}
 							]
 						}
@@ -6241,20 +5787,13 @@
 						"disable": "d3a82a34b73e629393062b9c",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "79735bb33ab945164582d94e",
-							"disable": "d3a82a34b73e629393062b9c",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "sn4ym5arwf19ujn6vm2bv842",
-											"enable": "79735bb33ab945164582d94e",
-											"disable": "d3a82a34b73e629393062b9c"
-										}
-									]
+									"type": "replace",
+									"itemUid": "sn4ym5arwf19ujn6vm2bv842",
+									"enable": "79735bb33ab945164582d94e",
+									"disable": "d3a82a34b73e629393062b9c"
 								}
 							]
 						}
@@ -6346,50 +5885,38 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "m2vyde4ms688cb0nht5fse6p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "m2vyde4ms688cb0nht5fse6p",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6461,50 +5988,38 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "qnq9ozf02kcos7yx12kuue6z",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6589,19 +6104,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -6613,28 +6121,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6718,19 +6219,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -6742,39 +6236,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "trimmed-dirty-brush",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "trimmed-dirty-brush",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "dirty-scissors",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "dirty-scissors",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6880,28 +6362,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "stone",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "stone",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -6989,62 +6464,50 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "qbv2klas87hu7auweh5evbf9",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "ywkzczx3u03bbd0epskakt1n",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "ldepd31bi8694p7z05oawntb",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "qbv2klas87hu7auweh5evbf9",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ywkzczx3u03bbd0epskakt1n",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "ldepd31bi8694p7z05oawntb",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -7187,21 +6650,14 @@
 						"disable": "f7a608bf7e23089a127e0e91",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "5ea9e16c27435e72e5059d1f",
-							"disable": "f7a608bf7e23089a127e0e91",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "5ea9e16c27435e72e5059d1f",
-											"disable": "f7a608bf7e23089a127e0e91"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "5ea9e16c27435e72e5059d1f",
+									"disable": "f7a608bf7e23089a127e0e91",
+									"subject": "self"
 								}
 							]
 						}
@@ -7213,20 +6669,13 @@
 						"disable": "f7a608bf7e23089a127e0e91",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "5ea9e16c27435e72e5059d1f",
-							"disable": "f7a608bf7e23089a127e0e91",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "bkfdzuejije3s3w2zebli81g",
-											"enable": "5ea9e16c27435e72e5059d1f",
-											"disable": "f7a608bf7e23089a127e0e91"
-										}
-									]
+									"type": "replace",
+									"itemUid": "bkfdzuejije3s3w2zebli81g",
+									"enable": "5ea9e16c27435e72e5059d1f",
+									"disable": "f7a608bf7e23089a127e0e91"
 								}
 							]
 						}
@@ -7304,28 +6753,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "qo5hsoqmfmud38gjgqnproro",
-											"quantity": {
-												"min": 4,
-												"max": 4
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "qo5hsoqmfmud38gjgqnproro",
+									"quantity": {
+										"min": 4,
+										"max": 4
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -7450,19 +6892,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -7474,39 +6909,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "well-with-water-bucket",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "well-with-water-bucket",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "empty-bucket",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "empty-bucket",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -7582,28 +7005,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "qo5hsoqmfmud38gjgqnproro",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "qo5hsoqmfmud38gjgqnproro",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -7759,28 +7175,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "lumber-plan",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "lumber-plan",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					},
 					{
@@ -7816,28 +7225,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "stone-plan",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "stone-plan",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -7997,19 +7399,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -8021,20 +7416,13 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "cmuyqd2cceboajekqutu9t2c",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "cmuyqd2cceboajekqutu9t2c",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -8046,39 +7434,27 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -8181,19 +7557,12 @@
 						"disable": "47124926fd9a3965b5d3a01a",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "8aac57e4de8cbcef7b0f0e7a",
-							"disable": "47124926fd9a3965b5d3a01a",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "8aac57e4de8cbcef7b0f0e7a",
-											"disable": "47124926fd9a3965b5d3a01a"
-										}
-									]
+									"type": "remove",
+									"enable": "8aac57e4de8cbcef7b0f0e7a",
+									"disable": "47124926fd9a3965b5d3a01a"
 								}
 							]
 						}
@@ -8205,20 +7574,13 @@
 						"disable": "47124926fd9a3965b5d3a01a",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "8aac57e4de8cbcef7b0f0e7a",
-							"disable": "47124926fd9a3965b5d3a01a",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "ur4yte8at9kw8gvn6mnl7yvw",
-											"enable": "8aac57e4de8cbcef7b0f0e7a",
-											"disable": "47124926fd9a3965b5d3a01a"
-										}
-									]
+									"type": "replace",
+									"itemUid": "ur4yte8at9kw8gvn6mnl7yvw",
+									"enable": "8aac57e4de8cbcef7b0f0e7a",
+									"disable": "47124926fd9a3965b5d3a01a"
 								}
 							]
 						}
@@ -8320,21 +7682,14 @@
 						"disable": "04e9a01847afcdeee34d08a7",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "ba9e19c41b6d01d030874f3c",
-							"disable": "04e9a01847afcdeee34d08a7",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"subject": "self",
-											"placement": "drop",
-											"enable": "ba9e19c41b6d01d030874f3c",
-											"disable": "04e9a01847afcdeee34d08a7"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "ba9e19c41b6d01d030874f3c",
+									"disable": "04e9a01847afcdeee34d08a7",
+									"subject": "self"
 								}
 							]
 						}
@@ -8346,20 +7701,13 @@
 						"disable": "04e9a01847afcdeee34d08a7",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "ba9e19c41b6d01d030874f3c",
-							"disable": "04e9a01847afcdeee34d08a7",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "r71h9hunog2bxw9yh1frfmcd",
-											"enable": "ba9e19c41b6d01d030874f3c",
-											"disable": "04e9a01847afcdeee34d08a7"
-										}
-									]
+									"type": "replace",
+									"itemUid": "r71h9hunog2bxw9yh1frfmcd",
+									"enable": "ba9e19c41b6d01d030874f3c",
+									"disable": "04e9a01847afcdeee34d08a7"
 								}
 							]
 						}
@@ -8446,19 +7794,12 @@
 						"disable": "071c9931bf4e498b21eaeae3",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "3679484911f3cc40700e11a3",
-							"disable": "071c9931bf4e498b21eaeae3",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "3679484911f3cc40700e11a3",
-											"disable": "071c9931bf4e498b21eaeae3"
-										}
-									]
+									"type": "remove",
+									"enable": "3679484911f3cc40700e11a3",
+									"disable": "071c9931bf4e498b21eaeae3"
 								}
 							]
 						}
@@ -8470,20 +7811,13 @@
 						"disable": "071c9931bf4e498b21eaeae3",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "3679484911f3cc40700e11a3",
-							"disable": "071c9931bf4e498b21eaeae3",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "n31j5lvwmiwct63x5ce2c54n",
-											"enable": "3679484911f3cc40700e11a3",
-											"disable": "071c9931bf4e498b21eaeae3"
-										}
-									]
+									"type": "replace",
+									"itemUid": "n31j5lvwmiwct63x5ce2c54n",
+									"enable": "3679484911f3cc40700e11a3",
+									"disable": "071c9931bf4e498b21eaeae3"
 								}
 							]
 						}
@@ -8577,28 +7911,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "vx30zo9tn3xq258f2ota02m2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "vx30zo9tn3xq258f2ota02m2",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -8756,19 +8083,12 @@
 						"disable": "351ccfa9e40f51423bf7a4bc",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "3baeb50df13cb4f550f965bd",
-							"disable": "351ccfa9e40f51423bf7a4bc",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "3baeb50df13cb4f550f965bd",
-											"disable": "351ccfa9e40f51423bf7a4bc"
-										}
-									]
+									"type": "remove",
+									"enable": "3baeb50df13cb4f550f965bd",
+									"disable": "351ccfa9e40f51423bf7a4bc"
 								}
 							]
 						}
@@ -8780,20 +8100,13 @@
 						"disable": "351ccfa9e40f51423bf7a4bc",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "3baeb50df13cb4f550f965bd",
-							"disable": "351ccfa9e40f51423bf7a4bc",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "aegjbjttr0h2gylp6l52lowu",
-											"enable": "3baeb50df13cb4f550f965bd",
-											"disable": "351ccfa9e40f51423bf7a4bc"
-										}
-									]
+									"type": "replace",
+									"itemUid": "aegjbjttr0h2gylp6l52lowu",
+									"enable": "3baeb50df13cb4f550f965bd",
+									"disable": "351ccfa9e40f51423bf7a4bc"
 								}
 							]
 						}
@@ -8805,20 +8118,13 @@
 						"disable": "351ccfa9e40f51423bf7a4bc",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "3baeb50df13cb4f550f965bd",
-							"disable": "351ccfa9e40f51423bf7a4bc",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "g18kbci7lcixpzoe42rmczxf",
-											"enable": "3baeb50df13cb4f550f965bd",
-											"disable": "351ccfa9e40f51423bf7a4bc"
-										}
-									]
+									"type": "replace",
+									"itemUid": "g18kbci7lcixpzoe42rmczxf",
+									"enable": "3baeb50df13cb4f550f965bd",
+									"disable": "351ccfa9e40f51423bf7a4bc"
 								}
 							]
 						}
@@ -8882,28 +8188,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "hw8np1ssdcbeotg4d2adm06a",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "hw8np1ssdcbeotg4d2adm06a",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -9041,19 +8340,12 @@
 						"disable": "4bc66346a3e68fc5b37b3f52",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "63ad427bacbed07a92d12895",
-							"disable": "4bc66346a3e68fc5b37b3f52",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "63ad427bacbed07a92d12895",
-											"disable": "4bc66346a3e68fc5b37b3f52"
-										}
-									]
+									"type": "remove",
+									"enable": "63ad427bacbed07a92d12895",
+									"disable": "4bc66346a3e68fc5b37b3f52"
 								}
 							]
 						}
@@ -9065,20 +8357,13 @@
 						"disable": "4bc66346a3e68fc5b37b3f52",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "63ad427bacbed07a92d12895",
-							"disable": "4bc66346a3e68fc5b37b3f52",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "ycl5tl7hroo0nqmyy5owevsz",
-											"enable": "63ad427bacbed07a92d12895",
-											"disable": "4bc66346a3e68fc5b37b3f52"
-										}
-									]
+									"type": "replace",
+									"itemUid": "ycl5tl7hroo0nqmyy5owevsz",
+									"enable": "63ad427bacbed07a92d12895",
+									"disable": "4bc66346a3e68fc5b37b3f52"
 								}
 							]
 						}
@@ -9142,40 +8427,33 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "dsxhi03t9worja0cneczpf29",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "hj6quq65z4hqngyciqowyt7g",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "dsxhi03t9worja0cneczpf29",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "hj6quq65z4hqngyciqowyt7g",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -9326,19 +8604,12 @@
 						"disable": "7d4ec5a32c51053beffb7b6d",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "7de0b016edae826fccce238f",
-							"disable": "7d4ec5a32c51053beffb7b6d",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "7de0b016edae826fccce238f",
-											"disable": "7d4ec5a32c51053beffb7b6d"
-										}
-									]
+									"type": "remove",
+									"enable": "7de0b016edae826fccce238f",
+									"disable": "7d4ec5a32c51053beffb7b6d"
 								}
 							]
 						}
@@ -9350,20 +8621,13 @@
 						"disable": "7d4ec5a32c51053beffb7b6d",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "7de0b016edae826fccce238f",
-							"disable": "7d4ec5a32c51053beffb7b6d",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "sr2x2xttp2e9wbxkodwsn957",
-											"enable": "7de0b016edae826fccce238f",
-											"disable": "7d4ec5a32c51053beffb7b6d"
-										}
-									]
+									"type": "replace",
+									"itemUid": "sr2x2xttp2e9wbxkodwsn957",
+									"enable": "7de0b016edae826fccce238f",
+									"disable": "7d4ec5a32c51053beffb7b6d"
 								}
 							]
 						}
@@ -9449,19 +8713,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -9473,47 +8730,35 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "vuwo8nhlf0z53nofbd8usxmi",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "replace",
+									"itemUid": "vuwo8nhlf0z53nofbd8usxmi",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "tmh5e9x414mts48wb9xbt29u",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 3,
-												"y": 1
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "tmh5e9x414mts48wb9xbt29u",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 3,
+										"y": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -9575,28 +8820,21 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "dsxhi03t9worja0cneczpf29",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "dsxhi03t9worja0cneczpf29",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -9734,19 +8972,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -9758,56 +8989,49 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "b3jjfitl405m7l1wtwoxju4t",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 3,
-												"y": 2
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										},
-										{
-											"type": "item",
-											"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 4,
-												"y": 2
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "b3jjfitl405m7l1wtwoxju4t",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 3,
+										"y": 2
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 4,
+										"y": 2
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -9910,28 +9134,21 @@
 							}
 						],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "inid28dy9jvxhabt910clc03",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item"
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "inid28dy9jvxhabt910clc03",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -10133,19 +9350,12 @@
 						"disable": "f19fcce2fcf2c0f62e69672c",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "e183a968e6145005c31f7626",
-							"disable": "f19fcce2fcf2c0f62e69672c",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "e183a968e6145005c31f7626",
-											"disable": "f19fcce2fcf2c0f62e69672c"
-										}
-									]
+									"type": "remove",
+									"enable": "e183a968e6145005c31f7626",
+									"disable": "f19fcce2fcf2c0f62e69672c"
 								}
 							]
 						}
@@ -10157,20 +9367,13 @@
 						"disable": "f19fcce2fcf2c0f62e69672c",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "e183a968e6145005c31f7626",
-							"disable": "f19fcce2fcf2c0f62e69672c",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "y7ewsb47rx0i4xjqd826oocw",
-											"enable": "e183a968e6145005c31f7626",
-											"disable": "f19fcce2fcf2c0f62e69672c"
-										}
-									]
+									"type": "replace",
+									"itemUid": "y7ewsb47rx0i4xjqd826oocw",
+									"enable": "e183a968e6145005c31f7626",
+									"disable": "f19fcce2fcf2c0f62e69672c"
 								}
 							]
 						}
@@ -10298,19 +9501,12 @@
 						"disable": "35612f76ac10e3ba325ae21b",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "57e5017718eb3614fb9e09a4",
-							"disable": "35612f76ac10e3ba325ae21b",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "57e5017718eb3614fb9e09a4",
-											"disable": "35612f76ac10e3ba325ae21b"
-										}
-									]
+									"type": "remove",
+									"enable": "57e5017718eb3614fb9e09a4",
+									"disable": "35612f76ac10e3ba325ae21b"
 								}
 							]
 						}
@@ -10322,20 +9518,13 @@
 						"disable": "35612f76ac10e3ba325ae21b",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "57e5017718eb3614fb9e09a4",
-							"disable": "35612f76ac10e3ba325ae21b",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "replace",
-											"itemUid": "d0r61m5nhqt4g4zgna2xww18",
-											"enable": "57e5017718eb3614fb9e09a4",
-											"disable": "35612f76ac10e3ba325ae21b"
-										}
-									]
+									"type": "replace",
+									"itemUid": "d0r61m5nhqt4g4zgna2xww18",
+									"enable": "57e5017718eb3614fb9e09a4",
+									"disable": "35612f76ac10e3ba325ae21b"
 								}
 							]
 						}
@@ -10422,86 +9611,74 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								},
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "mdknfes2en5a2ajatbfs8atz",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 4,
-												"y": 1
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										},
-										{
-											"type": "item",
-											"itemUid": "p33k2uyh7x18nnc9z876ofys",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 5,
-												"y": 0
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										},
-										{
-											"type": "item",
-											"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"position": {
-												"x": 4,
-												"y": 0
-											},
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-											"subject": "item",
-											"destination": {
-												"type": "space",
-												"spaceUid": "jachymov-opening"
-											}
-										}
-									]
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "mdknfes2en5a2ajatbfs8atz",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 4,
+										"y": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "p33k2uyh7x18nnc9z876ofys",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 5,
+										"y": 0
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"destination": {
+										"type": "space",
+										"spaceUid": "jachymov-opening"
+									},
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+									"subject": "item",
+									"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"position": {
+										"x": 4,
+										"y": 0
+									}
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],
@@ -10613,19 +9790,12 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "remove",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "remove",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
 							]
 						}
@@ -10637,23 +9807,16 @@
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
 						"outcome": {
-							"type": "roll",
-							"roll": [
+							"type": "sequence",
+							"outcome": [
 								{
-									"chance": 1,
-									"outcome": [
-										{
-											"type": "space-reset",
-											"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
-											"targetSpaceUid": "jachymov-opening",
-											"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-											"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-										}
-									]
+									"type": "space-reset",
+									"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
+									"targetSpaceUid": "jachymov-opening",
+									"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+									"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 								}
-							],
-							"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-							"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							]
 						}
 					}
 				],

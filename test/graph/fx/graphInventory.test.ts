@@ -22,6 +22,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{
@@ -69,6 +70,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -109,6 +111,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

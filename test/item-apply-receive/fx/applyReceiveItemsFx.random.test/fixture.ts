@@ -1,4 +1,4 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -23,10 +23,10 @@ export const createConfigFn = (small = false) =>
 				input: [],
 				outcome: OutcomeTableSchema.parse({
 					type: "roll-set",
-					sets: readOutcomeSetsFn(weightedInteractionOutput()).map((set) => ({
+					sets: weightedInteractionOutput().sets.map((set) => ({
 						...set,
 						roll: [
-							...set.roll,
+							...readOutcomeRollsFn(set),
 							{
 								chance: 1,
 								outcome: [

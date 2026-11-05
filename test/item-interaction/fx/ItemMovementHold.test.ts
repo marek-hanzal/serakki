@@ -43,6 +43,7 @@ describe("player movement hold", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [
@@ -197,6 +198,7 @@ describe("player movement hold", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -226,6 +228,7 @@ describe("player movement hold", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

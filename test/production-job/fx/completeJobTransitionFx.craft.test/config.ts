@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -9,9 +8,15 @@ import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-type OutputInput = z.input<typeof OutcomeTableSchema>;
+type OutputInput = {
+	readonly type: "roll-set";
+	readonly sets: readonly (z.input<OutcomeRollSchema> & {
+		readonly weight?: number;
+	})[];
+};
 
 const fixedDrop = (itemUid: string, quantity = 1) => ({
 	subject: "item" as const,
@@ -25,38 +30,46 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 	...constantOutcomeConditions,
 });
 
-const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse({
-		type: "roll-set",
-		sets: [
-			{
-				...constantOutcomeConditions,
-				roll: [
-					{
-						outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
-						chance: 1,
-					},
-				],
-			},
-		],
-	});
-
-const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse({
-		type: "roll-set",
-		sets: itemUids.map((itemUid) => ({
+const guaranteedOutput = (
+	...itemUids: readonly [
+		string,
+		...string[],
+	]
+): OutputInput => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
 			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome: [
-						fixedDrop(itemUid, 2),
+						fixedDrop(itemUids[0]),
+						...itemUids.slice(1).map((itemUid) => fixedDrop(itemUid)),
 					],
-					chance: 1 as const,
+					chance: 1,
 				},
 			],
-			weight: 1,
-		})),
-	});
+		},
+	],
+});
+
+const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput => ({
+	type: "roll-set",
+	sets: itemUids.map((itemUid) => ({
+		type: "roll",
+		...constantOutcomeConditions,
+		roll: [
+			{
+				outcome: [
+					fixedDrop(itemUid, 2),
+				],
+				chance: 1 as const,
+			},
+		],
+		weight: 1,
+	})),
+});
 
 const craftItem = ({
 	id,
@@ -103,43 +116,29 @@ const craftItem = ({
 							],
 				outcome: OutcomeTableSchema.parse({
 					type: "roll-set",
-					sets: match(outcome)
-						.with(
-							{
-								type: "roll-set",
-							},
-							({ sets }) => sets,
-						)
-						.with(
+					sets: (
+						outcome?.sets ?? [
 							{
 								type: "roll",
-							},
-							(root) => [
-								root,
-							],
-						)
-						.with(undefined, () => [
-							{
 								...constantOutcomeConditions,
 								roll: [],
 							},
-						])
-						.exhaustive()
-						.map((set) => ({
-							...set,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-								...set.roll,
-							],
-						})),
+						]
+					).map((set) => ({
+						...set,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+							...set.roll,
+						],
+					})),
 				}),
 				title: `line:${id}`,
 			},

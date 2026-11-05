@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
@@ -76,6 +77,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										enable: "outcome-only",
 										disable: "has-water",
 										weight: 1,
@@ -108,6 +110,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										enable: "has-water",
 										disable: "interaction-only",
 										weight: 1,
@@ -420,7 +423,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					type: "roll-set",
 					sets: readOutcomeSetsFn(config.items.water.lines[0].outcome).map((set) => ({
 						...set,
-						roll: set.roll.map((roll) => ({
+						roll: readOutcomeRollsFn(set).map((roll) => ({
 							...roll,
 							outcome: roll.outcome.map((outcome) => ({
 								...outcome,

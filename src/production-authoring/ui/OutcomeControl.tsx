@@ -3,12 +3,13 @@ import { useContext, useLayoutEffect, useRef } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { AnimatePresence, motion } from "motion/react";
-import { Dice5, Layers } from "lucide-react";
+import { Dice5, Layers, Sparkles } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { OutcomeSetsControl } from "~/production-authoring/ui/OutcomeSetsControl";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 import { RollList } from "~/production-authoring/ui/RollList";
+import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
@@ -57,7 +58,7 @@ const OutcomeTypeChoice = ({ options }: { readonly options: readonly ActionMenuO
 	);
 };
 
-/** Both root forms compose the same controlled Roll and Outcome fields. */
+/** Root forms expose only their authored selection and probability layers. */
 const OutcomeFields = ({ value, onChangeFn }: Props) => {
 	const {
 		definitions: { conditions },
@@ -68,6 +69,17 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 		.with(undefined, () => (
 			<OutcomeTypeChoice
 				options={[
+					{
+						id: "sequence",
+						label: "Direct outcomes",
+						description: "Apply these outcomes in order, without a chance check.",
+						icon: <Sparkles />,
+						onSelectFn: () =>
+							onChangeFn({
+								type: "sequence",
+								outcome: [],
+							}),
+					},
 					{
 						id: "roll",
 						label: "Rolls",
@@ -90,7 +102,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 					{
 						id: "roll-set",
 						label: "Weighted sets",
-						description: "Choose one set, then check its rolls.",
+						description: "Choose one set, then apply its direct outcomes or rolls.",
 						icon: <Layers />,
 						onSelectFn: () =>
 							onChangeFn({
@@ -101,6 +113,24 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 				]}
 			/>
 		))
+		.with(
+			{
+				type: "sequence",
+			},
+			(root) => (
+				<OutcomeList
+					inline
+					value={root.outcome}
+					initialOutcomeIndex={selection.outcomeIndex}
+					onChangeFn={(outcome) =>
+						onChangeFn({
+							...root,
+							outcome,
+						})
+					}
+				/>
+			),
+		)
 		.with(
 			{
 				type: "roll-set",
@@ -158,7 +188,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 		.exhaustive();
 };
 
-/** A root choice removes the set layer for ordinary outcomes without changing Roll behavior. */
+/** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
 export const OutcomeControl = ({ value, onChangeFn }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection, values, validationIssues, submissionAttempts } = useLineAuthoring();
@@ -190,7 +220,7 @@ export const OutcomeControl = ({ value, onChangeFn }: Props) => {
 						duration: 0.3,
 					}}
 					className="col-start-1 row-start-1 grid min-h-0 min-w-0 content-start data-[ui-fill=true]:h-full data-[ui-fill=true]:grid-rows-[minmax(0,1fr)]"
-					data-ui-fill={value?.type === "roll-set"}
+					data-ui-fill={value?.type === "roll-set" || value?.type === "sequence"}
 				>
 					<StudioPanelControls className="grid min-h-0 min-w-0 border-0 p-0">
 						<OutcomeFields
@@ -206,14 +236,19 @@ export const OutcomeControl = ({ value, onChangeFn }: Props) => {
 	return (
 		<StudioFormDetailPanel
 			title="Outcomes"
-			icon={value?.type === "roll" ? Dice5 : Layers}
+			icon={match(value?.type)
+				.with("roll", () => Dice5)
+				.with("roll-set", () => Layers)
+				.otherwise(() => Sparkles)}
 			selectionKey="outcomes"
 			initialOpen={
-				selection.outcomeSetIndex !== undefined || selection.outcomeRollIndex !== undefined
+				selection.outcomeSetIndex !== undefined ||
+				selection.outcomeRollIndex !== undefined ||
+				selection.outcomeIndex !== undefined
 			}
 			focusAttempt={focusAttempt}
-			fill={value?.type === "roll-set"}
-			showHeading={value?.type !== "roll-set"}
+			fill={value?.type === "roll-set" || value?.type === "sequence"}
+			showHeading={value?.type !== "roll-set" && value?.type !== "sequence"}
 			triggerFn={(openFn) => (
 				<div className="grid min-w-0 gap-1">
 					<div className="flex min-w-0 items-center gap-3">
@@ -222,6 +257,12 @@ export const OutcomeControl = ({ value, onChangeFn }: Props) => {
 							label={value === undefined ? "Set up outcomes" : "View outcomes"}
 							count={match(value)
 								.with(undefined, () => 0)
+								.with(
+									{
+										type: "sequence",
+									},
+									({ outcome }) => outcome.length,
+								)
 								.with(
 									{
 										type: "roll",

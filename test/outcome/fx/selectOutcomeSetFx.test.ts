@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
-import { selectRollSetFx } from "~/outcome/fx/selectRollSetFx";
+import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
+import { selectOutcomeSetFx } from "~/outcome/fx/selectOutcomeSetFx";
 
 const origin = {
 	scope: "board" as const,
@@ -65,8 +65,9 @@ const config = GameConfigSchema.parse({
 	],
 });
 
-const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
+const createSet = (itemId: string, weight = 1): OutcomeSetSchema.Type => {
 	return {
+		type: "roll",
 		weight,
 		...constantOutcomeConditions,
 		roll: [
@@ -90,13 +91,13 @@ const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
 	};
 };
 
-describe("selectRollSetFx", () => {
+describe("selectOutcomeSetFx", () => {
 	it("selects a candidate from the middle cumulative weight range", () => {
 		const first = createSet("item:first", 1);
 		const middle = createSet("item:middle", 2);
 		const last = createSet("item:last", 1);
 		const result = Effect.runSync(
-			selectRollSetFx({
+			selectOutcomeSetFx({
 				definitions: {
 					uid: "source",
 					...constantConditions,

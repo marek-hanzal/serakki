@@ -32,6 +32,7 @@ describe("Inventory settlement", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{
@@ -137,6 +138,7 @@ describe("Inventory settlement", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{

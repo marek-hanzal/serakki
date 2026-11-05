@@ -13,6 +13,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import type { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 
@@ -101,10 +102,11 @@ export const createBrowserStudioBuildRepositoryFx = Effect.fn(
 					...readResourcePathDiagnosticsFn(descriptors),
 					...compilation.diagnostics,
 				];
-				const config = yield* assertGameConfigValidFx({
+				const sourceConfig = yield* assertGameConfigValidFx({
 					...compilation,
 					diagnostics,
 				});
+				const config = optimizeGameConfigFn(sourceConfig);
 				const music = new Set(
 					readGameResourceUsagesFn(prepareGameConfigFn(config))
 						.filter(({ resourceType }) => resourceType === "music")

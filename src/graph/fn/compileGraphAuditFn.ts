@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match } from "ts-pattern";
 import type { GraphFacts } from "~/graph/type/GraphFacts";
@@ -105,8 +106,8 @@ export const compileGraphAuditFn = (
 				({ data }) =>
 					data.input.length > 0 ||
 					// A command remains authored behavior when its incoming Self has no static edge.
-					readOutcomeSetsFn(data.outcome).some(({ roll }) =>
-						roll.some(({ outcome }) => outcome.length > 0),
+					readOutcomeSetsFn(data.outcome).some((set) =>
+						readOutcomeRollsFn(set).some(({ outcome }) => outcome.length > 0),
 					) === true,
 			)
 			.with(

@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
@@ -20,7 +21,7 @@ export const readGraphOperationSummaryFn = (
 		id: operation.id,
 		owner: operation.owner,
 		hasOutcomes: readOutcomeSetsFn(outcomes).some((set) =>
-			set.roll.some((roll) => roll.outcome.length > 0),
+			readOutcomeRollsFn(set).some((roll) => roll.outcome.length > 0),
 		),
 	};
 	return match(operation)

@@ -1,4 +1,5 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -111,12 +112,21 @@ const readItemSidesFn = (
 	);
 	for (const set of readOutcomeSetsFn(line.outcome)) {
 		outputs.push(
-			...readConditionSelectorsFn(
-				OutcomeConditionFields.map((field) => set[field]),
-				ownerItem,
-			),
+			...match(set)
+				.with(
+					{
+						enable: P.string,
+						disable: P.string,
+					},
+					(gated) =>
+						readConditionSelectorsFn(
+							OutcomeConditionFields.map((field) => gated[field]),
+							ownerItem,
+						),
+				)
+				.otherwise(() => []),
 		);
-		for (const roll of set.roll) {
+		for (const roll of readOutcomeRollsFn(set)) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
 					.with(

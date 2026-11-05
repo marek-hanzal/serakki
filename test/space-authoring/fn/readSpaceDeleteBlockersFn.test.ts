@@ -24,6 +24,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				...constantOutcomeConditions,
 				roll: [
 					{
@@ -100,6 +101,7 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -234,6 +236,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [

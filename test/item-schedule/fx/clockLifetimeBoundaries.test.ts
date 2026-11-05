@@ -171,6 +171,7 @@ describe("Clock lifetime boundaries", () => {
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										weight: 1,
 										roll: [

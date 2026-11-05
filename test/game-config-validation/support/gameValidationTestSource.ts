@@ -118,6 +118,7 @@ export const createOutput = (
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				...constantOutcomeConditions,
 				roll: [
 					{

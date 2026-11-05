@@ -1,4 +1,4 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -168,6 +168,7 @@ describe("applyReceiveItemsFx", () => {
 										type: "roll-set",
 										sets: [
 											{
+												type: "roll",
 												weight: 1,
 												...constantOutcomeConditions,
 												roll: [
@@ -284,6 +285,7 @@ describe("applyReceiveItemsFx", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -357,24 +359,22 @@ describe("applyReceiveItemsFx", () => {
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
-									sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map(
-										(set) => ({
-											...set,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-															enable: "condition:always",
-															disable: "condition:never",
-														},
-													],
-												},
-												...set.roll,
-											],
-										}),
-									),
+									sets: guaranteedInteractionOutput().sets.map((set) => ({
+										...set,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+											...readOutcomeRollsFn(set),
+										],
+									})),
 								}),
 							},
 							{
@@ -387,6 +387,7 @@ describe("applyReceiveItemsFx", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -458,6 +459,7 @@ describe("applyReceiveItemsFx", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -489,6 +491,7 @@ describe("applyReceiveItemsFx", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -519,6 +522,7 @@ describe("applyReceiveItemsFx", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -646,6 +650,7 @@ describe("applyReceiveItemsFx", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

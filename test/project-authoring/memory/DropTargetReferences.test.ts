@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -22,6 +23,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					...constantOutcomeConditions,
 					roll: [
@@ -107,7 +109,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	readOutcomeSetsFn(invalid.lines[0]!.outcome!)[0]!.roll[0]!.outcome[0] = {
+	readOutcomeRollsFn(readOutcomeSetsFn(invalid.lines[0]!.outcome!)[0]!)[0]!.outcome[0] = {
 		type: "item",
 		subject: "item",
 		itemUid: "water",

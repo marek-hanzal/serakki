@@ -72,6 +72,7 @@ export const createRandomCompletionConfig = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [
@@ -94,6 +95,7 @@ export const createRandomCompletionConfig = () => {
 									],
 								},
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [

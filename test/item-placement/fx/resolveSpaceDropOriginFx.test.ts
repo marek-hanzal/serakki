@@ -34,6 +34,7 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",

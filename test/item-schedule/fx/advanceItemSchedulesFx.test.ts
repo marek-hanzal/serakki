@@ -128,6 +128,7 @@ it.each([
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							weight: 1,
 							roll: [
@@ -248,6 +249,7 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											...constantOutcomeConditions,
 											weight: 1,
 											roll: [

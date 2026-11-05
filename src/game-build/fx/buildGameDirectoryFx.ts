@@ -7,6 +7,7 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 
@@ -67,7 +68,8 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		input: root,
 		skipValidation,
 	});
-	const config = yield* assertGameConfigValidFx(compilation);
+	const sourceConfig = yield* assertGameConfigValidFx(compilation);
+	const config = optimizeGameConfigFn(sourceConfig);
 	const identity = compilation.projectIdentity;
 	if (identity === undefined)
 		return yield* Effect.fail(new Error("The project has no identity."));

@@ -59,6 +59,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

@@ -1,4 +1,4 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
@@ -24,7 +24,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { ResolvedOutcomeRoll } from "~/outcome/type/ResolvedOutcomeRoll";
-import { selectRollSetFx } from "./selectRollSetFx";
+import { selectOutcomeSetFx } from "./selectOutcomeSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
@@ -67,20 +67,50 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 		});
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
-		const selected = yield* selectRollSetFx({
-			definitions,
-			set: readOutcomeSetsFn(outcome),
-			subjectItemId: ownerItemId,
-			origin,
-			contextRuntime,
-			subject,
-		});
+		const selected = yield* match(outcome)
+			.with(
+				{
+					type: "sequence",
+				},
+				(sequence) => Effect.succeed(sequence),
+			)
+			.with(
+				{
+					type: "roll",
+				},
+				(roll) =>
+					evaluateConditionGateFx({
+						definitions,
+						origin,
+						allow: roll.enable,
+						veto: roll.disable,
+						runtime,
+						subjectItemId: ownerItemId,
+						contextRuntime,
+						subject,
+					}).pipe(Effect.map(({ active }) => (active ? roll : undefined))),
+			)
+			.with(
+				{
+					type: "roll-set",
+				},
+				({ sets }) =>
+					selectOutcomeSetFx({
+						definitions,
+						set: sets,
+						subjectItemId: ownerItemId,
+						origin,
+						contextRuntime,
+						subject,
+					}),
+			)
+			.exhaustive();
 		if (selected === undefined)
 			return {
 				roll: [],
 			} satisfies resolveOutcomeTableFx.Result;
 		const rolls: ResolvedOutcomeRoll[] = [];
-		for (const roll of selected.roll) {
+		for (const roll of readOutcomeRollsFn(selected)) {
 			const selectedOutcomes = yield* rollFx({
 				roll,
 			});

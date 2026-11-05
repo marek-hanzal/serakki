@@ -29,6 +29,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [

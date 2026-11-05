@@ -260,6 +260,7 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										roll: [
 											{
@@ -351,6 +352,7 @@ it("retains an explicit Space target space without treating it as board-local", 
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										...constantOutcomeConditions,
 										roll: [
 											{
@@ -478,6 +480,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{
@@ -506,6 +509,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

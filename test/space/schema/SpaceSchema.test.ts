@@ -58,6 +58,7 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: [

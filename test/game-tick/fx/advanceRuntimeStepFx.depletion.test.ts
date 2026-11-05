@@ -45,6 +45,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [

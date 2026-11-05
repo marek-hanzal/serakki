@@ -1,4 +1,4 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
@@ -42,6 +42,7 @@ const makeConfig = (
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -82,6 +83,7 @@ const makeConfig = (
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -258,6 +260,7 @@ describe("receiver-owned Space interaction", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -305,6 +308,7 @@ describe("receiver-owned Space interaction", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -419,6 +423,7 @@ describe("receiver-owned Space interaction", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -449,25 +454,23 @@ describe("receiver-owned Space interaction", () => {
 								input: [],
 								outcome: OutcomeTableSchema.parse({
 									type: "roll-set",
-									sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map(
-										(set) => ({
-											...set,
-											roll: [
-												{
-													chance: 1 as const,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "result",
-															enable: "condition:always",
-															disable: "condition:never",
-														},
-													],
-												},
-												...set.roll,
-											],
-										}),
-									),
+									sets: guaranteedInteractionOutput().sets.map((set) => ({
+										...set,
+										roll: [
+											{
+												chance: 1 as const,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+											...readOutcomeRollsFn(set),
+										],
+									})),
 								}),
 							},
 						],
@@ -518,6 +521,7 @@ describe("receiver-owned Space interaction", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -636,6 +640,7 @@ describe("receiver-owned Space interaction", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -669,7 +674,7 @@ describe("receiver-owned Space interaction", () => {
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
-						sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
+						sets: guaranteedInteractionOutput().sets.map((set) => ({
 							...set,
 							roll: [
 								{
@@ -683,7 +688,7 @@ describe("receiver-owned Space interaction", () => {
 										},
 									],
 								},
-								...set.roll,
+								...readOutcomeRollsFn(set),
 							],
 						})),
 					}),
@@ -766,6 +771,7 @@ describe("receiver-owned Space interaction", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -799,7 +805,7 @@ describe("receiver-owned Space interaction", () => {
 					input: [],
 					outcome: OutcomeTableSchema.parse({
 						type: "roll-set",
-						sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
+						sets: guaranteedInteractionOutput().sets.map((set) => ({
 							...set,
 							roll: [
 								{
@@ -812,7 +818,7 @@ describe("receiver-owned Space interaction", () => {
 										},
 									],
 								},
-								...set.roll,
+								...readOutcomeRollsFn(set),
 							],
 						})),
 					}),
@@ -961,6 +967,7 @@ describe("receiver-owned Space interaction", () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -991,11 +998,9 @@ describe("receiver-owned Space interaction", () => {
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
-							sets: readOutcomeSetsFn(
-								guaranteedInteractionOutput({
-									quantity: 9,
-								}),
-							).map((set) => ({
+							sets: guaranteedInteractionOutput({
+								quantity: 9,
+							}).sets.map((set) => ({
 								...set,
 								roll: [
 									{
@@ -1009,7 +1014,7 @@ describe("receiver-owned Space interaction", () => {
 											},
 										],
 									},
-									...set.roll,
+									...readOutcomeRollsFn(set),
 								],
 							})),
 						}),
@@ -1070,6 +1075,7 @@ describe("receiver-owned Space interaction", () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -1100,7 +1106,7 @@ describe("receiver-owned Space interaction", () => {
 						input: [],
 						outcome: OutcomeTableSchema.parse({
 							type: "roll-set",
-							sets: readOutcomeSetsFn(guaranteedInteractionOutput()).map((set) => ({
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
 								...set,
 								roll: [
 									{
@@ -1114,7 +1120,7 @@ describe("receiver-owned Space interaction", () => {
 											},
 										],
 									},
-									...set.roll,
+									...readOutcomeRollsFn(set),
 								],
 							})),
 						}),
@@ -1181,6 +1187,7 @@ describe("receiver-owned Space interaction", () => {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -1238,14 +1245,12 @@ describe("receiver-owned Space interaction", () => {
 			input: [],
 			outcome: OutcomeTableSchema.parse({
 				type: "roll-set",
-				sets: readOutcomeSetsFn(
-					guaranteedInteractionOutput({
-						quantity: 100,
-					}),
-				).map((set) => ({
+				sets: guaranteedInteractionOutput({
+					quantity: 100,
+				}).sets.map((set) => ({
 					...set,
 					roll: [
-						...set.roll,
+						...readOutcomeRollsFn(set),
 						{
 							chance: 1 as const,
 							outcome: [

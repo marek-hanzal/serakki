@@ -286,8 +286,13 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 										data-ui="AtmosphereOutcomeDeleteBlocker"
 										className="ak-list-row p-4"
 									>
-										{reference.ownerTitle} · {reference.lineTitle} · Set{" "}
-										{reference.setIndex + 1} · Roll {reference.rollIndex + 1} ·
+										{reference.ownerTitle} · {reference.lineTitle} ·{" "}
+										{reference.setIndex === undefined ? null : (
+											<>Set {reference.setIndex + 1} · </>
+										)}
+										{reference.rollIndex === undefined ? null : (
+											<>Roll {reference.rollIndex + 1} · </>
+										)}
 										Outcome {reference.outcomeIndex + 1}
 									</div>
 								))}

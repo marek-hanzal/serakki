@@ -124,6 +124,7 @@ it("rejects invalid Space creation before publication", async () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							weight: 1,
 							roll: [
@@ -254,6 +255,7 @@ it("rejects invalid Space creation before publication", async () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									weight: 1,
 									roll: [

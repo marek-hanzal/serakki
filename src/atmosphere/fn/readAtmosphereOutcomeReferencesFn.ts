@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { isMatching } from "ts-pattern";
@@ -19,7 +20,7 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 	return owners.flatMap(({ ownerKind, owner }) =>
 		owner.lines.flatMap((line) =>
 			readOutcomeSetsFn(line.outcome).flatMap((set, setIndex) =>
-				set.roll.flatMap((roll, rollIndex) =>
+				readOutcomeRollsFn(set).flatMap((roll, rollIndex) =>
 					roll.outcome.flatMap((outcome, outcomeIndex) =>
 						isMatching(
 							{
@@ -35,8 +36,11 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 										ownerTitle: owner.title,
 										lineUid: line.uid,
 										lineTitle: line.title,
-										setIndex,
-										rollIndex,
+										setIndex:
+											line.outcome?.type === "roll-set"
+												? setIndex
+												: undefined,
+										rollIndex: set.type === "roll" ? rollIndex : undefined,
 										outcomeIndex,
 									},
 								]

@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
@@ -51,7 +52,7 @@ export const createEngineBenchmarkConfigFn = (
 			const courier = structuredClone(template.items["stress:courier:0"]);
 			for (const line of courier.lines)
 				for (const set of readOutcomeSetsFn(line.outcome))
-					for (const roll of set.roll)
+					for (const roll of readOutcomeRollsFn(set))
 						for (const outcome of roll.outcome)
 							if (outcome.type === "item" && outcome.subject === "item")
 								outcome.position = {

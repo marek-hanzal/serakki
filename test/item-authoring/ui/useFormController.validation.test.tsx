@@ -34,6 +34,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					...constantOutcomeConditions,
 					roll: [],

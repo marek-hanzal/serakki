@@ -1,3 +1,4 @@
+import { OutcomeSequenceSchema } from "./OutcomeSequenceSchema";
 import { z } from "zod";
 import { OutcomeRollSchema } from "./OutcomeRollSchema";
 import { OutcomeRollSetSchema } from "./OutcomeRollSetSchema";
@@ -7,12 +8,13 @@ import { OutcomeRollSetSchema } from "./OutcomeRollSetSchema";
  */
 export const OutcomeTableSchema = z
 	.discriminatedUnion("type", [
+		OutcomeSequenceSchema,
 		OutcomeRollSchema,
 		OutcomeRollSetSchema,
 	])
 	.meta({
 		id: "OutcomeTableSchema",
-		description: "Ordered rolls, optionally grouped into weighted alternative sets.",
+		description: "Direct outcomes, ordered rolls, or weighted alternative sets.",
 	});
 
 export type OutcomeTableSchema = typeof OutcomeTableSchema;

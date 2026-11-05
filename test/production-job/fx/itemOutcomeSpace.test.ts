@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -41,6 +42,7 @@ it("remote output drops around the destination center while navigation and rules
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",
@@ -67,8 +69,9 @@ it("remote output drops around the destination center while navigation and rules
 		},
 	});
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
-	const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
-		.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.unshift({
 		type: "space",
 		space: {
@@ -143,8 +146,9 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			y: 0,
 		},
 	];
-	const positioned = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
-		.outcome[1]!;
+	const positioned = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome[1]!;
 	if (positioned.type !== "item") throw new Error("Expected Item outcome");
 	positioned.position = {
 		x: 0,
@@ -250,8 +254,9 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 it("places random output on the addressed Board after navigation while rules keep the owner origin", () => {
 	const { config, state } = fixtureFn();
 	state.items = state.items.filter(({ id }) => id === "first");
-	const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
-		.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.shift();
 	const remote = output[0]!;
 	if (remote.type !== "item") throw new Error("Expected Item outcome");

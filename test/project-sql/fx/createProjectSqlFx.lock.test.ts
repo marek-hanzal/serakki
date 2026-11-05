@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -20,10 +21,32 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	delete owner.lifetime;
 	delete owner.reactions;
 	owner.lines = [
-		lineFn("a", [
-			lockFn(),
-			spawnFn("output:a"),
-		]),
+		{
+			...lineFn("a"),
+			outcome: {
+				type: "sequence",
+				outcome: [
+					lockFn(),
+					spawnFn("output:a"),
+				],
+			},
+		},
+		{
+			...lineFn("b"),
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "sequence",
+						weight: 3,
+						...constantOutcomeConditions,
+						outcome: [
+							spawnFn("output:b"),
+						],
+					},
+				],
+			},
+		},
 	];
 	owner.interval = {
 		intervalMs: 100,
@@ -52,14 +75,34 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"lines",
 		0,
 		"outcome",
-		"sets",
-		0,
-		"roll",
-		0,
 		"outcome",
 		0,
 		"unlock",
 	]);
+	expect(unlock.annotations.setId).toBeUndefined();
+	expect(unlock.annotations.rollId).toBeUndefined();
+	const weighted = facts.edges.find(
+		({ kind, to }) => kind === "line-item-outcome" && to === "item:output:b",
+	);
+	expect(weighted?.source).toEqual([
+		"items",
+		"source",
+		"lines",
+		1,
+		"outcome",
+		"sets",
+		0,
+		"outcome",
+		0,
+		"itemUid",
+	]);
+	expect(weighted?.annotations).toMatchObject({
+		setIndex: 0,
+		setWeight: 3,
+		outcomeIndex: 0,
+	});
+	expect(weighted?.annotations.rollId).toBeUndefined();
+	expect(weighted?.annotations.rollIndex).toBeUndefined();
 	const index = compileGraphOperationIndexFn(facts);
 	expect(
 		index.participants.filter(({ edgeId }) => edgeId === unlock.id).map(({ role }) => role),
@@ -98,6 +141,21 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			title: "permit",
 			item_uid: null,
 			quantity_min: null,
+		});
+		const hierarchy = await Effect.runPromise(
+			sql.handleFx({
+				kind: "query",
+				requestId: 3,
+				format: "jsonl",
+				params: [],
+				query: "SELECT (SELECT count(*) FROM outcome_sets) AS sets,(SELECT count(*) FROM outcome_rolls) AS rolls,(SELECT count(*) FROM outcomes WHERE outcome_form='sequence' AND set_index IS NULL AND roll_index IS NULL) AS direct_leaves,(SELECT count(*) FROM outcomes WHERE outcome_form='roll-set' AND set_index=0 AND roll_index IS NULL) AS weighted_leaves",
+			}),
+		);
+		expect(JSON.parse(hierarchy)).toEqual({
+			sets: 1,
+			rolls: 0,
+			direct_leaves: 2,
+			weighted_leaves: 1,
 		});
 	} finally {
 		await Effect.runPromise(sql.closeFx);

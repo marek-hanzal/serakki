@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -60,9 +61,11 @@ it("replays nested Move interaction randomness against two fresh participants ac
 									},
 								]),
 							).map((set) => ({
-								...set,
+								type: "roll",
+								weight: 1,
+								...constantOutcomeConditions,
 								roll: [
-									...set.roll,
+									...readOutcomeRollsFn(set),
 									{
 										chance: 1 as const,
 										outcome: [
@@ -89,6 +92,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -127,6 +131,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 							spaceUid: "room-9",
 						},
 					].map((space) => ({
+						type: "roll",
 						weight: 1,
 						...constantOutcomeConditions,
 						roll: [

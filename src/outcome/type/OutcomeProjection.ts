@@ -156,11 +156,19 @@ export namespace OutcomeProjection {
 		)[];
 	}
 
-	export interface Set<Item> {
+	export type Set<Item> = {
 		readonly activeRuleHints: readonly string[];
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
-		readonly weight: number;
-		readonly roll: readonly Roll<Item>[];
-	}
+		readonly weight?: number;
+	} & (
+		| {
+				readonly type: "sequence";
+				readonly outcome: Roll<Item>["outcome"];
+		  }
+		| {
+				readonly type: "roll";
+				readonly roll: readonly Roll<Item>[];
+		  }
+	);
 }

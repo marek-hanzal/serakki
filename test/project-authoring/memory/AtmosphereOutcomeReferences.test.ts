@@ -33,6 +33,7 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						...constantOutcomeConditions,
 						roll: [

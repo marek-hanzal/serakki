@@ -111,6 +111,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								...constantOutcomeConditions,
 								weight: 1,
 								roll: [

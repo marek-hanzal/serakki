@@ -170,6 +170,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -200,6 +201,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -271,6 +273,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -301,6 +304,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -446,6 +450,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								...constantOutcomeConditions,
 								roll: [
 									chanceFn(0),

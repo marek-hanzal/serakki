@@ -1,5 +1,6 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -85,9 +86,17 @@ export const SpaceExecutionDetail = ({
 							key={setIndex}
 						>
 							<h3 className="font-semibold">
-								Outcome set {setIndex + 1} · weight {set.weight}
+								{match(set)
+									.with(
+										{
+											weight: P.number,
+										},
+										({ weight }) =>
+											`Outcome set ${setIndex + 1} · weight ${weight}`,
+									)
+									.otherwise(() => "Outcomes")}
 							</h3>
-							{set.roll.map((roll, rollIndex) => (
+							{readOutcomeRollsFn(set).map((roll, rollIndex) => (
 								<ul
 									className="grid gap-1"
 									key={rollIndex}

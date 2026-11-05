@@ -111,6 +111,7 @@ const factsFn = (count: number) =>
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											...constantOutcomeConditions,
 											roll: [
 												{
@@ -156,6 +157,7 @@ const factsFn = (count: number) =>
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -234,6 +236,7 @@ describe("compact graph discovery", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",
@@ -264,6 +267,7 @@ describe("compact graph discovery", () => {
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",

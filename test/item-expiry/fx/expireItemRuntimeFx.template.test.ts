@@ -32,6 +32,7 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					...constantOutcomeConditions,
 					roll: [

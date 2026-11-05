@@ -22,26 +22,14 @@ const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
 	disable: ConditionUid.never,
 	input: [],
 	outcome: {
-		type: "roll-set",
-		sets: [
+		type: "sequence",
+		outcome: [
 			{
-				weight: 1,
+				type: "item",
+				subject: "self",
+				placement: "drop",
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				roll: [
-					{
-						chance: 1,
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								enable: ConditionUid.always,
-								disable: ConditionUid.never,
-							},
-						],
-					},
-				],
 			},
 		],
 	},
@@ -127,25 +115,13 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "replace",
+							itemUid: ItemUid.wood,
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: ItemUid.wood,
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -224,25 +200,13 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "replace",
+							itemUid: ItemUid.fire,
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: ItemUid.fire,
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -330,24 +294,12 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "move",
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "move",
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -375,25 +327,13 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "replace",
+							itemUid: ItemUid.playfulPuppy,
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: ItemUid.playfulPuppy,
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -405,24 +345,12 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "remove",
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -481,43 +409,31 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							subject: "item",
+							type: "item",
+							itemUid: ItemUid.puppy,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											subject: "item",
-											type: "item",
-											itemUid: ItemUid.puppy,
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-										{
-											subject: "item",
-											type: "item",
-											itemUid: ItemUid.fluff,
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
+						},
+						{
+							subject: "item",
+							type: "item",
+							itemUid: ItemUid.fluff,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
 						},
 					],
 				},
@@ -613,31 +529,19 @@ const items = {
 					},
 				],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							subject: "item",
+							type: "item",
+							itemUid: ItemUid.fire,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											subject: "item",
-											type: "item",
-											itemUid: ItemUid.fire,
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -679,28 +583,16 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "space",
+							space: {
+								type: "space",
+								spaceUid: TutorialPortal.woodlandSpaceUid,
+							},
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "space",
-											space: {
-												type: "space",
-												spaceUid: TutorialPortal.woodlandSpaceUid,
-											},
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -742,28 +634,16 @@ const items = {
 				disable: ConditionUid.never,
 				input: [],
 				outcome: {
-					type: "roll-set",
-					sets: [
+					type: "sequence",
+					outcome: [
 						{
-							weight: 1,
+							type: "space",
+							space: {
+								type: "space",
+								spaceUid: TutorialPortal.campSpaceUid,
+							},
 							enable: ConditionUid.always,
 							disable: ConditionUid.never,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "space",
-											space: {
-												type: "space",
-												spaceUid: TutorialPortal.campSpaceUid,
-											},
-											enable: ConditionUid.always,
-											disable: ConditionUid.never,
-										},
-									],
-								},
-							],
 						},
 					],
 				},

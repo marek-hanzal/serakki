@@ -33,6 +33,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										...constantOutcomeConditions,
 										roll: [

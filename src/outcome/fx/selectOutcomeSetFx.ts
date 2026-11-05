@@ -4,15 +4,15 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Array, Effect, Option, pipe, Random } from "effect";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
+import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-export namespace selectRollSetFx {
+export namespace selectOutcomeSetFx {
 	export interface Props {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
-		readonly set: readonly RollSetSchema.Type[];
+		readonly set: readonly OutcomeSetSchema.Type[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
@@ -25,16 +25,16 @@ export namespace selectRollSetFx {
  *
  * Every canonical set has one explicit positive relative weight.
  */
-export const selectRollSetFx = Effect.fnUntraced(function* ({
+export const selectOutcomeSetFx = Effect.fnUntraced(function* ({
 	definitions,
 	set,
 	origin,
 	contextRuntime,
 	subject,
 	subjectItemId,
-}: selectRollSetFx.Props) {
+}: selectOutcomeSetFx.Props) {
 	const runtime = yield* readRuntimeFx();
-	const available: RollSetSchema.Type[] = [];
+	const available: OutcomeSetSchema.Type[] = [];
 	for (const candidate of set) {
 		if (
 			(yield* evaluateConditionGateFx({

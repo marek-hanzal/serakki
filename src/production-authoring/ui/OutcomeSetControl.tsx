@@ -5,9 +5,11 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
+import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
+import { match } from "ts-pattern";
 
-/** Controlled set fields compose their Rolls; placement and Save belong to the host. */
-export const RollSetControl = ({
+/** A weighted alternative adds selection gates to direct Outcomes or chance Rolls. */
+export const OutcomeSetControl = ({
 	showWeight,
 	initialRollIndex,
 	initialOutcomeIndex,
@@ -17,8 +19,8 @@ export const RollSetControl = ({
 	readonly showWeight: boolean;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
-	readonly value: ProductionDraft.RollSet;
+	readonly onChangeFn: (set: ProductionDraft.OutcomeSet) => void;
+	readonly value: ProductionDraft.OutcomeSet;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
@@ -64,17 +66,43 @@ export const RollSetControl = ({
 					</Markdown>
 				}
 			/>
-			<RollList
-				initialRollIndex={initialRollIndex}
-				initialOutcomeIndex={initialOutcomeIndex}
-				value={value.roll}
-				onChangeFn={(roll) =>
-					onChangeFn({
-						...value,
-						roll,
-					})
-				}
-			/>
+			{match(value)
+				.with(
+					{
+						type: "sequence",
+					},
+					(sequence) => (
+						<OutcomeList
+							initialOutcomeIndex={initialOutcomeIndex}
+							value={sequence.outcome}
+							onChangeFn={(outcome) =>
+								onChangeFn({
+									...sequence,
+									outcome,
+								})
+							}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "roll",
+					},
+					(rolls) => (
+						<RollList
+							initialRollIndex={initialRollIndex}
+							initialOutcomeIndex={initialOutcomeIndex}
+							value={rolls.roll}
+							onChangeFn={(roll) =>
+								onChangeFn({
+									...rolls,
+									roll,
+								})
+							}
+						/>
+					),
+				)
+				.exhaustive()}
 		</section>
 	);
 };

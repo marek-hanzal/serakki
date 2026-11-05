@@ -44,6 +44,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -74,6 +75,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",
@@ -103,6 +105,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								type: "roll-set",
 								sets: [
 									{
+										type: "roll",
 										weight: 1,
 										enable: "condition:always",
 										disable: "condition:never",

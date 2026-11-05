@@ -41,6 +41,7 @@ const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 		type: "roll-set",
 		sets: [
 			{
+				type: "roll",
 				...constantOutcomeConditions,
 				roll: [
 					{

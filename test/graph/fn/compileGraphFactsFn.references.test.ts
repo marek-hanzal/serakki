@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
@@ -692,7 +693,12 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			operation.kind === "line"
 				? (readOutcomeSetsFn(operation.data.outcome).reduce(
 						(sum, set) =>
-							sum + 1 + set.roll.reduce((sum, roll) => sum + roll.outcome.length, 0),
+							sum +
+							1 +
+							readOutcomeRollsFn(set).reduce(
+								(sum, roll) => sum + roll.outcome.length,
+								0,
+							),
 						0,
 					) ?? 0)
 				: 0;
@@ -738,6 +744,7 @@ it("retains unresolved authoring references and self output without importing ru
 									type: "roll-set",
 									sets: [
 										{
+											type: "roll",
 											weight: 1,
 											enable: "condition:always",
 											disable: "condition:never",

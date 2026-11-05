@@ -62,6 +62,7 @@ const portalConfig = GameConfigSchema.parse({
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",
@@ -117,6 +118,7 @@ const portalConfig = GameConfigSchema.parse({
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									...constantOutcomeConditions,
 									roll: [
@@ -149,6 +151,7 @@ const portalConfig = GameConfigSchema.parse({
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

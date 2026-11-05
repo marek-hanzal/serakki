@@ -494,8 +494,17 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const set =
-						setIndex === undefined ? undefined : readOutcomeSetsFn(table)[setIndex];
+					const set = match(
+						setIndex === undefined ? undefined : readOutcomeSetsFn(table)[setIndex],
+					)
+						.with(
+							{
+								enable: P.string,
+								disable: P.string,
+							},
+							(gated) => gated,
+						)
+						.otherwise(() => undefined);
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
 					return (
 						<div

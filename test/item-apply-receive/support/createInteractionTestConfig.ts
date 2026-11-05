@@ -5,7 +5,7 @@ import {
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomeRollSetSchema } from "~/outcome/schema/OutcomeRollSetSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
 
@@ -197,10 +197,11 @@ export const guaranteedInteractionOutput = ({
 	itemUid?: string;
 	placement?: "drop" | "random";
 	quantity?: number;
-} = {}): OutcomeTableSchema.Type => ({
+} = {}): OutcomeRollSetSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			weight: 1,
 			...constantOutcomeConditions,
 			roll: [
@@ -225,10 +226,11 @@ export const guaranteedInteractionOutput = ({
 	],
 });
 
-export const weightedInteractionOutput = (): OutcomeTableSchema.Type => ({
+export const weightedInteractionOutput = (): OutcomeRollSetSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			weight: 1,
 			...constantOutcomeConditions,
 			roll: [
@@ -251,6 +253,7 @@ export const weightedInteractionOutput = (): OutcomeTableSchema.Type => ({
 			],
 		},
 		{
+			type: "roll",
 			weight: 1,
 			...constantOutcomeConditions,
 			roll: [

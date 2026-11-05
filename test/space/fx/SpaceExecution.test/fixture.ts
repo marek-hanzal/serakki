@@ -29,6 +29,7 @@ export const tableFn = (
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			...constantOutcomeConditions,
 			weight: 1,
 			roll: [

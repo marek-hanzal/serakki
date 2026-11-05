@@ -19,6 +19,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					...constantOutcomeConditions,
 					roll: [

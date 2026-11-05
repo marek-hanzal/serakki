@@ -5,6 +5,8 @@ import { constantOutcomeConditions } from "~test/condition/support/constantCondi
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
+import { match } from "ts-pattern";
+import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -12,7 +14,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import type { ItemOutcomeSchema as OutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomeSchema as AnyOutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
+import type { OutcomeSetSchema } from "~/outcome/schema/OutcomeSetSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -210,8 +212,14 @@ const createRollSet = ({
 	weight?: number;
 	enable?: string;
 	disable?: string;
-}): RollSetSchema.Type => {
+}): Extract<
+	OutcomeSetSchema.Type,
+	{
+		type: "roll";
+	}
+> => {
 	return {
+		type: "roll",
 		weight: weight ?? 1,
 		enable,
 		disable,
@@ -301,6 +309,8 @@ describe("resolveOutcomeTableFx", () => {
 	});
 
 	it.each([
+		"sequence",
+		"weighted-sequence",
 		"roll",
 		"roll-set",
 	] as const)("discards rejected drops without disturbing accepted siblings (%s)", (form) => {
@@ -335,7 +345,7 @@ describe("resolveOutcomeTableFx", () => {
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 
-				return yield* resolveOutcomeTableFx({
+				const resolved = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
@@ -345,26 +355,48 @@ describe("resolveOutcomeTableFx", () => {
 						}),
 						position: origin.location.position,
 					},
-					outcome:
-						form === "roll"
-							? {
-									type: "roll",
+					outcome: match(form)
+						.returnType<OutcomeTableSchema.Type>()
+						.with("sequence", () => ({
+							type: "sequence",
+							outcome: set.roll[0].outcome,
+						}))
+						.with("weighted-sequence", () => ({
+							type: "roll-set",
+							sets: [
+								{
+									type: "sequence",
+									weight: set.weight,
 									enable: set.enable,
 									disable: set.disable,
-									roll: set.roll,
-								}
-							: {
-									type: "roll-set",
-									sets: [
-										set,
-									],
+									outcome: set.roll[0].outcome,
 								},
+							],
+						}))
+						.with("roll", () => ({
+							type: "roll",
+							enable: set.enable,
+							disable: set.disable,
+							roll: set.roll,
+						}))
+						.with("roll-set", () => ({
+							type: "roll-set",
+							sets: [
+								set,
+							],
+						}))
+						.exhaustive(),
 				});
+				return {
+					...resolved,
+					nextRandom: yield* Random.next,
+				};
 			}).pipe(
 				Effect.provideServiceEffect(
 					Random.Random,
 					makeFixedRandomFx([
 						0.75,
+						0.25,
 					]),
 				),
 				useGameFx({
@@ -374,8 +406,10 @@ describe("resolveOutcomeTableFx", () => {
 		);
 
 		expect({
+			nextRandom: result.nextRandom,
 			outcome: result.roll.flatMap((roll) => roll.outcome),
 		}).toEqual({
+			nextRandom: 0.25,
 			outcome: [
 				{
 					type: "item",

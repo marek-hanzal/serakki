@@ -54,6 +54,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -84,6 +85,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -271,6 +273,7 @@ it("publishes exact interaction output placement facts after the interaction out
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

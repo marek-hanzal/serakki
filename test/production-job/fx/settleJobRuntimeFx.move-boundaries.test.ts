@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import {
@@ -15,10 +16,10 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	const transport = readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0].roll[0];
-	transport.outcome = [
-		transport.outcome[0],
-	];
+	const transport = readOutcomeRollsFn(
+		readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0],
+	)[0];
+	transport.outcome.splice(1);
 	current.items.forbidden.lines = [
 		{
 			uid: "remove",
@@ -30,6 +31,7 @@ it("retains a strict completed job when the live moved destination cannot return
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						...constantOutcomeConditions,
 						weight: 1,
 						roll: [
@@ -171,6 +173,7 @@ it("rejects a self-contained saved owner before its detached reservations can se
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",

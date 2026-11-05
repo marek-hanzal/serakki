@@ -16,7 +16,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -43,20 +44,9 @@ export const itemOutcome = {
 	...constantOutcomeConditions,
 } as const;
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse({
-		type: "roll-set",
-		sets: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						chance: 1,
-						outcome,
-					},
-				],
-			},
-		],
+	OutcomeSequenceSchema.parse({
+		type: "sequence",
+		outcome,
 	});
 export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type => ({
 	type: "space",

@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
@@ -248,7 +249,7 @@ describe("weighted Clock admission", () => {
 									type: "roll-set",
 									sets: readOutcomeSetsFn(line.outcome).map((set) => ({
 										...set,
-										roll: set.roll.map((roll) => ({
+										roll: readOutcomeRollsFn(set).map((roll) => ({
 											...roll,
 											chance: 0.5,
 										})),

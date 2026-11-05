@@ -60,6 +60,7 @@ export const fixtureFn = () => {
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						...constantOutcomeConditions,
 						roll: [
 							{

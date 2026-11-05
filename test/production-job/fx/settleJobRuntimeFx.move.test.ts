@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -73,10 +74,10 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 });
 it("returns reservations across Spaces to a surviving owner while Item outcomes keep their captured origin", () => {
 	const current = structuredClone(config);
-	const transport = readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0].roll[0];
-	transport.outcome = [
-		transport.outcome[0],
-	];
+	const transport = readOutcomeRollsFn(
+		readOutcomeSetsFn(current.items.portal.lines[0].outcome!)[0],
+	)[0];
+	transport.outcome.splice(1);
 	current.items.walker.lines[0].outcome = tableFn([
 		{
 			type: "move",

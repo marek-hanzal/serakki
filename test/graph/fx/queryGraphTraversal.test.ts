@@ -286,6 +286,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",

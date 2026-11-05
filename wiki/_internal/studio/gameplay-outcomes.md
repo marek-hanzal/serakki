@@ -10,7 +10,7 @@ Conditions retain the branch's own origin; Apply/Receive placement uses captured
 
 Move (`{ type: "move", target?, enable, disable }`) advances actual Self. A missing target wanders among legal neighbors, while an Item/Group/Any target approaches the nearest reachable matching Board instance in the exact Space. Each invocation makes at most one neighboring step/contact; diagonal side cells must both be free. Occupancy, delivery leases, holes and masks apply. A contact uses one ordinary Apply/Receive with source-owned priority, without alternate retries. No legal route or rejected contact blocks the complete attempt. A held Self blocks before randomness. Retired exact Self is a no-op. Movement Conditions belong to the calling Line, Outcome set and Move Outcome. Each Move uses its own authored Destination/Target. A separate Lock Outcome keeps a weighted pool’s selected Line until its local unlock Condition passes; it is supported on Item and Space pools, with no Production use. No concrete runtime target or route is saved. See [movement](../../studio/movement.md).
 
-Direct Rolls (`type: "roll"`) skip the set layer and use one root enable/disable pair. Weighted sets (`type: "roll-set"`) retain alternative sets; one available weighted set is chosen; if none qualifies, nothing is emitted. Its rolls resolve in authored order, each with one shared `chance` from 0 to 1; 1 always passes without a random draw. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+Direct Sequence (`type: "sequence", outcome[]`) skips both selection and rolls, with only Line and leaf gates. Rolls (`type: "roll"`) use one root enable/disable pair. Weighted sets (`type: "roll-set"`) retain alternative sets; one available weighted set is chosen; if none qualifies, nothing is emitted. Each set explicitly chooses `type: "sequence"` with `outcome[]` or `type: "roll"` with `roll[]`. Rolls resolve in authored order, each with one shared `chance` from 0 to 1; 1 always passes without a random draw. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
 ## Explicit removal
 
@@ -38,8 +38,8 @@ Schemas: `OutcomeTableSchema`, `MoveOutcomeSchema`, `RollSchema`.
 const weightedMove = {
   type: 'roll-set',
   sets: [[70, undefined], [25, { type: 'item', itemUid: sheepItemUid }], [5, { type: 'item', itemUid: mineItemUid }]].map(([weight, target]) => ({
-    weight, enable: alwaysConditionUid, disable: neverConditionUid,
-    roll: [{ chance: 1, outcome: [{ type: 'move', target, enable: alwaysConditionUid, disable: neverConditionUid }] }]
+    type: 'sequence', weight, enable: alwaysConditionUid, disable: neverConditionUid,
+    outcome: [{ type: 'move', target, enable: alwaysConditionUid, disable: neverConditionUid }]
   }))
 };
 const oneOrTwoHops = {
@@ -77,9 +77,9 @@ const retire = {
   uid: 'line:task-finished', title: 'Task finished',
   enable: noticePresentConditionUid, disable: neverConditionUid,
   input: [],
-  outcome: { "type": "roll-set", "sets": [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
-    chance: 1, outcome: [{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }]
-  }] }] }
+  outcome: { type: 'sequence', outcome: [
+    { type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }
+  ] }
 };
 ```
 

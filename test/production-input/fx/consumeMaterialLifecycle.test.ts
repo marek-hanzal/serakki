@@ -60,6 +60,7 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{

@@ -124,8 +124,9 @@ export const LineFields = ({
 							variant="secondary"
 							description={
 								<Markdown>
-									Choose weighted result sets and their ordered rolls. Inputs and
-									all selected Outcomes settle in the same attempt.
+									Apply direct outcomes, check chance rolls, or choose weighted
+									sets. Inputs and all selected Outcomes settle in the same
+									attempt.
 								</Markdown>
 							}
 						/>

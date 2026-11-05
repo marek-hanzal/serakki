@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
@@ -17,6 +18,7 @@ import { DropDestinationUnavailableError } from "~/outcome/error/DropDestination
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
+import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -35,22 +37,30 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		(line) => line.uid === config.items.portal.interactions![0].dragged?.[0].lineUid,
 	);
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
-	readOutcomeSetsFn(incomingLine.outcome)[0].roll.push(
-		...readOutcomeSetsFn(
-			tableFn([
-				{
-					subject: "item" as const,
-					type: "item",
-					itemUid: "reward",
-					quantity: {
-						min: 2,
-						max: 2,
+	const transport = OutcomeRollSchema.parse({
+		type: "roll",
+		...constantOutcomeConditions,
+		roll: readOutcomeRollsFn(readOutcomeSetsFn(incomingLine.outcome)[0]),
+	});
+	incomingLine.outcome = transport;
+	transport.roll.push(
+		...readOutcomeRollsFn(
+			readOutcomeSetsFn(
+				tableFn([
+					{
+						subject: "item" as const,
+						type: "item",
+						itemUid: "reward",
+						quantity: {
+							min: 2,
+							max: 2,
+						},
+						placement: "drop",
+						...constantOutcomeConditions,
 					},
-					placement: "drop",
-					...constantOutcomeConditions,
-				},
-			]),
-		)[0].roll,
+				]),
+			)[0],
+		),
 	);
 	config.items.blocker = {
 		...config.items.reward,

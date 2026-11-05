@@ -182,6 +182,7 @@ export const config = GameConfigSchema.parse({
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								...constantOutcomeConditions,
 								weight: 1,
 								roll: [

@@ -32,6 +32,7 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							...constantOutcomeConditions,
 							roll: rolls.map((outcome) => ({

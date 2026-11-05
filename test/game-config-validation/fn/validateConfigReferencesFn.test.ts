@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -159,7 +160,7 @@ describe("completed config reference validation", () => {
 				]),
 			}),
 		};
-		readOutcomeSetsFn(producer.lines[0]?.outcome)?.[0]?.roll[0]?.outcome.push(
+		readOutcomeRollsFn(readOutcomeSetsFn(producer.lines[0]?.outcome)?.[0])[0]?.outcome.push(
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
@@ -212,6 +213,7 @@ describe("completed config reference validation", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -241,6 +243,7 @@ describe("completed config reference validation", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							weight: 1,
 							enable: "condition:always",
 							disable: "condition:never",
@@ -364,6 +367,7 @@ describe("completed config reference validation", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								...constantOutcomeConditions,
 								roll: [
@@ -616,6 +620,7 @@ describe("completed config reference validation", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								...constantOutcomeConditions,
 								disable: "condition:missing-set",
@@ -671,6 +676,7 @@ describe("completed config reference validation", () => {
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							enable: "condition:missing-interaction-set",
 							weight: 1,

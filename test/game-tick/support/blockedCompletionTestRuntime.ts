@@ -66,6 +66,7 @@ export const createBlockedCompletionTestConfig = () => {
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									...constantOutcomeConditions,
 									roll: [
 										{

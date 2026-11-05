@@ -53,9 +53,10 @@ export const DraftDefaults = {
 	itemOutcome,
 	roll,
 	outcomeSet: {
+		type: "sequence",
 		weight: 1,
 		enable: "",
 		disable: "",
-		roll: [],
-	} satisfies ProductionDraft.RollSet,
+		outcome: [],
+	} satisfies ProductionDraft.OutcomeSet,
 } as const;

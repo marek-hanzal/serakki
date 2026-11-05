@@ -5,6 +5,7 @@ import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -46,7 +47,9 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 			formatVersionFn(current.version) !== artifact.version
 		)
 			return yield* Effect.fail(new Error("The project changed. Build again before saving."));
-		const { $schema: _schema, ...config } = serializeGameConfigFn(current.config);
+		const { $schema: _schema, ...config } = optimizeGameConfigFn(
+			serializeGameConfigFn(current.config),
+		);
 		if (JSON.stringify(config) !== JSON.stringify(artifact.pack.config))
 			return yield* Effect.fail(new Error("The project changed. Build again before saving."));
 		for (const selected of artifact.resources) {

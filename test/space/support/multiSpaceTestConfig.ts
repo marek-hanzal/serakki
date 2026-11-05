@@ -24,6 +24,7 @@ const guaranteedOutput = (itemId: string) => ({
 	type: "roll-set",
 	sets: [
 		{
+			type: "roll",
 			...constantOutcomeConditions,
 			roll: [
 				{
@@ -134,6 +135,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

@@ -48,6 +48,7 @@ it("retains authored group selectors separately from expanded definition members
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",
@@ -78,6 +79,7 @@ it("retains authored group selectors separately from expanded definition members
 							type: "roll-set",
 							sets: [
 								{
+									type: "roll",
 									weight: 1,
 									enable: "condition:always",
 									disable: "condition:never",

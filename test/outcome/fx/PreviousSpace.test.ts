@@ -1,4 +1,6 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -163,14 +165,19 @@ describe("Previous Space", () => {
 						}),
 					]),
 				);
-				const mixed = tableFn([
+				const first = tableFn([
 					spaceFn({
 						type: "space",
 						spaceUid: "room-9",
 					}),
 					spaceFn("previous"),
 				]);
-				readOutcomeSetsFn(mixed)[0]!.roll.push({
+				const mixed = OutcomeRollSchema.parse({
+					type: "roll",
+					...constantOutcomeConditions,
+					roll: readOutcomeRollsFn(first),
+				});
+				mixed.roll.push({
 					chance: 1,
 					outcome: [
 						spaceFn("previous"),

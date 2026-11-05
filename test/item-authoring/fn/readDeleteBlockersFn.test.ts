@@ -34,6 +34,7 @@ describe("readDeleteBlockersFn", () => {
 						type: "roll-set",
 						sets: [
 							{
+								type: "roll",
 								weight: 1,
 								enable: "condition:always",
 								disable: "condition:never",

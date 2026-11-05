@@ -295,10 +295,12 @@ const readOutcomeAddOptionsFn = (
 };
 
 export const OutcomeList = ({
+	inline = false,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
+	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
 	readonly value: OutcomeSchema.Type[];
@@ -343,17 +345,18 @@ export const OutcomeList = ({
 		ownerItem !== undefined,
 	);
 	return (
-		<section className="grid gap-3">
-			<StudioFormSectionDivider
-				description={
-					<Markdown>
-						Choose what happens when this roll succeeds. Each result can have its own
-						conditions.
-					</Markdown>
-				}
-				title="Outcomes"
-				variant="secondary"
-			/>
+		<section className="grid min-h-0 min-w-0 gap-3">
+			{inline ? null : (
+				<StudioFormSectionDivider
+					description={
+						<Markdown>
+							Outcomes apply in order. Each result can have its own conditions.
+						</Markdown>
+					}
+					title="Outcomes"
+					variant="secondary"
+				/>
+			)}
 			<StudioCollectionSelector
 				dataUi="StudioOutcomesCollection"
 				panel={
@@ -361,12 +364,18 @@ export const OutcomeList = ({
 						? undefined
 						: {
 								title: "Outcomes",
+								...(inline
+									? {
+											inline: true as const,
+										}
+									: {
+											openLabel: "View outcomes",
+											openAction: "open outcomes",
+										}),
 								entryTitle: "Outcome",
 								entryTitleFn: (index) =>
 									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
 								createLabel: "Create outcome",
-								openLabel: "View outcomes",
-								openAction: "open roll outcomes",
 								initialOpen: initialOutcomeIndex !== undefined,
 								icon: Sparkles,
 							}

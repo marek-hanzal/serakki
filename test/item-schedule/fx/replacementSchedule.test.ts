@@ -239,6 +239,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					weight: 1,
 					enable: "condition:always",
 					disable: "condition:never",

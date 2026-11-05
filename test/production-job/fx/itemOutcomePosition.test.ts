@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -51,6 +52,7 @@ it.each([
 				type: "roll-set",
 				sets: [
 					{
+						type: "roll",
 						weight: 1,
 						enable: "condition:always",
 						disable: "condition:never",
@@ -94,8 +96,9 @@ it.each([
 							},
 			};
 		}
-		const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
-			.outcome;
+		const output = readOutcomeRollsFn(
+			readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+		)[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
 		if (positioned.type !== "item" || positioned.subject !== "item")
@@ -193,8 +196,9 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		board: [],
 	});
 	state.items = state.items.filter(({ id }) => id === "first");
-	const output = readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!.roll[0]!
-		.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;
 	if (positioned.type !== "item" || positioned.subject !== "item")

@@ -472,6 +472,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 			type: "roll-set",
 			sets: [
 				{
+					type: "roll",
 					...constantOutcomeConditions,
 					weight: 1,
 					roll: [

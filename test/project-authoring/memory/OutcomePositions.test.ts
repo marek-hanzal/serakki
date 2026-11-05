@@ -22,6 +22,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 					type: "roll-set",
 					sets: [
 						{
+							type: "roll",
 							...constantOutcomeConditions,
 							roll: [
 								{

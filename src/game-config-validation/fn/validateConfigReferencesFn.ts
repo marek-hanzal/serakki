@@ -1,3 +1,5 @@
+import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
@@ -160,7 +162,7 @@ const validateLineReferencesFn = ({
 	);
 	if (requiresOrdinaryContext || targetSelfUse) {
 		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
-			for (const [rollIndex, roll] of set.roll.entries())
+			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
 						!isMatching(
@@ -185,8 +187,7 @@ const validateLineReferencesFn = ({
 							...path,
 							"outcome",
 							...readOutcomeSetSourceFn(line.outcome, setIndex),
-							"roll",
-							rollIndex,
+							...readOutcomeRollSourceFn(set, rollIndex),
 							"outcome",
 							outcomeIndex,
 							"destination",
@@ -559,18 +560,27 @@ const validateOutcomeReferencesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
 	for (const [setIndex, set] of readOutcomeSetsFn(outcome).entries()) {
-		diagnostics.push(
-			...validateConditionReferencesFn({
-				item,
-				gates: set,
-				path: [
-					...path,
-					...readOutcomeSetSourceFn(outcome, setIndex),
-				],
-				source,
-			}),
-		);
-		for (const [rollIndex, roll] of set.roll.entries()) {
+		match(set)
+			.with(
+				{
+					enable: P.string,
+					disable: P.string,
+				},
+				(gates) =>
+					diagnostics.push(
+						...validateConditionReferencesFn({
+							item,
+							gates,
+							path: [
+								...path,
+								...readOutcomeSetSourceFn(outcome, setIndex),
+							],
+							source,
+						}),
+					),
+			)
+			.otherwise(() => undefined);
+		for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries()) {
 			for (const [dropIndex, drop] of roll.outcome.entries()) {
 				diagnostics.push(
 					...validateOutcomeFn({
@@ -582,8 +592,7 @@ const validateOutcomeReferencesFn = ({
 						path: [
 							...path,
 							...readOutcomeSetSourceFn(outcome, setIndex),
-							"roll",
-							rollIndex,
+							...readOutcomeRollSourceFn(set, rollIndex),
 							"outcome",
 							dropIndex,
 						],

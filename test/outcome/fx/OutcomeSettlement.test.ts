@@ -1,4 +1,5 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -253,7 +254,7 @@ describe("Outcome settlement", () => {
 	});
 
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
-		const outcome = tableFn([
+		const first = tableFn([
 			counterChangeFn("add", 5),
 			{
 				type: "playlist",
@@ -265,7 +266,12 @@ describe("Outcome settlement", () => {
 				spaceUid: "remote",
 			}),
 		]);
-		readOutcomeSetsFn(outcome)[0].roll.push({
+		const outcome = OutcomeRollSchema.parse({
+			type: "roll",
+			...constantOutcomeConditions,
+			roll: readOutcomeRollsFn(first),
+		});
+		outcome.roll.push({
 			chance: 1,
 			outcome: [
 				{

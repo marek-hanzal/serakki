@@ -6,7 +6,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
-import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
+import { OutcomeSetControl } from "~/production-authoring/ui/OutcomeSetControl";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
@@ -14,35 +14,37 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
-import { Layers } from "lucide-react";
+import { Dice5, Layers, Sparkles } from "lucide-react";
 import { useContext } from "react";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { match } from "ts-pattern";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
-	value: ProductionDraft.RollSet[] | undefined,
-	edit: editStudioCollectionFn.Edit<ProductionDraft.RollSet>,
-): ProductionDraft.RollSet[] | undefined => {
+	value: ProductionDraft.OutcomeSet[] | undefined,
+	edit: editStudioCollectionFn.Edit<ProductionDraft.OutcomeSet>,
+): ProductionDraft.OutcomeSet[] | undefined => {
 	const set = editStudioCollectionFn(value ?? [], edit);
 	return set.length === 0 ? undefined : set;
 };
 
-/** Set headings preview only the first roll; search and thumbnails still cover every roll. */
-const readLeadingRollLabelFn = (
-	set: ProductionDraft.RollSet,
+/** Headings preview direct results or the first roll; search and thumbnails cover every result. */
+const readLeadingOutcomeLabelFn = (
+	set: ProductionDraft.OutcomeSet,
 	entries: readonly readOutcomePresentationFn.Output[],
 ): string =>
 	entries
-		.slice(0, set.roll[0]?.outcome.length ?? 0)
+		.slice(0, readOutcomeRollsFn(set)[0]?.outcome.length ?? 0)
 		.map(({ label }) => label)
 		.join(", ");
 
 interface OutcomeSetsControlProps {
-	readonly onChangeFn: (outcome: ProductionDraft.RollSet[] | undefined) => void;
-	readonly value: ProductionDraft.RollSet[] | undefined;
+	readonly onChangeFn: (outcome: ProductionDraft.OutcomeSet[] | undefined) => void;
+	readonly value: ProductionDraft.OutcomeSet[] | undefined;
 }
 
-/** Edits weighted outcome sets through their concrete RollSet domain. */
+/** Each weighted alternative authors either direct Outcomes or chance Rolls. */
 export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProps) => {
 	const project = useStudioProject();
 	const panelWorkspace = useContext(StudioFormPanelsContext);
@@ -63,7 +65,7 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
 			items: project.config.itemById,
-			outcomes: set.roll.flatMap((roll) => roll.outcome),
+			outcomes: readOutcomeRollsFn(set).flatMap((roll) => roll.outcome),
 			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
@@ -71,8 +73,12 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 			readItemLabelFn,
 		}),
 	);
-	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.RollSet>) =>
+	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.OutcomeSet>) =>
 		onChangeFn(editOutcomeSetsFn(value, edit));
+	const gates = {
+		enable: readConstantConditionUidFn(true, logic) ?? "",
+		disable: readConstantConditionUidFn(false, logic) ?? "",
+	};
 	return (
 		<section className="flex h-full min-h-0 flex-col gap-3">
 			<StudioCollectionSelector
@@ -100,8 +106,15 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 				initialSelectedIndex={outcomeSetIndex}
 				key={outcomeSetIndex}
 				itemLabelFn={(index) => {
-					const label = readLeadingRollLabelFn(sets[index], collections[index].entries);
-					return `Outcome set ${index + 1} — ${label || "No outcome configured."}`;
+					const label = readLeadingOutcomeLabelFn(
+						sets[index],
+						collections[index].entries,
+					);
+					const form = match(sets[index].type)
+						.with("sequence", () => "Direct")
+						.with("roll", () => "Rolls")
+						.exhaustive();
+					return `Outcome set ${index + 1} · ${form} — ${label || "No outcome configured."}`;
 				}}
 				itemSearchTermsFn={(index) => [
 					...collections[index].searchTerms,
@@ -118,16 +131,38 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 					/>
 				)}
 				label="Outcome sets"
-				onAddFn={() =>
-					onEditFn({
-						type: "append",
-						value: {
-							...structuredClone(DraftDefaults.outcomeSet),
-							enable: readConstantConditionUidFn(true, logic) ?? "",
-							disable: readConstantConditionUidFn(false, logic) ?? "",
-						},
-					})
-				}
+				addOptions={[
+					{
+						id: "sequence",
+						label: "Direct outcomes",
+						description: "Apply this alternative's outcomes in order.",
+						icon: <Sparkles />,
+						onSelectFn: () =>
+							onEditFn({
+								type: "append",
+								value: {
+									...structuredClone(DraftDefaults.outcomeSet),
+									...gates,
+								},
+							}),
+					},
+					{
+						id: "roll",
+						label: "Rolls",
+						description: "Check each roll after this alternative is selected.",
+						icon: <Dice5 />,
+						onSelectFn: () =>
+							onEditFn({
+								type: "append",
+								value: {
+									type: "roll",
+									weight: 1,
+									...gates,
+									roll: [],
+								},
+							}),
+					},
+				]}
 				onDuplicateFn={(index) =>
 					onEditFn({
 						type: "duplicate",
@@ -153,7 +188,7 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 				{(index) => {
 					const set = sets[index];
 					return set === undefined ? null : (
-						<RollSetControl
+						<OutcomeSetControl
 							key={outcomeRollIndex}
 							showWeight={sets.length > 1}
 							initialRollIndex={

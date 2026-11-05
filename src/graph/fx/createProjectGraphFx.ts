@@ -1,3 +1,4 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
@@ -94,7 +95,7 @@ const readOperationFilterFn = (
 		const outcomes = authored.kind === "line" ? authored.data.outcome : undefined;
 		if (
 			!readOutcomeSetsFn(outcomes).some((set) =>
-				set.roll.some((roll) =>
+				readOutcomeRollsFn(set).some((roll) =>
 					roll.outcome.some((outcome) => outcome.type === filter.outcomeType),
 				),
 			)
