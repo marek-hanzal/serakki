@@ -1,8 +1,8 @@
 import { Context, Effect } from "effect";
 
-/** Opaque runtime identities must stay fresh even inside seeded gameplay rolls.
- * Keep their entropy separate from Effect Random; the host UUID implementation
- * also avoids hashing a CUID fingerprint for every spawned item and revision.
+/** The shared, synchronous UUID source for authored and runtime identities.
+ * Entropy stays separate from seeded gameplay Random so replay cannot reuse IDs.
+ * Existing tokens remain opaque and are never rewritten.
  */
 export const RuntimeIdentityFx = Context.Reference<Effect.Effect<string>>("RuntimeIdentityFx", {
 	defaultValue: () => Effect.sync(() => crypto.randomUUID()),

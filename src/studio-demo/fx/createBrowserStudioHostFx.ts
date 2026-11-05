@@ -1,3 +1,4 @@
+import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
@@ -26,7 +27,7 @@ export const createBrowserStudioHostFx = Effect.fn("createBrowserStudioHostFx")(
 						new Uint8Array(bytes),
 					],
 					{
-						type: type === "artwork" || type === "image" ? "image/avif" : "audio/ogg",
+						type: readResourceContentTypeFn(type),
 					},
 				),
 			),

@@ -89,6 +89,6 @@ export const createStudioProjectSearchFx = Effect.fn("createStudioProjectSearchF
 		searchArtworkFn,
 		searchImagesFn,
 		searchResourcesFn: (type: ResourceTypeSchema.Type, query: string) =>
-			referenceSearch[type](query),
+			type === "material" ? [] : referenceSearch[type](query),
 	} satisfies StudioProjectSearch;
 });

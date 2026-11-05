@@ -31,6 +31,16 @@ export const withImageProcessingFx = <Value, Failure, Requirements>(
 		},
 		(client) =>
 			Effect.provideService(effect, ImageProcessing, {
+				bakeMaterialFx: (request) =>
+					client.requestFx((rpc) =>
+						rpc.BakeMaterial({
+							...request,
+							inputs: request.inputs.map((input) => ({
+								...input,
+								bytes: Uint8Array.from(input.bytes),
+							})),
+						}),
+					),
 				processFx: (request) =>
 					client.requestFx((rpc) =>
 						rpc.Process({

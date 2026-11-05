@@ -68,7 +68,6 @@ export const createHarnessFn = (
 		occlusionTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
 	});
 	const textures = {
-		acquireFn,
 		acquireMaterialFn: (material: ArtworkMaterial) => acquireFn(material.albedo),
 		closeFx: Effect.void,
 	};

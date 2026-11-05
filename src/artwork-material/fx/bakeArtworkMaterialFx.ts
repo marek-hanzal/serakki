@@ -1,0 +1,54 @@
+import { Effect } from "effect";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
+import { readMaterialBakeRecipeFn } from "~/artwork-material/fn/readMaterialBakeRecipeFn";
+
+/** Save and draft preview use the same worker preparation. Files remain ordinary AVIF/f16 bodies. */
+export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function* ({
+	material,
+	readSourceFx,
+}: {
+	readonly material: MaterialSchema.Type;
+	readonly readSourceFx: (uid: string) => Effect.Effect<Uint8Array, unknown>;
+}): Effect.fn.Return<MaterialBake, unknown, ImageProcessing> {
+	const recipe = readMaterialBakeRecipeFn(material);
+	const inputs = yield* Effect.forEach(
+		[
+			"albedo",
+			"roughness",
+			"metallic",
+			"specular",
+			"emissive",
+			"glow",
+		] as const,
+		(channel) =>
+			recipe.inputs[channel] === undefined
+				? Effect.succeed(undefined)
+				: readSourceFx(recipe.inputs[channel]!).pipe(
+						Effect.map((bytes) => ({
+							channel,
+							bytes,
+						})),
+					),
+	);
+	const processing = yield* ImageProcessing;
+	const result = yield* processing.bakeMaterialFx({
+		inputs: inputs.filter((input) => input !== undefined),
+		...(recipe.emissiveRadius === undefined
+			? {}
+			: {
+					emissiveRadius: recipe.emissiveRadius,
+				}),
+		...(recipe.glowRadius === undefined
+			? {}
+			: {
+					glowRadius: recipe.glowRadius,
+				}),
+	});
+	return {
+		data: MaterialBakeSchema.parse(result.data),
+		textures: result.textures,
+	};
+});

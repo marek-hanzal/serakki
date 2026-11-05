@@ -22,7 +22,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 export namespace useStudioResourceImport {
 	export interface Props {
 		readonly projectId: string;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 		readonly isImportBlockedFn?: () => boolean;
 	}
 	export interface Output {

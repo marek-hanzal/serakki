@@ -197,3 +197,35 @@ it.each([
 		}
 	},
 );
+
+it("rejects generated Material imports before admitting their upload body", async () => {
+	const fixture = createProjectApiFixtureFn();
+	const source = createMultipartSourceFn();
+	const url = new URL("http://localhost/api/studio/resources/import");
+	url.searchParams.set(
+		"metadata",
+		JSON.stringify({
+			projectId: studioProjectIpcProject.projectId,
+			type: "material",
+		}),
+	);
+	const admission = vi.spyOn(fixture.backend.sourceTransfers, "withPermits");
+	const init = {
+		method: "POST",
+		body: source.body,
+		duplex: "half",
+	};
+	const request = new Request(url, init);
+	try {
+		const response = await handleResourceImportFn({
+			local: fixture.app.backend,
+			request,
+		});
+		expect(response.status).toBe(400);
+		expect(source.readFn).not.toHaveBeenCalled();
+		expect(admission).not.toHaveBeenCalled();
+		expect(fixture.backend.importResourcesFx).not.toHaveBeenCalled();
+	} finally {
+		await request.body?.cancel();
+	}
+});

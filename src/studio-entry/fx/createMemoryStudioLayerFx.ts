@@ -5,6 +5,8 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
+import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
 
 export namespace createMemoryStudioLayerFx {
 	export interface Props extends createMemoryProjectRepositoryFx.Props {
@@ -17,7 +19,12 @@ export namespace createMemoryStudioLayerFx {
 export const createMemoryStudioLayerFx = Effect.fn("createMemoryStudioLayerFx")(function* (
 	props: createMemoryStudioLayerFx.Props,
 ) {
-	const repository = yield* createMemoryProjectRepositoryFx(props);
+	const repository = yield* createMemoryProjectRepositoryFx({
+		...props,
+		prepareMaterialsFx:
+			props.prepareMaterialsFx ??
+			((candidate) => withBrowserImageProcessingFx(prepareProjectMaterialsFx(candidate))),
+	});
 	const resourceUrls = yield* createMemoryProjectResourceUrlsFx({
 		readResourcesFn: repository.readResourcesFn,
 		createObjectUrlFn: props.createObjectUrlFn,

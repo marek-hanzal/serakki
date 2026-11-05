@@ -1,7 +1,7 @@
 import { type BrowserWindow, dialog } from "electron";
 import { Clock, Effect } from "effect";
 import { zip, type AsyncZippable } from "fflate";
-import { randomUUID } from "node:crypto";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { rename, rm, writeFile } from "node:fs/promises";
 import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -129,7 +129,7 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 					const target = selection.filePath;
 					const pending = join(
 						dirname(target),
-						`.${basename(target)}.${randomUUID()}.pending`,
+						`.${basename(target)}.${yield* (yield* RuntimeIdentityFx)}.pending`,
 					);
 					yield* Effect.tryPromise({
 						try: async () => {

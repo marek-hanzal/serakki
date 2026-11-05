@@ -309,6 +309,25 @@ const StudioDiagnosticLink = ({
 				);
 			},
 		)
+		.with(
+			{
+				kind: "resource",
+				resourceType: "material",
+			},
+			() => (
+				<ButtonLink
+					data-action="open materials"
+					from={studioEntry}
+					className="mt-3 w-fit shadow-none"
+					to="./materials"
+					params={{
+						projectId,
+					}}
+				>
+					Open materials
+				</ButtonLink>
+			),
+		)
 		.exhaustive();
 };
 

@@ -1,3 +1,5 @@
+import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect, Fiber, Random, Semaphore } from "effect";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
@@ -17,6 +19,7 @@ import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSys
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import { optimizeVisualResourceFx } from "~/game-config-resource/fx/optimizeVisualResourceFx";
 import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
+import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
 
 export namespace createRemoteProjectRepositoryFx {
 	export interface Repository
@@ -46,12 +49,12 @@ const resourcePathFn = (
 	root: string,
 	resource: {
 		readonly uid: string;
-		readonly type: string;
+		readonly type: ResourceTypeSchema.Type;
 	},
 	pack = false,
 ) => {
 	if (pack) return `${root}${resource.type}/${resource.uid}.pack.avif`;
-	return `${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`;
+	return `${root}${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`;
 };
 
 const parseSnapshotFx = (path: string, bytes: Uint8Array | null) =>
@@ -160,6 +163,8 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 		const core = yield* createMemoryProjectRepositoryFx({
 			projects: [],
 			onChangeFx: autosave.enqueueFx,
+			prepareMaterialsFx: (props) =>
+				withBrowserImageProcessingFx(prepareProjectMaterialsFx(props)),
 		}).pipe(Effect.orDie);
 		const discoverFx = Effect.gen(function* () {
 			const entries = yield* fileSystem.listFx("studio/projects/");

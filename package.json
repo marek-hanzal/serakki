@@ -29,7 +29,6 @@
 		"@modelcontextprotocol/node": "2.1.1",
 		"@modelcontextprotocol/server": "2.3.1",
 		"@noble/hashes": "2.2.0",
-		"@paralleldrive/cuid2": "^3.3.0",
 		"@resvg/resvg-wasm": "2.6.2",
 		"@sqlite.org/sqlite-wasm": "3.54.1-build1",
 		"@stripe/stripe-js": "10.1.0",

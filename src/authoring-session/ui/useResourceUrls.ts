@@ -5,7 +5,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 const emptyResourceUrls: ReadonlyMap<string, MediaUrl> = new Map();
 
 /** Resolves only the project-scoped resource URLs requested by one mounted consumer. */
-export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
+export const useResourceUrls = (resourceUids: ReadonlyArray<string>, body?: "pack") => {
 	const store = useContext(ResourceUrlContext);
 	const requestedIds = useMemo(
 		() => [
@@ -18,7 +18,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 	const subscribeFn = useCallback(
 		(listenerFn: () => void) => {
 			const releases = requestedIds.map((resourceUid) =>
-				store?.subscribeFn(resourceUid, listenerFn),
+				store?.subscribeFn(resourceUid, listenerFn, body),
 			);
 			return () => {
 				for (const releaseFn of releases) releaseFn?.();
@@ -27,6 +27,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 		[
 			requestedIds,
 			store,
+			body,
 		],
 	);
 	const readSnapshotFn = useMemo(() => {
@@ -34,7 +35,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 		return () => {
 			const urls = new Map<string, MediaUrl>();
 			for (const resourceUid of requestedIds) {
-				const url = store?.readFn(resourceUid);
+				const url = store?.readFn(resourceUid, body);
 				if (url !== undefined) urls.set(resourceUid, url);
 			}
 			// useSyncExternalStore needs stable identity for an unchanged derived selection.
@@ -51,6 +52,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 	}, [
 		requestedIds,
 		store,
+		body,
 	]);
 	return useSyncExternalStore(subscribeFn, readSnapshotFn, readSnapshotFn);
 };

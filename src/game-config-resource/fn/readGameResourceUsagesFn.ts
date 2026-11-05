@@ -1,3 +1,4 @@
+import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { Order } from "effect";
@@ -7,12 +8,13 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { readMarkdownResourcesFn } from "~/game-config-resource/fn/readMarkdownResourcesFn";
+import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 
 export namespace readGameResourceUsagesFn {
 	export type Usage =
 		| {
 				readonly resourceUid: string;
-				readonly resourceType: "artwork" | "image" | "music" | "sfx";
+				readonly resourceType: "artwork" | "image" | "music" | "sfx" | "material";
 				readonly owner: "project";
 				readonly ownerLabel: "Project";
 				readonly roleLabel: string;
@@ -216,6 +218,20 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 		});
 	}
 	config.materials.forEach((material, index) => {
+		if (material.baked !== undefined)
+			for (const channel of readMaterialTextureChannelsFn(material))
+				usages.push({
+					resourceUid: readMaterialBakeResourceUidFn(material.uid, channel),
+					resourceType: "material",
+					owner: "project",
+					ownerLabel: "Project",
+					roleLabel: `Material ${channel}`,
+					path: [
+						"materials",
+						index,
+					],
+					optional: true,
+				});
 		usages.push({
 			resourceUid: material.artworkUid,
 			resourceType: "artwork",

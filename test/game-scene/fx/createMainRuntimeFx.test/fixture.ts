@@ -444,7 +444,6 @@ export const createFx = (
 		host: document.createElement("div"),
 		onActivateFn: () => undefined,
 		textures: {
-			acquireFn: unavailable,
 			acquireMaterialFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),
 		},

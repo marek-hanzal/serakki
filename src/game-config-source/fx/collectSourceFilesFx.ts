@@ -39,6 +39,14 @@ export const collectSourceFilesFx = Effect.fn("collectSourceFilesFx")(function* 
 			extension: ".ogg",
 			type: "sfx",
 		},
+		{
+			extension: ".avif",
+			type: "material",
+		},
+		{
+			extension: ".f16",
+			type: "material",
+		},
 	] as const) {
 		const directory = path.join(root, type);
 		if (!(yield* fileSystem.exists(directory))) continue;

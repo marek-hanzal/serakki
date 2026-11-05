@@ -130,10 +130,6 @@ const createItem = ({
 							factor: 0.65,
 						},
 			},
-			emissive: emissive ? `emissive:${sourceUrl}` : undefined,
-			glow: glow ? `glow:${sourceUrl}` : undefined,
-			normal: normal ? `normal:${sourceUrl}` : undefined,
-			roughness: surface ? `roughness:${sourceUrl}` : undefined,
 		},
 	}) satisfies TileActorItem;
 
@@ -177,7 +173,6 @@ const createControlledTextures = (
 		};
 	};
 	const textures = {
-		acquireFn,
 		acquireMaterialFn: (
 			material: ArtworkMaterial,
 			options?: {
@@ -189,21 +184,23 @@ const createControlledTextures = (
 				...acquireFn(material.albedo, options),
 				alphaBoundsFx,
 				emissiveTextureFx:
-					material.emissive === undefined
+					material.definition.emissive?.artworkUid === undefined
 						? undefined
-						: acquireFn(material.emissive).textureFx,
+						: acquireFn(`emissive:${url}`).textureFx,
 				bloomTextureFx:
 					material.definition.emissive === undefined
 						? undefined
 						: acquireFn(`bloom:${url}`).textureFx,
 				glowTextureFx:
-					material.glow === undefined ? undefined : acquireFn(material.glow).textureFx,
+					material.definition.glow === undefined
+						? undefined
+						: acquireFn(`glow:${url}`).textureFx,
 				glowBloomTextureFx:
 					material.definition.glow === undefined
 						? undefined
 						: acquireFn(`glow-bloom:${url}`).textureFx,
 				normalTextureFx:
-					controlledNormals && material.normal !== undefined
+					controlledNormals && material.definition.normal !== undefined
 						? Effect.promise(
 								() =>
 									new Promise<Texture>((resolve) =>
@@ -212,7 +209,7 @@ const createControlledTextures = (
 							)
 						: undefined,
 				surfaceTextureFx:
-					controlledSurfaces && material.roughness !== undefined
+					controlledSurfaces && material.definition.roughness?.artworkUid !== undefined
 						? Effect.promise(
 								() =>
 									new Promise<Texture>((resolve) =>

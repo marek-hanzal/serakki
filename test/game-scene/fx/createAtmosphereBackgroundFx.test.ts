@@ -28,7 +28,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	);
 	const textures: TextureStore = {
 		acquireMaterialFn: acquireFn,
-		acquireFn,
+
 		closeFx: Effect.void,
 	};
 	let samples: readonly AtmosphereBackgroundSample[] = [];
@@ -122,7 +122,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	expect(renderFn).toHaveBeenCalledTimes(firstRenderCount);
 	material = {
 		...material,
-		albedo: "background-v2",
+		surface: "background-v2",
 	};
 	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
 	expect(renderFn.mock.calls.length).toBeGreaterThan(firstRenderCount);
@@ -258,7 +258,6 @@ it("preserves repeated retarget weights through clock handoff display and captur
 		throw new Error("Color-only Background acquired a Material");
 	};
 	const textures: TextureStore = {
-		acquireFn: unexpectedAcquireFn,
 		acquireMaterialFn: unexpectedAcquireFn,
 		closeFx: Effect.void,
 	};

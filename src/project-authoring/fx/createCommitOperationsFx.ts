@@ -238,6 +238,13 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 									})),
 								),
 							)
+							.with("material", () =>
+								Effect.fail(
+									new Error(
+										"Prepared Material resources are owned by Material Save.",
+									),
+								),
+							)
 							.exhaustive();
 						const source = yield* stageFx(prepared.path);
 						const saved = yield* core.upsertResourceSourcesFx({

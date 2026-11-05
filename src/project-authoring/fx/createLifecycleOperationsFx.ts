@@ -1,5 +1,5 @@
 import { match, P } from "ts-pattern";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
 	Cause,
 	Effect,
@@ -381,7 +381,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						lifecycleLock,
 						Effect.uninterruptible(
 							Effect.gen(function* () {
-								const directoryName = `${encodeGameProjectFileStemFn(props.config.meta.id).replaceAll("%2E", ".")}-${createId()}`;
+								const directoryName = `${encodeGameProjectFileStemFn(props.config.meta.id).replaceAll("%2E", ".")}-${yield* (yield* RuntimeIdentityFx)}`;
 								const pendingRoot = path.join(stagingRoot, directoryName);
 								const root = path.join(managedRoot, directoryName);
 								const entry = ProjectCatalogEntrySchema.parse({

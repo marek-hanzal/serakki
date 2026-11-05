@@ -1,4 +1,5 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
@@ -46,7 +47,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 			const acquireFx = Effect.gen(function* () {
 				const config = prepareGameConfigFn(readPlaygroundConfigFn(pack.config, spaceUid));
 				const session = yield* createGameWorkerClientFx({
-					sessionId: crypto.randomUUID(),
+					sessionId: yield* yield* RuntimeIdentityFx,
 					open: {
 						contentKey: `${websitePlayground.packHash}:${spaceUid}`,
 						config: serializeGameConfigFn(config),

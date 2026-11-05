@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -48,7 +48,8 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	const applied: editLinesFx.AppliedOperation[] = [];
 	for (const [index, operation] of operations.entries()) {
 		const { itemUid } = operation;
-		const lineUid = operation.operation === "create" ? createId() : operation.lineUid;
+		const lineUid =
+			operation.operation === "create" ? yield* yield* RuntimeIdentityFx : operation.lineUid;
 		const failFx = (message: string) =>
 			Effect.fail(
 				new ProjectOperationError({

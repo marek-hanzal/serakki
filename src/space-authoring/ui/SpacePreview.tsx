@@ -3,7 +3,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
+import { useMaterialResourceUrls } from "~/material-authoring/ui/useMaterialResourceUrls";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useAtmospherePreviewController } from "~/atmosphere-authoring/ui/useAtmospherePreviewController";
@@ -58,7 +58,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 			space.board,
 		],
 	);
-	const resourceUids = useMemo(() => {
+	const materials = useMemo(() => {
 		const materialUids = new Set([
 			...geometry.board.flatMap(({ itemUid }) => {
 				const item = project.config.itemById.get(itemUid);
@@ -90,14 +90,8 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 					return material === undefined
 						? []
 						: [
-								material.artworkUid,
-								material.normal?.artworkUid,
-								material.roughness?.artworkUid,
-								material.metallic?.artworkUid,
-								material.specular?.artworkUid,
-								material.emissive?.artworkUid,
-								material.glow?.artworkUid,
-							].filter((uid) => uid !== undefined);
+								material,
+							];
 				}),
 			),
 		];
@@ -107,7 +101,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 		project.config.itemById,
 		project.config.materials,
 	]);
-	const resources = useResourceUrls(resourceUids);
+	const resources = useMaterialResourceUrls(materials);
 	const validSize = SizeSchema.safeParse({
 		width: space.width,
 		height: space.height,
@@ -124,7 +118,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 			{match({
 				lighting,
 				validSize,
-				loading: resourceUids.some((uid) => !resources.has(uid)),
+				loading: !resources.ready,
 			})
 				.with(
 					{
@@ -138,7 +132,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 							time={720}
 							space={geometry}
 							config={project.config}
-							resources={resources}
+							resources={resources.urls}
 						/>
 					),
 				)

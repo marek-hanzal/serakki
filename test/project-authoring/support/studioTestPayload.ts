@@ -141,7 +141,7 @@ export const studioTestPayload = {
 	] satisfies ReadonlyArray<ResourceSchema.Type>,
 };
 
-/** Renderer/repository projection of the same fixture's disk-backed AVIF files. */
+/** Renderer/repository projection of the same fixture's prepared resource bodies. */
 export const studioTestResources = studioTestPayload.resources.map(({ uid, type, bytes }) => ({
 	uid,
 	title: uid,

@@ -36,6 +36,6 @@ export namespace StudioProjectTransport {
 	export interface ImportResourcesRequest {
 		readonly files: ReadonlyArray<ImportResourcesFile>;
 		readonly projectId: string;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 	}
 }

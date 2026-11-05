@@ -1,9 +1,13 @@
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
+import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
-import { Effect } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import {
+	DataTexture,
+	RGBAFormat,
 	HalfFloatType,
 	LinearFilter,
 	NoColorSpace,
@@ -11,432 +15,307 @@ import {
 	TextureLoader,
 	type Texture,
 } from "three/webgpu";
-import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
 import { readTextureSizeFn } from "~/tile-rendering/fn/readTextureSizeFn";
-import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
-import { createMaterialSurfaceTextureFx } from "~/tile-rendering/fx/createMaterialSurfaceTextureFx";
-import { createMaterialBloomTextureFx } from "~/tile-rendering/fx/createMaterialBloomTextureFx";
-import { readArtworkBoundsFx } from "~/tile-rendering/fx/readArtworkBoundsFx";
-import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 
 interface SharedTextureEntry {
-	readonly load: Promise<Texture>;
+	readonly load: Promise<Exit.Exit<Texture, unknown>>;
 	readonly key: string;
-	readonly disposeFn: () => Promise<void>;
-	readonly stores: Set<() => void>;
-	boundsLoad?: Promise<ArtworkBounds>;
-	bounds?: ArtworkBounds;
-	shadowLoad?: Promise<createArtworkShadowTextureFx.Textures>;
-	shadowTexture?: ArtworkShadowMask;
-	occlusionTexture?: ArtworkShadowMask;
+	readonly retireFn: () => void;
+	readonly stores: Set<TextureEntry>;
 }
-
 interface TextureEntry {
 	readonly shared: SharedTextureEntry;
-	readonly onShadowReadyFn: () => void;
 	idleOrder: number;
 	leases: number;
 	texture: Texture | undefined;
 }
 
-// Shared pins outlive a canvas remount. An unload barrier prevents a late decode from
-// publishing into a newer store entry for the same versioned resource.
+// Active canvases share exact resource versions. A pending unload completes before that version reopens.
 const sharedEntries = new Map<string, SharedTextureEntry>();
 const sharedUnloadsByKey = new Map<string, Promise<void>>();
-
 const defaultIdleBudgetBytes = 64 * 1024 * 1024;
 
-const estimateTextureBytesFn = (texture: Texture) => {
-	const { width, height } = readTextureSizeFn(texture);
-	return width * height * (texture.type === HalfFloatType ? 8 : 4);
-};
-
-/** Shares active Three textures and retains only a bounded decoded idle working set. */
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 	(idleBudgetBytes = defaultIdleBudgetBytes) =>
 		Effect.gen(function* (): Effect.fn.Return<TextureStore> {
-			const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
+			const context = yield* Effect.context<never>();
+			const runExitFn = Effect.runPromiseExitWith(context);
 			const entries = new Map<string, TextureEntry>();
 			const unloads = new Set<Promise<void>>();
+			const failures = new Set<Cause.Cause<unknown>>();
 			let closed = false;
 			let idleClock = 0;
-			let unloadFailure: unknown;
 
 			const unloadFn = (entry: TextureEntry) => {
 				const shared = entry.shared;
 				if (entries.get(shared.key) !== entry) return;
 				entries.delete(shared.key);
-				shared.stores.delete(entry.onShadowReadyFn);
+				shared.stores.delete(entry);
 				if (shared.stores.size > 0) return;
 				sharedEntries.delete(shared.key);
-				const unload = shared.load.then(
-					() =>
-						runPromiseFn(
-							Effect.gen(function* () {
-								const boundsLoad = shared.boundsLoad;
-								if (boundsLoad !== undefined)
-									yield* Effect.tryPromise({
-										try: () => boundsLoad,
-										catch: (cause) => cause,
-									}).pipe(Effect.catch(() => Effect.void));
-								if (shared.shadowLoad === undefined) return;
-								const masks = yield* Effect.tryPromise({
-									try: () => shared.shadowLoad ?? Promise.resolve(undefined),
-									catch: (cause) => cause,
-								}).pipe(Effect.catch(() => Effect.succeed(undefined)));
-								if (masks !== undefined)
-									yield* Effect.sync(() => masks.shadow.texture.dispose()).pipe(
-										Effect.ensuring(
-											Effect.sync(() => masks.occlusion.texture.dispose()),
-										),
-									);
-							}).pipe(Effect.ensuring(Effect.promise(shared.disposeFn))),
-						),
-					() => undefined,
-				);
+				shared.retireFn();
+				const unload = shared.load.then((exit) => {
+					if (Exit.isSuccess(exit)) exit.value.dispose();
+				});
 				unloads.add(unload);
 				sharedUnloadsByKey.set(shared.key, unload);
 				void unload
-					.catch((cause) => {
-						unloadFailure ??= cause;
-					})
+					.catch((error) => failures.add(Cause.die(error)))
 					.finally(() => {
 						unloads.delete(unload);
 						if (sharedUnloadsByKey.get(shared.key) === unload)
 							sharedUnloadsByKey.delete(shared.key);
 					});
 			};
-
 			const evictIdleFn = () => {
-				const idle = Array.from(entries.values())
+				const idle = [
+					...entries.values(),
+				]
 					.filter((entry) => entry.leases === 0 && entry.texture !== undefined)
-					.map((entry) => ({
-						entry,
-						estimatedBytes:
-							(entry.texture === undefined
-								? 0
-								: estimateTextureBytesFn(entry.texture)) +
-							(entry.shared.shadowTexture === undefined
-								? 0
-								: estimateTextureBytesFn(entry.shared.shadowTexture.texture)) +
-							(entry.shared.occlusionTexture === undefined
-								? 0
-								: estimateTextureBytesFn(entry.shared.occlusionTexture.texture)),
-					}))
-					.sort((left, right) => left.entry.idleOrder - right.entry.idleOrder);
-				let idleBytes = idle.reduce((total, entry) => total + entry.estimatedBytes, 0);
-				for (const { entry, estimatedBytes } of idle) {
-					if (idleBytes <= idleBudgetBytes) break;
-					idleBytes -= estimatedBytes;
+					.sort((a, b) => a.idleOrder - b.idleOrder);
+				const sizeFn = (entry: TextureEntry) => {
+					if (entry.texture === undefined) return 0;
+					const { width, height } = readTextureSizeFn(entry.texture);
+					return width * height * (entry.texture.type === HalfFloatType ? 8 : 4);
+				};
+				let bytes = idle.reduce((sum, entry) => sum + sizeFn(entry), 0);
+				for (const entry of idle) {
+					if (bytes <= idleBudgetBytes) break;
+					bytes -= sizeFn(entry);
 					unloadFn(entry);
 				}
 			};
-
-			const createEntryFn = (key: string, loadFn: () => SharedTextureEntry) => {
-				let shared = sharedEntries.get(key);
-				if (shared === undefined) {
-					shared = loadFn();
-					sharedEntries.set(key, shared);
-				}
-
-				const entry: TextureEntry = {
-					idleOrder: 0,
-					leases: 0,
-					shared,
-					texture: undefined,
-					onShadowReadyFn: () => {
-						if (entry.leases === 0) evictIdleFn();
-					},
-				};
-				shared.stores.add(entry.onShadowReadyFn);
-				void entry.shared.load
-					.then((texture) => {
-						entry.texture = texture;
-					})
-					.catch(() => {
-						unloadFn(entry);
-					});
-				entries.set(key, entry);
-				return entry;
-			};
-
-			const acquireEntryFn = (
-				key: string,
-				loadFn: () => SharedTextureEntry,
-				options?: {
-					readonly shadow?: boolean;
-					readonly bounds?: boolean;
-				},
-			): TextureStore.Lease => {
-				if (closed) throw new Error("Three texture store is closed.");
-				const entry = entries.get(key) ?? createEntryFn(key, loadFn);
-				entry.leases += 1;
-				const shared = entry.shared;
-				if (options?.bounds && shared.boundsLoad === undefined) {
-					shared.boundsLoad = shared.load.then(async (texture) => {
-						const bounds = await runPromiseFn(readArtworkBoundsFx(texture));
-						shared.bounds = bounds;
-						return bounds;
-					});
-					void shared.boundsLoad.catch(() => undefined);
-				}
-				if (options?.shadow && shared.shadowLoad === undefined) {
-					shared.shadowLoad = shared.load.then(async (texture) => {
-						const masks = await runPromiseFn(
-							createArtworkShadowTextureFx(texture).pipe(Effect.delay(1)),
-						);
-						shared.shadowTexture = masks.shadow;
-						shared.occlusionTexture = masks.occlusion;
-						// A derived source grows every Store's shared allocation, including regular idle pins.
-						for (const onShadowReadyFn of [
-							...shared.stores,
-						])
-							onShadowReadyFn();
-						return masks;
-					});
-				}
-				const shadowLoad =
-					options?.shadow && shared.shadowLoad !== undefined
-						? shared.shadowLoad
-						: Promise.resolve(undefined);
-				// Acquisition starts the shared bake even if its consumer retires before awaiting readiness.
-				void shadowLoad.catch(() => undefined);
-				const boundsLoad = options?.bounds ? shared.boundsLoad : undefined;
-				let released = false;
-				return {
-					alphaBoundsFx:
-						boundsLoad === undefined
-							? undefined
-							: Effect.tryPromise({
-									try: () => boundsLoad,
-									catch: (cause) => cause,
-								}),
-					shadowTextureFx: Effect.tryPromise({
-						try: async () => (await shadowLoad)?.shadow,
-						catch: (cause) => cause,
-					}),
-					occlusionTextureFx: Effect.tryPromise({
-						try: async () => (await shadowLoad)?.occlusion,
-						catch: (cause) => cause,
-					}),
-					textureFx: Effect.tryPromise({
-						try: () => entry.shared.load,
-						catch: (cause) => cause,
-					}),
-					releaseFn: () => {
-						if (released) return;
-						released = true;
-						entry.leases -= 1;
-						if (entry.leases > 0 || entries.get(key) !== entry) return;
-						if (
-							entry.texture === undefined ||
-							(shared.boundsLoad !== undefined && shared.bounds === undefined) ||
-							(shared.shadowLoad !== undefined && shared.shadowTexture === undefined)
-						) {
-							unloadFn(entry);
-							return;
-						}
-						entry.idleOrder = ++idleClock;
-						evictIdleFn();
-					},
-				};
-			};
-
-			const acquireTextureFn = (
+			const acquireFn = (
 				source: MediaUrl,
-				options?: {
-					readonly shadow?: boolean;
-					readonly linear?: boolean;
-					readonly bounds?: boolean;
+				linear = false,
+				dimensions?: {
+					readonly width: number;
+					readonly height: number;
 				},
 			) => {
+				if (closed) throw new Error("Three texture store is closed.");
 				const key = JSON.stringify([
-					"artwork",
-					options?.linear ?? false,
 					readMediaUrlKeyFn(source),
+					linear,
+					dimensions,
 				]);
-				return acquireEntryFn(
-					key,
-					() => {
-						const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
-							.catch(() => undefined)
-							.then(() =>
-								runPromiseFn(
-									useMediaUrlFx(source, (url) =>
+				let entry = entries.get(key);
+				if (entry === undefined) {
+					let shared = sharedEntries.get(key);
+					if (shared === undefined) {
+						const controller = new AbortController();
+						let allocated: Texture | undefined;
+						const loadFx: Effect.Effect<Texture, unknown> =
+							dimensions === undefined
+								? useMediaUrlFx(source, (url) =>
 										Effect.tryPromise({
 											try: async () => {
 												const texture = await new TextureLoader().loadAsync(
 													url,
 												);
+												allocated = texture;
 												const image: unknown = texture.image;
-												try {
-													if (image instanceof HTMLImageElement)
-														await image.decode();
-												} catch (cause) {
-													texture.dispose();
-													throw cause;
-												}
-												texture.colorSpace = options?.linear
+												if (image instanceof HTMLImageElement)
+													await image.decode();
+												return texture;
+											},
+											catch: (error) => error,
+										}),
+									)
+								: readMediaBytesFx(source).pipe(
+										Effect.map((bytes) => {
+											const texture = new DataTexture(
+												new Uint16Array(
+													bytes.buffer,
+													bytes.byteOffset,
+													bytes.byteLength / 2,
+												),
+												dimensions.width,
+												dimensions.height,
+												RGBAFormat,
+												HalfFloatType,
+											);
+											allocated = texture;
+											texture.flipY = true;
+											texture.needsUpdate = true;
+											return texture;
+										}),
+									);
+						const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
+							.catch(() => undefined)
+							.then(() =>
+								runExitFn(
+									loadFx.pipe(
+										Effect.tap((texture) =>
+											Effect.sync(() => {
+												texture.colorSpace = linear
 													? NoColorSpace
 													: SRGBColorSpace;
 												texture.generateMipmaps = false;
 												texture.minFilter = texture.magFilter =
 													LinearFilter;
-												return texture;
-											},
-											catch: (cause) => cause,
-										}),
+											}),
+										),
+										Effect.onExit((exit) =>
+											Exit.isFailure(exit) && allocated !== undefined
+												? Effect.sync(() => allocated?.dispose())
+												: Effect.void,
+										),
 									),
+									{
+										signal:
+											dimensions === undefined
+												? undefined
+												: controller.signal,
+									},
 								),
 							);
-						return {
+						shared = {
 							key,
 							load,
 							stores: new Set(),
-							disposeFn: async () => {
-								(await load).dispose();
+							retireFn: () => {
+								if (dimensions !== undefined) controller.abort();
 							},
 						};
-					},
-					options,
-				);
-			};
-
-			return {
-				acquireFn: acquireTextureFn,
-				acquireMaterialFn: (material, options) => {
-					const albedo = acquireTextureFn(material.albedo, {
-						...options,
-						bounds: true,
+						sharedEntries.set(key, shared);
+					}
+					const created: TextureEntry = {
+						shared,
+						leases: 0,
+						idleOrder: 0,
+						texture: undefined,
+					};
+					entry = created;
+					entries.set(key, entry);
+					shared.stores.add(entry);
+					void shared.load.then((exit) => {
+						if (Exit.isSuccess(exit)) created.texture = exit.value;
+						else {
+							if (
+								!Cause.hasInterruptsOnly(exit.cause) &&
+								Option.isNone(readExactCauseFailureFn(exit.cause))
+							)
+								failures.add(exit.cause);
+							unloadFn(created);
+						}
 					});
-					const normal =
-						material.normal === undefined
-							? undefined
-							: acquireTextureFn(material.normal, {
-									linear: true,
-								});
-					const emission = material.definition.emissive;
-					const emissive =
+				}
+				const retained = entry;
+				retained.leases++;
+				let released = false;
+				return {
+					textureFx: Effect.tryPromise({
+						try: () => retained.shared.load,
+						catch: (error) => error,
+					}).pipe(
+						Effect.flatMap((exit) =>
+							Exit.isSuccess(exit)
+								? Effect.succeed(exit.value)
+								: Effect.failCause(exit.cause),
+						),
+					),
+					releaseFn: () => {
+						if (released) return;
+						released = true;
+						retained.leases--;
+						if (retained.leases > 0 || entries.get(key) !== retained) return;
+						if (retained.texture === undefined) unloadFn(retained);
+						else {
+							retained.idleOrder = ++idleClock;
+							evictIdleFn();
+						}
+					},
+				};
+			};
+			const optionalFx = <Value>(effect: Effect.Effect<Value, unknown>) =>
+				effect.pipe(
+					Effect.catchCause((cause) =>
+						Option.isSome(readExactCauseFailureFn(cause))
+							? Effect.succeed(undefined)
+							: Effect.failCause(cause),
+					),
+				);
+			return {
+				acquireMaterialFn: (material, options) => {
+					const leases: Array<ReturnType<typeof acquireFn>> = [];
+					const takeFn = (
+						source: MediaUrl | undefined,
+						linear = false,
+						dimensions?: {
+							readonly width: number;
+							readonly height: number;
+						},
+					) => {
+						if (source === undefined) return undefined;
+						const lease = acquireFn(source, linear, dimensions);
+						leases.push(lease);
+						return lease.textureFx;
+					};
+					const definition = material.definition;
+					const textureFx = takeFn(material.albedo)!;
+					const normalTextureFx = takeFn(material.normal, true);
+					const surface = takeFn(material.surface, true);
+					const emission = definition.emissive;
+					const glow = definition.glow;
+					const emissiveTextureFx = takeFn(
+						emission?.intensity === 0 ? undefined : material.emissive,
+					);
+					const glowTextureFx = takeFn(glow?.intensity === 0 ? undefined : material.glow);
+					const bloom = takeFn(
 						emission === undefined ||
-						emission.intensity === 0 ||
-						material.emissive === undefined
+							emission.intensity === 0 ||
+							emission.bloom.intensity === 0 ||
+							definition.baked?.bloom === undefined
 							? undefined
-							: acquireTextureFn(material.emissive);
-					const bloomKey = `material-bloom:linear:128:${JSON.stringify([
-						readMediaUrlKeyFn(material.albedo),
-						material.emissive === undefined
-							? null
-							: readMediaUrlKeyFn(material.emissive),
-						emission?.bloom.radius,
-					])}`;
-					const bloom =
-						emission === undefined ||
-						emission.intensity === 0 ||
-						emission.bloom.intensity === 0 ||
-						emission.bloom.radius === 0
-							? undefined
-							: acquireEntryFn(bloomKey, () => {
-									const load = (
-										sharedUnloadsByKey.get(bloomKey) ?? Promise.resolve()
-									)
-										.catch(() => undefined)
-										.then(() =>
-											runPromiseFn(
-												createMaterialBloomTextureFx({
-													silhouette: material.albedo,
-													emissive: material.emissive,
-													radius: emission.bloom.radius,
-												}),
-											),
-										);
-									return {
-										key: bloomKey,
-										load,
-										stores: new Set(),
-										disposeFn: async () => {
-											(await load).dispose();
-										},
-									};
-								});
-					const glowDefinition = material.definition.glow;
-					const glow =
-						glowDefinition === undefined ||
-						glowDefinition.intensity === 0 ||
-						material.glow === undefined
-							? undefined
-							: acquireTextureFn(material.glow);
-					const glowBloomKey = `material-glow-bloom:linear:128:${JSON.stringify([
-						material.glow === undefined ? null : readMediaUrlKeyFn(material.glow),
-						glowDefinition?.bloom.radius,
-					])}`;
-					const glowBloom =
+							: material.bloom,
+						true,
+						definition.baked?.bloom,
+					);
+					const glowBloom = takeFn(
 						glow === undefined ||
-						glowDefinition === undefined ||
-						glowDefinition.bloom.intensity === 0 ||
-						glowDefinition.bloom.radius === 0
+							glow.intensity === 0 ||
+							glow.bloom.intensity === 0 ||
+							definition.baked?.glowBloom === undefined
 							? undefined
-							: acquireEntryFn(glowBloomKey, () => {
-									const load = (
-										sharedUnloadsByKey.get(glowBloomKey) ?? Promise.resolve()
-									)
-										.catch(() => undefined)
-										.then(() =>
-											runPromiseFn(
-												createMaterialBloomTextureFx({
-													emissive: material.glow,
-													radius: glowDefinition.bloom.radius,
-												}),
-											),
-										);
-									return {
-										key: glowBloomKey,
-										load,
-										stores: new Set(),
-										disposeFn: async () => {
-											(await load).dispose();
-										},
-									};
-								});
-					const maps = [
-						material.roughness,
-						material.metallic,
-						material.specular,
-					];
-					// Full-image, largest-source resolution; order and missing-map policy are part of this data recipe.
-					const key = `material-rms:full:max:neutral-0.65-0-1:${JSON.stringify(maps.map((source) => (source === undefined ? null : readMediaUrlKeyFn(source))))}`;
-					const surface = maps.every((source) => source === undefined)
-						? undefined
-						: acquireEntryFn(key, () => {
-								const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
-									.catch(() => undefined)
-									.then(() =>
-										runPromiseFn(createMaterialSurfaceTextureFx(material)),
-									);
-								return {
-									key,
-									load,
-									stores: new Set(),
-									disposeFn: async () => {
-										(await load).dispose();
-									},
-								};
-							});
+							: material.glowBloom,
+						true,
+						definition.baked?.glowBloom,
+					);
+					const maskFn = (source: MediaUrl | undefined) => {
+						const data = definition.baked?.mask;
+						const image = takeFn(
+							options?.shadow && data !== undefined ? source : undefined,
+							true,
+						);
+						return image === undefined || data === undefined
+							? Effect.succeed(undefined)
+							: optionalFx(
+									image.pipe(
+										Effect.map((texture) => ({
+											texture,
+											...data,
+										})),
+									),
+								);
+					};
 					return {
-						...albedo,
-						normalTextureFx: normal?.textureFx,
-						surfaceTextureFx: surface?.textureFx,
-						emissiveTextureFx: emissive?.textureFx,
-						bloomTextureFx: bloom?.textureFx,
-						glowTextureFx: glow?.textureFx,
-						glowBloomTextureFx: glowBloom?.textureFx,
+						textureFx,
+						normalTextureFx,
+						emissiveTextureFx,
+						glowTextureFx,
+						alphaBoundsFx:
+							definition.baked === undefined
+								? undefined
+								: Effect.succeed(definition.baked.alphaBounds),
+						surfaceTextureFx: surface === undefined ? undefined : optionalFx(surface),
+						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),
+						glowBloomTextureFx:
+							glowBloom === undefined ? undefined : optionalFx(glowBloom),
+						shadowTextureFx: maskFn(material.shadow),
+						occlusionTextureFx: maskFn(material.occlusion),
 						releaseFn: () => {
-							albedo.releaseFn();
-							normal?.releaseFn();
-							surface?.releaseFn();
-							emissive?.releaseFn();
-							bloom?.releaseFn();
-							glow?.releaseFn();
-							glowBloom?.releaseFn();
+							for (const lease of leases) lease.releaseFn();
 						},
 					};
 				},
@@ -444,13 +323,29 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					try: async () => {
 						if (!closed) {
 							closed = true;
-							for (const entry of Array.from(entries.values())) unloadFn(entry);
+							for (const entry of [
+								...entries.values(),
+							])
+								unloadFn(entry);
 						}
-						await Promise.allSettled(Array.from(unloads));
-						if (unloadFailure !== undefined) throw unloadFailure;
+						await Promise.allSettled([
+							...unloads,
+						]);
 					},
-					catch: (cause) => cause,
-				}),
+					catch: (error) => error,
+				}).pipe(
+					Effect.flatMap(() =>
+						Effect.suspend(() =>
+							failures.size === 0
+								? Effect.void
+								: Effect.failCause(
+										[
+											...failures,
+										].reduce(Cause.combine, Cause.empty),
+									),
+						),
+					),
+				),
 			};
 		}),
 );

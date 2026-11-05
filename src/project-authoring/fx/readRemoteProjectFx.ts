@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -44,7 +45,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 	const inventory = provided?.inventory ?? (yield* fileSystem.listFx(root));
 	const paths = snapshot.resources.map(
 		(resource) =>
-			`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,
+			`${root}${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
 	);
 	const collision = readPortableProjectFileCollisionFn([
 		...paths,

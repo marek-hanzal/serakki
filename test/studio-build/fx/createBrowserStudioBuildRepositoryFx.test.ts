@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -26,8 +27,7 @@ describe("browser Studio Build preparation", () => {
 					yield* fs.makeDirectory(path.join(root, resource.type), {
 						recursive: true,
 					});
-					const extension =
-						resource.type === "artwork" || resource.type === "image" ? "avif" : "ogg";
+					const extension = readResourceExtensionFn(resource.type, resource.uid);
 					yield* fs.writeFile(
 						path.join(root, resource.type, `${resource.uid}.${extension}`),
 						new Uint8Array(resource.size),

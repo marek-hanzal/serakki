@@ -23,7 +23,7 @@ acknowledgement owners remain unchanged.
 | [`readCurrentGameForEntryFx`](fx/readCurrentGameForEntryFx.ts) | Native welcome and acquisition share the exact current-resource usability admission before reuse or leave. |
 | [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; route preparation uses this decision before publishing welcome. |
 | [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
-| [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
+| [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions, Artwork and prepared Material bodies. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent prepared Worker session and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Three.js Boards, ordinary Item details/jobs, default cursors and visible control hints. |
 | [`usePracticeBoardController`](ui/usePracticeBoardController.ts), [`frameTutorialBoardFx`](fx/frameTutorialBoardFx.ts) | Exact ready practice canvas lifetime, one-shot camera framing and scoped native listeners. |
@@ -60,6 +60,11 @@ authorizes deletion.
   installed singleton or save writer. Page change, practice reset and actual welcome departure retire
   those practice scopes; accepted entry may retain them inert until the prepared destination commits. Portal destinations share one practice Runtime, preserving
   their actual state while travelling.
+- **Value:** practice uses ordinary flat prepared AVIF/f16 resources. Its generated
+  placement data is held by `TutorialMaterialBakes` and included in `TutorialConfig`.
+  Artwork changes require rebaking with `artwork-material/bakeArtworkMaterialFx`;
+  the bundled-media proof loads masks and checks their padded dimensions.
+  Entry and application packaging do not generate pixels.
 - **Type:** canonical `GameConfigSchema.Type`, `ItemSchema.Type` and
   `StartSchema.Type` check authored practice literals. Runtime parsing is not their
   type admission boundary.

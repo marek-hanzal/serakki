@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -35,7 +36,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
-				path: `${source}/${type}/${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`,
+				path: `${source}/${type}/${uid}.${readResourceExtensionFn(type, uid)}`,
 				type,
 			})),
 		}),

@@ -1,4 +1,6 @@
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { Effect } from "effect";
 import { useState } from "react";
 
 import { ProjectIdDialogForm } from "~/project-authoring/ui/ProjectIdDialogForm";
@@ -17,7 +19,10 @@ export const ProjectCreateDialog = ({
 	onCancelFn,
 	onCreateFn,
 }: ProjectCreateDialogProps) => {
-	const [initialProjectId] = useState(() => `project-${createId()}`);
+	const [initialProjectId] = useState(
+		() =>
+			`project-${RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx))}`,
+	);
 	return (
 		<ProjectIdDialogForm
 			error={error}

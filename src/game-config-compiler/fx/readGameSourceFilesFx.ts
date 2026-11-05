@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect, FileSystem, Path } from "effect";
 
 import { collectSourceFilesFx } from "~/game-config-source/fx/collectSourceFilesFx";
@@ -51,7 +52,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 		path: path.join(
 			files.root,
 			resource.type,
-			`${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
+			`${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
 		),
 	}));
 	const bodies = resources.flatMap((resource) =>

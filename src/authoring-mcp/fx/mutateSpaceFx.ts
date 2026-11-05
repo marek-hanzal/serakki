@@ -3,7 +3,7 @@ import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 
@@ -169,7 +169,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 			),
 		);
 	const spaces = project.config.spaces ?? [];
-	const uid = change.type === "create" ? createId() : change.input.spaceUid;
+	const uid = change.type === "create" ? yield* yield* RuntimeIdentityFx : change.input.spaceUid;
 	const previous = spaces.find((space) => space.uid === uid);
 	if (change.type === "create" && previous !== undefined)
 		return yield* Effect.fail(new Error(`Space UID ${uid} already exists; retry creation.`));

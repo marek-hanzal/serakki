@@ -59,6 +59,8 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 		);
 		for (const usage of readGameResourceUsagesFn(config)) {
 			if (usage.optional === true) continue;
+			// Material Save owns its generated resource after admitting the authored input references.
+			if (usage.resourceType === "material") continue;
 			const changed = match(usage)
 				.with(
 					{

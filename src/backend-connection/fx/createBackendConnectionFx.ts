@@ -4,12 +4,13 @@ import { Deferred, Effect, Fiber } from "effect";
 import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 /** Host composition selects native client ownership independently from the optional local event channel. */
 export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
 	baseUrl,
 	localClient,
-	clientId = crypto.randomUUID(),
+	clientId: providedClientId,
 	fetchFn = fetch,
 	bindClientFn,
 	localEvents = false,
@@ -21,6 +22,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	readonly bindClientFn?: (clientId: string) => Promise<void>;
 	readonly localEvents?: boolean;
 }) {
+	const clientId = providedClientId ?? (yield* yield* RuntimeIdentityFx);
 	const eventReady = yield* Deferred.make<void, unknown>();
 	const listeners = new Set<() => void>();
 	const eventListeners = new Set<(event: BackendEventSchema.Type) => void>();

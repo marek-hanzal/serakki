@@ -6,11 +6,13 @@ const isSameMaterialFn = (left: ArtworkMaterial, right: ArtworkMaterial) => {
 	// Definitions are immutable within the admitted Game snapshot; resource capabilities retain their exact version.
 	return (
 		left.definition === right.definition &&
+		left.surface === right.surface &&
+		left.shadow === right.shadow &&
+		left.occlusion === right.occlusion &&
+		left.bloom === right.bloom &&
+		left.glowBloom === right.glowBloom &&
 		left.albedo === right.albedo &&
 		left.normal === right.normal &&
-		left.roughness === right.roughness &&
-		left.metallic === right.metallic &&
-		left.specular === right.specular &&
 		left.emissive === right.emissive &&
 		left.glow === right.glow
 	);

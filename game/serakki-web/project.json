@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793577461108,
+	"revision": 1793887265941,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -24,32 +24,110 @@
 			{
 				"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88",
 				"title": "Scissors",
-				"artworkUid": "n172xrdxlfrmymkk11enf7by"
+				"artworkUid": "n172xrdxlfrmymkk11enf7by",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.02734375,
+						"top": 0.02734375,
+						"right": 0.970703125,
+						"bottom": 0.966796875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663",
 				"title": "Loose Ash",
-				"artworkUid": "ash"
+				"artworkUid": "ash",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.04296875,
+						"top": 0.220703125,
+						"right": 0.9609375,
+						"bottom": 0.81640625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
 				"title": "Treasure Chest T2",
-				"artworkUid": "mufs149m7ychjiwi093hqctp"
+				"artworkUid": "mufs149m7ychjiwi093hqctp",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.080078125,
+						"top": 0.1015625,
+						"right": 0.9296875,
+						"bottom": 0.912109375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec",
 				"title": "Lantern",
-				"artworkUid": "yj9xjziaun0eh1pkgszvjram"
+				"artworkUid": "yj9xjziaun0eh1pkgszvjram",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.216796875,
+						"top": 0.025390625,
+						"right": 0.79296875,
+						"bottom": 0.978515625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "10623064-127d-478a-a3d8-a281fbc3627c",
 				"title": "Bristles",
-				"artworkUid": "bristles"
+				"artworkUid": "bristles",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.06640625,
+						"top": 0.09375,
+						"right": 0.935546875,
+						"bottom": 0.91015625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0",
 				"title": "Brush",
-				"artworkUid": "brush"
+				"artworkUid": "brush",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0703125,
+						"top": 0.111328125,
+						"right": 0.943359375,
+						"bottom": 0.890625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4",
@@ -68,12 +146,42 @@
 						"intensity": 0,
 						"radius": 0.2
 					}
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.03515625,
+						"top": 0.044921875,
+						"right": 0.97265625,
+						"bottom": 0.853515625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					},
+					"bloom": {
+						"width": 180,
+						"height": 180
+					}
 				}
 			},
 			{
 				"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
 				"title": "Paper",
-				"artworkUid": "paper"
+				"artworkUid": "paper",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.05078125,
+						"top": 0.103515625,
+						"right": 0.947265625,
+						"bottom": 0.869140625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e",
@@ -83,102 +191,362 @@
 					"artworkUid": "afx76lan1ku1uq9bpez9ha1r",
 					"strength": 1,
 					"influence": 0.6
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.16015625,
+						"top": 0.056640625,
+						"right": 0.859375,
+						"bottom": 0.9453125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
 				}
 			},
 			{
 				"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda",
 				"title": "Campfire",
-				"artworkUid": "campfire"
+				"artworkUid": "campfire",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.03515625,
+						"top": 0.150390625,
+						"right": 0.970703125,
+						"bottom": 0.904296875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315",
 				"title": "Shorn Sheep",
-				"artworkUid": "vtuybvgkyxlfbgo7w6otxhe9"
+				"artworkUid": "vtuybvgkyxlfbgo7w6otxhe9",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.126953125,
+						"top": 0.09375,
+						"right": 0.9296875,
+						"bottom": 0.953125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d",
 				"title": "Wool",
-				"artworkUid": "jpny4oznvr197ywj959zoufe"
+				"artworkUid": "jpny4oznvr197ywj959zoufe",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.130859375,
+						"top": 0.126953125,
+						"right": 0.865234375,
+						"bottom": 0.861328125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca",
 				"title": "Bed With Teddy Bear",
-				"artworkUid": "vbda6m9wc6pgs4jql26wwd2r"
+				"artworkUid": "vbda6m9wc6pgs4jql26wwd2r",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.060546875,
+						"top": 0.0390625,
+						"right": 0.95703125,
+						"bottom": 0.927734375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b0899056-8d46-4758-a369-d2d540204d92",
 				"title": "Cotton Fabric",
-				"artworkUid": "cotton-fabric"
+				"artworkUid": "cotton-fabric",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.021484375,
+						"top": 0.076171875,
+						"right": 0.984375,
+						"bottom": 0.935546875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "d8d68271-c41c-4f51-9f40-b4c378296700",
 				"title": "Carpenter",
-				"artworkUid": "iba83i07gzmwm0f2bow4tqj5"
+				"artworkUid": "iba83i07gzmwm0f2bow4tqj5",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.033203125,
+						"top": 0.05859375,
+						"right": 0.962890625,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
 				"title": "Magic Textile Workshop",
-				"artworkUid": "yzx6kstg9vxurmf7hi0xqobe"
+				"artworkUid": "yzx6kstg9vxurmf7hi0xqobe",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.017578125,
+						"top": 0.0078125,
+						"right": 0.98046875,
+						"bottom": 0.931640625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e",
 				"title": "Blueprint",
-				"artworkUid": "vzrehnyp64dwd27b34o44h79"
+				"artworkUid": "vzrehnyp64dwd27b34o44h79",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0625,
+						"top": 0.07421875,
+						"right": 0.94140625,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "f911bddd-593c-488f-b6c7-374b8b566869",
 				"title": "Dirty Brush",
-				"artworkUid": "dirty-brush"
+				"artworkUid": "dirty-brush",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.048828125,
+						"top": 0.109375,
+						"right": 0.953125,
+						"bottom": 0.931640625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90",
 				"title": "Dirty Scissors",
-				"artworkUid": "dirty-scissors"
+				"artworkUid": "dirty-scissors",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.02734375,
+						"top": 0.02734375,
+						"right": 0.970703125,
+						"bottom": 0.96875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad",
 				"title": "Grain Field",
-				"artworkUid": "ace6be400e7c412eb9bb1043"
+				"artworkUid": "ace6be400e7c412eb9bb1043",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.048828125,
+						"top": 0.072265625,
+						"right": 0.953125,
+						"bottom": 0.8828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "18387adc-0778-4516-81f3-b4c4f829841b",
 				"title": "Windmill",
-				"artworkUid": "fcc33a003a2744e4877ebdde"
+				"artworkUid": "fcc33a003a2744e4877ebdde",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.12109375,
+						"top": 0.015625,
+						"right": 0.857421875,
+						"bottom": 0.97265625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "0ae19945-be05-41a0-9afe-bce1a045846d",
 				"title": "Bakery",
-				"artworkUid": "3310e956edbc4f6c87c7ad78"
+				"artworkUid": "3310e956edbc4f6c87c7ad78",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0234375,
+						"top": 0.015625,
+						"right": 0.98046875,
+						"bottom": 0.97265625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d",
 				"title": "Bread Basket",
-				"artworkUid": "0bc876479331409380708f51"
+				"artworkUid": "0bc876479331409380708f51",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.03125,
+						"top": 0.064453125,
+						"right": 0.97265625,
+						"bottom": 0.923828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1",
 				"title": "Wood",
-				"artworkUid": "wood"
+				"artworkUid": "wood",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.078125,
+						"top": 0.11328125,
+						"right": 0.927734375,
+						"bottom": 0.859375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "06174807-62ef-4060-824a-e7dcef9dd32f",
 				"title": "Workshop",
-				"artworkUid": "workshop"
+				"artworkUid": "workshop",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.009765625,
+						"top": 0.033203125,
+						"right": 0.994140625,
+						"bottom": 0.96484375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f",
 				"title": "Embers",
-				"artworkUid": "embers"
+				"artworkUid": "embers",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.03515625,
+						"top": 0.126953125,
+						"right": 0.97265625,
+						"bottom": 0.853515625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "803ad930-e3da-4f6b-9777-d010428315af",
 				"title": "Empty Bucket",
-				"artworkUid": "empty-bucket"
+				"artworkUid": "empty-bucket",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.171875,
+						"top": 0.0703125,
+						"right": 0.8046875,
+						"bottom": 0.8984375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1496c58e-c5fb-414c-a047-204df0ef93df",
 				"title": "Empty Well",
-				"artworkUid": "empty-well"
+				"artworkUid": "empty-well",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.1328125,
+						"top": 0.00390625,
+						"right": 0.873046875,
+						"bottom": 0.990234375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383",
@@ -200,57 +568,200 @@
 				"specular": {
 					"factor": 1,
 					"artworkUid": "e9gz9fj06279x1hibew85xc6"
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.02734375,
+						"top": 0.0234375,
+						"right": 0.9765625,
+						"bottom": 0.97265625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
 				}
 			},
 			{
 				"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f",
 				"title": "Key T2",
-				"artworkUid": "uu6isy4hlz9jz9e4062q0jkv"
+				"artworkUid": "uu6isy4hlz9jz9e4062q0jkv",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.044921875,
+						"top": 0.060546875,
+						"right": 0.97265625,
+						"bottom": 0.912109375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6",
 				"title": "Fawn",
-				"artworkUid": "fawn"
+				"artworkUid": "fawn",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.14453125,
+						"top": 0.01171875,
+						"right": 0.818359375,
+						"bottom": 0.9921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c",
 				"title": "Firewood",
-				"artworkUid": "firewood"
+				"artworkUid": "firewood",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.087890625,
+						"top": 0.146484375,
+						"right": 0.9375,
+						"bottom": 0.869140625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0",
 				"title": "Flint And Steel",
-				"artworkUid": "flint-and-steel"
+				"artworkUid": "flint-and-steel",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0859375,
+						"top": 0.080078125,
+						"right": 0.931640625,
+						"bottom": 0.923828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "19a50627-e008-4ebe-9f91-375d270ef04e",
 				"title": "Sheep",
-				"artworkUid": "ygse9kz3jsph51dbw7m8lgz1"
+				"artworkUid": "ygse9kz3jsph51dbw7m8lgz1",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.08984375,
+						"top": 0.072265625,
+						"right": 0.9296875,
+						"bottom": 0.951171875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1da40bdb-4451-498e-b670-9e0710e94f37",
 				"title": "Forest Portal",
-				"artworkUid": "uxaz9eg7nvckhiyqmwbip29g"
+				"artworkUid": "uxaz9eg7nvckhiyqmwbip29g",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.072265625,
+						"top": 0.03125,
+						"right": 0.953125,
+						"bottom": 0.986328125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "cd4f9d84-d506-40e0-adab-dd114116124c",
 				"title": "Wood T1",
-				"artworkUid": "hzgy418nxmqmapwtgw8yfit9"
+				"artworkUid": "hzgy418nxmqmapwtgw8yfit9",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.078125,
+						"top": 0.11328125,
+						"right": 0.927734375,
+						"bottom": 0.859375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "ab321d24-a103-4518-854c-f8d4e77a6998",
 				"title": "Teddy Bear",
-				"artworkUid": "teddy-bear"
+				"artworkUid": "teddy-bear",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.029296875,
+						"top": 0.015625,
+						"right": 0.978515625,
+						"bottom": 0.974609375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3",
 				"title": "Healing Kit",
-				"artworkUid": "healing-kit"
+				"artworkUid": "healing-kit",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.041015625,
+						"top": 0.009765625,
+						"right": 0.962890625,
+						"bottom": 0.970703125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2cfab83f-b446-4527-a950-85237fafd287",
 				"title": "Blueprint",
-				"artworkUid": "blueprint"
+				"artworkUid": "blueprint",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0625,
+						"top": 0.07421875,
+						"right": 0.94140625,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5bfe7461-9871-432e-9900-68276f8458c8",
@@ -260,62 +771,218 @@
 					"artworkUid": "yiltyup66u2gkv11buna505a",
 					"strength": 1,
 					"influence": 0.6
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.056640625,
+						"top": 0.10546875,
+						"right": 0.947265625,
+						"bottom": 0.9140625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
 				}
 			},
 			{
 				"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042",
 				"title": "Wick",
-				"artworkUid": "h2wm2og3o31bsbj1khaltu8m"
+				"artworkUid": "h2wm2og3o31bsbj1khaltu8m",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.09765625,
+						"top": 0.044921875,
+						"right": 0.912109375,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860",
 				"title": "Needle",
-				"artworkUid": "p6na0jakj6ly5t8n8q8k8lyj"
+				"artworkUid": "p6na0jakj6ly5t8n8q8k8lyj",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.068359375,
+						"top": 0.01953125,
+						"right": 0.966796875,
+						"bottom": 0.98046875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8",
 				"title": "Key T1",
-				"artworkUid": "hp8y6dd1q3x354a9ful2as58"
+				"artworkUid": "hp8y6dd1q3x354a9ful2as58",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.052734375,
+						"top": 0.0625,
+						"right": 0.962890625,
+						"bottom": 0.90625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "628e4418-fbd2-4b67-b144-f42278181464",
 				"title": "Haunted Castle",
-				"artworkUid": "svdp9jh1bebxypwt1zty9447"
+				"artworkUid": "svdp9jh1bebxypwt1zty9447",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.06640625,
+						"top": 0.005859375,
+						"right": 0.935546875,
+						"bottom": 0.978515625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc",
 				"title": "Homeland Portal",
-				"artworkUid": "f6we97er19p92doqfom7j3ao"
+				"artworkUid": "f6we97er19p92doqfom7j3ao",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.029296875,
+						"top": 0.01953125,
+						"right": 0.98046875,
+						"bottom": 0.982421875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776",
 				"title": "Flint And Steel",
-				"artworkUid": "zv8rg1l94n9n07hg0v28qbmj"
+				"artworkUid": "zv8rg1l94n9n07hg0v28qbmj",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0859375,
+						"top": 0.080078125,
+						"right": 0.931640625,
+						"bottom": 0.923828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "35d4b707-9575-4751-a782-c34bfb852ffa",
 				"title": "Unlit Candle",
-				"artworkUid": "bbfzpz7fy46tmir2yy15da5q"
+				"artworkUid": "bbfzpz7fy46tmir2yy15da5q",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.13671875,
+						"top": 0.1875,
+						"right": 0.859375,
+						"bottom": 0.970703125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662",
 				"title": "Coin",
-				"artworkUid": "qourb40ah1634ub0w9xmicue"
+				"artworkUid": "qourb40ah1634ub0w9xmicue",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.095703125,
+						"top": 0.072265625,
+						"right": 0.900390625,
+						"bottom": 0.91015625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6",
 				"title": "Planks",
-				"artworkUid": "qud54xyf49cxjosjci8qos91"
+				"artworkUid": "qud54xyf49cxjosjci8qos91",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.03125,
+						"top": 0.095703125,
+						"right": 0.966796875,
+						"bottom": 0.904296875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744",
 				"title": "Lumber Camp",
-				"artworkUid": "lumber-camp"
+				"artworkUid": "lumber-camp",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.095703125,
+						"top": 0.048828125,
+						"right": 0.90625,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e",
 				"title": "Pillow With Coins",
-				"artworkUid": "qbjp1x12zhgfmvppb4syuatk"
+				"artworkUid": "qbjp1x12zhgfmvppb4syuatk",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.021484375,
+						"top": 0.13671875,
+						"right": 0.98828125,
+						"bottom": 0.85546875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964",
@@ -325,117 +992,416 @@
 					"artworkUid": "rwceqv57mq9nk8q4axygm0gu",
 					"strength": 1,
 					"influence": 0.6
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.076171875,
+						"top": 0.015625,
+						"right": 0.9375,
+						"bottom": 0.98046875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
 				}
 			},
 			{
 				"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104",
 				"title": "Medicine Jar",
-				"artworkUid": "medicine-jar"
+				"artworkUid": "medicine-jar",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.138671875,
+						"top": 0.033203125,
+						"right": 0.841796875,
+						"bottom": 0.923828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "84365088-ad47-4b23-ad87-2ded99fc4738",
 				"title": "Sewn Pillow With Coins",
-				"artworkUid": "cgstb9cjdhsexkntx84eo38o"
+				"artworkUid": "cgstb9cjdhsexkntx84eo38o",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.021484375,
+						"top": 0.13671875,
+						"right": 0.986328125,
+						"bottom": 0.857421875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7",
 				"title": "Beeswax",
-				"artworkUid": "z1pya02t17lubxl4q8uvdjca"
+				"artworkUid": "z1pya02t17lubxl4q8uvdjca",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.052734375,
+						"top": 0.134765625,
+						"right": 0.958984375,
+						"bottom": 0.85546875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb",
 				"title": "Beehive",
-				"artworkUid": "moawlkbazpdtbr6wbx2m9pn0"
+				"artworkUid": "moawlkbazpdtbr6wbx2m9pn0",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.107421875,
+						"top": 0.083984375,
+						"right": 0.89453125,
+						"bottom": 0.94921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82",
 				"title": "Beagle Puppy With Fawn",
-				"artworkUid": "puppy-with-fawn"
+				"artworkUid": "puppy-with-fawn",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.025390625,
+						"top": 0.033203125,
+						"right": 0.982421875,
+						"bottom": 0.91015625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2",
 				"title": "Beagle Puppy",
-				"artworkUid": "puppy"
+				"artworkUid": "puppy",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.1015625,
+						"top": 0.083984375,
+						"right": 0.916015625,
+						"bottom": 0.9140625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21",
 				"title": "Ghost",
-				"artworkUid": "ms4my3ojmzkbsr9e231z5vne"
+				"artworkUid": "ms4my3ojmzkbsr9e231z5vne",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.16015625,
+						"top": 0.099609375,
+						"right": 0.89453125,
+						"bottom": 0.8984375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "86bb0192-3012-41be-b184-212ac6701936",
 				"title": "Empty Bed T1",
-				"artworkUid": "n07vraiq1xtud698apyawsd0"
+				"artworkUid": "n07vraiq1xtud698apyawsd0",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0625,
+						"top": 0.041015625,
+						"right": 0.94921875,
+						"bottom": 0.921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e",
 				"title": "Yarn",
-				"artworkUid": "lve385wg0a74ayd5278jlwre"
+				"artworkUid": "lve385wg0a74ayd5278jlwre",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.11328125,
+						"top": 0.109375,
+						"right": 0.884765625,
+						"bottom": 0.900390625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "0da95898-bccd-4f75-8420-47a19b1f577a",
 				"title": "Haunted Empty Bed T1",
-				"artworkUid": "i11pavk7k0sccgnwb0bup23f"
+				"artworkUid": "i11pavk7k0sccgnwb0bup23f",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.060546875,
+						"top": 0.041015625,
+						"right": 0.953125,
+						"bottom": 0.92578125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc",
 				"title": "Toy Sheep",
-				"artworkUid": "byr9fvv3uqe1krtmca94sgsw"
+				"artworkUid": "byr9fvv3uqe1krtmca94sgsw",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.126953125,
+						"top": 0.025390625,
+						"right": 0.873046875,
+						"bottom": 0.947265625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "6b08925c-4692-4aa6-b576-086d7f826be8",
 				"title": "Scissors",
-				"artworkUid": "scissors"
+				"artworkUid": "scissors",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.02734375,
+						"top": 0.02734375,
+						"right": 0.970703125,
+						"bottom": 0.966796875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "593fd902-0831-4191-b440-77927f6317bb",
 				"title": "Wool Cloth",
-				"artworkUid": "z6sn7h8jwpww0njb3jzcc0id"
+				"artworkUid": "z6sn7h8jwpww0njb3jzcc0id",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.060546875,
+						"top": 0.078125,
+						"right": 0.962890625,
+						"bottom": 0.92578125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a",
 				"title": "Stonemason Camp",
-				"artworkUid": "stonemason-camp"
+				"artworkUid": "stonemason-camp",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.06640625,
+						"top": 0.041015625,
+						"right": 0.931640625,
+						"bottom": 0.9140625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017",
 				"title": "Stone",
-				"artworkUid": "stone"
+				"artworkUid": "stone",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.12109375,
+						"top": 0.15625,
+						"right": 0.880859375,
+						"bottom": 0.849609375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a",
 				"title": "Beagle Puppy Tearing Pillow With Coins",
-				"artworkUid": "eh7x6l2z4jpc43wzxig4zsc0"
+				"artworkUid": "eh7x6l2z4jpc43wzxig4zsc0",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0546875,
+						"top": 0.0234375,
+						"right": 0.955078125,
+						"bottom": 0.96484375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f",
 				"title": "Empty Lantern",
-				"artworkUid": "y7mpu8iblvzb8ybvc6u5ljqb"
+				"artworkUid": "y7mpu8iblvzb8ybvc6u5ljqb",
+				"baked": {
+					"alphaBounds": {
+						"left": 0,
+						"top": 0,
+						"right": 1,
+						"bottom": 0.9765625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240",
 				"title": "Trimmed Dirty Brush",
-				"artworkUid": "trimmed-dirty-brush"
+				"artworkUid": "trimmed-dirty-brush",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.04296875,
+						"top": 0.109375,
+						"right": 0.966796875,
+						"bottom": 0.8359375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
 				"title": "Weaver",
-				"artworkUid": "tk77kp9805k5qpy3ndx3e4n0"
+				"artworkUid": "tk77kp9805k5qpy3ndx3e4n0",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.029296875,
+						"top": 0.046875,
+						"right": 0.974609375,
+						"bottom": 0.94921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "a193835e-1d8a-4870-a426-99f2ff03034d",
 				"title": "Water Bucket",
-				"artworkUid": "water-bucket"
+				"artworkUid": "water-bucket",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.169921875,
+						"top": 0.0703125,
+						"right": 0.806640625,
+						"bottom": 0.90234375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631",
 				"title": "Empty Well With Water Bucket",
-				"artworkUid": "well-with-water-bucket"
+				"artworkUid": "well-with-water-bucket",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.1328125,
+						"top": 0.0078125,
+						"right": 0.873046875,
+						"bottom": 0.98828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd",
 				"title": "Teddy Bear",
-				"artworkUid": "rq4w315fmv5fypqls9r7pwkg"
+				"artworkUid": "rq4w315fmv5fypqls9r7pwkg",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.029296875,
+						"top": 0.015625,
+						"right": 0.978515625,
+						"bottom": 0.974609375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0",
@@ -454,22 +1420,78 @@
 						"intensity": 0,
 						"radius": 0.2
 					}
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.142578125,
+						"top": 0.029296875,
+						"right": 0.857421875,
+						"bottom": 0.970703125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					},
+					"bloom": {
+						"width": 180,
+						"height": 180
+					}
 				}
 			},
 			{
 				"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f",
 				"title": "Cotton Wool",
-				"artworkUid": "fhhxmuy75p5rikp1cnagmpgv"
+				"artworkUid": "fhhxmuy75p5rikp1cnagmpgv",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0546875,
+						"top": 0.109375,
+						"right": 0.955078125,
+						"bottom": 0.8828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6",
 				"title": "Pillow",
-				"artworkUid": "ztbonhywedoqgmicl8cs9s17"
+				"artworkUid": "ztbonhywedoqgmicl8cs9s17",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.087890625,
+						"top": 0.185546875,
+						"right": 0.912109375,
+						"bottom": 0.783203125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "95406043-3e58-4022-a170-741b903c8259",
 				"title": "Haunted Bed With Teddy Bear",
-				"artworkUid": "snboherwjymr0kl3jgelidmc"
+				"artworkUid": "snboherwjymr0kl3jgelidmc",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.02734375,
+						"top": 0.03515625,
+						"right": 0.98046875,
+						"bottom": 0.970703125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2fe612b4-9510-4892-839c-406d953982f8",
@@ -491,112 +1513,398 @@
 				"specular": {
 					"factor": 1,
 					"artworkUid": "znr1q4zzt8hgdedfhicl0o2u"
+				},
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0390625,
+						"top": 0.0703125,
+						"right": 0.9609375,
+						"bottom": 0.90625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
 				}
 			},
 			{
 				"uid": "4112a66e-84e4-447c-83d7-4cebf103275f",
 				"title": "Ore Mountains",
-				"artworkUid": "jbbm2nd9hi3zeahysc81f72i"
+				"artworkUid": "jbbm2nd9hi3zeahysc81f72i",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.01953125,
+						"top": 0.087890625,
+						"right": 0.990234375,
+						"bottom": 0.927734375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0",
 				"title": "Village",
-				"artworkUid": "boxn93r2kzct7bxmn8hxvdie"
+				"artworkUid": "boxn93r2kzct7bxmn8hxvdie",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0390625,
+						"top": 0.06640625,
+						"right": 0.962890625,
+						"bottom": 0.927734375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6",
 				"title": "Stepan Schlik",
-				"artworkUid": "v5acqyshuhvqwuho9ikve4ce"
+				"artworkUid": "v5acqyshuhvqwuho9ikve4ce",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.224609375,
+						"top": 0.01953125,
+						"right": 0.75,
+						"bottom": 0.984375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe",
 				"title": "Joachimsthal",
-				"artworkUid": "g0wqss8ch53xqgeutim3lvo1"
+				"artworkUid": "g0wqss8ch53xqgeutim3lvo1",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.033203125,
+						"top": 0.060546875,
+						"right": 0.96875,
+						"bottom": 0.94921875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75",
 				"title": "Joachimsthal Silver Boom",
-				"artworkUid": "j0r7o5jema70ymwl1wj284dj"
+				"artworkUid": "j0r7o5jema70ymwl1wj284dj",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.099609375,
+						"top": 0.140625,
+						"right": 0.919921875,
+						"bottom": 0.87890625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b",
 				"title": "Silver Ore",
-				"artworkUid": "u9nbrqrqnsw0i99beydpe39w"
+				"artworkUid": "u9nbrqrqnsw0i99beydpe39w",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.10546875,
+						"top": 0.091796875,
+						"right": 0.9375,
+						"bottom": 0.931640625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "060a267f-7e60-4800-abec-af7cd42dbad3",
 				"title": "Silver Ingot",
-				"artworkUid": "memstuexeivvkg7u7fx0psx3"
+				"artworkUid": "memstuexeivvkg7u7fx0psx3",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.025390625,
+						"top": 0.1640625,
+						"right": 0.990234375,
+						"bottom": 0.90234375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "e453da27-b899-4501-8087-9d891cb0657d",
 				"title": "Mint Foundations",
-				"artworkUid": "gluef406715ihw7ejj0s0zgs"
+				"artworkUid": "gluef406715ihw7ejj0s0zgs",
+				"baked": {
+					"alphaBounds": {
+						"left": 0,
+						"top": 0.375,
+						"right": 1,
+						"bottom": 0.91796875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b549cec8-d394-484b-af06-ebf00281bac9",
 				"title": "Mint Timber Frame",
-				"artworkUid": "qv9jbu8aoojvi5w46bh7oxrc"
+				"artworkUid": "qv9jbu8aoojvi5w46bh7oxrc",
+				"baked": {
+					"alphaBounds": {
+						"left": 0,
+						"top": 0.107421875,
+						"right": 1,
+						"bottom": 0.91796875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903",
 				"title": "Mint",
-				"artworkUid": "cf37tnj121srbe0yblke8n3p"
+				"artworkUid": "cf37tnj121srbe0yblke8n3p",
+				"baked": {
+					"alphaBounds": {
+						"left": 0,
+						"top": 0.068359375,
+						"right": 1,
+						"bottom": 0.916015625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2d0ead49-8d7d-4385-9885-964287da5838",
 				"title": "Joachimsthaler",
-				"artworkUid": "ejg70o0irgtprn9r6eb2hta2"
+				"artworkUid": "ejg70o0irgtprn9r6eb2hta2",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.046875,
+						"top": 0.03125,
+						"right": 0.96875,
+						"bottom": 0.958984375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "2d87bdc1-74a0-407c-a333-dc158469015a",
 				"title": "Shipyard",
-				"artworkUid": "s3jo0dmngtj7p0aa92gxvi9x"
+				"artworkUid": "s3jo0dmngtj7p0aa92gxvi9x",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.021484375,
+						"top": 0.072265625,
+						"right": 0.994140625,
+						"bottom": 0.916015625
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "a7b65318-da85-41af-b45b-a6c460698230",
 				"title": "Merchant Ship",
-				"artworkUid": "uwvuwzjxeorpf451k51di1ta"
+				"artworkUid": "uwvuwzjxeorpf451k51di1ta",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.013671875,
+						"top": 0,
+						"right": 0.98828125,
+						"bottom": 0.98828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "6f56ea81-920d-4253-a357-f0b932d34650",
 				"title": "Loaded Merchant Ship",
-				"artworkUid": "zs1krv3qowzgxv1oubb56zzg"
+				"artworkUid": "zs1krv3qowzgxv1oubb56zzg",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.013671875,
+						"top": 0,
+						"right": 0.98828125,
+						"bottom": 0.98828125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
 				"title": "Atlantic Ocean",
-				"artworkUid": "rzzs65vcuea6a6avvg70zcms"
+				"artworkUid": "rzzs65vcuea6a6avvg70zcms",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.009765625,
+						"top": 0.166015625,
+						"right": 0.990234375,
+						"bottom": 0.849609375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "347d27bd-c356-4b90-a148-2e94237e4557",
 				"title": "American Harbor",
-				"artworkUid": "ml8zycsp67nt81mjbyj20zs9"
+				"artworkUid": "ml8zycsp67nt81mjbyj20zs9",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.013671875,
+						"top": 0.072265625,
+						"right": 0.990234375,
+						"bottom": 0.93359375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1",
 				"title": "Dollar Banknote",
-				"artworkUid": "l2lei23n4dkig2ymp4evbek1"
+				"artworkUid": "l2lei23n4dkig2ymp4evbek1",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0234375,
+						"top": 0.271484375,
+						"right": 0.986328125,
+						"bottom": 0.7109375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202",
 				"title": "Jáchymov",
-				"artworkUid": "tw5rwmevv32sfzjfa7lstr9x"
+				"artworkUid": "tw5rwmevv32sfzjfa7lstr9x",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.1015625,
+						"top": 0.158203125,
+						"right": 0.90234375,
+						"bottom": 0.888671875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc",
 				"title": "Quiet Foothills",
-				"artworkUid": "vqlw6dfzn8qpse8sk7jrb2ea"
+				"artworkUid": "vqlw6dfzn8qpse8sk7jrb2ea",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.017578125,
+						"top": 0.314453125,
+						"right": 0.9921875,
+						"bottom": 0.779296875
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234",
 				"title": "Distant Ridge",
-				"artworkUid": "tlx9lgap3bqbytpi7mmdzjcb"
+				"artworkUid": "tlx9lgap3bqbytpi7mmdzjcb",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.0546875,
+						"top": 0.388671875,
+						"right": 0.94921875,
+						"bottom": 0.705078125
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			},
 			{
 				"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0",
 				"title": "Meadow Patch",
-				"artworkUid": "pu5fk33onxtuwznfz0659tmt"
+				"artworkUid": "pu5fk33onxtuwznfz0659tmt",
+				"baked": {
+					"alphaBounds": {
+						"left": 0.05078125,
+						"top": 0.296875,
+						"right": 0.953125,
+						"bottom": 0.693359375
+					},
+					"mask": {
+						"width": 512,
+						"height": 512,
+						"padding": 62
+					}
+				}
 			}
 		],
 		"atmospheres": [
@@ -7499,969 +8807,1989 @@
 	},
 	"resources": [
 		{
-			"uid": "0bc876479331409380708f51",
-			"type": "artwork",
-			"title": "Bread Basket"
-		},
-		{
-			"uid": "17e1939451e24bb9af347a78",
-			"type": "artwork",
-			"title": "world-architect"
-		},
-		{
-			"uid": "2a1c7450664d4465ac60ac0f",
-			"type": "artwork",
-			"title": "world-treasure-chest"
-		},
-		{
-			"uid": "3310e956edbc4f6c87c7ad78",
-			"type": "artwork",
-			"title": "Bakery"
-		},
-		{
-			"uid": "3fde17f645b9404e917d5cfb",
-			"type": "artwork",
-			"title": "world-leprechaun"
-		},
-		{
-			"uid": "5706b2ac743546dbafe9cf22",
-			"type": "artwork",
-			"title": "world-haunted-castle"
-		},
-		{
-			"uid": "ace6be400e7c412eb9bb1043",
-			"type": "artwork",
-			"title": "Grain Field"
-		},
-		{
-			"uid": "acm3g6wxh3r03zlpd0mq0p2q",
-			"type": "artwork",
-			"title": "world-lantern"
-		},
-		{
-			"uid": "afx76lan1ku1uq9bpez9ha1r",
-			"type": "artwork",
-			"title": "Fire Normal Generated"
-		},
-		{
-			"uid": "ahcsqu279arh3syunq8j8w4f",
-			"type": "artwork",
-			"title": "Campfire Normal Generated"
-		},
-		{
-			"uid": "amzm63anpq97sy93zwla8bpt",
-			"type": "artwork",
-			"title": "world-bear-chased-by-bees"
-		},
-		{
-			"uid": "apkai01c677b0y8mq57avdaw",
-			"type": "music",
-			"title": "The Tavern At The Crossroads 2"
-		},
-		{
-			"uid": "ash",
-			"type": "artwork",
-			"title": "Loose Ash"
-		},
-		{
-			"uid": "auvvtiop2y0rfkfi799ss4tw",
-			"type": "artwork",
-			"title": "world-pig"
-		},
-		{
-			"uid": "azn2zib34r0azmlhlugx1ir7",
-			"type": "artwork",
-			"title": "Candle Normal Generated"
-		},
-		{
-			"uid": "b672rs5zmz50cvosi6o7uqzl",
-			"type": "artwork",
-			"title": "world-jack-o-lantern"
-		},
-		{
-			"uid": "b7ug0znyqhbyvfjm2jw817f8",
-			"type": "artwork",
-			"title": "world-magic-forge"
-		},
-		{
-			"uid": "b8317e316f3a4bf4862b881f",
-			"type": "artwork",
-			"title": "world-clay-deposit"
-		},
-		{
-			"uid": "bbfzpz7fy46tmir2yy15da5q",
-			"type": "artwork",
-			"title": "Unlit Candle"
-		},
-		{
-			"uid": "bgkte6eqibc68ahikvls1x99",
-			"type": "artwork",
-			"title": "Rock Normal Generated"
-		},
-		{
-			"uid": "bj6emix0b07pjmopat3e4a1u",
-			"type": "artwork",
-			"title": "Trade Portal"
-		},
-		{
-			"uid": "bjgse9nm09glj0ed5lei8j4s",
-			"type": "artwork",
-			"title": "Rock Roughness Generated"
-		},
-		{
-			"uid": "blueprint",
-			"type": "artwork",
-			"title": "Blueprint"
-		},
-		{
-			"uid": "boxn93r2kzct7bxmn8hxvdie",
-			"type": "artwork",
-			"title": "Village"
-		},
-		{
-			"uid": "bqixkjn33y2fhapcr7oe9krz",
-			"type": "image",
-			"title": "mobile-gameplay-preview"
-		},
-		{
-			"uid": "bqszid0gqi6eibro4rxbjp3l",
-			"type": "artwork",
-			"title": "world-goose"
-		},
-		{
-			"uid": "bristles",
-			"type": "artwork",
-			"title": "Bristles"
-		},
-		{
-			"uid": "brush",
-			"type": "artwork",
-			"title": "Brush"
-		},
-		{
-			"uid": "burning-campfire",
-			"type": "artwork",
-			"title": "Burning Campfire"
-		},
-		{
-			"uid": "byr9fvv3uqe1krtmca94sgsw",
-			"type": "artwork",
-			"title": "Toy Sheep"
-		},
-		{
-			"uid": "c4q0a0yvc8t1xnvfaqfaom7i",
-			"type": "artwork",
-			"title": "world-industrial-portal"
-		},
-		{
-			"uid": "c76aeaa882d54ce49a0f7481",
-			"type": "artwork",
-			"title": "world-coal-deposit"
-		},
-		{
-			"uid": "campfire",
-			"type": "artwork",
-			"title": "Campfire"
-		},
-		{
-			"uid": "cc0evfod91i8b8wqfq3r57dp",
-			"type": "image",
-			"title": "Website Gameplay Preview"
-		},
-		{
-			"uid": "ccb4888d221d4777a9f7ad62",
-			"type": "artwork",
-			"title": "world-stone-deposit"
-		},
-		{
-			"uid": "cf37tnj121srbe0yblke8n3p",
-			"type": "artwork",
-			"title": "Mint"
-		},
-		{
-			"uid": "cgstb9cjdhsexkntx84eo38o",
-			"type": "artwork",
-			"title": "Sewn Pillow With Coins"
-		},
-		{
-			"uid": "cotton-fabric",
-			"type": "artwork",
-			"title": "Cotton Fabric"
-		},
-		{
-			"uid": "d001yrjh513oop7wixaf4c52",
-			"type": "artwork",
-			"title": "Vegetable Farm"
-		},
-		{
-			"uid": "dirty-brush",
-			"type": "artwork",
-			"title": "Dirty Brush"
-		},
-		{
-			"uid": "dirty-scissors",
-			"type": "artwork",
-			"title": "Dirty Scissors"
-		},
-		{
-			"uid": "e3o19o4sgghh0oiqs2hng50i",
-			"type": "artwork",
-			"title": "world-workshop-portal"
-		},
-		{
-			"uid": "e9gz9fj06279x1hibew85xc6",
-			"type": "artwork",
-			"title": "Axe Specular Generated"
-		},
-		{
-			"uid": "ef1bb8117a4141a186f62ca5",
-			"type": "artwork",
-			"title": "world-sand-deposit"
-		},
-		{
-			"uid": "eh7x6l2z4jpc43wzxig4zsc0",
-			"type": "artwork",
-			"title": "Beagle Puppy Tearing Pillow With Coins"
-		},
-		{
-			"uid": "ejg70o0irgtprn9r6eb2hta2",
-			"type": "artwork",
-			"title": "Joachimsthaler"
-		},
-		{
-			"uid": "embers",
-			"type": "artwork",
-			"title": "Embers"
-		},
-		{
-			"uid": "empty-bucket",
-			"type": "artwork",
-			"title": "Empty Bucket"
-		},
-		{
-			"uid": "empty-well",
-			"type": "artwork",
-			"title": "Empty Well"
-		},
-		{
-			"uid": "f6we97er19p92doqfom7j3ao",
-			"type": "artwork",
-			"title": "Homeland Portal"
-		},
-		{
-			"uid": "f9rqzmuatuej5rs8px6vyjyt",
-			"type": "image",
-			"title": "social-preview"
-		},
-		{
-			"uid": "fa7ht9ovlu9pyy35wia7npvk",
-			"type": "artwork",
-			"title": "world-gem-mine"
-		},
-		{
-			"uid": "fawn",
-			"type": "artwork",
-			"title": "Fawn"
-		},
-		{
-			"uid": "fcc33a003a2744e4877ebdde",
-			"type": "artwork",
-			"title": "Windmill"
-		},
-		{
-			"uid": "fhhxmuy75p5rikp1cnagmpgv",
-			"type": "artwork",
-			"title": "Cotton Wool"
-		},
-		{
-			"uid": "firewood",
-			"type": "artwork",
-			"title": "Firewood"
-		},
-		{
-			"uid": "flame",
-			"type": "artwork",
-			"title": "Flame"
-		},
-		{
-			"uid": "flint-and-steel",
-			"type": "artwork",
-			"title": "Flint And Steel"
-		},
-		{
-			"uid": "g0wqss8ch53xqgeutim3lvo1",
-			"type": "artwork",
-			"title": "Joachimsthal"
-		},
-		{
-			"uid": "gkvdtd3ihxqm96a5qy9v1tyt",
-			"type": "artwork",
-			"title": "world-sheep"
-		},
-		{
-			"uid": "gluef406715ihw7ejj0s0zgs",
-			"type": "artwork",
-			"title": "Mint Foundations"
-		},
-		{
-			"uid": "h2wm2og3o31bsbj1khaltu8m",
-			"type": "artwork",
-			"title": "Wick"
-		},
-		{
-			"uid": "hblg6c0kfxdgee9sje6v18jd",
-			"type": "artwork",
-			"title": "world-homeland-portal"
-		},
-		{
-			"uid": "healing-kit",
-			"type": "artwork",
-			"title": "Healing Kit"
-		},
-		{
-			"uid": "hero-image",
-			"type": "image",
-			"title": "hero"
-		},
-		{
-			"uid": "hgpfnrpfnmc8cnzmrjkrbk9s",
-			"type": "artwork",
-			"title": "Vegetable Farm"
-		},
-		{
-			"uid": "house",
-			"type": "artwork",
-			"title": "House"
-		},
-		{
-			"uid": "hp8y6dd1q3x354a9ful2as58",
-			"type": "artwork",
-			"title": "Key T1"
-		},
-		{
-			"uid": "hzgy418nxmqmapwtgw8yfit9",
-			"type": "artwork",
-			"title": "Wood T1"
-		},
-		{
-			"uid": "i11pavk7k0sccgnwb0bup23f",
-			"type": "artwork",
-			"title": "Haunted Empty Bed T1"
-		},
-		{
-			"uid": "iba83i07gzmwm0f2bow4tqj5",
-			"type": "artwork",
-			"title": "Carpenter"
-		},
-		{
-			"uid": "il95imeuc8wxke70hp7svo3i",
-			"type": "artwork",
-			"title": "world-forest-portal"
-		},
-		{
-			"uid": "iw6jzk1kk4m9npr3xn8rxsbo",
-			"type": "artwork",
-			"title": "world-ghost"
-		},
-		{
-			"uid": "iwqckw906w8sowfq4c8bvr64",
-			"type": "artwork",
-			"title": "world-sunflowers"
-		},
-		{
-			"uid": "j0r7o5jema70ymwl1wj284dj",
-			"type": "artwork",
-			"title": "Joachimsthal Silver Boom"
-		},
-		{
-			"uid": "j3ywlmae16dntd8eorwe4hx0",
-			"type": "artwork",
-			"title": "world-puppy-with-fawn"
-		},
-		{
-			"uid": "j8sq5r8nw0o1phxxundp9zyt",
-			"type": "artwork",
-			"title": "world-unicorn"
-		},
-		{
-			"uid": "jbbm2nd9hi3zeahysc81f72i",
-			"type": "artwork",
-			"title": "Ore Mountains"
-		},
-		{
-			"uid": "jluxatxidyrx8d9ghvc6q4z2",
-			"type": "artwork",
-			"title": "Quill"
-		},
-		{
-			"uid": "jpny4oznvr197ywj959zoufe",
-			"type": "artwork",
-			"title": "Wool"
-		},
-		{
-			"uid": "jrrve1f0i88d6ouliwp01bjx",
-			"type": "artwork",
-			"title": "world-bear"
-		},
-		{
-			"uid": "jvm4risnnw7toddpw3tx98ah",
-			"type": "artwork",
-			"title": "Axe"
-		},
-		{
-			"uid": "kisl2z6ylp60ao5ygnizzch3",
-			"type": "artwork",
-			"title": "animal-corrupted"
-		},
-		{
-			"uid": "ks36z8fwiu14mcaog19zi0gf",
-			"type": "artwork",
-			"title": "Axe Metallic Generated"
-		},
-		{
-			"uid": "l2lei23n4dkig2ymp4evbek1",
-			"type": "artwork",
-			"title": "Dollar Banknote"
-		},
-		{
-			"uid": "l6og7znbj6ajccytlsqq5inm",
-			"type": "artwork",
-			"title": "Candle"
-		},
-		{
-			"uid": "ldhxs3csnbls8ubrqs5cvb6o",
-			"type": "artwork",
-			"title": "world-well-fed-beagle"
-		},
-		{
-			"uid": "lfremwucpzdqirzs3558ufhr",
-			"type": "artwork",
-			"title": "world-dirty-pig"
-		},
-		{
-			"uid": "lky7ugpvw7jg8tw2mdediywh",
-			"type": "artwork",
-			"title": "world-cow"
-		},
-		{
-			"uid": "lumber-camp",
-			"type": "artwork",
-			"title": "Lumber Camp"
-		},
-		{
-			"uid": "lv0z0n0xhf1wtiqyhe6s436c",
-			"type": "artwork",
-			"title": "world-corn"
-		},
-		{
-			"uid": "lve385wg0a74ayd5278jlwre",
-			"type": "artwork",
-			"title": "Yarn"
-		},
-		{
-			"uid": "m8wp6s7o1lklr74xh50q8ez5",
-			"type": "artwork",
-			"title": "Farmland Portal"
-		},
-		{
-			"uid": "medicine-jar",
-			"type": "artwork",
-			"title": "Medicine Jar"
-		},
-		{
-			"uid": "memstuexeivvkg7u7fx0psx3",
-			"type": "artwork",
+			"uid": "060a267f-7e60-4800-abec-af7cd42dbad3.material.occlusion",
+			"type": "material",
 			"title": "Silver Ingot"
 		},
 		{
-			"uid": "mhdy0k4zndab54ccqhflbt4j",
-			"type": "artwork",
-			"title": "Axe Roughness Generated"
+			"uid": "060a267f-7e60-4800-abec-af7cd42dbad3.material.shadow",
+			"type": "material",
+			"title": "Silver Ingot"
 		},
 		{
-			"uid": "ml8zycsp67nt81mjbyj20zs9",
-			"type": "artwork",
-			"title": "American Harbor"
-		},
-		{
-			"uid": "moawlkbazpdtbr6wbx2m9pn0",
-			"type": "artwork",
-			"title": "Beehive"
-		},
-		{
-			"uid": "mpwfxuqzbbqhrrn8ohc0qgak",
-			"type": "artwork",
-			"title": "world-british-shorthair"
-		},
-		{
-			"uid": "mr57o401i5f68ncmbph3i7dn",
-			"type": "artwork",
-			"title": "world-bio-waste"
-		},
-		{
-			"uid": "ms4my3ojmzkbsr9e231z5vne",
-			"type": "artwork",
-			"title": "Ghost"
-		},
-		{
-			"uid": "mufs149m7ychjiwi093hqctp",
-			"type": "artwork",
-			"title": "Treasure Chest T2"
-		},
-		{
-			"uid": "n07vraiq1xtud698apyawsd0",
-			"type": "artwork",
-			"title": "Empty Bed T1"
-		},
-		{
-			"uid": "n172xrdxlfrmymkk11enf7by",
-			"type": "artwork",
-			"title": "Scissors"
-		},
-		{
-			"uid": "n7aumsa3a5b5szsib0apr3or",
-			"type": "artwork",
-			"title": "world-mining-portal"
-		},
-		{
-			"uid": "n9bwn5p1z5alveh9q3ihkqlw",
-			"type": "artwork",
-			"title": "world-house"
-		},
-		{
-			"uid": "nb4wfpwi2xnl7g4rfguxhpt5",
-			"type": "artwork",
-			"title": "world-grapes"
-		},
-		{
-			"uid": "nbils2jbsp9104yjpttnui4v",
-			"type": "artwork",
-			"title": "world-golden-goose"
-		},
-		{
-			"uid": "nvyvynh8g1utfi46jr2grh7m",
-			"type": "image",
-			"title": "Ghost Inn Mobile Preview"
-		},
-		{
-			"uid": "o113ms6anbhn14xsk96qjngb",
-			"type": "artwork",
-			"title": "world-packed-tent"
-		},
-		{
-			"uid": "o5dvr1hsfe14gpaketywnsp3",
-			"type": "artwork",
-			"title": "Food Market"
-		},
-		{
-			"uid": "oj2b1l56u63v3aoyk40ltr96",
-			"type": "artwork",
-			"title": "world-lit-carved-pumpkin"
-		},
-		{
-			"uid": "p6na0jakj6ly5t8n8q8k8lyj",
-			"type": "artwork",
-			"title": "Needle"
-		},
-		{
-			"uid": "paper",
-			"type": "artwork",
-			"title": "Paper"
-		},
-		{
-			"uid": "pb129z6dmgsf9uzjima30quh",
-			"type": "image",
-			"title": "Website Studio Preview"
-		},
-		{
-			"uid": "pu5fk33onxtuwznfz0659tmt",
-			"type": "artwork",
-			"title": "Meadow Patch"
-		},
-		{
-			"uid": "puppy",
-			"type": "artwork",
-			"title": "Beagle Puppy"
-		},
-		{
-			"uid": "puppy-with-fawn",
-			"type": "artwork",
-			"title": "Beagle Puppy With Fawn"
-		},
-		{
-			"uid": "q8uebke7ojmf4rnfj9a8bsuv",
-			"type": "artwork",
-			"title": "world-faith-cow"
-		},
-		{
-			"uid": "qbjp1x12zhgfmvppb4syuatk",
-			"type": "artwork",
-			"title": "Pillow With Coins"
-		},
-		{
-			"uid": "qourb40ah1634ub0w9xmicue",
-			"type": "artwork",
-			"title": "Coin"
-		},
-		{
-			"uid": "qud54xyf49cxjosjci8qos91",
-			"type": "artwork",
-			"title": "Planks"
-		},
-		{
-			"uid": "qv9jbu8aoojvi5w46bh7oxrc",
-			"type": "artwork",
-			"title": "Mint Timber Frame"
-		},
-		{
-			"uid": "rq4w315fmv5fypqls9r7pwkg",
-			"type": "artwork",
-			"title": "Teddy Bear"
-		},
-		{
-			"uid": "rqn6i0bnkkox2uu27m06dcjh",
-			"type": "artwork",
-			"title": "animal"
-		},
-		{
-			"uid": "rqnaxq061p1er16aa7e8hpgx",
-			"type": "music",
-			"title": "Open Vowels"
-		},
-		{
-			"uid": "rwceqv57mq9nk8q4axygm0gu",
-			"type": "artwork",
-			"title": "Tree Normal Generated"
-		},
-		{
-			"uid": "rzzs65vcuea6a6avvg70zcms",
-			"type": "artwork",
-			"title": "Atlantic Ocean"
-		},
-		{
-			"uid": "s3jo0dmngtj7p0aa92gxvi9x",
-			"type": "artwork",
-			"title": "Shipyard"
-		},
-		{
-			"uid": "s54cc2j8ebidupr75mx3cebi",
-			"type": "artwork",
-			"title": "world-beagle"
-		},
-		{
-			"uid": "scissors",
-			"type": "artwork",
-			"title": "Scissors"
-		},
-		{
-			"uid": "ski4atgvci2dfjw8jdjlvrcj",
-			"type": "artwork",
-			"title": "world-well-fed-wolf"
-		},
-		{
-			"uid": "snboherwjymr0kl3jgelidmc",
-			"type": "artwork",
-			"title": "Haunted Bed With Teddy Bear"
-		},
-		{
-			"uid": "stone",
-			"type": "artwork",
-			"title": "Stone"
-		},
-		{
-			"uid": "stonemason-camp",
-			"type": "artwork",
-			"title": "Stonemason Camp"
-		},
-		{
-			"uid": "svdp9jh1bebxypwt1zty9447",
-			"type": "artwork",
-			"title": "Haunted Castle"
-		},
-		{
-			"uid": "t7sy4ei11rpjftbclo5q92rl",
-			"type": "artwork",
-			"title": "world-flying-pig"
-		},
-		{
-			"uid": "teddy-bear",
-			"type": "artwork",
-			"title": "Teddy Bear"
-		},
-		{
-			"uid": "tk77kp9805k5qpy3ndx3e4n0",
-			"type": "artwork",
-			"title": "Weaver"
-		},
-		{
-			"uid": "tlx9lgap3bqbytpi7mmdzjcb",
-			"type": "artwork",
-			"title": "Distant Ridge"
-		},
-		{
-			"uid": "tniwm277gse7lucm50zuz1t6",
-			"type": "artwork",
-			"title": "Honeyed Fruit Pancake With Cream"
-		},
-		{
-			"uid": "trimmed-dirty-brush",
-			"type": "artwork",
-			"title": "Trimmed Dirty Brush"
-		},
-		{
-			"uid": "tt0x830dfu469du8bj7frbc6",
-			"type": "artwork",
-			"title": "world-food-market"
-		},
-		{
-			"uid": "tt37wckashe8u95126o2xgmq",
-			"type": "artwork",
-			"title": "world-tree"
-		},
-		{
-			"uid": "tuweoiquiydib2pjnroegkc2",
-			"type": "artwork",
-			"title": "world-fighting-british-shorthairs"
-		},
-		{
-			"uid": "tw5rwmevv32sfzjfa7lstr9x",
-			"type": "artwork",
-			"title": "Jáchymov"
-		},
-		{
-			"uid": "tzoce5ms6fh9imt0ue69dx5x",
-			"type": "artwork",
-			"title": "world-amethyst"
-		},
-		{
-			"uid": "u3ududdau6mv644frasrj78m",
-			"type": "artwork",
-			"title": "world-lit-base-camp"
-		},
-		{
-			"uid": "u9nbrqrqnsw0i99beydpe39w",
-			"type": "artwork",
-			"title": "Silver Ore"
-		},
-		{
-			"uid": "ujvtbs1hqq32mebs8mwxfhw1",
-			"type": "artwork",
-			"title": "agent-gear"
-		},
-		{
-			"uid": "us957f6sry36h5kclt9sthb0",
-			"type": "artwork",
-			"title": "world-wolf"
-		},
-		{
-			"uid": "uu6isy4hlz9jz9e4062q0jkv",
-			"type": "artwork",
-			"title": "Key T2"
-		},
-		{
-			"uid": "uwvuwzjxeorpf451k51di1ta",
-			"type": "artwork",
-			"title": "Merchant Ship"
-		},
-		{
-			"uid": "uxaz9eg7nvckhiyqmwbip29g",
-			"type": "artwork",
-			"title": "Forest Portal"
-		},
-		{
-			"uid": "uymwgfdazsz3wc2xwmo9k2e0",
-			"type": "artwork",
-			"title": "world-british-shorthair-shorn"
-		},
-		{
-			"uid": "v5acqyshuhvqwuho9ikve4ce",
-			"type": "artwork",
-			"title": "Stepan Schlik"
-		},
-		{
-			"uid": "vbda6m9wc6pgs4jql26wwd2r",
-			"type": "artwork",
-			"title": "Bed With Teddy Bear"
-		},
-		{
-			"uid": "vbl5npg14dly4ebo7f5b76b8",
-			"type": "artwork",
-			"title": "Magic Forge"
-		},
-		{
-			"uid": "vemlrk4m82r7hy5g25okfp9n",
-			"type": "artwork",
-			"title": "world-vegetable-farm"
-		},
-		{
-			"uid": "vlo9a4rd2kixiwbzcgonasfc",
-			"type": "image",
-			"title": "mobile-studio-preview"
-		},
-		{
-			"uid": "vqlw6dfzn8qpse8sk7jrb2ea",
-			"type": "artwork",
-			"title": "Quiet Foothills"
-		},
-		{
-			"uid": "vtuybvgkyxlfbgo7w6otxhe9",
-			"type": "artwork",
-			"title": "Shorn Sheep"
-		},
-		{
-			"uid": "vzrehnyp64dwd27b34o44h79",
-			"type": "artwork",
-			"title": "Blueprint"
-		},
-		{
-			"uid": "w0zbiczqydszmykuseku4va7",
-			"type": "artwork",
-			"title": "world-chicken"
-		},
-		{
-			"uid": "w7zny3j9x0omojhpho2lhzbq",
-			"type": "artwork",
-			"title": "world-shorn-sheep"
-		},
-		{
-			"uid": "water-bucket",
-			"type": "artwork",
-			"title": "Water Bucket"
-		},
-		{
-			"uid": "well-with-water-bucket",
-			"type": "artwork",
-			"title": "Empty Well With Water Bucket"
-		},
-		{
-			"uid": "wkuv3gcfv74i2ridhjc90mag",
-			"type": "artwork",
-			"title": "world-pickaxe"
-		},
-		{
-			"uid": "wood",
-			"type": "artwork",
-			"title": "Wood"
-		},
-		{
-			"uid": "workshop",
-			"type": "artwork",
+			"uid": "06174807-62ef-4060-824a-e7dcef9dd32f.material.occlusion",
+			"type": "material",
 			"title": "Workshop"
 		},
 		{
-			"uid": "wuhm1bcy9p1hb18zqb9p70f1",
-			"type": "artwork",
-			"title": "Food Portal"
+			"uid": "06174807-62ef-4060-824a-e7dcef9dd32f.material.shadow",
+			"type": "material",
+			"title": "Workshop"
 		},
 		{
-			"uid": "x1omocio8m2wimcr4osxfv8l",
-			"type": "artwork",
-			"title": "Food Market"
+			"uid": "0ae19945-be05-41a0-9afe-bce1a045846d.material.occlusion",
+			"type": "material",
+			"title": "Bakery"
 		},
 		{
-			"uid": "xrrkmcl35f2g7xynbhr46q9j",
-			"type": "artwork",
-			"title": "world-amethyst-cow"
+			"uid": "0ae19945-be05-41a0-9afe-bce1a045846d.material.shadow",
+			"type": "material",
+			"title": "Bakery"
 		},
 		{
-			"uid": "xx0cuauhcb24ircbz45748x3",
-			"type": "artwork",
-			"title": "Tree"
+			"title": "Bread Basket",
+			"uid": "0bc876479331409380708f51",
+			"type": "artwork"
 		},
 		{
-			"uid": "y7mpu8iblvzb8ybvc6u5ljqb",
-			"type": "artwork",
-			"title": "Empty Lantern"
+			"uid": "0da95898-bccd-4f75-8420-47a19b1f577a.material.occlusion",
+			"type": "material",
+			"title": "Haunted Empty Bed T1"
 		},
 		{
-			"uid": "ygse9kz3jsph51dbw7m8lgz1",
-			"type": "artwork",
+			"uid": "0da95898-bccd-4f75-8420-47a19b1f577a.material.shadow",
+			"type": "material",
+			"title": "Haunted Empty Bed T1"
+		},
+		{
+			"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744.material.occlusion",
+			"type": "material",
+			"title": "Lumber Camp"
+		},
+		{
+			"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744.material.shadow",
+			"type": "material",
+			"title": "Lumber Camp"
+		},
+		{
+			"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75.material.occlusion",
+			"type": "material",
+			"title": "Joachimsthal Silver Boom"
+		},
+		{
+			"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75.material.shadow",
+			"type": "material",
+			"title": "Joachimsthal Silver Boom"
+		},
+		{
+			"uid": "10623064-127d-478a-a3d8-a281fbc3627c.material.occlusion",
+			"type": "material",
+			"title": "Bristles"
+		},
+		{
+			"uid": "10623064-127d-478a-a3d8-a281fbc3627c.material.shadow",
+			"type": "material",
+			"title": "Bristles"
+		},
+		{
+			"uid": "1496c58e-c5fb-414c-a047-204df0ef93df.material.occlusion",
+			"type": "material",
+			"title": "Empty Well"
+		},
+		{
+			"uid": "1496c58e-c5fb-414c-a047-204df0ef93df.material.shadow",
+			"type": "material",
+			"title": "Empty Well"
+		},
+		{
+			"title": "world-architect",
+			"uid": "17e1939451e24bb9af347a78",
+			"type": "artwork"
+		},
+		{
+			"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc.material.occlusion",
+			"type": "material",
+			"title": "Homeland Portal"
+		},
+		{
+			"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc.material.shadow",
+			"type": "material",
+			"title": "Homeland Portal"
+		},
+		{
+			"uid": "18387adc-0778-4516-81f3-b4c4f829841b.material.occlusion",
+			"type": "material",
+			"title": "Windmill"
+		},
+		{
+			"uid": "18387adc-0778-4516-81f3-b4c4f829841b.material.shadow",
+			"type": "material",
+			"title": "Windmill"
+		},
+		{
+			"uid": "19a50627-e008-4ebe-9f91-375d270ef04e.material.occlusion",
+			"type": "material",
 			"title": "Sheep"
 		},
 		{
-			"uid": "yiltyup66u2gkv11buna505a",
-			"type": "artwork",
-			"title": "House Normal Generated"
+			"uid": "19a50627-e008-4ebe-9f91-375d270ef04e.material.shadow",
+			"type": "material",
+			"title": "Sheep"
 		},
 		{
-			"uid": "yj9xjziaun0eh1pkgszvjram",
-			"type": "artwork",
-			"title": "Lantern"
+			"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2.material.occlusion",
+			"type": "material",
+			"title": "Beagle Puppy"
 		},
 		{
-			"uid": "ypdheyh8hg86jodmql7bwoka",
-			"type": "artwork",
-			"title": "world-pumpkin"
+			"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2.material.shadow",
+			"type": "material",
+			"title": "Beagle Puppy"
 		},
 		{
-			"uid": "ypjcun0hc45xudmjs62lu3v8",
-			"type": "artwork",
-			"title": "Honeyed Fruit Pancake With Cream"
+			"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f.material.occlusion",
+			"type": "material",
+			"title": "Empty Lantern"
 		},
 		{
-			"uid": "yzx6kstg9vxurmf7hi0xqobe",
-			"type": "artwork",
-			"title": "Magic Textile Workshop"
+			"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f.material.shadow",
+			"type": "material",
+			"title": "Empty Lantern"
 		},
 		{
-			"uid": "z07h2v8uvulczfrinhipb5u6",
-			"type": "artwork",
-			"title": "Magic Forge"
+			"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f.material.occlusion",
+			"type": "material",
+			"title": "Embers"
 		},
 		{
-			"uid": "z0uj87rvt4e6ehyzycjo2dwh",
-			"type": "artwork",
-			"title": "Rock Metallic Generated"
+			"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f.material.shadow",
+			"type": "material",
+			"title": "Embers"
 		},
 		{
-			"uid": "z1pya02t17lubxl4q8uvdjca",
-			"type": "artwork",
+			"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6.material.occlusion",
+			"type": "material",
+			"title": "Stepan Schlik"
+		},
+		{
+			"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6.material.shadow",
+			"type": "material",
+			"title": "Stepan Schlik"
+		},
+		{
+			"uid": "1da40bdb-4451-498e-b670-9e0710e94f37.material.occlusion",
+			"type": "material",
+			"title": "Forest Portal"
+		},
+		{
+			"uid": "1da40bdb-4451-498e-b670-9e0710e94f37.material.shadow",
+			"type": "material",
+			"title": "Forest Portal"
+		},
+		{
+			"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7.material.occlusion",
+			"type": "material",
 			"title": "Beeswax"
 		},
 		{
-			"uid": "z1rvbj2vr16azqyht4pner6a",
-			"type": "image",
-			"title": "marek"
+			"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7.material.shadow",
+			"type": "material",
+			"title": "Beeswax"
 		},
 		{
-			"uid": "z3ee3e8szptcvgr4yfjl4g61",
-			"type": "artwork",
-			"title": "world-beehive"
+			"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad.material.occlusion",
+			"type": "material",
+			"title": "Grain Field"
 		},
 		{
-			"uid": "z4i475pjqi6ux501yo2fdq4v",
-			"type": "artwork",
-			"title": "world-base-camp"
+			"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad.material.shadow",
+			"type": "material",
+			"title": "Grain Field"
 		},
 		{
-			"uid": "z6sn7h8jwpww0njb3jzcc0id",
-			"type": "artwork",
+			"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb.material.occlusion",
+			"type": "material",
+			"title": "Beehive"
+		},
+		{
+			"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb.material.shadow",
+			"type": "material",
+			"title": "Beehive"
+		},
+		{
+			"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104.material.occlusion",
+			"type": "material",
+			"title": "Medicine Jar"
+		},
+		{
+			"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104.material.shadow",
+			"type": "material",
+			"title": "Medicine Jar"
+		},
+		{
+			"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d.material.occlusion",
+			"type": "material",
+			"title": "Bread Basket"
+		},
+		{
+			"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d.material.shadow",
+			"type": "material",
+			"title": "Bread Basket"
+		},
+		{
+			"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f.material.occlusion",
+			"type": "material",
+			"title": "Key T2"
+		},
+		{
+			"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f.material.shadow",
+			"type": "material",
+			"title": "Key T2"
+		},
+		{
+			"title": "world-treasure-chest",
+			"uid": "2a1c7450664d4465ac60ac0f",
+			"type": "artwork"
+		},
+		{
+			"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21.material.occlusion",
+			"type": "material",
+			"title": "Ghost"
+		},
+		{
+			"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21.material.shadow",
+			"type": "material",
+			"title": "Ghost"
+		},
+		{
+			"uid": "2cfab83f-b446-4527-a950-85237fafd287.material.occlusion",
+			"type": "material",
+			"title": "Blueprint"
+		},
+		{
+			"uid": "2cfab83f-b446-4527-a950-85237fafd287.material.shadow",
+			"type": "material",
+			"title": "Blueprint"
+		},
+		{
+			"uid": "2d0ead49-8d7d-4385-9885-964287da5838.material.occlusion",
+			"type": "material",
+			"title": "Joachimsthaler"
+		},
+		{
+			"uid": "2d0ead49-8d7d-4385-9885-964287da5838.material.shadow",
+			"type": "material",
+			"title": "Joachimsthaler"
+		},
+		{
+			"uid": "2d87bdc1-74a0-407c-a333-dc158469015a.material.occlusion",
+			"type": "material",
+			"title": "Shipyard"
+		},
+		{
+			"uid": "2d87bdc1-74a0-407c-a333-dc158469015a.material.shadow",
+			"type": "material",
+			"title": "Shipyard"
+		},
+		{
+			"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3.material.occlusion",
+			"type": "material",
+			"title": "Healing Kit"
+		},
+		{
+			"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3.material.shadow",
+			"type": "material",
+			"title": "Healing Kit"
+		},
+		{
+			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.occlusion",
+			"type": "material",
+			"title": "world-stone-deposit"
+		},
+		{
+			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.shadow",
+			"type": "material",
+			"title": "world-stone-deposit"
+		},
+		{
+			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.surface",
+			"type": "material",
+			"title": "world-stone-deposit"
+		},
+		{
+			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.bloom",
+			"type": "material",
+			"title": "Burning Campfire"
+		},
+		{
+			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.occlusion",
+			"type": "material",
+			"title": "Burning Campfire"
+		},
+		{
+			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.shadow",
+			"type": "material",
+			"title": "Burning Campfire"
+		},
+		{
+			"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e.material.occlusion",
+			"type": "material",
+			"title": "Blueprint"
+		},
+		{
+			"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e.material.shadow",
+			"type": "material",
+			"title": "Blueprint"
+		},
+		{
+			"title": "Bakery",
+			"uid": "3310e956edbc4f6c87c7ad78",
+			"type": "artwork"
+		},
+		{
+			"uid": "347d27bd-c356-4b90-a148-2e94237e4557.material.occlusion",
+			"type": "material",
+			"title": "American Harbor"
+		},
+		{
+			"uid": "347d27bd-c356-4b90-a148-2e94237e4557.material.shadow",
+			"type": "material",
+			"title": "American Harbor"
+		},
+		{
+			"uid": "35d4b707-9575-4751-a782-c34bfb852ffa.material.occlusion",
+			"type": "material",
+			"title": "Unlit Candle"
+		},
+		{
+			"uid": "35d4b707-9575-4751-a782-c34bfb852ffa.material.shadow",
+			"type": "material",
+			"title": "Unlit Candle"
+		},
+		{
+			"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0.material.occlusion",
+			"type": "material",
+			"title": "Meadow Patch"
+		},
+		{
+			"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0.material.shadow",
+			"type": "material",
+			"title": "Meadow Patch"
+		},
+		{
+			"title": "world-leprechaun",
+			"uid": "3fde17f645b9404e917d5cfb",
+			"type": "artwork"
+		},
+		{
+			"uid": "4112a66e-84e4-447c-83d7-4cebf103275f.material.occlusion",
+			"type": "material",
+			"title": "Ore Mountains"
+		},
+		{
+			"uid": "4112a66e-84e4-447c-83d7-4cebf103275f.material.shadow",
+			"type": "material",
+			"title": "Ore Mountains"
+		},
+		{
+			"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90.material.occlusion",
+			"type": "material",
+			"title": "Dirty Scissors"
+		},
+		{
+			"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90.material.shadow",
+			"type": "material",
+			"title": "Dirty Scissors"
+		},
+		{
+			"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49.material.occlusion",
+			"type": "material",
+			"title": "Magic Textile Workshop"
+		},
+		{
+			"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49.material.shadow",
+			"type": "material",
+			"title": "Magic Textile Workshop"
+		},
+		{
+			"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a.material.occlusion",
+			"type": "material",
+			"title": "Atlantic Ocean"
+		},
+		{
+			"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a.material.shadow",
+			"type": "material",
+			"title": "Atlantic Ocean"
+		},
+		{
+			"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202.material.occlusion",
+			"type": "material",
+			"title": "Jáchymov"
+		},
+		{
+			"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202.material.shadow",
+			"type": "material",
+			"title": "Jáchymov"
+		},
+		{
+			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.bloom",
+			"type": "material",
+			"title": "Candle"
+		},
+		{
+			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.occlusion",
+			"type": "material",
+			"title": "Candle"
+		},
+		{
+			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.shadow",
+			"type": "material",
+			"title": "Candle"
+		},
+		{
+			"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8.material.occlusion",
+			"type": "material",
+			"title": "Key T1"
+		},
+		{
+			"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8.material.shadow",
+			"type": "material",
+			"title": "Key T1"
+		},
+		{
+			"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c.material.occlusion",
+			"type": "material",
+			"title": "Firewood"
+		},
+		{
+			"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c.material.shadow",
+			"type": "material",
+			"title": "Firewood"
+		},
+		{
+			"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc.material.occlusion",
+			"type": "material",
+			"title": "Quiet Foothills"
+		},
+		{
+			"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc.material.shadow",
+			"type": "material",
+			"title": "Quiet Foothills"
+		},
+		{
+			"title": "world-haunted-castle",
+			"uid": "5706b2ac743546dbafe9cf22",
+			"type": "artwork"
+		},
+		{
+			"uid": "593fd902-0831-4191-b440-77927f6317bb.material.occlusion",
+			"type": "material",
 			"title": "Wool Cloth"
 		},
 		{
-			"uid": "znr1q4zzt8hgdedfhicl0o2u",
-			"type": "artwork",
-			"title": "Rock Specular Generated"
+			"uid": "593fd902-0831-4191-b440-77927f6317bb.material.shadow",
+			"type": "material",
+			"title": "Wool Cloth"
 		},
 		{
-			"uid": "zs1krv3qowzgxv1oubb56zzg",
-			"type": "artwork",
-			"title": "Loaded Merchant Ship"
+			"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec.material.occlusion",
+			"type": "material",
+			"title": "Lantern"
 		},
 		{
-			"uid": "ztbonhywedoqgmicl8cs9s17",
-			"type": "artwork",
-			"title": "Pillow"
+			"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec.material.shadow",
+			"type": "material",
+			"title": "Lantern"
 		},
 		{
-			"uid": "zv8rg1l94n9n07hg0v28qbmj",
-			"type": "artwork",
+			"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc.material.occlusion",
+			"type": "material",
+			"title": "Toy Sheep"
+		},
+		{
+			"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc.material.shadow",
+			"type": "material",
+			"title": "Toy Sheep"
+		},
+		{
+			"uid": "5bfe7461-9871-432e-9900-68276f8458c8.material.occlusion",
+			"type": "material",
+			"title": "House"
+		},
+		{
+			"uid": "5bfe7461-9871-432e-9900-68276f8458c8.material.shadow",
+			"type": "material",
+			"title": "House"
+		},
+		{
+			"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662.material.occlusion",
+			"type": "material",
+			"title": "Coin"
+		},
+		{
+			"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662.material.shadow",
+			"type": "material",
+			"title": "Coin"
+		},
+		{
+			"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860.material.occlusion",
+			"type": "material",
+			"title": "Needle"
+		},
+		{
+			"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860.material.shadow",
+			"type": "material",
+			"title": "Needle"
+		},
+		{
+			"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776.material.occlusion",
+			"type": "material",
 			"title": "Flint And Steel"
 		},
 		{
+			"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776.material.shadow",
+			"type": "material",
+			"title": "Flint And Steel"
+		},
+		{
+			"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda.material.occlusion",
+			"type": "material",
+			"title": "Campfire"
+		},
+		{
+			"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda.material.shadow",
+			"type": "material",
+			"title": "Campfire"
+		},
+		{
+			"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd.material.occlusion",
+			"type": "material",
+			"title": "Teddy Bear"
+		},
+		{
+			"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd.material.shadow",
+			"type": "material",
+			"title": "Teddy Bear"
+		},
+		{
+			"uid": "628e4418-fbd2-4b67-b144-f42278181464.material.occlusion",
+			"type": "material",
+			"title": "Haunted Castle"
+		},
+		{
+			"uid": "628e4418-fbd2-4b67-b144-f42278181464.material.shadow",
+			"type": "material",
+			"title": "Haunted Castle"
+		},
+		{
+			"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca.material.occlusion",
+			"type": "material",
+			"title": "Bed With Teddy Bear"
+		},
+		{
+			"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca.material.shadow",
+			"type": "material",
+			"title": "Bed With Teddy Bear"
+		},
+		{
+			"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234.material.occlusion",
+			"type": "material",
+			"title": "Distant Ridge"
+		},
+		{
+			"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234.material.shadow",
+			"type": "material",
+			"title": "Distant Ridge"
+		},
+		{
+			"uid": "6b08925c-4692-4aa6-b576-086d7f826be8.material.occlusion",
+			"type": "material",
+			"title": "Scissors"
+		},
+		{
+			"uid": "6b08925c-4692-4aa6-b576-086d7f826be8.material.shadow",
+			"type": "material",
+			"title": "Scissors"
+		},
+		{
+			"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a.material.occlusion",
+			"type": "material",
+			"title": "Stonemason Camp"
+		},
+		{
+			"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a.material.shadow",
+			"type": "material",
+			"title": "Stonemason Camp"
+		},
+		{
+			"uid": "6f56ea81-920d-4253-a357-f0b932d34650.material.occlusion",
+			"type": "material",
+			"title": "Loaded Merchant Ship"
+		},
+		{
+			"uid": "6f56ea81-920d-4253-a357-f0b932d34650.material.shadow",
+			"type": "material",
+			"title": "Loaded Merchant Ship"
+		},
+		{
+			"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6.material.occlusion",
+			"type": "material",
+			"title": "Planks"
+		},
+		{
+			"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6.material.shadow",
+			"type": "material",
+			"title": "Planks"
+		},
+		{
+			"uid": "803ad930-e3da-4f6b-9777-d010428315af.material.occlusion",
+			"type": "material",
+			"title": "Empty Bucket"
+		},
+		{
+			"uid": "803ad930-e3da-4f6b-9777-d010428315af.material.shadow",
+			"type": "material",
+			"title": "Empty Bucket"
+		},
+		{
+			"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6.material.occlusion",
+			"type": "material",
+			"title": "Pillow"
+		},
+		{
+			"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6.material.shadow",
+			"type": "material",
+			"title": "Pillow"
+		},
+		{
+			"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88.material.occlusion",
+			"type": "material",
+			"title": "Scissors"
+		},
+		{
+			"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88.material.shadow",
+			"type": "material",
+			"title": "Scissors"
+		},
+		{
+			"uid": "84365088-ad47-4b23-ad87-2ded99fc4738.material.occlusion",
+			"type": "material",
+			"title": "Sewn Pillow With Coins"
+		},
+		{
+			"uid": "84365088-ad47-4b23-ad87-2ded99fc4738.material.shadow",
+			"type": "material",
+			"title": "Sewn Pillow With Coins"
+		},
+		{
+			"uid": "86bb0192-3012-41be-b184-212ac6701936.material.occlusion",
+			"type": "material",
+			"title": "Empty Bed T1"
+		},
+		{
+			"uid": "86bb0192-3012-41be-b184-212ac6701936.material.shadow",
+			"type": "material",
+			"title": "Empty Bed T1"
+		},
+		{
+			"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e.material.occlusion",
+			"type": "material",
+			"title": "Pillow With Coins"
+		},
+		{
+			"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e.material.shadow",
+			"type": "material",
+			"title": "Pillow With Coins"
+		},
+		{
+			"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe.material.occlusion",
+			"type": "material",
+			"title": "Joachimsthal"
+		},
+		{
+			"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe.material.shadow",
+			"type": "material",
+			"title": "Joachimsthal"
+		},
+		{
+			"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c.material.occlusion",
+			"type": "material",
+			"title": "Paper"
+		},
+		{
+			"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c.material.shadow",
+			"type": "material",
+			"title": "Paper"
+		},
+		{
+			"uid": "95406043-3e58-4022-a170-741b903c8259.material.occlusion",
+			"type": "material",
+			"title": "Haunted Bed With Teddy Bear"
+		},
+		{
+			"uid": "95406043-3e58-4022-a170-741b903c8259.material.shadow",
+			"type": "material",
+			"title": "Haunted Bed With Teddy Bear"
+		},
+		{
+			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.occlusion",
+			"type": "material",
+			"title": "Axe"
+		},
+		{
+			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.shadow",
+			"type": "material",
+			"title": "Axe"
+		},
+		{
+			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.surface",
+			"type": "material",
+			"title": "Axe"
+		},
+		{
+			"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c.material.occlusion",
+			"type": "material",
+			"title": "Weaver"
+		},
+		{
+			"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c.material.shadow",
+			"type": "material",
+			"title": "Weaver"
+		},
+		{
+			"uid": "a193835e-1d8a-4870-a426-99f2ff03034d.material.occlusion",
+			"type": "material",
+			"title": "Water Bucket"
+		},
+		{
+			"uid": "a193835e-1d8a-4870-a426-99f2ff03034d.material.shadow",
+			"type": "material",
+			"title": "Water Bucket"
+		},
+		{
+			"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631.material.occlusion",
+			"type": "material",
+			"title": "Empty Well With Water Bucket"
+		},
+		{
+			"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631.material.shadow",
+			"type": "material",
+			"title": "Empty Well With Water Bucket"
+		},
+		{
+			"uid": "a7b65318-da85-41af-b45b-a6c460698230.material.occlusion",
+			"type": "material",
+			"title": "Merchant Ship"
+		},
+		{
+			"uid": "a7b65318-da85-41af-b45b-a6c460698230.material.shadow",
+			"type": "material",
+			"title": "Merchant Ship"
+		},
+		{
+			"uid": "ab321d24-a103-4518-854c-f8d4e77a6998.material.occlusion",
+			"type": "material",
+			"title": "Teddy Bear"
+		},
+		{
+			"uid": "ab321d24-a103-4518-854c-f8d4e77a6998.material.shadow",
+			"type": "material",
+			"title": "Teddy Bear"
+		},
+		{
+			"title": "Grain Field",
+			"uid": "ace6be400e7c412eb9bb1043",
+			"type": "artwork"
+		},
+		{
+			"title": "world-lantern",
+			"uid": "acm3g6wxh3r03zlpd0mq0p2q",
+			"type": "artwork"
+		},
+		{
+			"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a.material.occlusion",
+			"type": "material",
+			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a.material.shadow",
+			"type": "material",
+			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"title": "Fire Normal Generated",
+			"uid": "afx76lan1ku1uq9bpez9ha1r",
+			"type": "artwork"
+		},
+		{
+			"title": "Campfire Normal Generated",
+			"uid": "ahcsqu279arh3syunq8j8w4f",
+			"type": "artwork"
+		},
+		{
+			"title": "world-bear-chased-by-bees",
+			"uid": "amzm63anpq97sy93zwla8bpt",
+			"type": "artwork"
+		},
+		{
+			"title": "The Tavern At The Crossroads 2",
+			"uid": "apkai01c677b0y8mq57avdaw",
+			"type": "music"
+		},
+		{
+			"title": "Loose Ash",
+			"uid": "ash",
+			"type": "artwork"
+		},
+		{
+			"title": "world-pig",
+			"uid": "auvvtiop2y0rfkfi799ss4tw",
+			"type": "artwork"
+		},
+		{
+			"title": "Candle Normal Generated",
+			"uid": "azn2zib34r0azmlhlugx1ir7",
+			"type": "artwork"
+		},
+		{
+			"uid": "b0899056-8d46-4758-a369-d2d540204d92.material.occlusion",
+			"type": "material",
+			"title": "Cotton Fabric"
+		},
+		{
+			"uid": "b0899056-8d46-4758-a369-d2d540204d92.material.shadow",
+			"type": "material",
+			"title": "Cotton Fabric"
+		},
+		{
+			"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903.material.occlusion",
+			"type": "material",
+			"title": "Mint"
+		},
+		{
+			"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903.material.shadow",
+			"type": "material",
+			"title": "Mint"
+		},
+		{
+			"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d.material.occlusion",
+			"type": "material",
+			"title": "Wool"
+		},
+		{
+			"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d.material.shadow",
+			"type": "material",
+			"title": "Wool"
+		},
+		{
+			"uid": "b549cec8-d394-484b-af06-ebf00281bac9.material.occlusion",
+			"type": "material",
+			"title": "Mint Timber Frame"
+		},
+		{
+			"uid": "b549cec8-d394-484b-af06-ebf00281bac9.material.shadow",
+			"type": "material",
+			"title": "Mint Timber Frame"
+		},
+		{
+			"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964.material.occlusion",
+			"type": "material",
+			"title": "Tree"
+		},
+		{
+			"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964.material.shadow",
+			"type": "material",
+			"title": "Tree"
+		},
+		{
+			"title": "world-jack-o-lantern",
+			"uid": "b672rs5zmz50cvosi6o7uqzl",
+			"type": "artwork"
+		},
+		{
+			"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0.material.occlusion",
+			"type": "material",
+			"title": "Flint And Steel"
+		},
+		{
+			"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0.material.shadow",
+			"type": "material",
+			"title": "Flint And Steel"
+		},
+		{
+			"title": "world-magic-forge",
+			"uid": "b7ug0znyqhbyvfjm2jw817f8",
+			"type": "artwork"
+		},
+		{
+			"title": "world-clay-deposit",
+			"uid": "b8317e316f3a4bf4862b881f",
+			"type": "artwork"
+		},
+		{
+			"title": "Unlit Candle",
+			"uid": "bbfzpz7fy46tmir2yy15da5q",
+			"type": "artwork"
+		},
+		{
+			"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1.material.occlusion",
+			"type": "material",
+			"title": "Wood"
+		},
+		{
+			"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1.material.shadow",
+			"type": "material",
+			"title": "Wood"
+		},
+		{
+			"title": "Rock Normal Generated",
+			"uid": "bgkte6eqibc68ahikvls1x99",
+			"type": "artwork"
+		},
+		{
+			"title": "Trade Portal",
+			"uid": "bj6emix0b07pjmopat3e4a1u",
+			"type": "artwork"
+		},
+		{
+			"title": "Rock Roughness Generated",
+			"uid": "bjgse9nm09glj0ed5lei8j4s",
+			"type": "artwork"
+		},
+		{
+			"title": "Blueprint",
+			"uid": "blueprint",
+			"type": "artwork"
+		},
+		{
+			"title": "Village",
+			"uid": "boxn93r2kzct7bxmn8hxvdie",
+			"type": "artwork"
+		},
+		{
+			"title": "mobile-gameplay-preview",
+			"uid": "bqixkjn33y2fhapcr7oe9krz",
+			"type": "image"
+		},
+		{
+			"title": "world-goose",
+			"uid": "bqszid0gqi6eibro4rxbjp3l",
+			"type": "artwork"
+		},
+		{
+			"title": "Bristles",
+			"uid": "bristles",
+			"type": "artwork"
+		},
+		{
+			"title": "Brush",
+			"uid": "brush",
+			"type": "artwork"
+		},
+		{
+			"title": "Burning Campfire",
+			"uid": "burning-campfire",
+			"type": "artwork"
+		},
+		{
+			"title": "Toy Sheep",
+			"uid": "byr9fvv3uqe1krtmca94sgsw",
+			"type": "artwork"
+		},
+		{
+			"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6.material.occlusion",
+			"type": "material",
+			"title": "Fawn"
+		},
+		{
+			"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6.material.shadow",
+			"type": "material",
+			"title": "Fawn"
+		},
+		{
+			"title": "world-industrial-portal",
+			"uid": "c4q0a0yvc8t1xnvfaqfaom7i",
+			"type": "artwork"
+		},
+		{
+			"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1.material.occlusion",
+			"type": "material",
+			"title": "Dollar Banknote"
+		},
+		{
+			"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1.material.shadow",
+			"type": "material",
+			"title": "Dollar Banknote"
+		},
+		{
+			"title": "world-coal-deposit",
+			"uid": "c76aeaa882d54ce49a0f7481",
+			"type": "artwork"
+		},
+		{
+			"title": "Campfire",
+			"uid": "campfire",
+			"type": "artwork"
+		},
+		{
+			"title": "Website Gameplay Preview",
+			"uid": "cc0evfod91i8b8wqfq3r57dp",
+			"type": "image"
+		},
+		{
+			"title": "world-stone-deposit",
+			"uid": "ccb4888d221d4777a9f7ad62",
+			"type": "artwork"
+		},
+		{
+			"uid": "cd4f9d84-d506-40e0-adab-dd114116124c.material.occlusion",
+			"type": "material",
+			"title": "Wood T1"
+		},
+		{
+			"uid": "cd4f9d84-d506-40e0-adab-dd114116124c.material.shadow",
+			"type": "material",
+			"title": "Wood T1"
+		},
+		{
+			"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e.material.occlusion",
+			"type": "material",
+			"title": "Flame"
+		},
+		{
+			"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e.material.shadow",
+			"type": "material",
+			"title": "Flame"
+		},
+		{
+			"title": "Mint",
+			"uid": "cf37tnj121srbe0yblke8n3p",
+			"type": "artwork"
+		},
+		{
+			"title": "Sewn Pillow With Coins",
+			"uid": "cgstb9cjdhsexkntx84eo38o",
+			"type": "artwork"
+		},
+		{
+			"title": "Cotton Fabric",
+			"uid": "cotton-fabric",
+			"type": "artwork"
+		},
+		{
+			"title": "Vegetable Farm",
+			"uid": "d001yrjh513oop7wixaf4c52",
+			"type": "artwork"
+		},
+		{
+			"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315.material.occlusion",
+			"type": "material",
+			"title": "Shorn Sheep"
+		},
+		{
+			"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315.material.shadow",
+			"type": "material",
+			"title": "Shorn Sheep"
+		},
+		{
+			"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82.material.occlusion",
+			"type": "material",
+			"title": "Beagle Puppy With Fawn"
+		},
+		{
+			"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82.material.shadow",
+			"type": "material",
+			"title": "Beagle Puppy With Fawn"
+		},
+		{
+			"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0.material.occlusion",
+			"type": "material",
+			"title": "Village"
+		},
+		{
+			"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0.material.shadow",
+			"type": "material",
+			"title": "Village"
+		},
+		{
+			"uid": "d8d68271-c41c-4f51-9f40-b4c378296700.material.occlusion",
+			"type": "material",
+			"title": "Carpenter"
+		},
+		{
+			"uid": "d8d68271-c41c-4f51-9f40-b4c378296700.material.shadow",
+			"type": "material",
+			"title": "Carpenter"
+		},
+		{
+			"title": "Dirty Brush",
+			"uid": "dirty-brush",
+			"type": "artwork"
+		},
+		{
+			"title": "Dirty Scissors",
+			"uid": "dirty-scissors",
+			"type": "artwork"
+		},
+		{
+			"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f.material.occlusion",
+			"type": "material",
+			"title": "Cotton Wool"
+		},
+		{
+			"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f.material.shadow",
+			"type": "material",
+			"title": "Cotton Wool"
+		},
+		{
+			"title": "world-workshop-portal",
+			"uid": "e3o19o4sgghh0oiqs2hng50i",
+			"type": "artwork"
+		},
+		{
+			"uid": "e453da27-b899-4501-8087-9d891cb0657d.material.occlusion",
+			"type": "material",
+			"title": "Mint Foundations"
+		},
+		{
+			"uid": "e453da27-b899-4501-8087-9d891cb0657d.material.shadow",
+			"type": "material",
+			"title": "Mint Foundations"
+		},
+		{
+			"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017.material.occlusion",
+			"type": "material",
+			"title": "Stone"
+		},
+		{
+			"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017.material.shadow",
+			"type": "material",
+			"title": "Stone"
+		},
+		{
+			"title": "Axe Specular Generated",
+			"uid": "e9gz9fj06279x1hibew85xc6",
+			"type": "artwork"
+		},
+		{
+			"title": "world-sand-deposit",
+			"uid": "ef1bb8117a4141a186f62ca5",
+			"type": "artwork"
+		},
+		{
+			"title": "Beagle Puppy Tearing Pillow With Coins",
+			"uid": "eh7x6l2z4jpc43wzxig4zsc0",
+			"type": "artwork"
+		},
+		{
+			"title": "Joachimsthaler",
+			"uid": "ejg70o0irgtprn9r6eb2hta2",
+			"type": "artwork"
+		},
+		{
+			"title": "Embers",
+			"uid": "embers",
+			"type": "artwork"
+		},
+		{
+			"title": "Empty Bucket",
+			"uid": "empty-bucket",
+			"type": "artwork"
+		},
+		{
+			"title": "Empty Well",
+			"uid": "empty-well",
+			"type": "artwork"
+		},
+		{
+			"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0.material.occlusion",
+			"type": "material",
+			"title": "Brush"
+		},
+		{
+			"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0.material.shadow",
+			"type": "material",
+			"title": "Brush"
+		},
+		{
+			"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240.material.occlusion",
+			"type": "material",
+			"title": "Trimmed Dirty Brush"
+		},
+		{
+			"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240.material.shadow",
+			"type": "material",
+			"title": "Trimmed Dirty Brush"
+		},
+		{
+			"title": "Homeland Portal",
+			"uid": "f6we97er19p92doqfom7j3ao",
+			"type": "artwork"
+		},
+		{
+			"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663.material.occlusion",
+			"type": "material",
+			"title": "Loose Ash"
+		},
+		{
+			"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663.material.shadow",
+			"type": "material",
+			"title": "Loose Ash"
+		},
+		{
+			"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e.material.occlusion",
+			"type": "material",
+			"title": "Yarn"
+		},
+		{
+			"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e.material.shadow",
+			"type": "material",
+			"title": "Yarn"
+		},
+		{
+			"uid": "f911bddd-593c-488f-b6c7-374b8b566869.material.occlusion",
+			"type": "material",
+			"title": "Dirty Brush"
+		},
+		{
+			"uid": "f911bddd-593c-488f-b6c7-374b8b566869.material.shadow",
+			"type": "material",
+			"title": "Dirty Brush"
+		},
+		{
+			"title": "social-preview",
+			"uid": "f9rqzmuatuej5rs8px6vyjyt",
+			"type": "image"
+		},
+		{
+			"title": "world-gem-mine",
+			"uid": "fa7ht9ovlu9pyy35wia7npvk",
+			"type": "artwork"
+		},
+		{
+			"title": "Fawn",
+			"uid": "fawn",
+			"type": "artwork"
+		},
+		{
+			"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b.material.occlusion",
+			"type": "material",
+			"title": "Silver Ore"
+		},
+		{
+			"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b.material.shadow",
+			"type": "material",
+			"title": "Silver Ore"
+		},
+		{
+			"title": "Windmill",
+			"uid": "fcc33a003a2744e4877ebdde",
+			"type": "artwork"
+		},
+		{
+			"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd.material.occlusion",
+			"type": "material",
+			"title": "Treasure Chest T2"
+		},
+		{
+			"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd.material.shadow",
+			"type": "material",
+			"title": "Treasure Chest T2"
+		},
+		{
+			"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042.material.occlusion",
+			"type": "material",
+			"title": "Wick"
+		},
+		{
+			"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042.material.shadow",
+			"type": "material",
+			"title": "Wick"
+		},
+		{
+			"title": "Cotton Wool",
+			"uid": "fhhxmuy75p5rikp1cnagmpgv",
+			"type": "artwork"
+		},
+		{
+			"title": "Firewood",
+			"uid": "firewood",
+			"type": "artwork"
+		},
+		{
+			"title": "Flame",
+			"uid": "flame",
+			"type": "artwork"
+		},
+		{
+			"title": "Flint And Steel",
+			"uid": "flint-and-steel",
+			"type": "artwork"
+		},
+		{
+			"title": "Joachimsthal",
+			"uid": "g0wqss8ch53xqgeutim3lvo1",
+			"type": "artwork"
+		},
+		{
+			"title": "world-sheep",
+			"uid": "gkvdtd3ihxqm96a5qy9v1tyt",
+			"type": "artwork"
+		},
+		{
+			"title": "Mint Foundations",
+			"uid": "gluef406715ihw7ejj0s0zgs",
+			"type": "artwork"
+		},
+		{
+			"title": "Wick",
+			"uid": "h2wm2og3o31bsbj1khaltu8m",
+			"type": "artwork"
+		},
+		{
+			"title": "world-homeland-portal",
+			"uid": "hblg6c0kfxdgee9sje6v18jd",
+			"type": "artwork"
+		},
+		{
+			"title": "Healing Kit",
+			"uid": "healing-kit",
+			"type": "artwork"
+		},
+		{
+			"title": "hero",
+			"uid": "hero-image",
+			"type": "image"
+		},
+		{
+			"title": "Vegetable Farm",
+			"uid": "hgpfnrpfnmc8cnzmrjkrbk9s",
+			"type": "artwork"
+		},
+		{
+			"title": "House",
+			"uid": "house",
+			"type": "artwork"
+		},
+		{
+			"title": "Key T1",
+			"uid": "hp8y6dd1q3x354a9ful2as58",
+			"type": "artwork"
+		},
+		{
+			"title": "Wood T1",
+			"uid": "hzgy418nxmqmapwtgw8yfit9",
+			"type": "artwork"
+		},
+		{
+			"title": "Haunted Empty Bed T1",
+			"uid": "i11pavk7k0sccgnwb0bup23f",
+			"type": "artwork"
+		},
+		{
+			"title": "Carpenter",
+			"uid": "iba83i07gzmwm0f2bow4tqj5",
+			"type": "artwork"
+		},
+		{
+			"title": "world-forest-portal",
+			"uid": "il95imeuc8wxke70hp7svo3i",
+			"type": "artwork"
+		},
+		{
+			"title": "world-ghost",
+			"uid": "iw6jzk1kk4m9npr3xn8rxsbo",
+			"type": "artwork"
+		},
+		{
+			"title": "world-sunflowers",
+			"uid": "iwqckw906w8sowfq4c8bvr64",
+			"type": "artwork"
+		},
+		{
+			"title": "Joachimsthal Silver Boom",
+			"uid": "j0r7o5jema70ymwl1wj284dj",
+			"type": "artwork"
+		},
+		{
+			"title": "world-puppy-with-fawn",
+			"uid": "j3ywlmae16dntd8eorwe4hx0",
+			"type": "artwork"
+		},
+		{
+			"title": "world-unicorn",
+			"uid": "j8sq5r8nw0o1phxxundp9zyt",
+			"type": "artwork"
+		},
+		{
+			"title": "Ore Mountains",
+			"uid": "jbbm2nd9hi3zeahysc81f72i",
+			"type": "artwork"
+		},
+		{
+			"title": "Quill",
+			"uid": "jluxatxidyrx8d9ghvc6q4z2",
+			"type": "artwork"
+		},
+		{
+			"title": "Wool",
+			"uid": "jpny4oznvr197ywj959zoufe",
+			"type": "artwork"
+		},
+		{
+			"title": "world-bear",
+			"uid": "jrrve1f0i88d6ouliwp01bjx",
+			"type": "artwork"
+		},
+		{
+			"title": "Axe",
+			"uid": "jvm4risnnw7toddpw3tx98ah",
+			"type": "artwork"
+		},
+		{
+			"title": "animal-corrupted",
+			"uid": "kisl2z6ylp60ao5ygnizzch3",
+			"type": "artwork"
+		},
+		{
+			"title": "Axe Metallic Generated",
+			"uid": "ks36z8fwiu14mcaog19zi0gf",
+			"type": "artwork"
+		},
+		{
+			"title": "Dollar Banknote",
+			"uid": "l2lei23n4dkig2ymp4evbek1",
+			"type": "artwork"
+		},
+		{
+			"title": "Candle",
+			"uid": "l6og7znbj6ajccytlsqq5inm",
+			"type": "artwork"
+		},
+		{
+			"title": "world-well-fed-beagle",
+			"uid": "ldhxs3csnbls8ubrqs5cvb6o",
+			"type": "artwork"
+		},
+		{
+			"title": "world-dirty-pig",
+			"uid": "lfremwucpzdqirzs3558ufhr",
+			"type": "artwork"
+		},
+		{
+			"title": "world-cow",
+			"uid": "lky7ugpvw7jg8tw2mdediywh",
+			"type": "artwork"
+		},
+		{
+			"title": "Lumber Camp",
+			"uid": "lumber-camp",
+			"type": "artwork"
+		},
+		{
+			"title": "world-corn",
+			"uid": "lv0z0n0xhf1wtiqyhe6s436c",
+			"type": "artwork"
+		},
+		{
+			"title": "Yarn",
+			"uid": "lve385wg0a74ayd5278jlwre",
+			"type": "artwork"
+		},
+		{
+			"title": "Farmland Portal",
+			"uid": "m8wp6s7o1lklr74xh50q8ez5",
+			"type": "artwork"
+		},
+		{
+			"title": "Medicine Jar",
+			"uid": "medicine-jar",
+			"type": "artwork"
+		},
+		{
+			"title": "Silver Ingot",
+			"uid": "memstuexeivvkg7u7fx0psx3",
+			"type": "artwork"
+		},
+		{
+			"title": "Axe Roughness Generated",
+			"uid": "mhdy0k4zndab54ccqhflbt4j",
+			"type": "artwork"
+		},
+		{
+			"title": "American Harbor",
+			"uid": "ml8zycsp67nt81mjbyj20zs9",
+			"type": "artwork"
+		},
+		{
+			"title": "Beehive",
+			"uid": "moawlkbazpdtbr6wbx2m9pn0",
+			"type": "artwork"
+		},
+		{
+			"title": "world-british-shorthair",
+			"uid": "mpwfxuqzbbqhrrn8ohc0qgak",
+			"type": "artwork"
+		},
+		{
+			"title": "world-bio-waste",
+			"uid": "mr57o401i5f68ncmbph3i7dn",
+			"type": "artwork"
+		},
+		{
+			"title": "Ghost",
+			"uid": "ms4my3ojmzkbsr9e231z5vne",
+			"type": "artwork"
+		},
+		{
+			"title": "Treasure Chest T2",
+			"uid": "mufs149m7ychjiwi093hqctp",
+			"type": "artwork"
+		},
+		{
+			"title": "Empty Bed T1",
+			"uid": "n07vraiq1xtud698apyawsd0",
+			"type": "artwork"
+		},
+		{
+			"title": "Scissors",
+			"uid": "n172xrdxlfrmymkk11enf7by",
+			"type": "artwork"
+		},
+		{
+			"title": "world-mining-portal",
+			"uid": "n7aumsa3a5b5szsib0apr3or",
+			"type": "artwork"
+		},
+		{
+			"title": "world-house",
+			"uid": "n9bwn5p1z5alveh9q3ihkqlw",
+			"type": "artwork"
+		},
+		{
+			"title": "world-grapes",
+			"uid": "nb4wfpwi2xnl7g4rfguxhpt5",
+			"type": "artwork"
+		},
+		{
+			"title": "world-golden-goose",
+			"uid": "nbils2jbsp9104yjpttnui4v",
+			"type": "artwork"
+		},
+		{
+			"title": "Ghost Inn Mobile Preview",
+			"uid": "nvyvynh8g1utfi46jr2grh7m",
+			"type": "image"
+		},
+		{
+			"title": "world-packed-tent",
+			"uid": "o113ms6anbhn14xsk96qjngb",
+			"type": "artwork"
+		},
+		{
+			"title": "Food Market",
+			"uid": "o5dvr1hsfe14gpaketywnsp3",
+			"type": "artwork"
+		},
+		{
+			"title": "world-lit-carved-pumpkin",
+			"uid": "oj2b1l56u63v3aoyk40ltr96",
+			"type": "artwork"
+		},
+		{
+			"title": "Needle",
+			"uid": "p6na0jakj6ly5t8n8q8k8lyj",
+			"type": "artwork"
+		},
+		{
+			"title": "Paper",
+			"uid": "paper",
+			"type": "artwork"
+		},
+		{
+			"title": "Website Studio Preview",
+			"uid": "pb129z6dmgsf9uzjima30quh",
+			"type": "image"
+		},
+		{
+			"title": "Meadow Patch",
+			"uid": "pu5fk33onxtuwznfz0659tmt",
+			"type": "artwork"
+		},
+		{
+			"title": "Beagle Puppy",
+			"uid": "puppy",
+			"type": "artwork"
+		},
+		{
+			"title": "Beagle Puppy With Fawn",
+			"uid": "puppy-with-fawn",
+			"type": "artwork"
+		},
+		{
+			"title": "world-faith-cow",
+			"uid": "q8uebke7ojmf4rnfj9a8bsuv",
+			"type": "artwork"
+		},
+		{
+			"title": "Pillow With Coins",
+			"uid": "qbjp1x12zhgfmvppb4syuatk",
+			"type": "artwork"
+		},
+		{
+			"title": "Coin",
+			"uid": "qourb40ah1634ub0w9xmicue",
+			"type": "artwork"
+		},
+		{
+			"title": "Planks",
+			"uid": "qud54xyf49cxjosjci8qos91",
+			"type": "artwork"
+		},
+		{
+			"title": "Mint Timber Frame",
+			"uid": "qv9jbu8aoojvi5w46bh7oxrc",
+			"type": "artwork"
+		},
+		{
+			"title": "Teddy Bear",
+			"uid": "rq4w315fmv5fypqls9r7pwkg",
+			"type": "artwork"
+		},
+		{
+			"title": "animal",
+			"uid": "rqn6i0bnkkox2uu27m06dcjh",
+			"type": "artwork"
+		},
+		{
+			"title": "Open Vowels",
+			"uid": "rqnaxq061p1er16aa7e8hpgx",
+			"type": "music"
+		},
+		{
+			"title": "Tree Normal Generated",
+			"uid": "rwceqv57mq9nk8q4axygm0gu",
+			"type": "artwork"
+		},
+		{
+			"title": "Atlantic Ocean",
+			"uid": "rzzs65vcuea6a6avvg70zcms",
+			"type": "artwork"
+		},
+		{
+			"title": "Shipyard",
+			"uid": "s3jo0dmngtj7p0aa92gxvi9x",
+			"type": "artwork"
+		},
+		{
+			"title": "world-beagle",
+			"uid": "s54cc2j8ebidupr75mx3cebi",
+			"type": "artwork"
+		},
+		{
+			"title": "Scissors",
+			"uid": "scissors",
+			"type": "artwork"
+		},
+		{
+			"title": "world-well-fed-wolf",
+			"uid": "ski4atgvci2dfjw8jdjlvrcj",
+			"type": "artwork"
+		},
+		{
+			"title": "Haunted Bed With Teddy Bear",
+			"uid": "snboherwjymr0kl3jgelidmc",
+			"type": "artwork"
+		},
+		{
+			"title": "Stone",
+			"uid": "stone",
+			"type": "artwork"
+		},
+		{
+			"title": "Stonemason Camp",
+			"uid": "stonemason-camp",
+			"type": "artwork"
+		},
+		{
+			"title": "Haunted Castle",
+			"uid": "svdp9jh1bebxypwt1zty9447",
+			"type": "artwork"
+		},
+		{
+			"title": "world-flying-pig",
+			"uid": "t7sy4ei11rpjftbclo5q92rl",
+			"type": "artwork"
+		},
+		{
+			"title": "Teddy Bear",
+			"uid": "teddy-bear",
+			"type": "artwork"
+		},
+		{
+			"title": "Weaver",
+			"uid": "tk77kp9805k5qpy3ndx3e4n0",
+			"type": "artwork"
+		},
+		{
+			"title": "Distant Ridge",
+			"uid": "tlx9lgap3bqbytpi7mmdzjcb",
+			"type": "artwork"
+		},
+		{
+			"title": "Honeyed Fruit Pancake With Cream",
+			"uid": "tniwm277gse7lucm50zuz1t6",
+			"type": "artwork"
+		},
+		{
+			"title": "Trimmed Dirty Brush",
+			"uid": "trimmed-dirty-brush",
+			"type": "artwork"
+		},
+		{
+			"title": "world-food-market",
+			"uid": "tt0x830dfu469du8bj7frbc6",
+			"type": "artwork"
+		},
+		{
+			"title": "world-tree",
+			"uid": "tt37wckashe8u95126o2xgmq",
+			"type": "artwork"
+		},
+		{
+			"title": "world-fighting-british-shorthairs",
+			"uid": "tuweoiquiydib2pjnroegkc2",
+			"type": "artwork"
+		},
+		{
+			"title": "Jáchymov",
+			"uid": "tw5rwmevv32sfzjfa7lstr9x",
+			"type": "artwork"
+		},
+		{
+			"title": "world-amethyst",
+			"uid": "tzoce5ms6fh9imt0ue69dx5x",
+			"type": "artwork"
+		},
+		{
+			"title": "world-lit-base-camp",
+			"uid": "u3ududdau6mv644frasrj78m",
+			"type": "artwork"
+		},
+		{
+			"title": "Silver Ore",
+			"uid": "u9nbrqrqnsw0i99beydpe39w",
+			"type": "artwork"
+		},
+		{
+			"title": "agent-gear",
+			"uid": "ujvtbs1hqq32mebs8mwxfhw1",
+			"type": "artwork"
+		},
+		{
+			"title": "world-wolf",
+			"uid": "us957f6sry36h5kclt9sthb0",
+			"type": "artwork"
+		},
+		{
+			"title": "Key T2",
+			"uid": "uu6isy4hlz9jz9e4062q0jkv",
+			"type": "artwork"
+		},
+		{
+			"title": "Merchant Ship",
+			"uid": "uwvuwzjxeorpf451k51di1ta",
+			"type": "artwork"
+		},
+		{
+			"title": "Forest Portal",
+			"uid": "uxaz9eg7nvckhiyqmwbip29g",
+			"type": "artwork"
+		},
+		{
+			"title": "world-british-shorthair-shorn",
+			"uid": "uymwgfdazsz3wc2xwmo9k2e0",
+			"type": "artwork"
+		},
+		{
+			"title": "Stepan Schlik",
+			"uid": "v5acqyshuhvqwuho9ikve4ce",
+			"type": "artwork"
+		},
+		{
+			"title": "Bed With Teddy Bear",
+			"uid": "vbda6m9wc6pgs4jql26wwd2r",
+			"type": "artwork"
+		},
+		{
+			"title": "Magic Forge",
+			"uid": "vbl5npg14dly4ebo7f5b76b8",
+			"type": "artwork"
+		},
+		{
+			"title": "world-vegetable-farm",
+			"uid": "vemlrk4m82r7hy5g25okfp9n",
+			"type": "artwork"
+		},
+		{
+			"title": "mobile-studio-preview",
+			"uid": "vlo9a4rd2kixiwbzcgonasfc",
+			"type": "image"
+		},
+		{
+			"title": "Quiet Foothills",
+			"uid": "vqlw6dfzn8qpse8sk7jrb2ea",
+			"type": "artwork"
+		},
+		{
+			"title": "Shorn Sheep",
+			"uid": "vtuybvgkyxlfbgo7w6otxhe9",
+			"type": "artwork"
+		},
+		{
+			"title": "Blueprint",
+			"uid": "vzrehnyp64dwd27b34o44h79",
+			"type": "artwork"
+		},
+		{
+			"title": "world-chicken",
+			"uid": "w0zbiczqydszmykuseku4va7",
+			"type": "artwork"
+		},
+		{
+			"title": "world-shorn-sheep",
+			"uid": "w7zny3j9x0omojhpho2lhzbq",
+			"type": "artwork"
+		},
+		{
+			"title": "Water Bucket",
+			"uid": "water-bucket",
+			"type": "artwork"
+		},
+		{
+			"title": "Empty Well With Water Bucket",
+			"uid": "well-with-water-bucket",
+			"type": "artwork"
+		},
+		{
+			"title": "world-pickaxe",
+			"uid": "wkuv3gcfv74i2ridhjc90mag",
+			"type": "artwork"
+		},
+		{
+			"title": "Wood",
+			"uid": "wood",
+			"type": "artwork"
+		},
+		{
+			"title": "Workshop",
+			"uid": "workshop",
+			"type": "artwork"
+		},
+		{
+			"title": "Food Portal",
+			"uid": "wuhm1bcy9p1hb18zqb9p70f1",
+			"type": "artwork"
+		},
+		{
+			"title": "Food Market",
+			"uid": "x1omocio8m2wimcr4osxfv8l",
+			"type": "artwork"
+		},
+		{
+			"title": "world-amethyst-cow",
+			"uid": "xrrkmcl35f2g7xynbhr46q9j",
+			"type": "artwork"
+		},
+		{
+			"title": "Tree",
+			"uid": "xx0cuauhcb24ircbz45748x3",
+			"type": "artwork"
+		},
+		{
+			"title": "Empty Lantern",
+			"uid": "y7mpu8iblvzb8ybvc6u5ljqb",
+			"type": "artwork"
+		},
+		{
+			"title": "Sheep",
+			"uid": "ygse9kz3jsph51dbw7m8lgz1",
+			"type": "artwork"
+		},
+		{
+			"title": "House Normal Generated",
+			"uid": "yiltyup66u2gkv11buna505a",
+			"type": "artwork"
+		},
+		{
+			"title": "Lantern",
+			"uid": "yj9xjziaun0eh1pkgszvjram",
+			"type": "artwork"
+		},
+		{
+			"title": "world-pumpkin",
+			"uid": "ypdheyh8hg86jodmql7bwoka",
+			"type": "artwork"
+		},
+		{
+			"title": "Honeyed Fruit Pancake With Cream",
+			"uid": "ypjcun0hc45xudmjs62lu3v8",
+			"type": "artwork"
+		},
+		{
+			"title": "Magic Textile Workshop",
+			"uid": "yzx6kstg9vxurmf7hi0xqobe",
+			"type": "artwork"
+		},
+		{
+			"title": "Magic Forge",
+			"uid": "z07h2v8uvulczfrinhipb5u6",
+			"type": "artwork"
+		},
+		{
+			"title": "Rock Metallic Generated",
+			"uid": "z0uj87rvt4e6ehyzycjo2dwh",
+			"type": "artwork"
+		},
+		{
+			"title": "Beeswax",
+			"uid": "z1pya02t17lubxl4q8uvdjca",
+			"type": "artwork"
+		},
+		{
+			"title": "marek",
+			"uid": "z1rvbj2vr16azqyht4pner6a",
+			"type": "image"
+		},
+		{
+			"title": "world-beehive",
+			"uid": "z3ee3e8szptcvgr4yfjl4g61",
+			"type": "artwork"
+		},
+		{
+			"title": "world-base-camp",
+			"uid": "z4i475pjqi6ux501yo2fdq4v",
+			"type": "artwork"
+		},
+		{
+			"title": "Wool Cloth",
+			"uid": "z6sn7h8jwpww0njb3jzcc0id",
+			"type": "artwork"
+		},
+		{
+			"title": "Rock Specular Generated",
+			"uid": "znr1q4zzt8hgdedfhicl0o2u",
+			"type": "artwork"
+		},
+		{
+			"title": "Loaded Merchant Ship",
+			"uid": "zs1krv3qowzgxv1oubb56zzg",
+			"type": "artwork"
+		},
+		{
+			"title": "Pillow",
+			"uid": "ztbonhywedoqgmicl8cs9s17",
+			"type": "artwork"
+		},
+		{
+			"title": "Flint And Steel",
+			"uid": "zv8rg1l94n9n07hg0v28qbmj",
+			"type": "artwork"
+		},
+		{
+			"title": "Axe Normal Generated",
 			"uid": "zz11ft7z04fg0k09j2lle2pw",
-			"type": "artwork",
-			"title": "Axe Normal Generated"
+			"type": "artwork"
 		}
 	],
 	"notes": {

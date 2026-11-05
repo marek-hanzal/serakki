@@ -1,3 +1,4 @@
+import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
 import { readPackTranslationSlotsFn } from "~/pack-translation/fn/readPackTranslationSlotsFn";
@@ -591,6 +592,7 @@ const config = {
 		uid: `${uid}-art`,
 		title: items[uid].title,
 		artworkUid: `${uid}-art`,
+		baked: TutorialMaterialBakes[`${uid}-art`],
 	})),
 	atmospheres: [
 		{

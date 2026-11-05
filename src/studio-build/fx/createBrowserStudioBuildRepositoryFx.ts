@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -88,7 +89,7 @@ export const createBrowserStudioBuildRepositoryFx = Effect.fn(
 				const descriptors = project.resources.map(({ uid, type }) => ({
 					uid,
 					type,
-					path: `${type}/${uid}.${type === "artwork" || type === "image" ? "avif" : "ogg"}`,
+					path: `${type}/${uid}.${readResourceExtensionFn(type, uid)}`,
 				}));
 				const compilation = yield* compileGameSourceFx(
 					{

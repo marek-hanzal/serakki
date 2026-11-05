@@ -105,6 +105,7 @@ it("preserves AVIF without decoding, another encoding pass or a temporary copy",
 			type: "image",
 		}).pipe(
 			Effect.provideService(ImageProcessing, {
+				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 				processFx: () => Effect.die("Admitted Image AVIF bytes must bypass the codec."),
 			}),
 		),

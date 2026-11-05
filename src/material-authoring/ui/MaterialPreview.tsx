@@ -46,6 +46,7 @@ export const MaterialPreview = ({
 	);
 	const resolved = usePreviewMaterial(
 		enabled && definition.success ? definition.data : undefined,
+		true,
 	);
 	const atmosphere = useMemo(
 		() =>

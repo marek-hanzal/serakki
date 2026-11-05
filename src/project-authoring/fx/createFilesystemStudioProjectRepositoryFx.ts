@@ -14,6 +14,8 @@ import { createBuildOperationsFx } from "~/project-authoring/fx/createBuildOpera
 import { createCommitOperationsFx } from "~/project-authoring/fx/createCommitOperationsFx";
 import { createLifecycleOperationsFx } from "~/project-authoring/fx/createLifecycleOperationsFx";
 import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/fx/persistFilesystemProjectSnapshotFx";
+import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 
 export namespace createFilesystemStudioProjectRepositoryFx {
 	export interface Props {
@@ -77,6 +79,42 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 						const core = yield* createMemoryProjectRepositoryFx({
 							projects: [],
 							onChangeFx: autosave.enqueueFx,
+							prepareMaterialsFx: (props) =>
+								withNodeImageProcessingFx(
+									Effect.gen(function* () {
+										const prepared = yield* prepareProjectMaterialsFx(props);
+										const sources = new Map(prepared.sources);
+										// Native delivery must serve the accepted bytes before asynchronous autosave reaches the project tree.
+										for (const resource of prepared.resources) {
+											const source = sources.get(resource.uid);
+											if (
+												resource.type !== "material" ||
+												source === undefined ||
+												!("resource" in source.source)
+											)
+												continue;
+											const directory = yield* fileSystem.makeTempDirectory({
+												directory: stagingRoot,
+											});
+											const target = path.join(directory, resource.uid);
+											yield* fileSystem.writeFile(
+												target,
+												source.source.resource.bytes,
+											);
+											sources.set(resource.uid, {
+												source: {
+													path: target,
+												},
+											});
+										}
+										return {
+											...prepared,
+											sources,
+										};
+									}).pipe(
+										Effect.provideService(FileSystem.FileSystem, fileSystem),
+									),
+								),
 						});
 						const readStateFx = (projectId: string) =>
 							Effect.gen(function* () {

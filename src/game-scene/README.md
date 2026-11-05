@@ -257,24 +257,24 @@ uses public Three node materials/WGSL functions for the existing GGX/Smith/Schli
 flat/mapped influence, source-weighted saturation, `itemTint`, emission and bounded exposure.
 Normal maps remain +X right, +Y up, +Z toward the viewer. The image axes map through the same ground
 inverse as pointer input. [createArtworkLightSourcesFx](../tile-rendering/fx/createArtworkLightSourcesFx.ts)
-shares the scene's nearest float source table; all-flat frames skip its upload. Scalar Artwork red
-channels pack into roughness/metallic/specular without gamma conversion. Ambient remains isotropic
+shares the scene's nearest float source table; all-flat frames skip its upload. Studio Material Bake packs scalar Artwork red channels into roughness/metallic/specular without gamma conversion; the renderer reads that prepared AVIF. Ambient remains isotropic
 fill; production retains height 1.25 and lit view. Graphics settings still select advanced materials
 and directional/contact shadows. [readTileLightingFx](../lighting/fx/readTileLightingFx.ts) remains
 an independent canonical incident-light query, without presentation masks or visual fades.
 
-[createTextureStoreFx](../tile-rendering/fx/createTextureStoreFx.ts) preserves shared entries across
-canvas remounts, active/idle pins, exact media/version and recipe identity, acquisition Effect
-Context, pending-load/unload barriers and the 64MiB decoded idle LRU. Color and linear data roles
-cannot alias one configured texture. Normal, packed surface, emission, Glow and derived halo/mask
-resources share these lifetimes; zero-strength optical maps stay deferred. Temporary decoded bitmaps
-close after derived pixels have been copied. Shared textures belong to cache leases; private
-materials, geometries, render targets and badge/progress textures belong to their exact scene/face.
-Every cleanup is attempted even when another destructor fails. An actor publishes its complete
-map bundle atomically and ignores late revisions after retirement. No image or map generates mipmaps.
+[createTextureStoreFx](../tile-rendering/fx/createTextureStoreFx.ts) shares exact media versions across
+canvas remounts with active pins, a 64MiB decoded idle LRU and acquisition Effect Context. Color and
+linear data roles stay separate. All source AVIFs and flat prepared maps use this same cache; raw f16
+halos read their dimensions from generated `Material.baked`, which also supplies alpha bounds and
+mask content sizes/padding. Studio Save and unsaved preview share
+[`bakeArtworkMaterialFx`](../artwork-material/fx/bakeArtworkMaterialFx.ts); Game performs no pixel bake,
+archive unpacking or extra provenance admission. Optional missing derived effects are omitted while
+base Artwork remains visible. The final f16 pin aborts transport and joins finalizers; pending image
+decodes finish before disposal. Fatal/mixed cleanup Causes and destructor failures remain visible.
+Private materials, geometry, render targets and badge/progress textures retain their exact scene/face
+owner. No image or map generates mipmaps.
 
-[createArtworkShadowTextureFx](../tile-rendering/fx/createArtworkShadowTextureFx.ts) retains the shared
-soft alpha mask and separate contact bake. [updateActorOcclusionFx](../tile-rendering/fx/updateActorOcclusionFx.ts)
+[createArtworkShadowTextureFx](../tile-rendering/fx/createArtworkShadowTextureFx.ts) remains runtime-only for dynamic Board AO geometry. Item shadow/contact masks come from Material Bake. [updateActorOcclusionFx](../tile-rendering/fx/updateActorOcclusionFx.ts)
 keeps `Item.lighting.occlusionColor`, the resting 104%/0.8/0.25% outline and the existing drag growth,
 fade and offset. It darkens through native multiply composition and vanishes on black; white
 remains its disable value. [createBoardOcclusionFx](fx/createBoardOcclusionFx.ts) retains the authored

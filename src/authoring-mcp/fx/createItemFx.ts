@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
@@ -20,7 +20,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 }) {
 	const draft = createDraftFn({
 		materials: project.config.materials,
-		uid: createId(),
+		uid: yield* yield* RuntimeIdentityFx,
 	});
 	const { commit, item } = yield* saveWithRepositoryFx({
 		config: project.config,

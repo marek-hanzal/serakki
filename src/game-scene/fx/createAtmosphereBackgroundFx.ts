@@ -26,7 +26,7 @@ import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
-import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
+import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 
 export namespace createAtmosphereBackgroundFx {
 	export interface Owner {
@@ -472,23 +472,8 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 									(uid) => resolveMaterialFx(uid),
 								)
 								.otherwise(() => Effect.succeed(undefined));
-							const key = JSON.stringify([
-								artwork?.definition,
-								...(
-									[
-										"albedo",
-										"normal",
-										"roughness",
-										"metallic",
-										"specular",
-										"emissive",
-										"glow",
-									] as const
-								).map((channel) => {
-									const source = artwork?.[channel];
-									return source === undefined ? null : readMediaUrlKeyFn(source);
-								}),
-							]);
+							const key =
+								artwork === undefined ? "none" : readArtworkMaterialKeyFn(artwork);
 							if (palette.get(background)?.key === key) continue;
 							const appearanceScope = yield* Scope.make();
 							pending.push(appearanceScope);

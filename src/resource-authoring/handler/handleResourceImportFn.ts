@@ -26,7 +26,9 @@ const importResourcesSchema = z
 		z
 			.object({
 				projectId: IdSchema,
-				type: ResourceTypeSchema,
+				type: ResourceTypeSchema.exclude([
+					"material",
+				]),
 			})
 			.strict(),
 	);

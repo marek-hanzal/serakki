@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,7 +59,7 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
 			files,
 			(file, index) =>
 				Effect.gen(function* () {
-					const uid = createId();
+					const uid = yield* yield* RuntimeIdentityFx;
 					const prepared = yield* prepareVisualResourceFileFx({
 						source: file.path,
 						target: join(temporaryRoot, `${index}.avif`),
@@ -93,7 +93,7 @@ const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* ({
 		files,
 		(file) =>
 			Effect.gen(function* () {
-				const uid = createId();
+				const uid = yield* yield* RuntimeIdentityFx;
 				const size = yield* validateOggOpusFileFx(file.path, uid).pipe(
 					Effect.mapError((cause) =>
 						failFn(

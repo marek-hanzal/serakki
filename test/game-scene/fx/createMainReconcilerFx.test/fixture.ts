@@ -557,12 +557,6 @@ export const createReconcilerHarness = ({
 					shadowTextureFx: Effect.die("Unexpected shadow load."),
 					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
 				}),
-				acquireFn: () => ({
-					releaseFn: () => {},
-					textureFx: Effect.die("Unexpected texture load."),
-					shadowTextureFx: Effect.die("Unexpected shadow load."),
-					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
-				}),
 				closeFx: Effect.void,
 			} satisfies TextureStore,
 		}).pipe(

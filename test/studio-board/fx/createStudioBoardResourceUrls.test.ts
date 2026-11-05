@@ -50,12 +50,13 @@ it.each([
 					}),
 			).pipe(
 				Effect.map((id) => ({
-					readUrlFn: ({ projectId, resourceUid, version }) => {
+					readUrlFn: ({ projectId, resourceUid, version, body }) => {
 						if (released.includes(id)) throw new Error("Released lease");
 						readFn({
 							projectId,
 							resourceUid,
 							version,
+							body,
 						});
 						const key = `test:${projectId}/${resourceUid}/${version}`;
 						const source: MediaUrl =
@@ -93,15 +94,16 @@ it.each([
 			1,
 		]);
 		const media = game.getResourceUrlFn("item-water");
-		expect(readMediaUrlKeyFn(media)).toBe(`test:${project.projectId}/item-water/1`);
+		expect(readMediaUrlKeyFn(media)).toBe(`test:${project.projectId}/item-water/1-pack`);
 		expect(readFn).toHaveBeenCalledExactlyOnceWith({
 			projectId: project.projectId,
 			resourceUid: "item-water",
-			version: "1",
+			version: "1-pack",
+			body: "pack",
 		});
 		expect(consumedFn).not.toHaveBeenCalled();
 		expect(await Effect.runPromise(useMediaUrlFx(media, (url) => Effect.succeed(url)))).toBe(
-			`test:${project.projectId}/item-water/1`,
+			`test:${project.projectId}/item-water/1-pack`,
 		);
 		expect(consumedFn).toHaveBeenCalledTimes(mode === "renewable" ? 1 : 0);
 		await Effect.runPromise(game.disposeWithoutSaveFx);

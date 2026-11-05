@@ -1,3 +1,4 @@
+import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { Deferred, Effect, FileSystem } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -22,9 +23,10 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		const repository = await harness.openRepository({
 			...nativeFiles,
 			copyFile: (source, target) =>
-				(target === prepared ? Deferred.await(publishPack) : Effect.void).pipe(
-					Effect.andThen(nativeFiles.copyFile(source, target)),
-				),
+				(target.endsWith("/artwork/item-water.pack.avif")
+					? Deferred.await(publishPack)
+					: Effect.void
+				).pipe(Effect.andThen(nativeFiles.copyFile(source, target))),
 		});
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
@@ -117,6 +119,89 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		expect(await readFile(prepared)).toEqual(preparedBytes);
 	} finally {
 		Effect.runSync(Deferred.succeed(publishPack, undefined));
+		await harness.close();
+	}
+});
+
+it("serves a newly saved Material bake from native staging while autosave is blocked", async () => {
+	const harness = await createProjectTestHarness("serakki-studio-baked-material-");
+	const publish = Effect.runSync(Deferred.make<void>()),
+		writing = Effect.runSync(Deferred.make<void>());
+	try {
+		const root = await harness.createExternalProject("studio-baked-material");
+		const nativeFiles = Effect.runSync(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const repository = await harness.openRepository({
+			...nativeFiles,
+			copyFile: (source, target) =>
+				(target.endsWith(".material.bloom.f16")
+					? Deferred.succeed(writing, undefined).pipe(
+							Effect.andThen(Deferred.await(publish)),
+						)
+					: Effect.void
+				).pipe(Effect.andThen(nativeFiles.copyFile(source, target))),
+		});
+		const project = await Effect.runPromise(
+			repository.openProjectFx({
+				root,
+			}),
+		);
+		const material = project.config.materials[0]!;
+		const uid = readMaterialBakeResourceUidFn(material.uid, "bloom");
+		const onDisk = join(root, "material", `${uid}.f16`),
+			before = await readFile(onDisk).catch(() => undefined);
+		const config = {
+			...serializeGameConfigFn(project.config),
+			materials: project.config.materials.map((value) => ({
+				...value,
+				emissive: {
+					color: "#FFD080",
+					intensity: 2,
+					bloom: {
+						radius: 0.2,
+						intensity: 1,
+					},
+				},
+			})),
+		};
+		const saved = await Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config,
+			}),
+		);
+		await Effect.runPromise(Deferred.await(writing));
+		expect(
+			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision,
+		).toBe(saved.revision);
+		const location = await Effect.runPromise(
+			repository.readResourceLocationFx({
+				projectId: project.projectId,
+				resourceUid: uid,
+			}),
+		);
+		if (!location) throw Error("Accepted Material is unavailable");
+		expect(location.path).not.toBe(onDisk);
+		expect(location.version).toBe(
+			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.resources.find(
+				(resource) => resource.uid === uid,
+			)?.version,
+		);
+		const response = await Effect.runPromise(
+			serveResourceFx(new Request("http://localhost/api/media/studio"), location),
+		);
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("application/octet-stream");
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		expect(bytes.byteLength).toBeGreaterThan(0);
+		expect(await readFile(onDisk).catch(() => undefined)).toEqual(before);
+		Effect.runSync(Deferred.succeed(publish, undefined));
+		await Effect.runPromise(repository.awaitIdleFx);
+		expect(await readFile(onDisk)).toEqual(Buffer.from(bytes));
+	} finally {
+		Effect.runSync(Deferred.succeed(publish, undefined));
 		await harness.close();
 	}
 });

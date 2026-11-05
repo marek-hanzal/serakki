@@ -127,7 +127,7 @@ describe("Studio MCP project configuration", () => {
 			},
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
-		expect(project.config.materials).toEqual(materials);
+		expect(project.config.materials).toMatchObject(materials);
 
 		expect(project.config.cursors).toEqual({
 			back: {

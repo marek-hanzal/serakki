@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { randomUUID } from "node:crypto";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import type { BackendClient } from "~/application-backend/type/BackendClient";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
@@ -213,85 +213,88 @@ export const createStudioMcpRequestBridgeFx = Effect.fn("createStudioMcpRequestB
 							readonly kind: "refresh";
 					  },
 			) =>
-				Effect.tryPromise({
-					try: (signal) =>
-						new Promise<StudioMcpResultSchema.Type>((resolveFn) => {
-							const id = randomUUID();
-							recordFn("mcp-request-started", id, {
-								kind: request.kind,
-								commandCount:
-									request.kind === "board" ? request.commands.length : 0,
-								timeoutMs: 120_000,
-							});
-							const target = owner;
-							if (
-								target === undefined ||
-								target.projectId !== projectId ||
-								clients.readFn(target.sender.id) !== target.sender
-							) {
-								recordFn("mcp-request-failed", id, {
-									code: "admission",
-									executionStatus: "not_started",
-									kind: request.kind,
-								});
-								resolveFn(
-									failureFn({
-										code: "admission",
-										executionStatus: "not_started",
-										cancellation: "not_requested",
-										requestId: id,
-										message:
-											"Open this project in the Studio before requesting Board execution or Refresh.",
-									}),
-								);
-								return;
-							}
-							const timeout = setTimeout(
-								() =>
-									rejectPendingFn(
-										id,
-										"timeout",
-										"Studio MCP request timed out. Renderer settlement is unknown; reread source and runtime state before retrying.",
-									),
-								120_000,
-							);
-							const onAbortFn = () =>
-								rejectPendingFn(
-									id,
-									"cancelled",
-									"Studio MCP cancellation was requested; renderer settlement is unknown.",
-								);
-							signal.addEventListener("abort", onAbortFn, {
-								once: true,
-							});
-							pending.set(id, {
-								sender: target.sender,
-								projectId,
-								resolveFn,
-								cleanupFn: () => {
-									clearTimeout(timeout);
-									signal.removeEventListener("abort", onAbortFn);
-								},
-							});
-							try {
-								target.sender.sendFn({
-									type: "mcp-request",
-									request: {
-										...request,
-										id,
+				Effect.flatMap(RuntimeIdentityFx, (identityFx) =>
+					Effect.flatMap(identityFx, (id) =>
+						Effect.tryPromise({
+							try: (signal) =>
+								new Promise<StudioMcpResultSchema.Type>((resolveFn) => {
+									recordFn("mcp-request-started", id, {
+										kind: request.kind,
+										commandCount:
+											request.kind === "board" ? request.commands.length : 0,
+										timeoutMs: 120_000,
+									});
+									const target = owner;
+									if (
+										target === undefined ||
+										target.projectId !== projectId ||
+										clients.readFn(target.sender.id) !== target.sender
+									) {
+										recordFn("mcp-request-failed", id, {
+											code: "admission",
+											executionStatus: "not_started",
+											kind: request.kind,
+										});
+										resolveFn(
+											failureFn({
+												code: "admission",
+												executionStatus: "not_started",
+												cancellation: "not_requested",
+												requestId: id,
+												message:
+													"Open this project in the Studio before requesting Board execution or Refresh.",
+											}),
+										);
+										return;
+									}
+									const timeout = setTimeout(
+										() =>
+											rejectPendingFn(
+												id,
+												"timeout",
+												"Studio MCP request timed out. Renderer settlement is unknown; reread source and runtime state before retrying.",
+											),
+										120_000,
+									);
+									const onAbortFn = () =>
+										rejectPendingFn(
+											id,
+											"cancelled",
+											"Studio MCP cancellation was requested; renderer settlement is unknown.",
+										);
+									signal.addEventListener("abort", onAbortFn, {
+										once: true,
+									});
+									pending.set(id, {
+										sender: target.sender,
 										projectId,
-									},
-								});
-							} catch (cause) {
-								rejectPendingFn(
-									id,
-									"transport",
-									cause instanceof Error ? cause.message : String(cause),
-								);
-							}
+										resolveFn,
+										cleanupFn: () => {
+											clearTimeout(timeout);
+											signal.removeEventListener("abort", onAbortFn);
+										},
+									});
+									try {
+										target.sender.sendFn({
+											type: "mcp-request",
+											request: {
+												...request,
+												id,
+												projectId,
+											},
+										});
+									} catch (cause) {
+										rejectPendingFn(
+											id,
+											"transport",
+											cause instanceof Error ? cause.message : String(cause),
+										);
+									}
+								}),
+							catch: (cause) => cause,
 						}),
-					catch: (cause) => cause,
-				});
+					),
+				);
 			return {
 				setOwnerFn: (sender, projectId) => {
 					if (

@@ -4,7 +4,7 @@ import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackg
 import { useMemo, useState } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
+import { useMaterialResourceUrls } from "~/material-authoring/ui/useMaterialResourceUrls";
 import { readAtmospherePreviewSamplesFn } from "~/atmosphere-authoring/fn/readAtmospherePreviewSamplesFn";
 import { useAtmospherePreviewController } from "~/atmosphere-authoring/ui/useAtmospherePreviewController";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
@@ -119,7 +119,7 @@ export const AtmospherePreviews = ({
 	}, [
 		project.config.itemById,
 	]);
-	const resourceUids = useMemo(
+	const materials = useMemo(
 		() =>
 			[
 				...items.map((item) => item.artwork.materialUid),
@@ -138,14 +138,8 @@ export const AtmospherePreviews = ({
 				return material === undefined
 					? []
 					: [
-							material.artworkUid,
-							material.normal?.artworkUid,
-							material.roughness?.artworkUid,
-							material.metallic?.artworkUid,
-							material.specular?.artworkUid,
-							material.emissive?.artworkUid,
-							material.glow?.artworkUid,
-						].filter((artworkUid) => artworkUid !== undefined);
+							material,
+						];
 			}),
 		[
 			items,
@@ -153,7 +147,7 @@ export const AtmospherePreviews = ({
 			project.config.materials,
 		],
 	);
-	const resources = useResourceUrls(resourceUids);
+	const resources = useMaterialResourceUrls(materials);
 	const validation = useMemo(
 		() => AtmosphereLightingSchema.safeParse(lighting),
 		[
@@ -161,8 +155,7 @@ export const AtmospherePreviews = ({
 		],
 	);
 	if (!validation.success) return <p className="text-sm text-muted">Preview unavailable</p>;
-	if (resourceUids.some((uid) => !resources.has(uid)))
-		return <p className="text-sm text-muted">Loading preview…</p>;
+	if (!resources.ready) return <p className="text-sm text-muted">Loading preview…</p>;
 	return (
 		<div
 			className="grid grid-cols-2 gap-4 data-[ui-single=true]:grid-cols-1"
@@ -190,7 +183,7 @@ export const AtmospherePreviews = ({
 					lighting={validation.data}
 					items={items}
 					config={project.config}
-					resources={resources}
+					resources={resources.urls}
 				/>
 			))}
 		</div>

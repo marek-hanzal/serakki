@@ -36,6 +36,13 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 					message: `Resource ${resourceUid} does not exist.`,
 				}),
 			);
+		if (resource.type === "material")
+			return yield* Effect.fail(
+				new ProjectRepositoryError({
+					operation: "delete-resource",
+					message: "Prepared resources are deleted with their Material.",
+				}),
+			);
 		const withoutMusicReference =
 			resource.type === "music"
 				? prepareGameConfigFn(

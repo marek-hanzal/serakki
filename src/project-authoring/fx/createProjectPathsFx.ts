@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { match } from "ts-pattern";
 import { Effect, Path } from "effect";
 
@@ -19,7 +20,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 	const readResourceFileFx = Effect.fn("ProjectPaths.readResourceFileFx")(function* (
 		directory: string,
 		resourceUid: string,
-		extension: ".ogg" | ".avif" | ".pack.avif",
+		extension: ".ogg" | ".avif" | ".pack.avif" | ".f16",
 	) {
 		// biome-ignore-start lint/plugin/review-long-condition: These filename forms must all be rejected before joining a resource UID to the project path.
 		if (
@@ -50,6 +51,13 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 			.with("image", () => readResourceFileFx(image, uid, ".avif"))
 			.with("music", () => readResourceFileFx(music, uid, ".ogg"))
 			.with("sfx", () => readResourceFileFx(sfx, uid, ".ogg"))
+			.with("material", () =>
+				readResourceFileFx(
+					path.join(root, "material"),
+					uid,
+					readResourceExtensionFn("material", uid) === "f16" ? ".f16" : ".avif",
+				),
+			)
 			.exhaustive();
 
 	return {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 import { act } from "react";
 import { isTestTextureDisposed } from "~test/tile-rendering/support/createTestTexture";
@@ -36,7 +37,9 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		);
 		const initial = surface.readCapabilitiesFn(resource.game);
 		const firstTexture = await Effect.runPromise(
-			initial.textures.acquireFn("serakki://scene-runtime/first").textureFx,
+			initial.textures.acquireMaterialFn(
+				createTestArtworkMaterial("serakki://scene-runtime/first"),
+			).textureFx,
 		);
 		expect(isTestTextureDisposed(firstTexture)).toBe(false);
 		expect(parser.unload).not.toHaveBeenCalled();
@@ -55,7 +58,9 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		const remounted = surface.readCapabilitiesFn(resource.game);
 		expect(remounted).not.toBe(initial);
 		const secondTexture = await Effect.runPromise(
-			remounted.textures.acquireFn("serakki://scene-runtime/remount").textureFx,
+			remounted.textures.acquireMaterialFn(
+				createTestArtworkMaterial("serakki://scene-runtime/remount"),
+			).textureFx,
 		);
 		await act(async () => {
 			await Effect.runPromise(readOwnerFn().releaseCurrentFx);
@@ -91,10 +96,14 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 	const capabilities = surface.readCapabilitiesFn(resource.game);
 	const siblingCapabilities = surface.readCapabilitiesFn(sibling.game);
 	const texture = await Effect.runPromise(
-		capabilities.textures.acquireFn("serakki://scene-runtime/late-failure").textureFx,
+		capabilities.textures.acquireMaterialFn(
+			createTestArtworkMaterial("serakki://scene-runtime/late-failure"),
+		).textureFx,
 	);
 	const siblingTexture = await Effect.runPromise(
-		siblingCapabilities.textures.acquireFn("serakki://scene-runtime/sibling").textureFx,
+		siblingCapabilities.textures.acquireMaterialFn(
+			createTestArtworkMaterial("serakki://scene-runtime/sibling"),
+		).textureFx,
 	);
 	const defect = new Error("Texture unload failed after Board unmount");
 	parser.unload.mockImplementation((current) => {
