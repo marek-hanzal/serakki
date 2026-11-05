@@ -15,12 +15,12 @@ import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 /** The same authored silhouette owns physical floor geometry and canonical receiving cells. */
 export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	mesh,
-	glowMask,
+	topMask,
 	surface,
 	geometry,
 }: {
 	readonly mesh: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
-	readonly glowMask?: Mesh<BufferGeometry, MeshBasicMaterial>;
+	readonly topMask?: Mesh<BufferGeometry, MeshBasicMaterial>;
 	readonly surface: SurfaceLayout | null;
 	readonly geometry: SpaceGeometry;
 }) {
@@ -48,10 +48,10 @@ export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	floor.translate(0, 0, -48);
 	mesh.geometry.dispose();
 	mesh.geometry = floor;
-	if (glowMask !== undefined) {
-		// The projected top clips Glow without admitting the extruded sides.
+	if (topMask !== undefined) {
+		// The mask follows the authored footprint at floor height.
 		const top = new ShapeGeometry(shapes, 8);
-		glowMask.geometry.dispose();
-		glowMask.geometry = top;
+		topMask.geometry.dispose();
+		topMask.geometry = top;
 	}
 });

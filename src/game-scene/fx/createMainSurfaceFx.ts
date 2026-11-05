@@ -28,6 +28,7 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
@@ -82,7 +83,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
 			ground.name = "BoardFloor";
 			ground.visible = false;
-			const glowMask = new Mesh(
+			const topMask = new Mesh(
 				new BufferGeometry(),
 				new MeshBasicMaterial({
 					colorWrite: false,
@@ -90,13 +91,15 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					depthWrite: false,
 					fog: false,
 					stencilWrite: true,
-					stencilRef: 1,
+					stencilWriteMask: boardStencil.top,
+					stencilRef: boardStencil.top,
 					stencilZPass: ReplaceStencilOp,
 				}),
 			);
-			glowMask.name = "BoardGlowMask";
-			glowMask.layers.set(1);
-			glowMask.visible = false;
+			topMask.name = "BoardTopMask";
+			// The world bitmap and optical Glow read this silhouette in their respective targets.
+			topMask.layers.enable(1);
+			topMask.visible = false;
 			const grid = new LineSegments(
 				new BufferGeometry(),
 				new LineBasicMaterial({
@@ -109,7 +112,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			grid.visible = showGridLines === true;
 			boardPresentationLayer.add(
 				ground,
-				glowMask,
+				topMask,
 				grid,
 				dropFeedback.container,
 				boardActorLayer,
@@ -287,8 +290,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.removeFromParent())),
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.clear())),
 					Effect.ensuring(Effect.sync(() => ground.geometry.dispose())),
-					Effect.ensuring(Effect.sync(() => glowMask.geometry.dispose())),
-					Effect.ensuring(Effect.sync(() => glowMask.material.dispose())),
+					Effect.ensuring(Effect.sync(() => topMask.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => topMask.material.dispose())),
 					Effect.ensuring(Effect.sync(() => grid.geometry.dispose())),
 					Effect.ensuring(Effect.sync(() => grid.material.dispose())),
 					Effect.exit,
@@ -353,12 +356,12 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					) {
 						yield* drawMaskFx({
 							mesh: ground,
-							glowMask,
+							topMask,
 							surface: layout,
 							geometry,
 						});
 						ground.visible = true;
-						glowMask.visible = true;
+						topMask.visible = true;
 						if (showGridLines === true) {
 							const segments = new Map<string, readonly number[]>();
 							for (const cell of readSpaceCellsFn({

@@ -1,8 +1,10 @@
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { Effect } from "effect";
 import {
 	AddEquation,
 	CustomBlending,
+	EqualStencilFunc,
 	OneFactor,
 	OneMinusSrcAlphaFactor,
 	Group,
@@ -103,6 +105,12 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 				blendDstAlpha: OneMinusSrcAlphaFactor,
 				depthTest: false,
 				depthWrite: false,
+				// Clip the composed bitmap at its origin when it is drawn into the world.
+				stencilWrite: true,
+				stencilWriteMask: 0,
+				stencilFuncMask: boardStencil.top,
+				stencilRef: boardStencil.top,
+				stencilFunc: EqualStencilFunc,
 				toneMapped: false,
 			});
 			// WebGPU captures start at the top; the upright image plane's UV starts at the bottom.

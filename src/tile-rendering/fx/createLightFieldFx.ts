@@ -1,4 +1,5 @@
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { Effect } from "effect";
 import {
 	AlwaysStencilFunc,
@@ -201,7 +202,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	const material = new MeshBasicNodeMaterial({
 		// The real receiving surface clips contact AO without another mask target or pass.
 		stencilWrite: true,
-		stencilRef: 1,
+		stencilWriteMask: boardStencil.contactOcclusion,
+		stencilRef: boardStencil.contactOcclusion,
 		stencilFunc: AlwaysStencilFunc,
 		stencilZPass: ReplaceStencilOp,
 		toneMapped: false,

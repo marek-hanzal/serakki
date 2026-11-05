@@ -14,6 +14,7 @@ import {
 } from "three/webgpu";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 
 export namespace createArtworkGlowFx {
 	export interface Owner {
@@ -39,10 +40,12 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			transparent: true,
 			depthWrite: false,
 			depthTest: false,
-			// Only the live Board's optical pass has a stencil attachment.
+			// The live Board's optical target contains the top mask.
+			// Stencil-free captures draw the complete Glow.
 			stencilWrite: true,
 			stencilWriteMask: 0,
-			stencilRef: 1,
+			stencilFuncMask: boardStencil.top,
+			stencilRef: boardStencil.top,
 			stencilFunc: EqualStencilFunc,
 			blending: CustomBlending,
 			blendEquation: AddEquation,

@@ -10,6 +10,7 @@ import {
 } from "three/webgpu";
 import { float, materialColor, materialOpacity, mix, texture, vec3 } from "three/tsl";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
@@ -73,7 +74,8 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			blending: MultiplyBlending,
 			stencilWrite: true,
 			stencilWriteMask: 0,
-			stencilRef: 1,
+			stencilFuncMask: boardStencil.contactOcclusion,
+			stencilRef: boardStencil.contactOcclusion,
 			stencilFunc: EqualStencilFunc,
 			premultipliedAlpha: true,
 			depthTest: false,
