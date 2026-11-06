@@ -1,6 +1,6 @@
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
 import { AtmospherePreviews } from "~/atmosphere-authoring/ui/AtmospherePreviews";
@@ -34,51 +34,61 @@ const sectionOptions = [
 	{
 		label: "Timing",
 		value: "timing",
+		mode: "cycle",
 		shortcut: "t",
 	},
 	{
 		label: "Color front",
 		value: "sweep",
+		mode: "cycle",
 		shortcut: "s",
 	},
 	{
 		label: "Day",
 		value: "day",
+		mode: "cycle",
 		shortcut: "y",
 	},
 	{
 		label: "Dawn",
 		value: "dawn",
+		mode: "cycle",
 		shortcut: "a",
 	},
 	{
 		label: "Noon",
 		value: "noon",
+		mode: "cycle",
 		shortcut: "o",
 	},
 	{
 		label: "Dusk",
 		value: "dusk",
+		mode: "cycle",
 		shortcut: "u",
 	},
 	{
 		label: "Night",
 		value: "night",
+		mode: "cycle",
 		shortcut: "n",
 	},
 	{
 		label: "Midnight",
 		value: "midnight",
+		mode: "cycle",
 		shortcut: "m",
 	},
 	{
 		label: "Fixed",
 		value: "fixed",
+		mode: "fixed",
 		shortcut: "f",
 	},
 	{
 		label: "Off",
 		value: "off",
+		mode: "off",
 		shortcut: "o",
 	},
 	{
@@ -98,28 +108,41 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const [selectedSection, setSectionFn] = useState<
 			AtmosphereLightingFields.Section | "delete"
 		>("general");
-		const sections = sectionOptions.filter(({ value }) =>
-			match(value)
-				.with("fixed", () => controller.lighting.type === "fixed")
-				.with("off", () => controller.lighting.type === "off")
+		const lighting = controller.lighting;
+		const sections = sectionOptions.filter((option) =>
+			match(option)
 				.with(
-					"timing",
-					"day",
-					"night",
-					"dawn",
-					"noon",
-					"dusk",
-					"midnight",
-					"sweep",
-					() => controller.lighting.type === "cycle",
+					{
+						value: "delete",
+					},
+					() => !controller.isNew,
 				)
-				.with("delete", () => !controller.isNew)
-				.otherwise(() => true),
+				.with(
+					{
+						mode: P.optional(lighting.type),
+					},
+					() => true,
+				)
+				.otherwise(() => false),
 		);
 		// Canonical project updates may change the mode while another section is selected.
 		const section = sections.some(({ value }) => value === selectedSection)
 			? selectedSection
 			: "general";
+		const timingCycle = match({
+			section,
+			lighting,
+		})
+			.with(
+				{
+					section: "timing",
+					lighting: P.select({
+						type: "cycle",
+					}),
+				},
+				(cycle) => cycle,
+			)
+			.otherwise(() => undefined);
 		const blockers =
 			project.config.spaces?.filter(
 				({ atmosphereUid }) => atmosphereUid === controller.atmosphereUid,
@@ -135,9 +158,9 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const isUsed = blockers.length > 0 || ruleBlockers.length > 0 || outcomeBlockers.length > 0;
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const resetTimingFn = () => {
-			if (disabled || controller.lighting.type !== "cycle") return;
+			if (disabled || timingCycle === undefined) return;
 			controller.setLightingFn({
-				...controller.lighting,
+				...timingCycle,
 				timing: structuredClone(DefaultAtmosphereLighting.timing),
 			});
 		};
@@ -162,13 +185,13 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					<StudioSectionBar
 						help={<StudioPageHelp {...AtmosphereHelp} />}
 						actions={
-							section === "timing" && controller.lighting.type === "cycle" ? (
+							timingCycle !== undefined ? (
 								<LinkButton
 									data-action="reset atmosphere timing"
 									data-ui="AtmosphereTimingReset"
 									className="inline-flex items-center gap-1.5 whitespace-nowrap"
 									disabled={disabled}
-									title="Restore default phase start times and durations"
+									title="Restore default phase start times, durations, and widths"
 									onClick={resetTimingFn}
 								>
 									<RotateCcw className="size-4" />
@@ -192,7 +215,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					className="grid gap-4"
 					data-ui="StudioAtmosphereForm"
 				>
-					{section === "timing" && controller.lighting.type === "cycle" ? null : (
+					{timingCycle !== undefined ? null : (
 						<StudioFormSectionDivider
 							title={
 								section === "delete"
