@@ -1324,7 +1324,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
+										"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. Copy structuredContent.token directly into an authoring write. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ProjectInputSchema),
 								},
@@ -1348,11 +1348,22 @@ export const createServerFx = Effect.fn("createServerFx")(
 														`The open Studio project ${projectId} no longer exists.`,
 													),
 												);
-											return readProjectTextFn(
-												snapshot.project,
-												snapshot.root,
-												snapshot.authoringToken,
-											);
+											return {
+												content: [
+													{
+														type: "text" as const,
+														text: readProjectTextFn(
+															snapshot.project,
+															snapshot.root,
+															snapshot.authoringToken,
+														),
+													},
+												],
+												structuredContent: {
+													projectId: snapshot.project.projectId,
+													token: snapshot.authoringToken,
+												},
+											};
 										}),
 									),
 							);
