@@ -59,6 +59,8 @@ describe("Studio MCP authoring schema registry", () => {
 
 		const roots = [
 			"ItemSchema",
+			"urn:serakki:schema:mcp:create-atmosphere-input",
+			"urn:serakki:schema:mcp:edit-atmosphere-input",
 			"urn:serakki:schema:mcp:create-space-input",
 			"urn:serakki:schema:mcp:edit-space-input",
 			"urn:serakki:schema:mcp:edit-space-cells-input",

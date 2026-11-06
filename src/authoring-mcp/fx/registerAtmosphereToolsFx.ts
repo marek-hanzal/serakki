@@ -9,6 +9,9 @@ import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
+import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
+import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -238,30 +241,34 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"create_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description:
-				"Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset.",
-			inputSchema: yield* createCatalogInputSchemaFx(CreateAtmosphereInputSchema),
+			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
-		async ({ token, title, lighting }) =>
+		async ({ input }) =>
 			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					Effect.gen(function* () {
-						const uid = yield* yield* RuntimeIdentityFx;
-						return yield* writeFx(
-							project,
-							repository,
-							[
-								...project.config.atmospheres,
-								{
+				parseToolInputJsonFx(input, CreateAtmosphereInputSchema).pipe(
+					Effect.flatMap(({ token, title, lighting }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								const uid = yield* yield* RuntimeIdentityFx;
+								return yield* writeFx(
+									project,
+									repository,
+									[
+										...project.config.atmospheres,
+										{
+											uid,
+											title,
+											lighting:
+												lighting ??
+												structuredClone(DefaultAtmosphereLighting),
+										},
+									],
 									uid,
-									title,
-									lighting:
-										lighting ?? structuredClone(DefaultAtmosphereLighting),
-								},
-							],
-							uid,
-						);
-					}),
+								);
+							}),
+						),
+					),
 				),
 			),
 	);
@@ -269,30 +276,33 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description:
-				"Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved; UID and Space assignments stay unchanged.",
-			inputSchema: yield* createCatalogInputSchemaFx(EditAtmosphereInputSchema),
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved; UID and Space assignments stay unchanged. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
-		async ({ token, atmosphereUid, title, lighting }) =>
+		async ({ input }) =>
 			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					Effect.gen(function* () {
-						yield* readAtmosphereFx(project, atmosphereUid);
-						return yield* writeFx(
-							project,
-							repository,
-							project.config.atmospheres.map((entry) =>
-								entry.uid === atmosphereUid
-									? {
-											...entry,
-											title: title ?? entry.title,
-											lighting: lighting ?? entry.lighting,
-										}
-									: entry,
-							),
-							atmosphereUid,
-						);
-					}),
+				parseToolInputJsonFx(input, EditAtmosphereInputSchema).pipe(
+					Effect.flatMap(({ token, atmosphereUid, title, lighting }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								yield* readAtmosphereFx(project, atmosphereUid);
+								return yield* writeFx(
+									project,
+									repository,
+									project.config.atmospheres.map((entry) =>
+										entry.uid === atmosphereUid
+											? {
+													...entry,
+													title: title ?? entry.title,
+													lighting: lighting ?? entry.lighting,
+												}
+											: entry,
+									),
+									atmosphereUid,
+								);
+							}),
+						),
+					),
 				),
 			),
 	);

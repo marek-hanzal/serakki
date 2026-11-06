@@ -56,10 +56,10 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
 	const atmosphereCreated = await client.callTool({
 		name: "create_atmosphere",
-		arguments: {
+		arguments: jsonToolInputFn({
 			token: await readMcpProjectTokenFn(client),
 			title: "MCP outdoors",
-		},
+		}),
 	});
 	expect(atmosphereCreated.isError, textFn(atmosphereCreated)).not.toBe(true);
 	const atmosphere = (await readFn())!.config.atmospheres.find(
@@ -67,11 +67,11 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	)!;
 	const atmosphereEdited = await client.callTool({
 		name: "edit_atmosphere",
-		arguments: {
+		arguments: jsonToolInputFn({
 			token: readMcpReceiptTokenFn(atmosphereCreated),
 			atmosphereUid: atmosphere.uid,
 			title: "Grove atmosphere",
-		},
+		}),
 	});
 	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
 	const input = {
