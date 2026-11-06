@@ -8,6 +8,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -198,7 +199,6 @@ const readNoteCollectionResultFn = (
 		token,
 		totalPages,
 	);
-	const { previous, continue: continuation } = navigation;
 	const rows = pageNotes.map((note) => ({
 		note,
 		read: {
@@ -228,23 +228,11 @@ const readNoteCollectionResultFn = (
 			].join("\n"),
 		),
 	].join("\n");
-	if (rows.length === 0 && previous === undefined && continuation === undefined) return text;
-	return {
-		content: [
-			{
-				type: "text" as const,
-				text,
-			},
-		],
-		structuredContent: {
-			...navigation,
-			...(rows.length === 0
-				? {}
-				: {
-						reads: rows.map(({ read }) => read),
-					}),
-		},
-	};
+	return readCollectionPageResultFn(
+		text,
+		navigation,
+		rows.map(({ read }) => read),
+	);
 };
 
 const readNoteFx = Effect.fn("readMcpNoteFx")(function* (

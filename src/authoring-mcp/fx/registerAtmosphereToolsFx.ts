@@ -13,6 +13,7 @@ import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
@@ -162,7 +163,6 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							project.token,
 							Math.ceil(matches.length / input.limit),
 						);
-						const { previous, continue: next } = navigation;
 						const rows = entries.map((entry) => ({
 							entry,
 							read: {
@@ -183,24 +183,11 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							),
 							...pageLines,
 						].join("\n");
-						if (rows.length === 0 && previous === undefined && next === undefined)
-							return text;
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text,
-								},
-							],
-							structuredContent: {
-								...navigation,
-								...(rows.length === 0
-									? {}
-									: {
-											reads: rows.map(({ read }) => read),
-										}),
-							},
-						};
+						return readCollectionPageResultFn(
+							text,
+							navigation,
+							rows.map(({ read }) => read),
+						);
 					}),
 				),
 			),

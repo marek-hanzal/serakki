@@ -10,6 +10,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -129,7 +130,6 @@ const readCollectionResultFn = (
 		project.token,
 		Math.ceil(matches.length / input.limit),
 	);
-	const { previous, continue: next } = navigation;
 	const rows = entries.map((space) => ({
 		space,
 		read: {
@@ -151,23 +151,11 @@ const readCollectionResultFn = (
 		),
 		...pageLines,
 	].join("\n");
-	if (rows.length === 0 && previous === undefined && next === undefined) return text;
-	return {
-		content: [
-			{
-				type: "text" as const,
-				text,
-			},
-		],
-		structuredContent: {
-			...navigation,
-			...(rows.length === 0
-				? {}
-				: {
-						reads: rows.map(({ read }) => read),
-					}),
-		},
-	};
+	return readCollectionPageResultFn(
+		text,
+		navigation,
+		rows.map(({ read }) => read),
+	);
 };
 
 const readPlacementSymbolFn = (index: number): string => {
