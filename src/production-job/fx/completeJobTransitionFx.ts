@@ -1,4 +1,5 @@
 import { Effect, Option } from "effect";
+import { isMatching } from "ts-pattern";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -6,7 +7,6 @@ import { settleJobRuntimeFx } from "~/production-job/fx/settleJobRuntimeFx";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { JobRuntimeItemSchema } from "~/game-runtime/schema/JobRuntimeItemSchema";
 import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
@@ -17,14 +17,6 @@ import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItem
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-
-const isJobRuntimeItemFn = (item: RuntimeItemSchema.Type): item is JobRuntimeItemSchema.Type =>
-	item.location.scope === LocationScopeEnumSchema.enum.Job;
-
-const isReservedRuntimeItemFn = (
-	item: RuntimeItemSchema.Type,
-): item is ReservedRuntimeItemSchema.Type =>
-	item.location.scope === LocationScopeEnumSchema.enum.Reserved;
 
 interface CompleteJobTransitionProps {
 	jobId: IdSchema.Type;
@@ -81,14 +73,25 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		);
 	const consumedItems: JobRuntimeItemSchema.Type[] = [];
 	const reservations: ReservedRuntimeItemSchema.Type[] = [];
+	const isConsumedByJobFn = isMatching({
+		location: {
+			scope: LocationScopeEnumSchema.enum.Job,
+			jobId: job.id,
+		},
+	});
+	const isReservedByJobFn = isMatching({
+		location: {
+			scope: LocationScopeEnumSchema.enum.Reserved,
+			jobId: job.id,
+		},
+	});
 	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
 	const length = population === undefined ? runtime.items.length : population.held.length;
 	// Topology narrows candidates; scope and Job membership remain current snapshot values.
 	for (let ordinal = 0; ordinal < length; ordinal += 1) {
 		const item = runtime.items[population === undefined ? ordinal : population.held[ordinal]];
-		if (isJobRuntimeItemFn(item) && item.location.jobId === job.id) consumedItems.push(item);
-		if (isReservedRuntimeItemFn(item) && item.location.jobId === job.id)
-			reservations.push(item);
+		if (isConsumedByJobFn(item)) consumedItems.push(item);
+		if (isReservedByJobFn(item)) reservations.push(item);
 	}
 	let completionRuntime = {
 		...runtime,

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 
@@ -38,9 +39,15 @@ export const releaseJobReservationsFx = Effect.fnUntraced(function* ({
 			Effect.gen(function* () {
 				const current = state.runtime.items.find((item) => item.id === reservation.id);
 				if (
-					current === undefined ||
-					current.location.scope !== "reserved" ||
-					current.location.jobId !== reservation.location.jobId
+					!isMatching(
+						{
+							location: {
+								scope: "reserved",
+								jobId: reservation.location.jobId,
+							},
+						},
+						current,
+					)
 				)
 					return state;
 				if (!Object.hasOwn(state.runtime.spaceUidByInstance, origin.space)) {
@@ -66,7 +73,15 @@ export const releaseJobReservationsFx = Effect.fnUntraced(function* ({
 					};
 				}
 				const owner = state.runtime.items.find((item) => item.id === originItemId);
-				const returnOrigin = owner?.location.scope === "board" ? owner.location : origin;
+				const ownerLocation = owner?.location;
+				const returnOrigin = isMatching(
+					{
+						scope: "board",
+					},
+					ownerLocation,
+				)
+					? ownerLocation
+					: origin;
 				const placement = yield* placeRuntimeItemFx({
 					itemId: reservation.id,
 					origin: returnOrigin,
