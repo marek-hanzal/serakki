@@ -1,7 +1,9 @@
 import { Effect, Result } from "effect";
+import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
@@ -156,59 +158,73 @@ describe("activateRuntimeItemFx", () => {
 	});
 
 	it("opens the authored UI on absent, hidden, disabled or full Default without changing canonical state", () => {
-		const base = configFn();
-		for (const [patch, fill] of [
+		const production = configFn().items.forge.production;
+		if (production?.defaultLineUid === undefined)
+			throw new Error("Expected an authored Default Production fixture.");
+		const executionUid = readItemLineUseUidFn({
+			type: "production",
+			uid: production.defaultLineUid,
+		});
+		for (const [scenario, patch] of [
 			[
+				"absent",
 				{
 					production: undefined,
 				},
-				false,
 			],
 			[
+				"hidden",
 				{
 					production: {
-						maxQueueSize: 1,
-						lines:
-							base.items.forge.production?.lines.map((line) => ({
-								...line,
-								visible: "condition:nighttime",
-							})) ?? [],
+						...production,
+						lines: production.lines.map((line) => ({
+							...line,
+							visible: "condition:nighttime",
+						})),
 					},
 				},
-				false,
 			],
 			[
+				"disabled",
 				{
 					production: {
-						...base.items.forge.production!,
-						lines: base.items.forge.production!.lines.map((production) => ({
-							...production,
+						...production,
+						lines: production.lines.map((line) => ({
+							...line,
 							available: "condition:nighttime",
 						})),
 					},
 				},
-				false,
 			],
 			[
+				"full",
 				{},
-				true,
 			],
 		] as const) {
+			const fill = scenario === "full";
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const owner = yield* spawnOwnerFx;
-					if (fill)
-						yield* activateRuntimeItemFx({
-							item: referenceFn(owner),
+					const reference = referenceFn(owner);
+					if (fill) {
+						const seed = yield* activateRuntimeItemFx({
+							item: reference,
 							kind: "enqueue",
 						});
+						expect(seed).toBe("accepted");
+					}
 					const before = yield* readRuntimeFx();
+					const projection = yield* readRuntimeItemPrimaryActionFx({
+						item: owner,
+						runtime: before,
+					});
 					const action = yield* activateRuntimeItemFx({
-						item: referenceFn(owner),
+						item: reference,
 						kind: fill ? "fill" : "enqueue",
 					});
 					return {
 						action,
+						projection,
 						before,
 						after: yield* readRuntimeFx(),
 					};
@@ -218,8 +234,19 @@ describe("activateRuntimeItemFx", () => {
 					}),
 				),
 			);
-			expect(result.action).toBe("open");
-			expect(result.after).toBe(result.before);
+			expect(result.projection, scenario).toMatchObject(
+				scenario === "absent"
+					? {
+							kind: "none",
+						}
+					: {
+							kind: "enqueue-default-line",
+							executionUid,
+							canEnqueue: false,
+						},
+			);
+			expect(result.action, scenario).toBe("open");
+			expect(result.after, scenario).toBe(result.before);
 		}
 	});
 
@@ -260,26 +287,31 @@ describe("activateRuntimeItemFx", () => {
 						},
 						conditions: invalid.items.forge.conditions.map((condition) => ({
 							...condition,
-							root:
-								condition.root.type === "group"
-									? ((ruleSet: typeof condition.root) => ({
-											...ruleSet,
-											children: [
-												{
-													type: "range",
-													min: 1,
-													not: false,
-													query: {
-														selector: {
-															type: "item",
-															itemUid: "missing-definition",
-														},
-														distance: "any",
+							root: match(condition.root)
+								.returnType<typeof condition.root>()
+								.with(
+									{
+										type: "group",
+									},
+									(root) => ({
+										...root,
+										children: [
+											{
+												type: "range",
+												min: 1,
+												not: false,
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "missing-definition",
 													},
+													distance: "any",
 												},
-											],
-										}))(condition.root)
-									: condition.root,
+											},
+										],
+									}),
+								)
+								.otherwise((root) => root),
 						})),
 					}),
 				}),
