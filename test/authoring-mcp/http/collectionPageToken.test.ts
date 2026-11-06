@@ -92,12 +92,28 @@ it("rejects both page directions for every collection after switching, writing o
 				!isMatching(
 					{
 						continue: call,
+						matches: P.array(P.unknown),
 					},
 					navigation,
 				)
 			)
 				throw new Error(`Missing continuation for ${request.name}.`);
 			const { continue: next } = navigation;
+			const firstMatch = navigation.matches;
+			expect(firstMatch).toHaveLength(1);
+			expect(firstMatch).toEqual([
+				expect.objectContaining(
+					request.name === "note_collection"
+						? {
+								noteId: expect.any(String),
+								excerpt: expect.stringContaining("Audit"),
+							}
+						: {
+								uid: expect.any(String),
+								title: expect.any(String),
+							},
+				),
+			]);
 			expect(next).toEqual({
 				name: request.name,
 				arguments: {
@@ -116,12 +132,15 @@ it("rejects both page directions for every collection after switching, writing o
 				!isMatching(
 					{
 						previous: call,
+						matches: P.array(P.unknown),
 					},
 					secondNavigation,
 				)
 			)
 				throw new Error(`Missing previous page for ${request.name}.`);
 			const { previous } = secondNavigation;
+			expect(secondNavigation.matches).toHaveLength(1);
+			expect(secondNavigation.matches).not.toEqual(firstMatch);
 			expect(previous).toEqual({
 				name: request.name,
 				arguments: {

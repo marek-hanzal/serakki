@@ -52,6 +52,10 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		block?.type !== "text" ||
 		!isMatching(
 			{
+				matches: P.array({
+					uid: P.string,
+					title: P.string,
+				}),
 				reads: P.array({
 					name: "item_read",
 					arguments: {
@@ -77,7 +81,15 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 			...block.text.matchAll(/^  UID: (.+)$/gm),
 		].map(([, uid]) => uid),
 	);
-	const water = reads.find(({ arguments: args }) => args.itemUid === "water");
+	expect(structured.matches.map(({ uid }) => uid)).toEqual(
+		reads.map(({ arguments: args }) => args.itemUid),
+	);
+	const index = structured.matches.findIndex(({ uid }) => uid === "water");
+	expect(structured.matches[index]).toMatchObject({
+		uid: "water",
+		title,
+	});
+	const water = reads[index];
 	if (water === undefined) throw new Error("Missing Water read.");
 	const detail = toolJsonFn<{
 		token: string;
@@ -104,6 +116,10 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	if (
 		!isMatching(
 			{
+				matches: P.array({
+					uid: P.string,
+					title: P.string,
+				}),
 				reads: P.array({
 					name: "item_read",
 					arguments: {
@@ -116,6 +132,10 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		)
 	)
 		throw new Error("Missing exact Item suggestions.");
+	expect(suggestions.matches[0]).toEqual({
+		uid: "water",
+		title,
+	});
 	expect(suggestions.reads[0]).toEqual({
 		name: "item_read",
 		arguments: {
@@ -162,6 +182,12 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	]);
 	expect(overview.structuredContent).toEqual({
 		token: detail.token,
+		matches: [
+			{
+				label: "Conditions",
+				summary: 2,
+			},
+		],
 		reads: sectionCalls,
 	});
 	expect(toolJsonFn(await client.callTool(sectionCalls[0]))).toMatchObject({

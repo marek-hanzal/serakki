@@ -55,5 +55,12 @@ export const readAudioCollectionResultFn = (
 		),
 		`Token: ${project.token}`,
 	].join("\n");
-	return readAuthoringTextResultFn(text, project.token, navigation);
+	return readAuthoringTextResultFn(text, project.token, {
+		...navigation,
+		matches: page.map(({ uid, title, type }) => ({
+			uid,
+			title,
+			type,
+		})),
+	});
 };

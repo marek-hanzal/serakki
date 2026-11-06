@@ -82,6 +82,11 @@ export const readArtworkCollectionResultFn = (
 	].join("\n");
 	return readAuthoringTextResultFn(text, project.token, {
 		...navigation,
+		matches: pageArtwork.map(({ uid, title, type }) => ({
+			uid,
+			title,
+			type,
+		})),
 		...(hasPreview
 			? {
 					preview,

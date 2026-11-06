@@ -27,8 +27,7 @@ interface Section {
 	readonly body: string;
 	readonly hints: readonly string[];
 }
-interface Document {
-	readonly reads: createKnowledgeFx.ReadResult["reads"];
+interface Document extends Pick<createKnowledgeFx.ReadResult, "reads" | "matches"> {
 	readonly text: string;
 	readonly lines: readonly string[];
 	readonly sections: readonly Section[];
@@ -38,7 +37,7 @@ interface Document {
 const readDocumentFn = (
 	topic: KnowledgeTopicSchema.Type,
 	text: string,
-	reads: Document["reads"],
+	navigation: Pick<Document, "reads" | "matches">,
 ): Document => {
 	const lines = text.replaceAll(/\r\n?/g, "\n").split("\n");
 	if (lines.at(-1) === "") lines.pop();
@@ -126,7 +125,7 @@ const readDocumentFn = (
 	});
 	return {
 		text: text.replaceAll(/\r\n?/g, "\n"),
-		reads,
+		...navigation,
 		lines,
 		sections,
 	};
@@ -146,6 +145,7 @@ const readContentFn = (
 		return {
 			text: document?.text ?? "",
 			reads: document?.reads ?? [],
+			matches: document?.matches ?? [],
 		};
 	}
 	const grouped = new Map<
@@ -207,6 +207,7 @@ const readContentFn = (
 	return {
 		text: blocks.join("\n\n"),
 		reads: [],
+		matches: [],
 	};
 };
 
@@ -256,6 +257,7 @@ const readSearchResultFn = (
 	const hits: Array<{
 		text: string;
 		read: createKnowledgeFx.SearchResult["reads"][number];
+		match: createKnowledgeFx.SearchResult["matches"][number];
 	}> = [];
 	for (const section of selected) {
 		const { topic, startLine, endLine } = section;
@@ -271,7 +273,15 @@ const readSearchResultFn = (
 				],
 			},
 		} satisfies createKnowledgeFx.SearchResult["reads"][number];
-		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
+		const match = {
+			topic,
+			headingPath: section.path,
+			startLine,
+			endLine,
+			matchedQueries: matched.get(section) ?? [],
+			preview: readPreviewFn(section.body),
+		};
+		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${match.matchedQueries.join(", ")}\nPreview: ${match.preview}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
 			Buffer.byteLength(
@@ -284,6 +294,7 @@ const readSearchResultFn = (
 		hits.push({
 			text,
 			read,
+			match,
 		});
 	}
 	return {
@@ -294,6 +305,7 @@ const readSearchResultFn = (
 			"Use the Read call for the matched section. For a complete topic, use knowledge({ topic }). Addresses belong to this running handbook build.",
 		].join("\n\n"),
 		reads: hits.map((hit) => hit.read),
+		matches: hits.map((hit) => hit.match),
 	};
 };
 
@@ -306,6 +318,7 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 				const children = sources
 					.filter(({ parent }) => parent === source.topic)
 					.map(({ topic, description }) => ({
+						topic,
 						description,
 						read: {
 							name: "knowledge" as const,
@@ -320,11 +333,13 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 						: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ read, description }) => `- ${formatMcpToolCallFn(read)} — ${description}`).join("\n")}\n`;
 				documents.set(
 					source.topic,
-					readDocumentFn(
-						source.topic,
-						text,
-						children.map(({ read }) => read),
-					),
+					readDocumentFn(source.topic, text, {
+						reads: children.map(({ read }) => read),
+						matches: children.map(({ topic, description }) => ({
+							topic,
+							description,
+						})),
+					}),
 				);
 			}
 			const candidates = [
@@ -430,6 +445,10 @@ export namespace createKnowledgeFx {
 	}
 	export interface ReadResult {
 		readonly text: string;
+		readonly matches: readonly {
+			readonly topic: KnowledgeTopicSchema.Type;
+			readonly description: string;
+		}[];
 		readonly reads: readonly {
 			readonly name: "knowledge";
 			readonly arguments: {
@@ -439,6 +458,14 @@ export namespace createKnowledgeFx {
 	}
 	export interface SearchResult {
 		readonly text: string;
+		readonly matches: readonly {
+			readonly topic: KnowledgeTopicSchema.Type;
+			readonly headingPath: readonly string[];
+			readonly startLine: number;
+			readonly endLine: number;
+			readonly matchedQueries: readonly number[];
+			readonly preview: string;
+		}[];
 		readonly reads: ReadonlyArray<{
 			readonly name: "knowledge";
 			readonly arguments: {

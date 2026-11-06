@@ -52,6 +52,8 @@ export const readItemCollectionResultFn = (
 	const { previous, continue: next } = navigation;
 	const entries = pageItems.map((item) => ({
 		item,
+		descriptionPreview:
+			item.description === undefined ? undefined : readDescriptionPreviewFn(item.description),
 		read: {
 			name: "item_read",
 			arguments: {
@@ -66,7 +68,7 @@ export const readItemCollectionResultFn = (
 		},
 	}));
 	const renderedItems = entries
-		.map(({ item, read }) =>
+		.map(({ item, read, descriptionPreview }) =>
 			[
 				`- ${readSingleLineValueFn(item.title)}`,
 				`  UID: ${readSingleLineValueFn(item.uid)}`,
@@ -85,10 +87,10 @@ export const readItemCollectionResultFn = (
 					: [
 							`  Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ")}`,
 						]),
-				...(item.description === undefined
+				...(descriptionPreview === undefined
 					? []
 					: [
-							`  Description preview: ${readDescriptionPreviewFn(item.description)}`,
+							`  Description preview: ${descriptionPreview}`,
 						]),
 				`  Read: ${formatMcpToolCallFn(read)}`,
 			].join("\n"),
@@ -112,6 +114,15 @@ export const readItemCollectionResultFn = (
 		renderedItems || "- none",
 	].join("\n");
 	return readAuthoringTextResultFn(text, project.token, {
+		matches: entries.map(({ item, descriptionPreview }) => ({
+			uid: item.uid,
+			title: item.title,
+			ui: item.ui,
+			trigger: item.trigger,
+			groups: item.groups ?? [],
+			materialUid: item.artwork.materialUid,
+			descriptionPreview,
+		})),
 		reads: entries.map(({ read }) => read),
 		...navigation,
 	});

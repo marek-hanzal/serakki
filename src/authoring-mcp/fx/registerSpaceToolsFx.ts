@@ -167,6 +167,14 @@ const readCollectionResultFn = (
 		text,
 		project.token,
 		navigation,
+		entries.map(({ uid, title, width, height, mask, board }) => ({
+			uid,
+			title,
+			width,
+			height,
+			usableCells: width * height - mask.length,
+			placements: board.length,
+		})),
 		rows.map(({ read }) => read),
 	);
 };

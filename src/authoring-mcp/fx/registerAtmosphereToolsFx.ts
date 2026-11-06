@@ -198,6 +198,11 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							text,
 							project.token,
 							navigation,
+							entries.map(({ uid, title, lighting }) => ({
+								uid,
+								title,
+								timelinePoints: lighting.frames.length,
+							})),
 							rows.map(({ read }) => read),
 						);
 					}),

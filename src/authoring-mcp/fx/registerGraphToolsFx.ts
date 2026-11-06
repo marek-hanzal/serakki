@@ -19,6 +19,7 @@ import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchem
 import { match, P } from "ts-pattern";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
+import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryNode";
 import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
@@ -166,7 +167,7 @@ const readGraphCallsFn = (
 	query: GraphDiscoveryQuerySchema.Type,
 	{ revision, snapshotId, nextCursor }: GraphPage,
 	operationId: string | undefined,
-	nodeIds: readonly string[],
+	nodes: readonly GraphDiscoveryNode[],
 ) => {
 	const { kind, ...input } = query;
 	const pins = {
@@ -187,10 +188,18 @@ const readGraphCallsFn = (
 						cursor: nextCursor,
 					},
 				};
-	const reads =
+	const matches =
 		kind === "search"
-			? nodeIds.map((nodeId) => readGraphConnectionsCallFn(nodeId, pins))
+			? nodes.map(({ id, title, kind, missing, intervalSeconds, lifetimeSeconds }) => ({
+					id,
+					title,
+					kind,
+					missing: missing === true,
+					intervalSeconds,
+					lifetimeSeconds,
+				}))
 			: undefined;
+	const reads = matches?.map(({ id }) => readGraphConnectionsCallFn(id, pins));
 	const read = match(operationId)
 		.with(P.string, (operationId) => ({
 			name: "graph_operations_json",
@@ -208,9 +217,10 @@ const readGraphCallsFn = (
 			: {
 					read,
 				}),
-		...(reads === undefined
+		...(matches === undefined
 			? {}
 			: {
+					matches,
 					reads,
 				}),
 		...(continuation === undefined
@@ -239,7 +249,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		query,
 		result,
 		result.aggregation === undefined ? result.operations[0]?.id : undefined,
-		query.kind === "search" ? result.nodes.map(({ id }) => id) : [],
+		result.nodes,
 	);
 	if (calls.reads === undefined && calls.read === undefined && calls.continue === undefined)
 		return text;
@@ -379,7 +389,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.reads for direct connections in result order. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
+				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Choose a candidate from structuredContent.matches and call the same-index entry in reads. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphSearchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -483,6 +493,12 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								query,
 							]),
 						);
+						const nodesById = new Map(
+							result.nodes.map((node) => [
+								node.id,
+								node,
+							]),
+						);
 						const queries = result.queries.flatMap<GraphBatchNavigation>((entry) => {
 							const parsed = GraphDiscoveryQuerySchema.safeParse(
 								requests.get(entry.id),
@@ -525,7 +541,9 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 									nextCursor: entry.nextCursor,
 								},
 								entry.aggregation === undefined ? entry.operationIds[0] : undefined,
-								entry.nodeIds,
+								parsed.data.kind === "search"
+									? entry.nodeIds.flatMap((id) => nodesById.get(id) ?? [])
+									: [],
 							);
 							return calls.reads === undefined &&
 								calls.read === undefined &&

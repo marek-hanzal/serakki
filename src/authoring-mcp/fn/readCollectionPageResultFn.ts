@@ -14,10 +14,12 @@ export const readCollectionPageResultFn = (
 		readonly previous?: ToolCall;
 		readonly continue?: ToolCall;
 	},
+	matches: readonly Record<string, unknown>[],
 	reads: readonly ToolCall[],
 ): CallToolResult =>
 	readAuthoringTextResultFn(text, token, {
 		...navigation,
+		matches,
 		...(reads.length === 0
 			? {}
 			: {

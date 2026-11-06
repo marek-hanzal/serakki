@@ -210,6 +210,7 @@ const readNoteCollectionResultFn = (
 	);
 	const rows = pageNotes.map((note) => ({
 		note,
+		excerpt: readExcerptFn(note.content),
 		read: {
 			name: "note_detail",
 			arguments: {
@@ -233,9 +234,9 @@ const readNoteCollectionResultFn = (
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
 		...pageLines,
 		"",
-		...rows.map(({ note, read }) =>
+		...rows.map(({ note, read, excerpt }) =>
 			[
-				`- ${readExcerptFn(note.content)}`,
+				`- ${excerpt}`,
 				`  Note ID: ${readSingleLineValueFn(note.noteId)}`,
 				`  Read: ${formatMcpToolCallFn(read)}`,
 				`  Updated: ${new Date(note.updatedAtMs).toISOString()}`,
@@ -247,6 +248,13 @@ const readNoteCollectionResultFn = (
 		text,
 		token,
 		navigation,
+		rows.map(({ note: { noteId, updatedAtMs, itemUids, resourceUids }, excerpt }) => ({
+			noteId,
+			excerpt,
+			updatedAtMs,
+			itemUids,
+			resourceUids,
+		})),
 		rows.map(({ read }) => read),
 	);
 };

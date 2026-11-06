@@ -24,6 +24,10 @@ it("opens an exact handbook excerpt from the selected structured search result",
 	if (
 		!isMatching(
 			{
+				matches: P.array({
+					topic: P.string,
+					description: P.string,
+				}),
 				reads: P.array({
 					name: "knowledge",
 					arguments: {
@@ -35,7 +39,10 @@ it("opens an exact handbook excerpt from the selected structured search result",
 		)
 	)
 		throw new Error("Missing structured handbook index.");
-	const authoring = index.reads.find(({ arguments: args }) => args.topic === "authoring");
+	expect(index.matches.map(({ topic }) => topic)).toEqual(
+		index.reads.map(({ arguments: args }) => args.topic),
+	);
+	const authoring = index.reads[index.matches.findIndex(({ topic }) => topic === "authoring")];
 	if (authoring === undefined) throw new Error("Missing authoring topic link.");
 	const opened = await client.callTool(authoring);
 	expect(opened.isError).not.toBe(true);
@@ -67,6 +74,14 @@ it("opens an exact handbook excerpt from the selected structured search result",
 		text?.type !== "text" ||
 		!isMatching(
 			{
+				matches: P.array({
+					topic: P.string,
+					headingPath: P.array(P.string),
+					startLine: P.number,
+					endLine: P.number,
+					matchedQueries: P.array(P.number),
+					preview: P.string,
+				}),
 				reads: P.array({
 					name: "knowledge",
 					arguments: {
@@ -83,6 +98,15 @@ it("opens an exact handbook excerpt from the selected structured search result",
 	)
 		throw new Error("Missing structured handbook search results.");
 	expect(structured.reads).toHaveLength(2);
+	expect(
+		structured.matches.map(({ topic, startLine, endLine }) => [
+			{
+				topic,
+				startLine,
+				endLine,
+			},
+		]),
+	).toEqual(structured.reads.map(({ arguments: args }) => args.excerpts));
 	expect(structured.reads.map(({ arguments: args }) => args)).toEqual(
 		[
 			...text.text.matchAll(/^Read: knowledge\((.+)\)$/gm),

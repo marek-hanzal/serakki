@@ -249,10 +249,15 @@ const errorTextFn = (cause: unknown) => {
 
 const readToolFailureResultFn = (cause: unknown): CallToolResult => {
 	const details = match(cause)
-		.with(P.instanceOf(McpReadSuggestionError), ({ message, reads }) => ({
+		.with(P.instanceOf(McpReadSuggestionError), ({ message, reads, matches }) => ({
 			text: `Studio operation failed: ${message}`,
 			structuredContent: {
 				reads,
+				...(matches === undefined
+					? {}
+					: {
+							matches,
+						}),
 			},
 		}))
 		.with(P.instanceOf(McpJsonInputError), ({ message, details }) => ({
@@ -331,6 +336,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	const suggestions = searchFn(items, itemUid)
 		.slice(0, 3)
 		.map(({ title, uid }) => ({
+			uid,
 			title,
 			read: {
 				name: "item_read",
@@ -351,6 +357,10 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 		new McpReadSuggestionError({
 			message: `${message}\nDid you mean:\n${hint.join("\n")}`,
 			reads: suggestions.map(({ read }) => read),
+			matches: suggestions.map(({ uid, title }) => ({
+				uid,
+				title,
+			})),
 		}),
 	);
 });
@@ -494,6 +504,10 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 			].join("\n");
 			return readAuthoringTextResultFn(text, project.token, {
 				reads: sections.map(({ read }) => read),
+				matches: sections.map(({ label, summary }) => ({
+					label,
+					summary,
+				})),
 			});
 		}),
 );
@@ -1322,8 +1336,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										knowledge.readFx(input).pipe(
-											Effect.map(({ text, reads }) =>
-												reads.length === 0
+											Effect.map(({ text, ...navigation }) =>
+												navigation.reads.length === 0
 													? text
 													: {
 															content: [
@@ -1332,9 +1346,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 																	text,
 																},
 															],
-															structuredContent: {
-																reads,
-															},
+															structuredContent: navigation,
 														},
 											),
 										),
@@ -1353,16 +1365,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										knowledge.searchFx(input).pipe(
-											Effect.map(({ text, reads }) => ({
+											Effect.map(({ text, ...navigation }) => ({
 												content: [
 													{
 														type: "text" as const,
 														text,
 													},
 												],
-												structuredContent: {
-													reads,
-												},
+												structuredContent: navigation,
 											})),
 										),
 									),

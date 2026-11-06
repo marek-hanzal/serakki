@@ -82,6 +82,9 @@ it("edits exact local Counter identities and order without losing peers, fields 
 		},
 	]);
 	const navigation = discovery.structuredContent;
+	expect(navigation).toMatchObject({
+		matches: indexDocument.value,
+	});
 	if (
 		!isMatching(
 			{

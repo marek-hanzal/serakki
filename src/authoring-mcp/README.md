@@ -20,6 +20,13 @@ The six paginated collections (`item_collection`, `artwork_collection`, `space_c
 
 Space, Atmosphere and Note collections also return one exact detail call per visible row in `structuredContent.reads`. The Item section index exposes calls for its exact local definitions in authored order while keeping its JSON body. Unknown Item and schema IDs remain errors. When suggestions exist, their text calls are also available in `structuredContent.reads`.
 
+Discovery responses expose selection metadata in `structuredContent.matches`, in display order. Where the tool provides a `reads` array, select a match and pass the same-index `reads` entry directly to `callTool`. Tokens, pagination and existing text links stay available. Empty collection pages, Item section indexes and searches expose an empty `matches` array.
+
+- Item, Space and Atmosphere rows include exact UIDs, authored titles and their compact selection facts. Note rows include exact IDs, bounded excerpts, update times and linked identities. Artwork and Audio rows include exact UIDs, titles and resource types. Artwork still offers its page atlas through `preview`.
+- Text Item detail lists section labels and summaries. Item section indexes and Item UID suggestions include exact UIDs and titles.
+- Handbook indexes include topic and description. Handbook search includes topic, heading path, excerpt bounds, matched query numbers and the bounded preview.
+- Graph search includes node ID, title, kind and `missing`, with timing when shown. A successful search in `graph_batch` exposes the same `matches` and `reads` under its query ID.
+
 Generated authoring `Read` and `Preview` calls carry the source publication token. A stale call fails with `STALE_PROJECT_SNAPSHOT` and provides a fresh discovery call in `structuredContent.restart`. An explicit read without a token uses the active project. A pinned Artwork call also returns a publication-bound download URL without exposing the authoring token in the URL.
 
 A `Preview` from `artwork_collection` carries the original `query`, usage `filter` and `limit`. Its stale `Restart` opens page 1 with those same arguments. Pass `structuredContent.restart` directly to `callTool`.

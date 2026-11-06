@@ -114,10 +114,9 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 							token: project.token,
 							value: index,
 						});
-						return readAuthoringTextResultFn(
-							text,
-							project.token,
-							index.length === 0
+						return readAuthoringTextResultFn(text, project.token, {
+							matches: index,
+							...(index.length === 0
 								? {}
 								: {
 										reads: index.map(({ uid }) => ({
@@ -129,8 +128,8 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 												uid,
 											},
 										})),
-									},
-						);
+									}),
+						});
 					}
 					if (input.uid !== undefined) {
 						if (!Array.isArray(value))
