@@ -6,7 +6,7 @@ import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn"
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
 import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import datascript from "datascript";
 import { Clock, Effect, Random } from "effect";
 import { z } from "zod";
@@ -1084,7 +1084,15 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
 			const offset = continuation?.offset ?? 0;
 			const candidates = yield* readPagedCandidatesFx(captured, query);
-			if (query.kind === "operations" && query.aggregate !== undefined)
+			if (
+				isMatching(
+					{
+						kind: "operations",
+						aggregate: P.not(undefined),
+					},
+					query,
+				)
+			)
 				return yield* runAggregatedDiscoveryFx(
 					captured,
 					query,
