@@ -151,7 +151,7 @@ const readNoteDetailTextFn = (
 		note.content,
 	].join("\n");
 
-const readNoteCollectionTextFn = (
+const readNoteCollectionResultFn = (
 	notes: ReadonlyArray<NoteSchema.Type>,
 	input: NoteCollectionInputSchema.Type,
 	project: ProjectPayloadSchema.Type,
@@ -177,8 +177,17 @@ const readNoteCollectionTextFn = (
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
 	const hasPreviousPage = input.page > 1;
-	const hasNextPage = input.page * input.limit < matches.length;
-	return [
+	const continuation =
+		input.page * input.limit < matches.length
+			? {
+					name: "note_collection",
+					arguments: {
+						...input,
+						page: input.page + 1,
+					},
+				}
+			: undefined;
+	const text = [
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
 		`Token: ${token}`,
 		`Project notes: ${notes.length}`,
@@ -189,9 +198,10 @@ const readNoteCollectionTextFn = (
 					`Previous page: ${input.page - 1}`,
 				]
 			: []),
-		...(hasNextPage
+		...(continuation !== undefined
 			? [
-					`Next page: ${input.page + 1}`,
+					`Next page: ${continuation.arguments.page}`,
+					`Continue: ${continuation.name}(${JSON.stringify(continuation.arguments)})`,
 				]
 			: []),
 		"",
@@ -204,6 +214,18 @@ const readNoteCollectionTextFn = (
 			].join("\n"),
 		),
 	].join("\n");
+	if (continuation === undefined) return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+		structuredContent: {
+			continue: continuation,
+		},
+	};
 };
 
 const readNoteFx = Effect.fn("readMcpNoteFx")(function* (
@@ -241,14 +263,14 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Full text: note_detail.",
+				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.continue to keep the same filters and limit. Full text: note_detail.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readNotesFx().pipe(
 					Effect.map(({ notes, project, token }) =>
-						readNoteCollectionTextFn(notes, input, project, token),
+						readNoteCollectionResultFn(notes, input, project, token),
 					),
 				),
 			),

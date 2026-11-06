@@ -26,7 +26,9 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 }: {
 	readonly server: McpServer;
 	readonly readGraphFx: () => Effect.Effect<ProjectGraphSnapshot, unknown>;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown>) => Promise<CallToolResult>;
+	readonly runToolFn: (
+		effect: Effect.Effect<string | CallToolResult, unknown>,
+	) => Promise<CallToolResult>;
 }) {
 	server.registerTool(
 		"graph_schema_json",
@@ -127,7 +129,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships and operation references. When another page exists, use the returned Continue call with the same filters and snapshot pins.",
+				"Read direct authored relationships and operation references. When another page exists, use Continue or structuredContent.continue with the same filters and snapshot pins.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphConnectionsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -146,13 +148,26 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 							query: query,
 						});
 						if (result.nextCursor === undefined) return text;
-						const next = {
-							...input,
-							cursor: result.nextCursor,
-							revision: result.revision,
-							snapshotId: result.snapshotId,
+						const continuation = {
+							name: "graph_connections",
+							arguments: {
+								...input,
+								cursor: result.nextCursor,
+								revision: result.revision,
+								snapshotId: result.snapshotId,
+							},
 						};
-						return `${text}\nContinue: graph_connections(${JSON.stringify(next)})`;
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text: `${text}\nContinue: ${continuation.name}(${JSON.stringify(continuation.arguments)})`,
+								},
+							],
+							structuredContent: {
+								continue: continuation,
+							},
+						};
 					}),
 				),
 			);

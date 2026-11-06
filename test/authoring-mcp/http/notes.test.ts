@@ -27,6 +27,95 @@ const readTextFn = (
 };
 
 describe("Studio MCP project notes", () => {
+	it("continues a filtered Note collection without dropping search or link filters", async () => {
+		const { ownership, port, repository } = await createMcpHarness();
+		const { projectId } = await Effect.runPromise(
+			repository.createProjectFx({
+				config: studioTestPayload.config,
+				resources: studioTestPayload.resources,
+				version: {
+					major: 1,
+					minor: 0,
+				},
+			}),
+		);
+		const filters = {
+			query: "  forge manual  ",
+			itemUid: "water",
+			resourceUid: "item-water",
+			limit: 1,
+		};
+		for (const [content, linked] of [
+			[
+				"Forge manual older",
+				true,
+			],
+			[
+				"Unrelated note",
+				false,
+			],
+			[
+				"Forge manual newer",
+				true,
+			],
+		] as const) {
+			await Effect.runPromise(
+				repository.createNoteFx({
+					projectId,
+					content,
+					itemUids: linked
+						? [
+								filters.itemUid,
+							]
+						: [],
+					resourceUids: linked
+						? [
+								filters.resourceUid,
+							]
+						: [],
+				}),
+			);
+		}
+		ownership.setProjectContextFn(projectId);
+		await Effect.runPromise(ownership.startLocalFx);
+		const client = await connectMcpClient(port);
+		const first = await client.callTool({
+			name: "note_collection",
+			arguments: filters,
+		});
+		expect(first.isError).not.toBe(true);
+		expect(readTextFn(first)).toContain("Forge manual newer");
+		const encoded = /^Continue: note_collection\((.+)\)$/m.exec(readTextFn(first))?.[1];
+		if (encoded === undefined) throw new Error("Missing Note collection continuation.");
+		const structured = first.structuredContent;
+		if (
+			!isMatching(
+				{
+					continue: {
+						name: "note_collection",
+						arguments: P.record(P.string, P.unknown),
+					},
+				},
+				structured,
+			)
+		)
+			throw new Error("Missing structured Note collection continuation.");
+		const continuation = structured.continue;
+		expect(continuation.arguments).toEqual({
+			...filters,
+			page: 2,
+		});
+		expect(JSON.parse(encoded)).toEqual(continuation.arguments);
+
+		const second = await client.callTool(continuation);
+		expect(second.isError).not.toBe(true);
+		const text = readTextFn(second);
+		expect(text).toContain("Forge manual older");
+		expect(text).not.toContain("Unrelated note");
+		expect(text).not.toMatch(/^Continue:/m);
+		expect(second.structuredContent ?? {}).not.toHaveProperty("continue");
+	});
+
 	it("chains Note writes with the same project token as config reads and rejects stale mutations", async () => {
 		const notifyProjectChanged = vi.fn();
 		const validateNoteFn = vi.fn();

@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
@@ -87,33 +88,48 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 		],
 		limit: 1,
 	};
-	const connectionsFn = async (args: Record<string, unknown>) =>
-		graphTextFn(
-			await client.callTool({
-				name: "graph_connections",
-				arguments: args,
-			}),
-		);
-	const first = await connectionsFn(filters);
+	const connectionsFn = (args: Record<string, unknown>) =>
+		client.callTool({
+			name: "graph_connections",
+			arguments: args,
+		});
+	const firstResult = await connectionsFn(filters);
+	const first = graphTextFn(firstResult);
 	const encoded = /^Continue: graph_connections\((.+)\)$/m.exec(first.text)?.[1];
 	if (encoded === undefined) throw new Error("Missing graph_connections continuation call.");
-	const continuation = JSON.parse(encoded);
-	expect(continuation).toMatchObject({
+	const structured = firstResult.structuredContent;
+	if (
+		!isMatching(
+			{
+				continue: {
+					name: "graph_connections",
+					arguments: P.record(P.string, P.unknown),
+				},
+			},
+			structured,
+		)
+	)
+		throw new Error("Missing structured graph_connections continuation.");
+	const continuation = structured.continue;
+	expect(continuation.arguments).toMatchObject({
 		...filters,
 		cursor: first.nextCursor,
 		revision: first.revision,
 		snapshotId: first.snapshotId,
 	});
-	const second = await connectionsFn(continuation);
+	expect(JSON.parse(encoded)).toEqual(continuation.arguments);
+	const second = graphTextFn(await client.callTool(continuation));
 	expect(second.snapshotId).toBe(first.snapshotId);
 	expect(second.text).toMatch(/Status: yes/);
 	expect(second.text.split("\n").filter((line) => line.includes("-->"))).not.toEqual(
 		first.text.split("\n").filter((line) => line.includes("-->")),
 	);
-	const complete = await connectionsFn({
+	const completeResult = await connectionsFn({
 		...filters,
 		limit: 200,
 	});
+	const complete = graphTextFn(completeResult);
 	expect(complete.nextCursor).toBeUndefined();
 	expect(complete.text).not.toMatch(/^Continue:/m);
+	expect(completeResult.structuredContent ?? {}).not.toHaveProperty("continue");
 });
