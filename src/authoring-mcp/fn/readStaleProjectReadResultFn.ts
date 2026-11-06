@@ -4,7 +4,7 @@ import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 /** A read can only continue on the publication from which its call was built. */
 export const readStaleProjectReadResultFn = (
 	token: string | undefined,
-	currentToken: string,
+	currentToken: string | undefined,
 	restart: {
 		readonly name: string;
 		readonly arguments: Record<string, unknown>;

@@ -25,7 +25,7 @@ import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutatio
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~/authoring-mcp/schema/ItemMutationReceiptSchema";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Context, Effect, Order, Semaphore } from "effect";
+import { Context, Effect, Order, Result, Semaphore } from "effect";
 import { z } from "zod";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
@@ -957,17 +957,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 										);
 									return projectId;
 								});
-							const readArtworkForToolFx = <Value, Failure>(
+							const prepareArtworkForToolFx = <Value, Failure>(
 								token: string | undefined,
 								readFx: (projectId: string) => Effect.Effect<Value, Failure>,
 								query?: string,
 							) =>
 								Effect.gen(function* () {
-									if (token === undefined)
-										return {
+									if (token === undefined) {
+										const value = yield* readFx(
+											yield* readArtworkProjectIdFx(),
+										);
+										return () => ({
 											kind: "image" as const,
-											value: yield* readFx(yield* readArtworkProjectIdFx()),
-										};
+											value,
+										});
+									}
 									const restart = {
 										name: "artwork_collection",
 										arguments:
@@ -984,27 +988,43 @@ export const createServerFx = Effect.fn("createServerFx")(
 										restart,
 									);
 									if (stale !== undefined)
-										return {
+										return () => ({
 											kind: "stale" as const,
 											result: stale,
-										};
+										});
 									const rendered = yield* Effect.result(readFx(before.projectId));
-									const after = yield* readProjectFx();
-									const changed = readStaleProjectReadResultFn(
-										token,
-										after.token,
-										restart,
+									const after = yield* repository.readProjectSnapshotFx(
+										before.projectId,
 									);
-									if (changed !== undefined)
+									const publicationToken = isMatching(
+										{
+											status: "changed",
+										},
+										after,
+									)
+										? after.authoringToken
+										: undefined;
+									// The route can change while the snapshot read or callback runner settles.
+									return () => {
+										const changed = readStaleProjectReadResultFn(
+											token,
+											readProjectContextFn() === before.projectId
+												? publicationToken
+												: undefined,
+											restart,
+										);
+										if (changed !== undefined)
+											return {
+												kind: "stale" as const,
+												result: changed,
+											};
 										return {
-											kind: "stale" as const,
-											result: changed,
+											kind: "image" as const,
+											value: Result.getOrThrowWith(
+												rendered,
+												(failure) => failure,
+											),
 										};
-									if (rendered._tag === "Failure")
-										return yield* Effect.fail(rendered.failure);
-									return {
-										kind: "image" as const,
-										value: rendered.success,
 									};
 								});
 							server.registerTool(
@@ -1818,14 +1838,23 @@ export const createServerFx = Effect.fn("createServerFx")(
 								},
 								async ({ artworkId, token }) => {
 									try {
-										const result = await runPromiseFn(
-											readArtworkForToolFx(
+										const admitArtworkFn = await runPromiseFn(
+											prepareArtworkForToolFx(
 												token,
 												(projectId) => readPreviewFx(projectId, artworkId),
 												artworkId,
 											),
 										);
-										if (result.kind === "stale") return result.result;
+										const result = admitArtworkFn();
+										if (
+											isMatching(
+												{
+													kind: "stale",
+												},
+												result,
+											)
+										)
+											return result.result;
 										const preview = result.value;
 										const url =
 											requestOrigin === undefined
@@ -1876,12 +1905,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 								},
 								async ({ artworks, token }) => {
 									try {
-										const result = await runPromiseFn(
-											readArtworkForToolFx(token, (projectId) =>
+										const admitArtworkFn = await runPromiseFn(
+											prepareArtworkForToolFx(token, (projectId) =>
 												readAtlasFx(projectId, artworks),
 											),
 										);
-										if (result.kind === "stale") return result.result;
+										const result = admitArtworkFn();
+										if (
+											isMatching(
+												{
+													kind: "stale",
+												},
+												result,
+											)
+										)
+											return result.result;
 										const atlas = result.value;
 										const url =
 											requestOrigin === undefined

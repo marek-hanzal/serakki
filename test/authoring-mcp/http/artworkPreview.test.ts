@@ -283,17 +283,20 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		},
 	});
 	ownership.setProjectContextFn(project.projectId);
-	const readLocationFx = repository.readResourceLocationFx;
-	const switchDuringRender = vi
-		.spyOn(repository, "readResourceLocationFx")
-		.mockImplementationOnce((input) =>
-			Effect.sync(() => ownership.setProjectContextFn(otherProject.projectId)).pipe(
-				Effect.andThen(readLocationFx(input)),
+	const readSnapshotFx = repository.readProjectSnapshotFx;
+	const switchDuringPostcheck = vi
+		.spyOn(repository, "readProjectSnapshotFx")
+		.mockImplementationOnce(readSnapshotFx)
+		.mockImplementationOnce((...args) =>
+			readSnapshotFx(...args).pipe(
+				Effect.tap(() =>
+					Effect.sync(() => ownership.setProjectContextFn(otherProject.projectId)),
+				),
 			),
 		);
 	try {
 		const raced = await client.callTool(preview);
-		expect(switchDuringRender).toHaveBeenCalled();
+		expect(switchDuringPostcheck).toHaveBeenNthCalledWith(2, project.projectId);
 		expect(raced).toMatchObject({
 			isError: true,
 			structuredContent: stale.structuredContent,
@@ -302,7 +305,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			"text",
 		]);
 	} finally {
-		switchDuringRender.mockRestore();
+		switchDuringPostcheck.mockRestore();
 	}
 
 	ownership.clearProjectContextFn(otherProject.projectId);
