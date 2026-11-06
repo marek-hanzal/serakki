@@ -1,0 +1,68 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import type { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
+
+/** Uses the audio library's UID/title search terms and canonical fuzzy ranking. */
+export const readAudioCollectionResultFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
+	input: AudioCollectionInputSchema.Type,
+): string | CallToolResult => {
+	const { type } = input;
+	const resources = project.resources.filter((resource) => resource.type === type);
+	const matches = createFuzzySearchFn({
+		candidates: resources.map((resource) => ({
+			value: resource,
+			terms: [
+				resource.uid,
+				resource.title,
+			],
+		})),
+	})(input.query ?? "");
+	const page = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
+	const totalPages = Math.ceil(matches.length / input.limit);
+	const navigation = readCollectionPageCallsFn("audio_collection", input, totalPages);
+	const { previous, continue: next } = navigation;
+	const text = [
+		`${type === "music" ? "Music" : "SFX"} collection`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
+		`Project resources: ${resources.length}`,
+		`Matched resources: ${matches.length}`,
+		`Page: ${input.page}`,
+		`Total pages: ${totalPages}`,
+		`Limit: ${input.limit}`,
+		`Returned resources: ${page.length}`,
+		`Has previous page: ${previous !== undefined}`,
+		`Has next page: ${next !== undefined}`,
+		...(previous !== undefined
+			? [
+					`Previous page: ${previous.arguments.page}`,
+				]
+			: []),
+		...(next !== undefined
+			? [
+					`Next page: ${next.arguments.page}`,
+				]
+			: []),
+		...page.map(
+			(resource) =>
+				`- Type: ${resource.type}\n  UID: ${readSingleLineValueFn(resource.uid)}\n  Title: ${readSingleLineValueFn(resource.title)}`,
+		),
+		`Token: ${project.token}`,
+	].join("\n");
+	if (previous === undefined && next === undefined) return text;
+	return {
+		content: [
+			{
+				type: "text",
+				text,
+			},
+		],
+		structuredContent: navigation,
+	};
+};

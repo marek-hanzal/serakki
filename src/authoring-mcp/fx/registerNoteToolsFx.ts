@@ -2,6 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -182,26 +183,17 @@ const readNoteCollectionResultFn = (
 				})(query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const previousPage = Math.min(input.page - 1, totalPages);
-	const continuation =
-		input.page * input.limit < matches.length
-			? {
-					name: "note_collection",
-					arguments: {
-						...input,
-						page: input.page + 1,
-					},
-				}
-			: undefined;
+	const navigation = readCollectionPageCallsFn("note_collection", input, totalPages);
+	const { previous, continue: continuation } = navigation;
 	const text = [
 		readNoteProjectHeaderFn(project),
 		`Token: ${token}`,
 		`Project notes: ${notes.length}`,
 		`Matched notes: ${matches.length}`,
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
-		...(previousPage > 0
+		...(previous !== undefined
 			? [
-					`Previous page: ${previousPage}`,
+					`Previous page: ${previous.arguments.page}`,
 				]
 			: []),
 		...(continuation !== undefined
@@ -220,7 +212,7 @@ const readNoteCollectionResultFn = (
 			].join("\n"),
 		),
 	].join("\n");
-	if (continuation === undefined) return text;
+	if (previous === undefined && continuation === undefined) return text;
 	return {
 		content: [
 			{
@@ -228,9 +220,7 @@ const readNoteCollectionResultFn = (
 				text,
 			},
 		],
-		structuredContent: {
-			continue: continuation,
-		},
+		structuredContent: navigation,
 	};
 };
 
@@ -269,7 +259,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.continue to keep the same filters and limit. Full text: note_detail.",
+				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.previous/continue to keep the same filters and limit. Full text: note_detail.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>

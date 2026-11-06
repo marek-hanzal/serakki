@@ -1,7 +1,7 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
-import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
+import { readAudioCollectionResultFn } from "~/authoring-mcp/fn/readAudioCollectionResultFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -329,16 +329,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx.",
+				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx. Pass structuredContent.previous or structuredContent.continue directly to callTool.",
 			inputSchema: yield* createCatalogInputSchemaFx(AudioCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.map(
-						(project) =>
-							`${readAudioCollectionTextFn(project, input)}\nToken: ${project.token}`,
-					),
+					Effect.map((project) => readAudioCollectionResultFn(project, input)),
 				),
 			),
 	);

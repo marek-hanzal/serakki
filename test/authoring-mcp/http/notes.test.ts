@@ -132,6 +132,26 @@ describe("Studio MCP project notes", () => {
 		expect(text).not.toContain("Unrelated note");
 		expect(text).not.toMatch(/^Continue:/m);
 		expect(second.structuredContent ?? {}).not.toHaveProperty("continue");
+		const secondNavigation = second.structuredContent;
+		if (
+			!isMatching(
+				{
+					previous: {
+						name: "note_collection",
+						arguments: P.record(P.string, P.unknown),
+					},
+				},
+				secondNavigation,
+			)
+		)
+			throw new Error("Missing previous Note collection page.");
+		expect(secondNavigation.previous.arguments).toEqual({
+			...filters,
+			page: 1,
+		});
+		const back = await client.callTool(secondNavigation.previous);
+		expect(back.isError).not.toBe(true);
+		expect(readTextFn(back)).toBe(readTextFn(first));
 		const header = `Project: ${JSON.stringify(projectTitle)} [${projectId}]`;
 		const link = `Item: ${JSON.stringify(itemTitle)} [water]`;
 		expect(text).toContain(header);
@@ -171,6 +191,7 @@ describe("Studio MCP project notes", () => {
 		expect(empty.isError).not.toBe(true);
 		expect(readTextFn(empty)).toContain("Page: 5 of 0; limit: 1; returned: 0");
 		expect(readTextFn(empty)).not.toMatch(/^(Previous page|Continue):/m);
+		expect(empty.structuredContent ?? {}).not.toHaveProperty("previous");
 		expect(empty.structuredContent ?? {}).not.toHaveProperty("continue");
 	});
 
