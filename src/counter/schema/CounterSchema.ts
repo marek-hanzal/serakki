@@ -14,7 +14,10 @@ export const CounterSchema = z
 	.strictObject({
 		min: counterBound.optional().describe("Optional minimum with its own conditional changes."),
 		max: counterBound.optional().describe("Optional maximum with its own conditional changes."),
-		uid: IdSchema.describe("Immutable Counter UID, unique within its owning Item."),
+		uid: IdSchema.regex(
+			/^(?!__proto__$)/u,
+			"Counter UID cannot be __proto__ because save parsing discards that key.",
+		).describe("Immutable Counter UID, unique within its owning Item."),
 		title: TitleSchema.describe(
 			"The Counter Name in English, translated through the pack text pipeline. References use its immutable UID.",
 		),

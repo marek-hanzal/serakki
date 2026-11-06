@@ -35,7 +35,7 @@ describe("parseGameSourceFileFx", () => {
 		expect(result.source?.value).not.toHaveProperty("version");
 	});
 
-	it("rejects Item and Space Reaction identities that would lose their state on reload", () => {
+	it("rejects Counter and Reaction identities that would lose their state on reload", () => {
 		const config = studioTestPayload.config;
 		const item = config.items.water;
 		const space = config.spaces[0];
@@ -57,6 +57,16 @@ describe("parseGameSourceFileFx", () => {
 		});
 		const water = {
 			...item,
+			counters: [
+				{
+					uid: "__proto__",
+					title: "Energy",
+					initial: 1,
+					min: {
+						base: 0,
+					},
+				},
+			],
 			reactions: [
 				createReactionFn("line:observe-item"),
 			],
@@ -99,6 +109,7 @@ describe("parseGameSourceFileFx", () => {
 		expect(
 			result.diagnostics.map(({ code, path }) => `${code} ${path.join(".")}`).sort(),
 		).toEqual([
+			`${code} config.items.water.counters.0.uid`,
 			`${code} config.items.water.reactions.0.uid`,
 			`${code} config.spaces.0.reactions.0.uid`,
 		]);
