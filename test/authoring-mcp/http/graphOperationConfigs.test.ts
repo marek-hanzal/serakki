@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import { afterEach, expect, it } from "vitest";
 import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
@@ -10,23 +11,31 @@ afterEach(cleanupMcpHarnesses);
 it("hydrates only selected canonical operations and rejects a revision changed since discovery", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
 	const owner = "item:puppy";
-	const discovery = graphTextFn(
-		await client.callTool({
-			name: "graph_operations",
-			arguments: {
-				owner,
-			},
-		}),
-	);
+	const discoveryResult = await client.callTool({
+		name: "graph_operations",
+		arguments: {
+			owner,
+		},
+	});
+	const discovery = graphTextFn(discoveryResult);
 	const encoded = /^Read: graph_operations_json\((.+)\)$/m.exec(discovery.text)?.[1];
 	if (encoded === undefined) throw new Error("Missing graph operation detail call.");
-	const read = JSON.parse(encoded);
-	const first = toolJsonFn<GraphOperationReadResult>(
-		await client.callTool({
-			name: "graph_operations_json",
-			arguments: read,
-		}),
-	);
+	const structured = discoveryResult.structuredContent;
+	if (
+		!isMatching(
+			{
+				read: {
+					name: "graph_operations_json",
+					arguments: P.record(P.string, P.unknown),
+				},
+			},
+			structured,
+		)
+	)
+		throw new Error("Missing structured graph operation detail call.");
+	const { read } = structured;
+	expect(JSON.parse(encoded)).toEqual(read.arguments);
+	const first = toolJsonFn<GraphOperationReadResult>(await client.callTool(read));
 	expect(first.revision).toBe(discovery.revision);
 	expect(first.snapshotId).toBe(discovery.snapshotId);
 	expect(first.operations.map(({ id }) => id)).toEqual(discovery.operationIds.slice(0, 1));
@@ -53,14 +62,14 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			},
 		},
 	]) {
-		const result = graphTextFn(
-			await client.callTool({
-				name: "graph_operations",
-				arguments: args,
-			}),
-		);
+		const response = await client.callTool({
+			name: "graph_operations",
+			arguments: args,
+		});
+		const result = graphTextFn(response);
 		expect(result.operationIds).toEqual([]);
 		expect(result.text).not.toMatch(/^Read:/m);
+		expect(response.structuredContent ?? {}).not.toHaveProperty("read");
 	}
 
 	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
@@ -138,12 +147,5 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			},
 		}),
 	);
-	expect(
-		(
-			await client.callTool({
-				name: "graph_operations_json",
-				arguments: read,
-			})
-		).isError,
-	).toBe(true);
+	expect((await client.callTool(read)).isError).toBe(true);
 });
