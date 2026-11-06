@@ -1,6 +1,7 @@
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import {
 	AlwaysStencilFunc,
 	ReplaceStencilOp,
@@ -251,10 +252,14 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		}),
 	);
 	maskScene.add(blank);
+	const emptyMask = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat);
+	emptyMask.minFilter = emptyMask.magFilter = LinearFilter;
+	emptyMask.needsUpdate = true;
 	const copies: {
 		readonly mesh: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
 		readonly alpha: ReturnType<typeof uniform<"float">>;
-		readonly image: ReturnType<typeof texture>;
+		readonly image: ReturnType<typeof uniformTexture>;
+		drawTexture: Texture;
 		readonly skyPenumbra: ReturnType<typeof uniform<"vec4">>;
 	}[] = [];
 	let previousKeys: readonly (readonly unknown[])[] = [];
@@ -343,6 +348,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					),
 				),
 			),
+			Effect.ensuring(Effect.sync(() => emptyMask.dispose())),
 			Effect.ensuring(Effect.sync(() => maskScene.clear())),
 			Effect.exit,
 			Effect.uninterruptible,
@@ -539,177 +545,208 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				renderer.autoClear = false;
 				for (let tile = 0; tile <= frame.sources.length; tile++) {
 					const source = tile === 0 ? undefined : frame.sources[tile - 1];
-					const key: unknown[] = [
-						sourceVersion,
-						source?.ownerId,
-						casterVersion,
-						// Only the atmospheric union depends on moving Sun/Moon bodies.
-						...(source === undefined
-							? [
-									...frame.lighting.bodyKey,
-									...bodies,
-								]
-							: [
-									fillVersion,
-								]),
-						...frame.lighting.policyKey,
-					];
-					nextKeys.push(key);
-					const previous = previousKeys[tile];
-					if (previous !== undefined && equalValuesFn(previous, key)) continue;
-					for (const copy of copies) copy.mesh.visible = false;
-					let used = 0;
-					for (const sampled of samples) {
-						const { caster } = sampled;
-						if (caster.alpha <= 0 || source?.ownerId === caster.ownerId) continue;
-						const fill =
-							source === undefined ? 0 : (sampled.fills.get(source.ownerId) ?? 0);
-						if (fill >= 1) continue;
-						const poses =
-							source === undefined
-								? sampled.illumination.bodies.map((body) => ({
-										x:
-											caster.x +
-											Math.cos((body.angle * Math.PI) / 180) * 0.2 +
-											(caster.offset?.x ?? 0) / 100,
-										y:
-											caster.y +
-											Math.sin((body.angle * Math.PI) / 180) * 0.2 +
-											(caster.offset?.y ?? 0) / 100,
-										alpha: body.strength,
-									}))
-								: [
+					const tilePolicy = match(source)
+						.with(undefined, () => ({
+							ownerId: undefined,
+							// Only the atmospheric union depends on moving Sun/Moon bodies.
+							key: [
+								...frame.lighting.bodyKey,
+								...bodies,
+							],
+							softenTip: true,
+							readPosesFn: ({ caster, illumination }: (typeof samples)[number]) => ({
+								fill: 0,
+								poses: illumination.bodies.map((body) => ({
+									x:
+										caster.x +
+										Math.cos((body.angle * Math.PI) / 180) * 0.2 +
+										(caster.offset?.x ?? 0) / 100,
+									y:
+										caster.y +
+										Math.sin((body.angle * Math.PI) / 180) * 0.2 +
+										(caster.offset?.y ?? 0) / 100,
+									alpha: body.strength,
+								})),
+							}),
+						}))
+						.otherwise((source) => ({
+							ownerId: source.ownerId,
+							key: [
+								fillVersion,
+							],
+							softenTip: false,
+							readPosesFn: ({ caster, fills }: (typeof samples)[number]) => {
+								const fill = fills.get(source.ownerId) ?? 0;
+								if (fill >= 1) return undefined;
+								return {
+									fill,
+									poses: [
 										readShadowPoseFn({
 											x: caster.x,
 											y: caster.y,
 											offset: caster.offset,
 											source,
 										}),
-									];
-						for (const pose of poses) {
-							if (pose.alpha <= 0) continue;
-							let copy = copies[used++];
-							if (copy === undefined) {
-								const image = texture(caster.primary.texture),
-									alpha = uniform(1),
-									skyPenumbra = uniform(new Vector4(0, 0, 0, 0));
-								const maskMaterial = new MeshBasicNodeMaterial({
-									transparent: true,
-									depthTest: false,
-									depthWrite: false,
-									toneMapped: false,
-									blending: CustomBlending,
-									blendEquation: MaxEquation,
-									blendEquationAlpha: MaxEquation,
-									blendSrc: OneFactor,
-									blendDst: OneFactor,
-									blendSrcAlpha: OneFactor,
-									blendDstAlpha: OneFactor,
-								});
-								maskMaterial.colorNode = Fn(() => {
-									const coverage = image.a.toVar();
-									// Local tiles use only the original baked mask.
-									If(skyPenumbra.y.greaterThan(0), () => {
-										const texcoord = uv();
-										const tip = smoothstep(
-											0.05,
-											1,
-											texcoord.y.sub(skyPenumbra.x).mul(skyPenumbra.y),
-										);
-										const radius = skyPenumbra.zw.mul(tip.mul(0.05));
-										const baseLevel = float(0);
-										const sampleOffsetFn = (x: number, y: number) =>
-											image
-												.sample(texcoord.add(radius.mul(vec2(x, y))))
-												.level(baseLevel).a;
-										const edges = sampleOffsetFn(-1, 0)
-											.add(sampleOffsetFn(1, 0))
-											.add(sampleOffsetFn(0, -1))
-											.add(sampleOffsetFn(0, 1));
-										const corners = sampleOffsetFn(-1, -1)
-											.add(sampleOffsetFn(-1, 1))
-											.add(sampleOffsetFn(1, -1))
-											.add(sampleOffsetFn(1, 1));
-										const softened = coverage
-											.mul(4)
-											.add(edges.mul(2))
-											.add(corners)
-											.div(16);
-										coverage.assign(softened.mul(float(1).sub(tip.mul(0.55))));
-									});
-									return vec3(coverage.mul(alpha));
-								})();
-								maskMaterial.opacityNode = float(1);
-								const mesh = new Mesh(unitGeometry, maskMaterial);
-								mesh.matrixAutoUpdate = false;
-								maskScene.add(mesh);
-								copy = {
-									mesh,
-									alpha,
-									image,
-									skyPenumbra,
+									],
 								};
-								copies.push(copy);
-							}
-							copy.mesh.visible = true;
-							copy.image.value = caster.primary.texture;
-							copy.alpha.value = caster.alpha * pose.alpha * (1 - fill);
-							const size = caster.size * 1.15;
-							const right = Math.SQRT1_2 * size;
-							const up = Math.SQRT2 * size * 0.8;
-							const paddingX =
-								1 + (2 * caster.primary.padding) / caster.primary.width;
-							const paddingY =
-								1 + (2 * caster.primary.padding) / caster.primary.height;
-							const width = right * paddingX;
-							const height = up * paddingY;
-							if (source === undefined && caster.imageTop < caster.imageAnchorY) {
-								// Artwork bounds are top-down and exclude the baked padding.
-								copy.skyPenumbra.value.set(
-									0.5 + (0.5 - caster.imageAnchorY) / paddingY,
-									paddingY / (caster.imageAnchorY - caster.imageTop),
-									1 / paddingX,
-									1 / paddingY,
+							},
+						}));
+					const key: unknown[] = [
+						sourceVersion,
+						tilePolicy.ownerId,
+						casterVersion,
+						...tilePolicy.key,
+						...frame.lighting.policyKey,
+					];
+					nextKeys.push(key);
+					const previous = previousKeys[tile];
+					if (previous !== undefined && equalValuesFn(previous, key)) continue;
+					try {
+						let used = 0;
+						for (const sampled of samples) {
+							const { caster } = sampled;
+							if (caster.alpha <= 0 || tilePolicy.ownerId === caster.ownerId)
+								continue;
+							const shadow = tilePolicy.readPosesFn(sampled);
+							if (shadow === undefined) continue;
+							const { fill, poses } = shadow;
+							for (const pose of poses) {
+								if (pose.alpha <= 0) continue;
+								let copy = copies[used++];
+								if (copy === undefined) {
+									const image = uniformTexture(emptyMask),
+										alpha = uniform(1),
+										skyPenumbra = uniform(new Vector4(0, 0, 0, 0));
+									const maskMaterial = new MeshBasicNodeMaterial({
+										transparent: true,
+										depthTest: false,
+										depthWrite: false,
+										toneMapped: false,
+										blending: CustomBlending,
+										blendEquation: MaxEquation,
+										blendEquationAlpha: MaxEquation,
+										blendSrc: OneFactor,
+										blendDst: OneFactor,
+										blendSrcAlpha: OneFactor,
+										blendDstAlpha: OneFactor,
+									});
+									maskMaterial.colorNode = Fn(() => {
+										const coverage = image.a.toVar();
+										// Local tiles use only the original baked mask.
+										If(skyPenumbra.y.greaterThan(0), () => {
+											const texcoord = uv();
+											const tip = smoothstep(
+												0.05,
+												1,
+												texcoord.y.sub(skyPenumbra.x).mul(skyPenumbra.y),
+											);
+											const radius = skyPenumbra.zw.mul(tip.mul(0.05));
+											const baseLevel = float(0);
+											const sampleOffsetFn = (x: number, y: number) =>
+												image
+													.sample(texcoord.add(radius.mul(vec2(x, y))))
+													.level(baseLevel).a;
+											const edges = sampleOffsetFn(-1, 0)
+												.add(sampleOffsetFn(1, 0))
+												.add(sampleOffsetFn(0, -1))
+												.add(sampleOffsetFn(0, 1));
+											const corners = sampleOffsetFn(-1, -1)
+												.add(sampleOffsetFn(-1, 1))
+												.add(sampleOffsetFn(1, -1))
+												.add(sampleOffsetFn(1, 1));
+											const softened = coverage
+												.mul(4)
+												.add(edges.mul(2))
+												.add(corners)
+												.div(16);
+											coverage.assign(
+												softened.mul(float(1).sub(tip.mul(0.55))),
+											);
+										});
+										return vec3(coverage.mul(alpha));
+									})();
+									maskMaterial.opacityNode = float(1);
+									const mesh = new Mesh(unitGeometry, maskMaterial);
+									mesh.matrixAutoUpdate = false;
+									maskScene.add(mesh);
+									const created: (typeof copies)[number] = {
+										mesh,
+										alpha,
+										image,
+										drawTexture: emptyMask,
+										skyPenumbra,
+									};
+									// Three builds texture samples and binding templates before its object update.
+									image.onObjectUpdate(() => created.drawTexture);
+									copy = created;
+									copies.push(created);
+								}
+								copy.mesh.visible = true;
+								copy.drawTexture = caster.primary.texture;
+								copy.alpha.value = caster.alpha * pose.alpha * (1 - fill);
+								const size = caster.size * 1.15;
+								const right = Math.SQRT1_2 * size;
+								const up = Math.SQRT2 * size * 0.8;
+								const paddingX =
+									1 + (2 * caster.primary.padding) / caster.primary.width;
+								const paddingY =
+									1 + (2 * caster.primary.padding) / caster.primary.height;
+								const width = right * paddingX;
+								const height = up * paddingY;
+								if (tilePolicy.softenTip && caster.imageTop < caster.imageAnchorY) {
+									// Artwork bounds are top-down and exclude the baked padding.
+									copy.skyPenumbra.value.set(
+										0.5 + (0.5 - caster.imageAnchorY) / paddingY,
+										paddingY / (caster.imageAnchorY - caster.imageTop),
+										1 / paddingX,
+										1 / paddingY,
+									);
+								} else {
+									copy.skyPenumbra.value.y = 0;
+								}
+								// Keep image axes aligned to the view and shorten the shadow
+								// around its visible foot in Board space.
+								const across = (0.5 - caster.imageAnchorX) * right;
+								const depth = (0.5 - caster.imageAnchorY) * up;
+								const x = pose.x * cellSize + across + depth;
+								const y = pose.y * cellSize - across + depth;
+								copy.mesh.matrix.set(
+									width,
+									-height,
+									0,
+									x,
+									-width,
+									-height,
+									0,
+									y,
+									0,
+									0,
+									1,
+									0,
+									0,
+									0,
+									0,
+									1,
 								);
-							} else {
-								copy.skyPenumbra.value.y = 0;
 							}
-							// Keep image axes aligned to the view and shorten the shadow
-							// around its visible foot in Board space.
-							const across = (0.5 - caster.imageAnchorX) * right;
-							const depth = (0.5 - caster.imageAnchorY) * up;
-							const x = pose.x * cellSize + across + depth;
-							const y = pose.y * cellSize - across + depth;
-							copy.mesh.matrix.set(
-								width,
-								-height,
-								0,
-								x,
-								-width,
-								-height,
-								0,
-								y,
-								0,
-								0,
-								1,
-								0,
-								0,
-								0,
-								0,
-								1,
-							);
+						}
+						atlas.viewport.set(
+							(tile % columns) * resolution,
+							Math.floor(tile / columns) * resolution,
+							resolution,
+							resolution,
+						);
+						atlas.scissor.copy(atlas.viewport);
+						atlas.scissorTest = true;
+						renderer.setRenderTarget(atlas);
+						renderer.render(maskScene, maskCamera);
+					} finally {
+						for (const copy of copies) {
+							copy.mesh.visible = false;
+							copy.drawTexture = emptyMask;
+							copy.image.value = emptyMask;
 						}
 					}
-					atlas.viewport.set(
-						(tile % columns) * resolution,
-						Math.floor(tile / columns) * resolution,
-						resolution,
-						resolution,
-					);
-					atlas.scissor.copy(atlas.viewport);
-					atlas.scissorTest = true;
-					renderer.setRenderTarget(atlas);
-					renderer.render(maskScene, maskCamera);
 				}
 			} finally {
 				renderer.setRenderTarget(previousTarget);
