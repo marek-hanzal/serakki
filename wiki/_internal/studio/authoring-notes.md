@@ -10,6 +10,8 @@ All Note writes require a current project `token`. For a new Note, use the token
 
 ## Replace a Note without losing links
 
+For a newly created Note, use `structuredContent.noteId` from `create_note` to read it with `note_detail`. The creation receipt also contains the token for a follow-up `edit_note`.
+
 Find the input schema at `urn:serakki:schema:mcp:edit-note-input` or in `edit_note.inputSchema` in `tools/list`. Read `note_detail({ noteId })`. Copy its **Token** into `token` and retain both complete linked UID lists.
 
 ```js

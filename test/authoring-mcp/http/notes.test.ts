@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
+import { isMatching, P } from "ts-pattern";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
@@ -97,10 +98,22 @@ describe("Studio MCP project notes", () => {
 		expect(createdResult.isError).not.toBe(true);
 		expect(validateNoteFn).toHaveBeenCalledOnce();
 		const createdToken = readMcpReceiptTokenFn(createdResult);
+		const receipt = createdResult.structuredContent;
+		if (
+			!isMatching(
+				{
+					noteId: P.string,
+				},
+				receipt,
+			)
+		)
+			throw new Error("Missing Note ID in the create_note receipt.");
+		const { noteId } = receipt;
 		expect(createdToken).not.toBe(token);
 		expect(createdToken).toBe(await readMcpProjectTokenFn(client));
 		const [created] = await Effect.runPromise(repository.listNotesFx("note-mutation"));
 		if (created === undefined) throw new Error("Expected the created note.");
+		expect(created.noteId).toBe(noteId);
 		expect(created.content).toBe("**MCP idea**");
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("note-mutation");
 
@@ -114,7 +127,7 @@ describe("Studio MCP project notes", () => {
 		const detail = await client.callTool({
 			name: "note_detail",
 			arguments: {
-				noteId: created.noteId,
+				noteId,
 			},
 		});
 		expect(detail.isError).not.toBe(true);
@@ -123,7 +136,7 @@ describe("Studio MCP project notes", () => {
 		const editedResult = await client.callTool({
 			name: "edit_note",
 			arguments: {
-				noteId: created.noteId,
+				noteId,
 				token: createdToken,
 				content: "Updated by MCP",
 				resourceUids: [],

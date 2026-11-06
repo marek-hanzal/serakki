@@ -271,7 +271,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
 			description:
-				"Create a Markdown Note with Item/resource links at the current project token. Notes stay outside Games. Success returns the next token in structuredContent.token.",
+				"Create a Markdown Note with Item/resource links at the current project token. Notes stay outside Games. Success returns structuredContent.noteId and structuredContent.token.",
 			inputSchema: yield* createCatalogInputSchemaFx(CreateNoteInputSchema),
 		},
 		async ({ token, content, itemUids, resourceUids }) =>
@@ -285,7 +285,17 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 							resourceUids,
 						});
 						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-						return describeNoteMutationFn("created", note);
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text: describeNoteMutationFn("created", note),
+								},
+							],
+							structuredContent: {
+								noteId: note.noteId,
+							},
+						};
 					}),
 				),
 			),
