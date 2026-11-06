@@ -242,6 +242,72 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
 	const token = await readMcpProjectTokenFn(client);
 	const spaceUid = project.config.spaces![0]!.uid;
+	const malformed = await client.callTool({
+		name: "edit_space_cells",
+		arguments: {
+			input: '{"changes":',
+		},
+	});
+	expect(malformed.isError).toBe(true);
+	expect(malformed.structuredContent).toEqual({
+		code: "INVALID_JSON",
+		issues: [],
+		omittedIssues: 0,
+	});
+	expect(await readMcpProjectTokenFn(client)).toBe(token);
+
+	const invalidInput = await client.callTool({
+		name: "edit_space_cells",
+		arguments: jsonToolInputFn({
+			token,
+			spaceUid,
+			changes: [
+				{
+					type: "remove",
+					["x".repeat(8192)]: true,
+					"unexpected/key": true,
+				},
+				...Array.from(
+					{
+						length: 10,
+					},
+					() => ({
+						type: "remove",
+					}),
+				),
+			],
+		}),
+	});
+	expect(invalidInput.isError).toBe(true);
+	expect(invalidInput.structuredContent).toMatchObject({
+		code: "INVALID_TOOL_INPUT",
+		omittedIssues: 4,
+	});
+	expect(invalidInput.structuredContent).toHaveProperty("issues.length", 20);
+	expect(invalidInput.structuredContent).toHaveProperty(
+		"issues",
+		expect.arrayContaining([
+			{
+				path: [
+					"changes",
+					0,
+					"unexpected/key",
+				],
+				message: "Unrecognized key",
+			},
+			expect.objectContaining({
+				path: [
+					"changes",
+					9,
+					"x",
+				],
+				message: expect.any(String),
+			}),
+		]),
+	);
+	expect(await readMcpProjectTokenFn(client)).toBe(token);
+	expect(await readFn()).toEqual(project);
+
 	const invalidChanges = [
 		{
 			type: "place",

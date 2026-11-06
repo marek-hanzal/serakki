@@ -1,7 +1,8 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
-import { z } from "zod";
+import type { z } from "zod";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
+import { McpJsonInputError } from "~/authoring-mcp/error/McpJsonInputError";
+import { createMcpInputValidationErrorFn } from "~/authoring-mcp/fn/createMcpInputValidationErrorFn";
 
 // The SDK counts the outer input string as one member, so decoded JSON needs its own preflight.
 const readInputLimitIssueFn = (value: unknown): string | undefined => {
@@ -33,53 +34,40 @@ const readInputLimitIssueFn = (value: unknown): string | undefined => {
 	return undefined;
 };
 
-const readIssuePathFn = (path: readonly PropertyKey[]): string =>
-	path.reduce<string>(
-		(text, segment) =>
-			typeof segment === "number"
-				? `${text}[${segment}]`
-				: `${text}${text === "" ? "" : "."}${String(segment)}`,
-		"",
-	);
-
-const readInputErrorFn = (cause: unknown): unknown => {
-	if (!(cause instanceof z.ZodError)) return cause;
-	const details = cause.issues.flatMap((issue) =>
-		match(issue)
-			.with(
-				{
-					code: "unrecognized_keys",
-				},
-				({ keys, path }) =>
-					keys.map(
-						(key) =>
-							`${readIssuePathFn([
-								...path,
-								key,
-							])}: Unrecognized key: ${JSON.stringify(key)}`,
-					),
-			)
-			.otherwise(({ path, message }) => [
-				`${readIssuePathFn(path) || "input"}: ${message}`,
-			]),
-	);
-	const visible = details.slice(0, 3);
-	return new Error(
-		`Invalid tool input: ${visible.join("; ")}${details.length > visible.length ? `; ${details.length - visible.length} more validation issue(s)` : ""}`,
-	);
-};
-
 /** Decodes one serialized MCP authoring input through its canonical Zod schema. */
 export const parseToolInputJsonFx = <Schema extends z.ZodType>(
 	input: string,
 	schema: Schema,
-): Effect.Effect<z.output<Schema>, unknown, never> =>
-	Effect.try({
-		try: () => {
-			const decoded: unknown = JSON.parse(input);
-			const limitIssue = readInputLimitIssueFn(decoded);
-			if (limitIssue !== undefined) throw new Error(limitIssue);
-			return schema.parse(decoded);
-		},
-		catch: readInputErrorFn,
+): Effect.Effect<z.output<Schema>, McpJsonInputError> =>
+	Effect.gen(function* () {
+		const decoded: unknown = yield* Effect.try({
+			try: () => JSON.parse(input),
+			catch: () =>
+				new McpJsonInputError({
+					message: "Invalid JSON in input. Pass the payload as a serialized JSON object.",
+					details: {
+						code: "INVALID_JSON",
+						issues: [],
+						omittedIssues: 0,
+					},
+				}),
+		});
+		const limitIssue = readInputLimitIssueFn(decoded);
+		if (limitIssue !== undefined)
+			return yield* new McpJsonInputError({
+				message: limitIssue,
+				details: {
+					code: "INVALID_TOOL_INPUT",
+					issues: [
+						{
+							path: [],
+							message: limitIssue,
+						},
+					],
+					omittedIssues: 0,
+				},
+			});
+		const parsed = schema.safeParse(decoded);
+		if (!parsed.success) return yield* createMcpInputValidationErrorFn(parsed.error);
+		return parsed.data;
 	});

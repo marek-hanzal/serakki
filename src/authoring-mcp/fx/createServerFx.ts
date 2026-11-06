@@ -64,6 +64,7 @@ import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphere
 import { registerItemSectionToolsFx } from "~/authoring-mcp/fx/registerItemSectionToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import { McpJsonInputError } from "~/authoring-mcp/error/McpJsonInputError";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
@@ -639,6 +640,17 @@ export const createServerFx = Effect.fn("createServerFx")(
 										: result;
 								} catch (cause) {
 									if (signal?.aborted) throw cause;
+									if (cause instanceof McpJsonInputError)
+										return {
+											isError: true,
+											structuredContent: cause.details,
+											content: [
+												{
+													type: "text" as const,
+													text: cause.message,
+												},
+											],
+										};
 									if (
 										cause instanceof ProjectRepositoryError &&
 										cause.reason === "snapshot-conflict"

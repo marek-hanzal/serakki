@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanupMcpHarnesses } from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
 import {
 	setupFn,
 	counter,
@@ -368,7 +368,7 @@ it("admits forward local references and removes bindings plus definitions in one
 });
 
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const bounds = {
 		uid: "bounds",
@@ -549,7 +549,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			...operations,
 		]);
 		expect(response.isError, textFn(response)).toBe(true);
-		expect(response.structuredContent).toBeUndefined();
+		expect(response.structuredContent ?? {}).not.toHaveProperty("token");
 		expect(textFn(response)).toContain("forge");
 		expect(await readFn()).toEqual(before);
 	}
@@ -565,6 +565,24 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	]);
 	expect(textFn(invalidCounter)).toContain("counters energy");
 	expect(textFn(invalidCounter)).toContain("initial");
+	expect(invalidCounter).toMatchObject({
+		isError: true,
+		structuredContent: {
+			code: "INVALID_TOOL_INPUT",
+			issues: [
+				expect.objectContaining({
+					path: [
+						"operations",
+						0,
+						"value",
+						"initial",
+					],
+				}),
+			],
+			omittedIssues: 0,
+		},
+	});
+	expect(await readMcpProjectTokenFn(client)).toBe(beforeToken);
 	const missing = await client.callTool({
 		name: "item_section_read",
 		arguments: {

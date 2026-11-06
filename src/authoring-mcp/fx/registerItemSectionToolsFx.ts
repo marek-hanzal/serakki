@@ -6,6 +6,7 @@ import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInpu
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { editItemSectionsFx } from "~/authoring-mcp/fx/editItemSectionsFx";
+import { createMcpInputValidationErrorFn } from "~/authoring-mcp/fn/createMcpInputValidationErrorFn";
 import { readItemSectionFn } from "~/authoring-mcp/fn/readItemSectionFn";
 import { EditItemSectionsInputSchema } from "~/authoring-mcp/schema/EditItemSectionsInputSchema";
 import { ItemSectionReadInputSchema } from "~/authoring-mcp/schema/ItemSectionReadInputSchema";
@@ -55,11 +56,9 @@ const decodeFx = Effect.fn("decodeItemSectionEditsFx")(function* (input: string)
 		const index = typeof issue.path[1] === "number" ? issue.path[1] : undefined;
 		return `${index === undefined ? "input" : `operation ${index + 1} (${readAddressFn(decoded.operations[index])})`}; ${issue.path.join(".")}: ${issue.message}`;
 	});
-	return yield* Effect.fail(
-		new ProjectOperationError({
-			reason: "invalid-item",
-			message: `Item ${decoded.itemUid}: ${details.join("; ")}${parsed.error.issues.length > 3 ? `; ${parsed.error.issues.length - 3} more issue(s)` : ""}`,
-		}),
+	return yield* createMcpInputValidationErrorFn(
+		parsed.error,
+		`Item ${decoded.itemUid}: ${details.join("; ")}${parsed.error.issues.length > 3 ? `; ${parsed.error.issues.length - 3} more issue(s)` : ""}`,
 	);
 });
 
