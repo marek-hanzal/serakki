@@ -539,6 +539,14 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						Effect.gen(function* () {
 							const expectedGeneration = generation + 1;
 							yield* updateFx(frame, true);
+							// Native pass textures are frame-cached. A hidden document may pause here;
+							// interruption retires the request without waiting for visibility or a frame.
+							yield* Effect.callback<void>((resumeFn) => {
+								const request = window.requestAnimationFrame(() =>
+									resumeFn(Effect.void),
+								);
+								return Effect.sync(() => window.cancelAnimationFrame(request));
+							});
 							yield* Effect.try({
 								try: () => {
 									if (closed || generation !== expectedGeneration)

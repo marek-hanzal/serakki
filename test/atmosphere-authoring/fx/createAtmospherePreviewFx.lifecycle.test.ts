@@ -722,10 +722,28 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 	}
 });
 
-it("copies each settled thumbnail before another request replaces it, without starting the real clock handoff", async () => {
+it("copies settled thumbnails after fresh frames and retires paused frame waits with their caller or preview", async () => {
 	state.events = [];
 	state.acquired = 0;
 	state.released = 0;
+	const frames = new Map<number, FrameRequestCallback>();
+	let nextFrameId = 0;
+	const requestFrame = vi
+		.spyOn(window, "requestAnimationFrame")
+		.mockImplementation((callback) => {
+			const id = ++nextFrameId;
+			frames.set(id, callback);
+			return id;
+		});
+	const cancelFrame = vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+		frames.delete(id);
+	});
+	const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+	const advanceFrameFn = () => {
+		const callbacks = Array.from(frames.values());
+		frames.clear();
+		for (const callback of callbacks) callback(nextFrameId * 16);
+	};
 	const firstLoad = Effect.runSync(Deferred.make<Texture>());
 	const secondLoad = Effect.runSync(Deferred.make<Texture>());
 	state.load = firstLoad;
@@ -749,8 +767,12 @@ it("copies each settled thumbnail before another request replaces it, without st
 	const targets = [
 		document.createElement("canvas"),
 		document.createElement("canvas"),
+		document.createElement("canvas"),
+		document.createElement("canvas"),
 	];
-	const requests = targets.map((target, index) => {
+	const requestFx = (index: number) => {
+		const target = targets[index];
+		if (target === undefined) throw new Error("Missing thumbnail target.");
 		Object.defineProperty(target, "getContext", {
 			value: () => ({
 				drawImage: (source: HTMLCanvasElement) => {
@@ -772,34 +794,82 @@ it("copies each settled thumbnail before another request replaces it, without st
 			},
 			target,
 		);
-	});
+	};
 	const pending = Effect.runFork(
-		Effect.all(requests, {
-			concurrency: "unbounded",
-		}),
+		Effect.all(
+			[
+				requestFx(0),
+				requestFx(1),
+			],
+			{
+				concurrency: "unbounded",
+			},
+		),
 	);
 	try {
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
 		expect(copied).toEqual([]);
 		state.load = secondLoad;
 		await Effect.runPromise(Deferred.succeed(firstLoad, whiteTexture));
+		await vi.waitFor(() => expect(frames.size).toBe(1));
+		expect(state.acquired).toBe(1);
+		expect(copied).toEqual([]);
+		advanceFrameFn();
 		await vi.waitFor(() => expect(state.acquired).toBe(2));
 		expect(copied).toEqual([
 			"0:720",
 		]);
 		await Effect.runPromise(Deferred.succeed(secondLoad, whiteTexture));
+		await vi.waitFor(() => expect(frames.size).toBe(1));
+		expect(copied).toEqual([
+			"0:720",
+		]);
+		advanceFrameFn();
 		await Effect.runPromise(Fiber.join(pending));
 		expect(copied).toEqual([
 			"0:720",
 			"1:721",
 		]);
 		expect(state.events).not.toContain("live-tween");
-		for (const target of targets) {
+		for (const target of targets.slice(0, 2)) {
 			expect(target.width).toBe(1200);
 			expect(target.height).toBe(800);
 		}
+		// A hidden browser can stop delivering frames without owning capture retirement.
+		hidden.mockReturnValue(true);
+		const controller = new AbortController();
+		const cancelled = Effect.runPromiseExit(requestFx(2), {
+			signal: controller.signal,
+		});
+		await vi.waitFor(() => expect(frames.size).toBe(1));
+		const cancelledFrame = Array.from(frames.keys())[0];
+		const queued = Effect.runPromiseExit(requestFx(3));
+		controller.abort();
+		const cancelledExit = await cancelled;
+		expect(Exit.isFailure(cancelledExit) && Cause.hasInterruptsOnly(cancelledExit.cause)).toBe(
+			true,
+		);
+		expect(cancelFrame).toHaveBeenCalledWith(cancelledFrame);
+		await vi.waitFor(() => {
+			expect(state.acquired).toBe(4);
+			expect(frames.size).toBe(1);
+		});
+		const lateFrame = Array.from(frames.values())[0];
+		await Effect.runPromise(preview.closeFx);
+		const queuedExit = await queued;
+		expect(Exit.isFailure(queuedExit) && Cause.hasInterruptsOnly(queuedExit.cause)).toBe(true);
+		expect(frames.size).toBe(0);
+		lateFrame?.(64);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(copied).toEqual([
+			"0:720",
+			"1:721",
+		]);
 	} finally {
 		await Effect.runPromise(preview.closeFx);
+		requestFrame.mockRestore();
+		cancelFrame.mockRestore();
+		hidden.mockRestore();
 	}
-	expect(state.released).toBe(2);
+	expect(state.released).toBe(4);
 });
