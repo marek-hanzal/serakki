@@ -5,6 +5,8 @@ import {
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -114,8 +116,9 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 	);
 });
 
-it("rolls back Reaction output and observations with the enclosing Tick when final Counter settlement rejects", () => {
+it("rolls back Reaction output, observations, and unlocks with the enclosing Tick when final Counter settlement rejects", () => {
 	const config = createInvalidReactionCounterConfigFn();
+	config.start.time = 599.975;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -123,16 +126,57 @@ it("rolls back Reaction output and observations with the enclosing Tick when fin
 				itemUid: "source",
 				location: locationFn(0),
 			});
-			const store = yield* RuntimeStoreFx;
-			const before = yield* store.read;
-			const rejected = yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			}).pipe(
-				Effect.catchTag("CounterEvaluationError", () =>
-					Effect.succeed("CounterEvaluationError"),
+			yield* modifyRuntimeFx((runtime) =>
+				applyLockOutcomeFx({
+					runtime,
+					outcome: {
+						type: "lock",
+						pool: {
+							source: {
+								type: "reaction",
+								uid: "watch",
+							},
+							owner: {
+								type: "item",
+								itemId: "owner",
+								itemUid: "source",
+							},
+						},
+						lineUid: "react",
+						unlockConditionUid: "condition:daytime",
+					},
+				}).pipe(
+					Effect.map(
+						(locked) =>
+							[
+								undefined,
+								locked,
+							] as const,
+					),
 				),
 			);
-			expect(rejected).toBe("CounterEvaluationError");
+			const store = yield* RuntimeStoreFx;
+			const before = yield* store.read;
+			expect(Object.values(before.runtime.items[0]?.lineSelectionLocks ?? {})).toEqual([
+				{
+					lineUid: "react",
+					unlockConditionUid: "condition:daytime",
+				},
+			]);
+			const rejected = yield* Effect.result(
+				advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				}),
+			);
+			expect(rejected).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "CounterEvaluationError",
+					itemId: "owner",
+					counterUid: "energy",
+					reason: "invalid-bounds",
+				},
+			});
 			expect(yield* store.read).toBe(before);
 			expect(valueFn(before.runtime, "owner")).toBe(0);
 			expect(before.runtime.items[0]?.reactions?.watch).toEqual({

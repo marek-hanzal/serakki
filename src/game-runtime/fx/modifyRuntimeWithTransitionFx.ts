@@ -43,9 +43,11 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 	updateFx: modifyRuntimeWithTransitionFx.Update<Result, Error, Requirements>,
 	{
 		navigationHistory = "transaction",
+		onRejection = "publish-observed-unlocks",
 		simulationElapsedMs,
 	}: {
 		readonly navigationHistory?: "transaction" | "settled";
+		readonly onRejection?: "publish-observed-unlocks" | "rollback";
 		readonly simulationElapsedMs?: number;
 	} = {},
 ) {
@@ -60,8 +62,9 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 				}),
 				Effect.result,
 			);
-			// Expected rejection discards the candidate; only observed releases reach this baseline.
-			// Defects and interruption retain the ordinary uncommitted transaction boundary.
+			if (onRejection === "rollback" && Result.isFailure(attempted))
+				return yield* Effect.fail(attempted.failure);
+			// An ordinary command rejection can publish only its observed unlocks.
 			const unlocked = yield* unlocks.reapplyFx(
 				Result.isSuccess(attempted) ? attempted.success[1] : transition.runtime,
 			);
