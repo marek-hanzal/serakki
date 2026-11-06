@@ -23,12 +23,18 @@ export const acquireGameEntryFx = Effect.fn("acquireGameEntryFx")(
 					);
 				}),
 			);
-			const resource = yield* acquireFx.pipe(
-				Effect.catchCause((cause) =>
+			if (!newGame) return yield* acquireFx;
+			return yield* Effect.matchCauseEffect(acquireFx, {
+				onSuccess: (resource) =>
+					service
+						.resetFx({
+							resource,
+						})
+						.pipe(Effect.andThen(acquireFx)),
+				onFailure: (cause) =>
 					Effect.gen(function* () {
 						const failure = readExactCauseFailureFn(cause);
 						if (
-							!newGame ||
 							Option.isNone(failure) ||
 							!(failure.value instanceof GameSaveBootstrapError) ||
 							failure.value.saveKey.packageId !== packageId
@@ -41,12 +47,6 @@ export const acquireGameEntryFx = Effect.fn("acquireGameEntryFx")(
 						});
 						return yield* acquireFx;
 					}),
-				),
-			);
-			if (!newGame) return resource;
-			yield* service.resetFx({
-				resource,
 			});
-			return yield* acquireFx;
 		}),
 );

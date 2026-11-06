@@ -108,3 +108,60 @@ it("retains the complete acquisition Cause and never recovers a mixed save failu
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
 });
+
+it("preserves a Manual save written after hosted New Game recovers a corrupt Current", async () => {
+	const packageId = "recovery.package";
+	const invalidSave = new GameSaveBootstrapError({
+		cause: new Error("Invalid Current"),
+		saveKey: {
+			packageId,
+		},
+	});
+	const saveSlots = new Map([
+		[
+			"current",
+			"invalid-save",
+		],
+	]);
+	const peerManual = "peer-manual";
+	const fresh = makeResource({
+		packageId,
+	});
+	const clearSaveFn = vi.fn();
+	let recoveredOnce = false;
+	const harness = createHarness(
+		() =>
+			Effect.suspend(() => {
+				if (saveSlots.has("current")) return Effect.fail(invalidSave);
+				if (recoveredOnce)
+					return Effect.succeed(
+						makeResource({
+							packageId,
+						}),
+					);
+				recoveredOnce = true;
+				// Another hosted document can write a Manual save during the fresh bootstrap.
+				saveSlots.set("manual", peerManual);
+				return Effect.succeed(fresh);
+			}),
+		(key) =>
+			Effect.sync(() => {
+				clearSaveFn(key);
+				saveSlots.clear();
+			}),
+	);
+
+	const resource = await harness.runtime.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const session = yield* createCloudGameSessionFx();
+				return yield* session.acquireFx(packageId, true);
+			}),
+		),
+	);
+	expect(saveSlots.get("manual")).toBe(peerManual);
+	expect(clearSaveFn).toHaveBeenCalledExactlyOnceWith({
+		packageId,
+	});
+	expect(resource).toBe(fresh);
+});
