@@ -346,7 +346,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 
 		notifyProjectChangedFn,
 	});
-	return [
+	const text = [
 		match(change.type)
 			.with("delete", () => "Deleted space.")
 			.with("create", () => "Created space.")
@@ -359,4 +359,16 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					`Board: ${candidate.width} × ${candidate.height}; usable: ${candidate.width * candidate.height - candidate.mask.length}; items: ${candidate.board.length}`,
 				]),
 	].join("\n");
+	if (change.type !== "create") return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+		structuredContent: {
+			spaceUid: uid,
+		},
+	};
 });

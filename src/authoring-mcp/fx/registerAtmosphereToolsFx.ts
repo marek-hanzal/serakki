@@ -241,7 +241,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"create_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
+			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset. The success receipt includes atmosphereUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -251,7 +251,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						writeProjectFx(token, (project, repository) =>
 							Effect.gen(function* () {
 								const uid = yield* yield* RuntimeIdentityFx;
-								return yield* writeFx(
+								const text = yield* writeFx(
 									project,
 									repository,
 									[
@@ -266,6 +266,17 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 									],
 									uid,
 								);
+								return {
+									content: [
+										{
+											type: "text" as const,
+											text,
+										},
+									],
+									structuredContent: {
+										atmosphereUid: uid,
+									},
+								};
 							}),
 						),
 					),

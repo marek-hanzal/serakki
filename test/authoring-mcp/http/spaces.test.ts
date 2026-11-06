@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -61,21 +62,22 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			title: "MCP outdoors",
 		}),
 	});
-	expect(atmosphereCreated.isError, textFn(atmosphereCreated)).not.toBe(true);
-	const atmosphere = (await readFn())!.config.atmospheres.find(
-		(entry) => entry.title === "MCP outdoors",
-	)!;
-	const atmosphereEdited = await client.callTool({
-		name: "edit_atmosphere",
-		arguments: jsonToolInputFn({
-			token: readMcpReceiptTokenFn(atmosphereCreated),
-			atmosphereUid: atmosphere.uid,
-			title: "Grove atmosphere",
-		}),
-	});
-	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
+	const atmosphereReceipt = atmosphereCreated.structuredContent;
+	if (
+		!isMatching(
+			{
+				status: "success",
+				atmosphereUid: P.string,
+			},
+			atmosphereReceipt,
+		)
+	)
+		throw new Error(
+			`Missing Atmosphere creation receipt: ${JSON.stringify(atmosphereCreated)}`,
+		);
+	const { atmosphereUid } = atmosphereReceipt;
 	const input = {
-		token: readMcpReceiptTokenFn(atmosphereEdited),
+		token: readMcpReceiptTokenFn(atmosphereCreated),
 		title: "MCP grove",
 		width: 3,
 		height: 2,
@@ -85,19 +87,52 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 				y: 0,
 			},
 		],
-		atmosphereUid: atmosphere.uid,
+		atmosphereUid,
 	};
 	const created = await client.callTool({
 		name: "create_space",
 		arguments: jsonToolInputFn(input),
 	});
-	expect(created.isError, textFn(created)).not.toBe(true);
-	const template = (await readFn())!.config.spaces!.find((entry) => entry.title === input.title)!;
-	expect(textFn(created)).toContain(template.uid);
+	const spaceReceipt = created.structuredContent;
+	if (
+		!isMatching(
+			{
+				status: "success",
+				spaceUid: P.string,
+			},
+			spaceReceipt,
+		)
+	)
+		throw new Error(`Missing Space creation receipt: ${JSON.stringify(created)}`);
+	const { spaceUid } = spaceReceipt;
+	const createdSpace = await client.callTool({
+		name: "space_read",
+		arguments: {
+			spaceUid,
+			format: "json",
+		},
+	});
+	const afterCreation = (await readFn())!;
+	const atmosphere = afterCreation.config.atmospheres.find(
+		(entry) => entry.uid === atmosphereUid,
+	)!;
+	const template = afterCreation.config.spaces!.find((entry) => entry.uid === spaceUid)!;
+	expect(atmosphere.title).toBe("MCP outdoors");
+	expect(template.atmosphereUid).toBe(atmosphereUid);
+	expect(createdSpace.isError, JSON.stringify(createdSpace)).not.toBe(true);
+	const atmosphereEdited = await client.callTool({
+		name: "edit_atmosphere",
+		arguments: jsonToolInputFn({
+			token: readMcpReceiptTokenFn(created),
+			atmosphereUid,
+			title: "Grove atmosphere",
+		}),
+	});
+	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
 	const edited = await client.callTool({
 		name: "edit_space",
 		arguments: jsonToolInputFn({
-			token: readMcpReceiptTokenFn(created),
+			token: readMcpReceiptTokenFn(atmosphereEdited),
 			spaceUid: template.uid,
 			patch: {
 				title: "Renamed grove",

@@ -260,7 +260,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"create_space",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a Space with generated UID and required atmosphereUid from atmosphere_collection using the current token. Omitted dimensions use project authoring defaults; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
+			description: `Create a Space with generated UID using the current token. Supply atmosphereUid from atmosphere_collection or a create_atmosphere receipt. Omitted dimensions use project authoring defaults; omitted board is empty. The success receipt includes spaceUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
