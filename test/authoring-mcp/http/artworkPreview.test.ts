@@ -47,6 +47,19 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		],
 	});
 	await writeFile(source, sourceBytes);
+	const smallSource = join(directory, "small.avif");
+	const smallBytes = await createTestImage({
+		width: 4,
+		height: 4,
+		format: "avif",
+		color: [
+			20,
+			180,
+			40,
+			255,
+		],
+	});
+	await writeFile(smallSource, smallBytes);
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
 			projectId: project.projectId,
@@ -57,6 +70,13 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 					title: "Large Artwork",
 					path: source,
 					size: sourceBytes.byteLength,
+				},
+				{
+					uid: "small-artwork",
+					type: "artwork",
+					title: "Small Artwork",
+					path: smallSource,
+					size: smallBytes.byteLength,
 				},
 				{
 					uid: "general-image",
@@ -90,15 +110,34 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	expect(downloaded.status).toBe(200);
 	expect(downloaded.headers.get("cache-control")).toContain("no-store");
 	expect(Buffer.from(await downloaded.arrayBuffer())).toEqual(bytes);
+	const readCollection = async (args: { page?: number; limit?: number }) => {
+		const collection = await client.callTool({
+			name: "artwork_collection",
+			arguments: args,
+		});
+		const block = collection.content[0];
+		if (collection.isError || block?.type !== "text") throw new Error("Missing Artwork page.");
+		return block.text;
+	};
+	const readPreviewArgs = (page: string) => {
+		const encoded = /^Preview: artwork_atlas\((.+)\)$/m.exec(page)?.[1];
+		if (encoded === undefined) throw new Error("Missing Artwork atlas call.");
+		return JSON.parse(encoded);
+	};
+	const collection = await readCollection({});
+	const pageIds = [
+		...collection.matchAll(/^  UID: (.+)$/gm),
+	].map(([, uid]) => uid);
+	const preview = readPreviewArgs(collection);
+	expect(pageIds).toHaveLength(2);
+	expect(preview).toEqual({
+		artworks: pageIds.map((artworkId) => ({
+			artworkId,
+		})),
+	});
 	const atlasResult = await client.callTool({
 		name: "artwork_atlas",
-		arguments: {
-			artworks: [
-				{
-					artworkId: "large-artwork",
-				},
-			],
-		},
+		arguments: preview,
 	});
 	expect(atlasResult.isError).not.toBe(true);
 	const atlasImage = atlasResult.content.find((entry) => entry.type === "image");
@@ -106,7 +145,31 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	if (atlasImage?.type !== "image" || atlasText?.type !== "text")
 		throw new Error("Expected MCP atlas bytes and a download URL.");
 	const atlasBytes = Buffer.from(atlasImage.data, "base64");
-	await readTestImage(atlasBytes, "png");
+	const atlas = await readTestImage(atlasBytes, "png");
+	const cellCenter = 128;
+	const cellStride = 264;
+	for (const [index, artworkId] of pageIds.entries()) {
+		const offset = (cellCenter * atlas.width + index * cellStride + cellCenter) * 4;
+		const [red, green] = atlas.bytes.subarray(offset, offset + 2);
+		expect(Math.sign(red - green)).toBe(artworkId === "large-artwork" ? 1 : -1);
+	}
+	const secondPage = await readCollection({
+		page: 2,
+		limit: 1,
+	});
+	expect(readPreviewArgs(secondPage)).toEqual({
+		artworks: [
+			{
+				artworkId: pageIds[1],
+			},
+		],
+	});
+	expect(
+		await readCollection({
+			page: 3,
+			limit: 1,
+		}),
+	).not.toMatch(/^Preview:/m);
 	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
 	const atlasDownload = await fetch(atlasUrl);
@@ -135,19 +198,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			resources: [],
 		}),
 	);
-	const otherSource = join(directory, "other.avif");
-	const otherBytes = await createTestImage({
-		width: 4,
-		height: 4,
-		format: "avif",
-		color: [
-			20,
-			180,
-			40,
-			255,
-		],
-	});
-	await writeFile(otherSource, otherBytes);
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
 			projectId: otherProject.projectId,
@@ -156,8 +206,15 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 					uid: "large-artwork",
 					type: "artwork",
 					title: "Other Artwork",
-					path: otherSource,
-					size: otherBytes.byteLength,
+					path: smallSource,
+					size: smallBytes.byteLength,
+				},
+				{
+					uid: "small-artwork",
+					type: "artwork",
+					title: "Other Small Artwork",
+					path: source,
+					size: sourceBytes.byteLength,
 				},
 			],
 		}),

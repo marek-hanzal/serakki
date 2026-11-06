@@ -1459,7 +1459,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters.",
+										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Run the returned Preview call for an atlas of the first results on the current page.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										ArtworkCollectionInputSchema,
 									),

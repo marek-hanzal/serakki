@@ -1,6 +1,8 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
+import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
+import type { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import type { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
 
 /** Filters, pages, and formats one artwork_collection response. */
@@ -21,6 +23,11 @@ export const readArtworkCollectionTextFn = (
 	const renderedArtwork = pageArtwork
 		.map((artwork) => `- Type: artwork\n  UID: ${artwork.uid}\n  Title: ${artwork.title}`)
 		.join("\n\n");
+	const preview = {
+		artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
+			artworkId: uid,
+		})),
+	} satisfies ArtworkAtlasInputSchema.Type;
 	return [
 		"Artwork collection",
 		`Project ID: ${project.projectId}`,
@@ -47,5 +54,10 @@ export const readArtworkCollectionTextFn = (
 		"",
 		"Artwork:",
 		renderedArtwork || "- none",
+		...(preview.artworks.length > 0
+			? [
+					`Preview: artwork_atlas(${JSON.stringify(preview)})`,
+				]
+			: []),
 	].join("\n");
 };
