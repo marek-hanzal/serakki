@@ -228,12 +228,12 @@ const createRollSet = ({
 };
 
 describe("resolveOutcomeTableFx", () => {
-	it("selects one roll set and resolves every selected outcome in authored order", () => {
+	it("selects one roll set and interleaves chance and quantity draws in authored order", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 
-				return yield* resolveOutcomeTableFx({
+				const resolved = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
@@ -254,30 +254,66 @@ describe("resolveOutcomeTableFx", () => {
 									}),
 								),
 							}),
-							createRollSet({
+							{
+								type: "roll",
 								weight: 1,
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:log",
-										quantity: {
-											min: 2,
-											max: 2,
-										},
+								roll: [
+									{
+										chance: 0.5,
+										outcome: [
+											createDrop({
+												itemId: "item:log",
+												quantity: {
+													min: 2,
+													max: 4,
+												},
+											}),
+											createDrop({
+												itemId: "item:stone",
+												placement: "random",
+											}),
+										],
+									},
+									chanceRoll({
+										chance: 0.5,
+										outcome: createDrop({
+											itemId: "item:skipped",
+											quantity: {
+												min: 2,
+												max: 4,
+											},
+										}),
 									}),
-									createDrop({
-										itemId: "item:stone",
-										placement: "random",
+									chanceRoll({
+										chance: 0.5,
+										outcome: createDrop({
+											itemId: "item:ore",
+											quantity: {
+												min: 2,
+												max: 4,
+											},
+										}),
 									}),
-								),
-							}),
+								],
+							},
 						],
 					},
 				});
+				return {
+					...resolved,
+					nextRandom: yield* Random.next,
+				};
 			}).pipe(
 				Effect.provideServiceEffect(
 					Random.Random,
 					makeFixedRandomFx([
 						0.75,
+						0.25,
+						0.9,
+						0.75,
+						0.1,
+						0.2,
+						0.625,
 					]),
 				),
 				useGameFx({
@@ -287,20 +323,28 @@ describe("resolveOutcomeTableFx", () => {
 		);
 
 		expect({
-			outcome: result.roll.flatMap((roll) => roll.outcome),
+			outcome: result.outcome,
+			nextRandom: result.nextRandom,
 		}).toEqual({
+			nextRandom: 0.625,
 			outcome: [
 				{
 					type: "item",
 					itemUid: "item:log",
 					placement: "drop",
-					quantity: 2,
+					quantity: 4,
 				},
 				{
 					type: "item",
 					itemUid: "item:stone",
 					placement: "random",
 					quantity: 1,
+				},
+				{
+					type: "item",
+					itemUid: "item:ore",
+					placement: "drop",
+					quantity: 2,
 				},
 			],
 		});
@@ -406,7 +450,7 @@ describe("resolveOutcomeTableFx", () => {
 
 		expect({
 			nextRandom: result.nextRandom,
-			outcome: result.roll.flatMap((roll) => roll.outcome),
+			outcome: result.outcome,
 		}).toEqual({
 			nextRandom: 0.25,
 			outcome: [
@@ -523,7 +567,7 @@ describe("resolveOutcomeTableFx", () => {
 			);
 			expect({
 				table: {
-					outcome: result.table.roll.flatMap((roll) => roll.outcome),
+					outcome: result.table.outcome,
 				},
 				nextRandom: result.nextRandom,
 			}).toEqual({
@@ -601,7 +645,7 @@ describe("resolveOutcomeTableFx", () => {
 
 		expect({
 			table: {
-				outcome: result.table.roll.flatMap((roll) => roll.outcome),
+				outcome: result.table.outcome,
 			},
 			nextRandom: result.nextRandom,
 		}).toEqual({

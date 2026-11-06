@@ -31,22 +31,20 @@ const remove = {
 const applyFx = (outcome: readonly ResolvedOutcome[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const origin = {
+				scope: "board" as const,
+				space: home,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			};
 			const applied = yield* applyOutcomeTableFx({
 				runtime,
 				outcome: {
-					roll: [
-						{
-							origin: {
-								scope: "board",
-								space: home,
-								position: {
-									x: 0,
-									y: 0,
-								},
-							},
-							outcome,
-						},
-					],
+					origin,
+					placementOrigin: origin,
+					outcome,
 				},
 			});
 			if (applied.type === "block") return yield* applied.error;

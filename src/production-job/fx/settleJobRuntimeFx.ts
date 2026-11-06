@@ -35,7 +35,9 @@ export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJo
 	const outcome =
 		context.lineOutcome === undefined
 			? {
-					roll: [],
+					origin,
+					placementOrigin: origin,
+					outcome: [],
 				}
 			: yield* resolveOutcomeTableFx({
 					definitions: context.owner.item,

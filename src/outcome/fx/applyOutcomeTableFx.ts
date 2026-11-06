@@ -1,8 +1,7 @@
 import { Effect } from "effect";
 import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { applyOutcomeRollFx } from "./applyOutcomeRollFx";
-import type { applyOutcomeFx } from "./applyOutcomeFx";
+import { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 
@@ -16,9 +15,9 @@ export namespace applyOutcomeTableFx {
 	}
 }
 
-/** Applies resolved rolls in authored order without publishing a partial operation. */
+/** Applies resolved leaves in order within the caller's unpublished attempt. */
 export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
-	outcome,
+	outcome: table,
 	runtime,
 	ownershipRuntime = runtime,
 	visitedInteractions,
@@ -27,9 +26,17 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	const effects: EngineFact.AppliedOutcome[] = [];
 
 	let type: "success" | "noop" = "noop";
-	for (const roll of outcome.roll) {
-		const result = yield* applyOutcomeRollFx({
-			roll,
+	for (const outcome of table.outcome) {
+		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
+		if (
+			table.spaceExecution !== undefined &&
+			draft.spaceExecutionByInstance?.[table.spaceExecution.space]?.generation !==
+				table.spaceExecution.generation
+		)
+			break;
+		const result = yield* applyOutcomeFx({
+			outcome,
+			origin: table.placementOrigin,
 			runtime: draft,
 			ownershipRuntime,
 			visitedInteractions,

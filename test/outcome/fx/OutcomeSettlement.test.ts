@@ -129,60 +129,58 @@ describe("Outcome settlement", () => {
 				}),
 			),
 		);
-		expect(result.resolved.roll).toEqual([
-			{
-				origin,
-				placementOrigin: origin,
-				outcome: [
-					{
-						type: "playlist",
-						playlistUid: "ambient",
-					},
-					{
-						type: "space",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+		expect(result.resolved).toEqual({
+			origin,
+			placementOrigin: origin,
+			outcome: [
+				{
+					type: "playlist",
+					playlistUid: "ambient",
+				},
+				{
+					type: "space",
+					space: readSpaceInstanceIdFn({
 						spaceUid: "remote",
-					},
-					{
-						type: "item",
-						itemUid: "reward",
-						quantity: 1,
-						placement: "drop",
-						destination: undefined,
-						target: undefined,
-					},
-					{
-						type: "space",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "room-2",
-						}),
+					}),
+					spaceUid: "remote",
+				},
+				{
+					type: "item",
+					itemUid: "reward",
+					quantity: 1,
+					placement: "drop",
+					destination: undefined,
+					target: undefined,
+				},
+				{
+					type: "space",
+					space: readSpaceInstanceIdFn({
 						spaceUid: "room-2",
-					},
-					{
-						type: "playlist",
-						playlistUid: "night",
-					},
-					...[
-						5,
-						-10.25,
-						0.1,
-						0.2,
-					].map((delta) => ({
-						type: "counter",
-						counterUid: "charge",
-						delta,
-						targets: [
-							{
-								itemId: "owner-live",
-								itemUid: "owner",
-							},
-						],
-					})),
-				],
-			},
-		]);
+					}),
+					spaceUid: "room-2",
+				},
+				{
+					type: "playlist",
+					playlistUid: "night",
+				},
+				...[
+					5,
+					-10.25,
+					0.1,
+					0.2,
+				].map((delta) => ({
+					type: "counter",
+					counterUid: "charge",
+					delta,
+					targets: [
+						{
+							itemId: "owner-live",
+							itemUid: "owner",
+						},
+					],
+				})),
+			],
+		});
 		expect(result.transition.runtime.currentSpace).toBe(
 			readSpaceInstanceIdFn({
 				spaceUid: "room-2",
