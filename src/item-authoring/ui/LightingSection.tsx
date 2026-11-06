@@ -9,15 +9,46 @@ import { StudioInputClassName } from "~/studio-control/constant/StudioInputClass
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
+import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 
 /** Authors illumination independently of material emission and bloom. */
 export const LightingSection = () => {
 	const { form } = useFormSession();
+	const changeSourceFn = (choice: "enabled" | "disabled") =>
+		form.setFieldValue("lighting", (current) => {
+			const settings: ItemLightingSchema.Type = current ?? DefaultItemLighting;
+			const { source: currentSource, ...passive } = settings;
+			if (choice === "enabled")
+				return {
+					...passive,
+					source: currentSource ?? {
+						color: "#FFF0C8",
+						intensity: 0.7,
+						saturation: 1,
+						radius: 5,
+						itemTint: {
+							color: "#FFF0C8",
+							strength: 1.6,
+						},
+					},
+				};
+			// A net-zero toggle must match TanStack's pinned field shape.
+			const saved = form.options.defaultValues?.lighting;
+			if (saved === undefined)
+				return equalProjectValueFn(passive, DefaultItemLighting) ? undefined : passive;
+			return Object.hasOwn(saved, "source") && saved.source === undefined
+				? {
+						...passive,
+						source: undefined,
+					}
+				: passive;
+		});
 	return (
 		<form.Subscribe selector={(state) => state.values.lighting}>
 			{(value) => {
 				const lighting: ItemLightingSchema.Type = value ?? DefaultItemLighting;
 				const source = lighting.source;
+				const sourceEnabled = source !== undefined;
 				return (
 					<div
 						className="grid gap-6"
@@ -129,25 +160,8 @@ export const LightingSection = () => {
 							<StudioChoiceControl
 								label="Emit light"
 								description="Material emission and bloom are configured separately; they never provide this light."
-								value={source === undefined ? "disabled" : "enabled"}
-								onChangeFn={(choice) =>
-									form.setFieldValue("lighting", {
-										...lighting,
-										source:
-											choice === "enabled"
-												? (source ?? {
-														color: "#FFF0C8",
-														intensity: 0.7,
-														saturation: 1,
-														radius: 5,
-														itemTint: {
-															color: "#FFF0C8",
-															strength: 1.6,
-														},
-													})
-												: undefined,
-									})
-								}
+								value={sourceEnabled ? "enabled" : "disabled"}
+								onChangeFn={changeSourceFn}
 								options={[
 									{
 										value: "enabled",
@@ -165,7 +179,7 @@ export const LightingSection = () => {
 									},
 								]}
 							/>
-							{lighting.source === undefined ? null : (
+							{!sourceEnabled ? null : (
 								<div className="grid grid-cols-2 gap-4">
 									<form.AppField name="lighting.source.color">
 										{(field) => (
@@ -243,7 +257,7 @@ export const LightingSection = () => {
 									</form.AppField>
 								</div>
 							)}
-							{source === undefined ? null : (
+							{!sourceEnabled ? null : (
 								<div className="grid gap-4">
 									<StudioFormSectionDivider title="Nearby Item artwork" />
 									<div className="grid grid-cols-2 gap-4">
