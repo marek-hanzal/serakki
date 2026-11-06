@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
@@ -126,10 +126,21 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			return null;
 		}
 		const view = game.getViewFn().view.interaction;
-		if (view?.interactionId === drag.interactionId && view.state === "invalidated") return null;
+		if (
+			drag.interactionId !== null &&
+			isMatching(
+				{
+					interactionId: drag.interactionId,
+					state: "invalidated",
+				},
+				view,
+			)
+		)
+			return null;
 		const canonical = actorStore.canonicalItems.get(drag.sourceItem.id);
 		if (
 			canonical === undefined ||
+			canonical.itemUid !== drag.sourceItem.itemUid ||
 			!isSameTileActorLocationFn(canonical.location, drag.sourceItem.location)
 		) {
 			return null;
@@ -166,9 +177,15 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		drag.targetItem = targetFacts.occupant;
 		const view = game.getViewFn().view.interaction;
 		const kind =
-			view?.state === "active" &&
-			view.interactionId === drag.interactionId &&
-			view.targetRevision === drag.targetRevision
+			drag.interactionId !== null &&
+			isMatching(
+				{
+					state: "active",
+					interactionId: drag.interactionId,
+					targetRevision: drag.targetRevision,
+				},
+				view,
+			)
 				? (view.preview?.kind ?? null)
 				: null;
 		drag.previewKind = kind;

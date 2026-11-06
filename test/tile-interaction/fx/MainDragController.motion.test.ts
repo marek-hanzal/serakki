@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
+import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 import {
@@ -155,6 +156,43 @@ describe("main drag controller: motion", () => {
 		},
 	);
 
+	it.each([
+		"queued activation",
+		"drag admission",
+	] as const)("retires a retained press before %s when the Item transforms", async (boundary) => {
+		const mounted = mountController();
+		mounted.setOccupant(item);
+		mounted.stage.emit("globalpointermove", pointer(10, 20));
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		if (boundary === "queued activation") mounted.stage.emit("pointerup", pointer(10, 20));
+		const transformed = {
+			...item,
+			itemUid: "definition:transformed",
+			shortcutAvailable: true,
+		} satisfies TileActorItem;
+		mounted.canonicalItems.set(item.id, transformed);
+		mounted.setItem(transformed);
+		if (boundary === "drag admission") {
+			mounted.setOccupant(transformed);
+			mounted.stage.emit("globalpointermove", pointer(30, 20));
+			mounted.flushFrame();
+			expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					type: ItemHoverEvent,
+					detail: "action",
+				}),
+			);
+		}
+
+		await flushMicrotasks();
+
+		expect(mounted.onActivate).not.toHaveBeenCalled();
+		expect(mounted.requests).toHaveLength(0);
+		expect(mounted.startCursorGrab).not.toHaveBeenCalled();
+		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
+		Effect.runSync(mounted.controller.closeFx);
+	});
+
 	it("activates the latest projected item and immediately admits another click", async () => {
 		const mounted = mountController();
 		let resolveFirstActivation: (() => void) | undefined;
@@ -175,7 +213,7 @@ describe("main drag controller: motion", () => {
 			shiftKey: true,
 		});
 		mounted.stage.emit("pointerup", pointer(10, 20, 0));
-		mounted.setItem(completedInstantRun);
+		mounted.canonicalItems.set(item.id, completedInstantRun);
 		await flushMicrotasks();
 
 		expect(mounted.onActivate).toHaveBeenCalledWith(
@@ -184,6 +222,7 @@ describe("main drag controller: motion", () => {
 			expect.anything(),
 		);
 
+		mounted.setItem(completedInstantRun);
 		mounted.actorEvents.emit("pointerdown", {
 			...pointer(10, 20, 0),
 			shiftKey: true,

@@ -365,14 +365,16 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			releaseDragPointerFn(drag.pointerId);
 			return;
 		}
-		if (drag.phase === "pressed" && !thresholdCrossed) return;
 		if (drag.phase === "pressed") {
-			drag.phase = "dragging";
+			if (!thresholdCrossed) return;
 			const sourceItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
 			if (sourceItem === null) {
-				cancelDragFn(drag);
+				runSyncFn(clearActiveDragFx);
+				releaseDragPointerFn(drag.pointerId);
+				refreshHoverAtPointerFn();
 				return;
 			}
+			drag.phase = "dragging";
 			drag.actor.dragging = true;
 			const board = game.getViewFn().view.board;
 			if (board === null) {
@@ -544,15 +546,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (drag.phase === "pressed") {
 			runSyncFn(clearActiveDragFx);
 			refreshHoverAtPointerFn();
-			const currentActor = actorStore.actors.get(drag.sourceItem.id);
-			if (currentActor !== drag.actor || currentActor.closed) return;
+			if (runSyncFn(dragPreview.readCurrentSourceFx(drag)) === null) return;
 			void Promise.resolve()
 				.then(() => {
 					if (closed || interactionBlocked) return;
-					const latestActor = actorStore.actors.get(drag.sourceItem.id);
-					if (latestActor !== drag.actor || latestActor.closed || isMovingFn(latestActor))
-						return;
-					const currentItem = latestActor.item;
+					const currentItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
+					if (currentItem === null || isMovingFn(drag.actor)) return;
 					return onActivateFn(currentItem, drag.activationIntent, application.canvas);
 				})
 				.catch((cause) => {
