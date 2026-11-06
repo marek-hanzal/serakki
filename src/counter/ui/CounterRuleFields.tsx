@@ -24,6 +24,7 @@ export const CounterRuleFields = ({
 	>
 		<CounterTargetControl
 			showTargetChoice={false}
+			stackQueryFields
 			ownerItem={ownerItem}
 			target={value.target}
 			counterUid={value.counterUid}
@@ -35,7 +36,7 @@ export const CounterRuleFields = ({
 				})
 			}
 		/>
-		<div className="grid grid-cols-2 items-start gap-4">
+		<div className="grid gap-4">
 			<div className="grid grid-cols-2 items-start gap-3">
 				<StudioChoiceControl
 					label="Lower comparison"

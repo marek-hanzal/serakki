@@ -32,9 +32,7 @@ export const createStudioProjectIdImagesResourceUidDetailViewFn = createClientOn
 							.with("delete", () => undefined)
 							.with("overview", () => "Overview")
 							.otherwise((section) => StudioImageSectionHelp[section].title)}
-						contentMode={
-							section === "overview" || section === "notes" ? "viewport" : "scroll"
-						}
+						contentMode={section === "usage" ? "scroll" : "viewport"}
 						filter={search.filter ?? "all"}
 						query={search.query ?? ""}
 						resourceUid={resourceUid}

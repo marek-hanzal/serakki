@@ -20,6 +20,7 @@ export namespace useAtmospherePreviewController {
 		readonly config: GameConfig;
 		readonly resources: ReadonlyMap<string, MediaUrl>;
 		readonly zoom?: number;
+		readonly atmosphereOnly?: boolean;
 	}
 	export interface Output {
 		readonly hostRef: React.RefObject<HTMLDivElement | null>;
@@ -36,6 +37,7 @@ export const useAtmospherePreviewController = ({
 	config,
 	resources,
 	zoom,
+	atmosphereOnly = false,
 }: useAtmospherePreviewController.Props): useAtmospherePreviewController.Output => {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [runtime, setRuntimeFn] = useState<createAtmospherePreviewFx.Runtime>();
@@ -122,10 +124,37 @@ export const useAtmospherePreviewController = ({
 							getResourceUrlFn,
 						},
 					}).pipe(
-						Effect.map((visual) => ({
-							...visual,
-							position,
-						})),
+						Effect.map((visual) => {
+							if (!atmosphereOnly)
+								return {
+									...visual,
+									position,
+								};
+							// Keep the sample's surface and shadows under the authored Atmosphere.
+							return {
+								...visual,
+								position,
+								lighting:
+									visual.lighting === undefined
+										? undefined
+										: {
+												...visual.lighting,
+												source: undefined,
+											},
+								material: {
+									...visual.material,
+									definition: {
+										...visual.material.definition,
+										emissive: undefined,
+										glow: undefined,
+									},
+									emissive: undefined,
+									glow: undefined,
+									bloom: undefined,
+									glowBloom: undefined,
+								},
+							};
+						}),
 					),
 				);
 				yield* runtime.updateFx({
@@ -172,6 +201,7 @@ export const useAtmospherePreviewController = ({
 		space,
 		config,
 		resources,
+		atmosphereOnly,
 	]);
 	useEffect(() => {
 		if (runtime === undefined) return;

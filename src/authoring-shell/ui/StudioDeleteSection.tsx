@@ -2,6 +2,7 @@ import { ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { StudioDeleteDialog } from "~/authoring-shell/ui/StudioDeleteDialog";
 import { DangerButton } from "~/ui/ui/DangerButton";
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Status } from "~/ui/ui/Status";
 
 interface DeleteConfirmation {
@@ -91,10 +92,11 @@ export const StudioDeleteSection = ({
 	const confirm = blocked ? undefined : confirmation;
 	return (
 		<section
-			className="mx-auto grid w-3/4 min-w-0 gap-3"
+			className="mx-auto grid min-h-0 w-3/4 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-[clamp(0.25rem,2dvh-0.25rem,0.75rem)] pb-3"
 			data-ui={dataUi}
 		>
 			<Status
+				className="py-[clamp(0rem,4dvh-1rem,0.5rem)] [--ak-status-content-gap:clamp(0.25rem,4dvh-0.75rem,0.75rem)] [--ak-status-large-icon-size:clamp(1rem,16dvh-3.5rem,4rem)] data-[ui-size=large]:min-h-[min(20rem,40dvh)]"
 				dataUi={stateDataUi ?? "StudioDeleteState"}
 				size="large"
 				variant="flat"
@@ -125,12 +127,9 @@ export const StudioDeleteSection = ({
 				}
 			/>
 			{children === undefined ? null : (
-				<div
-					className="ak-list grid"
-					data-ui={blockersDataUi ?? "StudioDeleteReferences"}
-				>
-					{children}
-				</div>
+				<Scrollable data-ui={blockersDataUi ?? "StudioDeleteReferences"}>
+					<div className="ak-list grid">{children}</div>
+				</Scrollable>
 			)}
 		</section>
 	);

@@ -6,6 +6,7 @@ import { AtmosphereBackgroundFields } from "~/atmosphere-authoring/ui/Atmosphere
 import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -29,9 +30,11 @@ const readAmbientSummaryFn = ({ board, items }: AtmosphereLightingFrameSchema.Ty
 const FogFields = ({
 	value: fog,
 	onChangeFn,
+	preview,
 }: {
 	readonly value?: AtmosphereFogSchema.Type;
 	readonly onChangeFn: (fog: AtmosphereFogSchema.Type | undefined) => void;
+	readonly preview: ReactNode;
 }) => (
 	<StudioFormDetailPanel
 		title="Ground mist"
@@ -142,6 +145,7 @@ const FogFields = ({
 								})
 							}
 						/>
+						<div className="col-span-3 min-w-0">{preview}</div>
 					</div>
 				)}
 			</StudioCapabilityTransition>
@@ -164,8 +168,10 @@ const ambientSections = [
 	},
 ] as const;
 
+const boardOcclusionWhite = "#FFFFFF";
+
 const BoardOcclusionField = ({
-	color,
+	color = boardOcclusionWhite,
 	onChangeFn,
 }: {
 	readonly color?: string;
@@ -175,13 +181,24 @@ const BoardOcclusionField = ({
 		label="Board AO"
 		description="The same soft multiply contact shadow as Item AO, beneath the Board's real outline and mask holes. White turns it off. Independent of ambient light, Item lamps and Bloom; uses this transition."
 	>
-		<input
-			type="color"
-			title="Choose Board AO color"
-			value={color ?? "#FFFFFF"}
-			className={`${StudioInputClassName} cursor-pointer p-1`}
-			onChange={(event) => onChangeFn(event.currentTarget.value.toUpperCase())}
-		/>
+		<div className="flex min-w-0 items-center gap-2">
+			<input
+				type="color"
+				title="Choose Board AO color"
+				value={color}
+				className={`${StudioInputClassName} min-w-0 flex-1 cursor-pointer p-1`}
+				onChange={(event) => onChangeFn(event.currentTarget.value.toUpperCase())}
+			/>
+			<StudioClearButton
+				data-action="reset board ao to white"
+				title="Reset to white"
+				disabled={color.toUpperCase() === boardOcclusionWhite}
+				onClick={(event) => {
+					event.preventDefault();
+					onChangeFn(boardOcclusionWhite);
+				}}
+			/>
+		</div>
 	</StudioValueField>
 );
 
@@ -444,6 +461,7 @@ export const AtmosphereLightingFields = ({
 		/>
 		<FogFields
 			value={value.fog}
+			preview={pointPreview}
 			onChangeFn={(fog) =>
 				onChangeFn({
 					...value,

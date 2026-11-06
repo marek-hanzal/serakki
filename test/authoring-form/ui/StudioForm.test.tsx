@@ -84,4 +84,25 @@ it("keeps duration text bound to millisecond form values through invalid edits a
 	expect(host.querySelector('[data-valid="true"]')).not.toBeNull();
 	await changeFn("90");
 	expect(host.querySelector("output")?.textContent).toBe("90000");
+	const wheelEventFn = (deltaY: number) =>
+		new WheelEvent("wheel", {
+			deltaY,
+			cancelable: true,
+			bubbles: true,
+		});
+	const wheelFn = async (deltaY: number) => {
+		const event = wheelEventFn(deltaY);
+		await act(async () => input.dispatchEvent(event));
+		return event.defaultPrevented;
+	};
+	expect(await wheelFn(-100)).toBe(false);
+	expect(host.querySelector("output")?.textContent).toBe("90000");
+	await act(async () => input.focus());
+	expect(await wheelFn(-100)).toBe(true);
+	expect(host.querySelector("output")?.textContent).toBe("390000");
+	await act(async () => {
+		input.dispatchEvent(wheelEventFn(100));
+		input.dispatchEvent(wheelEventFn(100));
+	});
+	expect(host.querySelector("output")?.textContent).toBe("0");
 });

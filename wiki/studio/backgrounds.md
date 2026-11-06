@@ -4,7 +4,7 @@
 
 ## Build a background
 
-1. Open an **Atmosphere → Timeline**, select or add a point, and open its **Background** panel.
+1. Open an **Atmosphere → Timeline**, choose **Edit**, then select or add a point and open its **Background** panel.
 2. Choose **Enable**, then set a **Background color**.
 3. Optionally select a **Background Material**. Its transparency reveals the color underneath. Without a Material, only that color remains; an unset color is black.
 4. Set **Tile width (cells)**, then inspect the result in **General** and Save.

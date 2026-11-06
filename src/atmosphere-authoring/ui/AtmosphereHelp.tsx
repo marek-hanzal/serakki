@@ -7,7 +7,7 @@ export const AtmosphereHelp = {
 		<Markdown>
 			{`**An Atmosphere defines a Board’s light and mood.** Assign it in a Space’s **Atmosphere** tab. Spaces can share one definition.
 
-**Timeline** holds the named daily appearance points. With no points, Item lights supply the lighting. One point keeps its appearance all day. Two or more points form a loop that crosses midnight. Select a point to edit it. **Create point** starts at the next free minute outside an existing blend. Use **Preview time** in **General** to inspect the draft at any game time.
+**Timeline** holds the named daily appearance points. With no points, Item lights supply the lighting. One point keeps its appearance all day. Two or more points form a loop that crosses midnight. Select a point to see its appearance. Choose **Edit** or press **E** to edit the current section. **Create point** starts at the next free minute outside an existing blend. Use **Preview time** in **General** to inspect any game time.
 
 An **Atmosphere point** Rule matches a named point only while its appearance is settled on the selected Space. You can rename or retime a referenced point. Remove its Rule references before deleting it.
 
@@ -19,7 +19,7 @@ An **Atmosphere point** Rule matches a named point only while its appearance is 
 
 **General** owns the name, shadow capacity and shared Background period. Shadow capacity controls how much competing light fills shadows. Background period is seconds per horizontal Material repeat at normal playback speed. A period of 0 stops automatic drift. Pause stops it and Speed up accelerates it.
 
-All sections share one draft and Save.`}
+General and Timeline share one draft. Save and Discard return to the current section.`}
 		</Markdown>
 	),
 } satisfies StudioPageHelp.Content;

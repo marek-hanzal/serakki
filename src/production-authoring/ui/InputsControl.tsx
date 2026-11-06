@@ -10,6 +10,7 @@ import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumb
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputControl } from "~/production-authoring/ui/InputControl";
 import { CounterInputControl } from "~/production-authoring/ui/CounterInputControl";
@@ -127,6 +128,15 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								title: "Inputs",
 								openLabel: "View inputs",
 								openAction: "open line inputs",
+								afterOpenButtonFn: (openFn) => (
+									<StudioClearButton
+										data-action="clear line inputs"
+										disabled={value.length === 0}
+										onClick={() => {
+											if (openFn()) onChangeFn([]);
+										}}
+									/>
+								),
 								entryTitle: "Input",
 								createLabel: "Create input",
 							}

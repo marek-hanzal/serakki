@@ -33,6 +33,7 @@ export const CounterTargetControl = ({
 	counterUid,
 	description = "Self is the exact consumer subject: an Apply/Receive branch uses its Dragged or Target Item. Selected Items uses the ordinary physical query. Counter UIDs remain local to the actual subject definition.",
 	showTargetChoice = true,
+	stackQueryFields = false,
 	validationIssues = [],
 	onChangeFn,
 }: CounterTargetControl.Value & {
@@ -41,12 +42,14 @@ export const CounterTargetControl = ({
 	readonly onSelfItemUidChangeFn?: (itemUid: string) => void;
 	readonly description?: ReactNode;
 	readonly showTargetChoice?: boolean;
+	readonly stackQueryFields?: boolean;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterTargetControl.Value) => void;
 }) => {
 	const project = useStudioProject();
 	const authoring = useContext(LineAuthoringContext);
 	const panels = useContext(StudioFormPanelsContext);
+	const fixedSelf = target.type === "self" && !showTargetChoice;
 	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<{
 		readonly ownerUid: string | undefined;
 		readonly itemUid: string;
@@ -125,10 +128,24 @@ export const CounterTargetControl = ({
 					}
 				/>
 			) : null}
-			{match(target)
+			{match({
+				target,
+				showTargetChoice,
+			})
 				.with(
 					{
-						type: "self",
+						target: {
+							type: "self",
+						},
+						showTargetChoice: false,
+					},
+					() => null,
+				)
+				.with(
+					{
+						target: {
+							type: "self",
+						},
 					},
 					() => (
 						<StudioItemReferenceControl
@@ -155,10 +172,14 @@ export const CounterTargetControl = ({
 				)
 				.with(
 					{
-						type: "query",
+						target: {
+							type: "query",
+						},
 					},
-					(current) => (
-						<div className="grid grid-cols-2 items-start gap-4">
+					({ target: current }) => (
+						<div
+							className={`grid items-start gap-4 ${stackQueryFields ? "grid-cols-1" : "grid-cols-2"}`}
+						>
 							<StudioItemReferenceControl
 								label="Item"
 								clearLabel="Clear"
@@ -203,7 +224,11 @@ export const CounterTargetControl = ({
 			<StudioValueField
 				as="fieldset"
 				label="Counter"
-				description="Choose a Counter defined on the selected Item. Renaming it keeps this reference."
+				description={
+					fixedSelf
+						? "Choose the Counter to check on Self. Renaming it keeps this reference."
+						: "Choose a Counter defined on the selected Item. Renaming it keeps this reference."
+				}
 				error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 				required
 			>
@@ -266,7 +291,9 @@ export const CounterTargetControl = ({
 							)
 							.otherwise(() => (
 								<span className="text-sm text-muted">
-									Choose the Item whose Counter you want to use.
+									{fixedSelf
+										? "No Counters available."
+										: "Choose the Item whose Counter you want to use."}
 								</span>
 							))}
 					</div>

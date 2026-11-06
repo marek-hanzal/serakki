@@ -94,7 +94,11 @@ export const Detail = ({
 			contentClassName={
 				sectionId === "notes" || sectionId === "delete" ? undefined : "mx-auto w-3/4"
 			}
-			contentMode={sectionId === "notes" || sectionId === "artwork" ? "viewport" : "scroll"}
+			contentMode={
+				sectionId === "notes" || sectionId === "artwork" || sectionId === "delete"
+					? "viewport"
+					: "scroll"
+			}
 			fillContent={sectionId === "connections"}
 			header={
 				<StudioSectionNavigation
@@ -181,6 +185,14 @@ export const Detail = ({
 						data-ui="StudioItemDetailPageContent"
 					>
 						{sectionHeading}
+						{children}
+					</div>
+				))
+				.with("delete", () => (
+					<div
+						className="flex h-full min-h-0 flex-col p-3"
+						data-ui="StudioItemDetailPageContent"
+					>
 						{children}
 					</div>
 				))

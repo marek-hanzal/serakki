@@ -14,12 +14,13 @@ import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudio
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 
 interface InfluenceCollectionControlProps {
 	readonly ownerUid: string;
 	readonly target: readInfluenceChangeLabelFn.Target;
 	readonly value?: readonly InfluenceSchema.Type[];
-	readonly onChangeFn: (value: InfluenceSchema.Type[] | undefined) => void;
+	readonly onChangeFn?: (value: InfluenceSchema.Type[] | undefined) => void;
 }
 
 /** The exact edited value owns the list, selection and modifier units. */
@@ -46,6 +47,17 @@ export const InfluenceCollectionControl = ({
 		maximum: "Maximum influences",
 		duration: "Duration influences",
 	}[target];
+	const openLabel = `View ${title.toLowerCase()}`;
+	const openAction = `open ${title.toLowerCase()}`;
+	if (onChangeFn === undefined)
+		return (
+			<StudioPanelOpenButton
+				data-action={openAction}
+				label={openLabel}
+				count={influences.length}
+			/>
+		);
+
 	const freshUidFn = () =>
 		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
 	const onEditFn = (edit: editStudioCollectionFn.Edit<InfluenceSchema.Type>) => {
@@ -72,8 +84,8 @@ export const InfluenceCollectionControl = ({
 					: {
 							initialOpen: selectedIndex >= 0,
 							title,
-							openLabel: `View ${title.toLowerCase()}`,
-							openAction: `open ${title.toLowerCase()}`,
+							openLabel,
+							openAction,
 							entryTitle: "Influence",
 							createLabel: "Create influence",
 							icon: Sparkles,

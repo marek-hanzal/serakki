@@ -73,7 +73,7 @@ it("prunes masked draft Items on Project Save and still rejects out-of-bounds pl
 	}
 });
 
-it("reveals the same invalid Space on each Save without replacing the draft or pinning user selection", async () => {
+it("clears failed Save feedback on edit and reveals the invalid Space on the next Save", async () => {
 	const f = await mountProjectFormFn();
 	try {
 		await act(async () =>
@@ -83,7 +83,6 @@ it("reveals the same invalid Space on each Save without replacing the draft or p
 		);
 		const form = f.readFn().controller.form;
 		await act(async () => {
-			form.setFieldValue("title", "Retained Board draft");
 			form.setFieldValue("start.initialSpaceUids", [
 				"initial",
 				"missing",
@@ -93,11 +92,18 @@ it("reveals the same invalid Space on each Save without replacing the draft or p
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
 		expect(f.readFn().board.selectedSpace).toBe("missing");
 		expect(f.readFn().board.error).toBeDefined();
+		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).not.toEqual([]);
+		await act(async () => form.setFieldValue("title", "Retained Board draft"));
+		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.error).toBeUndefined();
+		expect(f.readFn().controller.error).toBeUndefined();
+		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).toEqual([]);
 		await act(async () => f.readFn().board.selectSpaceFn("initial"));
 		expect(f.readFn().board.selectedSpace).toBe("initial");
 		expect(f.readFn().board.error).toBeUndefined();
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
 		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.error).toBeDefined();
 		expect(f.readFn().controller.form).toBe(form);
 		expect(form.state.values.title).toBe("Retained Board draft");
 		expect(form.state.values.start.initialSpaceUids[1]).toBe("missing");

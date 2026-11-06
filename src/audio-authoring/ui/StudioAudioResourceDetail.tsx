@@ -295,7 +295,9 @@ export const StudioAudioResourceDetail = ({
 		);
 	return (
 		<StudioSectionPage
-			contentClassName={section === "delete" ? undefined : "mx-auto w-3/4"}
+			contentMode={section === "delete" ? "viewport" : "scroll"}
+			fillContent={section === "delete"}
+			contentClassName={section === "delete" ? "p-3" : "mx-auto w-3/4"}
 			header={
 				<StudioSectionNavigation
 					leading={

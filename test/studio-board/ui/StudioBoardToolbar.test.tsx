@@ -207,14 +207,18 @@ it("edits the live template and time without changing the saved project or gamep
 			}),
 		);
 		expect(input.value).toBe("14:25");
-		await act(async () =>
-			input.dispatchEvent(
-				new FocusEvent("focusout", {
-					bubbles: true,
-				}),
-			),
-		);
-		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(865)));
+		await act(async () => input.focus());
+		const wheel = new WheelEvent("wheel", {
+			deltaY: -100,
+			cancelable: true,
+			bubbles: true,
+		});
+		await act(async () => input.dispatchEvent(wheel));
+		expect(wheel.defaultPrevented).toBe(true);
+		expect(input.value).toBe("14:30");
+		expect(first.getStatusFn().worldTime).not.toBe(870);
+		await act(async () => input.blur());
+		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(870)));
 		const afterTime = await first.requestFn({
 			op: "board.read",
 			payload: {},

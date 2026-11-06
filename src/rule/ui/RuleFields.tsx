@@ -289,24 +289,18 @@ const RulePredicateFields = ({
 				type: "in-space",
 			},
 			(rule) => (
-				<div className="grid gap-3">
-					<SpaceSelector
-						spaces={config.spaces}
-						value={rule.spaceUid}
-						error={readStudioFormValidationErrorFn(validationIssues, "spaceUid")}
-						onChangeFn={(spaceUid) =>
-							onChangeFn({
-								...rule,
-								spaceUid,
-							})
-						}
-					/>
-					<p className="text-sm leading-6 text-muted">
-						Matches any physical instance using this Space definition, including rooms
-						bound to Items. Checks where the action runs, independently of the viewed
-						room.
-					</p>
-				</div>
+				<SpaceSelector
+					spaces={config.spaces}
+					value={rule.spaceUid}
+					description="Checks where the action runs, independently of the room you are viewing. Matches any instance of the selected Space, including rooms bound to Items."
+					error={readStudioFormValidationErrorFn(validationIssues, "spaceUid")}
+					onChangeFn={(spaceUid) =>
+						onChangeFn({
+							...rule,
+							spaceUid,
+						})
+					}
+				/>
 			),
 		)
 		.with(
@@ -420,6 +414,7 @@ const RulePredicateFields = ({
 								}
 								emptyLabel="No matching points"
 								displaySelectedLabel
+								optionContentLayout="inline"
 								value={rule.pointUid}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
@@ -429,8 +424,8 @@ const RulePredicateFields = ({
 									const timeLabel = formatGameTimeFn(time);
 									return {
 										id: uid,
-										label:
-											points.length === 1 ? title : `${title} · ${timeLabel}`,
+										label: points.length === 1 ? "All day" : timeLabel,
+										meta: title,
 										terms: [
 											uid,
 											title,
@@ -621,45 +616,46 @@ const RulePredicateFields = ({
 			},
 			(rule) => (
 				<>
-					<div className="grid grid-cols-2 items-start gap-4">
-						<SelectorControl
-							label="Item"
-							error={readStudioFormValidationErrorFn(
-								validationIssues,
-								"query",
-								"selector",
-							)}
-							clearLabel="Clear"
-							value={rule.query.selector}
-							onChangeFn={(selector) =>
-								onChangeFn({
-									...rule,
-									query: {
-										...rule.query,
-										selector,
-									},
-								})
-							}
-						/>
-						<QueryDistanceControl
-							allowSpaces
-							error={readStudioFormValidationErrorFn(
-								validationIssues,
-								"query",
-								"distance",
-							)}
-							value={rule.query.distance}
-							onChangeFn={(distance) =>
-								onChangeFn({
-									...rule,
-									query: {
-										...rule.query,
-										distance,
-									},
-								})
-							}
-						/>
-					</div>
+					<SelectorControl
+						label="Match by"
+						referenceLabel="Selector"
+						afterType={
+							<QueryDistanceControl
+								allowSpaces
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"query",
+									"distance",
+								)}
+								value={rule.query.distance}
+								onChangeFn={(distance) =>
+									onChangeFn({
+										...rule,
+										query: {
+											...rule.query,
+											distance,
+										},
+									})
+								}
+							/>
+						}
+						error={readStudioFormValidationErrorFn(
+							validationIssues,
+							"query",
+							"selector",
+						)}
+						clearLabel="Clear"
+						value={rule.query.selector}
+						onChangeFn={(selector) =>
+							onChangeFn({
+								...rule,
+								query: {
+									...rule.query,
+									selector,
+								},
+							})
+						}
+					/>
 					{match(queryMode ?? readRuleQueryModeFn(rule))
 						.with("count", () => (
 							<StudioNumberControl

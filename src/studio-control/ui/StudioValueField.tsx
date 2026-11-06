@@ -7,14 +7,21 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 interface StudioValueLabelProps {
 	readonly description?: ReactNode;
 	readonly label: string;
+	readonly labelSuffix?: ReactNode;
 	readonly required?: boolean;
 }
 
-const StudioValueLabel = ({ description, label, required = false }: StudioValueLabelProps) => (
+const StudioValueLabel = ({
+	description,
+	label,
+	labelSuffix,
+	required = false,
+}: StudioValueLabelProps) => (
 	<span className="flex h-5 min-w-0 items-center gap-1 leading-5">
 		<span className="font-semibold text-foreground">{label}</span>
 		{required ? <span className="size-1.5 shrink-0 rounded-full bg-accent" /> : null}
 		{description === undefined ? null : <StudioInfoTooltip content={description} />}
+		{labelSuffix}
 	</span>
 );
 
@@ -27,6 +34,7 @@ export const StudioValueField = ({
 	error,
 	fill = false,
 	label,
+	labelSuffix,
 	labelVisible = true,
 	required = false,
 }: StudioValueLabelProps & {
@@ -41,6 +49,7 @@ export const StudioValueField = ({
 		<StudioValueLabel
 			description={description}
 			label={label}
+			labelSuffix={labelSuffix}
 			required={required}
 		/>
 	);

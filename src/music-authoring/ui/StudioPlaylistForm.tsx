@@ -253,6 +253,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 					data-ui="StudioPlaylistForm"
 				>
 					<StudioAudioResourceManager
+						contentMode={view === "delete" ? "viewport" : "scroll"}
 						formLayout={view !== "delete"}
 						headerTitle={
 							<StudioSectionTitle

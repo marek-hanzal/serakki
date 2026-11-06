@@ -1,4 +1,6 @@
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
+import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
+import type { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
 import { useMemo } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -7,9 +9,13 @@ import { useAtmospherePreviewController } from "~/atmosphere-authoring/ui/useAtm
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { LinkButton } from "~/ui/ui/LinkButton";
 
 const Preview = (props: useAtmospherePreviewController.Props) => {
-	const { hostRef, failed } = useAtmospherePreviewController(props);
+	const { hostRef, failed } = useAtmospherePreviewController({
+		...props,
+		atmosphereOnly: true,
+	});
 	return (
 		<div
 			className="relative aspect-video overflow-hidden rounded-xl border border-line bg-canvas"
@@ -33,10 +39,12 @@ export const AtmospherePreview = ({
 	lighting,
 	time,
 	onTimeChangeFn,
+	onPointOpenFn,
 }: {
 	readonly time: number;
 	readonly lighting: AtmosphereLightingSchema.Type;
 	readonly onTimeChangeFn?: (time: number) => void;
+	readonly onPointOpenFn?: (pointUid: string) => void;
 }) => {
 	const project = useStudioProject();
 	const items = useMemo(() => {
@@ -88,6 +96,20 @@ export const AtmospherePreview = ({
 			lighting,
 		],
 	);
+	const { point, blend } = readAtmosphereTimelineSegmentFn(validation.data, time);
+	const renderPointLinkFn = (point: AtmosphereTimelineFrameSchema.Type) => {
+		const title = point.title.trim() || "Untitled point";
+		return (
+			<LinkButton
+				data-action={`open atmosphere point ${point.uid}`}
+				className="min-w-0 truncate"
+				title={title}
+				onClick={() => onPointOpenFn?.(point.uid)}
+			>
+				{title}
+			</LinkButton>
+		);
+	};
 	const content =
 		validation.success && resources.ready ? (
 			<Preview
@@ -113,7 +135,21 @@ export const AtmospherePreview = ({
 				<StudioValueField
 					as="div"
 					label="Preview time"
-					description="Samples the current draft at this game time."
+					description="Shows the current draft at this game time. Only the Atmosphere lights the sample."
+					labelSuffix={
+						point === undefined || onPointOpenFn === undefined ? null : (
+							<span className="flex min-w-0 items-center gap-1">
+								<span className="text-subtle">·</span>
+								{renderPointLinkFn(point)}
+								{blend === undefined || blend.elapsed === 0 ? null : (
+									<>
+										<span className="text-subtle">→</span>
+										{renderPointLinkFn(blend.target)}
+									</>
+								)}
+							</span>
+						)
+					}
 				>
 					<div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
 						<StudioTimeInput
@@ -126,7 +162,7 @@ export const AtmospherePreview = ({
 							type="range"
 							data-ui="AtmosphereTimeScrubber"
 							title="Preview time"
-							className="w-full accent-accent"
+							className="w-full cursor-grab accent-accent active:cursor-grabbing disabled:cursor-not-allowed"
 							min={0}
 							max={1439}
 							step={1}

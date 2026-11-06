@@ -123,7 +123,7 @@ const ArtworkAlternatives = () => {
 				>
 					{(index) => (
 						<div
-							className="grid grid-cols-2 items-start gap-4"
+							className="grid min-w-0 gap-4"
 							data-ui="StudioArtworkAlternative"
 						>
 							<form.AppField name={`artwork.alternatives[${index}].conditionUid`}>

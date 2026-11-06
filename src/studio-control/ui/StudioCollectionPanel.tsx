@@ -39,6 +39,7 @@ export namespace StudioCollectionPanel {
 				readonly inline?: false;
 				readonly openLabel: string;
 				readonly openAction: string;
+				readonly afterOpenButtonFn?: (openFn: () => boolean) => ReactNode;
 		  }
 		| {
 				readonly inline: true;
@@ -418,12 +419,15 @@ export const StudioCollectionPanel = ({
 	return (
 		<>
 			{content.root === true || content.inline === true ? null : (
-				<StudioPanelOpenButton
-					data-action={content.openAction}
-					label={content.openLabel}
-					count={options.length}
-					onOpenFn={controller.openFn}
-				/>
+				<div className="flex min-w-0 items-center gap-3">
+					<StudioPanelOpenButton
+						data-action={content.openAction}
+						label={content.openLabel}
+						count={options.length}
+						onOpenFn={controller.openFn}
+					/>
+					{content.afterOpenButtonFn?.(controller.openFn)}
+				</div>
 			)}
 			{error === undefined ? null : (
 				<span className="mt-1.5 text-xs text-danger">{error}</span>

@@ -21,6 +21,8 @@ export namespace useStudioAtmosphereFormController {
 	export interface Props {
 		readonly atmosphereUid?: string;
 		readonly atmosphere?: AtmosphereSchema.Type;
+		readonly section?: "general" | "timeline" | "delete";
+		readonly pointUid?: string;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: string;
@@ -88,6 +90,8 @@ const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): Atmosphe
 export const useStudioAtmosphereFormController = ({
 	atmosphereUid,
 	atmosphere,
+	section = "general",
+	pointUid,
 }: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -154,6 +158,10 @@ export const useStudioAtmosphereFormController = ({
 					projectId: project.projectId,
 					atmosphereUid: identity.uid,
 				},
+				search: {
+					section,
+					pointUid: section === "timeline" ? pointUid : undefined,
+				},
 			}),
 		}),
 		[
@@ -161,14 +169,20 @@ export const useStudioAtmosphereFormController = ({
 			studioEntry,
 			project.projectId,
 			identity.uid,
+			section,
+			pointUid,
 		],
 	);
+	const definitionRoute =
+		section === "delete"
+			? "./atmospheres/$atmosphereUid/detail"
+			: "./atmospheres/$atmosphereUid/form";
 	const ownsRouteFn = useCallback(
 		(location: BlockerLocation) =>
 			location.routeId ===
 				resolvePath(
 					studioEntry,
-					identity.isNew ? "./atmospheres/new" : "./atmospheres/$atmosphereUid/detail",
+					identity.isNew ? "./atmospheres/new" : definitionRoute,
 					"preserve",
 				) &&
 			isMatching(
@@ -187,6 +201,7 @@ export const useStudioAtmosphereFormController = ({
 			identity.isNew,
 			project.projectId,
 			identity.uid,
+			definitionRoute,
 		],
 	);
 	const draft = useStudioCatalogEntryDraft({
@@ -201,6 +216,7 @@ export const useStudioAtmosphereFormController = ({
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		ownsRouteFn,
+		returnToDetail: section !== "delete",
 	});
 	const setTitleFn = useCallback(
 		(title: string) =>

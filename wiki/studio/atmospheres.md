@@ -5,8 +5,8 @@
 ## Set a room’s mood
 
 1. Open **Atmospheres** and create a definition.
-2. In **Timeline**, choose the appearance you want. An empty timeline leaves the Space lit by Item lamps and glowing surfaces. One point keeps the same appearance all day. Multiple points follow the game clock.
-3. Name each point, edit its settings and Save. Use **Preview time** in **General** to inspect any part of the day.
+2. Open **Timeline** and choose **Edit** or press **E** to author the appearances. An empty timeline leaves the Space lit by Item lamps and glowing surfaces. One point keeps the same appearance all day. Multiple points follow the game clock.
+3. Name each point, edit its settings and Save. Open a saved point in **Timeline** to inspect it, or use **Preview time** in **General** to inspect any part of the day.
 4. Open a **Space → Atmosphere**, select it, and Save the Space. Try it on Studio’s Board.
 
 ## Shape the light
@@ -24,7 +24,7 @@ Keep night ambient low if lamps should stand out. Raising lamp power cannot over
 
 ## Build a day/night cycle
 
-Choose a point on the **Timeline** and set its **Point time** and **Transition duration** in HH:mm. A point at **12:00** with a **00:30** blend begins blending at **11:30** and reaches its appearance across the Board at **12:00**. The preceding appearance holds until that window begins. A duration of **00:00** switches immediately at the point.
+Choose a point on the **Timeline**, open **Edit**, and set its **Point time** and **Transition duration** in HH:mm. A point at **12:00** with a **00:30** blend begins blending at **11:30** and reaches its appearance across the Board at **12:00**. The preceding appearance holds until that window begins. A duration of **00:00** switches immediately at the point.
 
 Open **Travelling front** to enable spatial travel for an incoming blend. When disabled, the blend applies uniformly. **Travel angle** of **0°** moves right, and **90°** moves down. **Front irregularity** bends the edge. A blend must fit between its point and the preceding point, including across midnight. **Create point** starts at the next free minute outside an existing blend. Edit **Point time** to place it on the clock.
 

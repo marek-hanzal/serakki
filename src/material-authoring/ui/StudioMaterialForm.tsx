@@ -629,7 +629,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 				}
 				rootCard={false}
 				layout="workspace"
-				contentMode={section === "delete" ? "scroll" : "viewport"}
+				contentMode="viewport"
 			>
 				<fieldset
 					disabled={disabled}

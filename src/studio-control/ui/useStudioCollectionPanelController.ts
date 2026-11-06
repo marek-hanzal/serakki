@@ -57,7 +57,7 @@ export namespace useStudioCollectionPanelController {
 		readonly query: string;
 		readonly setQueryFn: (query: string) => void;
 		readonly canNavigateFn: () => boolean;
-		readonly openFn: () => void;
+		readonly openFn: () => boolean;
 		readonly createFn: () => void;
 		readonly editFn: (index: number) => void;
 		readonly duplicateFn: (index: number) => void;
@@ -344,9 +344,7 @@ export const useStudioCollectionPanelController = ({
 		query,
 		setQueryFn,
 		canNavigateFn,
-		openFn: () => {
-			if (canNavigateFn()) navigateToFn("list");
-		},
+		openFn: () => canNavigateFn() && navigateToFn("list"),
 		createFn: () => {
 			if (!canNavigateFn()) return;
 			chooseRef.current = undefined;

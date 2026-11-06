@@ -7,7 +7,7 @@ interface Props {
 	readonly count?: number;
 	readonly icon?: LucideIcon;
 	readonly "data-action": string;
-	readonly onOpenFn: () => void;
+	readonly onOpenFn?: () => void;
 }
 
 /** A full-width entry into a nested form or collection. */
@@ -23,6 +23,7 @@ export const StudioPanelOpenButton = ({
 		data-action={action}
 		data-ui="StudioCollectionPanelOpen"
 		className="h-[var(--ak-control-min-height)] w-full justify-start gap-3 border border-control-border px-3 py-0 text-left shadow-none"
+		disabled={onOpenFn === undefined}
 		onClick={onOpenFn}
 	>
 		<Icon className="size-4 shrink-0 text-accent" />

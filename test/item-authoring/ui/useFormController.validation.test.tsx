@@ -25,7 +25,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("keeps nested draft errors live through unregistered collection edits and saves normalized values", async () => {
+it("clears nested errors on unregistered collection edits and validates again on Save", async () => {
 	const fixture = await createFixture();
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
@@ -56,6 +56,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			],
 		}),
 	);
+	expect(readFn().validationIssues).toEqual([]);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(readFn().validationIssues).toContainEqual(
 		expect.objectContaining({
@@ -228,7 +229,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
 });
 
-it("revalidates line ownership on same-marker config publication without losing the draft or its save revision", async () => {
+it("checks published Line ownership on Save without losing the draft or its save revision", async () => {
 	const fixture = await createFixture();
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
@@ -264,6 +265,8 @@ it("revalidates line ownership on same-marker config publication without losing 
 	};
 	await fixture.publishFn(changed);
 	expect(readFn().form.state.values.title).toBe("Unsaved local title");
+	expect(readFn().validationIssues).toEqual([]);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues).toContainEqual({
 		path: [
@@ -275,7 +278,6 @@ it("revalidates line ownership on same-marker config publication without losing 
 		],
 		message: "Line UID is already owned by another Item or Space.",
 	});
-	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await fixture.publishFn({
 		...fixture.project,

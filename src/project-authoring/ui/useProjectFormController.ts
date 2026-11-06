@@ -7,7 +7,7 @@ import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProj
 import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { revalidateLogic, useStore } from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -23,6 +23,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
+import { validateAuthoringFormFn } from "~/authoring-form/ui/validateAuthoringFormFn";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { readProjectFormDestinationForPathFn } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
 import { type ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
@@ -176,10 +177,7 @@ export const useProjectFormController = ({
 	const form = StudioForm.useAppForm({
 		formId,
 		defaultValues: baseline,
-		validationLogic: revalidateLogic({
-			mode: "submit",
-			modeAfterSubmission: "change",
-		}),
+		validationLogic: validateAuthoringFormFn,
 		validators: {
 			onDynamic: schema,
 		},
@@ -262,7 +260,7 @@ export const useProjectFormController = ({
 		form,
 		source,
 	]);
-	// Recheck a changed project snapshot through the same form-owned validator.
+	// Errors from the last Save also expire when the project-relative schema changes.
 	useLayoutEffect(() => {
 		void form.validate("change");
 	}, [

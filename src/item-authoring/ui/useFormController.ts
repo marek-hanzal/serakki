@@ -9,7 +9,7 @@ import { isMatching, match } from "ts-pattern";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { revalidateLogic, useStore } from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { FormValues } from "~/item-authoring/type/FormValues";
@@ -19,6 +19,7 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import { saveFx } from "~/item-authoring/fx/saveFx";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
+import { validateAuthoringFormFn } from "~/authoring-form/ui/validateAuthoringFormFn";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -192,10 +193,7 @@ export const useFormController = ({
 	const form = StudioForm.useAppForm({
 		formId,
 		defaultValues: formValues,
-		validationLogic: revalidateLogic({
-			mode: "submit",
-			modeAfterSubmission: "change",
-		}),
+		validationLogic: validateAuthoringFormFn,
 		validators: {
 			onDynamic: schema,
 		},
@@ -277,7 +275,7 @@ export const useFormController = ({
 		identity,
 		formValues,
 	]);
-	// Published config changes invalidate project-relative errors even without a field edit.
+	// Errors from the last Save also expire when the project-relative schema changes.
 	useLayoutEffect(() => {
 		void form.validate("change");
 	}, [

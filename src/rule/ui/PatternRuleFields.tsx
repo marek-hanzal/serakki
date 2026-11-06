@@ -1,4 +1,4 @@
-import { Box, Plus, SquareDashed, MapPin } from "lucide-react";
+import { Asterisk, Box, Eraser, MapPin, Plus, SquareDashed } from "lucide-react";
 import { useState } from "react";
 import { match, P } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
@@ -14,11 +14,32 @@ import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 import { PatternRuleHelp } from "~/rule/ui/PatternRuleHelp";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { Button } from "~/ui/ui/Button";
+
+const cellRequirements = [
+	{
+		value: "item",
+		label: "Item",
+		icon: Box,
+	},
+	{
+		value: "occupied",
+		label: "Anything",
+		icon: Asterisk,
+	},
+	{
+		value: "empty",
+		label: "Nothing",
+		icon: SquareDashed,
+	},
+	{
+		value: "ignore",
+		label: "Ignore cell",
+		icon: Eraser,
+	},
+] as const;
 
 /** Selection is presentation state; only configured neighbors belong to the Item draft. */
 export const PatternRuleFields = ({
@@ -49,16 +70,12 @@ export const PatternRuleFields = ({
 	);
 	const selectedCell = selectedIndex === -1 ? undefined : value.cells[selectedIndex];
 	const selectedMode = match(selectedCell?.expect)
-		.with(undefined, () => undefined)
+		.with(undefined, () => "ignore" as const)
 		.with(P.union("empty", "occupied"), (expect) => expect)
 		.otherwise(() => "item" as const);
 	const selectedSelector = match(selectedCell?.expect)
 		.with(P.union("empty", "occupied", undefined), () => undefined)
 		.otherwise((selector) => selector);
-	const selectedLabel =
-		PatternCellPositions.find(
-			({ dx, dy }) => dx === selectedPosition.dx && dy === selectedPosition.dy,
-		)?.label ?? "Cell";
 	const cellsError = validationIssues.find(
 		({ path }) => path.length === 1 && path[0] === "cells",
 	)?.message;
@@ -139,9 +156,6 @@ export const PatternRuleFields = ({
 											size="sm"
 										/>
 									)}
-									<span className="absolute inset-x-0 bottom-0 bg-canvas/85 px-1 py-0.5 text-center text-xs font-semibold text-foreground">
-										Origin
-									</span>
 								</div>
 							);
 						return (
@@ -175,7 +189,9 @@ export const PatternRuleFields = ({
 									.with("empty", () => (
 										<SquareDashed className="size-8 text-accent" />
 									))
-									.with("occupied", () => <Box className="size-8 text-accent" />)
+									.with("occupied", () => (
+										<Asterisk className="size-8 text-accent" />
+									))
 									.otherwise((selector) => (
 										<span className="absolute inset-[11%] [&>*]:size-full [&>*]:bg-transparent">
 											<StudioSelectorThumbnail
@@ -184,64 +200,49 @@ export const PatternRuleFields = ({
 											/>
 										</span>
 									))}
-								<span className="absolute inset-x-0 bottom-0 bg-canvas/85 px-1 py-0.5 text-center text-xs font-semibold text-foreground">
-									{label}
-								</span>
 							</button>
 						);
 					})}
 				</div>
 				<div className="grid min-w-0 gap-3">
-					<StudioFormSectionDivider
-						title={selectedLabel}
-						icon={MapPin}
-						variant="secondary"
-						action={
-							<StudioClearButton
-								data-action={`clear pattern cell ${selectedLabel.toLowerCase()}`}
-								title="Ignore cell"
-								disabled={selectedCell === undefined}
-								onClick={() =>
-									onChangeFn({
-										...value,
-										cells: value.cells.filter(
-											(_, index) => index !== selectedIndex,
-										),
-									})
-								}
-							/>
-						}
-					/>
-					<StudioChoiceControl
-						label="Requirement"
-						required={false}
-						value={selectedMode}
-						options={[
-							{
-								value: "item",
-								label: "Item",
-							},
-							{
-								value: "occupied",
-								label: "Anything",
-							},
-							{
-								value: "empty",
-								label: "Nothing",
-							},
-						]}
-						onChangeFn={(mode) => {
-							if (mode === selectedMode) return;
-							setExpectationFn(
-								mode === "item"
-									? {
-											type: "item",
-											itemUid: "",
-										}
-									: mode,
-							);
-						}}
-					/>
+					<div className="grid gap-2">
+						{cellRequirements.map(({ value: mode, label, icon: Icon }) => (
+							<Button
+								key={mode}
+								data-action={`select pattern requirement ${label.toLowerCase()}`}
+								{...readDataUiFn({
+									dataUi: "PatternRuleRequirement",
+									state: {
+										selected: mode === selectedMode,
+									},
+								})}
+								className="w-full justify-start gap-3 border-line bg-surface px-3 text-left font-normal shadow-none data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
+								onClick={() => {
+									if (mode === selectedMode) return;
+									if (mode === "ignore") {
+										onChangeFn({
+											...value,
+											cells: value.cells.filter(
+												(_, index) => index !== selectedIndex,
+											),
+										});
+										return;
+									}
+									setExpectationFn(
+										mode === "item"
+											? {
+													type: "item",
+													itemUid: "",
+												}
+											: mode,
+									);
+								}}
+							>
+								<Icon className="size-4 shrink-0" />
+								{label}
+							</Button>
+						))}
+					</div>
 					{selectedSelector === undefined ? null : (
 						<SelectorControl
 							key={`${selectedPosition.dx}:${selectedPosition.dy}`}

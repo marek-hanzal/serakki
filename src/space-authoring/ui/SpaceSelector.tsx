@@ -8,6 +8,7 @@ export const SpaceSelector = ({
 	value,
 	onChangeFn,
 	error,
+	description,
 	density = "default",
 	disabled = false,
 	label = "Space",
@@ -16,6 +17,7 @@ export const SpaceSelector = ({
 	readonly value: string;
 	readonly onChangeFn: (uid: string) => void;
 	readonly error?: string;
+	readonly description?: string;
 	readonly density?: "default" | "compact";
 	readonly disabled?: boolean;
 	readonly label?: string;
@@ -48,7 +50,7 @@ export const SpaceSelector = ({
 			description={
 				density === "compact"
 					? undefined
-					: options.find((option) => option.id === value)?.meta
+					: (description ?? options.find((option) => option.id === value)?.meta)
 			}
 			renderPreviewFn={() => <MapIcon className="size-5 text-accent" />}
 		/>

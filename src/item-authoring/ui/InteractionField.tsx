@@ -7,14 +7,17 @@ import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
 const BranchLines = ({
 	branch,
+	thisItemLabel,
 	value,
 	error,
 	onChangeFn,
 }: {
 	readonly branch: "dragged" | "receiver";
+	readonly thisItemLabel?: string;
 	readonly value?: ProductionDraft.WeightedLine[];
 	readonly error?: string;
 	readonly onChangeFn: (value: ProductionDraft.WeightedLine[] | undefined) => void;
@@ -22,7 +25,19 @@ const BranchLines = ({
 	const dragged = branch === "dragged";
 	return (
 		<StudioFormCard>
-			<StudioFormSectionDivider title={dragged ? "Dragged Item" : "Target Item"} />
+			<StudioFormSectionDivider
+				title={dragged ? "Dragged Item" : "Target Item"}
+				afterTitle={
+					thisItemLabel === undefined ? undefined : (
+						<span
+							className="block truncate text-sm text-subtle"
+							title={thisItemLabel}
+						>
+							{thisItemLabel}
+						</span>
+					)
+				}
+			/>
 			<div className="grid min-w-0 grid-cols-[1fr_auto] items-start gap-2">
 				<WeightedLinesControl
 					label={dragged ? "Dragged Lines" : "Target Lines"}
@@ -54,6 +69,10 @@ export const InteractionField = ({
 	readonly onChangeFn: (interaction: ProductionDraft.Interaction) => void;
 }) => {
 	const issues = useFormValidationIssues(interaction);
+	const { selfItem } = useLineAuthoring();
+	const itemTitle = selfItem?.title.trim();
+	const thisItemLabel = itemTitle ? `This Item · ${itemTitle}` : "This Item";
+	const selfBranch = interaction.on === "apply" ? "dragged" : "receiver";
 	return (
 		<div
 			className="grid gap-4"
@@ -94,6 +113,7 @@ export const InteractionField = ({
 				<BranchLines
 					key={branch}
 					branch={branch}
+					thisItemLabel={branch === selfBranch ? thisItemLabel : undefined}
 					value={interaction[branch]}
 					error={readStudioFormValidationErrorFn(issues, branch)}
 					onChangeFn={(value) => {

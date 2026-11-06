@@ -3,6 +3,7 @@ import { StudioInputClassName } from "~/studio-control/constant/StudioInputClass
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { useStudioTimeWheel } from "~/studio-control/ui/useStudioTimeWheel";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 /** Bare numbers are seconds; colon notation has unbounded minutes and a seconds part below 60. */
@@ -66,6 +67,19 @@ export const StudioDurationControl = ({
 			? `Enter at least ${formatDurationInputFn(min)}.`
 			: undefined;
 	const inputError = syntaxError ?? rangeError ?? error;
+	const stepFn = (text: string, milliseconds: number) => {
+		const current = readDurationInputFn(text);
+		if (Number.isNaN(current)) return false;
+		const next = Math.max(min ?? Number.NEGATIVE_INFINITY, current + milliseconds);
+		if (!Number.isSafeInteger(next)) return false;
+		setDraftFn({
+			text: formatDurationInputFn(next),
+			value: next,
+		});
+		onChangeFn(next);
+		return true;
+	};
+	const inputRefFn = useStudioTimeWheel((text, minutes) => stepFn(text, minutes * 60_000));
 	return (
 		<StudioValueField
 			dataUi="StudioDurationControl"
@@ -76,6 +90,7 @@ export const StudioDurationControl = ({
 		>
 			<div className="flex min-w-0 items-center gap-2">
 				<input
+					ref={inputRefFn}
 					type="text"
 					name={name}
 					value={text}
@@ -110,19 +125,11 @@ export const StudioDurationControl = ({
 						}
 						if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 						event.preventDefault();
-						const current = readDurationInputFn(event.currentTarget.value);
-						if (Number.isNaN(current)) return;
 						const increment = step * (event.shiftKey ? 15 : 1);
-						const next = Math.max(
-							min ?? Number.NEGATIVE_INFINITY,
-							current + increment * (event.key === "ArrowUp" ? 1 : -1),
+						stepFn(
+							event.currentTarget.value,
+							increment * (event.key === "ArrowUp" ? 1 : -1),
 						);
-						if (!Number.isSafeInteger(next)) return;
-						setDraftFn({
-							text: formatDurationInputFn(next),
-							value: next,
-						});
-						onChangeFn(next);
 					}}
 					onBlur={() => {
 						if (Number.isFinite(value)) setDraftFn(undefined);

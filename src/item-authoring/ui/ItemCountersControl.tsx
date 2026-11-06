@@ -95,7 +95,6 @@ export const ItemCountersControl = ({
 						initial: Number.NaN,
 					},
 				});
-				onSelectCounterFn?.(uid);
 			}}
 			onDuplicateFn={(index) => {
 				const uid = freshUidFn();

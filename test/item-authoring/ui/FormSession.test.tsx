@@ -434,6 +434,58 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 };
 
 describe("item section form session", () => {
+	it("can remove a Counter created from a Rule before selecting it for the new Item", async () => {
+		state.persisted = undefined;
+		state.project = {
+			...projectFn(),
+			config: {
+				...projectFn().config,
+				itemById: new Map(),
+			},
+		};
+		let session: ReturnType<typeof useFormSession>;
+		const Probe = () => {
+			session = useFormSession();
+			return <ConditionsSection />;
+		};
+		const { container } = await render(<Probe />, true);
+		const clickFn = async (selector: string) => {
+			const button = container.querySelector<HTMLButtonElement>(selector);
+			if (button === null) throw new Error(`Missing button ${selector}.`);
+			await act(async () => button.click());
+		};
+		await act(async () =>
+			session.form.setFieldValue("conditions", [
+				{
+					uid: "condition:stock",
+					title: "Stock",
+					root: {
+						type: "counter",
+						target: {
+							type: "self",
+						},
+						counterUid: "",
+						min: 1,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
+					},
+				},
+			]),
+		);
+		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
+		await clickFn('[data-action="open counter selection"]');
+		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Counters"]';
+		await clickFn(`${countersPanel} [data-action="create collection entry"]`);
+		expect(session!.form.state.values.counters).toHaveLength(1);
+		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+			counterUid: "",
+		});
+		await clickFn(`${countersPanel} [data-action="remove collection entry"]`);
+		expect(session!.form.state.values.counters).toEqual([]);
+		expect(state.saveItem).not.toHaveBeenCalled();
+	});
+
 	it("preserves interaction identity through Discard and hidden directions and participant Lines through Save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const selectIndexFn = vi.fn();
@@ -580,6 +632,12 @@ describe("item section form session", () => {
 		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
 			configured.interactions?.slice(1),
 		);
+		await clickFn('[data-action="open line inputs"]');
+		await clickFn('[data-ui-title="Inputs"] [data-action="create collection entry"]');
+		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]');
+		expect(session?.form.state.values.interactions?.[0].dragged?.[0].input).toHaveLength(1);
+		await clickFn('[data-action="clear line inputs"]');
+		expect(session?.form.state.values.interactions?.[0].dragged?.[0].input).toEqual([]);
 		await clickFn(`${draggedList} [data-ui="StudioCollectionRemove"]`);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(

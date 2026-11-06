@@ -4,6 +4,7 @@ import { readGameTimeInputFn } from "~/game-time/fn/readGameTimeInputFn";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
+import { useStudioTimeWheel } from "~/studio-control/ui/useStudioTimeWheel";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
@@ -15,6 +16,7 @@ type StudioTimeInputProps = {
 	readonly name?: string;
 	readonly title?: string;
 	readonly dataUi?: string;
+	readonly kind?: "clock" | "duration";
 } & (
 	| {
 			readonly clearLabel?: string;
@@ -44,6 +46,7 @@ export const StudioTimeInput = ({
 	name,
 	title,
 	dataUi = "StudioTimeInput",
+	kind = "clock",
 }: StudioTimeInputProps) => {
 	const [draft, setDraftFn] = useState<{
 		readonly text: string;
@@ -52,8 +55,24 @@ export const StudioTimeInput = ({
 	// A persisted owner's reset retires local text; the live clock never overwrites an active edit.
 	const retained = onChangeFn === undefined || Object.is(draft?.time, time) ? draft : undefined;
 	const text = retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time));
+	const stepFn = (text: string, minutes: number) => {
+		const current = readGameTimeInputFn(text);
+		if (current === undefined) return false;
+		const next =
+			kind === "duration"
+				? Math.max(0, Math.min(1439, current + minutes))
+				: (current + minutes + 1440) % 1440;
+		setDraftFn({
+			text: formatGameTimeFn(next),
+			time: next,
+		});
+		onChangeFn?.(next);
+		return true;
+	};
+	const inputRefFn = useStudioTimeWheel(stepFn);
 	const input = (
 		<input
+			ref={inputRefFn}
 			type="text"
 			value={text}
 			name={name}
@@ -88,15 +107,8 @@ export const StudioTimeInput = ({
 				}
 				if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 				event.preventDefault();
-				const current = readGameTimeInputFn(event.currentTarget.value);
-				if (current === undefined) return;
 				const step = (event.shiftKey ? 15 : 1) * (event.key === "ArrowUp" ? 1 : -1);
-				const next = (current + step + 1440) % 1440;
-				setDraftFn({
-					text: formatGameTimeFn(next),
-					time: next,
-				});
-				onChangeFn?.(next);
+				stepFn(event.currentTarget.value, step);
 			}}
 			onBlur={(event) => {
 				const next =

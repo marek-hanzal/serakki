@@ -4,6 +4,7 @@ import { useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
+import { AtmospherePointDetail } from "~/atmosphere-authoring/ui/AtmospherePointDetail";
 import { AtmosphereSweepFields } from "~/atmosphere-authoring/ui/AtmosphereSweepFields";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -59,23 +60,29 @@ const readAddTimeFn = (frames: readonly AtmosphereTimelineFrameSchema.Type[], st
 /** The shared Studio collection owns list and detail navigation. */
 export const AtmosphereTimelineFields = ({
 	value,
+	initialPointUid,
 	onChangeFn,
+	onPointSelectFn,
 	referencedPointUids,
-	validationIssues,
+	validationIssues = [],
 }: {
 	readonly value: AtmosphereLightingSchema.Type;
-	readonly onChangeFn: (value: AtmosphereLightingSchema.Type) => void;
-	readonly referencedPointUids: ReadonlySet<string>;
-	readonly validationIssues: readonly StudioFormValidationIssue[];
+	readonly initialPointUid?: string;
+	readonly onChangeFn?: (value: AtmosphereLightingSchema.Type) => void;
+	readonly onPointSelectFn?: (uid: string | undefined) => void;
+	readonly referencedPointUids?: ReadonlySet<string>;
+	readonly validationIssues?: readonly StudioFormValidationIssue[];
 }) => {
 	const { frames } = value;
-	const [selectedIndex, setSelectedIndexFn] = useState(0);
+	const initialIndex = frames.findIndex(({ uid }) => uid === initialPointUid);
+	const [selectedIndex, setSelectedIndexFn] = useState(Math.max(0, initialIndex));
 	const [timeError, setTimeErrorFn] = useState<string>();
 	const [durationError, setDurationErrorFn] = useState<string>();
 	const index = Math.max(0, Math.min(selectedIndex, frames.length - 1));
-	const addTime = readAddTimeFn(frames, frames[index]?.time ?? 720);
+	const addTime =
+		onChangeFn === undefined ? undefined : readAddTimeFn(frames, frames[index]?.time ?? 720);
 	const changeFramesFn = (next: AtmosphereTimelineFrameSchema.Type[]) =>
-		onChangeFn({
+		onChangeFn?.({
 			...value,
 			frames: next,
 		});
@@ -107,6 +114,7 @@ export const AtmosphereTimelineFields = ({
 			return;
 		}
 		selectPointFn(next.indexOf(replacement));
+		onPointSelectFn?.(replacement.uid);
 		changeFramesFn(next);
 	};
 	const addPointFn = () => {
@@ -135,6 +143,7 @@ export const AtmosphereTimelineFields = ({
 		// The remaining appearance is constant. Its old incoming blend has lost its source.
 		const [only] = next;
 		if (next.length === 1 && only !== undefined) next[0] = clearIncomingBlendFn(only);
+		if (removedIndex === index) onPointSelectFn?.(undefined);
 		changeFramesFn(next);
 	};
 	const changePointFn = (replacement: AtmosphereTimelineFrameSchema.Type) =>
@@ -157,8 +166,9 @@ export const AtmosphereTimelineFields = ({
 				title: "Points",
 				entryTitle: "Point",
 				entryTitleFn: pointLabelFn,
-				createLabel: "Create point",
+				createLabel: onChangeFn === undefined ? undefined : "Create point",
 				icon: Clock,
+				initialOpen: initialIndex >= 0,
 			}}
 			addChoiceTitle={
 				addTime === undefined
@@ -186,12 +196,20 @@ export const AtmosphereTimelineFields = ({
 				// Create sorts the new point and selects it before the shared append notification.
 				if (entry < frames.length) selectPointFn(entry);
 			}}
+			onEntrySelectFn={(entry) => onPointSelectFn?.(frames[entry].uid)}
 			onAddFn={addTime === undefined ? undefined : addPointFn}
-			onRemoveFn={removePointFn}
-			removeDisabledFn={(entry) => referencedPointUids.has(frames[entry].uid)}
+			onRemoveFn={onChangeFn === undefined ? undefined : removePointFn}
+			removeDisabledFn={(entry) => referencedPointUids?.has(frames[entry].uid) === true}
 		>
 			{(entry) => {
 				const point = frames[entry];
+				if (onChangeFn === undefined)
+					return (
+						<AtmospherePointDetail
+							point={point}
+							lighting={value}
+						/>
+					);
 				const blendError = durationError ?? readBlendErrorFn(frames, entry);
 				return (
 					<div className="grid gap-6">
@@ -200,7 +218,7 @@ export const AtmosphereTimelineFields = ({
 								label="Name"
 								value={point.title}
 								description={
-									referencedPointUids.has(point.uid)
+									referencedPointUids?.has(point.uid)
 										? "Remove the Rules that reference this point before deleting it."
 										: undefined
 								}
@@ -259,6 +277,7 @@ export const AtmosphereTimelineFields = ({
 							>
 								<StudioTimeInput
 									dataUi="AtmosphereBlendDuration"
+									kind="duration"
 									title="Transition duration"
 									time={point.blend.duration}
 									invalid={blendError !== undefined}

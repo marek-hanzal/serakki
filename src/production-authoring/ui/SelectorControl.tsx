@@ -11,6 +11,7 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
 interface SelectorControlProps {
+	readonly afterType?: ReactNode;
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly emptyLabel?: string;
@@ -19,11 +20,13 @@ interface SelectorControlProps {
 	readonly label?: string;
 	readonly labelVisible?: boolean;
 	readonly onChangeFn: (selector: SelectorSchema.Type) => void;
+	readonly referenceLabel?: string;
 	readonly value: SelectorSchema.Type;
 }
 
 /** Selects an exact definition, a named Group, or explicit Any within the consumer’s population. */
 export const SelectorControl = ({
+	afterType,
 	clearLabel,
 	description,
 	emptyLabel,
@@ -32,6 +35,7 @@ export const SelectorControl = ({
 	label,
 	labelVisible = true,
 	onChangeFn,
+	referenceLabel,
 	value,
 }: SelectorControlProps) => {
 	const project = useStudioProject();
@@ -124,6 +128,7 @@ export const SelectorControl = ({
 					);
 				}}
 			/>
+			{afterType}
 			{match(value)
 				.with(
 					{
@@ -141,7 +146,7 @@ export const SelectorControl = ({
 							emptyLabel={emptyLabel}
 							error={error}
 							includeItemFn={includeItemFn}
-							label="Item"
+							label={referenceLabel ?? "Item"}
 							value={itemUid}
 							onChangeFn={(selectedItemUid) =>
 								onChangeFn({
@@ -162,7 +167,8 @@ export const SelectorControl = ({
 							displaySelectedLabel
 							emptyLabel="No Groups found. Assign a Group to an Item first."
 							error={error}
-							label="Group"
+							label={referenceLabel ?? "Group"}
+							placeholder="Search group…"
 							options={groupOptions}
 							value={group}
 							renderPreviewFn={() => <Tags className="size-4 shrink-0 text-accent" />}

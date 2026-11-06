@@ -52,7 +52,7 @@ export const CounterFields = ({
 					})
 				}
 			/>
-			<div className="grid grid-cols-2 items-start gap-4">
+			<div className="grid gap-3">
 				{(
 					[
 						"min",
@@ -63,7 +63,7 @@ export const CounterFields = ({
 					return (
 						<div
 							key={bound}
-							className="grid min-w-0 gap-2"
+							className="grid min-w-0 grid-cols-2 items-start gap-4"
 						>
 							<StudioNumberControl
 								label={bound === "min" ? "Minimum" : "Maximum"}
@@ -105,22 +105,25 @@ export const CounterFields = ({
 									});
 								}}
 							/>
-							{limit === undefined ? null : (
+							<div className="min-w-0 pt-5">
 								<InfluenceCollectionControl
 									ownerUid={value.uid}
 									target={bound === "min" ? "minimum" : "maximum"}
-									value={limit.influences}
-									onChangeFn={(influences) =>
-										onChangeFn({
-											...value,
-											[bound]: {
-												...limit,
-												influences,
-											},
-										})
+									value={limit?.influences}
+									onChangeFn={
+										limit === undefined || Number.isNaN(limit.base)
+											? undefined
+											: (influences) =>
+													onChangeFn({
+														...value,
+														[bound]: {
+															...limit,
+															influences,
+														},
+													})
 									}
 								/>
-							)}
+							</div>
 						</div>
 					);
 				})}

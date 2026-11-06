@@ -27,6 +27,7 @@ import { Status } from "~/ui/ui/Status";
 
 interface StudioAudioResourceManagerProps extends useStudioAudioResourceListController.Props {
 	readonly children?: ReactNode;
+	readonly contentMode?: "scroll" | "viewport";
 	readonly formLayout?: boolean;
 	readonly heading?: ReactNode;
 	readonly controller: useStudioAudioResourceManagerController.Output;
@@ -47,6 +48,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 /** Renders the shared Music/SFX library, import controls and lazy preview rows. */
 export const StudioAudioResourceManager = ({
 	children,
+	contentMode = "scroll",
 	formLayout = false,
 	heading,
 	controller,
@@ -156,10 +158,12 @@ export const StudioAudioResourceManager = ({
 				/>
 			)}
 			<Scrollable
-				className="h-full min-h-0 min-w-0 flex-1 p-3 pb-[50dvh] data-[ui-form-layout=true]:p-0"
+				axis={contentMode === "scroll" ? "vertical" : "none"}
+				className="h-full min-h-0 min-w-0 flex-1 p-3 data-[ui-content-mode=scroll]:pb-[50dvh] data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:flex-col data-[ui-content-mode=viewport]:overflow-hidden data-[ui-form-layout=true]:p-0"
 				{...readDataUiFn({
 					dataUi: `${dataUiPrefix}Scroll`,
 					state: {
+						contentMode,
 						formLayout,
 					},
 				})}

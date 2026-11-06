@@ -87,7 +87,8 @@ export const IdentitySection = () => {
 						<field.TextAreaField
 							label="Description"
 							optional
-							rows={10}
+							resizable={false}
+							rows={6}
 						/>
 					)}
 				</form.AppField>

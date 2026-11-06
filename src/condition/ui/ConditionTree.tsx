@@ -8,9 +8,11 @@ import { readRuleIconFn, readRuleLabelFn } from "~/rule/ui/RuleFields";
 import { readRuleSentenceFn } from "~/rule/ui/RuleSummary";
 import { StudioCollectionActions } from "~/studio-control/ui/StudioCollectionActions";
 import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { Markdown } from "~/ui/ui/Markdown";
 
 const indentLimit = 2;
 const slots = [
@@ -27,6 +29,61 @@ const heightFn = (node: ConditionSchema.Node): number =>
 	node.type === "group" && node.children.length > 0
 		? 1 + Math.max(...node.children.map(heightFn))
 		: 0;
+
+const operatorHelp = {
+	condition: `**NOT** reverses the result of the whole Condition.
+
+For example, **NOT (warm AND dry)** passes when it's cold, wet, or both.`,
+	group: `**NOT** reverses the combined result of this group before it counts toward the enclosing group.
+
+For example, **NOT (warm AND dry)** passes when it's cold, wet, or both.`,
+	rule: `**NOT** makes this Rule pass when its check fails.
+
+For example, **NOT In Space: Workshop** passes when the action runs outside the Workshop.`,
+	join: `Click to switch between **AND** and **OR** for the entire group.
+
+- **AND** requires every member. **Warm AND dry** requires both.
+- **OR** requires at least one member. **Warm OR dry** passes if either or both are true.`,
+};
+
+const ConditionOperator = ({
+	action,
+	active = true,
+	className = "",
+	help,
+	onClickFn,
+	operator,
+	title,
+}: {
+	readonly action: string;
+	readonly active?: boolean;
+	readonly className?: string;
+	readonly help: string;
+	readonly onClickFn: () => void;
+	readonly operator: "not" | ConditionSchema.Group["operator"];
+	readonly title: string;
+}) => (
+	<div className={`flex shrink-0 items-center gap-1 ${className}`}>
+		<Button
+			data-action={action}
+			title={title}
+			{...readDataUiFn({
+				dataUi: "ConditionOperator",
+				state: {
+					active,
+					size: operator === "not" ? "compact" : "regular",
+				},
+			})}
+			className="min-h-0 rounded-full border-line-strong bg-surface px-2 py-0.5 text-xs leading-4 text-muted uppercase shadow-none hover:border-accent hover:bg-accent/10 hover:text-accent data-[ui-active=true]:border-accent data-[ui-active=true]:bg-accent/15 data-[ui-active=true]:text-accent data-[ui-active=true]:hover:bg-accent/25 data-[ui-size=regular]:min-h-8 data-[ui-size=regular]:min-w-16 data-[ui-size=regular]:px-4 data-[ui-size=regular]:text-sm"
+			onClick={onClickFn}
+		>
+			{operator}
+		</Button>
+		<StudioInfoTooltip
+			content={<Markdown className="max-w-72 gap-1 text-xs leading-5">{help}</Markdown>}
+		/>
+	</div>
+);
 
 export const ConditionTree = ({
 	rows,
@@ -79,14 +136,21 @@ export const ConditionTree = ({
 										className="w-10 shrink-0"
 									/>
 								))}
-								<LinkButton
-									data-action={`change ${parent.operator} group operator`}
-									title={`Join this group with ${parent.operator === "and" ? "OR" : "AND"}`}
-									className="min-h-0 px-3 text-xs uppercase"
-									onClick={() => onJoinFn(parent)}
-								>
-									{parent.operator}
-								</LinkButton>
+								<div className="flex min-w-0 flex-1 justify-center">
+									<ConditionOperator
+										action={`change ${parent.operator} group operator`}
+										help={operatorHelp.join}
+										operator={parent.operator}
+										title={`Change this group to ${parent.operator === "and" ? "OR" : "AND"}`}
+										onClickFn={() => onJoinFn(parent)}
+									/>
+								</div>
+								{slots.slice(offset).map((slot) => (
+									<span
+										key={slot}
+										className="w-10 shrink-0"
+									/>
+								))}
 							</div>
 						)}
 						{rootEmpty ? (
@@ -94,20 +158,14 @@ export const ConditionTree = ({
 						) : null}
 						{rootGroup && !rootEmpty ? (
 							<div className="flex items-center gap-2">
-								<LinkButton
-									data-action="negate whole condition"
+								<ConditionOperator
+									action="negate whole condition"
+									active={group.not === true}
+									help={operatorHelp.condition}
+									operator="not"
 									title="Negate the whole Condition"
-									{...readDataUiFn({
-										dataUi: "ConditionNegation",
-										state: {
-											active: group.not === true,
-										},
-									})}
-									className="min-h-0 text-xs data-[ui-active=false]:text-muted data-[ui-active=false]:no-underline"
-									onClick={() => onActionFn(rowIndex, "negate")}
-								>
-									NOT
-								</LinkButton>
+									onClickFn={() => onActionFn(rowIndex, "negate")}
+								/>
 								{group.title === "" ? null : (
 									<LinkButton
 										data-action="edit root group"
@@ -155,21 +213,24 @@ export const ConditionTree = ({
 										},
 									})}
 								>
-									<div className="flex min-w-0 items-start gap-1">
-										<LinkButton
-											data-action="negate condition row"
-											title="Negate this rule or group"
-											{...readDataUiFn({
-												dataUi: "ConditionNegation",
-												state: {
-													active: node.not === true,
-												},
-											})}
-											className="ml-3 mt-3 min-h-0 shrink-0 text-xs data-[ui-active=false]:text-muted data-[ui-active=false]:no-underline"
-											onClick={() => onActionFn(rowIndex, "negate")}
-										>
-											NOT
-										</LinkButton>
+									<div className="flex min-w-0 items-center gap-1">
+										<ConditionOperator
+											action="negate condition row"
+											active={node.not === true}
+											className="ml-3"
+											help={
+												group === undefined
+													? operatorHelp.rule
+													: operatorHelp.group
+											}
+											operator="not"
+											title={
+												group === undefined
+													? "Negate this Rule"
+													: "Negate this group"
+											}
+											onClickFn={() => onActionFn(rowIndex, "negate")}
+										/>
 										<Button
 											data-action={`edit ${label.toLowerCase()}`}
 											className="min-w-0 flex-1 justify-start gap-2 border-0 bg-transparent p-2 text-left shadow-none hover:bg-transparent"

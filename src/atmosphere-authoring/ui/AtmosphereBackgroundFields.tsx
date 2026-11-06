@@ -86,19 +86,21 @@ export const AtmosphereBackgroundFields = ({
 					}
 				/>
 			</StudioValueField>
-			<MaterialSelector
-				label="Background Material"
-				optional
-				value={background.materialUid ?? ""}
-				onChangeFn={(materialUid) =>
-					editFn({
-						materialUid: materialUid || undefined,
-					})
-				}
-				description="Automatically repeats the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
-			/>
-			{material === undefined ? null : (
-				<>
+			<div className="grid grid-cols-2 gap-4">
+				<div className="min-w-0 only:col-span-2">
+					<MaterialSelector
+						label="Background Material"
+						optional
+						value={background.materialUid ?? ""}
+						onChangeFn={(materialUid) =>
+							editFn({
+								materialUid: materialUid || undefined,
+							})
+						}
+						description="Automatically repeats the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
+					/>
+				</div>
+				{material === undefined ? null : (
 					<StudioNumberControl
 						label="Scale"
 						description="The width of each Material tile in Board cells. The pattern repeats and keeps its proportions."
@@ -112,22 +114,11 @@ export const AtmosphereBackgroundFields = ({
 							})
 						}
 					/>
-					<div className="grid grid-cols-2 gap-4">
-						{hasBloom ? (
-							<StudioNumberControl
-								label="Bloom"
-								description="Multiplies this point's existing Material halos. Use 0 to turn them off, 1 to preserve their intensity, or up to 4 to increase it. Material owns the maps, tint and halo radius."
-								value={background.bloom}
-								min={0}
-								max={4}
-								step={0.05}
-								onChangeFn={(bloom) =>
-									editFn({
-										bloom,
-									})
-								}
-							/>
-						) : null}
+				)}
+			</div>
+			{material === undefined ? null : (
+				<div className="grid grid-cols-2 gap-4">
+					<div className="col-span-2 min-w-0">
 						<StudioValueField
 							label="Material light color"
 							description="Tints the light on the background Material."
@@ -147,48 +138,63 @@ export const AtmosphereBackgroundFields = ({
 								}
 							/>
 						</StudioValueField>
-						<StudioNumberControl
-							label="Material light intensity"
-							description="Controls how brightly the background Material is lit. The light combines an even fill with a soft, repeating pattern that brings out surface detail."
-							value={background.illumination.intensity}
-							min={0}
-							max={1}
-							step={0.05}
-							onChangeFn={(intensity) =>
-								editFn({
-									illumination: {
-										...background.illumination,
-										intensity,
-									},
-								})
-							}
-						/>
-						<StudioNumberControl
-							label="Material brightness limit"
-							value={background.maxBrightness}
-							min={0}
-							max={1}
-							step={0.05}
-							onChangeFn={(maxBrightness) =>
-								editFn({
-									maxBrightness,
-								})
-							}
-						/>
-						<StudioNumberControl
-							label="Material saturation"
-							value={background.saturation}
-							min={0}
-							max={2}
-							step={0.05}
-							onChangeFn={(saturation) =>
-								editFn({
-									saturation,
-								})
-							}
-						/>
 					</div>
-				</>
+					<StudioNumberControl
+						label="Material light intensity"
+						description="Controls how brightly the background Material is lit. The light combines an even fill with a soft, repeating pattern that brings out surface detail."
+						value={background.illumination.intensity}
+						min={0}
+						max={1}
+						step={0.05}
+						onChangeFn={(intensity) =>
+							editFn({
+								illumination: {
+									...background.illumination,
+									intensity,
+								},
+							})
+						}
+					/>
+					<StudioNumberControl
+						label="Material brightness limit"
+						value={background.maxBrightness}
+						min={0}
+						max={1}
+						step={0.05}
+						onChangeFn={(maxBrightness) =>
+							editFn({
+								maxBrightness,
+							})
+						}
+					/>
+					<StudioNumberControl
+						label="Material saturation"
+						value={background.saturation}
+						min={0}
+						max={2}
+						step={0.05}
+						onChangeFn={(saturation) =>
+							editFn({
+								saturation,
+							})
+						}
+					/>
+					{hasBloom ? (
+						<StudioNumberControl
+							label="Bloom"
+							description="Multiplies this point's existing Material halos. Use 0 to turn them off, 1 to preserve their intensity, or up to 4 to increase it. Material owns the maps, tint and halo radius."
+							value={background.bloom}
+							min={0}
+							max={4}
+							step={0.05}
+							onChangeFn={(bloom) =>
+								editFn({
+									bloom,
+								})
+							}
+						/>
+					) : null}
+				</div>
 			)}
 			{preview}
 		</div>

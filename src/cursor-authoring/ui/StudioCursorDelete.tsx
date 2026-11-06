@@ -22,6 +22,9 @@ export const StudioCursorDelete = createClientOnlyFn(
 		const controller = useStudioCursorDeleteController(props);
 		return (
 			<StudioSectionPage
+				contentMode="viewport"
+				fillContent
+				contentClassName="p-3"
 				header={
 					<StudioSectionNavigation
 						leading={
@@ -50,7 +53,7 @@ export const StudioCursorDelete = createClientOnlyFn(
 			>
 				<section
 					data-ui="StudioCursorDelete"
-					className="grid gap-3"
+					className="flex min-h-0 flex-1 flex-col gap-3"
 				>
 					<StudioFormError error={controller.error} />
 					<StudioDeleteSection

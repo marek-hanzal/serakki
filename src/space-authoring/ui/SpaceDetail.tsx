@@ -157,6 +157,7 @@ export const SpaceDetail = ({
 	});
 	const pending = pendingUid !== undefined;
 	const editActionRef = useStudioEditShortcut();
+	const viewport = section === "board" || section === "delete";
 	const sectionTitle =
 		SpaceSectionOptions.find((candidate) => candidate.value === section)?.label ??
 		"Delete space";
@@ -164,10 +165,10 @@ export const SpaceDetail = ({
 	if (space === undefined) return <p className="p-6">Space not found.</p>;
 	return (
 		<StudioSectionPage
-			contentMode={section === "board" ? "viewport" : "scroll"}
+			contentMode={viewport ? "viewport" : "scroll"}
 			contentClassName={match(section)
 				.with("board", () => "w-full p-6")
-				.with("delete", () => "mx-auto w-full")
+				.with("delete", () => "mx-auto w-full p-3")
 				.otherwise(() => "mx-auto w-3/4")}
 			secondaryNavigation={
 				<SpaceSectionBar
@@ -238,11 +239,12 @@ export const SpaceDetail = ({
 			}
 		>
 			<div
-				className="mx-auto grid max-w-[90rem] gap-6 data-[ui-board=true]:max-w-none data-[ui-board=true]:flex data-[ui-board=true]:h-full data-[ui-board=true]:min-h-0 data-[ui-board=true]:flex-col"
+				className="mx-auto grid max-w-[90rem] gap-6 data-[ui-board=true]:max-w-none data-[ui-viewport=true]:flex data-[ui-viewport=true]:h-full data-[ui-viewport=true]:min-h-0 data-[ui-viewport=true]:flex-col"
 				{...readDataUiFn({
 					dataUi: "SpaceDetail",
 					state: {
 						board: section === "board",
+						viewport,
 					},
 				})}
 			>
