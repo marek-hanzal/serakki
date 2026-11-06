@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793967490027,
+	"revision": 1793981826248,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -14986,12 +14986,8 @@
 							"uid": "midnight",
 							"title": "Midnight",
 							"time": 0,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
+								"boardOcclusionColor": "#FFFFFF",
 								"background": {
 									"visible": true,
 									"color": "#101123",
@@ -15008,6 +15004,10 @@
 								"maxBrightness": 0.9,
 								"bloom": 0.025,
 								"saturation": 0.65,
+								"body": {
+									"angle": 225,
+									"strength": 0.18
+								},
 								"board": {
 									"color": "#A9C4FF",
 									"intensity": 0.04
@@ -15015,22 +15015,18 @@
 								"items": {
 									"color": "#64639D",
 									"intensity": 0.018
-								},
-								"body": {
-									"angle": 225,
-									"strength": 0.18
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "late-night",
 							"title": "Late night",
 							"time": 90,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"background": {
 									"visible": true,
@@ -15060,17 +15056,17 @@
 									"color": "#7674A8",
 									"intensity": 0.15
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "dawn",
 							"title": "Dawn",
 							"time": 360,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"fog": {
 									"ambientColor": "#D9E4EC",
@@ -15093,6 +15089,10 @@
 								"maxBrightness": 0.9,
 								"bloom": 0.04,
 								"saturation": 0.9,
+								"body": {
+									"angle": 180,
+									"strength": 0.35
+								},
 								"board": {
 									"color": "#FFC590",
 									"intensity": 0.28
@@ -15100,22 +15100,18 @@
 								"items": {
 									"color": "#FFD1AA",
 									"intensity": 0.3
-								},
-								"body": {
-									"angle": 180,
-									"strength": 0.35
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "morning",
 							"title": "Morning",
 							"time": 450,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"fog": {
 									"ambientColor": "#D9E4EC",
@@ -15151,17 +15147,17 @@
 									"color": "#FFF4FA",
 									"intensity": 0.65
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "noon",
 							"title": "Noon",
 							"time": 720,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"background": {
 									"visible": true,
@@ -15179,6 +15175,10 @@
 								"maxBrightness": 1,
 								"bloom": 0.6,
 								"saturation": 1,
+								"body": {
+									"angle": 225,
+									"strength": 0.7
+								},
 								"board": {
 									"color": "#FFF9F0",
 									"intensity": 0.76
@@ -15186,22 +15186,18 @@
 								"items": {
 									"color": "#FFFBF5",
 									"intensity": 0.86
-								},
-								"body": {
-									"angle": 225,
-									"strength": 0.7
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "afternoon",
 							"title": "Afternoon",
 							"time": 810,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"fog": {
 									"ambientColor": "#D9E4EC",
@@ -15237,17 +15233,17 @@
 									"color": "#FFF4FA",
 									"intensity": 0.65
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "dusk",
 							"title": "Dusk",
 							"time": 1080,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"background": {
 									"visible": true,
@@ -15265,6 +15261,10 @@
 								"maxBrightness": 0.9,
 								"bloom": 0.06,
 								"saturation": 0.9,
+								"body": {
+									"angle": 180,
+									"strength": 0.09
+								},
 								"board": {
 									"color": "#FF705D",
 									"intensity": 0.22
@@ -15272,22 +15272,18 @@
 								"items": {
 									"color": "#FF9A79",
 									"intensity": 0.25
-								},
-								"body": {
-									"angle": 180,
-									"strength": 0.09
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						},
 						{
 							"uid": "night",
 							"title": "Night",
 							"time": 1170,
-							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
-							},
 							"frame": {
 								"background": {
 									"visible": true,
@@ -15317,6 +15313,11 @@
 									"color": "#7674A8",
 									"intensity": 0.15
 								}
+							},
+							"blend": {
+								"angle": 18,
+								"irregularity": 0.05,
+								"duration": 45
 							}
 						}
 					]
@@ -15332,11 +15333,6 @@
 							"uid": "all-day",
 							"title": "All day",
 							"time": 0,
-							"blend": {
-								"duration": 0,
-								"angle": null,
-								"irregularity": 0
-							},
 							"frame": {
 								"maxBrightness": 0.8,
 								"bloom": 0,
@@ -15349,6 +15345,11 @@
 									"color": "#D1D1D1",
 									"intensity": 0.65
 								}
+							},
+							"blend": {
+								"angle": null,
+								"irregularity": 0,
+								"duration": 0
 							}
 						}
 					]
@@ -15364,11 +15365,6 @@
 							"uid": "all-day",
 							"title": "All day",
 							"time": 0,
-							"blend": {
-								"duration": 0,
-								"angle": null,
-								"irregularity": 0
-							},
 							"frame": {
 								"maxBrightness": 0.9,
 								"bloom": 0,
@@ -15381,6 +15377,11 @@
 									"color": "#FFF4FA",
 									"intensity": 0.65
 								}
+							},
+							"blend": {
+								"angle": null,
+								"irregularity": 0,
+								"duration": 0
 							}
 						}
 					]
@@ -15396,11 +15397,6 @@
 							"uid": "all-day",
 							"title": "All day",
 							"time": 0,
-							"blend": {
-								"duration": 0,
-								"angle": null,
-								"irregularity": 0
-							},
 							"frame": {
 								"maxBrightness": 0.9,
 								"bloom": 0.015,
@@ -15413,6 +15409,11 @@
 									"color": "#FFF4FA",
 									"intensity": 0.46
 								}
+							},
+							"blend": {
+								"angle": null,
+								"irregularity": 0,
+								"duration": 0
 							}
 						}
 					]
@@ -15428,11 +15429,6 @@
 							"uid": "all-day",
 							"title": "All day",
 							"time": 0,
-							"blend": {
-								"duration": 0,
-								"angle": null,
-								"irregularity": 0
-							},
 							"frame": {
 								"maxBrightness": 0.85,
 								"bloom": 0.01,
@@ -15445,6 +15441,11 @@
 									"color": "#B9C7D6",
 									"intensity": 0.08
 								}
+							},
+							"blend": {
+								"angle": null,
+								"irregularity": 0,
+								"duration": 0
 							}
 						}
 					]
