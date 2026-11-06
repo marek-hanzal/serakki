@@ -1,6 +1,7 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { isMatching } from "ts-pattern";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -102,6 +103,12 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		if (worker === undefined) throw new Error("Missing test Worker transport.");
 		const requestsFn = () =>
 			worker.toWorker.map((message) => GameWorkerProtocolSchema.parse(message));
+		const isActivationRequest = isMatching({
+			kind: "request",
+			operation: {
+				op: "item.activate",
+			},
+		});
 		const savingReceipt = client.requestFn({
 			op: "save.flush",
 			payload: {},
@@ -122,14 +129,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 				onOpenFx: Effect.sync(opened),
 			});
 		}
-		await vi.waitFor(() =>
-			expect(
-				requestsFn().filter(
-					(message) =>
-						message.kind === "request" && message.operation.op === "item.activate",
-				),
-			).toHaveLength(2),
-		);
+		await vi.waitFor(() => expect(requestsFn().filter(isActivationRequest)).toHaveLength(2));
 		// A control reply on the same port establishes admission while the save blocks ordinary execution.
 		await client.requestFn({
 			op: "session.activate",
@@ -137,30 +137,38 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		});
 		const activationIds = new Set(
 			requestsFn().flatMap((message) =>
-				message.kind === "request" && message.operation.op === "item.activate"
+				isActivationRequest(message)
 					? [
 							message.requestId,
 						]
 					: [],
 			),
 		);
+		const readActivationReplyFn = (message: GameWorkerProtocolSchema.Type) =>
+			isMatching(
+				{
+					kind: "reply",
+				},
+				message,
+			) && activationIds.has(message.requestId)
+				? message
+				: undefined;
 		registry.dispose();
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await savingReceipt;
 		await vi.waitFor(() =>
 			expect(
-				worker.toHost.filter(
-					(message) => message.kind === "reply" && activationIds.has(message.requestId),
-				),
+				worker.toHost.filter((message) => readActivationReplyFn(message) !== undefined),
 			).toHaveLength(2),
 		);
-		const results = worker.toHost.flatMap((message) =>
-			message.kind === "reply" && activationIds.has(message.requestId)
-				? [
-						message.outcome,
-					]
-				: [],
-		);
+		const results = worker.toHost.flatMap((message) => {
+			const reply = readActivationReplyFn(message);
+			return reply === undefined
+				? []
+				: [
+						reply.outcome,
+					];
+		});
 		expect(results).toEqual([
 			{
 				kind: "ok",
@@ -180,9 +188,15 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		expect(
 			requestsFn().some(
 				(message) =>
-					message.kind === "request" &&
-					message.operation.op === "request.cancel" &&
-					activationIds.has(message.operation.payload.targetRequestId),
+					isMatching(
+						{
+							kind: "request",
+							operation: {
+								op: "request.cancel",
+							},
+						},
+						message,
+					) && activationIds.has(message.operation.payload.targetRequestId),
 			),
 		).toBe(false);
 		const watch = client.observeDetailFn({
