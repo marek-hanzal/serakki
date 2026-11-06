@@ -49,11 +49,14 @@ const readMovingBodyFn = (
 	strength: number,
 ): readonly BodyShadowSchema.Type[] => {
 	if (body === undefined || strength <= 0) return [];
+	// During dawn and dusk the outgoing body holds its end as the incoming body fades in at its start.
 	const progress =
-		elapsed < 360 ? smoothFn(elapsed / 360) * 0.5 : 0.5 + smoothFn((elapsed - 450) / 360) * 0.5;
+		elapsed < 360
+			? smoothFn((elapsed - 90) / 270) * 0.5
+			: 0.5 + smoothFn((elapsed - 450) / 270) * 0.5;
 	return [
 		{
-			angle: (body.angle + (progress - 0.5) * 120 + 360) % 360,
+			angle: (body.angle + (progress - 0.5) * 90 + 360) % 360,
 			strength: body.strength * strength,
 		},
 	];
@@ -127,7 +130,6 @@ export const readAtmosphereLightingFn = (
 						weight,
 					})),
 				);
-
 				return {
 					...sample,
 					bodies: [

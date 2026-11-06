@@ -58,8 +58,8 @@ export namespace createLightFieldFx {
 		readonly x: number;
 		readonly y: number;
 		readonly size: number;
-		readonly imageX: number;
-		readonly imageY: number;
+		readonly imageAnchorX: number;
+		readonly imageAnchorY: number;
 		readonly alpha: number;
 		readonly primary: ArtworkShadowMask;
 		readonly offset?: ShadowOffsetSchema.Type;
@@ -451,8 +451,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					caster.ownerId,
 					caster.x,
 					caster.y,
-					caster.imageX,
-					caster.imageY,
+					caster.imageAnchorX,
+					caster.imageAnchorY,
 					caster.size,
 					caster.alpha,
 					caster.primary.texture.uuid,
@@ -615,23 +615,26 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							copy.mesh.visible = true;
 							copy.image.value = caster.primary.texture;
 							copy.alpha.value = caster.alpha * pose.alpha * (1 - fill);
+							const size = caster.size * 1.15;
+							const right = Math.SQRT1_2 * size;
+							const up = Math.SQRT2 * size * 0.8;
 							const width =
-									caster.size *
-									1.15 *
-									(1 + (2 * caster.primary.padding) / caster.primary.width),
-								height =
-									caster.size *
-									1.15 *
-									(1 + (2 * caster.primary.padding) / caster.primary.height);
-							const x = (caster.imageX + pose.x - caster.x) * cellSize,
-								y = (caster.imageY + pose.y - caster.y) * cellSize;
+								right * (1 + (2 * caster.primary.padding) / caster.primary.width);
+							const height =
+								up * (1 + (2 * caster.primary.padding) / caster.primary.height);
+							// Keep image axes aligned to the view and shorten the shadow
+							// around its visible foot in Board space.
+							const across = (0.5 - caster.imageAnchorX) * right;
+							const depth = (0.5 - caster.imageAnchorY) * up;
+							const x = pose.x * cellSize + across + depth;
+							const y = pose.y * cellSize - across + depth;
 							copy.mesh.matrix.set(
-								Math.SQRT1_2 * width,
-								-Math.SQRT2 * height,
+								width,
+								-height,
 								0,
 								x,
-								-Math.SQRT1_2 * width,
-								-Math.SQRT2 * height,
+								-width,
+								-height,
 								0,
 								y,
 								0,

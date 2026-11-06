@@ -299,12 +299,12 @@ const LightingFrameFields = ({
 		/>
 		{directional ? (
 			<StudioFormSection
-				title="Sun / Moon shadows"
+				title="Sun / Moon"
 				variant="secondary"
-				description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Each global shadow removes only sky light; lamps fill it naturally. With this off, there is no global shadow for this phase."
+				description="The Sun and Moon cast global shadows and shade normal-mapped Items at a stylized angle along the same path. In Day/Night mode, they move along an arc and crossfade at dawn and dusk. Nearby lamps fill global shadows."
 			>
 				<StudioChoiceControl
-					label="Cast global shadows"
+					label="Directional light and shadows"
 					value={value.body === undefined ? "disabled" : "enabled"}
 					onChangeFn={(choice) =>
 						onChangeFn({
@@ -312,7 +312,7 @@ const LightingFrameFields = ({
 							body:
 								choice === "enabled"
 									? (value.body ?? {
-											angle: 270,
+											angle: moving ? 225 : 270,
 											strength: 0.28,
 										})
 									: undefined,
@@ -350,8 +350,8 @@ const LightingFrameFields = ({
 									}
 									description={
 										moving
-											? "The middle of the shadow’s 120-degree arc. 270 points up: the shadow travels from about ten o’clock through twelve to two, holding at noon or midnight. Timing sets when the journey happens."
-											: "The direction shadows point on the Board: 0 right, 90 down, 180 left, 270 up."
+											? "Center of the 90-degree arc. At 225°, the shadow travels from the back-left tile edge to the back-right edge. At Dawn and Dusk, the outgoing shadow fades at the end and the incoming one fades in at the start."
+											: "The direction shadows point in Board coordinates: 0 +X, 90 +Y, 180 −X, 270 −Y."
 									}
 									min={0}
 									max={360}
@@ -368,8 +368,8 @@ const LightingFrameFields = ({
 									}
 								/>
 								<StudioNumberControl
-									label="Shadow strength"
-									description="How dark this global shadow becomes. Sun and Moon fade between each other at dawn and dusk; local Item shadows can remain visible alongside them."
+									label="Strength"
+									description="Controls global shadow opacity and how much the Sun or Moon changes the shading of normal-mapped Items."
 									min={0}
 									max={1}
 									step={0.01}

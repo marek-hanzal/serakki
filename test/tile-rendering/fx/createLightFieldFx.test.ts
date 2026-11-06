@@ -4,6 +4,7 @@ import {
 	Mesh,
 	MeshBasicNodeMaterial,
 	RenderTarget,
+	Vector3,
 	type Object3D,
 } from "three/webgpu";
 import { expect, it, vi } from "vitest";
@@ -109,7 +110,10 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 	).toBe(true);
 	const silhouette = createTestTexture();
 	const fill = vi.spyOn(shadowFill, "readShadowFillFn");
-	const mask = createTestShadowMask(silhouette);
+	const mask = {
+		...createTestShadowMask(silhouette),
+		padding: 2,
+	};
 	let angle = 270;
 	let ambient = 0.05;
 	let capacity = 1;
@@ -136,8 +140,8 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			ownerId: `caster:${index}`,
 			x,
 			y: 0,
-			imageX: x,
-			imageY: 0,
+			imageAnchorX: 0.4,
+			imageAnchorY: 0.85,
 			alpha: 1,
 			size: 512,
 			primary: mask,
@@ -168,6 +172,17 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 		Effect.runSync(owner.updateFx(localFrame));
 		return render.mock.calls.length - before;
 	};
+	render.mockImplementationOnce((scene) => {
+		const matrix = scene.children[1]!.matrix;
+		const u = ((0.4 - 0.5) * mask.width) / (mask.width + 2 * mask.padding);
+		const v = ((0.5 - 0.85) * mask.height) / (mask.height + 2 * mask.padding);
+		const foot = new Vector3(u, v, 0).applyMatrix4(matrix);
+		const tip = new Vector3(u, v + 0.5, 0).applyMatrix4(matrix);
+		expect(foot.x).toBeCloseTo(0);
+		expect(foot.y).toBeCloseTo(-0.2 * localFrame.cellSize);
+		expect(tip.y).toBeLessThan(foot.y);
+		expect(tip.x - foot.x).toBeCloseTo(tip.y - foot.y);
+	});
 	expect(updateFn()).toBe(3);
 	expect(fill).toHaveBeenCalledTimes(2);
 	expect(updateFn()).toBe(0);
@@ -265,8 +280,8 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 						ownerId: "caster",
 						x: 0,
 						y: 0,
-						imageX: 0,
-						imageY: 0,
+						imageAnchorX: 0.5,
+						imageAnchorY: 1,
 						alpha: 1,
 						size: 512,
 						primary: createTestShadowMask(silhouette),

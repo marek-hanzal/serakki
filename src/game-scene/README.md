@@ -251,9 +251,10 @@ updates before either shader's source table is consumed; camera pan and zoom do 
 a nearest-sampled float source table and a camera-independent RGBA8 mask atlas. Each local source
 and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel. Alpha silhouettes use native MAX blending and the existing
 [readShadowFillFn](../lighting/fn/readShadowFillFn.ts) and
-[readShadowPoseFn](../lighting/fn/readShadowPoseFn.ts) policies: upright soft image shapes, bounded
-0.20-cell displacement, source-owner exclusion and competing-light suppression. Each mask removes
-only its own source's light. Sun/Moon affect only ambient ground light; local sources fill that
+[readShadowPoseFn](../lighting/fn/readShadowPoseFn.ts) policies: soft alpha silhouettes shortened
+behind their visible foot in the fixed isometric view, bounded 0.20-cell displacement, source-owner exclusion
+and competing-light suppression. Each mask removes
+only its own source's light. Sun/Moon masks affect only ambient ground light; local sources fill that
 shadow. Unoccluded energy selects exposure, so a shadow cannot amplify another lamp. No normal-map
 geometry or Item-to-Item lighting occlusion is inferred. Two lazy 512px snapshots retain the visible
 body blend during retargeting. There are no native shadow maps, GI, SSGI or real AO in this path;
@@ -269,7 +270,12 @@ flat/mapped influence, source-weighted saturation, `itemTint`, emission and boun
 Normal maps remain +X right, +Y up, +Z toward the viewer. The image axes map through the same ground
 inverse as pointer input. [createArtworkLightSourcesFx](../tile-rendering/fx/createArtworkLightSourcesFx.ts)
 shares the scene's nearest float source table; all-flat frames skip its upload. Studio Material Bake packs scalar Artwork red channels into roughness/metallic/specular without gamma conversion; the renderer reads that prepared AVIF. Ambient remains isotropic
-fill; production retains height 1.25 and lit view. Graphics settings still select advanced materials
+fill. On normal-mapped Board artwork the existing Sun/Moon pose steers part of that diffuse
+fill with a fixed artistic angular offset. As the Sun moves from noon to dusk, the default arc
+lights different sides of the artwork. The face keeps its flat response at zero normal
+influence, and the lamp budget uses the unmodulated fill. The key follows the same spatial and
+clock handoff, storing three coefficients alongside each captured sample. Production retains
+local-light height 1.25 and lit view. Graphics settings still select advanced materials
 and directional/contact shadows. [readTileLightingFx](../lighting/fx/readTileLightingFx.ts) remains
 an independent canonical incident-light query, without presentation masks or visual fades.
 

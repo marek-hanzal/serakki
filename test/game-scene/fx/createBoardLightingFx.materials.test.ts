@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
@@ -48,8 +49,14 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		id: "receiver:advanced",
 		material: {
 			...advancedMaterial,
+			normal: "advanced-normal",
 			definition: {
 				...advancedMaterial.definition,
+				normal: {
+					artworkUid: "advanced-normal",
+					strength: 1,
+					influence: 1,
+				},
 				specular: {
 					factor: 1,
 				},
@@ -117,11 +124,18 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	const sources = Effect.runSync(createArtworkLightSourcesFx());
 	const sourceIndex = Effect.runSync(createLightSourceIndexFx());
 	const sourceUpdate = vi.spyOn(sources, "updateFx");
+	const startTweenFx = vi.fn<AnimationDriver["startTweenFx"]>(() =>
+		Effect.succeed({
+			stopFx: Effect.void,
+		}),
+	);
 	const lighting = Effect.runSync(
 		createBoardLightingFx({
 			sourceIndex,
-			time: 0,
-			readEnvironmentFn: () => ({}),
+			time: 720,
+			readEnvironmentFn: () => ({
+				lighting: DefaultAtmosphereLighting,
+			}),
 			application: {
 				screen: {
 					width: 1280,
@@ -170,7 +184,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			Effect.provideService(AnimationDriver, {
 				closeFx: Effect.void,
 				createSpringFx: () => Effect.die("Unexpected spring"),
-				startTweenFx: () => Effect.die("Unexpected tween"),
+				startTweenFx,
 			}),
 		),
 	);
@@ -185,6 +199,39 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			sourceIndex.frame,
 		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
+		const noonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(noonKey?.[0]).toBeLessThan(0);
+		expect(noonKey?.[1]).toBeGreaterThan(0);
+		expect(noonKey?.[2]).toBe(DefaultAtmosphereLighting.day.body.strength);
+
+		Effect.runSync(lighting.setStaticTimeFx(1080));
+		prepareFn();
+		const duskKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(duskKey?.[0]).toBeGreaterThan(0);
+		expect(duskKey?.[2]).toBe(noonKey?.[2]);
+		Effect.runSync(lighting.setStaticTimeFx(720));
+
+		Effect.runSync(lighting.setTimeFx(0));
+		const midnight = startTweenFx.mock.lastCall?.[0];
+		if (midnight === undefined) throw new Error("Missing clock handoff.");
+		midnight.onUpdateFn((midnight.from + midnight.to) / 2);
+		prepareFn();
+		const visibleKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(visibleKey?.[2]).toBeCloseTo(0.23);
+		Effect.runSync(lighting.setTimeFx(420));
+		const retarget = startTweenFx.mock.lastCall?.[0];
+		if (retarget === undefined || retarget === midnight)
+			throw new Error("Missing clock retarget.");
+		retarget.onUpdateFn(retarget.from);
+		prepareFn();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight).toEqual(visibleKey);
+		// Settle before exercising the material swap assertions below.
+		Effect.runSync(lighting.setStaticTimeFx(0));
+		prepareFn();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight?.[2]).toBe(
+			DefaultAtmosphereLighting.night.body.strength,
+		);
+		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {
 			...advancedItem,
@@ -202,7 +249,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(disabledPrimary.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(disabledAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(disabledAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
-		expect(sourceUpdate).toHaveBeenCalledOnce();
+		expect(sourceUpdate).toHaveBeenCalledTimes(uploadsBeforeDisable);
 
 		const enabled = {
 			...receiverItem,

@@ -68,7 +68,13 @@ export const createHarnessFn = (
 		occlusionTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
 	});
 	const textures = {
-		acquireMaterialFn: (material: ArtworkMaterial) => acquireFn(material.albedo),
+		acquireMaterialFn: (material: ArtworkMaterial) => ({
+			...acquireFn(material.albedo),
+			normalTextureFx:
+				material.normal === undefined
+					? undefined
+					: textureFxFn(readMediaUrlKeyFn(material.normal)),
+		}),
 		closeFx: Effect.void,
 	};
 	const actor = Effect.runSync(

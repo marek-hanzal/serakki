@@ -1206,7 +1206,7 @@
 					"type": "number",
 					"minimum": 0,
 					"maximum": 360,
-					"description": "Fixed shadow direction, or center of the 120-degree moving arc in Day/Night mode: 0 right, 90 down, 180 left, 270 up."
+					"description": "Fixed shadow direction or center of the 90-degree Day/Night arc in Board coordinates: 0 +X, 90 +Y, 180 −X, 270 −Y."
 				},
 				"strength": {
 					"type": "number",

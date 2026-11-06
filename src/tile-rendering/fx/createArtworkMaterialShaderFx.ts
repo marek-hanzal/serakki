@@ -6,6 +6,7 @@ import {
 	MeshBasicNodeMaterial,
 	RGBAFormat,
 	UnsignedByteType,
+	Vector3,
 	Vector4,
 	type Texture,
 } from "three/webgpu";
@@ -44,6 +45,11 @@ export namespace createArtworkMaterialShaderFx {
 		readonly settings?: ArtworkSurfaceLighting;
 		readonly material?: MaterialSchema.Type;
 		readonly ambient: Light;
+		readonly celestialLight?: readonly [
+			number,
+			number,
+			number,
+		];
 		readonly emissive?: Texture;
 		readonly maxBrightness: number;
 		readonly ambientSaturation: number;
@@ -96,7 +102,7 @@ const localLightCode = `
 `;
 const surfaceCode = `fn serakkiSurface(
   picture:vec4<f32>, sampleNormal:vec4<f32>, surfaceSample:vec4<f32>, emissionSample:vec4<f32>,
-  materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uEmission:vec4<f32>,
+  materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uCelestialLight:vec3<f32>, uEmission:vec4<f32>,
   uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
 )->vec4<f32> {
   let rms=clamp(surfaceSample.rgb*uFactors.rgb,vec3<f32>(0.0),vec3<f32>(1.0));
@@ -147,7 +153,10 @@ const surfaceCode = `fn serakkiSurface(
   let budget=max(0.0,ceiling-max(ambient.r,max(ambient.g,ambient.b)));
   let peak=max(local.r,max(local.g,local.b));let knee=budget*.7;let shoulder=budget-knee;
   var gain=select(0.0,1.0,budget>0.0);if(budget>0.0 && peak>knee) { gain=(knee+shoulder*(peak-knee)/(shoulder+peak-knee))/peak; }
-  let lit=albedo*(ambient+diffuseLight*gain)+specularLight*gain;
+  // The key redistributes the existing Item ambient. Reserve lamp headroom against the
+  // same unmodulated ambient so an unlit facet cannot boost a neighboring lamp.
+  let ambientResponse=max(1.0-uCelestialLight.z*influence,1.0+dot(normal-front,uCelestialLight)*influence);
+  let lit=albedo*(ambient*ambientResponse+diffuseLight*gain)+specularLight*gain;
   var graded=max(vec3<f32>(0.0),mix(vec3<f32>(dot(lit,weights)),lit,saturation));
   if(uEmission.a>0.0) {
     let emissionMap=emissionSample;
@@ -185,6 +194,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			indexLayout = uniform(new Vector4(0, 0, 0, 0));
 		let previousSourceIndex: LightSourceIndex | undefined;
 		const uAmbient = uniform(new Vector4()),
+			uCelestialLight = uniform(new Vector3()),
 			uEmission = uniform(new Vector4()),
 			uMeta = uniform(new Vector4()),
 			uNormalParams = uniform(new Vector4()),
@@ -211,6 +221,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 						materialUv: vec2(uv().x, uv().y.oneMinus()),
 						uLights: lights,
 						uAmbient,
+						uCelestialLight,
 						uEmission,
 						uMeta,
 						uNormalParams,
@@ -244,6 +255,11 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				emissive.value = input.emissive ?? white;
 				lights.value = input.lights?.texture ?? white;
 				const ambient = readLightRadianceFn(input.ambient);
+				uCelestialLight.value.set(
+					input.celestialLight?.[0] ?? 0,
+					input.celestialLight?.[1] ?? 0,
+					input.celestialLight?.[2] ?? 0,
+				);
 				uAmbient.value.set(
 					ambient.red,
 					ambient.green,
@@ -270,7 +286,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				);
 				const definition = input.material;
 				uNormalParams.value.set(
-					definition?.normal?.strength ?? 0,
+					input.normal === undefined ? 0 : (definition?.normal?.strength ?? 0),
 					definition?.normal?.influence ?? 0,
 					{
 						lit: 0,

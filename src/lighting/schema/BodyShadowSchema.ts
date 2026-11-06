@@ -8,7 +8,7 @@ export const BodyShadowSchema = z
 			.min(0)
 			.max(360)
 			.describe(
-				"Fixed shadow direction, or center of the 120-degree moving arc in Day/Night mode: 0 right, 90 down, 180 left, 270 up.",
+				"Fixed shadow direction or center of the 90-degree Day/Night arc in Board coordinates: 0 +X, 90 +Y, 180 −X, 270 −Y.",
 			),
 		strength: z
 			.number()

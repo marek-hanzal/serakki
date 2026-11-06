@@ -22,7 +22,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			bloom: 0,
 			saturation: 1,
 			body: {
-				angle: 270,
+				angle: 225,
 				strength: 0.28,
 			},
 			board: {
@@ -40,7 +40,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			bloom: 0,
 			saturation: 0.5,
 			body: {
-				angle: 270,
+				angle: 225,
 				strength: 0.18,
 			},
 			board: {
@@ -97,6 +97,18 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 	);
 	expect(readAtmosphereLightingFn(lighting, 15)).toEqual(readAtmosphereLightingFn(reference, 75));
 	const mist = readAtmosphereLightingFn(lighting, 570);
+	expect(day.bodies[0]?.angle).toBe(225);
+	expect(mist.bodies.map((body) => body.angle)).toEqual([
+		180,
+		270,
+	]);
+	const evening = readAtmosphereLightingFn(lighting, 1230);
+	expect(evening.bodies.map((body) => body.angle)).toEqual([
+		270,
+		180,
+	]);
+	expect(evening.bodies[0]?.strength).toBeCloseTo(0.14);
+	expect(evening.bodies[1]?.strength).toBeCloseTo(0.09);
 	expect(mist.fog).toEqual({
 		ambientColor: 0xd9e4ec,
 		density: 0.65,

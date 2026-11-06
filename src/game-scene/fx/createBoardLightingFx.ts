@@ -86,6 +86,39 @@ const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number
 	) &&
 		readAtmospherePhaseBlendFn(environment.lighting, time).spatial);
 
+const readCelestialLightFn = (
+	lighting: AtmosphereLighting,
+): captureAtmosphereLightingFn.CelestialLight => {
+	let x = 0;
+	let y = 0;
+	let strength = 0;
+	for (const body of lighting.bodies) {
+		// Shift the moving key so the orbit crosses the sprite's visible faces
+		// between noon and dusk, while the ground keeps its authored shadow direction.
+		const angle = (body.angle + 155) * (Math.PI / 180);
+		const dx = Math.cos(angle);
+		const dy = Math.sin(angle);
+		// Project into the fixed billboard axes with an upward lift.
+		x += (dy - dx) * Math.SQRT1_2 * body.strength;
+		y += ((dx + dy) * (Math.SQRT1_2 / 2) + 0.35) * body.strength;
+		strength += body.strength;
+	}
+	return [
+		x / 0.4,
+		y / 0.4,
+		strength,
+	];
+};
+
+const readCelestialSampleFn = (
+	lighting: AtmosphereLighting,
+): captureAtmosphereLightingFn.Sample => ({
+	lighting,
+	get celestialLight() {
+		return readCelestialLightFn(lighting);
+	},
+});
+
 /** Owns bounded clock interpolation and the physical faces contributing to this Board's light field. */
 export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function* ({
 	time,
@@ -136,7 +169,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let handoff:
 		| {
 				readonly from: AtmosphereEnvironment;
-				readonly sourceSampleFn?: (x: number, y: number) => AtmosphereLighting;
+				readonly sourceSampleFn?: (
+					x: number,
+					y: number,
+				) => captureAtmosphereLightingFn.Sample;
 				readonly fromTime: number;
 				readonly to: AtmosphereEnvironment;
 				readonly toTime: number;
@@ -149,12 +185,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let sampledAspect = 1;
 	let clearSamplesFn = () => {};
 	let previousUniformField: readonly unknown[] | undefined;
-	let sampleFn = (x: number, y: number) =>
-		sampleAtmosphereEnvironmentFn(profile, visible, {
-			x,
-			y,
-			aspectRatio: surface.readLayoutFn().width / surface.readLayoutFn().height,
-		});
+	const initialSample = readCelestialSampleFn(current);
+	let sampleFn: (x: number, y: number) => captureAtmosphereLightingFn.Sample = () =>
+		initialSample;
 	let capturePoints: readonly {
 		readonly x: number;
 		readonly y: number;
@@ -263,7 +296,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					bloomEnabled = false;
 					for (let y = 0; y < fieldSize; y++)
 						for (let x = 0; x < fieldSize; x++) {
-							const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
+							const { lighting: sample } = sampleFn(
+								x / (fieldSize - 1),
+								y / (fieldSize - 1),
+							);
 							const offset = (y * fieldSize * 2 + x) * 4;
 							const sky = readLightRadianceFn(sample.board);
 							nextGround[offset] = sky.red;
@@ -319,29 +355,45 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					aspectRatio: layout.width / layout.height,
 				};
 				if (sampledHandoff === undefined)
-					return sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, position);
+					return readCelestialSampleFn(
+						sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, position),
+					);
 				const targetSample = sampleAtmosphereEnvironmentFn(
 					sampledHandoff.to,
 					sampledHandoff.toTime,
 					position,
 				);
-				if (sampledHandoff.sourceSampleFn !== undefined)
+				const progress = sampledHandoff.progress;
+				if (sampledHandoff.sourceSampleFn !== undefined) {
+					const from = sampledHandoff.sourceSampleFn(x, y);
 					return {
-						...blendAtmosphereLightingFn(
-							sampledHandoff.sourceSampleFn(x, y),
-							targetSample,
-							sampledHandoff.progress,
-						),
-						bodies: targetSample.bodies,
+						lighting: {
+							...blendAtmosphereLightingFn(from.lighting, targetSample, progress),
+							bodies: targetSample.bodies,
+						},
+						get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
+							const start = from.celestialLight;
+							const end = readCelestialLightFn(targetSample);
+							const blendFn = (channel: 0 | 1 | 2) =>
+								start[channel] + (end[channel] - start[channel]) * progress;
+							return [
+								blendFn(0),
+								blendFn(1),
+								blendFn(2),
+							];
+						},
 					};
-				return blendAtmosphereLightingFn(
-					sampleAtmosphereEnvironmentFn(
-						sampledHandoff.from,
-						sampledHandoff.fromTime,
-						position,
+				}
+				return readCelestialSampleFn(
+					blendAtmosphereLightingFn(
+						sampleAtmosphereEnvironmentFn(
+							sampledHandoff.from,
+							sampledHandoff.fromTime,
+							position,
+						),
+						targetSample,
+						progress,
 					),
-					targetSample,
-					sampledHandoff.progress,
 				);
 			};
 			const uniform =
@@ -350,17 +402,21 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					: sampledHandoff.sourceSampleFn === undefined &&
 						!isSpatialEnvironmentFn(sampledHandoff.from, sampledHandoff.fromTime) &&
 						!isSpatialEnvironmentFn(sampledHandoff.to, sampledHandoff.toTime);
-			current = sampleFn(0.5, 0.5);
+			const center = sampleFn(0.5, 0.5);
+			current = center.lighting;
 			if (uniform) {
 				// The immutable sample belongs to this exact visible time, including borrowed old samplers.
-				const illumination = current;
-				sampleFn = () => illumination;
+				const sample = {
+					lighting: current,
+					celestialLight: center.celestialLight,
+				};
+				sampleFn = () => sample;
 			}
 			yield* refreshBackgroundFx;
 			yield* refreshFieldsFx(uniform);
 			if (!uniform) {
 				const readSampleFn = sampleFn;
-				const samples = new Map<number, Map<number, AtmosphereLighting>>();
+				const samples = new Map<number, Map<number, captureAtmosphereLightingFn.Sample>>();
 				// One render may query the same receiver for its face and its shadow. Moving poses
 				// cannot accumulate samples across frames, and old samplers retain their own inputs.
 				clearSamplesFn = () => samples.clear();
@@ -493,24 +549,15 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					const mask = visual.shadowMask;
 					if (mask === undefined) continue;
 					const imageSize = (visual.artworkLayout?.size ?? visual.size) * scale;
-					const imageOffsetX = visual.primary.position.x * scale;
-					const imageOffsetY = visual.primary.position.y * scale;
+					const bounds = visual.alphaBounds;
 
 					casters.push({
 						key: mask,
 						ownerId: actor.instanceId,
 						x,
 						y,
-						imageX:
-							x +
-							(Math.SQRT1_2 * (imageOffsetX - imageSize) -
-								Math.SQRT2 * imageOffsetY) /
-								layout.cellSize,
-						imageY:
-							y +
-							(-Math.SQRT1_2 * (imageOffsetX + imageSize) -
-								Math.SQRT2 * imageOffsetY) /
-								layout.cellSize,
+						imageAnchorX: bounds === undefined ? 0.5 : (bounds.left + bounds.right) / 2,
+						imageAnchorY: bounds?.bottom ?? 1,
 						alpha: actor.opacity * visual.opacity,
 						size: imageSize,
 						primary: mask,
@@ -538,6 +585,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				y: (y * layout.cellSize - layout.y) / layout.height,
 			}));
 			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
+			const readSampleFn = sampleFn;
 			runSyncFn(
 				sourceIndex?.updateFx(sources, {
 					x: layout.x / layout.cellSize,
@@ -569,10 +617,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				)
 				.otherwise(() => undefined);
 			for (const { visual, x, y, ownerId, scale } of faces) {
-				const illumination = sampleFn(
+				const sample = readSampleFn(
 					(x * layout.cellSize - layout.x) / layout.width,
 					(y * layout.cellSize - layout.y) / layout.height,
 				);
+				const illumination = sample.lighting;
 				const local = {
 					red: 0,
 					green: 0,
@@ -671,6 +720,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							surface: packed,
 							lights: artworkSurface.sources,
 							settings: artworkSurface.settings,
+							celestialLight:
+								normal === undefined ? undefined : sample.celestialLight,
 							material: definition,
 							emissive,
 							ambientSaturation: illumination.saturation,
@@ -707,7 +758,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							handoff?.sourceSampleFn === undefined ? undefined : handoff.progress,
 						ground,
 						size: fieldSize,
-						sampleFn,
+						sampleFn: (x, y) => readSampleFn(x, y).lighting,
 						bodyKey,
 						policyKey: [
 							handoff?.from,
