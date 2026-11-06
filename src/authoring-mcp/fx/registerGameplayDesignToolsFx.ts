@@ -5,7 +5,8 @@ import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInpu
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionResultFn } from "~/authoring-mcp/fn/readAudioCollectionResultFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { Effect } from "effect";
@@ -148,12 +149,21 @@ const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(fun
 	project: ProjectPayloadSchema.Type,
 	input: z.output<typeof ItemDiagnosticsInputSchema>,
 ) {
-	if (input.revision !== undefined && input.revision !== project.revision)
-		return yield* Effect.fail(
-			new Error(
-				`Diagnostics revision changed: expected ${input.revision}, current ${project.revision}. Reread page 1.`,
-			),
-		);
+	const restart = {
+		name: "item_diagnostics",
+		arguments: {
+			itemUid: input.itemUid,
+			page: 1,
+			limit: input.limit,
+		},
+	};
+	const staleRevision = readStaleProjectReadResultFn(
+		input.revision,
+		project.revision,
+		restart,
+		`Diagnostics revision changed: expected ${input.revision}, current ${project.revision}.`,
+	);
+	if (staleRevision !== undefined) return staleRevision;
 	const report = readItemDiagnosticsFn({
 		config: project.config,
 		projectId: project.projectId,
@@ -164,10 +174,13 @@ const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(fun
 		return yield* Effect.fail(
 			new Error(`Item ${readSingleLineValueFn(input.itemUid)} does not exist.`),
 		);
-	if (input.snapshotId !== undefined && input.snapshotId !== report.snapshotId)
-		return yield* Effect.fail(
-			new Error("Diagnostics configuration snapshot changed. Reread page 1."),
-		);
+	const staleSnapshot = readStaleProjectReadResultFn(
+		input.snapshotId,
+		report.snapshotId,
+		restart,
+		"Diagnostics configuration snapshot changed.",
+	);
+	if (staleSnapshot !== undefined) return staleSnapshot;
 	const continuation =
 		input.page * input.limit < report.findings.length
 			? {
@@ -185,7 +198,7 @@ const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(fun
 	const text =
 		continuation === undefined
 			? reportText
-			: `${reportText}\nContinue: ${continuation.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(continuation.arguments))})\n`;
+			: `${reportText}\nContinue: ${formatMcpToolCallFn(continuation)}\n`;
 	if (new TextEncoder().encode(text).byteLength > 32 * 1024)
 		return yield* Effect.fail(
 			new Error(
@@ -355,7 +368,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-blocking Item authoring advisories as text, with exact sources, remedies and accepted revision. If another page exists, use Continue or structuredContent.continue to read it from the same snapshot. No Runtime or full Item dump. An empty report is not a gameplay safety proof.",
+				"Read non-blocking Item authoring advisories as text, with exact sources, remedies and accepted revision. Use structuredContent.continue for the next page and structuredContent.restart on STALE_PROJECT_SNAPSHOT. No Runtime or full Item dump. An empty report is not a gameplay safety proof.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDiagnosticsInputSchema),
 		},
 		async (input) =>

@@ -3,20 +3,21 @@ import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 
 /** A read can only continue on the publication from which its call was built. */
 export const readStaleProjectReadResultFn = (
-	token: string | undefined,
-	currentToken: string | undefined,
+	expected: string | number | undefined,
+	current: string | number | undefined,
 	restart: {
 		readonly name: string;
 		readonly arguments: Record<string, unknown>;
 	},
+	message = "Project publication changed. Run discovery again.",
 ): CallToolResult | undefined => {
-	if (token === undefined || token === currentToken) return undefined;
+	if (expected === undefined || expected === current) return undefined;
 	return {
 		isError: true,
 		content: [
 			{
 				type: "text",
-				text: `Project publication changed. Run discovery again.\nRestart: ${formatMcpToolCallFn(restart)}`,
+				text: `${message}\nRestart: ${formatMcpToolCallFn(restart)}`,
 			},
 		],
 		structuredContent: {

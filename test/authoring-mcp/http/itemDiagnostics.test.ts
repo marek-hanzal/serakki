@@ -154,8 +154,6 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 		}),
 	});
 	expect(edit.isError).not.toBe(true);
-	const stale = await client.callTool(request);
-	expect(stale.isError).toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (saved === null) throw new Error("Missing saved project");
 	const refreshed = readItemDiagnosticsFn({
@@ -166,35 +164,62 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	});
 	if (refreshed === undefined) throw new Error("Missing refreshed report");
 	expect(refreshed.findings).toEqual([]);
-	const result = await client.callTool({
-		name: "item_diagnostics",
-		arguments: {
-			itemUid: "forge",
-		},
-	});
-	expect(result.content).toEqual([
+	for (const staleRequest of [
+		request,
 		{
-			type: "text",
-			text: formatItemDiagnosticsTextFn(
-				refreshed,
+			...request,
+			arguments: {
+				...request.arguments,
+				revision: saved.revision,
+			},
+		},
+	]) {
+		const stale = await client.callTool(staleRequest);
+		expect(stale.isError).toBe(true);
+		if (
+			!isMatching(
 				{
-					page: 1,
-					limit: 10,
+					code: "STALE_PROJECT_SNAPSHOT",
+					restart: {
+						name: "item_diagnostics",
+						arguments: P.record(P.string, P.unknown),
+					},
 				},
-				"segments",
-			),
-		},
-	]);
-	expect(result.structuredContent).toBeUndefined();
-	const wrongSnapshot = await client.callTool({
-		name: "item_diagnostics",
-		arguments: {
+				stale.structuredContent,
+			)
+		)
+			throw new Error("Missing structured Diagnostics restart.");
+		const { restart } = stale.structuredContent;
+		expect(restart.arguments).toEqual({
 			itemUid: "forge",
-			revision: saved.revision,
-			snapshotId: report.snapshotId,
-		},
-	});
-	expect(wrongSnapshot.isError).toBe(true);
+			page: 1,
+			limit: 1,
+		});
+		expect(stale.content).toEqual([
+			{
+				type: "text",
+				text: expect.stringContaining(
+					`\nRestart: item_diagnostics(${JSON.stringify(restart.arguments)})`,
+				),
+			},
+		]);
+		const result = await client.callTool(restart);
+		expect(result.isError).not.toBe(true);
+		expect(result.content).toEqual([
+			{
+				type: "text",
+				text: formatItemDiagnosticsTextFn(
+					refreshed,
+					{
+						page: 1,
+						limit: 1,
+					},
+					"segments",
+				),
+			},
+		]);
+		expect(result.structuredContent).toBeUndefined();
+	}
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		saved.revision,
 	);
