@@ -195,7 +195,7 @@ describe("pinned knowledge discovery and reads", () => {
 				},
 			]),
 		);
-		const text = await Effect.runPromise(
+		const { text } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
 					[
@@ -221,7 +221,7 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(recipe).toContain("## gameplay — lines 3–16 of 20");
 		expect(recipe).toContain("10 | const destination");
 		expect(recipe).toContain("16 | **Pitfall:");
-		const aliases = await Effect.runPromise(
+		const { text: aliases } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn([
 					"bag",
@@ -231,7 +231,7 @@ describe("pinned knowledge discovery and reads", () => {
 		);
 		expect(aliases).toContain("Portable containers");
 		expect(aliases).toContain("Motion");
-		const typo = await Effect.runPromise(
+		const { text: typo } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn([
 					"contaners",
@@ -239,7 +239,7 @@ describe("pinned knowledge discovery and reads", () => {
 			),
 		);
 		expect(typo).toContain("Portable containers");
-		const task = await Effect.runPromise(
+		const { text: task } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
 					[
@@ -276,7 +276,7 @@ describe("pinned knowledge discovery and reads", () => {
 				),
 			),
 		);
-		const text = await Effect.runPromise(
+		const { text, reads } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
 					[
@@ -290,5 +290,10 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(text).toMatch(/[1-9]\d* omitted by result\/8 KiB limits/);
 		expect(text.match(/## gameplay/g)?.length).toBeLessThan(12);
 		expect(text).toContain('Read: knowledge({"excerpts":');
+		expect(reads.map(({ arguments: args }) => args)).toEqual(
+			[
+				...text.matchAll(/^Read: knowledge\((.+)\)$/gm),
+			].map(([, args]) => JSON.parse(args)),
+		);
 	});
 });

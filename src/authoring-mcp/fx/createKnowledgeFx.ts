@@ -219,11 +219,11 @@ const readPreviewFn = (body: string): string => {
 };
 
 /** Each query keeps its own relevance order; round-robin avoids starving another query. */
-const readSearchTextFn = (
+const readSearchResultFn = (
 	ranked: readonly (readonly Section[])[],
 	queries: readonly string[],
 	limit: number,
-): string => {
+): createKnowledgeFx.SearchResult => {
 	const matched = new Map<Section, number[]>();
 	for (const [queryIndex, sections] of ranked.entries())
 		for (const section of sections) {
@@ -244,33 +244,48 @@ const readSearchTextFn = (
 	const queryText = queries
 		.map((query, index) => `${index + 1}. ${JSON.stringify(query)}`)
 		.join("\n");
-	const blocks: string[] = [];
+	const hits: Array<{
+		text: string;
+		read: createKnowledgeFx.SearchResult["reads"][number];
+	}> = [];
 	for (const section of selected) {
 		const { topic, startLine, endLine } = section;
-		const args = JSON.stringify({
-			excerpts: [
-				{
-					topic,
-					startLine,
-					endLine,
-				},
-			],
-		});
-		const block = `## ${topic} — ${section.path.join(" > ")}\nRead: knowledge(${args})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
+		const read = {
+			name: "knowledge",
+			arguments: {
+				excerpts: [
+					{
+						topic,
+						startLine,
+						endLine,
+					},
+				],
+			},
+		} satisfies createKnowledgeFx.SearchResult["reads"][number];
+		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
-			Buffer.byteLength(`${queryText}\n\n${blocks.join("\n\n")}\n\n${block}`, "utf8") >
+			Buffer.byteLength(
+				`${queryText}\n\n${hits.map((hit) => hit.text).join("\n\n")}\n\n${text}`,
+				"utf8",
+			) >
 			searchByteLimit - 512
 		)
 			break;
-		blocks.push(block);
+		hits.push({
+			text,
+			read,
+		});
 	}
-	return [
-		`Knowledge search: ${matched.size} matching sections; showing ${blocks.length}. ${matched.size - blocks.length} omitted by result/8 KiB limits.`,
-		queryText,
-		...blocks,
-		"Use the Read call for the matched section. For a complete topic, use knowledge({ topic }). Addresses belong to this running handbook build.",
-	].join("\n\n");
+	return {
+		text: [
+			`Knowledge search: ${matched.size} matching sections; showing ${hits.length}. ${matched.size - hits.length} omitted by result/8 KiB limits.`,
+			queryText,
+			...hits.map((hit) => hit.text),
+			"Use the Read call for the matched section. For a complete topic, use knowledge({ topic }). Addresses belong to this running handbook build.",
+		].join("\n\n"),
+		reads: hits.map((hit) => hit.read),
+	};
 };
 
 /** One pinned handbook corpus owns both fuzzy discovery and exact line reads. */
@@ -366,7 +381,7 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 								]),
 							).values(),
 						];
-						return readSearchTextFn(
+						return readSearchResultFn(
 							queries.map((query) => searchSectionsFn(query)),
 							queries,
 							input.limit,
@@ -385,6 +400,15 @@ export namespace createKnowledgeFx {
 	}
 	export interface Result {
 		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<string, Error>;
-		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<string>;
+		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<SearchResult>;
+	}
+	export interface SearchResult {
+		readonly text: string;
+		readonly reads: ReadonlyArray<{
+			readonly name: "knowledge";
+			readonly arguments: {
+				readonly excerpts: NonNullable<KnowledgeInputSchema.Type["excerpts"]>;
+			};
+		}>;
 	}
 }

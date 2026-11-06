@@ -6,7 +6,7 @@ Choose a complete topic from the generated index below. `authoring` and `gamepla
 
 ## Find and fetch only what you need
 
-`knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` searches all topics using independent alternative queries. It returns heading paths, exact section excerpt calls, inclusive section line bounds, matched query numbers and short source previews. Results interleave by query rank without duplicate sections. Search ranks shared query terms across headings, Hint terms and content; every word need not match. Lexical matching does not translate queries. Up to six queries and twelve results fit one discovery request; its 8 KiB response reports omitted matches.
+`knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` searches all topics using independent alternative queries. It returns heading paths, exact section excerpt calls, inclusive section line bounds, matched query numbers and short source previews. Results interleave by query rank without duplicate sections. Search ranks shared query terms across headings, Hint terms and content; every word need not match. Lexical matching does not translate queries. Pass an entry from `structuredContent.reads` directly to `callTool` for the corresponding result. Each request accepts up to six queries and returns up to twelve results. The text is capped at 8 KiB and reports omitted matches.
 
 Use the returned `Read` call for the complete matched section. To read its whole topic, pass the topic ID to `knowledge`.
 

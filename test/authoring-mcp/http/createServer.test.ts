@@ -12,6 +12,60 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
+it("opens an exact handbook excerpt from the selected structured search result", async () => {
+	const { ownership, port } = await createMcpHarness();
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const search = await client.callTool({
+		name: "knowledge_search",
+		arguments: {
+			queries: [
+				"graph_connections cursor",
+				"note_collection",
+			],
+			limit: 2,
+		},
+	});
+	expect(search.isError).not.toBe(true);
+	const text = search.content[0];
+	const structured = search.structuredContent;
+	if (
+		text?.type !== "text" ||
+		!isMatching(
+			{
+				reads: P.array({
+					name: "knowledge",
+					arguments: {
+						excerpts: P.array({
+							topic: P.string,
+							startLine: P.number,
+							endLine: P.number,
+						}),
+					},
+				}),
+			},
+			structured,
+		)
+	)
+		throw new Error("Missing structured handbook search results.");
+	expect(structured.reads).toHaveLength(2);
+	expect(structured.reads.map(({ arguments: args }) => args)).toEqual(
+		[
+			...text.text.matchAll(/^Read: knowledge\((.+)\)$/gm),
+		].map(([, args]) => JSON.parse(args)),
+	);
+	const read = structured.reads[1];
+	const [range] = read.arguments.excerpts;
+	const result = await client.callTool(read);
+	expect(result.isError).not.toBe(true);
+	expect(result.content[0]).toMatchObject({
+		type: "text",
+		text: expect.stringContaining(
+			`## ${range.topic} — lines ${range.startLine}–${range.endLine} of `,
+		),
+	});
+});
+
 it("serves the active project for writes and clears only the matching context", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const { config, resources } = studioTestPayload;

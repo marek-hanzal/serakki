@@ -1150,12 +1150,27 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Returns direct section excerpt calls, heading paths, exact line bounds and previews. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
+										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Use Read or structuredContent.reads for exact excerpts in result order. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										KnowledgeSearchInputSchema,
 									),
 								},
-								async (input) => runToolFn(knowledge.searchFx(input)),
+								async (input) =>
+									runToolFn(
+										knowledge.searchFx(input).pipe(
+											Effect.map(({ text, reads }) => ({
+												content: [
+													{
+														type: "text" as const,
+														text,
+													},
+												],
+												structuredContent: {
+													reads,
+												},
+											})),
+										),
+									),
 							);
 							server.registerTool(
 								"schema",

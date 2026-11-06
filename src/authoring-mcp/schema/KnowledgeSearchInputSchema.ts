@@ -16,7 +16,7 @@ export const KnowledgeSearchInputSchema = z
 			.max(12)
 			.default(6)
 			.describe(
-				"Maximum distinct sections to show. Discovery output is capped at 8 KiB and reports omitted matches.",
+				"Maximum distinct sections to show. Discovery text is capped at 8 KiB and reports omitted matches.",
 			),
 	})
 	.strict()
