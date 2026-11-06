@@ -1,4 +1,6 @@
-import { isMatching, P } from "ts-pattern";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
+import { isMatching, match, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
@@ -232,6 +234,49 @@ const errorTextFn = (cause: unknown) => {
 	return String(cause);
 };
 
+const readToolFailureResultFn = (cause: unknown): CallToolResult => {
+	const details = match(cause)
+		.with(P.instanceOf(McpReadSuggestionError), ({ message, reads }) => ({
+			text: `Studio operation failed: ${message}`,
+			structuredContent: {
+				reads,
+			},
+		}))
+		.with(P.instanceOf(McpJsonInputError), ({ message, details }) => ({
+			text: message,
+			structuredContent: details,
+		}))
+		.with(
+			P.instanceOf(ProjectRepositoryError).and({
+				reason: "snapshot-conflict",
+			}),
+			({ message }) => ({
+				text: message,
+				structuredContent: {
+					code: "STALE_PROJECT_SNAPSHOT",
+				},
+			}),
+		)
+		.otherwise((cause) => ({
+			text: `Studio operation failed: ${errorTextFn(cause)}`,
+			structuredContent: undefined,
+		}));
+	return {
+		isError: true,
+		content: [
+			{
+				type: "text",
+				text: details.text,
+			},
+		],
+		...(details.structuredContent === undefined
+			? {}
+			: {
+					structuredContent: details.structuredContent,
+				}),
+	};
+};
+
 const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, token: string) => {
 	const avatarResourceUids = Object.entries(project.config.resources)
 		.filter(([role]) => role.startsWith("avatar-"))
@@ -270,20 +315,27 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	);
 	const suggestions = searchFn(items, itemUid)
 		.slice(0, 3)
-		.map(({ title, uid }) => {
-			const args = escapeJsonLineSeparatorsFn(
-				JSON.stringify({
+		.map(({ title, uid }) => ({
+			title,
+			read: {
+				name: "item_read",
+				arguments: {
 					itemUid: uid,
 					format,
-				}),
-			);
-			return `- ${escapeJsonLineSeparatorsFn(JSON.stringify(title))} — item_read(${args})`;
-		});
-	const hint = suggestions.length === 0 ? "" : `\nDid you mean:\n${suggestions.join("\n")}`;
+				},
+			},
+		}));
+	const message = `Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.`;
+	if (suggestions.length === 0) return yield* Effect.fail(new Error(message));
+	const hint = suggestions.map(
+		({ title, read }) =>
+			`- ${escapeJsonLineSeparatorsFn(JSON.stringify(title))} — ${formatMcpToolCallFn(read)}`,
+	);
 	return yield* Effect.fail(
-		new Error(
-			`Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.${hint}`,
-		),
+		new McpReadSuggestionError({
+			message: `${message}\nDid you mean:\n${hint.join("\n")}`,
+			reads: suggestions.map(({ read }) => read),
+		}),
 	);
 });
 
@@ -786,42 +838,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										: result;
 								} catch (cause) {
 									if (signal?.aborted) throw cause;
-									if (cause instanceof McpJsonInputError)
-										return {
-											isError: true,
-											structuredContent: cause.details,
-											content: [
-												{
-													type: "text" as const,
-													text: cause.message,
-												},
-											],
-										};
-									if (
-										cause instanceof ProjectRepositoryError &&
-										cause.reason === "snapshot-conflict"
-									)
-										return {
-											isError: true,
-											structuredContent: {
-												code: "STALE_PROJECT_SNAPSHOT",
-											},
-											content: [
-												{
-													type: "text" as const,
-													text: cause.message,
-												},
-											],
-										};
-									return {
-										isError: true,
-										content: [
-											{
-												type: "text" as const,
-												text: `Studio operation failed: ${errorTextFn(cause)}`,
-											},
-										],
-									};
+									return readToolFailureResultFn(cause);
 								}
 							};
 							const server = new McpServer(
@@ -1192,11 +1209,30 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls in text and structuredContent.reads. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 								},
-								async (input) => runToolFn(knowledge.readFx(input)),
+								async (input) =>
+									runToolFn(
+										knowledge.readFx(input).pipe(
+											Effect.map(({ text, reads }) =>
+												reads.length === 0
+													? text
+													: {
+															content: [
+																{
+																	type: "text" as const,
+																	text,
+																},
+															],
+															structuredContent: {
+																reads,
+															},
+														},
+											),
+										),
+									),
 							);
 							server.registerTool(
 								"knowledge_search",

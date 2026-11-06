@@ -158,12 +158,24 @@ describe("Studio MCP project notes", () => {
 		expect(text).toContain(link);
 		const noteId = /^  Note ID: (.+)$/m.exec(text)?.[1];
 		if (noteId === undefined) throw new Error("Missing Note ID on the last page.");
-		const detail = await client.callTool({
-			name: "note_detail",
-			arguments: {
-				noteId,
-			},
-		});
+		if (
+			!isMatching(
+				{
+					reads: [
+						{
+							name: "note_detail",
+							arguments: {
+								noteId,
+								format: "text",
+							},
+						},
+					],
+				},
+				secondNavigation,
+			)
+		)
+			throw new Error("Missing the last page's Note detail call.");
+		const detail = await client.callTool(secondNavigation.reads[0]);
 		expect(detail.isError).not.toBe(true);
 		expect(readTextFn(detail)).toContain(header);
 		expect(readTextFn(detail)).toContain(link);

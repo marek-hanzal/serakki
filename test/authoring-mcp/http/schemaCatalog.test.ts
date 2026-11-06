@@ -1,3 +1,4 @@
+import { isMatching } from "ts-pattern";
 import type { Client } from "@modelcontextprotocol/client";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -95,14 +96,38 @@ it("keeps one catalog across HTTP requests while a new listener captures its own
 			id: "catalog.Leef",
 		},
 	});
+	const navigation = missing.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: [
+					{
+						name: "schema",
+						arguments: {
+							id: "catalog.Leaf",
+							format: "json",
+						},
+					},
+				],
+			},
+			navigation,
+		)
+	)
+		throw new Error("Missing the pinned schema suggestion.");
 	expect(missing).toMatchObject({
 		isError: true,
 		content: [
 			{
 				type: "text",
-				text: 'Studio operation failed: Schema "catalog.Leef" is not registered. Did you mean "catalog.Leaf"?',
+				text: 'Studio operation failed: Schema "catalog.Leef" is not registered.\nDid you mean:\n- schema({"id":"catalog.Leaf","format":"json"})',
 			},
 		],
+	});
+	const suggested = await firstClient.callTool(navigation.reads[0]);
+	expect(suggested.isError).not.toBe(true);
+	expect(suggested.content[0]).toMatchObject({
+		type: "text",
+		text: expect.stringContaining('"minLength":3'),
 	});
 	expect((await readFn(firstClient, 2)).properties.value.minLength).toBe(3);
 	expect((await readFn(secondClient, 1)).properties.value.minimum).toBe(10);

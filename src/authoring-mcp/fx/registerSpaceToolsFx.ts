@@ -1,3 +1,4 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
@@ -112,32 +113,33 @@ const readCollectionResultFn = (
 		})),
 	})(input.query ?? "");
 	const entries = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const navigation = readCollectionPageCallsFn(
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"space_collection",
 		input,
 		Math.ceil(matches.length / input.limit),
 	);
 	const { previous, continue: next } = navigation;
+	const rows = entries.map((space) => ({
+		space,
+		read: {
+			name: "space_read",
+			arguments: {
+				spaceUid: space.uid,
+				format: "text",
+			},
+		},
+	}));
 	const text = [
 		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
 		`Token: ${project.token}`,
 		`Spaces: ${spaces.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-		...entries.map(
-			(space) =>
-				`- ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}] | ${space.width} × ${space.height} | usable: ${space.width * space.height - space.mask.length} | items: ${space.board.length}`,
+		...rows.map(
+			({ space, read }) =>
+				`- ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}] | ${space.width} × ${space.height} | usable: ${space.width * space.height - space.mask.length} | items: ${space.board.length}\n  Read: ${formatMcpToolCallFn(read)}`,
 		),
-		...(previous !== undefined
-			? [
-					`Previous page: ${previous.arguments.page}`,
-				]
-			: []),
-		...(next !== undefined
-			? [
-					`Next page: ${next.arguments.page}`,
-				]
-			: []),
+		...pageLines,
 	].join("\n");
-	if (previous === undefined && next === undefined) return text;
+	if (rows.length === 0 && previous === undefined && next === undefined) return text;
 	return {
 		content: [
 			{
@@ -145,7 +147,14 @@ const readCollectionResultFn = (
 				text,
 			},
 		],
-		structuredContent: navigation,
+		structuredContent: {
+			...navigation,
+			...(rows.length === 0
+				? {}
+				: {
+						reads: rows.map(({ read }) => read),
+					}),
+		},
 	};
 };
 
@@ -307,7 +316,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find Space UIDs, titles, dimensions, playable-cell counts, placement counts and a project token. Pass structuredContent.previous or structuredContent.continue directly to callTool. Cells/blockers: space_read (format text); complete JSON: space_read (format json).",
+				"Find Space UIDs, titles, dimensions, playable-cell counts, placement counts and a project token. Pass structuredContent.reads entries or previous/continue directly to callTool. Cells/blockers: space_read (format text); complete JSON: space_read (format json).",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceCollectionInputSchema),
 		},
 		async (input) =>

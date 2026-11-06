@@ -1,3 +1,4 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
@@ -14,8 +15,122 @@ import { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
 import { GraphTraverseQuerySchema } from "~/graph/schema/GraphTraverseQuerySchema";
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
+import { match, P } from "ts-pattern";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
+import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
+
+type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
+
+const readGraphCallsFn = (
+	query: GraphDiscoveryQuerySchema.Type,
+	{ revision, snapshotId, nextCursor }: GraphPage,
+	operationId: string | undefined,
+	nodeId?: string,
+) => {
+	const { kind, ...input } = query;
+	const pins = {
+		revision,
+		snapshotId,
+	};
+	const continueName = match(kind)
+		.with(P.union("audit", "connections", "operations"), (kind) => `graph_${kind}` as const)
+		.otherwise(() => undefined);
+	const continuation =
+		nextCursor === undefined || continueName === undefined
+			? undefined
+			: {
+					name: continueName,
+					arguments: {
+						...input,
+						...pins,
+						cursor: nextCursor,
+					},
+				};
+	const read = match({
+		kind,
+		operationId,
+		nodeId,
+	})
+		.with(
+			{
+				operationId: P.string,
+			},
+			({ operationId }) => ({
+				name: "graph_operations_json",
+				arguments: {
+					...pins,
+					operationIds: [
+						operationId,
+					],
+				} satisfies GraphOperationReadSchema.Type,
+			}),
+		)
+		.with(
+			{
+				kind: "search",
+				nodeId: P.string,
+			},
+			({ nodeId }) => ({
+				name: "graph_connections",
+				arguments: {
+					...pins,
+					from: nodeId,
+				},
+			}),
+		)
+		.otherwise(() => undefined);
+	return {
+		...(read === undefined
+			? {}
+			: {
+					read,
+				}),
+		...(continuation === undefined
+			? {}
+			: {
+					continue: continuation,
+				}),
+	};
+};
+
+const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphDiscoveryResult) => {
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result,
+		query,
+	});
+	const calls = readGraphCallsFn(
+		query,
+		result,
+		result.aggregation === undefined ? result.operations[0]?.id : undefined,
+		result.nodes[0]?.id,
+	);
+	if (calls.read === undefined && calls.continue === undefined) return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text: [
+					text,
+					...(calls.read === undefined
+						? []
+						: [
+								`Read: ${formatMcpToolCallFn(calls.read)}`,
+							]),
+					...(calls.continue === undefined
+						? []
+						: [
+								`Continue: ${formatMcpToolCallFn(calls.continue)}`,
+							]),
+				].join("\n"),
+			},
+		],
+		structuredContent: calls,
+	};
+};
 
 /** MCP exposes compact discovery and selective hydration over one graph capability. */
 // Schema preparation must not split the previously synchronous registration segment.
@@ -75,7 +190,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_audit",
 		{
 			description:
-				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Continue with unchanged audit/mode/itemUids, cursor and returned revision/snapshotId. Definitions: graph_schema_json pointer /semantics/audit.",
+				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -87,13 +202,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						}),
-					),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -102,7 +211,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools.",
+				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.read for direct connections from the first match.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphSearchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -114,13 +223,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						}),
-					),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -141,34 +244,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => {
-						const text = readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						});
-						if (result.nextCursor === undefined) return text;
-						const continuation = {
-							name: "graph_connections",
-							arguments: {
-								...input,
-								cursor: result.nextCursor,
-								revision: result.revision,
-								snapshotId: result.snapshotId,
-							},
-						};
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text: `${text}\nContinue: ${continuation.name}(${JSON.stringify(continuation.arguments)})`,
-								},
-							],
-							structuredContent: {
-								continue: continuation,
-							},
-						};
-					}),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -177,7 +253,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
+				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -189,36 +265,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => {
-						const text = readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						});
-						const first = result.operations[0];
-						if (result.aggregation !== undefined || first === undefined) return text;
-						const read = {
-							name: "graph_operations_json",
-							arguments: {
-								operationIds: [
-									first.id,
-								],
-								revision: result.revision,
-								snapshotId: result.snapshotId,
-							} satisfies GraphOperationReadSchema.Type,
-						};
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text: `${text}\nRead: ${read.name}(${JSON.stringify(read.arguments)})`,
-								},
-							],
-							structuredContent: {
-								read,
-							},
-						};
-					}),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -239,13 +286,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						}),
-					),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -266,13 +307,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						}),
-					),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -293,13 +328,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
-							type: "single",
-							result: result,
-							query: query,
-						}),
-					),
+					Effect.map((result) => readGraphResultFn(query, result)),
 				),
 			);
 		},
@@ -308,7 +337,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. structuredContent.queries carries available follow-up calls by query ID. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -316,13 +345,76 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.batchFx(input)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
+					Effect.map((result) => {
+						const text = readGraphDiscoveryTextFn({
 							type: "batch",
-							result: result,
+							result,
 							queries: input.queries,
-						}),
-					),
+						});
+						const requests = new Map(
+							input.queries.map(({ id, query }) => [
+								id,
+								query,
+							]),
+						);
+						const queries = result.queries.flatMap((entry) => {
+							if (entry.error !== undefined) return [];
+							const parsed = GraphDiscoveryQuerySchema.safeParse(
+								requests.get(entry.id),
+							);
+							if (!parsed.success) return [];
+							const calls = readGraphCallsFn(
+								parsed.data,
+								{
+									revision: result.revision,
+									snapshotId: result.snapshotId,
+									nextCursor: entry.nextCursor,
+								},
+								entry.aggregation === undefined ? entry.operationIds[0] : undefined,
+								entry.nodeIds[0],
+							);
+							return calls.read === undefined && calls.continue === undefined
+								? []
+								: [
+										{
+											id: entry.id,
+											...calls,
+										},
+									];
+						});
+						if (queries.length === 0) return text;
+						const navigation = queries.flatMap(
+							({ id, read, continue: continuation }) => {
+								const label = escapeJsonLineSeparatorsFn(JSON.stringify(id));
+								return [
+									...(read === undefined
+										? []
+										: [
+												`Read [${label}]: ${formatMcpToolCallFn(read)}`,
+											]),
+									...(continuation === undefined
+										? []
+										: [
+												`Continue [${label}]: ${formatMcpToolCallFn(continuation)}`,
+											]),
+								];
+							},
+						);
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text: [
+										text,
+										...navigation,
+									].join("\n"),
+								},
+							],
+							structuredContent: {
+								queries,
+							},
+						};
+					}),
 				),
 			),
 	);

@@ -16,6 +16,40 @@ it("opens an exact handbook excerpt from the selected structured search result",
 	const { ownership, port } = await createMcpHarness();
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
+	const overview = await client.callTool({
+		name: "knowledge",
+		arguments: {},
+	});
+	const index = overview.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: "knowledge",
+					arguments: {
+						topic: P.string,
+					},
+				}),
+			},
+			index,
+		)
+	)
+		throw new Error("Missing structured handbook index.");
+	const authoring = index.reads.find(({ arguments: args }) => args.topic === "authoring");
+	if (authoring === undefined) throw new Error("Missing authoring topic link.");
+	const opened = await client.callTool(authoring);
+	expect(opened.isError).not.toBe(true);
+	expect(opened.structuredContent).toMatchObject({
+		reads: expect.arrayContaining([
+			{
+				name: "knowledge",
+				arguments: {
+					topic: "authoring-items",
+				},
+			},
+		]),
+	});
+
 	const search = await client.callTool({
 		name: "knowledge_search",
 		arguments: {

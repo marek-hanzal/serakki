@@ -91,6 +91,37 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		description,
 	});
 
+	const missing = await client.callTool({
+		name: "item_read",
+		arguments: {
+			itemUid: "watre",
+			format: "json",
+		},
+	});
+	expect(missing.isError).toBe(true);
+	const suggestions = missing.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: "item_read",
+					arguments: {
+						itemUid: P.string,
+						format: "json",
+					},
+				}),
+			},
+			suggestions,
+		)
+	)
+		throw new Error("Missing exact Item suggestions.");
+	expect(suggestions.reads[0]).toEqual(water);
+	expect(toolJsonFn(await client.callTool(suggestions.reads[0]))).toMatchObject({
+		item: {
+			uid: "water",
+		},
+	});
+
 	const overview = await client.callTool({
 		name: "item_read",
 		arguments: {

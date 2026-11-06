@@ -81,16 +81,27 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			title: "Peer",
 		},
 	]);
-	const selected = indexDocument.value.find(({ title }) => title === "Energy");
-	if (selected === undefined) throw new Error("Missing Energy Counter.");
-	const read = await client.callTool({
-		name: indexCall.name,
-		arguments: {
-			itemUid: indexCall.arguments.itemUid,
-			section: indexCall.arguments.section,
-			uid: selected.uid,
-		},
-	});
+	const navigation = discovery.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: "item_section_read",
+					arguments: {
+						itemUid: "forge",
+						section: "counters",
+						uid: P.string,
+					},
+				}),
+			},
+			navigation,
+		)
+	)
+		throw new Error("Missing Counter definition calls.");
+	expect(navigation.reads.map(({ arguments: args }) => args.uid)).toEqual(
+		indexDocument.value.map(({ uid }) => uid),
+	);
+	const read = await client.callTool(navigation.reads[0]);
 	expect(documentFn(read)).toEqual({
 		itemUid: "forge",
 		token: beforeToken,

@@ -1,3 +1,5 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";
 import { evaluate, parse } from "@swaggerexpert/json-pointer";
 import { Effect } from "effect";
@@ -331,12 +333,19 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 						`resolveDepth must be an integer from 0 to ${schemaDetailResolveDepthLimit}. Read remaining $refs separately.`,
 					);
 				if (!Object.hasOwn(schemas, id)) {
-					const suggestions = suggestSchemaIdsFn(schemas, id);
-					const hint =
-						suggestions.length === 0
-							? ""
-							: ` Did you mean ${suggestions.map((suggestion) => JSON.stringify(suggestion)).join(", ")}?`;
-					throw new Error(`Schema ${JSON.stringify(id)} is not registered.${hint}`);
+					const message = `Schema ${JSON.stringify(id)} is not registered.`;
+					const reads = suggestSchemaIdsFn(schemas, id).map((id) => ({
+						name: "schema",
+						arguments: {
+							id,
+							format,
+						},
+					}));
+					if (reads.length === 0) throw new Error(message);
+					throw new McpReadSuggestionError({
+						message: `${message}\nDid you mean:\n${reads.map((read) => `- ${formatMcpToolCallFn(read)}`).join("\n")}`,
+						reads,
+					});
 				}
 				const selected = evaluate(schemas[id], pointer, {
 					trace: false,

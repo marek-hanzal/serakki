@@ -1,3 +1,5 @@
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
@@ -17,8 +19,9 @@ type NodeLabelFn = (id: string) => string;
 
 // Ordinary identities copy directly; unusual delimiters or controls use a lossless JSON string literal.
 const identityFn = (id: string): string =>
-	/^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : JSON.stringify(id);
-const titleFn = (title: string): string => JSON.stringify(title).slice(1, -1);
+	/^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : escapeJsonLineSeparatorsFn(JSON.stringify(id));
+const titleFn = (title: string): string =>
+	escapeJsonLineSeparatorsFn(JSON.stringify(title)).slice(1, -1);
 const nodeLabelFn = (nodes: ReadonlyMap<string, GraphDiscoveryNode>, id: string): string => {
 	const node = nodes.get(id);
 	return `${titleFn(node?.title ?? id)} [${identityFn(id)}]${node?.missing ? " (missing)" : ""}`;
@@ -609,7 +612,7 @@ export const readGraphDiscoveryTextFn = (input: readGraphDiscoveryTextFn.Input):
 				: [
 						`Error: ${query.error.reason}\n${query.error.message
 							.split("\n")
-							.map((line) => `  ${line}`)
+							.map((line) => `  ${readSingleLineValueFn(line)}`)
 							.join("\n")}`,
 					]),
 			body,

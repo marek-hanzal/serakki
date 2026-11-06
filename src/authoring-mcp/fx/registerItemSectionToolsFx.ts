@@ -75,7 +75,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
+				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Pass structuredContent.reads entries to callTool to open exact definitions. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>
@@ -92,17 +92,38 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 						);
 					if (item === undefined) return yield* failFx("Item does not exist.");
 					const value = readItemSectionFn(item, input.section);
-					if (input.view === "index")
-						return JSON.stringify({
+					if (input.view === "index") {
+						const index = Array.isArray(value)
+							? value.map(({ uid, title }) => ({
+									uid,
+									title,
+								}))
+							: [];
+						const text = JSON.stringify({
 							...input,
 							token: project.token,
-							value: Array.isArray(value)
-								? value.map(({ uid, title }) => ({
-										uid,
-										title,
-									}))
-								: [],
+							value: index,
 						});
+						if (index.length === 0) return text;
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text,
+								},
+							],
+							structuredContent: {
+								reads: index.map(({ uid }) => ({
+									name: "item_section_read",
+									arguments: {
+										itemUid: input.itemUid,
+										section: input.section,
+										uid,
+									},
+								})),
+							},
+						};
+					}
 					if (input.uid !== undefined) {
 						if (!Array.isArray(value))
 							return yield* failFx(

@@ -1,9 +1,9 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import type { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
@@ -24,7 +24,11 @@ export const readArtworkCollectionResultFn = (
 	})(input.query ?? "");
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageArtwork = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const navigation = readCollectionPageCallsFn("artwork_collection", input, totalPages);
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"artwork_collection",
+		input,
+		totalPages,
+	);
 	const { previous, continue: next } = navigation;
 	const renderedArtwork = pageArtwork
 		.map(
@@ -54,22 +58,13 @@ export const readArtworkCollectionResultFn = (
 		`Returned artwork: ${pageArtwork.length}`,
 		`Has previous page: ${previous !== undefined}`,
 		`Has next page: ${next !== undefined}`,
-		...(previous !== undefined
-			? [
-					`Previous page: ${previous.arguments.page}`,
-				]
-			: []),
-		...(next !== undefined
-			? [
-					`Next page: ${next.arguments.page}`,
-				]
-			: []),
+		...pageLines,
 		"",
 		"Artwork:",
 		renderedArtwork || "- none",
 		...(hasPreview
 			? [
-					`Preview: ${preview.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(preview.arguments))})`,
+					`Preview: ${formatMcpToolCallFn(preview)}`,
 				]
 			: []),
 		`Token: ${project.token}`,

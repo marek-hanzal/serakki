@@ -1,7 +1,7 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { Effect } from "effect";
@@ -183,36 +183,41 @@ const readNoteCollectionResultFn = (
 				})(query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const navigation = readCollectionPageCallsFn("note_collection", input, totalPages);
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"note_collection",
+		input,
+		totalPages,
+	);
 	const { previous, continue: continuation } = navigation;
+	const rows = pageNotes.map((note) => ({
+		note,
+		read: {
+			name: "note_detail",
+			arguments: {
+				noteId: note.noteId,
+				format: "text",
+			},
+		},
+	}));
 	const text = [
 		readNoteProjectHeaderFn(project),
 		`Token: ${token}`,
 		`Project notes: ${notes.length}`,
 		`Matched notes: ${matches.length}`,
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
-		...(previous !== undefined
-			? [
-					`Previous page: ${previous.arguments.page}`,
-				]
-			: []),
-		...(continuation !== undefined
-			? [
-					`Next page: ${continuation.arguments.page}`,
-					`Continue: ${continuation.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(continuation.arguments))})`,
-				]
-			: []),
+		...pageLines,
 		"",
-		...pageNotes.map((note) =>
+		...rows.map(({ note, read }) =>
 			[
 				`- ${readExcerptFn(note.content)}`,
 				`  Note ID: ${readSingleLineValueFn(note.noteId)}`,
+				`  Read: ${formatMcpToolCallFn(read)}`,
 				`  Updated: ${new Date(note.updatedAtMs).toISOString()}`,
 				...readNoteLinksFn(note, project).map((link) => `  ${link}`),
 			].join("\n"),
 		),
 	].join("\n");
-	if (previous === undefined && continuation === undefined) return text;
+	if (rows.length === 0 && previous === undefined && continuation === undefined) return text;
 	return {
 		content: [
 			{
@@ -220,7 +225,14 @@ const readNoteCollectionResultFn = (
 				text,
 			},
 		],
-		structuredContent: navigation,
+		structuredContent: {
+			...navigation,
+			...(rows.length === 0
+				? {}
+				: {
+						reads: rows.map(({ read }) => read),
+					}),
+		},
 	};
 };
 
@@ -259,7 +271,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.previous/continue to keep the same filters and limit. Full text: note_detail.",
+				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.previous/continue to keep the same filters and limit. Use structuredContent.reads to open each full Note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>

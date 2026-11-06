@@ -1,3 +1,4 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { isMatching, P } from "ts-pattern";
 import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Buffer } from "node:buffer";
@@ -27,13 +28,18 @@ interface Section {
 	readonly hints: readonly string[];
 }
 interface Document {
+	readonly reads: createKnowledgeFx.ReadResult["reads"];
 	readonly text: string;
 	readonly lines: readonly string[];
 	readonly sections: readonly Section[];
 }
 
 /** Headings inside fenced examples are content, never discovery boundaries. */
-const readDocumentFn = (topic: KnowledgeTopicSchema.Type, text: string): Document => {
+const readDocumentFn = (
+	topic: KnowledgeTopicSchema.Type,
+	text: string,
+	reads: Document["reads"],
+): Document => {
 	const lines = text.replaceAll(/\r\n?/g, "\n").split("\n");
 	if (lines.at(-1) === "") lines.pop();
 	const headings: Array<{
@@ -120,6 +126,7 @@ const readDocumentFn = (topic: KnowledgeTopicSchema.Type, text: string): Documen
 	});
 	return {
 		text: text.replaceAll(/\r\n?/g, "\n"),
+		reads,
 		lines,
 		sections,
 	};
@@ -130,16 +137,17 @@ const readContentFn = (
 	documents: ReadonlyMap<KnowledgeTopicSchema.Type, Document>,
 	input: KnowledgeInputSchema.Type,
 ):
-	| {
-			text: string;
-	  }
+	| createKnowledgeFx.ReadResult
 	| {
 			error: string;
 	  } => {
-	if (input.excerpts === undefined)
+	if (input.excerpts === undefined) {
+		const document = documents.get(input.topic ?? "overview");
 		return {
-			text: documents.get(input.topic ?? "overview")?.text ?? "",
+			text: document?.text ?? "",
+			reads: document?.reads ?? [],
 		};
+	}
 	const grouped = new Map<
 		KnowledgeTopicSchema.Type,
 		Array<{
@@ -198,6 +206,7 @@ const readContentFn = (
 	}
 	return {
 		text: blocks.join("\n\n"),
+		reads: [],
 	};
 };
 
@@ -294,12 +303,29 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 		Effect.sync(() => {
 			const documents = new Map<KnowledgeTopicSchema.Type, Document>();
 			for (const source of sources) {
-				const children = sources.filter(({ parent }) => parent === source.topic);
+				const children = sources
+					.filter(({ parent }) => parent === source.topic)
+					.map(({ topic, description }) => ({
+						description,
+						read: {
+							name: "knowledge" as const,
+							arguments: {
+								topic,
+							},
+						},
+					}));
 				const text =
 					children.length === 0
 						? source.text
-						: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ topic, description }) => `- knowledge({ topic: ${JSON.stringify(topic)} }) — ${description}`).join("\n")}\n`;
-				documents.set(source.topic, readDocumentFn(source.topic, text));
+						: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ read, description }) => `- ${formatMcpToolCallFn(read)} — ${description}`).join("\n")}\n`;
+				documents.set(
+					source.topic,
+					readDocumentFn(
+						source.topic,
+						text,
+						children.map(({ read }) => read),
+					),
+				);
 			}
 			const candidates = [
 				...documents.values(),
@@ -368,7 +394,7 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 									"Knowledge response exceeds 32 KiB. Request smaller or fewer excerpts; no partial content was returned.",
 								),
 							);
-						return Effect.succeed(result.text);
+						return Effect.succeed(result);
 					}),
 				),
 				searchFx: Effect.fn("searchKnowledgeFx")((input: KnowledgeSearchInputSchema.Type) =>
@@ -399,8 +425,17 @@ export namespace createKnowledgeFx {
 		readonly text: string;
 	}
 	export interface Result {
-		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<string, Error>;
+		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<ReadResult, Error>;
 		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<SearchResult>;
+	}
+	export interface ReadResult {
+		readonly text: string;
+		readonly reads: readonly {
+			readonly name: "knowledge";
+			readonly arguments: {
+				readonly topic: KnowledgeTopicSchema.Type;
+			};
+		}[];
 	}
 	export interface SearchResult {
 		readonly text: string;

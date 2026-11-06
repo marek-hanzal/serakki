@@ -26,7 +26,11 @@ export const readAudioCollectionResultFn = (
 	})(input.query ?? "");
 	const page = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
 	const totalPages = Math.ceil(matches.length / input.limit);
-	const navigation = readCollectionPageCallsFn("audio_collection", input, totalPages);
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"audio_collection",
+		input,
+		totalPages,
+	);
 	const { previous, continue: next } = navigation;
 	const text = [
 		`${type === "music" ? "Music" : "SFX"} collection`,
@@ -39,16 +43,7 @@ export const readAudioCollectionResultFn = (
 		`Returned resources: ${page.length}`,
 		`Has previous page: ${previous !== undefined}`,
 		`Has next page: ${next !== undefined}`,
-		...(previous !== undefined
-			? [
-					`Previous page: ${previous.arguments.page}`,
-				]
-			: []),
-		...(next !== undefined
-			? [
-					`Next page: ${next.arguments.page}`,
-				]
-			: []),
+		...pageLines,
 		...page.map(
 			(resource) =>
 				`- Type: ${resource.type}\n  UID: ${readSingleLineValueFn(resource.uid)}\n  Title: ${readSingleLineValueFn(resource.title)}`,

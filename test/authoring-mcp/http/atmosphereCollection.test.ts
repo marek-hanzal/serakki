@@ -66,6 +66,30 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 	expect(single.text).toContain(`- ${JSON.stringify(title)} [${original.uid}]`);
 	expect(single.text).not.toMatch(/^Next page:/m);
 	expect(single.structured).not.toHaveProperty("continue");
+	const detail = single.structured;
+	if (
+		!isMatching(
+			{
+				reads: [
+					{
+						name: "atmosphere_read",
+						arguments: {
+							atmosphereUid: original.uid,
+							format: "json",
+						},
+					},
+				],
+			},
+			detail,
+		)
+	)
+		throw new Error("Missing exact detail call.");
+	const opened = await client.callTool(detail.reads[0]);
+	expect(opened.isError).not.toBe(true);
+	expect(opened.content[0]).toMatchObject({
+		type: "text",
+		text: expect.stringContaining(original.uid),
+	});
 
 	const filters = {
 		query: "audit",
@@ -94,6 +118,9 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		...filters,
 		page: 2,
 	});
+	expect(first.text).toContain(
+		`Continue: atmosphere_collection(${JSON.stringify(first.structured.continue.arguments)})`,
+	);
 	const second = await read(first.structured.continue);
 	expect(second.text).toContain("matched: 2; page: 2; returned: 1");
 	expect(second.text).toMatch(/^Previous page: 1$/m);

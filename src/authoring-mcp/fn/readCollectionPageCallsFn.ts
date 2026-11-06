@@ -1,3 +1,5 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+
 /** Page calls preserve the search scope and point only to pages with results. */
 export const readCollectionPageCallsFn = <
 	Input extends {
@@ -9,7 +11,7 @@ export const readCollectionPageCallsFn = <
 	totalPages: number,
 ) => {
 	const previousPage = Math.min(input.page - 1, totalPages);
-	return {
+	const calls = {
 		...(previousPage > 0
 			? {
 					previous: {
@@ -32,5 +34,24 @@ export const readCollectionPageCallsFn = <
 					},
 				}
 			: {}),
+	};
+	const { previous, continue: next } = calls;
+	const pageLines = [
+		...(previous === undefined
+			? []
+			: [
+					`Previous page: ${previous.arguments.page}`,
+					`Previous: ${formatMcpToolCallFn(previous)}`,
+				]),
+		...(next === undefined
+			? []
+			: [
+					`Next page: ${next.arguments.page}`,
+					`Continue: ${formatMcpToolCallFn(next)}`,
+				]),
+	];
+	return {
+		calls,
+		pageLines,
 	};
 };

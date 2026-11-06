@@ -1,3 +1,4 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { match } from "ts-pattern";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -123,7 +124,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Pass structuredContent.previous or structuredContent.continue directly to callTool. Spaces reference complete definitions through atmosphereUid.",
+				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Pass structuredContent.reads entries or previous/continue directly to callTool. Spaces reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
@@ -143,31 +144,33 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							(input.page - 1) * input.limit,
 							input.page * input.limit,
 						);
-						const navigation = readCollectionPageCallsFn(
+						const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 							"atmosphere_collection",
 							input,
 							Math.ceil(matches.length / input.limit),
 						);
 						const { previous, continue: next } = navigation;
+						const rows = entries.map((entry) => ({
+							entry,
+							read: {
+								name: "atmosphere_read",
+								arguments: {
+									atmosphereUid: entry.uid,
+									format: "json",
+								},
+							},
+						}));
 						const text = [
 							`Token: ${project.token}`,
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-							...entries.map(
-								(entry) =>
-									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.type}`,
+							...rows.map(
+								({ entry, read }) =>
+									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.type}\n  Read: ${formatMcpToolCallFn(read)}`,
 							),
-							...(previous !== undefined
-								? [
-										`Previous page: ${previous.arguments.page}`,
-									]
-								: []),
-							...(next !== undefined
-								? [
-										`Next page: ${next.arguments.page}`,
-									]
-								: []),
+							...pageLines,
 						].join("\n");
-						if (previous === undefined && next === undefined) return text;
+						if (rows.length === 0 && previous === undefined && next === undefined)
+							return text;
 						return {
 							content: [
 								{
@@ -175,7 +178,14 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 									text,
 								},
 							],
-							structuredContent: navigation,
+							structuredContent: {
+								...navigation,
+								...(rows.length === 0
+									? {}
+									: {
+											reads: rows.map(({ read }) => read),
+										}),
+							},
 						};
 					}),
 				),

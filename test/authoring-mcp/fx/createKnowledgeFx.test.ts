@@ -65,7 +65,7 @@ describe("pinned knowledge discovery and reads", () => {
 	it("reads every advertised bundled topic completely within the tool response budget", async () => {
 		const knowledge = await Effect.runPromise(createKnowledgeFx());
 		for (const topic of KnowledgeTopicSchema.options) {
-			const text = await Effect.runPromise(
+			const { text } = await Effect.runPromise(
 				knowledge.readFx({
 					topic,
 				}),
@@ -102,7 +102,7 @@ describe("pinned knowledge discovery and reads", () => {
 			],
 		});
 		const original = structuredClone(input);
-		const text = await Effect.runPromise(knowledge.readFx(input));
+		const { text } = await Effect.runPromise(knowledge.readFx(input));
 		expect(text).toBe(
 			[
 				"## gameplay — lines 5–10 of 20",
@@ -215,7 +215,7 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(text).not.toContain("## gameplay — Engine > Example heading");
 		const readArgs = /^Read: knowledge\((.+)\)$/m.exec(text)?.[1];
 		if (readArgs === undefined) throw new Error("Missing knowledge Read call.");
-		const recipe = await Effect.runPromise(
+		const { text: recipe } = await Effect.runPromise(
 			knowledge.readFx(KnowledgeInputSchema.parse(JSON.parse(readArgs))),
 		);
 		expect(recipe).toContain("## gameplay — lines 3–16 of 20");

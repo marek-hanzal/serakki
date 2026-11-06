@@ -1,3 +1,4 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Order } from "effect";
@@ -38,7 +39,11 @@ export const readItemCollectionResultFn = (
 	const matches = input.query === undefined ? items : searchFn(items, input.query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageItems = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const navigation = readCollectionPageCallsFn("item_collection", input, totalPages);
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"item_collection",
+		input,
+		totalPages,
+	);
 	const { previous, continue: next } = navigation;
 	const entries = pageItems.map((item) => ({
 		item,
@@ -75,7 +80,7 @@ export const readItemCollectionResultFn = (
 					: [
 							`  Description preview: ${readDescriptionPreviewFn(item.description)}`,
 						]),
-				`  Read: ${read.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(read.arguments))})`,
+				`  Read: ${formatMcpToolCallFn(read)}`,
 			].join("\n"),
 		)
 		.join("\n\n");
@@ -91,16 +96,7 @@ export const readItemCollectionResultFn = (
 		`Returned items: ${pageItems.length}`,
 		`Has previous page: ${previous !== undefined}`,
 		`Has next page: ${next !== undefined}`,
-		...(previous !== undefined
-			? [
-					`Previous page: ${previous.arguments.page}`,
-				]
-			: []),
-		...(next !== undefined
-			? [
-					`Next page: ${next.arguments.page}`,
-				]
-			: []),
+		...pageLines,
 		"",
 		"Items:",
 		renderedItems || "- none",
