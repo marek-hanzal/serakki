@@ -1,6 +1,6 @@
 import { optimizeImportedVisualsFx } from "~/resource-authoring/fx/optimizeImportedVisualsFx";
 import { Effect, Fiber, FileSystem, Path } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -73,10 +73,28 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				return yield* Effect.fail(
 					new Error("The visual resource changed before optimization."),
 				);
-			if ("url" in source)
-				return yield* Effect.fail(new Error("Native image source is unavailable."));
-			const bytes =
-				"path" in source ? yield* fileSystem.readFile(source.path) : source.resource.bytes;
+			const bytes = yield* match(source)
+				.with(
+					{
+						url: P._,
+					},
+					() => Effect.fail(new Error("Native image source is unavailable.")),
+				)
+				.with(
+					{
+						path: P.select(),
+					},
+					(sourcePath) => fileSystem.readFile(sourcePath),
+				)
+				.with(
+					{
+						resource: {
+							bytes: P.select(),
+						},
+					},
+					(sourceBytes) => Effect.succeed(sourceBytes),
+				)
+				.exhaustive();
 			const pack = yield* optimizeVisualResourceFx({
 				bytes,
 				type: resource.type,
