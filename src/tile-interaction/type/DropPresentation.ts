@@ -11,6 +11,7 @@ export namespace DropPresentation {
 }
 
 export interface DropPresentation {
+	readonly isSettledFx: Effect.Effect<boolean, never, never>;
 	readonly beginFx: (
 		sourceActorId: string,
 		swap?: DropPresentation.Swap,

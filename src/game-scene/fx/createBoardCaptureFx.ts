@@ -4,12 +4,16 @@ import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
+import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 
 interface Props {
 	readonly application: SceneApplication;
+	readonly animator: Pick<ActorAnimator, "isChannelActiveFx">;
 	readonly actorStore: MainActorStore;
+	readonly dropPresentation: Pick<DropPresentation, "isSettledFx">;
 	readonly presentation: Pick<PresentationRuntime, "isSettledFx">;
 	readonly transitionSettledFx: Effect.Effect<boolean>;
 	readonly game: Pick<GameEngine, "getFatalErrorFn" | "diagnosticSessionId">;
@@ -28,7 +32,9 @@ export namespace createBoardCaptureFx {
 /** Owns settled PNG requests while borrowing the one live scene and its applied frame. */
 export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* ({
 	application,
+	animator,
 	actorStore,
+	dropPresentation,
 	presentation,
 	transitionSettledFx,
 	game,
@@ -116,17 +122,23 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						throw new Error("The Board scene failed before capture.", {
 							cause: fatalError,
 						});
-					let visualsReady = true;
+					let actorsSettled = true;
 					for (const actor of actorStore.actors.values()) {
 						const visual = actor.pendingVisual ?? actor.currentVisual;
 						if (visual.textureState === "failed" || visual.textureState === "destroyed")
 							throw new Error("The Board artwork is unavailable.");
-						if (actor.pendingVisual !== null || visual.textureState !== "ready")
-							visualsReady = false;
+						if (
+							actor.pendingVisual !== null ||
+							visual.textureState !== "ready" ||
+							(!actor.dragging &&
+								runSyncFn(animator.isChannelActiveFx(actor, "pose")))
+						)
+							actorsSettled = false;
 					}
 					// Recheck the exact finite feedback, room transition and artwork owners after each render.
 					if (
-						!visualsReady ||
+						!actorsSettled ||
+						!runSyncFn(dropPresentation.isSettledFx) ||
 						!runSyncFn(presentation.isSettledFx) ||
 						!runSyncFn(transitionSettledFx)
 					) {

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
@@ -92,21 +93,29 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 	const projectTargetFx = Effect.fn("MainDragPreview.projectTargetFx")(function* (
 		drag: createMainDragPreviewFx.State,
 	) {
-		const kind = drag.previewKind;
-		const actor =
-			(kind === DropItemResultKind.Interaction || kind === DropItemResultKind.Swap) &&
-			drag.targetItem !== null
-				? (actorStore.actors.get(drag.targetItem.id) ?? null)
-				: null;
+		const target = match(drag)
+			.with(
+				{
+					previewKind: P.union(DropItemResultKind.Interaction, DropItemResultKind.Swap),
+					targetItem: P.nonNullable,
+				},
+				({ previewKind, targetItem }) => ({
+					actor: actorStore.actors.get(targetItem.id),
+					kind: previewKind,
+				}),
+			)
+			.otherwise(() => null);
+		const actor = target?.actor;
 		if (
-			actor === null ||
+			target === null ||
+			actor === undefined ||
 			actor === drag.actor ||
 			actor.closed ||
 			(yield* isSwapPendingFx(actor))
 		) {
 			yield* setTargetFx(null);
-		} else if (kind === "swap" || kind === "interaction") {
-			yield* setTargetFx(actor, kind);
+		} else {
+			yield* setTargetFx(actor, target.kind);
 		}
 	});
 

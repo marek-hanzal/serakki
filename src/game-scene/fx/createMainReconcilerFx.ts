@@ -1310,19 +1310,20 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		boardArriveFx,
 		settleDroppedActorFx: Effect.fn("MainReconciler.settleDroppedActorFx")(function* (
 			actor,
-			swap = false,
+			swap?: boolean,
 		) {
-			if (
-				closed ||
-				actor.dragging ||
-				actorStore.actors.get(actor.item.id) !== actor ||
-				!pendingTravel.has(actor)
-			)
-				return;
+			if (closed || actor.dragging || actorStore.actors.get(actor.item.id) !== actor) return;
+			const returnLift = swap === false && !pendingTravel.has(actor);
+			if (returnLift) {
+				if (yield* presentation.isTravelingFx(actor)) return;
+				yield* animator.cancelChannelFx(actor, "swap-lift");
+				if (actor.container.position.z <= 0) return;
+			} else if (!pendingTravel.has(actor)) return;
 			const item = actorStore.canonicalItems.get(actor.item.id);
 			if (item === undefined) return;
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) return;
+			if (returnLift) pendingTravel.set(actor, null);
 			// The Worker receipt follows projection. Only this held pose remains to settle;
 			// replaying the Board would retire already admitted lifecycle feedback.
 			yield* placeActorFx({
@@ -1330,7 +1331,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				item,
 				pose,
 				present: true,
-				swap,
+				swap: swap === true,
 				targetActor: undefined,
 			});
 		}),

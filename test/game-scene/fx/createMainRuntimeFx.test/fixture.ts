@@ -22,6 +22,8 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
 	actors: new Map<string, TileActor>(),
+	dropSettled: true,
+	poseActive: new Set<TileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
 	failAt: "",
@@ -201,7 +203,16 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 		),
 }));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
-	createActorAnimatorFx: () => ownerFx("animator"),
+	createActorAnimatorFx: () =>
+		Effect.map(ownerFx("animator"), (owner) => {
+			const animator = {
+				...owner,
+				isChannelActiveFx: (actor: TileActor, channel: ActorAnimator.Channel) =>
+					Effect.sync(() => channel === "pose" && state.poseActive.has(actor)),
+			};
+			state.owners.set("animator", animator);
+			return animator;
+		}),
 }));
 vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
 	createDropFeedbackFx: () =>
@@ -240,7 +251,11 @@ vi.mock("~/tile-interaction/fx/createCursorGrabMotionFx", () => ({
 	createCursorGrabMotionFx: () => ownerFx("grab"),
 }));
 vi.mock("~/tile-interaction/fx/createDropPresentationFx", () => ({
-	createDropPresentationFx: () => ownerFx("drop-presentation"),
+	createDropPresentationFx: () =>
+		Effect.map(ownerFx("drop-presentation"), (owner) => ({
+			...owner,
+			isSettledFx: Effect.sync(() => state.dropSettled),
+		})),
 }));
 vi.mock("~/tile-interaction/fx/createDropSubmissionFx", () => ({
 	createDropSubmissionFx: () =>
@@ -459,6 +474,8 @@ export const resetSceneMocksFn = () => {
 	preparationControl.backgroundFx = Effect.void;
 	preparationControl.beforeLightingFn = () => undefined;
 	state.actors.clear();
+	state.dropSettled = true;
+	state.poseActive.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
 	captureControl.fatalError = null;

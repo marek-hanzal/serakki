@@ -547,7 +547,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		const capture = yield* createBoardCaptureFx({
 			application,
+			animator,
 			actorStore,
+			dropPresentation,
 			presentation,
 			transitionSettledFx: transitionPresenter.isSettledFx,
 			game,

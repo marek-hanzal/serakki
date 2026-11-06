@@ -264,6 +264,7 @@ export const mountController = ({
 	const dropFeedback = vi.fn();
 	const hoverFeedback = vi.fn();
 	const isPoseActive = vi.fn(() => false);
+	const isSwapLiftActive = vi.fn(() => false);
 	const isTraveling = vi.fn(() => false);
 	const releasePointerCapture = canvas.releasePointerCapture;
 	const dispatchCanvasEvent = vi.fn<(event: CustomEvent) => void>();
@@ -343,7 +344,9 @@ export const mountController = ({
 			}),
 		closeFx: Effect.void,
 		isChannelActiveFx: (_actor, channel) =>
-			Effect.sync(() => channel === "pose" && isPoseActive()),
+			Effect.sync(() =>
+				channel === "pose" ? isPoseActive() : channel === "swap-lift" && isSwapLiftActive(),
+			),
 		setFx: (write) =>
 			Effect.sync(() => {
 				presentationWrites.push(write);
@@ -620,6 +623,7 @@ export const mountController = ({
 		animations,
 		animateActor,
 		isPoseActive,
+		isSwapLiftActive,
 		isTraveling,
 		beginOriginGhost,
 		canonicalItems,

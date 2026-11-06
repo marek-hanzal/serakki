@@ -18,7 +18,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Screenshots
 
-`screenshot` waits for artwork loading and finite state-change feedback (interaction travel, artwork crossfade and Board transitions), then captures the visible Pixi Board canvas after a rendered frame; the automatically opened Board page must remain visible during capture. It includes the Board viewport without Studio controls, accepts no crop coordinates, and returns a PNG image block plus a public download URL paired with the command ID. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. You may request up to four screenshots in a batch; each image can make the response large. The URL is available while the MCP listener runs and the same project remains open.
+`screenshot` waits for artwork loading, submitted drops and finite state-change feedback (interaction travel, artwork crossfade and Board transitions), then captures the visible Three.js Board canvas after a rendered frame; the automatically opened Board page must remain visible during capture. It includes the Board viewport without Studio controls, accepts no crop coordinates, and returns a PNG image block plus a public download URL paired with the command ID. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. You may request up to four screenshots in a batch; each image can make the response large. The URL is available while the MCP listener runs and the same project remains open.
 
 ## Runtime refresh and partial execution
 

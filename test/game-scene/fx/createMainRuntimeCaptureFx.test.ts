@@ -24,6 +24,32 @@ afterEach(() => {
 });
 
 describe("settled Board capture", () => {
+	it("waits for a released drop and its return pose while allowing active drag feedback", async () => {
+		const scheduled = useCaptureFramesFn();
+		const returning = createDragActor(createItem("returning-drop", 0));
+		const held = createDragActor(createItem("currently-dragged", 1));
+		held.dragging = true;
+		state.actors.set(returning.instanceId, returning);
+		state.actors.set(held.instanceId, held);
+		state.poseActive.add(held);
+		state.dropSettled = false;
+		const runtime = await Effect.runPromise(createFx());
+		const capture = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(state.captureExtract).not.toHaveBeenCalled();
+
+		state.dropSettled = true;
+		state.poseActive.add(returning);
+		scheduled.runNextFn();
+		expect(state.captureExtract).not.toHaveBeenCalled();
+
+		state.poseActive.delete(returning);
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(capture))).toBe("data:image/png;base64,captured");
+		expect(state.captureExtract).toHaveBeenCalledOnce();
+		await Effect.runPromise(runtime.closeFx);
+	});
+
 	it("does not copy the native update's flushed Board until its transition releases settlement", async () => {
 		const scheduled = useCaptureFramesFn();
 		const actor = createDragActor(createItem("cold-native-board", 0));

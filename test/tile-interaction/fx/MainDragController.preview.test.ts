@@ -11,6 +11,38 @@ import {
 } from "./MainDragController.test/fixture";
 
 describe("main drag published previews", () => {
+	it("admits pickup of a cancelled Swap target only after it lands", () => {
+		const target = createItem("target", 1);
+		const mounted = mountController({
+			targetItems: [
+				target,
+			],
+		});
+		const actor = mounted.actors.get(target.id);
+		if (actor === undefined) throw new Error("Expected a Swap target.");
+		Effect.runSync(mounted.controller.attachActorFx(actor));
+		setSwapTarget(mounted, target);
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("globalpointermove", pointer(30, 20));
+		mounted.flushFrame();
+		actor.container.position.z = 9.9;
+		mounted.isSwapLiftActive.mockReturnValue(true);
+		mounted.stage.emit("pointercancel", pointer(30, 20));
+
+		mounted.stage.emit("pointerdown", pointer(30, 20));
+		mounted.stage.emit("globalpointermove", pointer(50, 20));
+		mounted.flushFrame();
+		expect(actor.dragging).toBe(false);
+		expect(actor.container.position.z).toBe(9.9);
+
+		actor.container.position.z = 0;
+		mounted.stage.emit("pointerdown", pointer(30, 20));
+		mounted.stage.emit("globalpointermove", pointer(50, 20));
+		mounted.flushFrame();
+		expect(actor.dragging).toBe(true);
+		Effect.runSync(mounted.controller.closeFx);
+	});
+
 	it("uses Worker assistance identities before newborn publication and clears them on cancellation", () => {
 		const target = createItem("target", 1);
 		const unrelated = createItem("unrelated", 2);

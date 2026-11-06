@@ -26,6 +26,7 @@ export const createDropPresentationFx = Effect.fn("createDropPresentationFx")(
 			};
 
 			return {
+				isSettledFx: Effect.sync(() => pending.size === 0),
 				beginFx: Effect.fn("DropPresentation.beginFx")((sourceActorId, swap) =>
 					Effect.sync(() => {
 						if (closed)

@@ -787,6 +787,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						activeDrag !== null
 					)
 						return;
+					// A cancelled Swap target finishes lowering before it can be picked up.
+					if (
+						actor.container.position.z > 0 &&
+						runSyncFn(animator.isChannelActiveFx(actor, "swap-lift"))
+					)
+						return;
 					if (runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))) return;
 					if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return;
 					if (event.button === 1) event.preventDefault();

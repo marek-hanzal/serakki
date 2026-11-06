@@ -124,25 +124,25 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 						if (actorStore.actors.get(target.item.id) !== target) return;
 						const current = actorStore.canonicalItems.get(target.item.id);
 						if (current === undefined) return;
-						const swapped =
-							result?.kind === DropItemResultKind.Swap &&
-							result.source.itemId === sourceItem.id &&
-							result.target.itemId === target.item.id &&
-							isSameTileActorLocationFn(
-								result.target.previousLocation,
-								swap.origin,
-							) &&
-							isSameTileActorLocationFn(result.target.location, swap.destination) &&
-							isSameTileActorLocationFn(result.target.location, current.location);
-						if (!swapped)
-							runSyncFn(
-								animator.animateFx({
-									actor: target,
-									channel: "swap-lift",
-									durationMs: 160,
-									toZ: 0,
-								}),
-							);
+						const swapped = match(result)
+							.with(
+								{
+									kind: DropItemResultKind.Swap,
+									source: {
+										itemId: sourceItem.id,
+									},
+									target: {
+										itemId: target.item.id,
+										previousLocation: P.select("previousLocation"),
+										location: P.select("location"),
+									},
+								},
+								({ location, previousLocation }) =>
+									isSameTileActorLocationFn(previousLocation, swap.origin) &&
+									isSameTileActorLocationFn(location, swap.destination) &&
+									isSameTileActorLocationFn(location, current.location),
+							)
+							.otherwise(() => false);
 						onSettledDropFn(target, swapped);
 					};
 
