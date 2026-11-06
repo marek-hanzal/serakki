@@ -56,7 +56,7 @@ import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
 import { readArtworkCollectionResultFn } from "~/authoring-mcp/fn/readArtworkCollectionResultFn";
-import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
+import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectionResultFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
@@ -1535,7 +1535,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Studio fuzzy search uses complete descriptions.",
+										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Pass entries from structuredContent.reads directly to callTool. Studio fuzzy search uses complete descriptions.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											ItemCollectionInputSchema,
@@ -1545,7 +1545,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.map((project) =>
-												readItemCollectionTextFn(project, input),
+												readItemCollectionResultFn(project, input),
 											),
 										),
 									),

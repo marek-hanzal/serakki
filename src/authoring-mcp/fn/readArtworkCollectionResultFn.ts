@@ -3,19 +3,10 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import type { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import type { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
-
-const escapeJsonLineSeparatorsFn = (json: string) =>
-	json
-		.replaceAll("\u0085", "\\u0085")
-		.replaceAll("\u2028", "\\u2028")
-		.replaceAll("\u2029", "\\u2029");
-
-const readSingleLineValueFn = (value: string) =>
-	/[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u.test(value) || value.startsWith('"')
-		? escapeJsonLineSeparatorsFn(JSON.stringify(value))
-		: value;
 
 /** Filters, pages, and formats one artwork_collection response. */
 export const readArtworkCollectionResultFn = (

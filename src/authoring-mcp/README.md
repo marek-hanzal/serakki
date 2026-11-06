@@ -12,7 +12,7 @@ MCP exposes project-scoped tools. `schema`, `item_read` and `space_read` require
 
 Every saved authoring write requires the `token` from an accepted authoring read or success receipt. Reads return it as `token` in JSON, `Token:` in text, or structured metadata for `project` and portable translation exports. The native repository matches the token to the open project publication under the write permit. A project switch, another accepted write, or Refresh at the same file revision can invalidate it. On `STALE_PROJECT_SNAPSHOT`, repeat the read and prepare the change against the returned values. Successful writes return `structuredContent: { status: "success", token, … }`. Copy the new token straight into the next write.
 
-`item_collection` puts the token in its header and gives each result an exact `item_read` call for the full Item. Description previews take up to 240 Unicode code points, collapse whitespace, and mark truncation. Fuzzy search uses the complete authored description.
+`item_collection` puts the token in its header and gives each result an exact `item_read` call for the full Item. The same calls appear in display order in `structuredContent.reads`, ready for `callTool`. Authored values stay on one text line, with multiline values quoted and escaped. Description previews take up to 240 Unicode code points, collapse whitespace, and mark truncation. Fuzzy search uses the complete authored description.
 
 Text `item_read` includes `structuredContent.reads` with the same calls as its authored section links, in display order. Pass one `{ name, arguments }` entry directly to `callTool`. Collection links open an index. Use a selected `uid` in a separate `item_section_read` call for the complete definition.
 
