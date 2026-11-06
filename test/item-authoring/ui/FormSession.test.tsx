@@ -1,3 +1,4 @@
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -692,7 +693,9 @@ describe("item section form session", () => {
 		const { container, renderSection } = await render(<Probe />);
 		await renderSection(<Probe />, "interval");
 		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-action="open lines"]')!.click(),
+			container
+				.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!
+				.click(),
 		);
 		await act(async () =>
 			container
@@ -756,7 +759,7 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(option.isConnected).toBe(true);
-		expect(session!.form.state.values.interval!.lines[0].input).toEqual([]);
+		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toEqual([]);
 		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
@@ -774,7 +777,7 @@ describe("item section form session", () => {
 		).toBe(entryPanel);
 		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
-		expect(session!.form.state.values.interval!.lines[0].input).toEqual([
+		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 				mode: "consume",
@@ -802,7 +805,9 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(session!.form.state.values.interval!.lines[0].input).toHaveLength(1);
+		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toHaveLength(
+			1,
+		);
 		await act(async () => open.click());
 		await act(async () =>
 			panel
@@ -815,8 +820,12 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to lines"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(session!.form.state.values.interval?.lines[0].title).toBe("Changed before save");
-		expect(session!.form.state.values.interval?.lines[0].input).toHaveLength(1);
+		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.title).toBe(
+			"Changed before save",
+		);
+		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toHaveLength(
+			1,
+		);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
@@ -944,7 +953,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe />, "interval");
 	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="open lines"]')!.click(),
+		container.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!.click(),
 	);
 	await act(async () =>
 		container
@@ -985,10 +994,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
 		),
 	).toBeNull();
-	const duplicateUid = session?.form.state.values.interval?.lines[1].uid;
+	const duplicateUid = readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.[1].uid;
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
-	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+	expect(
+		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+	).toEqual([
 		[],
 		[],
 	]);
@@ -1022,11 +1033,15 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		removeTemp.click();
 		tempChoice.click();
 	});
-	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
+	expect(
+		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.uid),
+	).toEqual([
 		"line:original",
 		duplicateUid,
 	]);
-	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+	expect(
+		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+	).toEqual([
 		[],
 		[],
 	]);
@@ -1060,11 +1075,15 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		moveParent.click();
 		movingChoice.click();
 	});
-	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
+	expect(
+		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.uid),
+	).toEqual([
 		duplicateUid,
 		"line:original",
 	]);
-	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+	expect(
+		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+	).toEqual([
 		[],
 		[],
 	]);

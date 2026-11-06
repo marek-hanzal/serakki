@@ -25,7 +25,7 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 		})),
 	];
 	return owners.flatMap(({ ownerKind, owner, entries }) => {
-		return entries.flatMap(({ line, outcome: plan }) =>
+		return entries.flatMap(({ line, outcome: plan, path }) =>
 			readOutcomeSetsFn(plan).flatMap((set, setIndex) =>
 				readOutcomeRollsFn(set).flatMap((roll, rollIndex) =>
 					roll.outcome.flatMap((outcome, outcomeIndex) =>
@@ -43,6 +43,7 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 										ownerTitle: owner.title,
 										lineUid: line?.uid,
 										lineTitle: line?.title,
+										path,
 										setIndex: plan.type === "roll-set" ? setIndex : undefined,
 										rollIndex: set.type === "roll" ? rollIndex : undefined,
 										outcomeIndex,

@@ -5,16 +5,9 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
+import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 const readOutcomeConditionUidsFn = (
-	outcome:
-		| ProductionDraft.OutcomeTable
-		| Extract<
-				ProductionDraft.Lifetime,
-				{
-					type: "sequence";
-				}
-		  >
-		| undefined,
+	outcome: ProductionDraft.OutcomeTable | ProductionDraft.DirectOutcomeSequence | undefined,
 ): readonly string[] =>
 	[
 		...readOutcomeSetsFn(outcome).flatMap((set) => [
@@ -42,6 +35,7 @@ const readOutcomeConditionUidsFn = (
 export namespace readItemConditionSubjectsFn {
 	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
 		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters"> & {
+			readonly interval?: ProductionDraft.Interval;
 			readonly lifetime?: ProductionDraft.Lifetime;
 		};
 }
@@ -79,8 +73,9 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 		if (
 			// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
 			(item.interactions ?? []).some(({ available }) => available === condition.uid) ||
-			(item.lifetime?.type === "sequence" &&
-				readOutcomeConditionUidsFn(item.lifetime).includes(condition.uid)) ||
+			readTimerOutcomeEntriesFn(item).some(({ outcome }) =>
+				readOutcomeConditionUidsFn(outcome).includes(condition.uid),
+			) ||
 			(item.artwork.alternatives ?? []).some(
 				({ conditionUid }) => conditionUid === condition.uid,
 			) ||

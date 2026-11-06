@@ -4,10 +4,8 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import {
-	createLine,
-	createOutput,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 const ownerItemId = "runtime:clock";
@@ -93,68 +91,95 @@ describe("Clock schedule boundaries", () => {
 		expect(result.resumed.jobs[0].remainingMs).toBe(300);
 	});
 
-	it("consumes rejected pulses and immediately applies a later eligible Line without queued work", () => {
-		const config = createClockConfig({
-			production: undefined,
-			lifetime: {
-				durationMs: 1000,
-				lines: [],
-			},
-			interval: {
-				intervalMs: 250,
-				lines: [
+	it.each([
+		"lines",
+		"outputs",
+	] as const)(
+		"consumes rejected %s pulses and applies a later eligible pulse without queued work",
+		(mode) => {
+			const sequence: DirectOutcomeSequenceSchema.Type = {
+				type: "sequence",
+				outcome: [
 					{
-						...createLine({
-							uid: "conditional",
-							outcome: createOutput([
-								{
-									itemUid: "result",
-								},
-							]),
-						}),
-						available: "condition:clock:permit",
-						weight: 1,
+						type: "item",
+						subject: "item",
+						itemUid: "result",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop",
 					},
 				],
-			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnClockItemFx();
-				const rejected = yield* tickClockFx(300);
-				yield* spawnClockItemFx("permit", 5);
-				return {
-					rejected,
-					admitted: yield* tickClockFx(200),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(
-			result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
-		).toMatchObject({
-			remainingDurationMs: 700,
-			remainingIntervalMs: 200,
-			pulseSequence: 1,
-		});
-		expect(result.rejected.items.some((item) => item.item.uid === "result")).toBe(false);
-		expect(
-			result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
-		).toMatchObject({
-			remainingDurationMs: 500,
-			remainingIntervalMs: 250,
-			pulseSequence: 2,
-		});
-		expect(result.admitted.items.filter((item) => item.item.uid === "result")).toHaveLength(1);
-		for (const runtime of [
-			result.rejected,
-			result.admitted,
-		]) {
-			expect(runtime.jobs).toEqual([]);
-			expect(runtime.jobQueue).toEqual([]);
-		}
-	});
+			};
+			const available = "condition:clock:permit";
+			const config = createClockConfig({
+				production: undefined,
+				lifetime: {
+					durationMs: 1000,
+					lines: [],
+				},
+				interval:
+					mode === "outputs"
+						? {
+								...sequence,
+								intervalMs: 250,
+								available,
+							}
+						: {
+								intervalMs: 250,
+								lines: [
+									{
+										...createLine({
+											uid: "conditional",
+											outcome: sequence,
+										}),
+										available,
+										weight: 1,
+									},
+								],
+							},
+			});
+			const result = Effect.runSync(
+				Effect.gen(function* () {
+					yield* spawnClockItemFx();
+					const rejected = yield* tickClockFx(300);
+					yield* spawnClockItemFx("permit", 5);
+					return {
+						rejected,
+						admitted: yield* tickClockFx(200),
+					};
+				}).pipe(
+					useGameFx({
+						config,
+					}),
+				),
+			);
+			expect(
+				result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
+			).toMatchObject({
+				remainingDurationMs: 700,
+				remainingIntervalMs: 200,
+				pulseSequence: 1,
+			});
+			expect(result.rejected.items.some((item) => item.item.uid === "result")).toBe(false);
+			expect(
+				result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
+			).toMatchObject({
+				remainingDurationMs: 500,
+				remainingIntervalMs: 250,
+				pulseSequence: 2,
+			});
+			expect(result.admitted.items.filter((item) => item.item.uid === "result")).toHaveLength(
+				1,
+			);
+			for (const runtime of [
+				result.rejected,
+				result.admitted,
+			]) {
+				expect(runtime.jobs).toEqual([]);
+				expect(runtime.jobQueue).toEqual([]);
+			}
+		},
+	);
 });

@@ -1,7 +1,7 @@
 import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
@@ -87,18 +87,10 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				state.generation,
 				state.schedule.pulseSequence ?? 0,
 			]);
-			const sequence = match({
-				type,
-				definition: definition,
-			})
+			const sequence = match(definition[type])
 				.with(
 					{
-						type: "lifetime",
-						definition: {
-							lifetime: P.select({
-								type: "sequence",
-							}),
-						},
+						type: "sequence",
 					},
 					(sequence) => sequence,
 				)

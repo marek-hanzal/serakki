@@ -197,10 +197,10 @@ const editDefinitionsFn = (
 			},
 			(op) => {
 				const interval = item.interval;
-				return interval === undefined
+				return interval === undefined || interval.type === "sequence"
 					? {
 							success: false,
-							message: "Interval is absent; configure it before editing its pool.",
+							message: "Interval must use Lines before its pool can be edited.",
 						}
 					: updateFn(interval.lines, op, readUidFn, (lines) => ({
 							...item,
@@ -265,11 +265,16 @@ const applyOperationFn = (
 				success: true as const,
 				value: {
 					...item,
-					interval: {
-						...item.interval,
-						intervalMs,
-						lines: item.interval?.lines ?? [],
-					},
+					interval:
+						item.interval === undefined
+							? {
+									intervalMs,
+									lines: [],
+								}
+							: {
+									...item.interval,
+									intervalMs,
+								},
 				},
 			}),
 		)

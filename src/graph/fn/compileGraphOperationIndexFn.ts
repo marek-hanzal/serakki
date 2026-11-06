@@ -77,6 +77,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"remove-outcome",
 				"counter-outcome",
 				"line-item-outcome",
+				"interval-item-outcome",
 				"lifetime-item-outcome",
 				"move-outcome",
 				"self-drop-outcome",
@@ -167,6 +168,7 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 			.with(
 				"replace-outcome",
 				"line-item-outcome",
+				"interval-item-outcome",
 				"lifetime-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",

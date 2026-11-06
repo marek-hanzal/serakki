@@ -16,14 +16,21 @@ import { OutcomeList } from "./OutcomeList";
 import { useLineAuthoring } from "./useLineAuthoring";
 import { WeightedLinesControl } from "./WeightedLinesControl";
 
-/** Both Lifetime editors bind the same action and use the ordinary Outcome and Line panels. */
-export const LifetimeActionControl = ({
-	value,
-	onChangeFn,
-}: {
-	readonly value: ProductionDraft.Lifetime;
-	readonly onChangeFn: (value: ProductionDraft.Lifetime) => void;
-}) => {
+type Props =
+	| {
+			readonly kind: "interval";
+			readonly value: ProductionDraft.Interval;
+			readonly onChangeFn: (value: ProductionDraft.Interval) => void;
+	  }
+	| {
+			readonly kind: "lifetime";
+			readonly value: ProductionDraft.Lifetime;
+			readonly onChangeFn: (value: ProductionDraft.Lifetime) => void;
+	  };
+
+/** Item and Space timers choose an action using the ordinary Outcome and Line panels. */
+export const TimerActionControl = (props: Props) => {
+	const { kind, value } = props;
 	const authoring = useLineAuthoring();
 	const panels = useContext(StudioFormPanelsContext);
 	const issues = useFormValidationIssues(value);
@@ -45,7 +52,7 @@ export const LifetimeActionControl = ({
 			() => "lines",
 		)
 		.otherwise(() => emptyMode);
-	const expiryLabel = "On expiry";
+	const eventLabel = kind === "interval" ? "On pulse" : "On expiry";
 	const entryLabel = mode === "outputs" ? "Outcome" : "Line";
 	const collectionTitle = `${entryLabel}s`;
 	const countLabel = count === 1 ? entryLabel : collectionTitle;
@@ -60,6 +67,29 @@ export const LifetimeActionControl = ({
 			authoring,
 		],
 	);
+	const changeActionFn = (action: ProductionDraft.TimerAction) =>
+		match(props)
+			.with(
+				{
+					kind: "interval",
+				},
+				({ value, onChangeFn }) =>
+					onChangeFn({
+						...action,
+						intervalMs: value.intervalMs,
+					}),
+			)
+			.with(
+				{
+					kind: "lifetime",
+				},
+				({ value, onChangeFn }) =>
+					onChangeFn({
+						...action,
+						durationMs: value.durationMs,
+					}),
+			)
+			.exhaustive();
 	const collection = match(mode)
 		.with(undefined, () => (
 			<StudioAddChoiceOptions
@@ -75,7 +105,10 @@ export const LifetimeActionControl = ({
 					{
 						id: "outputs",
 						label: "Outputs",
-						description: "Run Outcomes in order when the timer ends.",
+						description:
+							kind === "interval"
+								? "Run Outcomes in order on each pulse."
+								: "Run Outcomes in order when the timer ends.",
 						icon: <Sparkles className="size-5" />,
 						onSelectFn: () => setEmptyModeFn("outputs"),
 					},
@@ -90,8 +123,7 @@ export const LifetimeActionControl = ({
 				error={readStudioFormValidationErrorFn(issues, "lines")}
 				onChangeFn={(lines) => {
 					setEmptyModeFn(undefined);
-					onChangeFn({
-						durationMs: value.durationMs,
+					changeActionFn({
 						lines,
 					});
 				}}
@@ -105,15 +137,13 @@ export const LifetimeActionControl = ({
 				initialOutcomeIndex={authoring.selection.outcomeIndex}
 				onChangeFn={(outcome) => {
 					setEmptyModeFn(undefined);
-					onChangeFn(
+					changeActionFn(
 						outcome.length === 0
 							? {
-									durationMs: value.durationMs,
 									lines: [],
 								}
 							: {
 									type: "sequence",
-									durationMs: value.durationMs,
 									available: sequence?.available,
 									outcome,
 								},
@@ -131,10 +161,15 @@ export const LifetimeActionControl = ({
 						optional
 						value={sequence.available}
 						error={readStudioFormValidationErrorFn(issues, "available")}
-						description="Run the Outcomes only when this Condition passes at expiry."
+						description={
+							kind === "interval"
+								? "On each pulse, run the Outcomes only if this Condition passes."
+								: "Run the Outcomes only when this Condition passes at expiry."
+						}
 						onChangeFn={(available) =>
-							onChangeFn({
-								...sequence,
+							changeActionFn({
+								type: "sequence",
+								outcome: sequence.outcome,
 								available,
 							})
 						}
@@ -145,7 +180,7 @@ export const LifetimeActionControl = ({
 				collection
 			) : (
 				<StudioFormDetailPanel
-					title={mode === undefined ? expiryLabel : collectionTitle}
+					title={mode === undefined ? eventLabel : collectionTitle}
 					icon={mode === "outputs" ? Sparkles : Workflow}
 					selectionKey={mode ?? "choose"}
 					initialOpen={
@@ -158,8 +193,8 @@ export const LifetimeActionControl = ({
 					showHeading={mode === undefined}
 					triggerFn={(openFn) => (
 						<StudioPanelOpenButton
-							data-action="open lifetime action"
-							label={expiryLabel}
+							data-action={`open ${kind} action`}
+							label={eventLabel}
 							summary={mode === undefined ? "Not configured" : summary}
 							onOpenFn={() => {
 								if (openFn()) setEmptyModeFn(undefined);

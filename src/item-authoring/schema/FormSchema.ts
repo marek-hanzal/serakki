@@ -36,7 +36,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						lines: item.production.lines.map(normalizeLineDraftFn),
 					},
 				}),
-		...(item.interval === undefined
+		...(item.interval === undefined || item.interval.type === "sequence"
 			? {}
 			: {
 					interval: {

@@ -1,5 +1,5 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
-import { readLifetimeSchemaIssuesFn } from "~/item-schedule/fn/readLifetimeSchemaIssuesFn";
+import { readTimerSchemaIssuesFn } from "~/item-schedule/fn/readTimerSchemaIssuesFn";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -60,8 +60,8 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 			lines: reaction.lines.map(normalizeLineDraftFn),
 		})),
 		interval:
-			value.interval === undefined
-				? undefined
+			value.interval === undefined || value.interval.type === "sequence"
+				? value.interval
 				: {
 						...value.interval,
 						lines: value.interval.lines.map(normalizeLineDraftFn),
@@ -166,7 +166,7 @@ export const useSpaceFormController = ({
 	const validation = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 	const validationIssues = validation.success
 		? readSpaceAuthoringIssuesFn(validation.data, project.config)
-		: readLifetimeSchemaIssuesFn(validation.error.issues, value.lifetime);
+		: readTimerSchemaIssuesFn(validation.error.issues, value);
 	// Board editing remains available while unrelated draft fields are invalid.
 	const dimensions = SizeSchema.safeParse({
 		width: value.width,
@@ -209,9 +209,7 @@ export const useSpaceFormController = ({
 			const parsed = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
-				setErrorFn(
-					readLifetimeSchemaIssuesFn(parsed.error.issues, value.lifetime)[0]?.message,
-				);
+				setErrorFn(readTimerSchemaIssuesFn(parsed.error.issues, value)[0]?.message);
 				return false;
 			}
 			const referenceIssues = readSpaceAuthoringIssuesFn(parsed.data, project.config);

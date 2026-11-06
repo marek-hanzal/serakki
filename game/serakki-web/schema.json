@@ -2931,23 +2931,104 @@
 			]
 		},
 		"IntervalSchema": {
-			"type": "object",
-			"properties": {
-				"intervalMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "sequence"
+						},
+						"outcome": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+								}
+							],
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+							},
+							"minItems": 1,
+							"description": "One or more outcomes resolved together and applied in authored order."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required to attempt the direct sequence.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"intervalMs": {
+							"minimum": 100,
+							"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+						}
+					},
+					"required": [
+						"type",
+						"outcome",
+						"intervalMs"
+					],
+					"additionalProperties": false
 				},
-				"lines": {
-					"default": [],
-					"description": "Owned weighted Lines eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"not": {}
+						},
+						"intervalMs": {
+							"minimum": 100,
+							"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+						},
+						"lines": {
+							"default": [],
+							"description": "Owned weighted Lines eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+						}
+					},
+					"required": [
+						"intervalMs"
+					],
+					"additionalProperties": false
 				}
-			},
-			"required": [
-				"intervalMs"
 			],
-			"additionalProperties": false,
-			"description": "A recurring interval with immediate Line attempts and no work queue."
+			"description": "A recurring interval with direct Outcomes or a weighted Line pool."
+		},
+		"DirectOutcomeSchema": {
+			"anyOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
+				}
+			],
+			"description": "An Outcome that can run without a selected Line."
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -3016,44 +3097,6 @@
 				}
 			],
 			"description": "One active-time countdown with direct Outcomes or a weighted Line pool."
-		},
-		"DirectOutcomeSchema": {
-			"anyOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
-				}
-			],
-			"description": "An Outcome that can run without a selected Line."
 		},
 		"PackTranslationsSchema": {
 			"type": "object",

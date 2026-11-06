@@ -43,131 +43,145 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 		],
 	});
 
-it("collapses a deterministic Lifetime while retaining meaningful Line selection and metadata", () => {
-	const item = fixtureFn([
-		undefined,
-	]);
-	const line = {
-		uid: "expiry",
-		title: "Expiry",
-		input: [],
-		weight: 7,
-		outcome: {
-			type: "roll",
-			roll: [
+it.each([
+	"interval",
+	"lifetime",
+] as const)(
+	"collapses a deterministic %s while retaining meaningful Line selection and metadata",
+	(kind) => {
+		const item = fixtureFn([
+			undefined,
+		]);
+		const line = {
+			uid: "expiry",
+			title: "Expiry",
+			input: [],
+			weight: 7,
+			outcome: {
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							move,
+							{
+								...drop,
+								available: "night",
+							},
+						],
+					},
+				],
+			},
+		} as const;
+		const timing =
+			kind === "interval"
+				? {
+						intervalMs: 600,
+					}
+				: {
+						durationMs: 600,
+					};
+		const timerFn = (lines: readonly unknown[]) =>
+			ItemSchema.parse({
+				...item,
+				[kind]: {
+					...timing,
+					lines,
+				},
+			});
+		const weighted = timerFn([
+			line,
+		]);
+		const optimized = optimizeItemFn(weighted);
+		expect(optimized[kind]).toEqual({
+			type: "sequence",
+			...timing,
+			outcome: [
+				move,
 				{
-					chance: 1,
-					outcome: [
-						move,
+					...drop,
+					available: "night",
+				},
+			],
+		});
+		expect(optimizeItemFn(optimized)).toBe(optimized);
+		expect(
+			optimizeItemFn(
+				weighted,
+				new Set([
+					"expiry",
+				]),
+			)[kind],
+		).toHaveProperty("lines");
+		for (const lines of [
+			[
+				{
+					...line,
+					description: "Preserve this recipe note.",
+				},
+			],
+			[
+				{
+					...line,
+					available: "ready",
+				},
+			],
+			[
+				{
+					...line,
+					input: [
 						{
-							...drop,
-							available: "night",
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "fuel",
+							cost: 1,
 						},
 					],
 				},
 			],
-		},
-	} as const;
-	const lifetimeFn = (lines: readonly unknown[]) =>
-		ItemSchema.parse({
-			...item,
-			lifetime: {
-				durationMs: 600,
-				lines,
-			},
-		});
-	const weighted = lifetimeFn([
-		line,
-	]);
-	const optimized = optimizeItemFn(weighted);
-	expect(optimized.lifetime).toEqual({
-		type: "sequence",
-		durationMs: 600,
-		outcome: [
-			move,
-			{
-				...drop,
-				available: "night",
-			},
-		],
-	});
-	expect(optimizeItemFn(optimized)).toBe(optimized);
-	expect(
-		optimizeItemFn(
-			weighted,
-			new Set([
-				"expiry",
-			]),
-		).lifetime,
-	).toHaveProperty("lines");
-	for (const lines of [
-		[
-			{
-				...line,
-				description: "Preserve this recipe note.",
-			},
-		],
-		[
-			{
-				...line,
-				available: "ready",
-			},
-		],
-		[
-			{
-				...line,
-				input: [
-					{
-						type: "counter",
-						target: {
-							type: "self",
-						},
-						counterUid: "fuel",
-						cost: 1,
+			[
+				{
+					...line,
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "lock",
+							},
+						],
 					},
-				],
-			},
-		],
-		[
-			{
-				...line,
-				outcome: {
-					type: "sequence",
-					outcome: [
-						{
-							type: "lock",
-						},
-					],
 				},
-			},
-		],
-		[
-			{
-				...line,
-				outcome: {
-					type: "roll",
-					roll: [
-						{
-							chance: 0.5,
-							outcome: [
-								drop,
-							],
-						},
-					],
+			],
+			[
+				{
+					...line,
+					outcome: {
+						type: "roll",
+						roll: [
+							{
+								chance: 0.5,
+								outcome: [
+									drop,
+								],
+							},
+						],
+					},
 				},
-			},
-		],
-		[
-			line,
-			{
-				...line,
-				uid: "alternative",
-			},
-		],
-	]) {
-		expect(optimizeItemFn(lifetimeFn(lines)).lifetime).toHaveProperty("lines");
-	}
-});
+			],
+			[
+				line,
+				{
+					...line,
+					uid: "alternative",
+				},
+			],
+		]) {
+			expect(optimizeItemFn(timerFn(lines))[kind]).toHaveProperty("lines");
+		}
+	},
+);
 
 it("simplifies certain outcomes without changing identity, weighted alternatives or stochastic draws", () => {
 	const item = fixtureFn([

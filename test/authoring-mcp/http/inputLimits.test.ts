@@ -1,3 +1,4 @@
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
@@ -136,7 +137,9 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	});
 	expect(result.isError).not.toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(saved?.config.itemById.get(items[0]!.uid)?.interval?.lines).toHaveLength(linesPerItem);
+	expect(
+		readTimerLinesFn(saved?.config.itemById.get(items[0]!.uid) ?? {}, "interval"),
+	).toHaveLength(linesPerItem);
 	expect(saved?.revision).toBeGreaterThan(project.revision);
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 });

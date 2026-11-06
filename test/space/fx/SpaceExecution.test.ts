@@ -29,6 +29,7 @@ import {
 	transform,
 } from "./SpaceExecution.test/fixture";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 
 const countsFn = (runtime: RuntimeSchema.Type, space: string) =>
 	Object.fromEntries(
@@ -265,8 +266,21 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 	));
 
 // Missing proof: a reset keeps the address but retires the exact old schedule and remaining table tail.
-it("retires reset generations and destroyed Inventory consumers without crediting a new generation in the same timer phase", () =>
-	Effect.runSync(
+it.each([
+	"interval",
+	"lifetime",
+] as const)("retires a generation reset by %s before its remaining timer work", (kind) => {
+	const reset: DirectOutcomeSequenceSchema.Type = {
+		type: "sequence",
+		outcome: [
+			{
+				type: "space-reset",
+				spaceUid: "alternate",
+			},
+			spawnFn("spark"),
+		],
+	};
+	return Effect.runSync(
 		Effect.gen(function* () {
 			const initial = yield* initializeFx();
 			const first = (yield* advanceRuntimeStepFx(initial)).runtime;
@@ -326,23 +340,32 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 		}).pipe(
 			useGameFx({
 				config: configFn({
-					interval: undefined,
-					lifetime: {
-						type: "sequence",
-						durationMs: 100,
-						outcome: [
-							{
-								type: "space-reset",
-								spaceUid: "alternate",
-							},
-							spawnFn("spark"),
-						],
-					},
+					interval:
+						kind === "interval"
+							? {
+									...reset,
+									intervalMs: 100,
+								}
+							: undefined,
+					lifetime:
+						kind === "lifetime"
+							? {
+									...reset,
+									durationMs: 100,
+								}
+							: {
+									type: "sequence",
+									durationMs: 100,
+									outcome: [
+										spawnFn("spark"),
+									],
+								},
 					reactions: [],
 				}),
 			}),
 		),
-	));
+	);
+});
 
 // Missing proof: reset/spawn feedback must share one finite budget across the Item/Space boundary.
 it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {

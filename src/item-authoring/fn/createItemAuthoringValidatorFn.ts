@@ -162,7 +162,7 @@ export const createItemAuthoringValidatorFn = (
 						[
 							"spaces",
 							P.number,
-							"lifetime",
+							P.union("interval", "lifetime"),
 							"outcome",
 							P.number,
 							...P.array(),

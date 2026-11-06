@@ -1,12 +1,10 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { Clock, Hourglass } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
-import { LifetimeActionControl } from "~/production-authoring/ui/LifetimeActionControl";
+import { TimerActionControl } from "~/production-authoring/ui/TimerActionControl";
 import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
 /** A timer owns its duration and its authored action. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
@@ -79,7 +77,8 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 									<form.AppField name="lifetime">
 										{(field) =>
 											field.state.value === undefined ? null : (
-												<LifetimeActionControl
+												<TimerActionControl
+													kind="lifetime"
 													value={field.state.value}
 													onChangeFn={field.handleChange}
 												/>
@@ -87,16 +86,16 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 										}
 									</form.AppField>
 								) : (
-									<form.AppField name="interval.lines">
-										{(field) => (
-											<WeightedLinesControl
-												value={field.state.value ?? []}
-												error={readStudioFieldErrorFn(
-													field.state.meta.errors,
-												)}
-												onChangeFn={field.handleChange}
-											/>
-										)}
+									<form.AppField name="interval">
+										{(field) =>
+											field.state.value === undefined ? null : (
+												<TimerActionControl
+													kind="interval"
+													value={field.state.value}
+													onChangeFn={field.handleChange}
+												/>
+											)
+										}
 									</form.AppField>
 								)}
 							</>

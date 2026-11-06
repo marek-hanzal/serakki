@@ -5,8 +5,7 @@ import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { LifetimeDetail } from "~/item-authoring/ui/LifetimeDetail";
-import { IntervalDetail } from "~/item-authoring/ui/IntervalDetail";
+import { TimerDetail } from "~/item-authoring/ui/TimerDetail";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { InteractionsCollectionDetail } from "~/item-authoring/ui/InteractionsCollectionDetail";
@@ -107,12 +106,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							item={item}
 						/>
 					))
-					.with("lifetime", () => {
-						return <LifetimeDetail item={item} />;
-					})
-					.with("interval", () => {
-						return <IntervalDetail item={item} />;
-					})
+					.with("interval", "lifetime", (kind) => (
+						<TimerDetail
+							item={item}
+							kind={kind}
+						/>
+					))
 					.with("conditions", () => (
 						<ItemLogicDetail
 							item={item}

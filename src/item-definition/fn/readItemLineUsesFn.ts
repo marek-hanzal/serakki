@@ -20,17 +20,8 @@ export namespace readItemLineUsesFn {
 			readonly defaultLineUid?: ProductionLineSchema.Type["uid"];
 			readonly lines: readonly OwnedLine<ProductionLineSchema.Type, Outcome>[];
 		};
-		readonly interval?: {
-			readonly lines: readonly Candidate<Outcome>[];
-		};
-		readonly lifetime?:
-			| {
-					readonly type?: never;
-					readonly lines: readonly Candidate<Outcome>[];
-			  }
-			| {
-					readonly type: "sequence";
-			  };
+		readonly interval?: readTimerLinesFn.Action<Candidate<Outcome>>;
+		readonly lifetime?: readTimerLinesFn.Action<Candidate<Outcome>>;
 		readonly reactions?: readonly (Pick<
 			ReactionSchema.Type,
 			"uid" | "title" | "conditionUid"

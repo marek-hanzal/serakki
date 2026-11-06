@@ -11,6 +11,7 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 
 type CounterReference = {
 	readonly target: ExactItemTargetSchema.Type;
@@ -92,8 +93,8 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				conditionUid,
 			}).some(({ uid }) => uid === draft.uid),
 		);
-		if (item.lifetime?.type === "sequence")
-			readOutcomesFn(item.lifetime, () => item.uid === draft.uid);
+		for (const { outcome } of readTimerOutcomeEntriesFn(item))
+			readOutcomesFn(outcome, () => item.uid === draft.uid);
 		for (const use of readItemLineUsesFn({
 			item,
 		}))
@@ -109,7 +110,8 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 	}
 	for (const space of config.spaces) {
 		readRulesFn(space.conditions, () => false);
-		if (space.lifetime?.type === "sequence") readOutcomesFn(space.lifetime, () => false);
+		for (const { outcome } of readTimerOutcomeEntriesFn(space))
+			readOutcomesFn(outcome, () => false);
 		for (const { line } of readSpaceLineEntriesFn(space)) readLineFn(line, () => false);
 		if (remaining.size === 0) break;
 	}

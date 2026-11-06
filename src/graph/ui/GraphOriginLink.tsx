@@ -144,6 +144,17 @@ export const GraphOriginLink = ({
 						}}
 						search={{
 							lineUid: operation.kind === "line" ? operation.data.uid : undefined,
+							outcomeIndex: match(operation)
+								.with(
+									{
+										kind: P.union("interval", "lifetime"),
+										data: {
+											type: "sequence",
+										},
+									},
+									() => annotations.outcomeIndex,
+								)
+								.otherwise(() => undefined),
 							reactionUid:
 								operation.kind === "line" &&
 								operation.execution?.type === "reaction"

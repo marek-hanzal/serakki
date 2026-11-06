@@ -11,10 +11,10 @@ export const readOutcomePlanEntriesFn = (
 		readonly line: Line;
 		readonly path: Path;
 	}[],
-	sequence?: {
+	sequences: readonly {
 		readonly outcome: DirectOutcomeSequenceSchema.Type;
 		readonly path: Path;
-	},
+	}[],
 ) => {
 	const entries: {
 		outcome: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type;
@@ -31,6 +31,6 @@ export const readOutcomePlanEntriesFn = (
 				],
 				line,
 			});
-	if (sequence !== undefined) entries.push(sequence);
+	entries.push(...sequences);
 	return entries;
 };

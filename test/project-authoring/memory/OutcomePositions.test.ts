@@ -57,12 +57,15 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 		},
 		production: undefined,
 	});
+	const interval = positioned.interval;
+	if (interval === undefined || interval.type === "sequence")
+		throw new Error("Missing timer pool");
 	const unfinished = ItemSchema.parse({
 		...positioned,
 		uid: "unfinished",
 		interval: {
-			...positioned.interval!,
-			lines: positioned.interval!.lines.map((candidate) => ({
+			...interval,
+			lines: interval.lines.map((candidate) => ({
 				...candidate,
 				...candidate,
 				uid: "unfinished:line",

@@ -22,17 +22,8 @@ export namespace readItemLineSubjectsFn {
 		readonly production?: {
 			readonly lines: readonly LineIdentity[];
 		};
-		readonly interval?: {
-			readonly lines: readonly LineIdentity[];
-		};
-		readonly lifetime?:
-			| {
-					readonly type?: never;
-					readonly lines: readonly LineIdentity[];
-			  }
-			| {
-					readonly type: "sequence";
-			  };
+		readonly interval?: readTimerLinesFn.Action<LineIdentity>;
+		readonly lifetime?: readTimerLinesFn.Action<LineIdentity>;
 		readonly reactions?: readonly {
 			readonly uid: string;
 			readonly lines: readonly LineIdentity[];
@@ -59,16 +50,18 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			uid: use.uid,
 			lineUid: use.uid,
 		})),
-		...(item.interval?.lines ?? []).map((use) => ({
-			type: "interval" as const,
-			uid: use.uid,
-			lineUid: use.uid,
-		})),
-		...(readTimerLinesFn(item, "lifetime") ?? []).map((use) => ({
-			type: "lifetime" as const,
-			uid: use.uid,
-			lineUid: use.uid,
-		})),
+		...(
+			[
+				"interval",
+				"lifetime",
+			] as const
+		).flatMap((type) =>
+			(readTimerLinesFn(item, type) ?? []).map(({ uid }) => ({
+				type,
+				uid,
+				lineUid: uid,
+			})),
+		),
 		...(item.reactions ?? []).flatMap((reaction) =>
 			reaction.lines.map((use) => ({
 				type: "reaction" as const,

@@ -29,8 +29,8 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 			),
 		})),
 		interval:
-			copy.interval === undefined
-				? undefined
+			copy.interval === undefined || copy.interval.type === "sequence"
+				? copy.interval
 				: {
 						...copy.interval,
 						lines: rekeyLinesFn("interval", copy.interval.lines),

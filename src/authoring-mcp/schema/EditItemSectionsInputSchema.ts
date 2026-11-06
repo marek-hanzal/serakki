@@ -61,7 +61,7 @@ const configure = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: z.literal("configure"),
 		section: z.literal("interval"),
-		intervalMs: IntervalSchema.shape.intervalMs,
+		intervalMs: IntervalSchema.options[0].shape.intervalMs,
 	}),
 	z.strictObject({
 		operation: z.literal("configure"),

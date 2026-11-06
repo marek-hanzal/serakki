@@ -31,7 +31,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
-				kind: P.union("line-item-outcome", "lifetime-item-outcome"),
+				kind: P.union(
+					"line-item-outcome",
+					"interval-item-outcome",
+					"lifetime-item-outcome",
+				),
 				outcome: {
 					type: "item",
 					subject: "item",

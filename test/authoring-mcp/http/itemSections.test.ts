@@ -1,3 +1,5 @@
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -244,7 +246,8 @@ it("admits forward local references and removes bindings plus definitions in one
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
-	if (production === undefined) throw new Error("Missing Production.");
+	const pulse = readTimerLinesFn(original ?? {}, "interval")?.[0];
+	if (production === undefined || pulse === undefined) throw new Error("Missing fixture Lines.");
 	const speed = {
 		uid: "speed",
 		title: "Speed",
@@ -306,7 +309,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "replace",
 			section: "interval.lines",
 			value: {
-				...original!.interval!.lines[0],
+				...pulse,
 				uid: "pulse:interval",
 				weight: 3,
 			},
@@ -320,7 +323,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "create",
 			section: "lifetime.lines",
 			value: {
-				...original!.interval!.lines[0],
+				...pulse,
 				uid: "pulse:lifetime",
 				weight: 4,
 			},
@@ -472,6 +475,51 @@ it("admits forward local references and removes bindings plus definitions in one
 		lines: [],
 	});
 	expect(writeSpy).toHaveBeenCalledTimes(3);
+});
+
+it("changes Interval timing without losing its Outputs and rejects Line edits on that branch", async () => {
+	const interval = {
+		type: "sequence",
+		intervalMs: 1000,
+		outcome: [
+			{
+				type: "time",
+				time: 720,
+			},
+		],
+	} satisfies IntervalSchema.Type;
+	const { callFn, readFn } = await setupFn(interval);
+	const updated = await callFn([
+		{
+			operation: "configure",
+			section: "interval",
+			intervalMs: 2000,
+		},
+	]);
+	expect(updated.isError, textFn(updated)).not.toBe(true);
+	const saved = await readFn();
+	expect(saved.config.itemById.get("forge")?.interval).toEqual({
+		...interval,
+		intervalMs: 2000,
+	});
+	const rejected = await callFn(
+		[
+			{
+				operation: "create",
+				section: "interval.lines",
+				value: {
+					uid: "extra",
+					title: "Extra",
+					input: [],
+					weight: 1,
+				},
+			},
+		],
+		receiptFn(updated).token,
+	);
+	expect(rejected.isError).toBe(true);
+	expect(textFn(rejected)).toContain("Interval must use Lines");
+	expect(await readFn()).toEqual(saved);
 });
 
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {

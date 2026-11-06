@@ -79,7 +79,7 @@ export const readDeleteBlockersFn = ({
 							path: [
 								"items",
 								P.string,
-								"lifetime",
+								P.union("interval", "lifetime"),
 								"outcome",
 								P.number,
 								...P.array(),

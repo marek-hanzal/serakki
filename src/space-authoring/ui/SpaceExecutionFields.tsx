@@ -2,8 +2,7 @@ import { useState } from "react";
 import { match } from "ts-pattern";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
-import { LifetimeActionControl } from "~/production-authoring/ui/LifetimeActionControl";
+import { TimerActionControl } from "~/production-authoring/ui/TimerActionControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionCollectionControl } from "~/reaction/ui/ReactionCollectionControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -93,25 +92,24 @@ export const SpaceExecutionFields = ({
 											? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
 											: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
 									}
-									onChangeFn={(milliseconds) =>
-										onChangeFn(
-											lifetime !== undefined
-												? {
-														...value,
-														lifetime: {
-															...lifetime,
-															durationMs: milliseconds,
-														},
-													}
-												: {
-														...value,
-														interval: {
-															lines: interval?.lines ?? [],
-															intervalMs: milliseconds,
-														},
-													},
-										)
-									}
+									onChangeFn={(milliseconds) => {
+										if (lifetime !== undefined)
+											onChangeFn({
+												...value,
+												lifetime: {
+													...lifetime,
+													durationMs: milliseconds,
+												},
+											});
+										else if (interval !== undefined)
+											onChangeFn({
+												...value,
+												interval: {
+													...interval,
+													intervalMs: milliseconds,
+												},
+											});
+									}}
 								/>
 								<Button
 									data-action={`disable space ${type}`}
@@ -125,8 +123,9 @@ export const SpaceExecutionFields = ({
 									Disable {isLifetime ? "Lifetime" : "Interval"}
 								</Button>
 							</StudioFormCard>
-							{lifetime !== undefined ? (
-								<LifetimeActionControl
+							{lifetime === undefined ? null : (
+								<TimerActionControl
+									kind="lifetime"
 									value={lifetime}
 									onChangeFn={(lifetime) =>
 										onChangeFn({
@@ -135,16 +134,15 @@ export const SpaceExecutionFields = ({
 										})
 									}
 								/>
-							) : (
-								<WeightedLinesControl
-									value={interval?.lines}
-									onChangeFn={(lines) =>
+							)}
+							{interval === undefined ? null : (
+								<TimerActionControl
+									kind="interval"
+									value={interval}
+									onChangeFn={(interval) =>
 										onChangeFn({
 											...value,
-											interval: {
-												intervalMs: duration,
-												lines,
-											},
+											interval,
 										})
 									}
 								/>

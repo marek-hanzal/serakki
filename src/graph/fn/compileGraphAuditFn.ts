@@ -16,7 +16,6 @@ export const compileGraphAuditFn = (
 	const connected = new Set<string>();
 	const nonReference = new Set<string>();
 	const spaces = new Map<string, Set<string>>();
-	const nonProducingCommands = new Set<string>();
 	const evidence = new Map<string, Map<OperationFactKind, Set<string>>>();
 	const addFn = (nodeId: string, kind: OperationFactKind, operationId: string) => {
 		const categories = evidence.get(nodeId) ?? new Map<OperationFactKind, Set<string>>();
@@ -26,23 +25,6 @@ export const compileGraphAuditFn = (
 		evidence.set(nodeId, categories);
 	};
 	for (const edge of facts.edges) {
-		if (
-			edge.operationId !== undefined &&
-			match(edge.kind)
-				.with(
-					"move-outcome",
-					"self-drop-outcome",
-					"playlist-outcome",
-					"atmosphere-outcome",
-					"remove-outcome",
-					"counter-outcome",
-					"order-outcome",
-					"counter-input",
-					() => true,
-				)
-				.otherwise(() => false)
-		)
-			nonProducingCommands.add(edge.operationId);
 		connected.add(edge.from);
 		connected.add(edge.to);
 		if (
@@ -115,13 +97,10 @@ export const compileGraphAuditFn = (
 				{
 					kind: "lifetime",
 				},
-				({ data }) => data.type === "sequence",
-			)
-			.with(
 				{
 					kind: "interval",
 				},
-				() => outputs.length > 0 || nonProducingCommands.has(operation.id),
+				({ data }) => data.type === "sequence",
 			)
 			.exhaustive();
 		addFn(operation.owner, behavior ? "behavior" : "configuration-only", operation.id);

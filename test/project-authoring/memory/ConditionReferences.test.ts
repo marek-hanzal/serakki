@@ -417,17 +417,19 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		),
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
+	const interval = config.items.water.interval;
+	if (interval === undefined || interval.type === "sequence")
+		throw new Error("Missing timer pool");
+	const line = interval.lines[0];
 	for (const { linePatch, path } of [
 		{
 			linePatch: {
 				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].outcome).map(
-						(set) => ({
-							...set,
-							available: "missing-condition",
-						}),
-					),
+					sets: readOutcomeSetsFn(line.outcome).map((set) => ({
+						...set,
+						available: "missing-condition",
+					})),
 				}),
 			},
 			path: [
@@ -441,18 +443,16 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			linePatch: {
 				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
-					sets: readOutcomeSetsFn(config.items.water.interval!.lines[0].outcome).map(
-						(set) => ({
-							...set,
-							roll: readOutcomeRollsFn(set).map((roll) => ({
-								...roll,
-								outcome: roll.outcome.map((outcome) => ({
-									...outcome,
-									available: "missing-condition",
-								})),
+					sets: readOutcomeSetsFn(line.outcome).map((set) => ({
+						...set,
+						roll: readOutcomeRollsFn(set).map((roll) => ({
+							...roll,
+							outcome: roll.outcome.map((outcome) => ({
+								...outcome,
+								available: "missing-condition",
 							})),
-						}),
-					),
+						})),
+					})),
 				}),
 			},
 			path: [
@@ -475,10 +475,10 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					item: {
 						...config.items.water,
 						interval: {
-							...config.items.water.interval!,
+							...interval,
 							lines: [
 								{
-									...config.items.water.interval!.lines[0],
+									...interval.lines[0],
 									...linePatch,
 									weight: 1,
 								},

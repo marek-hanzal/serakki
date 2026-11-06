@@ -1,21 +1,22 @@
+export namespace readTimerLinesFn {
+	export type Action<Line> =
+		| {
+				readonly type?: never;
+				readonly lines: readonly Line[];
+		  }
+		| {
+				readonly type: "sequence";
+		  };
+}
+
 /** Reads authored timer pools, including incomplete Studio Line drafts. */
 export const readTimerLinesFn = <Line>(
 	owner: {
-		readonly interval?: {
-			readonly lines: readonly Line[];
-		};
-		readonly lifetime?:
-			| {
-					readonly type?: never;
-					readonly lines: readonly Line[];
-			  }
-			| {
-					readonly type: "sequence";
-			  };
+		readonly interval?: readTimerLinesFn.Action<Line>;
+		readonly lifetime?: readTimerLinesFn.Action<Line>;
 	},
 	kind: "interval" | "lifetime",
 ): readonly Line[] | undefined => {
-	if (kind === "interval") return owner.interval?.lines;
-	if (owner.lifetime?.type === "sequence") return undefined;
-	return owner.lifetime?.lines;
+	const timer = owner[kind];
+	return timer?.type === "sequence" ? undefined : timer?.lines;
 };

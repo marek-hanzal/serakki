@@ -123,15 +123,23 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 		await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 		expect(writeFn.mock.calls[0]?.[0].expectedRevision).toBe(source.revision);
 		const candidate = GameConfigSchema.parse(writeFn.mock.calls[0]?.[0].config);
-		expect(candidate.items.water.interval?.lines[0].outcome?.type).toBe("sequence");
-		expect(candidate.items.stone.interval?.lines[0].outcome?.type).toBe("sequence");
+		const expectedInterval = {
+			type: "sequence",
+			intervalMs: 100,
+			outcome: [
+				{
+					type: "time",
+					time: 720,
+				},
+			],
+		};
+		expect(candidate.items.water.interval).toEqual(expectedInterval);
+		expect(candidate.items.stone.interval).toEqual(expectedInterval);
 		expect(candidate.spaces).toEqual(original.config.spaces);
 		await f.navigateFn("/desktop/studio/view-a/project");
 		await act(async () => gate.resolve());
 		await vi.waitFor(() => expect(readProjectFn().revision).toBe(source.revision + 1));
-		expect(readProjectFn().config.itemById.get("stone")?.interval?.lines[0].uid).toBe(
-			"stone-line",
-		);
+		expect(readProjectFn().config.itemById.get("stone")?.interval).toEqual(expectedInterval);
 		expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/project");
 		await f.navigateFn("/desktop/studio/view-a/items/list?query=water");
 		await act(async () => optimizeFn());

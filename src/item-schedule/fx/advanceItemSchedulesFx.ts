@@ -1,6 +1,6 @@
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect, Option } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -123,18 +123,10 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
-			const sequence = match({
-				type,
-				definition: current.item,
-			})
+			const sequence = match(current.item[type])
 				.with(
 					{
-						type: "lifetime",
-						definition: {
-							lifetime: P.select({
-								type: "sequence",
-							}),
-						},
+						type: "sequence",
 					},
 					(sequence) => sequence,
 				)

@@ -1,16 +1,15 @@
 import { readOutcomePlanEntriesFn } from "~/outcome/fn/readOutcomePlanEntriesFn";
+import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 import { readSpaceLineEntriesFn } from "./readSpaceLineEntriesFn";
 
 /** Enumerates Outcome plans relative to the exact Space definition. */
 export const readSpaceOutcomeEntriesFn = (space: readSpaceLineEntriesFn.Owner) =>
 	readOutcomePlanEntriesFn(
 		readSpaceLineEntriesFn(space),
-		space.lifetime?.type === "sequence"
-			? {
-					outcome: space.lifetime,
-					path: [
-						"lifetime",
-					],
-				}
-			: undefined,
+		readTimerOutcomeEntriesFn(space).map(({ kind, outcome }) => ({
+			outcome,
+			path: [
+				kind,
+			],
+		})),
 	);

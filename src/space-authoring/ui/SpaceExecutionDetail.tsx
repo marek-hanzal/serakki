@@ -11,6 +11,8 @@ import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
+import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 
 /** Read-only authored behavior; no feasibility or live execution state is inferred here. */
 export const SpaceExecutionDetail = ({
@@ -110,6 +112,31 @@ export const SpaceExecutionDetail = ({
 			{renderOutcomesFn(line.outcome)}
 		</StudioRootCard>
 	);
+	const renderTimerActionFn = (timer: NonNullable<SpaceSchema.Type["interval" | "lifetime"]>) =>
+		match(timer)
+			.with(
+				{
+					type: "sequence",
+				},
+				(sequence) => (
+					<>
+						{sequence.available === undefined ? null : (
+							<DetailFacts>
+								<DetailFact
+									label="Available"
+									value={
+										space.conditions.find(
+											({ uid }) => uid === sequence.available,
+										)?.title ?? sequence.available
+									}
+								/>
+							</DetailFacts>
+						)}
+						{renderOutcomesFn(sequence)}
+					</>
+				),
+			)
+			.otherwise(({ lines }) => lines.map(renderLineFn));
 	const content = match(section)
 		.with("conditions", () =>
 			space.conditions
@@ -144,7 +171,7 @@ export const SpaceExecutionDetail = ({
 			space.interval === undefined ? null : (
 				<StudioRootCard dataUi="SpaceIntervalDetail">
 					<p>Every {space.interval.intervalMs / 1000} seconds; one attempt per pulse.</p>
-					{space.interval.lines.map(renderLineFn)}
+					{renderTimerActionFn(space.interval)}
 				</StudioRootCard>
 			),
 		)
@@ -155,9 +182,7 @@ export const SpaceExecutionDetail = ({
 						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
 						remains active.
 					</p>
-					{space.lifetime.type !== "sequence"
-						? space.lifetime.lines.map(renderLineFn)
-						: renderOutcomesFn(space.lifetime)}
+					{renderTimerActionFn(space.lifetime)}
 				</StudioRootCard>
 			),
 		)

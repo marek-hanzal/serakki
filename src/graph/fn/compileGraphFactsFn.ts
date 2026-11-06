@@ -1628,54 +1628,56 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 	const compileScheduleFactsFn = (
-		item: Pick<ItemSchema.Type, "interval" | "lifetime">,
+		definition: Pick<ItemSchema.Type, "interval" | "lifetime">,
 		owner: string,
 		base: Source,
 	) => {
-		if (item.lifetime !== undefined) {
+		for (const timer of [
+			{
+				kind: "lifetime",
+				data: definition.lifetime,
+			},
+			{
+				kind: "interval",
+				data: definition.interval,
+			},
+		] as const) {
+			if (
+				!isMatching(
+					{
+						data: P.nonNullable,
+					},
+					timer,
+				)
+			)
+				continue;
 			const source = [
 				...base,
-				"lifetime",
+				timer.kind,
 			];
 			const id = JSON.stringify([
 				owner,
-				"lifetime",
+				timer.kind,
 			]);
 			operationFn({
 				id,
 				owner,
 				source,
-				kind: "lifetime",
-				data: item.lifetime,
+				...timer,
 			});
-			if (item.lifetime.type === "sequence")
+			if (timer.data.type === "sequence")
 				outcomeFn(
 					owner,
 					id,
-					item.lifetime,
+					timer.data,
 					source,
-					"lifetime-item-outcome",
+					`${timer.kind}-item-outcome`,
 					owner.startsWith("item:")
 						? [
 								owner,
 							]
 						: [],
 				);
-		}
-		if (item.interval !== undefined) {
-			operationFn({
-				id: JSON.stringify([
-					owner,
-					"interval",
-				]),
-				owner,
-				source: [
-					...base,
-					"interval",
-				],
-				kind: "interval",
-				data: item.interval,
-			});
 		}
 	};
 	const compileCounterFactsFn = (item: ItemSchema.Type, base: Source) => {

@@ -1,3 +1,4 @@
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
@@ -107,25 +108,26 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	readOutcomeRollsFn(readOutcomeSetsFn(invalid.interval!.lines[0].outcome!)[0]!)[0]!.outcome[0] =
-		{
-			type: "item",
-			subject: "item",
-			itemUid: "water",
-			placement: "drop",
-			quantity: {
-				min: 2,
-				max: 2,
+	const plan = readTimerLinesFn(invalid, "interval")?.[0].outcome;
+	if (plan === undefined) throw new Error("Missing timer Line Outcome");
+	readOutcomeRollsFn(readOutcomeSetsFn(plan)[0]!)[0]!.outcome[0] = {
+		type: "item",
+		subject: "item",
+		itemUid: "water",
+		placement: "drop",
+		quantity: {
+			min: 2,
+			max: 2,
+		},
+		target: {
+			type: "space",
+			spaceUid: source.spaces[0]!.uid,
+			selector: {
+				type: "item",
+				itemUid: "missing",
 			},
-			target: {
-				type: "space",
-				spaceUid: source.spaces[0]!.uid,
-				selector: {
-					type: "item",
-					itemUid: "missing",
-				},
-			},
-		};
+		},
+	};
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({

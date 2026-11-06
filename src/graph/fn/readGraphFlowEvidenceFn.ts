@@ -270,7 +270,7 @@ export const readGraphFlowEvidenceFn = (
 	const setConditionUid = match(operation)
 		.with(
 			{
-				kind: "lifetime",
+				kind: P.union("interval", "lifetime"),
 				data: {
 					type: "sequence",
 				},

@@ -68,7 +68,10 @@ it.each([
 
 it("filters a high-weight Line with unavailable inputs before selecting a ready sibling", () => {
 	const config = configFn();
-	const pool = config.items.clock.interval!.lines;
+	const interval = config.items.clock.interval;
+	if (interval === undefined || interval.type === "sequence")
+		throw new Error("Missing timer pool");
+	const pool = interval.lines;
 	pool[0].weight = 999;
 	pool.push({
 		...createLine({
@@ -103,7 +106,9 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 
 it("rolls back timer payment and a new Lock when its selected output blocks", () => {
 	const config = configFn();
-	config.items.clock.interval!.lines[0].outcome = createOutput(
+	const line = readTimerLinesFn(config.items.clock, "interval")?.[0];
+	if (line === undefined) throw new Error("Missing timer Line");
+	line.outcome = createOutput(
 		Array.from(
 			{
 				length: 13,
@@ -113,9 +118,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 			}),
 		),
 	);
-	readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.clock.interval!.lines[0].outcome!)[0],
-	)[0].outcome.unshift({
+	readOutcomeRollsFn(readOutcomeSetsFn(line.outcome)[0])[0].outcome.unshift({
 		type: "lock",
 		unlock: "condition:nighttime",
 	});
@@ -144,7 +147,9 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 
 it("pays input-only timer Lines even when they have no Outcomes", () => {
 	const config = configFn();
-	delete config.items.clock.interval!.lines[0].outcome;
+	const line = readTimerLinesFn(config.items.clock, "interval")?.[0];
+	if (line === undefined) throw new Error("Missing timer Line");
+	delete line.outcome;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();

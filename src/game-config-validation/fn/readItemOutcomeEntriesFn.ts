@@ -1,5 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 
 import { readOutcomePlanEntriesFn } from "~/outcome/fn/readOutcomePlanEntriesFn";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
@@ -11,21 +12,19 @@ export namespace readItemOutcomeEntriesFn {
 	}
 }
 
-/** Reads line and interaction outputs owned by one canonical item. */
+/** Reads Line and direct timer Outcomes owned by one canonical Item. */
 export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntriesFn.Props) =>
 	readOutcomePlanEntriesFn(
 		readItemLineEntriesFn({
 			itemUid,
 			item,
 		}),
-		item.lifetime?.type === "sequence"
-			? {
-					outcome: item.lifetime,
-					path: [
-						"items",
-						itemUid,
-						"lifetime",
-					],
-				}
-			: undefined,
+		readTimerOutcomeEntriesFn(item).map(({ kind, outcome }) => ({
+			outcome,
+			path: [
+				"items",
+				itemUid,
+				kind,
+			],
+		})),
 	);

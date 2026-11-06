@@ -1,4 +1,5 @@
 import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -48,32 +49,19 @@ export namespace ProductionDraft {
 		readonly lines: WeightedLine[];
 	};
 
-	export type Interval = Omit<IntervalSchema.Type, "lines"> & {
-		readonly lines: WeightedLine[];
-	};
+	export type DirectOutcomeSequence = OutcomeSequence &
+		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 
-	export type Lifetime =
-		| (Pick<
-				Extract<
-					LifetimeSchema.Type,
-					{
-						type: "sequence";
-					}
-				>,
-				"durationMs" | "available"
-		  > &
-				OutcomeSequence)
-		| (Omit<
-				Exclude<
-					LifetimeSchema.Type,
-					{
-						type: "sequence";
-					}
-				>,
-				"lines"
-		  > & {
+	export type TimerAction =
+		| DirectOutcomeSequence
+		| {
+				readonly type?: never;
 				readonly lines: WeightedLine[];
-		  });
+		  };
+
+	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> & TimerAction;
+
+	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & TimerAction;
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
 		readonly dragged?: WeightedLine[];

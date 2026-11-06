@@ -82,9 +82,16 @@ export const StudioAtmosphereDelete = ({
 						))}
 						{outcomeBlockers.map((reference) => (
 							<StudioReferenceRow
-								key={`${reference.ownerKind}:${reference.ownerUid}:${reference.lineUid}:${reference.setIndex}:${reference.rollIndex}:${reference.outcomeIndex}`}
+								key={JSON.stringify([
+									reference.ownerKind,
+									reference.ownerUid,
+									reference.path,
+									reference.setIndex,
+									reference.rollIndex,
+									reference.outcomeIndex,
+								])}
 								dataUi="AtmosphereOutcomeDeleteBlocker"
-								title={`${reference.ownerTitle} · ${reference.lineTitle ?? "Lifetime"}`}
+								title={`${reference.ownerTitle} · ${reference.lineTitle ?? (reference.path.at(-1) === "interval" ? "Interval" : "Lifetime")}`}
 								detail={
 									<>
 										{reference.setIndex === undefined ? null : (

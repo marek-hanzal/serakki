@@ -411,26 +411,30 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		"production.lines",
 		formatLineCountFn(item.production?.lines.length),
 	);
-	addCollectionFn("Interval", "interval.lines", formatLineCountFn(item.interval?.lines.length));
-	if (item.lifetime !== undefined && item.lifetime.type !== "sequence")
-		addCollectionFn(
-			"Lifetime",
-			"lifetime.lines",
-			formatLineCountFn(item.lifetime.lines.length),
-		);
-	if (item.lifetime?.type === "sequence")
+	for (const section of [
+		"interval",
+		"lifetime",
+	] as const) {
+		const timer = item[section];
+		if (timer === undefined) continue;
+		const label = section === "interval" ? "Interval" : "Lifetime";
+		if (timer.type !== "sequence") {
+			addCollectionFn(label, `${section}.lines`, formatLineCountFn(timer.lines.length));
+			continue;
+		}
 		sections.push({
-			label: "Lifetime",
-			summary: formatCountFn(item.lifetime.outcome.length, "Outcome"),
+			label,
+			summary: formatCountFn(timer.outcome.length, "Outcome"),
 			read: {
 				name: "item_section_read",
 				arguments: {
 					itemUid: item.uid,
 					token,
-					section: "lifetime",
+					section,
 				},
 			},
 		});
+	}
 
 	if (item.reactions?.length) {
 		const lineCount = item.reactions.reduce(

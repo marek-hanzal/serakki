@@ -106,7 +106,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Interval lets an Item attempt an action repeatedly. Set the duration between attempts, then use **View lines → Create Line** to add a recipe.\n\nFor example, a Tree can attempt **Grow fruit** every 30 seconds. At each attempt, one available Line is chosen. Each assignment's optional Available Condition determines eligibility; its Weight sets the relative chance when several Lines are available.\n\nMaterials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing. Each attempt applies the Line’s outcomes without creating a job. An unavailable or blocked attempt is skipped; a later pulse is a new attempt. Time away from the Board does not build up missed attempts.\n\nDisabling Interval removes the timer and its recipes."
+					"Interval lets an Item attempt an action repeatedly on the Board. Open **On pulse** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order on each pulse. The first entry sets the mode.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nDisabling Interval removes the timer and its action."
 				}
 			</Markdown>
 		),

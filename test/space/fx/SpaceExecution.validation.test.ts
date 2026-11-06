@@ -19,6 +19,9 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			const config = yield* GameConfigFx;
 			const original = config.spaces.find(({ uid }) => uid === "room");
 			if (original === undefined) throw new Error("Missing room");
+			const interval = original.interval;
+			if (interval === undefined || interval.type === "sequence")
+				throw new Error("Missing timer pool");
 			const invalid = {
 				...original,
 				conditions: [
@@ -43,8 +46,8 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 					},
 				],
 				interval: {
-					...original.interval!,
-					lines: original.interval!.lines.map((candidate) => ({
+					...interval,
+					lines: interval.lines.map((candidate) => ({
 						...candidate,
 						input: [
 							{

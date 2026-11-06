@@ -28,7 +28,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 					path: [
 						"items",
 						P.string,
-						"lifetime",
+						P.union("interval", "lifetime"),
 						"outcome",
 						P.number,
 						...P.array(),

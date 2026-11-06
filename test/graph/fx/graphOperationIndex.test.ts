@@ -1,3 +1,4 @@
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -10,7 +11,7 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	const project = searchProjectFn();
 	const item = requireConfigItem(project.config, "A");
 	const lines = [
-		...(item.interval?.lines ?? []).map((line) => line),
+		...(readTimerLinesFn(item, "interval") ?? []),
 		...(item.production?.lines ?? []).map((line) => line),
 	];
 	const searchFn = createFuzzySearchFn({

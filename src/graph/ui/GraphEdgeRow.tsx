@@ -1,4 +1,5 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -271,14 +272,7 @@ export const GraphEdgeRow = ({
 	readonly operation?: GraphOperation;
 }) => {
 	const annotations = edge.annotations;
-	const table = match(operation)
-		.with(
-			{
-				kind: "line",
-			},
-			({ data }) => data.outcome,
-		)
-		.otherwise(() => undefined);
+	const table = operation === undefined ? undefined : readGraphOperationOutcomeFn(operation);
 	const set = readOutcomeSetsFn(table)[annotations.setIndex ?? 0];
 	const selectedOutcome = match({
 		set,
@@ -526,11 +520,7 @@ export const GraphEdgeRow = ({
 						) : null}
 						{[
 							{
-								label:
-									operation?.kind === "line" &&
-									operation.data.outcome?.type === "roll-set"
-										? "Output set"
-										: "Outcome plan",
+								label: table?.type === "roll-set" ? "Output set" : "Outcome plan",
 								conditionUid: setConditionUid,
 							},
 							{

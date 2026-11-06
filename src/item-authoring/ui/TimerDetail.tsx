@@ -1,5 +1,5 @@
 import { Markdown } from "~/ui/ui/Markdown";
-import { Hourglass } from "lucide-react";
+import { Clock, Hourglass } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -10,39 +10,52 @@ import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 
-/** Presents the finite timer and its configured action. */
-export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
-	const timer = item.lifetime;
+/** Presents either timer and its authored action. */
+export const TimerDetail = ({
+	item,
+	kind,
+}: {
+	readonly item: ItemSchema.Type;
+	readonly kind: "interval" | "lifetime";
+}) => {
+	const timer = item[kind];
+	const lifetime = kind === "lifetime";
+	const title = lifetime ? "Lifetime" : "Interval";
+	const duration = lifetime ? item.lifetime?.durationMs : item.interval?.intervalMs;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="StudioLifetimeDetail"
+			data-ui={`Studio${title}Detail`}
 		>
-			{timer === undefined ? (
-				<StudioRootCard dataUi="StudioLifetimeDisabledCard">
+			{duration === undefined ? (
+				<StudioRootCard dataUi={`Studio${title}DisabledCard`}>
 					<DisabledCapabilityDetail
-						capability="lifetime"
+						capability={kind}
 						itemUid={item.uid}
 						actionLabel="Enable"
-						icon={Hourglass}
-						title="No Lifetime configured"
-						summary="Give this item a finite Lifetime."
+						icon={lifetime ? Hourglass : Clock}
+						title={`No ${title} configured`}
+						summary={
+							lifetime
+								? "Give this item a finite Lifetime."
+								: "Add a recurring Interval to this item."
+						}
 						size="large"
 					/>
 				</StudioRootCard>
 			) : (
-				<StudioRootCard dataUi="StudioLifetimeScheduleCard">
+				<StudioRootCard dataUi={`Studio${title}ScheduleCard`}>
 					<DetailFacts>
 						<DetailFact
-							label="Lifetime"
+							label={title}
 							description={
 								<Markdown>
-									Time until the configured action is attempted once. The
-									countdown continues in storage. Add a Remove Outcome if the Item
-									should disappear at expiry.
+									{lifetime
+										? "Time until the configured action is attempted once. The countdown continues in storage. Add a Remove Outcome if the Item should disappear at expiry."
+										: "Time between automatic attempts on the Board. Each pulse runs the configured Outputs or tries one ready Line."}
 								</Markdown>
 							}
-							value={formatDurationFn(timer.durationMs)}
+							value={formatDurationFn(duration)}
 						/>
 					</DetailFacts>
 				</StudioRootCard>
@@ -54,7 +67,7 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 						type: "sequence",
 					},
 					(outcome) => (
-						<StudioRootCard dataUi="StudioLifetimeOutcomesCard">
+						<StudioRootCard dataUi={`Studio${title}OutcomesCard`}>
 							<OutcomeDetail
 								item={item}
 								outcome={outcome}
@@ -66,7 +79,7 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<WeightedLinesDetail
 						item={item}
 						target={{
-							sectionId: "lifetime",
+							sectionId: kind,
 						}}
 						value={lines}
 					/>

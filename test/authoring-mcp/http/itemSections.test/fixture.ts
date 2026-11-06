@@ -10,6 +10,7 @@ import {
 import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 export const counter = CounterSchema.parse({
 	uid: "energy",
@@ -66,7 +67,7 @@ export const documentFn = (result: { content: unknown }): unknown => JSON.parse(
 export const receiptFn = (result: { structuredContent?: unknown }) =>
 	ItemSectionMutationReceiptSchema.parse(result.structuredContent);
 
-export const setupFn = async () => {
+export const setupFn = async (interval?: IntervalSchema.Type) => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
@@ -91,7 +92,7 @@ export const setupFn = async () => {
 		...config.items.water.conditions,
 		condition,
 	];
-	config.items.forge.interval = {
+	config.items.forge.interval = interval ?? {
 		intervalMs: 1000,
 		lines: [
 			{

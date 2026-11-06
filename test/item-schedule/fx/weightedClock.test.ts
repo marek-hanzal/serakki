@@ -305,6 +305,9 @@ describe("weighted Clock admission", () => {
 				});
 				if (selected.line === undefined) throw new Error("Expected a selected line");
 				const selectedLine = selected.line;
+				const interval = owner.item.interval;
+				if (interval === undefined || interval.type === "sequence")
+					throw new Error("Missing timer pool");
 				// Only the drawn Line overflows capacity; the sibling can still place its output.
 				const blocked: RuntimeSchema.Type = {
 					...runtime,
@@ -314,8 +317,8 @@ describe("weighted Clock admission", () => {
 							item: {
 								...owner.item,
 								interval: {
-									...owner.item.interval!,
-									lines: owner.item.interval!.lines.map((candidate) =>
+									...interval,
+									lines: interval.lines.map((candidate) =>
 										candidate.uid === selectedLine.uid
 											? {
 													...candidate,
@@ -350,8 +353,8 @@ describe("weighted Clock admission", () => {
 							item: {
 								...owner.item,
 								interval: {
-									...owner.item.interval!,
-									lines: owner.item.interval!.lines.map((reference) => ({
+									...interval,
+									lines: interval.lines.map((reference) => ({
 										...reference,
 										available: "condition:nighttime",
 									})),

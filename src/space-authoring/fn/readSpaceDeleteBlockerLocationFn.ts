@@ -130,14 +130,14 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 					.with(
 						[
-							"lifetime",
+							P.union("interval", "lifetime"),
 							"outcome",
 							P.number,
 							...P.array(),
 						],
-						() => ({
+						([kind]) => ({
 							line: undefined,
-							sectionId: "lifetime" as const,
+							sectionId: kind,
 							reactionUid: undefined,
 						}),
 					)
@@ -154,7 +154,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					reactionUid: recipe.reactionUid,
 					location:
 						recipe.line?.title ??
-						(recipe.sectionId === "lifetime" ? "Lifetime" : "Space"),
+						(recipe.sectionId === "general"
+							? "Space"
+							: (sectionLabelById[recipe.sectionId] ?? "Space")),
 				};
 			},
 		)

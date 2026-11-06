@@ -16,6 +16,7 @@ export const createStudioProjectIdSpacesSpaceUidFormRouteFn = (
 			ruleSetUid: z.string().optional(),
 			conditionUid: z.string().optional(),
 			reactionUid: z.string().optional(),
+			outcomeIndex: z.int().nonnegative().optional(),
 		}),
 		params: {
 			parse: ({ spaceUid }) => ({
