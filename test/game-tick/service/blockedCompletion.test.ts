@@ -9,6 +9,10 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
+import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -23,14 +27,19 @@ import {
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
 describe("blocked job completion", () => {
-	it("keeps one ready job blocked without rolling back unrelated owner completion", () => {
+	it("keeps paid work until both placement and availability permit completion", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				const transitions = yield* CommittedTransitionsFx;
 				yield* prepareBlockedCompletionRuntimeFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				const blocked = yield* readRuntimeFx();
+				yield* setCheatEnabledFx({
+					enabled: true,
+				});
+				yield* setGameTimeFx(0);
 				const blockers = blocked.items
 					.filter((item) => item.item.uid === "blocker")
 					.slice(0, 2);
@@ -41,12 +50,21 @@ describe("blocked job completion", () => {
 					});
 				}
 
+				const cleared = yield* readRuntimeFx();
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
+				const paused = yield* transitions.read;
+				yield* setGameTimeFx(720);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
+				const recovered = yield* transitions.read;
 				return {
 					blocked,
-					recovered: yield* readRuntimeFx(),
+					cleared,
+					paused,
+					recovered,
 				};
 			}).pipe(
 				useGameFx({
@@ -78,14 +96,34 @@ describe("blocked job completion", () => {
 		);
 		expect(result.blocked.items.filter((item) => item.item.uid === "ingot")).toEqual([]);
 
-		expect(result.recovered.jobs).toEqual([]);
+		expect(result.paused.runtime.jobs).toEqual(result.blocked.jobs);
+		expect(result.paused.runtime.items).toEqual(result.cleared.items);
 		expect(
-			result.recovered.items.some(
+			result.paused.events.some(
+				(event) => event.type === GameEventEnumSchema.enum.JobCompleted,
+			),
+		).toBe(false);
+		expect(
+			result.recovered.events.filter(
+				(event) => event.type === GameEventEnumSchema.enum.JobCompleted,
+			),
+		).toEqual([
+			expect.objectContaining({
+				jobId: result.blocked.jobs[0]?.id,
+			}),
+		]);
+		expect(result.recovered.runtime.jobs).toEqual([]);
+		expect(
+			result.recovered.runtime.items.some(
 				(item) => item.location.scope === "job" || item.location.scope === "reserved",
 			),
 		).toBe(false);
-		expect(result.recovered.items.filter((item) => item.item.uid === "tool").length).toBe(1);
-		expect(result.recovered.items.filter((item) => item.item.uid === "ingot").length).toBe(1);
+		expect(
+			result.recovered.runtime.items.filter((item) => item.item.uid === "tool").length,
+		).toBe(1);
+		expect(
+			result.recovered.runtime.items.filter((item) => item.item.uid === "ingot").length,
+		).toBe(1);
 	});
 	it("consumes the attempted budget when outcome completion fatally fails", () => {
 		const prepared = prepareGameConfigFn(createTickFailureTestConfig());

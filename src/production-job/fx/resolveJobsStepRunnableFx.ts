@@ -6,7 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
 import { resolveSnapshotJobRunnableFx } from "~/production-job/fx/resolveSnapshotJobRunnableFx";
 
-/** Shares snapshot lookups for one fixed-step batch; ready jobs earn no further time. */
+/** Freezes continuation for the whole step cohort, including ready jobs that can only settle. */
 export const resolveJobsStepRunnableFx = Effect.fnUntraced(function* ({
 	jobs,
 	runtime,
@@ -17,10 +17,6 @@ export const resolveJobsStepRunnableFx = Effect.fnUntraced(function* ({
 	const runnableByJobId = new Map<IdSchema.Type, boolean>();
 	let snapshot: readJobRunnableSnapshotFn.Result | undefined;
 	for (const job of jobs) {
-		if (job.remainingMs === 0) {
-			runnableByJobId.set(job.id, false);
-			continue;
-		}
 		snapshot ??= readJobRunnableSnapshotFn(runtime);
 		runnableByJobId.set(
 			job.id,

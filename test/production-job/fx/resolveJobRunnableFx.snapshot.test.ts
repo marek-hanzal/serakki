@@ -231,7 +231,7 @@ describe("active-job pinned snapshot resolution", () => {
 		]);
 	});
 
-	it("keeps ready-job status distinct from fixed-step earnings", () => {
+	it("uses the same continuation decision for ready-job status and fixed-step settlement", () => {
 		for (const enable of [
 			true,
 			false,
@@ -296,7 +296,7 @@ describe("active-job pinned snapshot resolution", () => {
 				status: enable ? "awaiting-outcome" : "paused",
 				projectedStatus: enable ? "awaiting-outcome" : "paused",
 				single: enable,
-				batch: false,
+				batch: enable,
 			});
 		}
 	});

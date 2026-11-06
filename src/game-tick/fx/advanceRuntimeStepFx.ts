@@ -240,6 +240,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		...deliveryStart.events,
 	];
 	for (const job of jobs) {
+		if (runnableByJobId.get(job.id) !== true) continue;
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
 		const completion = yield* completeReadyJobFx(liveJob, draft);

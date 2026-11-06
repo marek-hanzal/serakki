@@ -51,6 +51,7 @@ export const createBlockedCompletionTestConfig = () => {
 						{
 							...forge.production!.lines[0],
 							...line,
+							available: "condition:daytime",
 							outcome: {
 								type: "roll-set",
 								sets: [
