@@ -287,8 +287,10 @@ halos read their dimensions from generated `Material.baked`, which also supplies
 mask content sizes/padding. Studio Save and unsaved preview share
 [`bakeArtworkMaterialFx`](../artwork-material/fx/bakeArtworkMaterialFx.ts); Game performs no pixel bake,
 archive unpacking or extra provenance admission. Optional missing derived effects are omitted while
-base Artwork remains visible. The final f16 pin aborts transport and joins finalizers; pending image
-decodes finish before disposal. Fatal/mixed cleanup Causes and destructor failures remain visible.
+base Artwork remains visible. Image sources decode to oriented bitmaps before first draw so WebGPU
+can upload them without rasterizing HTML images during animation. The final pin aborts transport and
+joins finalizers and any in-flight decode. The shared texture owns its bitmap until disposal.
+Fatal/mixed cleanup Causes and destructor failures remain visible.
 Private materials, geometry, render targets and badge/progress textures retain their exact scene/face
 owner. No image or map generates mipmaps.
 

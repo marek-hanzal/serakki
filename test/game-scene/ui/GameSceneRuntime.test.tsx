@@ -3,7 +3,6 @@
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 import { act } from "react";
-import { isTestTextureDisposed } from "~test/tile-rendering/support/createTestTexture";
 import { expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -13,7 +12,9 @@ import { createGameWorkerClientFixture } from "~test/game-presentation/support/c
 import {
 	acquireBoardFn,
 	createSurfaceFn,
-	parser,
+	isTextureReleasedFn,
+	releaseBitmap,
+	retireBitmapFn,
 	project,
 	readOwnerFn,
 	resources,
@@ -38,14 +39,14 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		const initial = surface.readCapabilitiesFn(resource.game);
 		const firstTexture = await Effect.runPromise(
 			initial.textures.acquireMaterialFn(
-				createTestArtworkMaterial("serakki://scene-runtime/first"),
+				createTestArtworkMaterial("data:application/octet-stream,first"),
 			).textureFx,
 		);
-		expect(isTestTextureDisposed(firstTexture)).toBe(false);
-		expect(parser.unload).not.toHaveBeenCalled();
+		expect(isTextureReleasedFn(firstTexture)).toBe(false);
+		expect(releaseBitmap).not.toHaveBeenCalled();
 
 		await act(async () => surface.renderFn([]));
-		await vi.waitFor(() => expect(isTestTextureDisposed(firstTexture)).toBe(true));
+		await vi.waitFor(() => expect(isTextureReleasedFn(firstTexture)).toBe(true));
 		expect(resource.game.presentation.isRetiredFn()).toBe(false);
 		expect(resource.game.getFatalErrorFn()).toBeNull();
 		expect(resource.getCriticalFailureFn()).toBeNull();
@@ -59,14 +60,14 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		expect(remounted).not.toBe(initial);
 		const secondTexture = await Effect.runPromise(
 			remounted.textures.acquireMaterialFn(
-				createTestArtworkMaterial("serakki://scene-runtime/remount"),
+				createTestArtworkMaterial("data:application/octet-stream,remount"),
 			).textureFx,
 		);
 		await act(async () => {
 			await Effect.runPromise(readOwnerFn().releaseCurrentFx);
 		});
-		expect(isTestTextureDisposed(secondTexture)).toBe(true);
-		expect(parser.unload).toHaveBeenCalledTimes(2);
+		expect(isTextureReleasedFn(secondTexture)).toBe(true);
+		expect(releaseBitmap).toHaveBeenCalledTimes(2);
 		expect(SubscriptionRef.getUnsafe(readOwnerFn().state)).toEqual({
 			type: "idle",
 		});
@@ -74,7 +75,7 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		expect(reportFn).not.toHaveBeenCalled();
 		expect(errors).not.toHaveBeenCalled();
 	}
-	parser.unload.mockClear();
+	releaseBitmap.mockClear();
 	const resource = await acquireBoardFn();
 	const sibling = await RendererRuntime.runPromise(
 		createStudioBoardGameFx({
@@ -97,25 +98,18 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 	const siblingCapabilities = surface.readCapabilitiesFn(sibling.game);
 	const texture = await Effect.runPromise(
 		capabilities.textures.acquireMaterialFn(
-			createTestArtworkMaterial("serakki://scene-runtime/late-failure"),
+			createTestArtworkMaterial("data:application/octet-stream,late-failure"),
 		).textureFx,
 	);
 	const siblingTexture = await Effect.runPromise(
 		siblingCapabilities.textures.acquireMaterialFn(
-			createTestArtworkMaterial("serakki://scene-runtime/sibling"),
+			createTestArtworkMaterial("data:application/octet-stream,sibling"),
 		).textureFx,
 	);
 	const defect = new Error("Texture unload failed after Board unmount");
-	parser.unload.mockImplementation((current) => {
-		if (current === texture) {
-			current.dispatchEvent({
-				type: "dispose",
-			});
-			throw defect;
-		}
-		current.dispatchEvent({
-			type: "dispose",
-		});
+	releaseBitmap.mockImplementation((bitmap) => {
+		retireBitmapFn(bitmap);
+		if (bitmap === texture.image) throw defect;
 	});
 	{
 		const ready = SubscriptionRef.getUnsafe(readOwnerFn().state);
@@ -161,8 +155,8 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 				reasons,
 			},
 		});
-		expect(parser.unload).toHaveBeenCalledTimes(1);
-		expect(isTestTextureDisposed(siblingTexture)).toBe(false);
+		expect(releaseBitmap).toHaveBeenCalledTimes(1);
+		expect(isTextureReleasedFn(siblingTexture)).toBe(false);
 		expect(sibling.game.getFatalErrorFn()).toBeNull();
 		expect(sibling.getCriticalFailureFn()).toBeNull();
 		expect(siblingReportFn).not.toHaveBeenCalled();
@@ -180,8 +174,8 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		const shutdownDefect = shutdown.cause.reasons.find(Cause.isDieReason)?.defect;
 		if (!Cause.isCause(shutdownDefect)) throw new Error("Missing renderer cleanup Cause.");
 		expect(shutdownDefect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-		expect(isTestTextureDisposed(siblingTexture)).toBe(true);
-		expect(parser.unload).toHaveBeenCalledTimes(2);
+		expect(isTextureReleasedFn(siblingTexture)).toBe(true);
+		expect(releaseBitmap).toHaveBeenCalledTimes(2);
 		expect(sibling.game.getFatalErrorFn()).toBeNull();
 		expect(siblingReportFn).not.toHaveBeenCalled();
 		expect(reportFn).toHaveBeenCalledOnce();

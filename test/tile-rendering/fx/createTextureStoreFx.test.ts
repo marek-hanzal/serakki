@@ -1,34 +1,28 @@
 // @vitest-environment jsdom
 import { Context, Effect, Option } from "effect";
-import { HalfFloatType, type Texture } from "three/webgpu";
+import { HalfFloatType } from "three/webgpu";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import {
-	createTestTexture,
-	isTestTextureDisposed,
-} from "~test/tile-rendering/support/createTestTexture";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
-const assets = vi.hoisted(() => ({
-	load: vi.fn<(url: string) => Promise<Texture>>(),
-}));
-vi.mock("three/webgpu", async (original) => ({
-	...(await original<typeof import("three/webgpu")>()),
-	TextureLoader: class {
-		loadAsync(url: string) {
-			return assets.load(url);
-		}
-	},
-}));
+const decode = vi.fn<() => Promise<ImageBitmap>>();
 const stores: TextureStore[] = [];
 beforeEach(() => {
-	assets.load.mockReset().mockImplementation(async () => createTestTexture(2, 2));
+	vi.stubGlobal(
+		"createImageBitmap",
+		decode.mockReset().mockImplementation(async () => ({
+			width: 2,
+			height: 2,
+			close: vi.fn(),
+		})),
+	);
 });
 afterEach(async () => {
 	for (const store of stores.splice(0)) await Effect.runPromise(store.closeFx);
+	vi.unstubAllGlobals();
 });
 
 it("shares versioned images in their acquisition Context and keeps independent Material pins", async () => {
@@ -41,7 +35,7 @@ it("shares versioned images in their acquisition Context and keeps independent M
 			Effect.contextWith((context: Context.Context<never>) => {
 				const host = Context.getOption(context, ExecutionHost);
 				if (Option.isSome(host)) observed.push(host.value);
-				return consumeFx("shared");
+				return consumeFx("data:application/octet-stream,shared");
 			}),
 	};
 	const store = Effect.runSync(
@@ -55,21 +49,25 @@ it("shares versioned images in their acquisition Context and keeps independent M
 		first.textureFx.pipe(Effect.provideService(ExecutionHost, {})),
 	);
 	expect(await Effect.runPromise(second.textureFx)).toBe(texture);
-	expect(assets.load).toHaveBeenCalledOnce();
+	expect(decode).toHaveBeenCalledOnce();
+	const dispose = vi.spyOn(texture, "dispose");
 	expect(observed).toEqual([
 		selected,
 	]);
 	first.releaseFn();
-	expect(isTestTextureDisposed(texture)).toBe(false);
+	expect(dispose).not.toHaveBeenCalled();
 	second.releaseFn();
 	await Effect.runPromise(store.closeFx);
-	expect(isTestTextureDisposed(texture)).toBe(true);
+	expect(dispose).toHaveBeenCalledOnce();
 });
 it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 	const store = Effect.runSync(createTextureStoreFx(32));
 	stores.push(store);
-	const first = store.acquireMaterialFn(createTestArtworkMaterial("a")),
+	const first = store.acquireMaterialFn(
+			createTestArtworkMaterial("data:application/octet-stream,a"),
+		),
 		a = await Effect.runPromise(first.textureFx);
+	const disposeA = vi.spyOn(a, "dispose");
 	first.releaseFn();
 	const bytes = new Uint8Array(
 		new Uint16Array([
@@ -80,9 +78,9 @@ it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 		]).buffer,
 	);
 	const material: ArtworkMaterial = {
-		...createTestArtworkMaterial("b"),
+		...createTestArtworkMaterial("data:application/octet-stream,b"),
 		definition: {
-			...createTestArtworkMaterial("b").definition,
+			...createTestArtworkMaterial("data:application/octet-stream,b").definition,
 			baked: {
 				alphaBounds: {
 					left: 0,
@@ -114,10 +112,11 @@ it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 	const second = store.acquireMaterialFn(material),
 		b = await Effect.runPromise(second.textureFx),
 		halo = await Effect.runPromise(second.bloomTextureFx!);
+	const disposeB = vi.spyOn(b, "dispose");
 	expect(halo?.type).toBe(HalfFloatType);
 	second.releaseFn();
-	await vi.waitFor(() => expect(isTestTextureDisposed(a)).toBe(true));
-	expect(isTestTextureDisposed(b)).toBe(false);
+	await vi.waitFor(() => expect(disposeA).toHaveBeenCalledOnce());
+	expect(disposeB).not.toHaveBeenCalled();
 	await Effect.runPromise(store.closeFx);
-	expect(isTestTextureDisposed(b)).toBe(true);
+	expect(disposeB).toHaveBeenCalledOnce();
 });

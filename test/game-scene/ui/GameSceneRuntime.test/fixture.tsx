@@ -1,6 +1,5 @@
 import { Effect, Layer, SubscriptionRef } from "effect";
-import { TextureLoader, type Texture } from "three/webgpu";
-import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
+import type { Texture } from "three/webgpu";
 import { StrictMode, act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
@@ -40,10 +39,15 @@ export const project: ProjectPayloadSchema.Type = {
 export const resources: StudioBoardGameResource.Resource[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
 let owner: StudioBoardGameResource;
-export const parser = {
-	load: async () => createTestTexture(4, 4),
-	unload: vi.fn<(texture: Texture) => void>(),
+const retiredBitmaps = new WeakSet<object>();
+export const retireBitmapFn = (bitmap: ImageBitmap) => {
+	retiredBitmaps.add(bitmap);
 };
+export const isTextureReleasedFn = (texture: Texture) => {
+	const image: unknown = texture.image;
+	return typeof image === "object" && image !== null && retiredBitmaps.has(image);
+};
+export const releaseBitmap = vi.fn<(bitmap: ImageBitmap) => void>();
 
 beforeAll(async () => {
 	const studio = await Effect.runPromise(
@@ -73,17 +77,15 @@ beforeAll(async () => {
 	owner = await RendererRuntime.runPromise(StudioBoardGameResource);
 });
 beforeEach(() => {
-	parser.unload.mockReset().mockImplementation((texture) =>
-		texture.dispatchEvent({
-			type: "dispose",
-		}),
-	);
-	// Native textures and cache ownership stay real; image decoding and disposal are the injected boundaries.
-	vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(async () => {
-		const texture = await parser.load();
-		vi.spyOn(texture, "dispose").mockImplementation(() => parser.unload(texture));
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The loader's image-only signature is narrower than Three Texture's supported DataTexture input, which this deterministic fixture uses instead of browser decoding.
-		return texture as unknown as Texture<HTMLImageElement>;
+	releaseBitmap.mockReset().mockImplementation(retireBitmapFn);
+	// Texture and cache ownership stay real. The browser supplies the bitmap and its release.
+	vi.stubGlobal("createImageBitmap", async () => {
+		const bitmap: ImageBitmap = {
+			width: 4,
+			height: 4,
+			close: () => releaseBitmap(bitmap),
+		};
+		return bitmap;
 	});
 });
 afterEach(async () => {
@@ -94,6 +96,7 @@ afterEach(async () => {
 	for (const resource of resources.splice(0))
 		await Effect.runPromiseExit(resource.game.disposeWithoutSaveFx);
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 afterAll(async () => {
 	await Effect.runPromiseExit(RendererRuntime.disposeEffect);

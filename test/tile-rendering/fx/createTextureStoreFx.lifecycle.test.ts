@@ -1,29 +1,26 @@
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit } from "effect";
-import type { Texture } from "three/webgpu";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import {
-	createTestTexture,
-	isTestTextureDisposed,
-} from "~test/tile-rendering/support/createTestTexture";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
-const load = vi.hoisted(() => vi.fn<(url: string) => Promise<Texture>>());
+const decode = vi.fn<() => Promise<ImageBitmap>>();
+const bitmapFn = () =>
+	({
+		width: 2,
+		height: 2,
+		close: vi.fn(),
+	}) satisfies ImageBitmap;
+const haloSource = "lamp.material.bloom.f16";
+const readBytesFx = (source: MediaUrl) =>
+	useMediaUrlFx(source, () => Effect.succeed(new Uint8Array(8)));
 const download = vi.hoisted(() =>
 	vi.fn<(source: MediaUrl) => Effect.Effect<Uint8Array, unknown>>(),
 );
-vi.mock("three/webgpu", async (original) => ({
-	...(await original<typeof import("three/webgpu")>()),
-	TextureLoader: class {
-		loadAsync(url: string) {
-			return load(url);
-		}
-	},
-}));
 vi.mock("~/resource-delivery/fx/readMediaBytesFx", () => ({
 	readMediaBytesFx: (source: MediaUrl) => download(source),
 }));
@@ -63,45 +60,57 @@ const litFn = (): ArtworkMaterial => ({
 			},
 		},
 	},
-	bloom: "lamp.material.bloom.f16",
+	bloom: haloSource,
 });
 beforeEach(() => {
-	load.mockReset().mockImplementation(async () => createTestTexture());
-	download.mockReset().mockReturnValue(Effect.succeed(new Uint8Array(8)));
+	vi.stubGlobal(
+		"createImageBitmap",
+		decode.mockReset().mockImplementation(async () => bitmapFn()),
+	);
+	download.mockReset().mockImplementation(readBytesFx);
 });
 afterEach(async () => {
 	for (const store of stores.splice(0)) await Effect.runPromiseExit(store.closeFx);
+	vi.unstubAllGlobals();
 });
 
-it("joins a pending image decode during close and shares active resources across stores", async () => {
-	const pending = Deferred.makeUnsafe<Texture>();
-	load.mockImplementation(() => Effect.runPromise(Deferred.await(pending)));
+it("shares a pending image decode across stores and closes the bitmap after its final owner retires", async () => {
+	const pending = Deferred.makeUnsafe<ImageBitmap>();
+	decode.mockImplementation(() => Effect.runPromise(Deferred.await(pending)));
 	const first = storeFn(),
-		second = storeFn(),
-		a = first.acquireMaterialFn(createTestArtworkMaterial("shared")),
-		b = second.acquireMaterialFn(createTestArtworkMaterial("shared"));
-	await vi.waitFor(() => expect(load).toHaveBeenCalledOnce());
+		second = storeFn();
+	const material = createTestArtworkMaterial("shared");
+	first.acquireMaterialFn(material);
+	second.acquireMaterialFn(material);
+	await vi.waitFor(() => expect(decode).toHaveBeenCalledOnce());
 	await Effect.runPromise(first.closeFx);
-	const texture = createTestTexture();
-	Effect.runSync(Deferred.succeed(pending, texture));
-	expect(await Effect.runPromise(b.textureFx)).toBe(texture);
-	expect(await Effect.runPromise(a.textureFx)).toBe(texture);
-	expect(isTestTextureDisposed(texture)).toBe(false);
-	b.releaseFn();
-	await Effect.runPromise(second.closeFx);
-	expect(isTestTextureDisposed(texture)).toBe(true);
+
+	let closed = false;
+	const closing = Effect.runPromise(second.closeFx).then(() => {
+		closed = true;
+	});
+	await Effect.runPromise(Effect.yieldNow);
+	expect(closed).toBe(false);
+	const bitmap = bitmapFn();
+	Effect.runSync(Deferred.succeed(pending, bitmap));
+	await closing;
+	expect(bitmap.close).toHaveBeenCalledOnce();
 });
 it("aborts the final flat f16 transport pin and joins its finalizer before close", async () => {
 	const entered = Deferred.makeUnsafe<void>(),
 		retiring = Deferred.makeUnsafe<void>(),
 		finish = Deferred.makeUnsafe<void>();
-	download.mockReturnValue(
-		Deferred.succeed(entered, undefined).pipe(
-			Effect.andThen(Effect.never),
-			Effect.ensuring(
-				Deferred.succeed(retiring, undefined).pipe(Effect.andThen(Deferred.await(finish))),
-			),
-		),
+	download.mockImplementation((source) =>
+		source === haloSource
+			? Deferred.succeed(entered, undefined).pipe(
+					Effect.andThen(Effect.never),
+					Effect.ensuring(
+						Deferred.succeed(retiring, undefined).pipe(
+							Effect.andThen(Deferred.await(finish)),
+						),
+					),
+				)
+			: readBytesFx(source),
 	);
 	const first = storeFn(),
 		second = storeFn();
@@ -121,14 +130,20 @@ it("aborts the final flat f16 transport pin and joins its finalizer before close
 });
 it("preserves a transport cleanup defect while degrading an ordinary missing prepared effect", async () => {
 	const missing = storeFn();
-	download.mockReturnValue(Effect.fail(new Error("Missing optional f16")));
+	download.mockImplementation((source) =>
+		source === haloSource
+			? Effect.fail(new Error("Missing optional f16"))
+			: readBytesFx(source),
+	);
 	const fallback = missing.acquireMaterialFn(litFn());
 	expect(await Effect.runPromise(fallback.bloomTextureFx!)).toBeUndefined();
 	expect(await Effect.runPromise(fallback.textureFx)).toBeDefined();
 	await Effect.runPromise(missing.closeFx);
 	const defect = new Error("Transport cleanup defect");
-	download.mockReturnValue(
-		Effect.fail(new Error("Fetch failed")).pipe(Effect.ensuring(Effect.die(defect))),
+	download.mockImplementation((source) =>
+		source === haloSource
+			? Effect.fail(new Error("Fetch failed")).pipe(Effect.ensuring(Effect.die(defect)))
+			: readBytesFx(source),
 	);
 	const broken = storeFn(),
 		lease = broken.acquireMaterialFn(litFn());
@@ -141,10 +156,7 @@ it("preserves a transport cleanup defect while degrading an ordinary missing pre
 	).toBe(true);
 });
 
-it("disposes a decoded image when retiring its media capability fails", async () => {
-	const texture = createTestTexture(),
-		dispose = vi.spyOn(texture, "dispose");
-	load.mockResolvedValue(texture);
+it("preserves a media retirement defect without decoding an unadmitted image", async () => {
 	const defect = new Error("Media retirement failed");
 	const source: MediaUrl = {
 		key: "retirement-failure",
@@ -161,5 +173,5 @@ it("disposes a decoded image when retiring its media capability fails", async ()
 			(reason) => Cause.isDieReason(reason) && reason.defect === defect,
 		),
 	).toBe(true);
-	expect(dispose).toHaveBeenCalledOnce();
+	expect(decode).not.toHaveBeenCalled();
 });

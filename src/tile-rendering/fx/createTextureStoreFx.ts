@@ -3,7 +3,6 @@ import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeS
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
-import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import {
@@ -13,8 +12,7 @@ import {
 	LinearFilter,
 	NoColorSpace,
 	SRGBColorSpace,
-	TextureLoader,
-	type Texture,
+	Texture,
 } from "three/webgpu";
 import { readTextureSizeFn } from "~/tile-rendering/fn/readTextureSizeFn";
 
@@ -106,42 +104,46 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					if (shared === undefined) {
 						const controller = new AbortController();
 						let allocated: Texture | undefined;
-						const loadFx: Effect.Effect<Texture, unknown> =
-							dimensions === undefined
-								? useMediaUrlFx(source, (url) =>
-										Effect.tryPromise({
-											try: async () => {
-												const texture = await new TextureLoader().loadAsync(
-													url,
-												);
-												allocated = texture;
-												const image: unknown = texture.image;
-												if (image instanceof HTMLImageElement)
-													await image.decode();
-												return texture;
+						const loadFx = Effect.gen(function* () {
+							const bytes = yield* readMediaBytesFx(source);
+							if (dimensions === undefined) {
+								// Native bitmap decode cannot be aborted. Join it before disposing an interrupted load.
+								return yield* Effect.tryPromise({
+									try: async () => {
+										// HTML images can rasterize synchronously on first WebGPU upload.
+										const bitmap = await createImageBitmap(
+											new Blob([
+												bytes,
+											]),
+											{
+												imageOrientation: "flipY",
+												premultiplyAlpha: "none",
 											},
-											catch: (error) => error,
-										}),
-									)
-								: readMediaBytesFx(source).pipe(
-										Effect.map((bytes) => {
-											const texture = new DataTexture(
-												new Uint16Array(
-													bytes.buffer,
-													bytes.byteOffset,
-													bytes.byteLength / 2,
-												),
-												dimensions.width,
-												dimensions.height,
-												RGBAFormat,
-												HalfFloatType,
-											);
-											allocated = texture;
-											texture.flipY = true;
-											texture.needsUpdate = true;
-											return texture;
-										}),
-									);
+										);
+										const texture = new Texture(bitmap);
+										allocated = texture;
+										texture.flipY = false;
+										texture.addEventListener("dispose", () => bitmap.close());
+										return texture;
+									},
+									catch: (error) => error,
+								}).pipe(Effect.uninterruptible);
+							}
+							const texture = new DataTexture(
+								new Uint16Array(
+									bytes.buffer,
+									bytes.byteOffset,
+									bytes.byteLength / 2,
+								),
+								dimensions.width,
+								dimensions.height,
+								RGBAFormat,
+								HalfFloatType,
+							);
+							allocated = texture;
+							texture.flipY = true;
+							return texture;
+						});
 						const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
 							.catch(() => undefined)
 							.then(() =>
@@ -155,6 +157,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 												texture.generateMipmaps = false;
 												texture.minFilter = texture.magFilter =
 													LinearFilter;
+												texture.needsUpdate = true;
 											}),
 										),
 										Effect.onExit((exit) =>
@@ -164,10 +167,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 										),
 									),
 									{
-										signal:
-											dimensions === undefined
-												? undefined
-												: controller.signal,
+										signal: controller.signal,
 									},
 								),
 							);
@@ -175,9 +175,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							key,
 							load,
 							stores: new Set(),
-							retireFn: () => {
-								if (dimensions !== undefined) controller.abort();
-							},
+							retireFn: () => controller.abort(),
 						};
 						sharedEntries.set(key, shared);
 					}
