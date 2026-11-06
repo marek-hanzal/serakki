@@ -55,10 +55,7 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 		Effect.catchTags({
 			DefaultLineQueueUnavailableError: () => Effect.succeed("open" as const),
 			JobQueueFullError: () => Effect.succeed("open" as const),
-			LineRunUnavailableError: (error) =>
-				error.reason === "invalid-runtime"
-					? Effect.fail(error)
-					: Effect.succeed("open" as const),
+			LineRunUnavailableError: () => Effect.succeed("open" as const),
 			BoardItemReferenceConflictError: (error) =>
 				error.itemId === ownerItemId
 					? Effect.succeed("stale" as const)

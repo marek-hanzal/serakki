@@ -171,13 +171,6 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "LineRunUnavailableError",
-				reason: "invalid-runtime",
-			},
-			() => undefined,
-		)
-		.with(
-			{
-				_tag: "LineRunUnavailableError",
 				ownerItemId: P.string,
 				executionUid: P.string,
 			},
