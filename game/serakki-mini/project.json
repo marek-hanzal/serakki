@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793957618371,
+	"revision": 1793960742576,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -10187,10 +10187,10 @@
 				"uid": "8c9cc3a2-6846-4431-b96f-f7f60c051074",
 				"baked": {
 					"alphaBounds": {
-						"left": 0.076171875,
-						"top": 0.015625,
-						"right": 0.9375,
-						"bottom": 0.98046875
+						"left": 0.072265625,
+						"top": 0.01171875,
+						"right": 0.939453125,
+						"bottom": 0.982421875
 					},
 					"mask": {
 						"width": 512,
@@ -10199,11 +10199,11 @@
 					}
 				},
 				"title": "Tree",
-				"artworkUid": "bk5wbtk3j7og8snu0sljvo42",
+				"artworkUid": "b777ce5c-e091-4944-bfa4-e9dc7e408aef",
 				"normal": {
-					"artworkUid": "mw1eqv3xhjixhlwdr6kdgh0l",
-					"strength": 1,
-					"influence": 0.6
+					"artworkUid": "25fe9649-1cb0-4677-baa8-452d442ff80a",
+					"strength": 1.3,
+					"influence": 0.9
 				}
 			},
 			{
@@ -15067,7 +15067,7 @@
 						},
 						"items": {
 							"color": "#7674A8",
-							"intensity": 0.1
+							"intensity": 0.15
 						}
 					},
 					"dawn": {
@@ -113252,6 +113252,11 @@
 			"title": "Violet Vortex"
 		},
 		{
+			"uid": "25fe9649-1cb0-4677-baa8-452d442ff80a",
+			"type": "artwork",
+			"title": "Tree Relit Normal"
+		},
+		{
 			"uid": "262748f8-c08a-44ad-9b0b-e67fbfc12e73.material.occlusion",
 			"type": "material",
 			"title": "Ancient Architect Restored"
@@ -117790,6 +117795,11 @@
 			"uid": "b738a6bf-5273-4d78-bb5b-5f68d1b9ec42.material.shadow",
 			"type": "material",
 			"title": "Plum Urn With Mustard And Purple Socks"
+		},
+		{
+			"uid": "b777ce5c-e091-4944-bfa4-e9dc7e408aef",
+			"type": "artwork",
+			"title": "Tree Flat Albedo"
 		},
 		{
 			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.bloom",
