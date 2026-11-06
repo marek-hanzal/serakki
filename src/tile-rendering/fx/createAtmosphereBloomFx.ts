@@ -43,7 +43,8 @@ export const createAtmosphereBloomFx = Effect.fn("createAtmosphereBloomFx")(func
 		board = uniform(new Vector4()),
 		view = uniform(new Vector4()),
 		viewport = uniform(new Vector4(1, 1, 1, 0));
-	const screen = vec2(uv().x, uv().y.oneMinus()).mul(viewport.xy);
+	// Fullscreen QuadMesh UVs are already top-down, matching the camera inverse.
+	const screen = uv().mul(viewport.xy);
 	const horizontal = screen.x.sub(view.x).div(view.z),
 		vertical = screen.y.sub(view.y).div(view.z);
 	const point = vec2(
