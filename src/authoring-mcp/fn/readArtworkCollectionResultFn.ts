@@ -1,3 +1,4 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -16,6 +17,8 @@ export const readArtworkCollectionResultFn = (
 	},
 	input: ArtworkCollectionInputSchema.Type,
 ): CallToolResult => {
+	const stale = readStaleCollectionPageResultFn("artwork_collection", input, project.token);
+	if (stale !== undefined) return stale;
 	const artwork = project.resources.filter(({ type }) => type === "artwork");
 	const matches = createArtworkSearchFn({
 		config: project.config,
@@ -27,6 +30,7 @@ export const readArtworkCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"artwork_collection",
 		input,
+		project.token,
 		totalPages,
 	);
 	const { previous, continue: next } = navigation;

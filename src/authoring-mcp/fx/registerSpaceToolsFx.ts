@@ -1,3 +1,5 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -26,6 +28,7 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 const SpaceCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		page: z.number().int().min(1).default(1),
 		limit: z.number().int().min(1).max(100).default(25),
 		query: z.string().optional().describe("Optional fuzzy search across space UID and title."),
@@ -103,6 +106,8 @@ const readCollectionResultFn = (
 	},
 	input: SpaceCollectionInputSchema.Type,
 ) => {
+	const stale = readStaleCollectionPageResultFn("space_collection", input, project.token);
+	if (stale !== undefined) return stale;
 	const spaces = project.config.spaces ?? [];
 	const matches = createFuzzySearchFn({
 		candidates: spaces.map((space) => ({
@@ -117,6 +122,7 @@ const readCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"space_collection",
 		input,
+		project.token,
 		Math.ceil(matches.length / input.limit),
 	);
 	const { previous, continue: next } = navigation;

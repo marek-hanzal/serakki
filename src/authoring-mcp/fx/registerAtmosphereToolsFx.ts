@@ -1,3 +1,5 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { match } from "ts-pattern";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
@@ -25,6 +27,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 
 const AtmosphereCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		query: z.string().optional(),
 		page: z.number().int().min(1).default(1),
 		limit: z.number().int().min(1).max(100).default(25),
@@ -131,6 +134,12 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
+						const stale = readStaleCollectionPageResultFn(
+							"atmosphere_collection",
+							input,
+							project.token,
+						);
+						if (stale !== undefined) return stale;
 						const matches = createFuzzySearchFn({
 							candidates: project.config.atmospheres.map((entry) => ({
 								terms: [
@@ -147,6 +156,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 							"atmosphere_collection",
 							input,
+							project.token,
 							Math.ceil(matches.length / input.limit),
 						);
 						const { previous, continue: next } = navigation;

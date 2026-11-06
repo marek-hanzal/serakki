@@ -1,3 +1,4 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -33,6 +34,8 @@ export const readItemCollectionResultFn = (
 	},
 	input: ItemCollectionInputSchema.Type,
 ): CallToolResult => {
+	const stale = readStaleCollectionPageResultFn("item_collection", input, project.token);
+	if (stale !== undefined) return stale;
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),
 	);
@@ -42,6 +45,7 @@ export const readItemCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"item_collection",
 		input,
+		project.token,
 		totalPages,
 	);
 	const { previous, continue: next } = navigation;

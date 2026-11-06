@@ -1,9 +1,11 @@
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { z } from "zod";
 
 import { ArtworkCollectionFilterSchema } from "~/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
 export const ArtworkCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		filter: ArtworkCollectionFilterSchema.default("all").describe(
 			"The Studio Artwork library usage filter; defaults to all artwork.",
 		),

@@ -6,6 +6,7 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -38,6 +39,7 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
+	const token = await readMcpProjectTokenFn(client);
 	const read = async (request: Parameters<typeof client.callTool>[0]) => {
 		const result = await client.callTool(request);
 		const block = result.content[0];
@@ -111,6 +113,7 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 		throw new Error("Missing Space collection continuation.");
 	expect(first.structured.continue.arguments).toEqual({
 		...filters,
+		token,
 		page: 2,
 	});
 	expect(first.text).toContain(
@@ -131,6 +134,7 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 		throw new Error("Missing previous Space collection page.");
 	expect(second.structured.previous.arguments).toEqual({
 		...filters,
+		token,
 		page: 1,
 	});
 	expect(await read(second.structured.previous)).toEqual(first);

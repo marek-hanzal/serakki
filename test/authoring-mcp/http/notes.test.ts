@@ -97,6 +97,7 @@ describe("Studio MCP project notes", () => {
 		ownership.setProjectContextFn(projectId);
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
+		const token = await readMcpProjectTokenFn(client);
 		const first = await client.callTool({
 			name: "note_collection",
 			arguments: filters,
@@ -121,6 +122,7 @@ describe("Studio MCP project notes", () => {
 		const continuation = structured.continue;
 		expect(continuation.arguments).toEqual({
 			...filters,
+			token,
 			page: 2,
 		});
 		expect(JSON.parse(encoded)).toEqual(continuation.arguments);
@@ -147,6 +149,7 @@ describe("Studio MCP project notes", () => {
 			throw new Error("Missing previous Note collection page.");
 		expect(secondNavigation.previous.arguments).toEqual({
 			...filters,
+			token,
 			page: 1,
 		});
 		const back = await client.callTool(secondNavigation.previous);

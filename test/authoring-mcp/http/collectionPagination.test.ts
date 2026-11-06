@@ -6,6 +6,7 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -50,6 +51,7 @@ it("returns reusable Item and Artwork page calls only for existing result pages"
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
+	const token = await readMcpProjectTokenFn(client);
 	const readPage = async (request: Parameters<typeof client.callTool>[0]) => {
 		const result = await client.callTool(request);
 		const block = result.content[0];
@@ -119,6 +121,7 @@ it("returns reusable Item and Artwork page calls only for existing result pages"
 		const previous = outOfRange.structured.previous;
 		expect(previous.arguments).toEqual({
 			...filters,
+			token,
 			page: lastPage,
 		});
 		const last = await readPage(previous);
@@ -143,6 +146,7 @@ it("returns reusable Item and Artwork page calls only for existing result pages"
 		const next = first.structured.continue;
 		expect(next.arguments).toEqual({
 			...filters,
+			token,
 			page: 2,
 		});
 		expect((await readPage(next)).text).toMatch(/^Page: 2$/m);

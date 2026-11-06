@@ -1,3 +1,5 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
@@ -17,6 +19,7 @@ import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 const NoteCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z
 			.number()
@@ -164,6 +167,8 @@ const readNoteCollectionResultFn = (
 	project: ProjectPayloadSchema.Type,
 	token: string,
 ) => {
+	const stale = readStaleCollectionPageResultFn("note_collection", input, token);
+	if (stale !== undefined) return stale;
 	const query = input.query?.trim() ?? "";
 	const linkedNotes = notes.filter(
 		(note) =>
@@ -186,6 +191,7 @@ const readNoteCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"note_collection",
 		input,
+		token,
 		totalPages,
 	);
 	const { previous, continue: continuation } = navigation;

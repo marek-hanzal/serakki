@@ -1,8 +1,10 @@
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { z } from "zod";
 
 /** Typed audio library selection, pagination and fuzzy search. */
 export const AudioCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		type: z.enum([
 			"music",
 			"sfx",
