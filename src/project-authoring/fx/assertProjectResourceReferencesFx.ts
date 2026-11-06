@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -123,7 +124,7 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation,
-					message: `${usage.path.join(".")}: resource ${usage.resourceUid} must be ${usage.resourceType}, ${resource === undefined ? "but does not exist in the project" : `but its type is ${resource.type}`}. Project was not saved.`,
+					message: `${formatDiagnosticPathFn(usage.path)}: resource ${usage.resourceUid} must be ${usage.resourceType}, ${resource === undefined ? "but does not exist in the project" : `but its type is ${resource.type}`}. Project was not saved.`,
 				}),
 			);
 		}

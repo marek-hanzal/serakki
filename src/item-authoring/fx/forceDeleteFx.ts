@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -208,7 +209,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				({ owner, kind, index }) => cleanupForFn(owner).timerIndexes[kind].add(index),
 			)
 			.otherwise(() => {
-				throw new Error(`Unsupported item delete reference path ${path.join(".")}.`);
+				throw new Error(
+					`Unsupported item delete reference path ${formatDiagnosticPathFn(path)}.`,
+				);
 			});
 
 	const removedLines: Array<{

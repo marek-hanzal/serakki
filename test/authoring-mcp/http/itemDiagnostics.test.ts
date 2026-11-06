@@ -91,10 +91,14 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	]) {
 		const result = await client.callTool(request);
 		expect(result.isError).not.toBe(true);
-		const reportText = formatItemDiagnosticsTextFn(report, {
-			page,
-			limit: 1,
-		});
+		const reportText = formatItemDiagnosticsTextFn(
+			report,
+			{
+				page,
+				limit: 1,
+			},
+			"segments",
+		);
 		if (page === 3) {
 			expect(result.structuredContent).toBeUndefined();
 			expect(result.content).toEqual([
@@ -171,10 +175,14 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	expect(result.content).toEqual([
 		{
 			type: "text",
-			text: formatItemDiagnosticsTextFn(refreshed, {
-				page: 1,
-				limit: 10,
-			}),
+			text: formatItemDiagnosticsTextFn(
+				refreshed,
+				{
+					page: 1,
+					limit: 10,
+				},
+				"segments",
+			),
 		},
 	]);
 	expect(result.structuredContent).toBeUndefined();

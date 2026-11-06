@@ -177,7 +177,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining("spaces.0.interval.lines.0"),
+				message: expect.stringContaining('["spaces",0,"interval","lines",0,'),
 			}),
 		]),
 	);

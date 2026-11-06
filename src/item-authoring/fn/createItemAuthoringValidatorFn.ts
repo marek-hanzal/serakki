@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -202,7 +203,7 @@ export const createItemAuthoringValidatorFn = (
 							)
 							.otherwise(() => "counters"),
 					],
-					message: `${issue.path.join(".")}: ${issue.message}`,
+					message: `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`,
 				});
 			}
 		}

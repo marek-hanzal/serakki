@@ -589,7 +589,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				: Effect.fail(
 						new GraphQueryError({
 							reason: "invalid-query",
-							message: formatZodIssuesFn(parsed.error, "query", 10),
+							message: formatZodIssuesFn(parsed.error, 10),
 						}),
 					);
 		};

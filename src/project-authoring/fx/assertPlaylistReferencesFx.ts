@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -42,7 +43,7 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation,
-				message: `${issue.path.join(".")}: playlist ${issue.referenceId} does not exist. Select an existing playlist.`,
+				message: `${formatDiagnosticPathFn(issue.path)}: playlist ${issue.referenceId} does not exist. Select an existing playlist.`,
 			}),
 		);
 	}

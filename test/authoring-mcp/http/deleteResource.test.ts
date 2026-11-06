@@ -48,6 +48,10 @@ it("reports the Material paths blocking resource deletion without changing the a
 		},
 	});
 	expect(result.isError).toBe(true);
+	expect(result.content[0]).toMatchObject({
+		type: "text",
+		text: expect.stringContaining('["materials",0,"artworkUid"]'),
+	});
 	expect(result.structuredContent).toEqual({
 		code: "RESOURCE_IN_USE",
 		paths: Array.from(

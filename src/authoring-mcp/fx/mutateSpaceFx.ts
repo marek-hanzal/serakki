@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -249,7 +250,8 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 								[
 									`Space ${uid} is referenced. Update these references before deleting:`,
 									...blockers.map(
-										(entry) => `- ${entry.path.join(".")}: ${entry.message}`,
+										(entry) =>
+											`- ${formatDiagnosticPathFn(entry.path)}: ${entry.message}`,
 									),
 								].join("\n"),
 							),
@@ -263,7 +265,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		if (!parsed.success)
 			return yield* Effect.fail(
 				new Error(
-					`Invalid space ${uid}: ${parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`,
+					`Invalid space ${uid}: ${parsed.error.issues.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`).join("; ")}`,
 				),
 			);
 		next = parsed.data;
@@ -335,7 +337,9 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		if (issues.length > 0)
 			return yield* Effect.fail(
 				new Error(
-					issues.map((issue) => `${issue.path?.join(".")}: ${issue.message}`).join("; "),
+					issues
+						.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`)
+						.join("; "),
 				),
 			);
 	}

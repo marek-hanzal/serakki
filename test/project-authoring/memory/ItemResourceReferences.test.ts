@@ -44,7 +44,7 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				},
 			}),
 		),
-	).rejects.toThrow("items.new-overlay.artwork.materialUid");
+	).rejects.toThrow('["items","new-overlay","artwork","materialUid"]');
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -419,9 +419,9 @@ it.each([
 		expect(rejected.failure.operation).toBe("replace-config");
 		expect(rejected.failure.message).toContain(
 			match(kind)
-				.with("music", () => "music.playlist.0")
-				.with("cursor", () => "cursors.wait.artwork")
-				.with("sfx", () => "sfx.events.item:moved")
+				.with("music", () => '["music","playlist",0]')
+				.with("cursor", () => '["cursors","wait","artwork"]')
+				.with("sfx", () => '["sfx","events","item:moved"]')
 				.exhaustive(),
 		);
 		expect(rejected.failure.message).toContain(
@@ -453,7 +453,7 @@ it.each([
 					}),
 				),
 			).rejects.toThrow(
-				"music.playlists.night.tracks.0: resource hero must be music, but its type is image",
+				'["music","playlists","night","tracks",0]: resource hero must be music, but its type is image',
 			);
 			expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 				project,
@@ -681,6 +681,6 @@ it("guards a background-only Material assignment without publishing rejected edi
 				},
 			}),
 		),
-	).rejects.toThrow("atmospheres.0.lighting.background.materialUid");
+	).rejects.toThrow('["atmospheres",0,"lighting","background","materialUid"]');
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });

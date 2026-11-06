@@ -4,7 +4,7 @@
 
 Hint: item_diagnostics warnings advisories payment Counter live gate Default Production bounds report export
 
-Use `item_diagnostics({ itemUid })` before changing a surprising configuration. Its text report includes findings, reasons, exact source JSON Pointers, practical remedies, accepted project revision and a canonical-config SHA-256 snapshot. It uses the same analysis as Studio **Item → Explore → Diagnostics** and that tab's full `.txt` export. Accepted memory revision is not confirmation of disk autosave.
+Use `item_diagnostics({ itemUid })` before changing a surprising configuration. Its text report includes findings, reasons, exact source paths as JSON arrays, practical remedies, accepted project revision and a canonical-config SHA-256 snapshot. It uses the same analysis as Studio **Item → Explore → Diagnostics** and that tab's full `.txt` export. Accepted memory revision is not confirmation of disk autosave.
 
 The checks cover missing authored Default for Simple Production UI / Default Production trigger, Production Counter payments also read by a live Line availability Condition, and invalid Counter bounds under explicit assumed activations. A configured but temporarily hidden/unavailable/running/unaffordable Default is not missing. Full Production UI with Open needs no Default. Live-gate advice follows Item-local Condition trees and exact Counter namespaces, preserving AND/OR/NOT uncertainty. Self/self is exact; query overlap is possible, never an assertion that the selected payer makes the complete gate fail. Visibility and immediate consumers do not control Production continuation. Remove a redundant live affordability gate only when ongoing balance is not intended; Counter Input already checks/pays at start.
 

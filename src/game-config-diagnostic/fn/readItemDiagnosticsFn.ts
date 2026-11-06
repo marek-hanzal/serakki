@@ -31,8 +31,7 @@ export namespace readItemDiagnosticsFn {
 		readonly section: "identity" | "production" | "lines" | "conditions" | "counters";
 		readonly definitionUid?: string;
 		readonly label: string;
-		/** RFC 6901 pointer into the canonical project configuration. */
-		readonly path: string;
+		readonly path: DiagnosticPathSchema.Type;
 	}
 
 	export interface Finding {
@@ -72,13 +71,11 @@ const readSourceFn = (
 	section,
 	definitionUid,
 	label,
-	path: `/${[
+	path: [
 		"items",
 		item.uid,
 		...path,
-	]
-		.map((part) => String(part).replaceAll("~", "~0").replaceAll("/", "~1"))
-		.join("/")}`,
+	],
 });
 
 const readFindingIdFn = (...parts: string[]) =>

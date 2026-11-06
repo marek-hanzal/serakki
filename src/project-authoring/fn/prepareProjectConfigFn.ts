@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
@@ -207,7 +208,7 @@ export const prepareProjectConfigFn = ({
 		issues,
 		issueSummary: issues
 			.slice(0, 3)
-			.map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+			.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`)
 			.join("; "),
 	};
 };

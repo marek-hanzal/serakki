@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
@@ -152,7 +153,7 @@ const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(fun
 					},
 				}
 			: undefined;
-	const reportText = formatItemDiagnosticsTextFn(report, input);
+	const reportText = formatItemDiagnosticsTextFn(report, input, "segments");
 	const text =
 		continuation === undefined
 			? reportText
@@ -276,7 +277,7 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 		lines.push("Reference paths:");
 		for (const blocker of blockers) {
 			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
-			const path = escapeJsonLineSeparatorsFn(JSON.stringify(blocker.path));
+			const path = formatDiagnosticPathFn(blocker.path);
 			lines.push(`- [${label}] ${path}: ${blocker.message}`);
 		}
 	}
@@ -459,7 +460,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and all error details. Text is the default; format:json returns canonical diagnostics with path segment arrays. Set includeWarnings:true to list all non-blocking advisories; output can be large. Does not re-decode AVIF bytes.",
+				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and all error details. Text is the default; Both formats show exact path segment arrays; format:json returns the canonical diagnostics. Set includeWarnings:true to list all non-blocking advisories; output can be large. Does not re-decode AVIF bytes.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async (input) =>

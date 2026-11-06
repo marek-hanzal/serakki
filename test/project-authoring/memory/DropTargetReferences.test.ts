@@ -134,6 +134,6 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 				item: invalid,
 			}),
 		),
-	).rejects.toThrow("target.selector.itemUid");
+	).rejects.toThrow('"target","selector","itemUid"]');
 	expect(await Effect.runPromise(repository.readProjectFx(saved.projectId))).toEqual(saved);
 });

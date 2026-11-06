@@ -72,8 +72,26 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 		};
 		const path =
 			ownerKind === "item"
-				? `items.water.conditions.${source.items.water.conditions.length - 1}.root.children.0.atmosphereUid`
-				: "spaces.0.conditions.0.root.children.0.atmosphereUid";
+				? [
+						"items",
+						"water",
+						"conditions",
+						source.items.water.conditions.length - 1,
+						"root",
+						"children",
+						0,
+						"atmosphereUid",
+					]
+				: [
+						"spaces",
+						0,
+						"conditions",
+						0,
+						"root",
+						"children",
+						0,
+						"atmosphereUid",
+					];
 		await expect(
 			Effect.runPromise(
 				repository.replaceConfigFx({
@@ -82,7 +100,7 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 					config: candidate,
 				}),
 			),
-		).rejects.toThrow(path);
+		).rejects.toThrow(JSON.stringify(path));
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

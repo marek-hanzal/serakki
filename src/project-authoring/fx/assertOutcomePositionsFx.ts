@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -82,7 +83,7 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation,
-					message: `${owner.label}, ${issue.path.join(".")}: ${issue.message} Project was not saved.`,
+					message: `${owner.label}, ${formatDiagnosticPathFn(issue.path)}: ${issue.message} Project was not saved.`,
 				}),
 			);
 		}

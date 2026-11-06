@@ -48,6 +48,8 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 					query: {
 						kind: "flow",
 						from: "item:fawn",
+						to: "item:paired",
+						["unexpected/~key\u2028"]: true,
 					},
 				},
 				{
@@ -69,6 +71,7 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	expect(path).toContain("Path 1:");
 	expect(path).not.toContain("Flow 1:");
 	expect(invalid).toContain("Error: invalid-query");
+	expect(invalid).toContain('["unexpected/~key\\u2028"]: unrecognized_keys: Unrecognized key');
 	expect(batch.text).toContain("item:missing\\u2028Continue");
 	expect(batch.text.match(/^Continue /gm)).toHaveLength(1);
 	expect(batch.nextCursor).toBeDefined();

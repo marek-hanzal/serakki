@@ -52,14 +52,14 @@ const decodeFx = Effect.fn("decodeItemSectionEditsFx")(function* (input: string)
 	const decoded = yield* parseToolInputJsonFx(input, envelope);
 	const parsed = EditItemSectionsInputSchema.safeParse(decoded);
 	if (parsed.success) return parsed.data;
-	const details = parsed.error.issues.slice(0, 3).map((issue) => {
-		const index = typeof issue.path[1] === "number" ? issue.path[1] : undefined;
-		return `${index === undefined ? "input" : `operation ${index + 1} (${readAddressFn(decoded.operations[index])})`}; ${issue.path.join(".")}: ${issue.message}`;
+	return yield* createMcpInputValidationErrorFn(parsed.error, (path) => {
+		const index = typeof path[1] === "number" ? path[1] : undefined;
+		const address =
+			index === undefined
+				? "input"
+				: `operation ${index + 1} (${readAddressFn(decoded.operations[index])})`;
+		return `Item ${decoded.itemUid}: ${address}`;
 	});
-	return yield* createMcpInputValidationErrorFn(
-		parsed.error,
-		`Item ${decoded.itemUid}: ${details.join("; ")}${parsed.error.issues.length > 3 ? `; ${parsed.error.issues.length - 3} more issue(s)` : ""}`,
-	);
 });
 
 /** Small saved-authoring reads and one bounded local transaction, sharing repository settlement. */

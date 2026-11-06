@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
@@ -69,7 +70,7 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 	for (const diagnostic of visibleDiagnostics) {
 		lines.push(
 			`- [${diagnostic.severity}] ${diagnostic.code}`,
-			`  Path: ${diagnostic.path.join(".")}`,
+			`  Path: ${formatDiagnosticPathFn(diagnostic.path)}`,
 			`  Message: ${diagnostic.message}`,
 		);
 		if (diagnostic.source !== undefined) lines.push(`  Source: ${diagnostic.source}`);

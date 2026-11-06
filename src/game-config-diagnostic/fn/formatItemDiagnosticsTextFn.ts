@@ -1,3 +1,5 @@
+import { formatDiagnosticPathFn } from "./formatDiagnosticPathFn";
+import { formatDiagnosticPointerFn } from "./formatDiagnosticPointerFn";
 import type { readItemDiagnosticsFn } from "./readItemDiagnosticsFn";
 
 export namespace formatItemDiagnosticsTextFn {
@@ -11,7 +13,10 @@ export namespace formatItemDiagnosticsTextFn {
 export const formatItemDiagnosticsTextFn = (
 	report: readItemDiagnosticsFn.Report,
 	pagination?: formatItemDiagnosticsTextFn.Page,
+	pathFormat: "pointer" | "segments" = "pointer",
 ): string => {
+	const formatPathFn =
+		pathFormat === "segments" ? formatDiagnosticPathFn : formatDiagnosticPointerFn;
 	const start = pagination === undefined ? 0 : (pagination.page - 1) * pagination.limit;
 	const findings =
 		pagination === undefined
@@ -42,7 +47,7 @@ export const formatItemDiagnosticsTextFn = (
 			`Why: ${finding.detail}`,
 			`Evidence / limits: ${finding.evidence}`,
 			`Recommendation: ${finding.recommendation}`,
-			...sources.map((source) => `  - ${source.label}: ${source.path}`),
+			...sources.map((source) => `  - ${source.label}: ${formatPathFn(source.path)}`),
 			...(sources.length < finding.sources.length
 				? [
 						`  Sources shown: ${sources.length} of ${finding.sources.length}. Export the full text from Studio Diagnostics for every source.`,

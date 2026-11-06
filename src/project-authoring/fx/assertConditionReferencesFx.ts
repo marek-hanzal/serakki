@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
@@ -112,7 +113,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 	return yield* Effect.fail(
 		new ProjectRepositoryError({
 			operation,
-			message: `${first.path.join(".")}: ${first.message}`,
+			message: `${formatDiagnosticPathFn(first.path)}: ${first.message}`,
 			diagnostics,
 		}),
 	);

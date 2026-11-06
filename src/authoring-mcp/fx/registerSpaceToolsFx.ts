@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -288,7 +289,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map(
 			({ path, message }) =>
-				`- ${readSingleLineValueFn(path.join("."))}: ${readSingleLineValueFn(message)}`,
+				`- ${formatDiagnosticPathFn(path)}: ${readSingleLineValueFn(message)}`,
 		),
 	].join("\n");
 });

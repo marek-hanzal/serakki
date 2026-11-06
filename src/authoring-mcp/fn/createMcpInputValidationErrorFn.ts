@@ -1,19 +1,11 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { match } from "ts-pattern";
 import type { z } from "zod";
 import { McpJsonInputError } from "~/authoring-mcp/error/McpJsonInputError";
 
-const readIssuePathFn = (path: readonly (string | number)[]): string =>
-	path.reduce<string>(
-		(text, segment) =>
-			typeof segment === "number"
-				? `${text}[${segment}]`
-				: `${text}${text === "" ? "" : "."}${String(segment)}`,
-		"",
-	);
-
 export const createMcpInputValidationErrorFn = (
 	error: z.ZodError,
-	contextMessage?: string,
+	readContextFn?: (path: readonly (string | number)[]) => string,
 ): McpJsonInputError => {
 	const issues: McpJsonInputError["details"]["issues"][number][] = [];
 	let issueCount = 0;
@@ -45,22 +37,23 @@ export const createMcpInputValidationErrorFn = (
 				},
 			)
 			.otherwise(({ path, message }) => collectIssueFn(path, message));
-	const preview = issues.slice(0, 3);
-	const summary = preview
-		.map(({ path, message }) => `${readIssuePathFn(path) || "input"}: ${message}`)
-		.join("; ");
-	const hiddenFromText = issueCount - preview.length;
-	const message =
-		contextMessage ??
-		[
-			"Invalid tool input.",
-			summary,
-			hiddenFromText > 0 ? `${hiddenFromText} more validation issue(s).` : "",
-		]
-			.filter(Boolean)
-			.join(" ");
+	const prefix = "Invalid tool input.";
+	const preview: string[] = [];
+	let length = prefix.length;
+	const readOmittedFn = (count: number) => ` ${count} more validation issue(s).`;
+	for (const { path, message } of issues.slice(0, 3)) {
+		const context = readContextFn?.(path);
+		const line = `${context === undefined ? "" : `${context}; `}${formatDiagnosticPathFn(path)}: ${message}`;
+		const omitted = issueCount - preview.length - 1;
+		if (length + 2 + line.length + (omitted === 0 ? 0 : readOmittedFn(omitted).length) > 512)
+			continue;
+		length += 2 + line.length;
+		preview.push(line);
+	}
+	const omitted = issueCount - preview.length;
+	const message = `${prefix}${preview.length === 0 ? "" : ` ${preview.join("; ")}`}${omitted === 0 ? "" : readOmittedFn(omitted)}`;
 	return new McpJsonInputError({
-		message: message.length > 512 ? `${message.slice(0, 511)}…` : message,
+		message,
 		details: {
 			code: "INVALID_TOOL_INPUT",
 			issues,

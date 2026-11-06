@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
 import { isMatching, match, P } from "ts-pattern";
@@ -1554,6 +1555,22 @@ export const createServerFx = Effect.fn("createServerFx")(
 												)
 													return Effect.fail(cause);
 												const paths = cause.resourceUsagePaths.slice(0, 20);
+												const preview = paths.slice(0, 3);
+												const hidden =
+													cause.resourceUsagePaths.length -
+													preview.length;
+												const text = [
+													`Studio operation failed: ${cause.message}`,
+													...preview.map(
+														(path) =>
+															`- ${formatDiagnosticPathFn(path)}`,
+													),
+													...(hidden > 0
+														? [
+																`${hidden} more reference path(s).`,
+															]
+														: []),
+												].join("\n");
 												return Effect.succeed({
 													isError: true,
 													structuredContent: {
@@ -1566,7 +1583,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 													content: [
 														{
 															type: "text" as const,
-															text: `Studio operation failed: ${cause.message}`,
+															text,
 														},
 													],
 												});

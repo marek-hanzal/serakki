@@ -342,7 +342,21 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				},
 			}),
 		),
-	).rejects.toThrow("items.observer.conditions.2.root.children.0.cells.0.expect.itemUid");
+	).rejects.toThrow(
+		JSON.stringify([
+			"items",
+			"observer",
+			"conditions",
+			2,
+			"root",
+			"children",
+			0,
+			"cells",
+			0,
+			"expect",
+			"itemUid",
+		]),
+	);
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
@@ -416,7 +430,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					),
 				}),
 			},
-			path: "outcome.sets.0.available",
+			path: [
+				"outcome",
+				"sets",
+				0,
+				"available",
+			],
 		},
 		{
 			linePatch: {
@@ -436,7 +455,16 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					),
 				}),
 			},
-			path: "outcome.sets.0.roll.0.outcome.0.available",
+			path: [
+				"outcome",
+				"sets",
+				0,
+				"roll",
+				0,
+				"outcome",
+				0,
+				"available",
+			],
 		},
 	]) {
 		await expect(
@@ -459,7 +487,16 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					},
 				}),
 			),
-		).rejects.toThrow(`items.water.interval.lines.0.${path}`);
+		).rejects.toThrow(
+			JSON.stringify([
+				"items",
+				"water",
+				"interval",
+				"lines",
+				0,
+				...path,
+			]),
+		);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);
@@ -469,13 +506,17 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			productionPatch: {
 				available: "missing-condition",
 			},
-			path: "available",
+			path: [
+				"available",
+			],
 		},
 		{
 			productionPatch: {
 				visible: "missing-condition",
 			},
-			path: "visible",
+			path: [
+				"visible",
+			],
 		},
 		{
 			productionPatch: {
@@ -495,7 +536,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					],
 				},
 			},
-			path: "runtimeMs.influences.1.conditionUid",
+			path: [
+				"runtimeMs",
+				"influences",
+				1,
+				"conditionUid",
+			],
 		},
 	]) {
 		await expect(
@@ -517,7 +563,16 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					},
 				}),
 			),
-		).rejects.toThrow(`items.water.production.lines.0.${path}`);
+		).rejects.toThrow(
+			JSON.stringify([
+				"items",
+				"water",
+				"production",
+				"lines",
+				0,
+				...path,
+			]),
+		);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

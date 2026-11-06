@@ -239,12 +239,26 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
-	expect(paid?.sources.map(({ path }) => path)).toContain(
-		"/items/forge/production/lines/0/input/0",
-	);
-	expect(paid?.sources.map(({ path }) => path)).toContain(
-		"/items/forge/conditions/2/root/children/0/children/0",
-	);
+	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
+		"items",
+		"forge",
+		"production",
+		"lines",
+		0,
+		"input",
+		0,
+	]);
+	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
+		"items",
+		"forge",
+		"conditions",
+		2,
+		"root",
+		"children",
+		0,
+		"children",
+		0,
+	]);
 	expect(paid?.evidence).toContain("Exact self dependency");
 	expect(paid?.evidence).toContain("does not prove");
 	expect(report?.findings.find(({ id }) => id.includes("/use:query/"))?.evidence).toContain(
@@ -413,18 +427,32 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 	expect(
 		report?.findings.every(({ evidence }) => evidence.includes("assignment impossible")),
 	).toBe(true);
-	expect(
-		report?.findings[0]?.sources.filter(({ path }) => path.includes("/influences/")),
-	).toEqual([
+	expect(report?.findings[0]?.sources.filter(({ path }) => path.includes("influences"))).toEqual([
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/min/influences/0",
+			path: [
+				"items",
+				"forge",
+				"counters",
+				2,
+				"min",
+				"influences",
+				0,
+			],
 		}),
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/min/influences/1",
+			path: [
+				"items",
+				"forge",
+				"counters",
+				2,
+				"min",
+				"influences",
+				1,
+			],
 		}),
 	]);
 	expect(report?.coverage.join(" ")).toContain("Other activation combinations");
