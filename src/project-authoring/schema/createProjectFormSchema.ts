@@ -58,7 +58,6 @@ export const createProjectFormSchema = (
 			scope: "all",
 		});
 		for (const issue of issues) {
-			if (issue.path[0] === "meta" && issue.path[1] === "board") continue;
 			const [head, second, ...tail] = issue.path;
 			const path = match(head)
 				.with("resources", () =>
