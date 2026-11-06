@@ -19,7 +19,7 @@ import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutatio
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~/authoring-mcp/schema/ItemMutationReceiptSchema";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Context, Effect, Semaphore } from "effect";
+import { Context, Effect, Order, Semaphore } from "effect";
 import { z } from "zod";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
@@ -44,6 +44,7 @@ import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
 import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
+import { searchFn } from "~/item-authoring/fn/searchFn";
 import { EditItemsInputSchema } from "~/authoring-mcp/schema/EditItemsInputSchema";
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
@@ -257,11 +258,26 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, tok
 const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	project: ProjectPayloadSchema.Type,
 	itemUid: string,
+	format: "text" | "json",
 ) {
 	const item = project.config.itemById.get(itemUid);
-	if (item === undefined)
-		return yield* Effect.fail(new Error(`Item ${itemUid} does not exist in the open project.`));
-	return item;
+	if (item !== undefined) return item;
+	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
+		Order.String(left.title, right.title),
+	);
+	const suggestions = searchFn(items, itemUid)
+		.slice(0, 3)
+		.map(({ title, uid }) => {
+			const args = JSON.stringify({
+				itemUid: uid,
+				format,
+			});
+			return `- ${JSON.stringify(title)} — item_read(${args})`;
+		});
+	const hint = suggestions.length === 0 ? "" : `\nDid you mean:\n${suggestions.join("\n")}`;
+	return yield* Effect.fail(
+		new Error(`Item ${itemUid} does not exist in the open project.${hint}`),
+	);
 });
 
 const readItemSectionsTextFn = (item: ItemSchema.Type) => {
@@ -329,7 +345,7 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 		itemUid: string,
 	) =>
 		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
+			const item = yield* readItemFx(project, itemUid, "text");
 			return [
 				`Item: ${item.title}`,
 				`Token: ${project.token}`,
@@ -356,7 +372,7 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 		itemUid: string,
 	) =>
 		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
+			const item = yield* readItemFx(project, itemUid, "json");
 			return JSON.stringify({
 				token: project.token,
 				item,
@@ -1687,7 +1703,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and token. Text lists authored sections, Line counts and exact item_section_read calls for focused reads. JSON returns the complete Item configuration.",
+										"Read one Item and token. Text lists authored sections, Line counts and exact item_section_read calls for focused reads. JSON returns the complete Item configuration. An unknown UID fails and can suggest up to three exact item_read calls.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
