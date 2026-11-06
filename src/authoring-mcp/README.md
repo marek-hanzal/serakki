@@ -22,6 +22,8 @@ Space, Atmosphere and Note collections also return one exact detail call per vis
 
 Generated authoring `Read` and `Preview` calls carry the source publication token. A stale call fails with `STALE_PROJECT_SNAPSHOT` and provides a fresh discovery call in `structuredContent.restart`. An explicit read without a token uses the active project. A pinned Artwork call also returns a publication-bound download URL without exposing the authoring token in the URL.
 
+A `Preview` from `artwork_collection` carries the original `query`, usage `filter` and `limit`. Its stale `Restart` opens page 1 with those same arguments. Pass `structuredContent.restart` directly to `callTool`.
+
 Text `item_read` quotes and escapes multiline header values, indents authored description lines, and keeps each section call on one line. It includes `structuredContent.reads` with the same calls as its authored section links, in display order. Pass one `{ name, arguments }` entry directly to `callTool`. Collection links open an index. Use a selected `uid` in a separate `item_section_read` call for the complete definition.
 
 An unknown UID in `item_read` returns `isError: true`. The error can suggest up to three existing Items using the same fuzzy search as `item_collection`. Each candidate includes an exact `item_read` call in the requested format.

@@ -122,11 +122,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	expect(downloaded.status).toBe(200);
 	expect(downloaded.headers.get("cache-control")).toContain("no-store");
 	expect(Buffer.from(await downloaded.arrayBuffer())).toEqual(bytes);
-	const readCollection = async (args: { page?: number; limit?: number }) => {
-		const collection = await client.callTool({
-			name: "artwork_collection",
-			arguments: args,
-		});
+	const readCollectionResult = (collection: Awaited<ReturnType<typeof client.callTool>>) => {
 		const block = collection.content[0];
 		if (collection.isError || block?.type !== "text") throw new Error("Missing Artwork page.");
 		return {
@@ -134,6 +130,13 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			structuredContent: collection.structuredContent,
 		};
 	};
+	const readCollection = (args: Record<string, unknown>) =>
+		client
+			.callTool({
+				name: "artwork_collection",
+				arguments: args,
+			})
+			.then(readCollectionResult);
 	const readPreview = ({
 		text,
 		structuredContent,
@@ -160,11 +163,13 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		expect(JSON.parse(encoded)).toEqual(preview.arguments);
 		return preview;
 	};
+	const readPageIds = (text: string) =>
+		[
+			...text.matchAll(/^  UID: (.+)$/gmu),
+		].map(([, uid]) => (uid.startsWith('"') ? IdSchema.parse(JSON.parse(uid)) : uid));
 	const token = await readMcpProjectTokenFn(client);
 	const collection = await readCollection({});
-	const pageIds = [
-		...collection.text.matchAll(/^  UID: (.+)$/gmu),
-	].map(([, uid]) => (uid.startsWith('"') ? IdSchema.parse(JSON.parse(uid)) : uid));
+	const pageIds = readPageIds(collection.text);
 	const preview = readPreview(collection);
 	expect(pageIds).toHaveLength(2);
 	expect(pageIds).toEqual(
@@ -176,6 +181,10 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	expect(collection.text).toContain(`  Title: ${JSON.stringify(largeArtworkTitle)}\n`);
 	expect(preview.arguments).toEqual({
 		token,
+		collection: {
+			filter: "all",
+			limit: 25,
+		},
 		artworks: pageIds.map((artworkId) => ({
 			artworkId,
 		})),
@@ -195,15 +204,22 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		const [red, green] = atlas.bytes.subarray(offset, offset + 2);
 		expect(Math.sign(red - green)).toBe(artworkId === largeArtworkId ? 1 : -1);
 	}
-	const secondPage = await readCollection({
-		page: 2,
+	const filters = {
+		query: "AVIF",
+		filter: "unused",
 		limit: 1,
+	};
+	const secondPage = await readCollection({
+		...filters,
+		page: 2,
 	});
-	expect(readPreview(secondPage).arguments).toEqual({
+	const secondPreview = readPreview(secondPage);
+	expect(secondPreview.arguments).toEqual({
 		token,
+		collection: filters,
 		artworks: [
 			{
-				artworkId: pageIds[1],
+				artworkId: readPageIds(secondPage.text)[0],
 			},
 		],
 	});
@@ -270,7 +286,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	expect(Buffer.from(await switchedPreview.arrayBuffer())).not.toEqual(bytes);
 	const switchedAtlas = await fetch(atlasUrl);
 	expect(switchedAtlas.status).toBe(404);
-	const stale = await client.callTool(preview);
+	const stale = await client.callTool(secondPreview);
 	expect(stale.isError).toBe(true);
 	expect(stale.content.map(({ type }) => type)).toEqual([
 		"text",
@@ -279,8 +295,38 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		code: "STALE_PROJECT_SNAPSHOT",
 		restart: {
 			name: "artwork_collection",
-			arguments: {},
+			arguments: {
+				...filters,
+				page: 1,
+			},
 		},
+	});
+	if (
+		!isMatching(
+			{
+				restart: {
+					name: "artwork_collection",
+					arguments: P.record(P.string, P.unknown),
+				},
+			},
+			stale.structuredContent,
+		)
+	)
+		throw new Error("Missing structured Artwork restart.");
+	const { restart } = stale.structuredContent;
+	expect(stale.content[0]).toMatchObject({
+		text: expect.stringContaining(
+			`\nRestart: artwork_collection(${JSON.stringify(restart.arguments)})`,
+		),
+	});
+	const restarted = readCollectionResult(await client.callTool(restart));
+	expect(restarted.text).toContain(`Project ID: ${otherProject.projectId}`);
+	expect(restarted.text).toContain("Usage filter: unused");
+	expect(restarted.text).toContain("Page: 1\n");
+	expect(restarted.text).toContain("Limit: 1\n");
+	expect(readPreview(restarted).arguments).toMatchObject({
+		token: await readMcpProjectTokenFn(client),
+		collection: filters,
 	});
 	ownership.setProjectContextFn(project.projectId);
 	const readSnapshotFx = repository.readProjectSnapshotFx;
@@ -295,7 +341,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			),
 		);
 	try {
-		const raced = await client.callTool(preview);
+		const raced = await client.callTool(secondPreview);
 		expect(switchDuringPostcheck).toHaveBeenNthCalledWith(2, project.projectId);
 		expect(raced).toMatchObject({
 			isError: true,

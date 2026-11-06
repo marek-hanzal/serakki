@@ -44,6 +44,11 @@ export const readArtworkCollectionResultFn = (
 		name: "artwork_atlas",
 		arguments: {
 			token: project.token,
+			collection: {
+				query: input.query,
+				filter: input.filter,
+				limit: input.limit,
+			},
 			artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
 				artworkId: uid,
 			})),

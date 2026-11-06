@@ -960,7 +960,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 							const prepareArtworkForToolFx = <Value, Failure>(
 								token: string | undefined,
 								readFx: (projectId: string) => Effect.Effect<Value, Failure>,
-								query?: string,
+								restartArguments: Partial<
+									Pick<
+										ArtworkCollectionInputSchema.Type,
+										"query" | "filter" | "limit" | "page"
+									>
+								> = {},
 							) =>
 								Effect.gen(function* () {
 									if (token === undefined) {
@@ -974,12 +979,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									}
 									const restart = {
 										name: "artwork_collection",
-										arguments:
-											query === undefined
-												? {}
-												: {
-														query,
-													},
+										arguments: restartArguments,
 									};
 									const before = yield* readProjectFx();
 									const stale = readStaleProjectReadResultFn(
@@ -1842,7 +1842,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 											prepareArtworkForToolFx(
 												token,
 												(projectId) => readPreviewFx(projectId, artworkId),
-												artworkId,
+												{
+													query: artworkId,
+												},
 											),
 										);
 										const result = admitArtworkFn();
@@ -1899,15 +1901,22 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"View 1–9 Artwork images in input order as a PNG grid and public URL. showArtworkId burns the ID into its cell.",
+										"View 1–9 Artwork images in input order as a PNG grid and public URL. showArtworkId burns the ID into its cell. On STALE_PROJECT_SNAPSHOT, pass structuredContent.restart to callTool.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 								},
-								async ({ artworks, token }) => {
+								async ({ artworks, token, collection }) => {
 									try {
 										const admitArtworkFn = await runPromiseFn(
-											prepareArtworkForToolFx(token, (projectId) =>
-												readAtlasFx(projectId, artworks),
+											prepareArtworkForToolFx(
+												token,
+												(projectId) => readAtlasFx(projectId, artworks),
+												collection === undefined
+													? undefined
+													: {
+															...collection,
+															page: 1,
+														},
 											),
 										);
 										const result = admitArtworkFn();
