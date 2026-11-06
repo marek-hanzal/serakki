@@ -211,6 +211,85 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	expect(searched.text).toContain("[item:paired]");
 });
 
+it("replays the second displayed batch search match on the shared snapshot", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const result = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: "puppies",
+					query: {
+						kind: "search",
+						query: "puppy",
+						nodeKinds: [
+							"item",
+						],
+						limit: 2,
+					},
+				},
+				{
+					id: "empty",
+					query: {
+						kind: "search",
+						query: "zzzzzzzz",
+						nodeKinds: [
+							"item",
+						],
+					},
+				},
+			],
+		},
+	});
+	const page = graphTextFn(result);
+	const [, matches] = page.text.split(/^Query: /m);
+	expect(matches).toMatch(/\[item:puppy\][^\n]*\n[^\n]*\[item:paired\]/);
+	const navigation = result.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: P.array({
+					id: P.string,
+					reads: P.array({
+						name: "graph_connections",
+						arguments: P.record(P.string, P.unknown),
+					}),
+				}),
+			},
+			navigation,
+		),
+	);
+	const [puppies, empty] = navigation.queries;
+	assert.isDefined(puppies);
+	expect(puppies.id).toBe("puppies");
+	expect(puppies.reads).toEqual(
+		[
+			"item:puppy",
+			"item:paired",
+		].map((from) => ({
+			name: "graph_connections",
+			arguments: {
+				from,
+				revision: page.revision,
+				snapshotId: page.snapshotId,
+			},
+		})),
+	);
+	expect(puppies).toMatchObject({
+		read: puppies.reads[0],
+	});
+	expect(empty).toEqual({
+		id: "empty",
+		reads: [],
+	});
+
+	const second = puppies.reads[1];
+	assert.isDefined(second);
+	const followed = graphTextFn(await client.callTool(second));
+	expect(followed.snapshotId).toBe(page.snapshotId);
+	expect(followed.text).toContain("[item:paired]");
+});
+
 it("replays operation list, grouped operation, and audit cursors on the same graph snapshot", async () => {
 	const { client } = await createGraphDiscoveryFixtureFn();
 	for (const request of [

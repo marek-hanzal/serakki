@@ -67,7 +67,7 @@ const readGraphCallsFn = (
 	query: GraphDiscoveryQuerySchema.Type,
 	{ revision, snapshotId, nextCursor }: GraphPage,
 	operationId: string | undefined,
-	nodeId?: string,
+	nodeIds: readonly string[],
 ) => {
 	const { kind, ...input } = query;
 	const pins = {
@@ -88,38 +88,31 @@ const readGraphCallsFn = (
 						cursor: nextCursor,
 					},
 				};
-	const read = match({
-		kind,
-		operationId,
-		nodeId,
-	})
-		.with(
-			{
-				operationId: P.string,
-			},
-			({ operationId }) => ({
-				name: "graph_operations_json",
-				arguments: {
-					...pins,
-					operationIds: [
-						operationId,
-					],
-				} satisfies GraphOperationReadSchema.Type,
-			}),
-		)
-		.with(
-			{
-				kind: "search",
-				nodeId: P.string,
-			},
-			({ nodeId }) => readGraphConnectionsCallFn(nodeId, pins),
-		)
-		.otherwise(() => undefined);
+	const reads =
+		kind === "search"
+			? nodeIds.map((nodeId) => readGraphConnectionsCallFn(nodeId, pins))
+			: undefined;
+	const read = match(operationId)
+		.with(P.string, (operationId) => ({
+			name: "graph_operations_json",
+			arguments: {
+				...pins,
+				operationIds: [
+					operationId,
+				],
+			} satisfies GraphOperationReadSchema.Type,
+		}))
+		.otherwise(() => reads?.[0]);
 	return {
 		...(read === undefined
 			? {}
 			: {
 					read,
+				}),
+		...(reads === undefined
+			? {}
+			: {
+					reads,
 				}),
 		...(continuation === undefined
 			? {}
@@ -139,13 +132,9 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		query,
 		result,
 		result.aggregation === undefined ? result.operations[0]?.id : undefined,
-		result.nodes[0]?.id,
+		query.kind === "search" ? result.nodes.map(({ id }) => id) : [],
 	);
-	const reads =
-		query.kind === "search"
-			? result.nodes.map(({ id }) => readGraphConnectionsCallFn(id, result))
-			: undefined;
-	if (reads === undefined && calls.read === undefined && calls.continue === undefined)
+	if (calls.reads === undefined && calls.read === undefined && calls.continue === undefined)
 		return text;
 	return {
 		content: [
@@ -166,13 +155,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 				].join("\n"),
 			},
 		],
-		structuredContent:
-			reads === undefined
-				? calls
-				: {
-						...calls,
-						reads,
-					},
+		structuredContent: calls,
 	};
 };
 
@@ -378,7 +361,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. structuredContent.queries carries available follow-up calls by query ID. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed matches of each search. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -412,9 +395,11 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 									nextCursor: entry.nextCursor,
 								},
 								entry.aggregation === undefined ? entry.operationIds[0] : undefined,
-								entry.nodeIds[0],
+								entry.nodeIds,
 							);
-							return calls.read === undefined && calls.continue === undefined
+							return calls.reads === undefined &&
+								calls.read === undefined &&
+								calls.continue === undefined
 								? []
 								: [
 										{
