@@ -5,6 +5,7 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { evaluate } from "@swaggerexpert/json-pointer";
 import { z } from "zod";
+import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { GraphAuditQuerySchema } from "~/graph/schema/GraphAuditQuerySchema";
 import { GraphSearchQuerySchema } from "~/graph/schema/GraphSearchQuerySchema";
@@ -23,31 +24,64 @@ import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryT
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
 
 type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
-type GraphPageQuery = Extract<
-	GraphDiscoveryQuerySchema.Type,
-	{
-		kind: "audit" | "connections" | "operations";
-	}
->;
+const staleGraphSnapshotCode = "STALE_GRAPH_SNAPSHOT";
+type GraphRestartCall = Parameters<typeof formatMcpToolCallFn>[0];
 
-const readGraphRestartResultFn = (query: GraphPageQuery, message: string): CallToolResult => {
-	const { kind, cursor: _cursor, revision: _revision, snapshotId: _snapshotId, ...args } = query;
-	const restart = {
-		name: `graph_${kind}`,
-		arguments: args,
-	};
+const isStaleGraphSnapshotFn = (reason: string) =>
+	reason === "stale-revision" || reason === "stale-snapshot";
+
+const readGraphRestartArgumentsFn = <Args extends Record<string, unknown>>({
+	cursor: _cursor,
+	revision: _revision,
+	snapshotId: _snapshotId,
+	...args
+}: Args) => args;
+
+const readGraphDiscoveryRestartFn = ({
+	kind,
+	...input
+}: GraphDiscoveryQuerySchema.Type): GraphRestartCall => ({
+	name: `graph_${kind}`,
+	arguments: readGraphRestartArgumentsFn(input),
+});
+
+const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphRestartCall => ({
+	name: "graph_batch",
+	arguments: {
+		queries: input.queries.map(({ id, query }) => ({
+			id,
+			query: GraphDiscoveryQuerySchema.safeParse(query).success
+				? readGraphRestartArgumentsFn(query)
+				: query,
+		})),
+	},
+});
+
+const readGraphStaleResultFn = (
+	{ reason, message }: GraphQueryError,
+	restart?: GraphRestartCall,
+): CallToolResult => {
+	const recovery =
+		restart === undefined
+			? "Run graph discovery again to obtain current operation IDs, revision and snapshot ID."
+			: `Restart: ${formatMcpToolCallFn(restart)}`;
 	return {
 		isError: true,
 		content: [
 			{
 				type: "text",
-				text: `Studio operation failed: ${message}\nRestart: ${formatMcpToolCallFn(restart)}`,
+				text: `Studio operation failed: ${reason}: ${message}\n${recovery}`,
 			},
 		],
-		structuredContent: {
-			code: "STALE_GRAPH_SNAPSHOT",
-			restart,
-		},
+		structuredContent:
+			restart === undefined
+				? {
+						code: staleGraphSnapshotCode,
+					}
+				: {
+						code: staleGraphSnapshotCode,
+						restart,
+					},
 	};
 };
 
@@ -122,6 +156,12 @@ const readGraphCallsFn = (
 	};
 };
 
+type GraphBatchNavigation = ReturnType<typeof readGraphCallsFn> & {
+	readonly id: string;
+	readonly code?: typeof staleGraphSnapshotCode;
+	readonly restart?: GraphRestartCall;
+};
+
 const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphDiscoveryResult) => {
 	const text = readGraphDiscoveryTextFn({
 		type: "single",
@@ -172,23 +212,26 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		effect: Effect.Effect<string | CallToolResult, unknown>,
 	) => Promise<CallToolResult>;
 }) {
-	const runGraphPageFn = (query: GraphPageQuery) =>
+	const runGraphFn = (
+		effect: Effect.Effect<string | CallToolResult, unknown>,
+		readRestartFn?: () => GraphRestartCall,
+	) =>
 		runToolFn(
-			readGraphFx().pipe(
-				Effect.flatMap((snapshot) =>
-					snapshot.discoveryFx(query).pipe(
-						Effect.map((result) => readGraphResultFn(query, result)),
-						Effect.catchIf(
-							({ reason }) =>
-								reason === "stale-revision" || reason === "stale-snapshot",
-							({ reason, message }) =>
-								Effect.succeed(
-									readGraphRestartResultFn(query, `${reason}: ${message}`),
-								),
-						),
-					),
+			effect.pipe(
+				Effect.catchIf(
+					(cause): cause is GraphQueryError =>
+						cause instanceof GraphQueryError && isStaleGraphSnapshotFn(cause.reason),
+					(cause) => Effect.succeed(readGraphStaleResultFn(cause, readRestartFn?.())),
 				),
 			),
+		);
+	const runGraphDiscoveryFn = (query: GraphDiscoveryQuerySchema.Type) =>
+		runGraphFn(
+			readGraphFx().pipe(
+				Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
+				Effect.map((result) => readGraphResultFn(query, result)),
+			),
+			() => readGraphDiscoveryRestartFn(query),
 		);
 	server.registerTool(
 		"graph_schema_json",
@@ -240,7 +283,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
-			runGraphPageFn({
+			runGraphDiscoveryFn({
 				...input,
 				kind: "audit",
 			}),
@@ -249,22 +292,15 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.reads for direct connections in result order.",
+				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.reads for direct connections in result order. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphSearchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphDiscoveryFn({
 				...input,
-				kind: "search" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "search",
+			}),
 	);
 	server.registerTool(
 		"graph_connections",
@@ -275,7 +311,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
-			runGraphPageFn({
+			runGraphDiscoveryFn({
 				...input,
 				kind: "connections",
 			}),
@@ -289,7 +325,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
-			runGraphPageFn({
+			runGraphDiscoveryFn({
 				...input,
 				kind: "operations",
 			}),
@@ -298,75 +334,54 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_path",
 		{
 			description:
-				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown.",
+				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphPathQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphDiscoveryFn({
 				...input,
-				kind: "path" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "path",
+			}),
 	);
 	server.registerTool(
 		"graph_flow",
 		{
 			description:
-				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown.",
+				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphFlowQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphDiscoveryFn({
 				...input,
-				kind: "flow" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "flow",
+			}),
 	);
 	server.registerTool(
 		"graph_traverse",
 		{
 			description:
-				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop.",
+				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop. Use structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphTraverseQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphDiscoveryFn({
 				...input,
-				kind: "traverse" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "traverse",
+			}),
 	);
 	server.registerTool(
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed matches of each search. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries with STALE_GRAPH_SNAPSHOT and structuredContent.restart. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed search matches and a local restart for stale entries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
-			runToolFn(
+			runGraphFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.batchFx(input)),
 					Effect.map((result) => {
@@ -381,12 +396,21 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								query,
 							]),
 						);
-						const queries = result.queries.flatMap((entry) => {
-							if (entry.error !== undefined) return [];
+						const queries = result.queries.flatMap<GraphBatchNavigation>((entry) => {
 							const parsed = GraphDiscoveryQuerySchema.safeParse(
 								requests.get(entry.id),
 							);
 							if (!parsed.success) return [];
+							if (entry.error !== undefined) {
+								if (!isStaleGraphSnapshotFn(entry.error.reason)) return [];
+								return [
+									{
+										id: entry.id,
+										code: staleGraphSnapshotCode,
+										restart: readGraphDiscoveryRestartFn(parsed.data),
+									},
+								];
+							}
 							const calls = readGraphCallsFn(
 								parsed.data,
 								{
@@ -410,7 +434,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 						});
 						if (queries.length === 0) return text;
 						const navigation = queries.flatMap(
-							({ id, read, continue: continuation }) => {
+							({ id, read, continue: continuation, restart }) => {
 								const label = escapeJsonLineSeparatorsFn(JSON.stringify(id));
 								return [
 									...(read === undefined
@@ -422,6 +446,11 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 										? []
 										: [
 												`Continue [${label}]: ${formatMcpToolCallFn(continuation)}`,
+											]),
+									...(restart === undefined
+										? []
+										: [
+												`Restart [${label}]: ${formatMcpToolCallFn(restart)}`,
 											]),
 								];
 							},
@@ -442,18 +471,19 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 						};
 					}),
 				),
+				() => readGraphBatchRestartFn(input),
 			),
 	);
 	server.registerTool(
 		"graph_operations_json",
 		{
 			description:
-				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail.",
+				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId. On STALE_GRAPH_SNAPSHOT, repeat discovery to obtain current operation references and pins.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationReadSchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
-			runToolFn(
+			runGraphFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.readOperationsFx(input)),
 					Effect.map((result) => JSON.stringify(result)),

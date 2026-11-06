@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, assert, expect, it } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { configFn, itemFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { createGraphDiscoveryFixtureFn, graphTextFn } from "./graphQuery.test/fixture";
@@ -227,4 +227,257 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 	expect(refreshed.revision).toBe(beforeRefresh[0]?.page.revision);
 	const afterRefresh = await Promise.all(beforeRefresh.map(restartPage));
 	for (const { page } of afterRefresh) expect(page.revision).toBe(refreshed.revision);
+});
+
+it("recovers stale focused and batch discovery while requiring fresh operation references", async () => {
+	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
+	const call = {
+		name: P.string,
+		arguments: P.record(P.string, P.unknown),
+	};
+	const recovery = {
+		code: "STALE_GRAPH_SNAPSHOT",
+		restart: call,
+	} as const;
+	const readRestartFn = (result: Awaited<ReturnType<typeof client.callTool>>) => {
+		expect(result.isError).toBe(true);
+		const details = result.structuredContent;
+		assert(isMatching(recovery, details));
+		expect(result.content).toEqual([
+			{
+				type: "text",
+				text: expect.stringContaining(`\nRestart: ${details.restart.name}(`),
+			},
+		]);
+		return details.restart;
+	};
+
+	const connections = await client.callTool({
+		name: "graph_connections",
+		arguments: {
+			from: "item:puppy",
+			limit: 1,
+			direction: "both",
+		},
+	});
+	const old = graphTextFn(connections);
+	const pins = {
+		revision: old.revision,
+		snapshotId: old.snapshotId,
+	};
+	const navigation = connections.structuredContent;
+	assert(
+		isMatching(
+			{
+				continue: call,
+			},
+			navigation,
+		),
+	);
+	const {
+		cursor: _cursor,
+		revision: _revision,
+		snapshotId: _snapshotId,
+		...filters
+	} = navigation.continue.arguments;
+	const listing = await client.callTool({
+		name: "graph_operations",
+		arguments: {
+			limit: 1,
+			...pins,
+		},
+	});
+	const operation = listing.structuredContent;
+	assert(
+		isMatching(
+			{
+				read: call,
+			},
+			operation,
+		),
+	);
+	expect(operation.read.name).toBe("graph_operations_json");
+
+	await Effect.runPromise(repository.awaitIdleFx);
+	const root = await Effect.runPromise(repository.readProjectRootFx(config.meta.id));
+	assert.isNotNull(root);
+	const path = join(root, "project.json");
+	const source = ProjectSchema.parse(JSON.parse(await readFile(path, "utf8")));
+	const puppy = source.config.items.puppy;
+	assert.isDefined(puppy);
+	puppy.title = "Puppy after batch refresh";
+	await writeFile(path, JSON.stringify(source));
+	const { project } = await Effect.runPromise(repository.refreshProjectFx(config.meta.id));
+	expect(project.revision).toBe(old.revision);
+
+	const focused = [
+		{
+			name: "graph_search",
+			arguments: {
+				query: "puppy",
+				nodeKinds: [
+					"item",
+				],
+				limit: 2,
+			},
+		},
+		{
+			name: "graph_path",
+			arguments: {
+				from: "item:fawn",
+				to: "item:puppy",
+				direction: "out",
+				maxDepth: 2,
+				limit: 1,
+			},
+		},
+		{
+			name: "graph_flow",
+			arguments: {
+				from: "item:fawn",
+				to: "item:paired",
+				operationKinds: [
+					"line",
+				],
+				maxDepth: 2,
+				limit: 2,
+			},
+		},
+		{
+			name: "graph_traverse",
+			arguments: {
+				from: "item:puppy",
+				kinds: [
+					"line-material",
+				],
+				maxDepth: 2,
+				limit: 3,
+			},
+		},
+	];
+	for (const request of focused) {
+		const restart = readRestartFn(
+			await client.callTool({
+				...request,
+				arguments: {
+					...request.arguments,
+					...pins,
+				},
+			}),
+		);
+		expect(restart).toMatchObject(request);
+		expect(restart.arguments).not.toHaveProperty("revision");
+		expect(restart.arguments).not.toHaveProperty("snapshotId");
+		const fresh = graphTextFn(await client.callTool(restart));
+		expect(fresh.revision).toBe(old.revision);
+		expect(fresh.snapshotId).not.toBe(old.snapshotId);
+	}
+
+	const search = {
+		id: "puppies",
+		query: {
+			kind: "search",
+			query: "puppy",
+			limit: 2,
+		},
+	};
+	const page = {
+		id: "page",
+		query: {
+			kind: "connections",
+			...navigation.continue.arguments,
+		},
+	};
+	const invalid = {
+		id: "invalid",
+		query: {
+			kind: "search",
+			query: "puppy",
+			snapshotId: 123,
+		},
+	};
+	const queries = [
+		page,
+		search,
+		invalid,
+	];
+	const restartBatch = readRestartFn(
+		await client.callTool({
+			name: "graph_batch",
+			arguments: {
+				queries,
+				...pins,
+			},
+		}),
+	);
+	expect(restartBatch).toEqual({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: page.id,
+					query: {
+						kind: "connections",
+						...filters,
+					},
+				},
+				search,
+				invalid,
+			],
+		},
+	});
+	const freshBatch = graphTextFn(await client.callTool(restartBatch));
+	expect(freshBatch.snapshotId).not.toBe(old.snapshotId);
+	expect(freshBatch.text).toContain("Puppy after batch refresh");
+	expect(freshBatch.text).toContain("Error: invalid-query");
+
+	const mixed = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries,
+		},
+	});
+	const mixedPage = graphTextFn(mixed);
+	const mixedNavigation = mixed.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: [
+					{
+						id: "page",
+						...recovery,
+					},
+					{
+						id: "puppies",
+						reads: P.array(call),
+					},
+				],
+			},
+			mixedNavigation,
+		),
+	);
+	const [stalePage] = mixedNavigation.queries;
+	expect(stalePage.restart).toEqual({
+		name: "graph_connections",
+		arguments: filters,
+	});
+	expect(mixedPage.text).toContain('Restart ["page"]: graph_connections(');
+	expect(mixedPage.text).toContain("Puppy after batch refresh");
+	expect(graphTextFn(await client.callTool(stalePage.restart)).snapshotId).toBe(
+		mixedPage.snapshotId,
+	);
+
+	const staleOperation = await client.callTool(operation.read);
+	expect(staleOperation.isError).toBe(true);
+	expect(staleOperation.structuredContent).toEqual({
+		code: "STALE_GRAPH_SNAPSHOT",
+	});
+	expect(staleOperation.content).toEqual([
+		{
+			type: "text",
+			text: expect.stringContaining(
+				"Run graph discovery again to obtain current operation IDs",
+			),
+		},
+	]);
 });
