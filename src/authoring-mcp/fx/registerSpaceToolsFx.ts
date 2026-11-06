@@ -259,7 +259,9 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		(region.x + region.width > space.width || region.y + region.height > space.height)
 	)
 		return yield* Effect.fail(
-			new Error(`Region must fit Space ${spaceUid} (${space.width} × ${space.height}).`),
+			new Error(
+				`Region must fit Space ${readSingleLineValueFn(spaceUid)} (${space.width} × ${space.height}).`,
+			),
 		);
 	const blockers = readSpaceDeleteBlockersFn(project.config, spaceUid);
 	const atmosphereTitle =
@@ -275,7 +277,10 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${space.lifetime?.durationMs ?? "none"} ms (${space.lifetime?.lines.length ?? 0} Lines)`,
 		...readBoardTextFn(space, project, region),
 		`Deletion blockers: ${blockers.length}`,
-		...blockers.map((entry) => `- ${entry.path.join(".")}: ${entry.message}`),
+		...blockers.map(
+			({ path, message }) =>
+				`- ${readSingleLineValueFn(path.join("."))}: ${readSingleLineValueFn(message)}`,
+		),
 	].join("\n");
 });
 
