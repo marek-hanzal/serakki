@@ -244,11 +244,79 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					actionFx: Effect.Effect<void, unknown, never>,
 					allowAlreadyFinalized: boolean,
 					joinInFlightOperation = false,
-				): Effect.Effect<void, unknown, never> =>
-					Effect.suspend(() =>
+				): Effect.Effect<void, unknown, never> => {
+					const rejectResourceFn = () => ({
+						_tag: "Failure" as const,
+						cause: new Error(
+							"Game Engine cleanup cannot remove a different or missing singleton resource.",
+						),
+					});
+					const readExistingDecisionFn = (state: GameEngineResourceServiceState) =>
+						match(state)
+							.with(
+								{
+									_tag: "Idle",
+								},
+								({ lastFinalized }) =>
+									lastFinalized === resource && allowAlreadyFinalized
+										? ({
+												_tag: "Done",
+											} as const)
+										: rejectResourceFn(),
+							)
+							.with(
+								{
+									_tag: "OwnershipFailed",
+								},
+								({ error, finalization }) =>
+									joinInFlightOperation && finalization?.resource === resource
+										? ({
+												_tag: "Wait",
+												completion: finalization.completion,
+											} as const)
+										: ({
+												_tag: "Failure",
+												cause: error,
+											} as const),
+							)
+							.with(
+								{
+									_tag: "Finalizing",
+								},
+								({ finalization }) => {
+									if (
+										finalization.resource !== resource ||
+										(finalization.operation !== operation &&
+											!joinInFlightOperation)
+									)
+										return rejectResourceFn();
+									// Separate restores can pin different bytes even for the same slot.
+									if (!joinInFlightOperation && operation === "restore") {
+										return {
+											_tag: "Failure",
+											cause: new Error(
+												"A save restore is already in progress.",
+											),
+										} as const;
+									}
+									return {
+										_tag: "Wait",
+										completion: finalization.completion,
+									} as const;
+								},
+							)
+							.with(
+								{
+									_tag: "Active",
+								},
+								(active) =>
+									active.resource === resource ? undefined : rejectResourceFn(),
+							)
+							.otherwise(rejectResourceFn);
+
+					return Effect.suspend(() =>
 						Effect.uninterruptibleMask((restoreFx) =>
 							withLifecycleLockFx(
-								// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Finalization admission resolves exact lifecycle ownership under one lock before publishing its completion fiber.
 								Effect.gen(function* () {
 									if (retired && operation !== "release") {
 										return {
@@ -256,56 +324,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 											cause: new Error("The renderer Game owner is retired."),
 										};
 									}
-									const state = yield* Ref.get(stateRef);
-									if (state._tag === "Idle") {
-										return state.lastFinalized === resource &&
-											allowAlreadyFinalized
-											? ({
-													_tag: "Done",
-												} as const)
-											: ({
-													_tag: "Failure",
-													cause: new Error(
-														"Game Engine cleanup cannot remove a different or missing singleton resource.",
-													),
-												} as const);
-									}
-									if (state._tag === "OwnershipFailed") {
-										return joinInFlightOperation &&
-											state.finalization?.resource === resource
-											? ({
-													_tag: "Wait",
-													completion: state.finalization.completion,
-												} as const)
-											: ({
-													_tag: "Failure",
-													cause: state.error,
-												} as const);
-									}
-									if (state._tag === "Finalizing") {
-										return state.finalization.resource === resource &&
-											(state.finalization.operation === operation ||
-												joinInFlightOperation)
-											? ({
-													_tag: "Wait",
-													completion: state.finalization.completion,
-												} as const)
-											: ({
-													_tag: "Failure",
-													cause: new Error(
-														"Game Engine cleanup cannot remove a different or missing singleton resource.",
-													),
-												} as const);
-									}
-									if (state._tag !== "Active" || state.resource !== resource) {
-										return {
-											_tag: "Failure",
-											cause: new Error(
-												"Game Engine cleanup cannot remove a different or missing singleton resource.",
-											),
-										} as const;
-									}
-									// biome-ignore lint/plugin/review-if-heavy-block: Earlier guards join exact settled or in-flight ownership; retirement independently denies a new disposal after those identity checks.
+									const decision = readExistingDecisionFn(
+										yield* Ref.get(stateRef),
+									);
+									if (decision !== undefined) return decision;
 									if (retired) {
 										return {
 											_tag: "Failure" as const,
@@ -363,7 +385,8 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								)
 								.exhaustive();
 						}),
-					),
+					);
+				},
 			);
 
 			const releaseFx: GameEngineResourceFx.Service["releaseFx"] = Effect.fn(

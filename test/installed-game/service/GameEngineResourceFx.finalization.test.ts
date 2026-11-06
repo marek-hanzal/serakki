@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Option, Result } from "effect";
+import { Cause, Deferred, Effect, Exit, Option, Result } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -9,9 +10,11 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
 describe("GameEngineResourceFx / finalization", () => {
-	it("validates restore before disposal and promotes only after discard without a final save", async () => {
+	it("validates restore before disposal and only promotes the accepted pinned save", async () => {
 		const calls: string[] = [];
-		let invalid = true;
+		let selected: string | null = null;
+		const discardStarted = Effect.runSync(Deferred.make<void>());
+		const discardGate = Effect.runSync(Deferred.make<void>());
 		const resource = makeResource({
 			packageId: "restore",
 			disposeFx: Effect.sync(() => {
@@ -19,43 +22,76 @@ describe("GameEngineResourceFx / finalization", () => {
 			}),
 			disposeWithoutSaveFx: Effect.sync(() => {
 				calls.push("discard");
-			}),
-			prepareRestoreFx: () =>
-				Effect.suspend(() =>
-					invalid
-						? Effect.fail(new Error("invalid save"))
-						: Effect.succeed(
-								Effect.sync(() => {
-									calls.push("restore");
-								}),
-							),
-				),
+			}).pipe(
+				Effect.andThen(Deferred.succeed(discardStarted, undefined)),
+				Effect.andThen(Deferred.await(discardGate)),
+			),
+			prepareRestoreFx: (slot) =>
+				Effect.suspend(() => {
+					const pinned = selected;
+					if (pinned === null) return Effect.fail(new Error("invalid save"));
+					calls.push(`pin:${slot}:${pinned}`);
+					return Effect.succeed(
+						Effect.sync(() => {
+							calls.push(`promote:${slot}:${pinned}`);
+						}),
+					);
+				}),
 		});
 		const harness = createHarness(() => Effect.succeed(resource));
 		const owner = harness.startLease("restore");
 		await harness.adopt(await owner.promise);
-		const restore = () =>
-			harness.runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.restoreFx({
-							resource,
-							slot: "manual",
-						}),
-					),
+		const restoreFx = (slot: GameSaveSlotSchema.Type) =>
+			GameEngineResourceFx.pipe(
+				Effect.flatMap((service) =>
+					service.restoreFx({
+						resource,
+						slot,
+					}),
 				),
 			);
-		await expect(restore()).rejects.toThrow("invalid save");
+		await expect(harness.runtime.runPromise(restoreFx("manual"))).rejects.toThrow(
+			"invalid save",
+		);
 		expect(await harness.current()).toBe(resource);
 		expect(calls).toEqual([]);
-		invalid = false;
-		await restore();
-		expect(calls).toEqual([
-			"discard",
-			"restore",
-		]);
-		expect(await harness.current()).toBeNull();
-		await owner.close();
+
+		selected = "original";
+		const accepted = harness.runtime.runPromiseExit(restoreFx("manual"));
+		try {
+			await Effect.runPromise(Deferred.await(discardStarted));
+			selected = "newer";
+			for (const slot of [
+				"30-min",
+				"manual",
+			] as const) {
+				const conflict = await harness.runtime.runPromise(
+					restoreFx(slot).pipe(Effect.flip, Effect.timeout("1 second")),
+				);
+				expect(conflict).toMatchObject({
+					message: "A save restore is already in progress.",
+				});
+			}
+
+			const close = harness.close(resource);
+			Effect.runSync(Deferred.succeed(discardGate, undefined));
+			expect(Exit.isSuccess(await accepted)).toBe(true);
+			await expect(close).resolves.toEqual({
+				type: "saved",
+			});
+			expect(calls).toEqual([
+				"pin:manual:original",
+				"discard",
+				"pin:30-min:newer",
+				"pin:manual:newer",
+				"promote:manual:original",
+			]);
+			expect(await harness.current()).toBeNull();
+		} finally {
+			Effect.runSync(Deferred.succeed(discardGate, undefined));
+			await accepted;
+			await owner.close();
+		}
 	});
 
 	it("joins one exact finalization result without retrying success or failure", async () => {
