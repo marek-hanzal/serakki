@@ -97,6 +97,7 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 				new ProjectRepositoryError({
 					operation: "delete-resource",
 					message: `Resource ${resourceUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
+					resourceUsagePaths: blockers.map(({ path }) => path),
 				}),
 			);
 		return {

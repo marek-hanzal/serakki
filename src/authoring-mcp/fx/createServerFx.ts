@@ -1396,7 +1396,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current token.",
+										"Delete an exact resource and sidecar. Artwork/Image usages block deletion with structuredContent {code: RESOURCE_IN_USE, paths, omittedPaths}. Music/SFX assignments and Note links are cleaned automatically. Requires current token.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											DeleteResourceInputSchema,
@@ -1430,6 +1430,31 @@ export const createServerFx = Effect.fn("createServerFx")(
 													`Resource UID: ${resourceUid}`,
 													`Type: ${resource.type}`,
 												].join("\n");
+											}),
+										).pipe(
+											Effect.catch((cause) => {
+												if (
+													!(cause instanceof ProjectRepositoryError) ||
+													cause.resourceUsagePaths === undefined
+												)
+													return Effect.fail(cause);
+												const paths = cause.resourceUsagePaths.slice(0, 20);
+												return Effect.succeed({
+													isError: true,
+													structuredContent: {
+														code: "RESOURCE_IN_USE",
+														paths,
+														omittedPaths:
+															cause.resourceUsagePaths.length -
+															paths.length,
+													},
+													content: [
+														{
+															type: "text" as const,
+															text: `Studio operation failed: ${cause.message}`,
+														},
+													],
+												});
 											}),
 										),
 									),
