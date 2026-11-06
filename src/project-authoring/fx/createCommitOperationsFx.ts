@@ -48,13 +48,25 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
 		);
-	const stageFx = (source: string) =>
+	const stageFx = (
+		source: string,
+		assertAdmittedFx: Effect.Effect<void, ProjectRepositoryError> = Effect.void,
+	) =>
 		Effect.gen(function* () {
 			const directory = yield* fileSystem.makeTempDirectory({
 				directory: stagingRoot,
 			});
 			const target = path.join(directory, path.basename(source));
-			yield* fileSystem.copyFile(source, target);
+			yield* fileSystem.copyFile(source, target).pipe(
+				Effect.andThen(assertAdmittedFx),
+				Effect.onError(() =>
+					fileSystem
+						.remove(directory, {
+							recursive: true,
+						})
+						.pipe(Effect.ignore),
+				),
+			);
 			return target;
 		});
 	const optimizeFx: NonNullable<ProjectRepository.Service["optimizeResourceFx"]> = (props) =>
@@ -220,11 +232,26 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			providePlatformFx(
 				Effect.scoped(
 					Effect.gen(function* () {
+						const assertAdmittedFx = Effect.suspend(() =>
+							props.admitWriteFn === undefined || props.admitWriteFn()
+								? Effect.void
+								: Effect.fail(
+										new ProjectRepositoryError({
+											operation: "replace-resource",
+											reason: "snapshot-conflict",
+											message:
+												"The open Studio project changed before Artwork replacement could commit.",
+										}),
+									),
+						);
 						const resource = yield* Effect.try(() =>
 							ProjectResourceReplacementSchema.parse(props.resource),
 						);
 						const file = ProjectResourceFileReplacementSchema.safeParse(resource);
-						if (!file.success) return yield* core.replaceResourceFx(props);
+						if (!file.success)
+							return yield* assertAdmittedFx.pipe(
+								Effect.andThen(core.replaceResourceFx(props)),
+							);
 						const state = yield* readStateFx(props.projectId);
 						yield* assertRevisionFx(state, props.expectedRevision, "replace-resource");
 						const previous = state.project.resources.find(
@@ -266,7 +293,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 								),
 							)
 							.exhaustive();
-						const source = yield* stageFx(prepared.path);
+						const source = yield* stageFx(prepared.path, assertAdmittedFx);
 						const saved = yield* core.upsertResourceSourcesFx({
 							projectId: props.projectId,
 							expectedRevision: props.expectedRevision,

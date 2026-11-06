@@ -14,8 +14,7 @@ import { pathToFileURL } from "node:url";
 import { app, session } from "electron";
 import { Effect } from "effect";
 import { ElectronMainError } from "./ElectronMainError";
-import { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
-import type { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
+import type { LocalServerAdmission } from "~/application-backend/service/LocalServerAdmission";
 
 const defaultPort = 32310;
 const uiCookieName = "serakki_local_ui";
@@ -32,11 +31,7 @@ export namespace startLocalStartServerFx {
 		readonly root: string;
 		readonly runtimeMetadataPath: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
-		readonly cliImport?: {
-			readonly importFn: (
-				request: StudioCliImportSchema.Type,
-			) => Promise<StudioCliImportResultSchema.Type>;
-		};
+		readonly cliImport?: Omit<LocalServerAdmission, "token">;
 	}
 }
 
@@ -101,6 +96,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				installLocalServerAdmissionFx({
 					token: apiToken,
 					importFn: cliImport?.importFn,
+					replaceArtworkFn: cliImport?.replaceArtworkFn,
 				}),
 			);
 			const server = createServer((request, response) => {

@@ -1,16 +1,19 @@
 import { createServer } from "node:net";
 import { get } from "node:http";
 import { connect } from "node:net";
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { Deferred, Effect } from "effect";
+import { basename, join } from "node:path";
+import { Console, Deferred, Effect, FileSystem } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Command } from "effect/cli";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	startLocalStartServerFx,
 	type LocalStartServer,
 } from "~electron/main/startLocalStartServerFx";
-import { requestStudioCliImportFx } from "~/resource-authoring/fx/requestStudioCliImportFx";
+import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
+import { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
 import { importLocalCliRequestFx } from "~/resource-authoring/fx/importLocalCliRequestFx";
 import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
 import { StudioRuntimeMetadataSchema } from "~/application-runtime/schema/StudioRuntimeMetadataSchema";
@@ -20,6 +23,12 @@ import {
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
+import { replaceStudioCliArtworkFx } from "~/resource-authoring/fx/replaceStudioCliArtworkFx";
+import { StudioCliReplaceArtworkResultSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
+import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { createTestImage } from "~test/image-processing/testImage";
+import { StudioReplaceCommand } from "~/serakki-cli/command/StudioReplaceCommand";
 
 const electronState = vi.hoisted(
 	(): {
@@ -133,10 +142,30 @@ describe("packaged local Start server", () => {
 		}
 	});
 
-	it("imports through the live repository without MCP and refuses unauthenticated native paths or uncertain retries", async () => {
+	it("admits live Artwork import and token-guarded replacement through the local CLI listener", async () => {
 		harness = await createProjectTestHarness("serakki-live-cli-import-");
-		const repository = await harness.openRepository();
+		let activeProjectId: string | undefined;
+		let switchDuringStaging = false;
+		let rejectedStagingPath: string | undefined;
+		const native = Effect.runSync(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const repository = await harness.openRepository({
+			...native,
+			copyFile: (source, target) =>
+				native.copyFile(source, target).pipe(
+					Effect.tap(() =>
+						Effect.sync(() => {
+							if (switchDuringStaging && basename(source) === "replacement.avif") {
+								rejectedStagingPath = target;
+								activeProjectId = undefined;
+							}
+						}),
+					),
+				),
+		});
 		const project = await harness.createProject(repository);
+		activeProjectId = project.projectId;
 		root = harness.temporaryDirectory;
 		await mkdir(join(root, "server"));
 		Reflect.set(globalThis, cliFetchKey, async (request: Request) => {
@@ -154,7 +183,7 @@ describe("packaged local Start server", () => {
 		);
 		const source = join(root, "test-crystal.png");
 		await writeFile(source, createTestPngBytes());
-		const runtimeMetadataPath = join(root, "runtime.json");
+		const runtimeMetadataPath = join(root, "studio", "runtime.json");
 		const published = vi.fn();
 		const importFn = vi.fn(async (request) => {
 			const result = await Effect.runPromise(
@@ -181,6 +210,14 @@ describe("packaged local Start server", () => {
 				runtimeMetadataPath,
 				cliImport: {
 					importFn,
+					replaceArtworkFn: (input) =>
+						Effect.runPromise(
+							replaceStudioCliArtworkFx({
+								input,
+								repository,
+								readProjectIdFn: () => activeProjectId,
+							}).pipe(Effect.result),
+						),
 				},
 			}),
 		);
@@ -234,9 +271,10 @@ describe("packaged local Start server", () => {
 		).toBe(413);
 		expect(importFn).not.toHaveBeenCalled();
 		const result = await Effect.runPromise(
-			requestStudioCliImportFx({
+			requestStudioCliResourceFx({
 				runtimeMetadataPath,
 				request,
+				resultSchema: StudioCliImportResultSchema,
 			}),
 		);
 		expect(result?.resources).toHaveLength(1);
@@ -254,21 +292,212 @@ describe("packaged local Start server", () => {
 		importFn.mockRejectedValueOnce(new Error("Uncertain settlement"));
 		await expect(
 			Effect.runPromise(
-				requestStudioCliImportFx({
+				requestStudioCliResourceFx({
 					runtimeMetadataPath,
 					request,
+					resultSchema: StudioCliImportResultSchema,
 				}),
 			),
 		).rejects.toThrow();
 		expect(importFn).toHaveBeenCalledTimes(2);
+
+		const normalUid = result?.resources[0]?.uid;
+		if (normalUid === undefined || fresh === null) throw new Error("Missing imported Artwork.");
+		const [material] = fresh.config.materials;
+		if (material === undefined) throw new Error("Missing fixture Material.");
+		await Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: fresh.revision,
+				config: {
+					...serializeGameConfigFn(fresh.config),
+					materials: [
+						{
+							...material,
+							normal: {
+								artworkUid: normalUid,
+								strength: 1,
+								influence: 1,
+							},
+						},
+					],
+				},
+			}),
+		);
+		const readSnapshot = async () => {
+			const snapshot = await Effect.runPromise(
+				repository.readProjectSnapshotFx(project.projectId),
+			);
+			if (snapshot?.status !== "changed") throw new Error("Missing project publication.");
+			return snapshot;
+		};
+		const replace = (artworkId: string, path: string, token: string) =>
+			Effect.runPromise(
+				requestStudioCliResourceFx({
+					runtimeMetadataPath,
+					request: {
+						operation: "replace-artwork",
+						projectId: project.projectId,
+						artworkId,
+						path,
+						token,
+					},
+					resultSchema: StudioCliReplaceArtworkResultSchema,
+				}),
+			);
+		const albedoPath = join(root, "albedo.avif");
+		await writeFile(
+			albedoPath,
+			await createTestImage({
+				width: 16,
+				height: 16,
+			}),
+		);
+		const initial = await readSnapshot();
+		await replace(material.artworkUid, albedoPath, initial.authoringToken);
+		const opaque = await readSnapshot();
+		const maskUids = (
+			[
+				"shadow",
+				"occlusion",
+			] as const
+		).map((channel) => readMaterialBakeResourceUidFn(material.uid, channel));
+		const masks = async (projectRoot: string) =>
+			Promise.all(
+				maskUids.map((uid) => readFile(join(projectRoot, "material", `${uid}.avif`))),
+			);
+		await Effect.runPromise(repository.awaitIdleFx);
+		const opaqueMasks = await masks(opaque.root);
+		const cutout = await createTestImage({
+			width: 16,
+			height: 16,
+			pixels: Uint8Array.from(
+				{
+					length: 16 * 16 * 4,
+				},
+				(_, i) => (i % 4 === 3 && Math.floor(i / 4) % 16 < 8 ? 0 : 255),
+			),
+		});
+		await writeFile(albedoPath, cutout);
+		activeProjectId = undefined;
+		await expect(
+			replace(material.artworkUid, albedoPath, opaque.authoringToken),
+		).rejects.toThrow("(409)");
+		activeProjectId = project.projectId;
+		switchDuringStaging = true;
+		await expect(
+			replace(material.artworkUid, albedoPath, opaque.authoringToken),
+		).rejects.toThrow("(409)");
+		switchDuringStaging = false;
+		activeProjectId = project.projectId;
+		if (rejectedStagingPath === undefined) throw new Error("Missing staged replacement.");
+		await expect(access(rejectedStagingPath)).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		expect((await readSnapshot()).authoringToken).toBe(opaque.authoringToken);
+		const albedo = await replace(material.artworkUid, albedoPath, opaque.authoringToken);
+		const trimmed = await readSnapshot();
+		expect(albedo).toEqual({
+			artworkId: material.artworkUid,
+			token: trimmed.authoringToken,
+		});
+		expect(trimmed.authoringToken).not.toBe(opaque.authoringToken);
+		await expect(
+			replace(material.artworkUid, albedoPath, opaque.authoringToken),
+		).rejects.toThrow("(409)");
+		await Effect.runPromise(repository.awaitIdleFx);
+		const trimmedMasks = await masks(trimmed.root);
+		for (const [index, mask] of trimmedMasks.entries())
+			expect(mask).not.toEqual(opaqueMasks[index]);
+		expect(trimmed.project.config.materials[0]?.baked).not.toEqual(
+			opaque.project.config.materials[0]?.baked,
+		);
+		expect(
+			await readFile(join(trimmed.root, "artwork", `${material.artworkUid}.avif`)),
+		).toEqual(cutout);
+
+		const normalPath = join(root, "normal.avif");
+		const normalBytes = await createTestImage({
+			width: 16,
+			height: 16,
+			color: [
+				100,
+				140,
+				255,
+				255,
+			],
+		});
+		await writeFile(
+			normalPath,
+			await createTestImage({
+				width: 16,
+				height: 8,
+			}),
+		);
+		await expect(replace(normalUid, normalPath, trimmed.authoringToken)).rejects.toThrow(
+			"(400)",
+		);
+		expect((await readSnapshot()).authoringToken).toBe(trimmed.authoringToken);
+		await writeFile(normalPath, normalBytes);
+		const log = vi.fn<(message: string) => void>();
+		const argv = process.argv;
+		try {
+			process.argv = [
+				...argv,
+				"--data",
+				root,
+			];
+			await Effect.runPromise(
+				Command.runWith(StudioReplaceCommand, {
+					version: "1.0",
+				})([
+					"artwork",
+					project.projectId,
+					normalUid,
+					"--file",
+					normalPath,
+					"--token",
+					trimmed.authoringToken,
+				]).pipe(
+					Effect.provideService(Console.Console, {
+						...console,
+						log,
+					}),
+					Effect.provide(NodeServices.layer),
+				),
+			);
+		} finally {
+			process.argv = argv;
+		}
+		const finished = await readSnapshot();
+		expect(log).toHaveBeenCalledExactlyOnceWith(
+			JSON.stringify({
+				artworkId: normalUid,
+				token: finished.authoringToken,
+			}),
+		);
+		expect(finished.authoringToken).not.toBe(trimmed.authoringToken);
+		expect(finished.project.config.materials).toEqual(trimmed.project.config.materials);
+		await Effect.runPromise(repository.awaitIdleFx);
+		expect(await masks(finished.root)).toEqual(trimmedMasks);
+		expect(await readFile(join(finished.root, "artwork", `${normalUid}.avif`))).toEqual(
+			normalBytes,
+		);
+		expect(await readFile(join(finished.root, "artwork", `${normalUid}.pack.avif`))).toEqual(
+			normalBytes,
+		);
+		const refreshed = await Effect.runPromise(repository.refreshProjectFx(project.projectId));
+		expect(refreshed.config.materials).toEqual(finished.project.config.materials);
+
 		server.closeFn();
 		server = undefined;
 		expect(Effect.runSync(readLocalServerAdmissionFx)).toBeUndefined();
 		expect(
 			await Effect.runPromise(
-				requestStudioCliImportFx({
+				requestStudioCliResourceFx({
 					runtimeMetadataPath,
 					request,
+					resultSchema: StudioCliImportResultSchema,
 				}),
 			),
 		).toBeNull();

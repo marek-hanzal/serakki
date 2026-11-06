@@ -1,19 +1,22 @@
 import { StudioRuntimeMetadataSchema } from "~/application-runtime/schema/StudioRuntimeMetadataSchema";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
-import { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
+import type { ZodType } from "zod";
 import { type StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
+import type { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 const isMissingFileFn = (cause: unknown) =>
 	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
 
 /** Falls back only before dispatch, when no live application owns the endpoint. */
-export const requestStudioCliImportFx = Effect.fn("requestStudioCliImportFx")(
-	({
+export const requestStudioCliResourceFx = Effect.fn("requestStudioCliResourceFx")(
+	<Value>({
 		runtimeMetadataPath,
 		request,
+		resultSchema,
 	}: {
 		readonly runtimeMetadataPath: string;
-		readonly request: StudioCliImportSchema.Type;
+		readonly request: StudioCliImportSchema.Type | StudioCliReplaceArtworkSchema.Type;
+		readonly resultSchema: ZodType<Value>;
 	}) =>
 		Effect.tryPromise({
 			try: async () => {
@@ -51,9 +54,9 @@ export const requestStudioCliImportFx = Effect.fn("requestStudioCliImportFx")(
 				);
 				if (!response.ok)
 					throw new Error(
-						`Studio import failed (${response.status}): ${await response.text()}`,
+						`Studio resource request failed (${response.status}): ${await response.text()}`,
 					);
-				return StudioCliImportResultSchema.parse(await response.json());
+				return resultSchema.parse(await response.json());
 			},
 			catch: (cause) => cause,
 		}),

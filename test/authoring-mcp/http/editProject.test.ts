@@ -1,4 +1,5 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
 import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,6 +17,90 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 describe("Studio MCP project configuration", () => {
+	it("writes only the selected Material and rejects a replayed token", async () => {
+		const { ownership, port, repository } = await createMcpHarness();
+		const base = studioTestPayload.config.materials[0]!;
+		const other = {
+			...base,
+			uid: "other-material",
+			title: "Other Material",
+		};
+		const projectId = "material-edit";
+		await Effect.runPromise(
+			repository.createProjectFx({
+				version: {
+					major: 1,
+					minor: 0,
+				},
+				config: {
+					...studioTestPayload.config,
+					meta: {
+						...studioTestPayload.config.meta,
+						id: projectId,
+					},
+					materials: [
+						other,
+						base,
+					],
+				},
+				resources: studioTestPayload.resources,
+			}),
+		);
+		ownership.setProjectContextFn(projectId);
+		await Effect.runPromise(ownership.startLocalFx);
+		const client = await connectMcpClient(port);
+		const read = await client.callTool({
+			name: "material_read",
+			arguments: {
+				materialUid: base.uid,
+			},
+		});
+		const input = EditMaterialInputSchema.parse(read.structuredContent);
+		expect(input.material).toEqual(base);
+		const material = {
+			...input.material,
+			title: "Water surface",
+			normal: {
+				artworkUid: "item-water",
+				strength: 1,
+				influence: 1,
+			},
+		};
+		const request = {
+			name: "edit_material",
+			arguments: jsonToolInputFn({
+				token: input.token,
+				material,
+			}),
+		};
+		const result = await client.callTool(request);
+		const token = readMcpReceiptTokenFn(result);
+		expect(token).not.toBe(input.token);
+		expect(result.structuredContent).toMatchObject({
+			materialUid: material.uid,
+		});
+		const after = await Effect.runPromise(repository.readProjectFx(projectId));
+		expect(after?.config.materials).toMatchObject([
+			other,
+			material,
+		]);
+		expect(after?.config.materials).toHaveLength(2);
+		expect(after?.config.materials[0]).toEqual(other);
+		expect((await client.callTool(request)).isError).toBe(true);
+		const unknown = await client.callTool({
+			name: "edit_material",
+			arguments: jsonToolInputFn({
+				token,
+				material: {
+					...material,
+					uid: "missing-material",
+				},
+			}),
+		});
+		expect(unknown.isError).toBe(true);
+		expect(await readMcpProjectTokenFn(client)).toBe(token);
+	});
+
 	it("replaces only supplied Project sections while preserving identity and unrelated unfinished authoring", async () => {
 		const notifyProjectChanged = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(

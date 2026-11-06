@@ -35,6 +35,11 @@ export interface OwnedStudioProjectRepository
 	readonly dismissInvalidProjectFx: (
 		root: string,
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
+	readonly replaceResourceFx: (
+		props: ProjectRepository.ReplaceResourceProps & {
+			readonly admitWriteFn?: () => boolean;
+		},
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 	readonly upsertResourceFilesFx: (props: {
 		readonly expectedRevision?: number;
 		readonly admitWriteFn?: () => boolean;

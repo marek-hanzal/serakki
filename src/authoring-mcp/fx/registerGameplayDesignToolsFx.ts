@@ -27,6 +27,9 @@ import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
 import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
 import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
+import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
+import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
 	id: "McpProjectRevisionSchema",
@@ -48,6 +51,28 @@ const ProjectConfigInputSchema = z
 		title: "Project configuration tool input",
 		description: "Read all non-item configuration or one editable section.",
 	});
+
+const MaterialReadInputSchema = z
+	.strictObject({
+		materialUid: IdSchema.describe("The exact Material UID."),
+	})
+	.meta({
+		id: "urn:serakki:schema:mcp:material-read-input",
+		title: "Read one Material",
+		description: "Read one existing Material by its exact UID.",
+	});
+
+const readMaterialFx = Effect.fn("readMcpMaterialFx")(function* (
+	project: ProjectPayloadSchema.Type,
+	materialUid: string,
+) {
+	const material = project.config.materials.find(({ uid }) => uid === materialUid);
+	if (material === undefined)
+		return yield* Effect.fail(
+			new Error(`Material ${readSingleLineValueFn(materialUid)} does not exist.`),
+		);
+	return material;
+});
 
 const ValidateProjectInputSchema = z
 	.object({
@@ -324,6 +349,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server,
 }: StudioMcpConfigTools) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
+	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
 	server.registerTool(
 		"item_diagnostics",
 		{
@@ -359,7 +385,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, item_read (format json) or space_read (format json) for focused documents.",
+				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, material_read for one Material, or item_read and space_read (format json) for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
 		async ({ section }) =>
@@ -386,6 +412,80 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 								notifyProjectChangedFn,
 								project,
 								repository,
+							}),
+						),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"material_read",
+		{
+			annotations: StudioToolAnnotations.readOnly,
+			description:
+				"Read one authored Material by exact UID. The {token,material} result can be edited and passed to edit_material. Generated bake data is omitted.",
+			inputSchema: yield* createCatalogInputSchemaFx(MaterialReadInputSchema),
+		},
+		async ({ materialUid }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					const { baked: _baked, ...material } = yield* readMaterialFx(
+						project,
+						materialUid,
+					);
+					const result = {
+						token: project.token,
+						material,
+					};
+					return {
+						content: [
+							{
+								type: "text",
+								text: JSON.stringify(result),
+							},
+						],
+						structuredContent: result,
+					};
+				}),
+			),
+	);
+	server.registerTool(
+		"edit_material",
+		{
+			annotations: StudioToolAnnotations.guardedReplace,
+			description: `Replace one existing Material using {token,material} from material_read. Omitted optional channels are disabled. Input schema: ${JSON.stringify(editMaterialInputSchemaId)}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
+		},
+		async ({ input }) =>
+			runToolFn(
+				parseToolInputJsonFx(input, EditMaterialInputSchema).pipe(
+					Effect.flatMap(({ token, material }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								const previous = yield* readMaterialFx(project, material.uid);
+								yield* commitProjectConfigFx({
+									config: {
+										...serializeGameConfigFn(project.config),
+										materials: project.config.materials.map((entry) =>
+											entry === previous ? material : entry,
+										),
+									},
+									notifyProjectChangedFn,
+									project,
+									repository,
+								});
+								return {
+									content: [
+										{
+											type: "text",
+											text: `Edited Material ${readSingleLineValueFn(material.uid)}.`,
+										},
+									],
+									structuredContent: {
+										materialUid: material.uid,
+									},
+								};
 							}),
 						),
 					),

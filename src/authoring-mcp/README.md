@@ -38,7 +38,11 @@ Every MCP tool publishes explicit behavior annotations: reads are non-destructiv
 
 Use `validate_project({ format: "json" })` for `{ projectId, revision, errors, warnings, diagnostics }`. Diagnostic objects keep their canonical fields, including `path` as an array of exact string keys and numeric indices. Default text prints the same path as a JSON array. Warning counts are always included. Pass `includeWarnings: true` to also include warning details in `diagnostics`.
 
-`edit_project.patch.materials` replaces the complete Material catalogue through the same repository admission as Studio. Item compositions select Material UIDs; each base, normal, roughness, metallic, specular, emissive and glow map is an Artwork reference. Material emission and bloom remain visible in darkness independently of Item Lighting and do not provide Engine light. Missing Material references and deletion of assigned maps are guarded by the canonical repository, with no separate MCP material store.
+`material_read({ materialUid })` returns `{ token, material }` in JSON and `structuredContent`. Edit that authored record and pass it to `edit_material({ input: JSON.stringify({ token, material }) })`. The record UID selects one existing Material and omitted optional channels are disabled. Studio owns generated bake data. The write preserves all other Materials and returns `structuredContent.materialUid` and the new token. `edit_project.patch.materials` remains the complete catalogue replacement.
+
+Item compositions select Material UIDs. Each base, normal, roughness, metallic, specular, emissive and glow map is an Artwork reference. Material emission and bloom remain visible in darkness independently of Item Lighting and do not provide Engine light. Missing Material references and deletion of assigned maps are guarded by the canonical repository, with no separate MCP material store.
+
+To replace pixels under an existing Artwork UID using a local file, run `serakki-cli studio replace artwork <projectId> <artworkId> --file ./map.avif --token <token>`. Open that project in desktop Studio and get the token from `project`. The live CLI returns JSON `{ artworkId, token }` for the accepted replacement. Use the returned token for the next write. Studio preserves the Artwork title and references and updates dependent Material bakes.
 
 Server instructions are a short bootstrap for project scope, handbook discovery, identity/freshness guards and serialized input; clients may prepend them to every tool description. Tool descriptions keep specific purposes, admission/failure boundaries and schema IDs. Shared rules and workflows live in the searchable handbook. [`createCatalogInputSchemaFx`](fx/createCatalogInputSchemaFx.ts) removes nested schema titles, descriptions and examples only from the published input conversion, using Zod's native override through the public Standard Schema interface. Root identity, validation keywords, defaults and canonical-validation annotations remain. Original Zod parsers and their input/output types still own admission; `schema` and `graph_schema_json` retain complete documentation. Literal data in defaults and properties named `title`, `description` or `examples` remain intact.
 
@@ -73,7 +77,7 @@ Optional Item `reactions` adds local `{ uid, title, conditionUid, lines: [{ uid,
 | Read-only authoring advisories and remedies | `item_diagnostics` (text report with continuation; no Runtime required) |
 | Read-only SQL analytics and discovery | `sql_schema`, `sql`, `sql_json` |
 | Text relationship discovery | `graph_search`, `graph_connections`, `graph_operations`, `graph_path`, `graph_flow`, `graph_traverse`, `graph_audit`, `graph_batch` |
-| Structured documents | `item_section_read`, `runtime_instances_json`, `project_json`, `item_read({ format: "json" })`, `items_json`, `space_read({ format: "json" })`, `graph_operations_json` |
+| Structured documents | `item_section_read`, `material_read`, `runtime_instances_json`, `project_json`, `item_read({ format: "json" })`, `items_json`, `space_read({ format: "json" })`, `graph_operations_json` |
 | Text schema inspection | `schema({ format: "text" })` |
 | Structured schema discovery | `schema({ format: "json" })`, `graph_schema_json` |
 

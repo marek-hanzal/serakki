@@ -6,7 +6,8 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
-import { requestStudioCliImportFx } from "~/resource-authoring/fx/requestStudioCliImportFx";
+import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
+import { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import type { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
 
@@ -42,9 +43,10 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		projectId,
 		type,
 	};
-	const live = yield* requestStudioCliImportFx({
+	const live = yield* requestStudioCliResourceFx({
 		runtimeMetadataPath: paths.studio.runtime,
 		request,
+		resultSchema: StudioCliImportResultSchema,
 	});
 	if (live !== null) {
 		yield* Console.log(live.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"));

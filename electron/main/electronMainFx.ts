@@ -42,6 +42,8 @@ import {
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
+import { replaceStudioCliArtworkFx } from "~/resource-authoring/fx/replaceStudioCliArtworkFx";
+import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 import { createSteamPlatformFx } from "./createSteamPlatformFx";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
@@ -378,6 +380,29 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		cliImport:
 			studioProjectServiceOwnership.type === "ready"
 				? {
+						replaceArtworkFn: (input) =>
+							runBackendPromiseFn(
+								sourceTransfers
+									.withPermits(1)(
+										Effect.gen(function* () {
+											const backend = yield* readLocalBackendFx;
+											return yield* replaceStudioCliArtworkFx({
+												input,
+												repository:
+													studioProjectServiceOwnership.repository,
+												readProjectIdFn: () =>
+													backend?.mcpBackend.ownership.readProjectContextFn(),
+											});
+										}).pipe(
+											Effect.tap(() =>
+												Effect.sync(() =>
+													notifyProjectChangedFn(input.projectId),
+												),
+											),
+										),
+									)
+									.pipe(Effect.result),
+							),
 						importFn: (request) =>
 							ElectronMainRuntime.runPromise(
 								sourceTransfers
