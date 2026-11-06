@@ -159,6 +159,9 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 				new GraphQueryError({
 					reason: "missing-node",
 					message: `Unknown graph node ${readSingleLineValueFn(node)}.`,
+					missingNodeIds: [
+						node,
+					],
 				}),
 			);
 	const initial: FlowPath = {

@@ -288,6 +288,9 @@ export const queryGraphStructureFx = Effect.fn("queryGraphStructureFx")(function
 				new GraphQueryError({
 					reason: "missing-node",
 					message: `Unknown graph node ${readSingleLineValueFn(nodeId)}.`,
+					missingNodeIds: [
+						nodeId,
+					],
 				}),
 			);
 	}

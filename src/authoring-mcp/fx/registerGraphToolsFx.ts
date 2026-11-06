@@ -26,7 +26,8 @@ import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn"
 type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
 const staleGraphSnapshotCode = "STALE_GRAPH_SNAPSHOT";
 const graphCursorExpiredCode = "GRAPH_CURSOR_EXPIRED";
-type GraphRestartCall = Parameters<typeof formatMcpToolCallFn>[0];
+const graphNodeNotFoundCode = "GRAPH_NODE_NOT_FOUND";
+type GraphToolCall = Parameters<typeof formatMcpToolCallFn>[0];
 
 const readGraphRecoveryCodeFn = (reason: string) =>
 	match(reason)
@@ -48,12 +49,12 @@ const readGraphRestartArgumentsFn = (
 const readGraphDiscoveryRestartFn = (
 	{ kind, ...input }: GraphDiscoveryQuerySchema.Type,
 	code: GraphRecoveryCode,
-): GraphRestartCall => ({
+): GraphToolCall => ({
 	name: `graph_${kind}`,
 	arguments: readGraphRestartArgumentsFn(input, code),
 });
 
-const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphRestartCall => ({
+const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphToolCall => ({
 	name: "graph_batch",
 	arguments: {
 		queries: input.queries.map(({ id, query }) => ({
@@ -68,7 +69,7 @@ const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphRestar
 const readGraphRecoveryResultFn = (
 	{ reason, message }: GraphQueryError,
 	code: GraphRecoveryCode,
-	restart?: GraphRestartCall,
+	restart?: GraphToolCall,
 ): CallToolResult => {
 	const recovery =
 		restart === undefined
@@ -93,6 +94,61 @@ const readGraphRecoveryResultFn = (
 					},
 	};
 };
+
+const readGraphMissingNodeNavigationFn = (
+	missingNodeIds: readonly string[],
+	{ revision, snapshotId }: Pick<GraphPage, "revision" | "snapshotId">,
+) => ({
+	code: graphNodeNotFoundCode,
+	missingNodeIds,
+	reads: missingNodeIds.flatMap((nodeId): GraphToolCall[] => {
+		const separator = nodeId.indexOf(":");
+		const kind = GraphSearchQuerySchema.shape.nodeKinds
+			.unwrap()
+			.element.safeParse(nodeId.slice(0, Math.max(0, separator)));
+		const identity = kind.success ? nodeId.slice(separator + 1).trim() : "";
+		const query = (identity || nodeId.trim())
+			.slice(0, GraphSearchQuerySchema.shape.query.maxLength ?? undefined)
+			.trim();
+		return query.length === 0
+			? []
+			: [
+					{
+						name: "graph_search",
+						arguments: {
+							query,
+							...(kind.success
+								? {
+										nodeKinds: [
+											kind.data,
+										],
+									}
+								: {}),
+							limit: 3,
+							revision,
+							snapshotId,
+						},
+					},
+				];
+	}),
+});
+
+const readGraphMissingNodeResultFn = (
+	message: string,
+	navigation: ReturnType<typeof readGraphMissingNodeNavigationFn>,
+): CallToolResult => ({
+	isError: true,
+	content: [
+		{
+			type: "text",
+			text: [
+				`Studio operation failed: missing-node: ${message}`,
+				...navigation.reads.map((read) => `Search: ${formatMcpToolCallFn(read)}`),
+			].join("\n"),
+		},
+	],
+	structuredContent: navigation,
+});
 
 const readGraphConnectionsCallFn = (
 	nodeId: string,
@@ -165,10 +221,12 @@ const readGraphCallsFn = (
 	};
 };
 
-type GraphBatchNavigation = ReturnType<typeof readGraphCallsFn> & {
+type GraphBatchNavigation = Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
 	readonly id: string;
-	readonly code?: GraphRecoveryCode;
-	readonly restart?: GraphRestartCall;
+	readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
+	readonly missingNodeIds?: readonly string[];
+	readonly reads?: readonly GraphToolCall[];
+	readonly restart?: GraphToolCall;
 };
 
 const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphDiscoveryResult) => {
@@ -223,7 +281,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 }) {
 	const runGraphFn = (
 		effect: Effect.Effect<string | CallToolResult, unknown>,
-		readRestartFn?: (code: GraphRecoveryCode) => GraphRestartCall,
+		readRestartFn?: (code: GraphRecoveryCode) => GraphToolCall,
 	) =>
 		runToolFn(
 			effect.pipe(
@@ -241,8 +299,24 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 	const runGraphDiscoveryFn = (query: GraphDiscoveryQuerySchema.Type) =>
 		runGraphFn(
 			readGraphFx().pipe(
-				Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-				Effect.map((result) => readGraphResultFn(query, result)),
+				Effect.flatMap((snapshot) =>
+					snapshot.discoveryFx(query).pipe(
+						Effect.map((result) => readGraphResultFn(query, result)),
+						Effect.catch((cause) =>
+							cause.missingNodeIds === undefined
+								? Effect.fail(cause)
+								: Effect.succeed(
+										readGraphMissingNodeResultFn(
+											cause.message,
+											readGraphMissingNodeNavigationFn(
+												cause.missingNodeIds,
+												snapshot,
+											),
+										),
+									),
+						),
+					),
+				),
 			),
 			(code) => readGraphDiscoveryRestartFn(query, code),
 		);
@@ -415,6 +489,16 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 							);
 							if (!parsed.success) return [];
 							if (entry.error !== undefined) {
+								if (entry.error.missingNodeIds !== undefined)
+									return [
+										{
+											id: entry.id,
+											...readGraphMissingNodeNavigationFn(
+												entry.error.missingNodeIds,
+												result,
+											),
+										},
+									];
 								const code = readGraphRecoveryCodeFn(entry.error.reason);
 								if (code === undefined) return [];
 								const query =
@@ -456,7 +540,14 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 						});
 						if (queries.length === 0) return text;
 						const navigation = queries.flatMap(
-							({ id, read, continue: continuation, restart }) => {
+							({
+								id,
+								read,
+								continue: continuation,
+								restart,
+								missingNodeIds,
+								reads,
+							}) => {
 								const label = escapeJsonLineSeparatorsFn(JSON.stringify(id));
 								return [
 									...(read === undefined
@@ -474,6 +565,12 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 										: [
 												`Restart [${label}]: ${formatMcpToolCallFn(restart)}`,
 											]),
+									...(missingNodeIds === undefined
+										? []
+										: (reads ?? []).map(
+												(call) =>
+													`Search [${label}]: ${formatMcpToolCallFn(call)}`,
+											)),
 								];
 							},
 						);

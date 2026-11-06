@@ -718,6 +718,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 						new GraphQueryError({
 							reason: "missing-node",
 							message: `Unknown authored Item UID(s): ${missing.map(readSingleLineValueFn).join(", ")}.`,
+							missingNodeIds: missing.map((uid) => `item:${uid}`),
 						}),
 					);
 			}
@@ -1073,6 +1074,9 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 						new GraphQueryError({
 							reason: "missing-node",
 							message: `Unknown graph node ${readSingleLineValueFn(nodeId)}.`,
+							missingNodeIds: [
+								nodeId,
+							],
 						}),
 					);
 			}
@@ -1170,6 +1174,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			for (const query of request.queries) {
 				const result = yield* Effect.result(runDiscoveryFx(captured, query.query));
 				if (result._tag === "Failure") {
+					const { reason, message, missingNodeIds } = result.failure;
 					queries.push({
 						id: query.id,
 						status: "unknown",
@@ -1181,8 +1186,13 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 						operationIds: [],
 						paths: [],
 						error: {
-							reason: result.failure.reason,
-							message: result.failure.message,
+							reason,
+							message,
+							...(missingNodeIds === undefined
+								? {}
+								: {
+										missingNodeIds,
+									}),
 						},
 					});
 					continue;

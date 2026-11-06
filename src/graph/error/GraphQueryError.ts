@@ -8,4 +8,5 @@ export class GraphQueryError extends Data.TaggedError("GraphQueryError")<{
 		| "expired-cursor"
 		| "missing-node";
 	readonly message: string;
+	readonly missingNodeIds?: readonly string[];
 }> {}

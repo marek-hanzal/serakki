@@ -595,3 +595,181 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 		},
 	]);
 });
+
+it("recovers unknown graph nodes with exact identities and callable snapshot-pinned search", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const missing = "item:pupppy";
+	const connection = {
+		name: "graph_connections",
+		arguments: {
+			from: missing,
+		},
+	};
+	const initial = await client.callTool(connection);
+	expect(initial.isError).toBe(true);
+	const discovery = initial.structuredContent;
+	const searchCall = {
+		name: "graph_search",
+		arguments: {
+			query: "pupppy",
+			nodeKinds: [
+				"item",
+			],
+			limit: 3,
+			revision: P.number,
+			snapshotId: P.string,
+		},
+	} as const;
+	assert(
+		isMatching(
+			{
+				code: "GRAPH_NODE_NOT_FOUND",
+				missingNodeIds: [
+					missing,
+				],
+				reads: [
+					searchCall,
+				],
+			},
+			discovery,
+		),
+	);
+	const [search] = discovery.reads;
+	expect(initial.content).toEqual([
+		{
+			type: "text",
+			text: expect.stringContaining(
+				`\nSearch: graph_search(${JSON.stringify(search.arguments)})`,
+			),
+		},
+	]);
+
+	for (const request of [
+		{
+			name: "graph_operations",
+			arguments: {
+				owner: missing,
+			},
+		},
+		{
+			name: "graph_path",
+			arguments: {
+				from: "item:fawn",
+				to: missing,
+			},
+		},
+		{
+			name: "graph_flow",
+			arguments: {
+				from: missing,
+				to: "item:paired",
+			},
+		},
+		{
+			name: "graph_traverse",
+			arguments: {
+				from: missing,
+			},
+		},
+		{
+			name: "graph_audit",
+			arguments: {
+				audit: "no-producer",
+				itemUids: [
+					"pupppy",
+				],
+			},
+		},
+	]) {
+		const result = await client.callTool(request);
+		expect(result.isError, request.name).toBe(true);
+		expect(result.structuredContent, request.name).toEqual(discovery);
+	}
+
+	const audit = await client.callTool({
+		name: "graph_audit",
+		arguments: {
+			audit: "no-producer",
+			itemUids: [
+				"pupppy",
+				"fawwn",
+				"pupppy",
+			],
+		},
+	});
+	expect(audit.isError).toBe(true);
+	expect(audit.structuredContent).toMatchObject({
+		missingNodeIds: [
+			missing,
+			"item:fawwn",
+		],
+		reads: [
+			search,
+			{
+				name: "graph_search",
+				arguments: {
+					query: "fawwn",
+					nodeKinds: [
+						"item",
+					],
+				},
+			},
+		],
+	});
+
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: "unknown",
+					query: {
+						kind: "connections",
+						...connection.arguments,
+					},
+				},
+				{
+					id: "sibling",
+					query: {
+						kind: "search",
+						query: "puppy",
+						limit: 1,
+					},
+				},
+			],
+		},
+	});
+	expect(graphTextFn(batch).text).toContain('Search ["unknown"]: graph_search(');
+	expect(batch.structuredContent).toMatchObject({
+		queries: [
+			{
+				id: "unknown",
+				...discovery,
+			},
+			{
+				id: "sibling",
+				reads: expect.any(Array),
+			},
+		],
+	});
+
+	const matches = await client.callTool(search);
+	expect(graphTextFn(matches).text).toContain("[item:puppy]");
+	const navigation = matches.structuredContent;
+	assert(
+		isMatching(
+			{
+				reads: P.array({
+					name: "graph_connections",
+					arguments: P.record(P.string, P.unknown),
+				}),
+			},
+			navigation,
+		),
+	);
+	const read = navigation.reads.find(({ arguments: args }) => args.from === "item:puppy");
+	assert.isDefined(read);
+	const relationships = graphTextFn(await client.callTool(read));
+	expect(relationships.snapshotId).toBe(search.arguments.snapshotId);
+	expect(relationships.text).toContain("[item:puppy]");
+});

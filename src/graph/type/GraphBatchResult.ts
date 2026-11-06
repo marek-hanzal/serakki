@@ -1,3 +1,4 @@
+import type { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphAuditResult } from "~/graph/type/GraphAuditResult";
 import type { GraphFlow } from "~/graph/type/GraphFlow";
 import type { GraphResult } from "~/graph/type/GraphResult";
@@ -29,9 +30,6 @@ export interface GraphBatchResult {
 		readonly aggregation?: GraphOperationAggregation;
 		readonly audit?: GraphAuditResult;
 		readonly nextCursor?: string;
-		readonly error?: {
-			readonly reason: string;
-			readonly message: string;
-		};
+		readonly error?: Pick<GraphQueryError, "reason" | "message" | "missingNodeIds">;
 	}[];
 }
