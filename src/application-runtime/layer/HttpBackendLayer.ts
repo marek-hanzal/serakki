@@ -131,7 +131,12 @@ export const HttpBackendLayer = Layer.unwrap(
 												}),
 										),
 									),
-									refreshProjectFx: repository.refreshProjectFx,
+									refreshProjectFx: (projectId) =>
+										repository.refreshProjectFx(projectId).pipe(
+											Effect.map((project) => ({
+												project,
+											})),
+										),
 								}),
 							);
 						}),

@@ -168,6 +168,7 @@ it("rejects malformed results and mismatched Refresh project identity", async ()
 		id: nextEvent.request.id,
 		result: {
 			status: "refreshed",
+			token: "refresh-token",
 			projectId: "B",
 			revision: 1,
 			itemCount: 0,

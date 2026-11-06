@@ -70,7 +70,9 @@ it("retains the construction host for later Project reads and writes under anoth
 							},
 						}),
 					});
-					const refreshed = yield* repository.refreshProjectFx(created.projectId);
+					const { project: refreshed } = yield* repository.refreshProjectFx(
+						created.projectId,
+					);
 					expect(refreshed.title).toBe("Captured host");
 					expect(refreshed.revision).toBe(saved.revision);
 					expect(readA).toHaveBeenCalled();

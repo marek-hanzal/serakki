@@ -66,6 +66,11 @@ export namespace createLifecycleOperationsFx {
 		readonly states: Map<string, ProjectState>;
 		readonly core: createMemoryProjectRepositoryFx.Repository;
 		readonly autosave: createProjectAutosaveFx.Autosave;
+		readonly readPublicationTokensFx: (
+			snapshot: createMemoryProjectRepositoryFx.Snapshot,
+		) => Effect.Effect<{
+			readonly authoringToken: string;
+		}>;
 		readonly readStateFx: (
 			projectId: string,
 		) => Effect.Effect<LoadedProjectState, ProjectRepositoryError>;
@@ -81,6 +86,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 	states,
 	core,
 	autosave,
+	readPublicationTokensFx,
 	readStateFx,
 }: createLifecycleOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -541,7 +547,15 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						),
 					);
 				yield* acceptFx(state, projectId);
-				return cloneProjectFn(state.project);
+				// Capture the installed publication before another writer can take the permit.
+				const accepted = yield* core.readSnapshotFx(state.project.projectId);
+				if (accepted === null)
+					return yield* Effect.die("The accepted Refresh lost its project.");
+				const { authoringToken } = yield* readPublicationTokensFx(accepted);
+				return {
+					project: cloneProjectFn(accepted.project),
+					token: authoringToken,
+				};
 			}).pipe(
 				Effect.catchCause((cause) =>
 					failLifecycleOperationFx(

@@ -213,6 +213,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							states,
 							core,
 							autosave,
+							readPublicationTokensFx,
 							readStateFx,
 						});
 						const commits = yield* createCommitOperationsFx({

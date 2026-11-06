@@ -51,7 +51,9 @@ describe("filesystem Studio embedded Notes", () => {
 		expect(
 			(await Effect.runPromise(repository.listNotesFx(project.projectId)))[0]?.content,
 		).toBe("Studio-owned note");
-		const refreshed = await Effect.runPromise(repository.refreshProjectFx(project.projectId));
+		const { project: refreshed } = await Effect.runPromise(
+			repository.refreshProjectFx(project.projectId),
+		);
 		expect(refreshed.revision).toBe(project.revision);
 		expect(
 			(await Effect.runPromise(repository.listNotesFx(project.projectId)))[0]?.content,

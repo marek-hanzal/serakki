@@ -184,7 +184,7 @@ it("keeps authored collection and section links on their original publication", 
 	);
 	await Effect.runPromise(repository.awaitIdleFx);
 	const beforeRefresh = await Effect.runPromise(repository.readProjectFx(second));
-	const afterRefresh = await Effect.runPromise(repository.refreshProjectFx(second));
+	const { project: afterRefresh } = await Effect.runPromise(repository.refreshProjectFx(second));
 	expect(afterRefresh.revision).toBe(beforeRefresh?.revision);
 	expect(await readMcpProjectTokenFn(client)).not.toBe(freshToken);
 	const staleAfterRefresh = await client.callTool(beforeRefreshRead);

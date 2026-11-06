@@ -101,7 +101,7 @@ const setupFn = async (installedMajor?: number) => {
 		const config = ProjectSchema.parse(JSON.parse(await readFile(path, "utf8")));
 		config.config.meta.title = "Replaced content";
 		await writeFile(path, JSON.stringify(config));
-		return Effect.runPromise(repository.refreshProjectFx(project.projectId));
+		return (await Effect.runPromise(repository.refreshProjectFx(project.projectId))).project;
 	};
 	return {
 		repository,

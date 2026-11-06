@@ -519,7 +519,9 @@ describe("packaged local Start server", () => {
 		expect(await readFile(join(finished.root, "artwork", `${normalUid}.pack.avif`))).toEqual(
 			normalBytes,
 		);
-		const refreshed = await Effect.runPromise(repository.refreshProjectFx(project.projectId));
+		const { project: refreshed } = await Effect.runPromise(
+			repository.refreshProjectFx(project.projectId),
+		);
 		expect(refreshed.config.materials).toEqual(finished.project.config.materials);
 
 		server.closeFn();

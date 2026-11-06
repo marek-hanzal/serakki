@@ -28,6 +28,17 @@ describe("createHttpStudioProjectHostFx", () => {
 			cause,
 		});
 	});
+	it("transports the accepted Refresh token alongside the canonical project", async () => {
+		const fixture = createProjectApiFixtureFn();
+		const host = Effect.runSync(
+			createHttpStudioProjectHostFx.pipe(
+				Effect.provideService(BackendConnection, fixture.connection),
+			),
+		);
+		const { project, token } = await Effect.runPromise(host.refreshProjectFx("project-one"));
+		expect(token).toBe("refresh-token");
+		expect(project.config.itemById.has("water")).toBe(true);
+	});
 	it("rejects malformed refresh before publishing and preserves refresh admission options", async () => {
 		const fixture = createProjectApiFixtureFn();
 		const fetchFn = vi.fn<typeof fetch>(async () =>

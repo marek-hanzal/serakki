@@ -24,9 +24,10 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 		undefined,
 		undefined,
 		(projectId) =>
-			Effect.map(repository.refreshProjectFx(projectId), (fresh) => ({
+			Effect.map(repository.refreshProjectFx(projectId), ({ project: fresh, token }) => ({
 				status: "refreshed" as const,
 				projectId: fresh.projectId,
+				token,
 				revision: fresh.revision,
 				itemCount: fresh.config.itemById.size,
 				resourceCount: fresh.resources.length,
@@ -112,35 +113,33 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 	const source = JSON.parse(await readFile(path, "utf8"));
 	source.config.items.water.title = "External title";
 	await writeFile(path, JSON.stringify(source));
-	expect(
-		(
-			await client.callTool({
-				name: "refresh_project",
-				arguments: {},
-			})
-		).isError,
-	).not.toBe(true);
-	expect((await Effect.runPromise(repository.readProjectFx(a.projectId)))?.revision).toBe(
-		a.revision,
-	);
-	const refreshed = await readFn();
-	expect(refreshed.item.title).toBe("External title");
+	const refresh = await client.callTool({
+		name: "refresh_project",
+		arguments: {},
+	});
+	const refreshedToken = readMcpReceiptTokenFn(refresh);
+	expect(refresh.structuredContent).toEqual({
+		projectId: a.projectId,
+		token: refreshedToken,
+	});
+	const refreshed = await Effect.runPromise(repository.readProjectFx(a.projectId));
+	expect(refreshed?.revision).toBe(a.revision);
+	expect(refreshed?.config.itemById.get("water")?.title).toBe("External title");
 	expect(await editFn(original.token, "Overwrite refresh")).toMatchObject({
 		isError: true,
 		structuredContent: {
 			code: "STALE_PROJECT_SNAPSHOT",
 		},
 	});
-	expect(await readFn()).toEqual(refreshed);
 	expect(notifyFn).not.toHaveBeenCalled();
 
-	const first = readMcpReceiptTokenFn(await editFn(refreshed.token, "First edit"));
+	const first = readMcpReceiptTokenFn(await editFn(refreshedToken, "First edit"));
 	const second = readMcpReceiptTokenFn(await editFn(first, "Second edit"));
 	expect(
 		new Set([
 			original.token,
 			beforeB.token,
-			refreshed.token,
+			refreshedToken,
 			first,
 			second,
 		]).size,

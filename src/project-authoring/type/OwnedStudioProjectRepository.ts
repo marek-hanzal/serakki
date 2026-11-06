@@ -1,4 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectRefreshPublicationSchema } from "~/project-authoring/schema/ProjectRefreshPublicationSchema";
 import type { ProjectSnapshotRead } from "~/project-authoring/type/ProjectSnapshotRead";
 import type { Effect } from "effect";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -83,5 +84,5 @@ export interface OwnedStudioProjectRepository
 	readonly refreshProjectFx: (
 		projectId: string,
 		options?: ProjectRepository.RefreshProjectOptions,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectRefreshPublicationSchema.Type, ProjectRepositoryError, never>;
 }

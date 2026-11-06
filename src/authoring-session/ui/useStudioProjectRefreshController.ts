@@ -100,7 +100,7 @@ export const useStudioProjectRefreshController = ({
 		void runFn({
 			isNavigationPendingFn: () => router.state.status === "pending",
 		})
-			.then((fresh) => {
+			.then(({ project: fresh }) => {
 				if (!owner.active || fresh.projectId === projectId) return;
 				if (
 					!router.state.matches.some(

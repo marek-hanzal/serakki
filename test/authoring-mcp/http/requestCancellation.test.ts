@@ -158,6 +158,7 @@ it("interrupts disconnected Refresh admission without performing the delayed rep
 				replaced = true;
 				return {
 					status: "refreshed" as const,
+					token: "refresh-token",
 					projectId,
 					revision: 1,
 					itemCount: 0,

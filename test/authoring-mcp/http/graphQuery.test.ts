@@ -221,7 +221,9 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 	if (puppy === undefined) throw new Error("Missing graph fixture Item.");
 	puppy.title = "Puppy after external edit";
 	await writeFile(path, JSON.stringify(source));
-	const refreshed = await Effect.runPromise(repository.refreshProjectFx(config.meta.id));
+	const { project: refreshed } = await Effect.runPromise(
+		repository.refreshProjectFx(config.meta.id),
+	);
 	expect(refreshed.revision).toBe(beforeRefresh[0]?.page.revision);
 	const afterRefresh = await Promise.all(beforeRefresh.map(restartPage));
 	for (const { page } of afterRefresh) expect(page.revision).toBe(refreshed.revision);

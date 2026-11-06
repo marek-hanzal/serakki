@@ -19,10 +19,11 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 	let repository: McpHarness["repository"];
 	const refreshFx = vi.fn((projectId: string) =>
 		Effect.gen(function* () {
-			const fresh = yield* repository.refreshProjectFx(projectId);
+			const { project: fresh, token } = yield* repository.refreshProjectFx(projectId);
 			return {
 				status: "refreshed" as const,
 				projectId: fresh.projectId,
+				token,
 				revision: fresh.revision,
 				itemCount: fresh.config.itemById.size,
 				resourceCount: fresh.resources.length,

@@ -31,9 +31,12 @@ export const projectRefreshFn = createServerFn({
 					backend.diagnostics,
 					Effect.succeed(request),
 					(repo, props) =>
-						repo
-							.refreshProjectFx(props.projectId, props)
-							.pipe(Effect.map(serializeProjectFn)),
+						repo.refreshProjectFx(props.projectId, props).pipe(
+							Effect.map(({ project, token }) => ({
+								project: serializeProjectFn(project),
+								token,
+							})),
+						),
 				);
 			}),
 			{

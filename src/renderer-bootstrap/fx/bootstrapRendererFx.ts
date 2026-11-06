@@ -109,13 +109,22 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 									allowProjectIdChange: false,
 									isNavigationPendingFn: () => router.state.status === "pending",
 								}).pipe(
-									Effect.map((fresh) => ({
-										status: "refreshed" as const,
-										projectId: fresh.projectId,
-										revision: fresh.revision,
-										itemCount: fresh.config.itemById.size,
-										resourceCount: fresh.resources.length,
-									})),
+									Effect.flatMap(({ project, token }) =>
+										token === undefined
+											? Effect.fail(
+													new Error(
+														"Local Refresh did not return its publication token.",
+													),
+												)
+											: Effect.succeed({
+													status: "refreshed" as const,
+													projectId: project.projectId,
+													revision: project.revision,
+													itemCount: project.config.itemById.size,
+													resourceCount: project.resources.length,
+													token,
+												}),
+									),
 								),
 								options,
 							),

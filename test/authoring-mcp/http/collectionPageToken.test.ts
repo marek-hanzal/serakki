@@ -21,9 +21,10 @@ it("rejects both page directions for every collection after switching, writing o
 		port,
 		repository: owned,
 	} = await createMcpHarness(Effect.runPromise, undefined, undefined, undefined, (projectId) =>
-		Effect.map(repository.refreshProjectFx(projectId), (fresh) => ({
+		Effect.map(repository.refreshProjectFx(projectId), ({ project: fresh, token }) => ({
 			status: "refreshed" as const,
 			projectId: fresh.projectId,
+			token,
 			revision: fresh.revision,
 			itemCount: fresh.config.itemById.size,
 			resourceCount: fresh.resources.length,

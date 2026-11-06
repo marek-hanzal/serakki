@@ -121,7 +121,12 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 		useFx("/studio/project-one/build/project-one.directory"),
 	),
 	readProjectRootFx: vi.fn(() => Effect.succeed("/studio/project-one")),
-	refreshProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
+	refreshProjectFx: vi.fn(() =>
+		Effect.succeed({
+			project: studioProjectIpcProject,
+			token: "refresh-token",
+		}),
+	),
 	replaceConfigFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	replaceResourceFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	upsertItemFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),

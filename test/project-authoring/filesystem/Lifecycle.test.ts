@@ -399,7 +399,9 @@ describe("filesystem Studio project lifecycle", () => {
 		expect(rejected.operation).toBe("refresh-project");
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
 		expect(await Effect.runPromise(repository.readProjectFx("renamed-project"))).toBeNull();
-		const refreshed = await Effect.runPromise(repository.refreshProjectFx(opened.projectId));
+		const { project: refreshed } = await Effect.runPromise(
+			repository.refreshProjectFx(opened.projectId),
+		);
 		expect(refreshed.projectId).toBe("renamed-project");
 		expect(refreshed.title).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toBeNull();

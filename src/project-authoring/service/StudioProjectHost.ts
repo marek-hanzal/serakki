@@ -20,7 +20,13 @@ export namespace StudioProjectHost {
 		readonly refreshProjectFx?: (
 			projectId: string,
 			options?: ProjectRepository.RefreshProjectOptions,
-		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
+		) => Effect.Effect<
+			{
+				readonly project: ProjectPayloadSchema.Type;
+				readonly token?: string;
+			},
+			ProjectRepositoryError
+		>;
 		readonly subscribeProjectChangesFx?: (
 			listenerFn: (projectId: string) => void,
 			projectId?: string,

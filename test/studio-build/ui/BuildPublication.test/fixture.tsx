@@ -93,7 +93,9 @@ export const createFixtureFn = async (projectId: string) => {
 	});
 	const refreshProjectFn = vi.fn(async () => ({
 		type: "success" as const,
-		value: serializeProjectFn(await Effect.runPromise(repository.refreshProjectFx(projectId))),
+		value: serializeProjectFn(
+			(await Effect.runPromise(repository.refreshProjectFx(projectId))).project,
+		),
 	}));
 	const awaitIdleFn = vi.fn(async () => {
 		await Effect.runPromise(repository.awaitIdleFx);

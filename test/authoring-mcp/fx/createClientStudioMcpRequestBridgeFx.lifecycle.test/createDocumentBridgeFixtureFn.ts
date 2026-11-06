@@ -82,17 +82,20 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 						outcome === "failure"
 							? Effect.die("Disk failed after admission.")
 							: Effect.succeed({
-									projectId: "project",
-									title: "Test",
-									version: {
-										major: 1,
-										minor: 0,
+									token: "refresh-token",
+									project: {
+										projectId: "project",
+										title: "Test",
+										version: {
+											major: 1,
+											minor: 0,
+										},
+										createdAtMs: 1,
+										updatedAtMs: 2,
+										revision: 2,
+										config: prepareGameConfigFn(studioTestPayload.config),
+										resources: [],
 									},
-									createdAtMs: 1,
-									updatedAtMs: 2,
-									revision: 2,
-									config: prepareGameConfigFn(studioTestPayload.config),
-									resources: [],
 								}),
 					),
 				),
@@ -170,13 +173,18 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 							allowProjectIdChange: false,
 							isNavigationPendingFn: () => false,
 						}).pipe(
-							Effect.map((fresh) => ({
-								status: "refreshed" as const,
-								projectId: fresh.projectId,
-								revision: fresh.revision,
-								itemCount: fresh.config.itemById.size,
-								resourceCount: fresh.resources.length,
-							})),
+							Effect.map(({ project: fresh, token }) => {
+								if (token === undefined)
+									throw new Error("Missing fixture Refresh token.");
+								return {
+									status: "refreshed" as const,
+									token,
+									projectId: fresh.projectId,
+									revision: fresh.revision,
+									itemCount: fresh.config.itemById.size,
+									resourceCount: fresh.resources.length,
+								};
+							}),
 						),
 						options,
 					);

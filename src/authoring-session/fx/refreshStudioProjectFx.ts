@@ -69,7 +69,7 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 						stage = "release-board";
 						yield* releaseCurrentStudioBoardGameFx;
 						stage = "read-disk";
-						const fresh = yield* refreshProjectFx(projectId, {
+						const publication = yield* refreshProjectFx(projectId, {
 							allowProjectIdChange,
 						}).pipe(
 							Effect.tapError(() =>
@@ -84,6 +84,7 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 										),
 							),
 						);
+						const { project: fresh } = publication;
 						refreshedRevision = fresh.revision;
 						stage = "replace-drafts";
 						yield* Effect.sync(() => unsavedChanges.discardAllFn());
@@ -100,13 +101,13 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 								(epoch) => epoch + 1,
 							);
 						}
-						return fresh;
+						return publication;
 					}),
 				);
 			}),
 		(releaseFx) => releaseFx,
 	).pipe(
-		Effect.tap((fresh) =>
+		Effect.tap(({ project: fresh }) =>
 			writeApplicationLogFx({
 				level: "info",
 				message: "Studio refresh completed",

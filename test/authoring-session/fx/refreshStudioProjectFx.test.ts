@@ -224,7 +224,8 @@ describe("refreshStudioProjectFx", () => {
 	it("returns a renamed project for route replacement without publishing under the old ID", async () => {
 		const result = await runRefresh("renamed");
 		expect(Exit.isSuccess(result.exit)).toBe(true);
-		if (Exit.isSuccess(result.exit)) expect(result.exit.value.projectId).toBe("project-two");
+		if (Exit.isSuccess(result.exit))
+			expect(result.exit.value.project.projectId).toBe("project-two");
 		expect(result.events).toEqual([
 			"idle",
 			"board-release",

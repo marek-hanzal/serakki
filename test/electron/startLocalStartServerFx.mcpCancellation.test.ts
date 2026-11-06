@@ -183,6 +183,7 @@ it("joins an admitted Refresh during native cancellation and MCP shutdown before
 				committed = true;
 				return {
 					status: "refreshed" as const,
+					token: "refresh-token",
 					projectId,
 					revision: 2,
 					itemCount: 0,

@@ -231,7 +231,9 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			]),
 		),
 	);
-	const reloaded = await Effect.runPromise(repository.refreshProjectFx(before.projectId));
+	const { project: reloaded } = await Effect.runPromise(
+		repository.refreshProjectFx(before.projectId),
+	);
 	expect(reloaded.config.itemById.get("forge")).toEqual(after.config.itemById.get("forge"));
 });
 

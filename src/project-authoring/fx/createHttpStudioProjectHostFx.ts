@@ -6,7 +6,7 @@ import { z } from "zod";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { StudioProjectHostError } from "~/project-authoring/error/StudioProjectHostError";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
-import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectRefreshPublicationSchema } from "~/project-authoring/schema/ProjectRefreshPublicationSchema";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 const serviceStatusSchema = z.discriminatedUnion("type", [
 	z
@@ -79,7 +79,7 @@ export const createHttpStudioProjectHostFx = Effect.gen(function* () {
 					}),
 				readyFx: connection.readyFx,
 				operation: "refresh-project",
-				parseFn: (value) => ProjectPayloadSchema.parse(value),
+				parseFn: (value) => ProjectRefreshPublicationSchema.parse(value),
 				requestMessage: "The Studio project refresh request failed.",
 				responseMessage: "The Studio project refresh response is invalid.",
 			}),

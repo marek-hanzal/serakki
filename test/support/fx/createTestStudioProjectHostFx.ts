@@ -65,7 +65,9 @@ export const createTestStudioProjectHostFx = (
 						allowProjectIdChange: options.allowProjectIdChange,
 					}),
 				operation: "refresh-project",
-				parseFn: (value) => ProjectPayloadSchema.parse(value),
+				parseFn: (value) => ({
+					project: ProjectPayloadSchema.parse(value),
+				}),
 				requestMessage: "The Studio project refresh request failed.",
 				responseMessage: "The Studio project refresh response is invalid.",
 			}),

@@ -1564,7 +1564,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.replace,
 									description:
-										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities and token afterward.",
+										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Success returns structuredContent.projectId and structuredContent.token for the refreshed publication.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											RefreshProjectInputSchema,
@@ -1582,14 +1582,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 													),
 												);
 											const result = yield* refreshProjectFx(projectId);
-											return [
-												"Refreshed project from disk.",
-												`Project ID: ${readSingleLineValueFn(result.projectId)}`,
-												`Revision: ${result.revision}`,
-												`Items: ${result.itemCount}`,
-												`Resources: ${result.resourceCount}`,
-												"Unsaved drafts discarded; Board runtime reset. Read fresh identities and token before continuing.",
-											].join("\n");
+											return readAuthoringTextResultFn(
+												[
+													"Refreshed project from disk.",
+													`Project ID: ${readSingleLineValueFn(result.projectId)}`,
+													`Revision: ${result.revision}`,
+													`Items: ${result.itemCount}`,
+													`Resources: ${result.resourceCount}`,
+													`Token: ${result.token}`,
+													"Unsaved drafts discarded; Board runtime reset.",
+												].join("\n"),
+												result.token,
+												{
+													projectId: result.projectId,
+												},
+											);
 										}),
 										context.mcpReq.signal,
 									),
