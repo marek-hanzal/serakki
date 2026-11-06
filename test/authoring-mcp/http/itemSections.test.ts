@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
 import {
@@ -21,12 +22,54 @@ afterEach(async () => {
 it("edits exact local Counter identities and order without losing peers, fields or autosaved values", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
+	const overview = await client.callTool({
+		name: "item_read",
+		arguments: {
+			itemUid: "forge",
+			format: "text",
+		},
+	});
+	expect(overview.isError, textFn(overview)).not.toBe(true);
+	const indexArgs = /^- Counters: .*item_section_read\((.+)\)$/m.exec(textFn(overview))?.[1];
+	if (indexArgs === undefined) throw new Error("Missing Counter index call.");
+	const args = JSON.parse(indexArgs);
+	const discovery = await client.callTool({
+		name: "item_section_read",
+		arguments: args,
+	});
+	expect(discovery.isError, textFn(discovery)).not.toBe(true);
+	const indexDocument = documentFn(discovery);
+	if (
+		!isMatching(
+			{
+				view: "index",
+				value: P.array({
+					uid: P.string,
+					title: P.string,
+				}),
+			},
+			indexDocument,
+		)
+	)
+		throw new Error("Expected a Counter index.");
+	expect(indexDocument.value).toEqual([
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+		{
+			uid: "peer",
+			title: "Peer",
+		},
+	]);
+	const selected = indexDocument.value.find(({ title }) => title === "Energy");
+	if (selected === undefined) throw new Error("Missing Energy Counter.");
 	const read = await client.callTool({
 		name: "item_section_read",
 		arguments: {
 			itemUid: "forge",
 			section: "counters",
-			uid: "energy",
+			uid: selected.uid,
 		},
 	});
 	expect(documentFn(read)).toEqual({
