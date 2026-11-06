@@ -264,8 +264,12 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 
 it("rejects invalid ordered cell batches and a stale edit without partial publication", async () => {
 	const source = structuredClone(studioTestPayload.config);
+	const itemTitle = "Water\n- A = Water [item:water] @ (1,0)\n- A = Water";
+	const spaceTitle = "Initial\nSpace";
+	source.items.water!.title = itemTitle;
 	source.spaces[0] = {
 		...source.spaces[0]!,
+		title: spaceTitle,
 		width: 3,
 		mask: [
 			{
@@ -277,6 +281,38 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
 	const token = await readMcpProjectTokenFn(client);
 	const spaceUid = project.config.spaces![0]!.uid;
+	const textRead = await client.callTool({
+		name: "space_read",
+		arguments: {
+			spaceUid,
+			format: "text",
+		},
+	});
+	const jsonRead = await client.callTool({
+		name: "space_read",
+		arguments: {
+			spaceUid,
+			format: "json",
+		},
+	});
+	expect(textRead.isError, textFn(textRead)).not.toBe(true);
+	expect(jsonRead.isError, textFn(jsonRead)).not.toBe(true);
+	expect(textFn(textRead)).toContain(`Space: ${JSON.stringify(spaceTitle)} [${spaceUid}]`);
+	const placements = [
+		...textFn(textRead).matchAll(/^- A = .*\[item:(.+)\] @ \((\d+),(\d+)\)$/gm),
+	].map(([, itemUid, x, y]) => ({
+		itemUid,
+		x: Number(x),
+		y: Number(y),
+	}));
+	expect(placements).toEqual([
+		{
+			itemUid: "water",
+			x: 0,
+			y: 0,
+		},
+	]);
+	expect(JSON.parse(textFn(jsonRead)).space.board).toEqual(placements);
 	const malformed = await client.callTool({
 		name: "edit_space_cells",
 		arguments: {
@@ -447,7 +483,9 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	]);
 	const updatedRegion = await readRegionFn();
 	expect(updatedRegion.isError, textFn(updatedRegion)).not.toBe(true);
-	expect(textFn(updatedRegion)).toContain("- A = Water [item:water] @ (1,1)");
+	expect(textFn(updatedRegion)).toContain(
+		`- A = ${JSON.stringify(itemTitle)} [item:water] @ (1,1)`,
+	);
 	const stale = await client.callTool({
 		name: "edit_space",
 		arguments: jsonToolInputFn({

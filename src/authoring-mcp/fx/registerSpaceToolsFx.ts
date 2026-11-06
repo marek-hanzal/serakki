@@ -2,6 +2,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -217,7 +218,7 @@ const readBoardTextFn = (
 	for (const cell of placements) {
 		const item = project.config.itemById.get(cell.itemUid);
 		text.push(
-			`- ${cell.symbol} = ${item?.title ?? "Missing item"} [item:${cell.itemUid}] @ (${cell.x},${cell.y})`,
+			`- ${cell.symbol} = ${readSingleLineValueFn(item?.title ?? "Missing item")} [${readSingleLineValueFn(`item:${cell.itemUid}`)}] @ (${cell.x},${cell.y})`,
 		);
 	}
 	return text;
@@ -239,12 +240,15 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 			new Error(`Region must fit Space ${spaceUid} (${space.width} × ${space.height}).`),
 		);
 	const blockers = readSpaceDeleteBlockersFn(project.config, spaceUid);
+	const atmosphereTitle =
+		project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ??
+		"Missing atmosphere";
 	return [
-		`Space: ${space.title} [${space.uid}]`,
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
+		`Space: ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}]`,
+		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
 		`Token: ${project.token}`,
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
-		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ?? "Missing atmosphere"} [${space.atmosphereUid}]`,
+		`Atmosphere: ${readSingleLineValueFn(atmosphereTitle)} [${readSingleLineValueFn(space.atmosphereUid)}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
 		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${space.lifetime?.durationMs ?? "none"} ms (${space.lifetime?.lines.length ?? 0} Lines)`,
 		...readBoardTextFn(space, project, region),
