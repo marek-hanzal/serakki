@@ -116,6 +116,35 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	});
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(after.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
+	const index = await client.callTool({
+		name: "item_section_read",
+		arguments: {
+			itemUid: "forge",
+			section: "counters",
+			view: "index",
+		},
+	});
+	expect(index.isError, textFn(index)).not.toBe(true);
+	expect(documentFn(index)).toEqual({
+		itemUid: "forge",
+		section: "counters",
+		view: "index",
+		token: receipt.token,
+		value: [
+			{
+				uid: "new",
+				title: "Energy",
+			},
+			{
+				uid: "peer",
+				title: "Peer",
+			},
+			{
+				uid: "energy",
+				title: "Changed Energy",
+			},
+		],
+	});
 	await Effect.runPromise(repository.awaitIdleFx);
 	const root = await Effect.runPromise(repository.readProjectRootFx(before.projectId));
 	if (root === null) throw new Error("Missing source root.");

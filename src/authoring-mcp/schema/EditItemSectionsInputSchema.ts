@@ -9,12 +9,8 @@ import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchem
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
+import { ItemCollectionSectionSchema } from "./ItemCollectionSectionSchema";
 
-const collectionSection = ItemSectionSchema.exclude([
-	"production",
-	"interval",
-	"lifetime",
-]);
 const capabilitySection = ItemSectionSchema.extract([
 	"production",
 	"interval",
@@ -78,12 +74,12 @@ const operation = z.discriminatedUnion("operation", [
 	definitionWrite,
 	z.strictObject({
 		operation: z.literal("delete"),
-		section: collectionSection,
+		section: ItemCollectionSectionSchema,
 		uid: IdSchema,
 	}),
 	z.strictObject({
 		operation: z.literal("order"),
-		section: collectionSection,
+		section: ItemCollectionSectionSchema,
 		uids: z.array(IdSchema),
 	}),
 	configure,
