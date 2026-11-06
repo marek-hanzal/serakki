@@ -1,6 +1,8 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -114,23 +116,27 @@ namespace NoteCollectionInputSchema {
 }
 
 const readExcerptFn = (content: string) => {
-	const normalized = content.replaceAll(/\s+/g, " ").trim();
+	const normalized = content.replaceAll(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
 	const characters = [
 		...normalized,
 	];
 	return characters.length <= 240 ? normalized : `${characters.slice(0, 240).join("")}…`;
 };
 
+const readNoteProjectHeaderFn = (project: ProjectPayloadSchema.Type) =>
+	`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`;
+
 const readNoteLinksFn = (note: NoteSchema.Type, project: ProjectPayloadSchema.Type) => [
 	...note.itemUids.map((uid) => {
 		const item = project.config.itemById.get(uid);
-		return `Item: ${item?.title ?? "Missing item"} [${uid}]`;
+		return `Item: ${readSingleLineValueFn(item?.title ?? "Missing item")} [${readSingleLineValueFn(uid)}]`;
 	}),
 	...note.resourceUids.map((uid) => {
 		const resource = project.resources.find((candidate) => candidate.uid === uid);
+		const id = readSingleLineValueFn(uid);
 		return resource === undefined
-			? `Resource: Missing resource [${uid}]`
-			: `Resource: ${resource.title ?? resource.type} [${uid}] (${resource.type})`;
+			? `Resource: Missing resource [${id}]`
+			: `Resource: ${readSingleLineValueFn(resource.title ?? resource.type)} [${id}] (${resource.type})`;
 	}),
 ];
 
@@ -140,8 +146,8 @@ const readNoteDetailTextFn = (
 	token: string,
 ) =>
 	[
-		`Note ID: ${note.noteId}`,
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
+		`Note ID: ${readSingleLineValueFn(note.noteId)}`,
+		readNoteProjectHeaderFn(project),
 		`Token: ${token}`,
 		`Created: ${new Date(note.createdAtMs).toISOString()}`,
 		`Updated: ${new Date(note.updatedAtMs).toISOString()}`,
@@ -176,7 +182,7 @@ const readNoteCollectionResultFn = (
 				})(query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const hasPreviousPage = input.page > 1;
+	const previousPage = Math.min(input.page - 1, totalPages);
 	const continuation =
 		input.page * input.limit < matches.length
 			? {
@@ -188,27 +194,27 @@ const readNoteCollectionResultFn = (
 				}
 			: undefined;
 	const text = [
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
+		readNoteProjectHeaderFn(project),
 		`Token: ${token}`,
 		`Project notes: ${notes.length}`,
 		`Matched notes: ${matches.length}`,
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
-		...(hasPreviousPage
+		...(previousPage > 0
 			? [
-					`Previous page: ${input.page - 1}`,
+					`Previous page: ${previousPage}`,
 				]
 			: []),
 		...(continuation !== undefined
 			? [
 					`Next page: ${continuation.arguments.page}`,
-					`Continue: ${continuation.name}(${JSON.stringify(continuation.arguments)})`,
+					`Continue: ${continuation.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(continuation.arguments))})`,
 				]
 			: []),
 		"",
 		...pageNotes.map((note) =>
 			[
 				`- ${readExcerptFn(note.content)}`,
-				`  Note ID: ${note.noteId}`,
+				`  Note ID: ${readSingleLineValueFn(note.noteId)}`,
 				`  Updated: ${new Date(note.updatedAtMs).toISOString()}`,
 				...readNoteLinksFn(note, project).map((link) => `  ${link}`),
 			].join("\n"),
