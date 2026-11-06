@@ -17,6 +17,8 @@ import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema"
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { mutateSpaceFx } from "~/authoring-mcp/fx/mutateSpaceFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
+import { PositionSchema } from "~/item-location/schema/PositionSchema";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 const SpaceCollectionInputSchema = z
 	.object({
@@ -34,6 +36,11 @@ type SpaceCollectionInputSchema = typeof SpaceCollectionInputSchema;
 namespace SpaceCollectionInputSchema {
 	export type Type = z.output<SpaceCollectionInputSchema>;
 }
+const SpaceReadRegionSchema = z.strictObject({
+	...PositionSchema.shape,
+	...SizeSchema.shape,
+});
+
 const SpaceReadInputSchema = z
 	.object({
 		format: z.enum([
@@ -41,12 +48,24 @@ const SpaceReadInputSchema = z
 			"json",
 		]),
 		spaceUid: IdSchema,
+		region: SpaceReadRegionSchema.optional().describe(
+			"Text only. Select a rectangle inside the Space using zero-based x/y and positive width/height.",
+		),
 	})
 	.strict()
+	.refine(({ format, region }) => format === "text" || region === undefined, {
+		path: [
+			"region",
+		],
+		message: "region requires format: text.",
+	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:space-read-input",
 		title: "Space read input",
-		description: "The immutable space UID returned by space_collection.",
+		description: "Read a Space by its immutable UID, optionally cropping the text map.",
+		"x-serakki-canonical-validation": [
+			"region requires format: text and must fit the selected Space",
+		],
 	});
 const DeleteSpaceInputSchema = z
 	.object({
@@ -114,14 +133,41 @@ const readPlacementSymbolFn = (index: number): string => {
 	return symbol;
 };
 
-const readBoardTextFn = (space: SpaceSchema.Type, project: ProjectPayloadSchema.Type): string[] => {
-	const total = space.width * space.height - space.mask.length;
+const readBoardTextFn = (
+	space: SpaceSchema.Type,
+	project: ProjectPayloadSchema.Type,
+	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
+): string[] => {
+	const { x, y, width, height } = region ?? {
+		x: 0,
+		y: 0,
+		width: space.width,
+		height: space.height,
+	};
+	const endX = x + width;
+	const endY = y + height;
+	const containsFn = (cell: PositionSchema.Type) =>
+		cell.x >= x && cell.x < endX && cell.y >= y && cell.y < endY;
+	const disabled =
+		region === undefined ? space.mask.length : space.mask.filter(containsFn).length;
+	const total = width * height - disabled;
 	// Spaces and runtime placements occupy one cell per item; artwork scale is visual only.
-	const placements = space.board.map((cell, index) => ({
-		...cell,
-		symbol: readPlacementSymbolFn(index),
-	}));
+	const placements = space.board.flatMap((cell, index) =>
+		containsFn(cell)
+			? [
+					{
+						...cell,
+						symbol: readPlacementSymbolFn(index),
+					},
+				]
+			: [],
+	);
 	const text = [
+		...(region === undefined
+			? []
+			: [
+					`Region: X ${x}–${endX - 1}, Y ${y}–${endY - 1}`,
+				]),
 		`Occupied: ${placements.length} / ${total}`,
 		`Free: ${total - placements.length}`,
 	];
@@ -131,40 +177,40 @@ const readBoardTextFn = (space: SpaceSchema.Type, project: ProjectPayloadSchema.
 			cell.symbol,
 		]),
 	);
-	const columnWidth = Math.max(
-		String(space.width - 1).length,
-		readPlacementSymbolFn(Math.max(0, placements.length - 1)).length,
-	);
-	const rowWidth = String(space.height - 1).length;
+	const columnWidth = Math.max(String(endX - 1).length, placements.at(-1)?.symbol.length ?? 1);
+	const rowWidth = String(endY - 1).length;
 	text.push(
 		"Coordinates: zero-based; X increases left to right; Y increases top to bottom.",
 		"```text",
 		`${"x".padStart(rowWidth)}  ${Array.from(
 			{
-				length: space.width,
+				length: width,
 			},
-			(_, x) => String(x).padStart(columnWidth),
+			(_, offsetX) => String(x + offsetX).padStart(columnWidth),
 		).join(" ")}`,
 		"y",
 	);
-	for (let y = 0; y < space.height; y++) {
+	for (let rowY = y; rowY < endY; rowY++) {
 		const row = Array.from(
 			{
-				length: space.width,
+				length: width,
 			},
-			(_, x) =>
-				(isSpaceCellFn({
-					geometry: space,
-					position: {
-						x,
-						y,
-					},
-				})
-					? (cells.get(`${x},${y}`) ?? ".")
-					: "#"
-				).padStart(columnWidth),
+			(_, offsetX) => {
+				const columnX = x + offsetX;
+				return (
+					isSpaceCellFn({
+						geometry: space,
+						position: {
+							x: columnX,
+							y: rowY,
+						},
+					})
+						? (cells.get(`${columnX},${rowY}`) ?? ".")
+						: "#"
+				).padStart(columnWidth);
+			},
 		);
-		text.push(`${String(y).padStart(rowWidth)}  ${row.join(" ")}`);
+		text.push(`${String(rowY).padStart(rowWidth)}  ${row.join(" ")}`);
 	}
 	text.push("```");
 	text.push("Legend: . = empty playable cell; # = disabled cell");
@@ -182,8 +228,16 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		readonly token: string;
 	},
 	spaceUid: string,
+	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
 ) {
 	const space = yield* readSpaceFx(project, spaceUid);
+	if (
+		region !== undefined &&
+		(region.x + region.width > space.width || region.y + region.height > space.height)
+	)
+		return yield* Effect.fail(
+			new Error(`Region must fit Space ${spaceUid} (${space.width} × ${space.height}).`),
+		);
 	const blockers = readSpaceDeleteBlockersFn(project.config, spaceUid);
 	return [
 		`Space: ${space.title} [${space.uid}]`,
@@ -193,7 +247,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ?? "Missing atmosphere"} [${space.atmosphereUid}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
 		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${space.lifetime?.durationMs ?? "none"} ms (${space.lifetime?.lines.length ?? 0} Lines)`,
-		...readBoardTextFn(space, project),
+		...readBoardTextFn(space, project, region),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map((entry) => `- ${entry.path.join(".")}: ${entry.message}`),
 	].join("\n");
@@ -235,15 +289,15 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Space and the project token: text map, execution origin, behavior summary and deletion blockers; json for complete {token,space}, including local Lines/Conditions/Reactions and schedules. Prefer edit_space_cells for local Board changes.",
+				"Read one Space and the project token. Text shows the map, origin, behavior and deletion blockers; optional region {x,y,width,height} crops the map and legend at original coordinates. JSON returns complete {token,space}. Use the token with edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
-		async ({ spaceUid, format }) =>
+		async ({ spaceUid, format, region }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project) =>
 						format === "text"
-							? readDetailTextFx(project, spaceUid)
+							? readDetailTextFx(project, spaceUid, region)
 							: readSpaceFx(project, spaceUid).pipe(
 									Effect.map((space) =>
 										JSON.stringify({

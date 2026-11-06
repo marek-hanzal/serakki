@@ -8,6 +8,8 @@ Discover exact Space UIDs and the current token with `space_collection`, using U
 
 Create, edit and cell edits use serialized input; their exact schemas are `urn:serakki:schema:mcp:create-space-input`, `urn:serakki:schema:mcp:edit-space-input` and `urn:serakki:schema:mcp:edit-space-cells-input`. All mutations require a current project token and return a new one in `structuredContent.token`. `create_space` returns the generated immutable UID in `structuredContent.spaceUid`, ready to pass to `space_read`. Omitted dimensions use project authoring defaults and an omitted board is empty. Enable startup through `set_start_space`; select the UID in Space/Inventory operations.
 
+For a local edit, pass `region: { x, y, width, height }` to text `space_read`. The rectangle must fit inside the Space. Its map and legend use original Board coordinates and placement symbols. Occupied and free counts cover the selected rectangle. Use the token from that read in `edit_space_cells`.
+
 `edit_space` patches title, dimensions, complete mask or complete board. Omitted fields stay unchanged; read `space_read({ format: "json" })` and preserve unchanged cells before replacing board. Shrinking trims retained mask coordinates outside the new dimensions and rejects stranded Items. New cells start enabled. A completely disabled Space is invalid. Initial Items must occupy enabled cells; replace mask and board in the same guarded patch when both change. Focused Space writes preserve sibling Spaces and start assignments.
 
 Studio's Space and Project Board forms retain Items on disabled cells as recoverable draft guides. Save removes those placements from the admitted config; Project Save applies that projection after merging the draft's field changes with the current project. Enabling a cell again before Save retains its Item. Out-of-bounds placements still reject Save. This form-only projection does not change MCP admission or the portable Space contract.
@@ -51,7 +53,7 @@ function jsonDocument(response) {
 
 ## Move a placement between Spaces
 
-Schema: `urn:serakki:schema:mcp:edit-space-cells-input`. Discover Space UIDs, inspect `space_read({ format: "text" })` for occupied/free cells, then read `space_read({ format: "json" })` for a guarded write.
+Schema: `urn:serakki:schema:mcp:edit-space-cells-input`. Discover Space UIDs and read the cells you plan to edit. A text map with `region` gives you the coordinates and token for the write. The examples below use JSON reads to show how to reuse the token in JavaScript.
 
 ```js
 const source = jsonDocument(await space_read({ format: "json", spaceUid: bagSpaceUid }));

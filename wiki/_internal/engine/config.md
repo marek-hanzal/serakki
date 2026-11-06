@@ -473,7 +473,7 @@ Prefer the focused tools below over resending the project configuration. Spaces 
 | Tool | Contract |
 | --- | --- |
 | `space_collection` | Paginated, optionally searched text: UID, title, dimensions, placement count and project token. |
-| `space_read({ format: "text" })` | Text for one UID: dimensions, enabled/disabled and occupied/free counts, zero-based ASCII map (X right, Y down), per-placement symbol/item/coordinate legend, token and deletion blockers. |
+| `space_read({ format: "text" })` | Text for one UID: dimensions, enabled/disabled and occupied/free counts, zero-based ASCII map (X right, Y down), per-placement symbol/item/coordinate legend, token and deletion blockers. Optional `region` scopes the map, occupied/free counts and legend to an in-bounds rectangle with original coordinates. |
 | `space_read({ format: "json" })` | Canonical JSON `{ token, space }`, including the complete `mask` and `board` arrays. |
 | `create_space` | Generate a UID; optional dimensions default to new-Space dimension preset, optional board and mask to empty arrays. |
 | `edit_space` | Patch title, dimensions, mask or the complete board; omitted fields stay unchanged. Shrinking trims excluded-mask coordinates and rejects stranded Items. |

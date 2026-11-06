@@ -394,10 +394,32 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		expect(await readFn()).toEqual(project);
 	}
 	expect(notifyFn).not.toHaveBeenCalled();
+	const readRegionFn = () =>
+		client.callTool({
+			name: "space_read",
+			arguments: {
+				spaceUid,
+				format: "text",
+				region: {
+					x: 1,
+					y: 0,
+					width: 2,
+					height: 2,
+				},
+			},
+		});
+	const regional = await readRegionFn();
+	expect(regional.isError, textFn(regional)).not.toBe(true);
+	const regionText = textFn(regional);
+	expect(regionText).toContain("Occupied: 0 / 3\nFree: 3");
+	expect(regionText).toContain("x  1 2\ny\n0  . #\n1  . .");
+	expect(regionText).not.toContain("[item:water]");
+	const regionToken = /^Token: (.+)$/m.exec(regionText)?.[1];
+	expect(regionToken).toBe(token);
 	const moved = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
-			token,
+			token: regionToken,
 			spaceUid,
 			changes: [
 				{
@@ -416,6 +438,16 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	});
 	expect(moved.isError, textFn(moved)).not.toBe(true);
 	const afterMove = (await readFn())!;
+	expect(afterMove.config.spaces?.[0]?.board).toEqual([
+		{
+			x: 1,
+			y: 1,
+			itemUid: "water",
+		},
+	]);
+	const updatedRegion = await readRegionFn();
+	expect(updatedRegion.isError, textFn(updatedRegion)).not.toBe(true);
+	expect(textFn(updatedRegion)).toContain("- A = Water [item:water] @ (1,1)");
 	const stale = await client.callTool({
 		name: "edit_space",
 		arguments: jsonToolInputFn({
