@@ -30,13 +30,32 @@ it("edits exact local Counter identities and order without losing peers, fields 
 		},
 	});
 	expect(overview.isError, textFn(overview)).not.toBe(true);
-	const indexArgs = /^- Counters: .*item_section_read\((.+)\)$/m.exec(textFn(overview))?.[1];
-	if (indexArgs === undefined) throw new Error("Missing Counter index call.");
-	const args = JSON.parse(indexArgs);
-	const discovery = await client.callTool({
-		name: "item_section_read",
-		arguments: args,
-	});
+	const structured = overview.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: P.union("item_section_read", "item_read"),
+					arguments: P.record(P.string, P.unknown),
+				}),
+			},
+			structured,
+		)
+	)
+		throw new Error("Missing structured Item section calls.");
+	expect(structured.reads).toEqual(
+		[
+			...textFn(overview).matchAll(/^- .* — (item_section_read|item_read)\((.+)\)$/gm),
+		].map(([, name, args]) => ({
+			name,
+			arguments: JSON.parse(args),
+		})),
+	);
+	const indexCall = structured.reads.find(
+		({ name, arguments: args }) => name === "item_section_read" && args.section === "counters",
+	);
+	if (indexCall === undefined) throw new Error("Missing structured Counter index call.");
+	const discovery = await client.callTool(indexCall);
 	expect(discovery.isError, textFn(discovery)).not.toBe(true);
 	const indexDocument = documentFn(discovery);
 	if (
@@ -65,10 +84,10 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	const selected = indexDocument.value.find(({ title }) => title === "Energy");
 	if (selected === undefined) throw new Error("Missing Energy Counter.");
 	const read = await client.callTool({
-		name: "item_section_read",
+		name: indexCall.name,
 		arguments: {
-			itemUid: "forge",
-			section: "counters",
+			itemUid: indexCall.arguments.itemUid,
+			section: indexCall.arguments.section,
 			uid: selected.uid,
 		},
 	});

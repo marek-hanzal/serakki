@@ -49,6 +49,7 @@ import { EditItemsInputSchema } from "~/authoring-mcp/schema/EditItemsInputSchem
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 import type { ItemCollectionSectionSchema } from "~/authoring-mcp/schema/ItemCollectionSectionSchema";
+import type { ItemSectionReadInputSchema } from "~/authoring-mcp/schema/ItemSectionReadInputSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
@@ -280,20 +281,38 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	);
 });
 
-const readItemSectionsTextFn = (item: ItemSchema.Type) => {
-	const rows: string[] = [];
+const readItemSectionsFn = (item: ItemSchema.Type) => {
+	const sections: Array<{
+		label: string;
+		summary: string | number;
+		read:
+			| {
+					name: "item_section_read";
+					arguments: ItemSectionReadInputSchema.Type;
+			  }
+			| {
+					name: "item_read";
+					arguments: z.output<typeof ItemReadInputSchema>;
+			  };
+	}> = [];
 	const addCollectionFn = (
 		label: string,
 		section: ItemCollectionSectionSchema.Type,
 		summary: string | number | undefined,
 	) => {
 		if (summary === undefined) return;
-		const args = JSON.stringify({
-			itemUid: item.uid,
-			section,
-			view: "index",
+		sections.push({
+			label,
+			summary,
+			read: {
+				name: "item_section_read",
+				arguments: {
+					itemUid: item.uid,
+					section,
+					view: "index",
+				},
+			},
 		});
-		rows.push(`- ${label}: ${summary} — item_section_read(${args})`);
 	};
 	const formatCountFn = (count: number, noun: string) =>
 		`${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -327,18 +346,22 @@ const readItemSectionsTextFn = (item: ItemSchema.Type) => {
 				count + (interaction.dragged?.length ?? 0) + (interaction.receiver?.length ?? 0),
 			0,
 		);
-		const args = JSON.stringify({
-			itemUid: item.uid,
-			format: "json",
+		sections.push({
+			label: "Apply/Receive",
+			summary: `${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(lineCount, "Line")}`,
+			read: {
+				name: "item_read",
+				arguments: {
+					itemUid: item.uid,
+					format: "json",
+				},
+			},
 		});
-		rows.push(
-			`- Apply/Receive: ${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(lineCount, "Line")} — item_read(${args})`,
-		);
 	}
-	return rows.length === 0 ? "Authored sections: none" : `Authored sections:\n${rows.join("\n")}`;
+	return sections;
 };
 
-const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
+const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 	(
 		project: ProjectPayloadSchema.Type & {
 			readonly token: string;
@@ -347,14 +370,25 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "text");
-			return [
+			const sections = readItemSectionsFn(item);
+			const text = [
 				`Item: ${item.title}`,
 				`Token: ${project.token}`,
 				`UID: ${item.uid}`,
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
 				`Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ") || "none"}`,
-				readItemSectionsTextFn(item),
+				...(sections.length === 0
+					? [
+							"Authored sections: none",
+						]
+					: [
+							"Authored sections:",
+							...sections.map(
+								({ label, summary, read }) =>
+									`- ${label}: ${summary} — ${read.name}(${JSON.stringify(read.arguments)})`,
+							),
+						]),
 				...(item.description === undefined
 					? []
 					: [
@@ -362,6 +396,17 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 							...item.description.split("\n").map((line) => `  ${line}`),
 						]),
 			].join("\n");
+			return {
+				content: [
+					{
+						type: "text" as const,
+						text,
+					},
+				],
+				structuredContent: {
+					reads: sections.map(({ read }) => read),
+				},
+			};
 		}),
 );
 
@@ -1761,17 +1806,20 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and token. Text lists authored sections, Line counts and item_section_read calls for collection indexes. JSON returns the complete Item configuration. An unknown UID fails and can suggest up to three exact item_read calls.",
+										"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration. An unknown UID fails and can suggest up to three exact item_read calls.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
 								async ({ itemUid, format }) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												format === "json"
-													? readItemJsonFx(project, itemUid)
-													: readItemDetailTextFx(project, itemUid),
+											Effect.flatMap(
+												(
+													project,
+												): Effect.Effect<string | CallToolResult, Error> =>
+													format === "json"
+														? readItemJsonFx(project, itemUid)
+														: readItemDetailResultFx(project, itemUid),
 											),
 										),
 									),
