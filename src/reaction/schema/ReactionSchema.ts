@@ -3,13 +3,19 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 
+const ReservedReactionUid = "__proto__";
+
 /** A true Condition waits for one eligible weighted Line to settle successfully. */
 export const ReactionSchema = z
 	.object({
 		uid: IdSchema.refine(
-			(uid) => uid !== "__proto__",
-			"Reaction UID cannot be __proto__ because save parsing discards that key.",
-		),
+			(uid) => uid !== ReservedReactionUid,
+			`Reaction UID cannot be ${ReservedReactionUid} because save parsing discards that key.`,
+		).meta({
+			not: {
+				const: ReservedReactionUid,
+			},
+		}),
 		title: TitleSchema,
 		conditionUid: IdSchema.describe(
 			"This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
