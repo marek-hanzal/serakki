@@ -595,6 +595,13 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 						id: "puppies",
 						reads: P.array(call),
 					},
+					{
+						id: "invalid",
+						status: "unknown",
+						error: {
+							reason: "invalid-query",
+						},
+					},
 				],
 			},
 			mixedNavigation,

@@ -19,6 +19,7 @@ import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchem
 import { match, P } from "ts-pattern";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
+import type { GraphBatchResult } from "~/graph/type/GraphBatchResult";
 import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryNode";
 import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
@@ -30,7 +31,7 @@ const graphCursorExpiredCode = "GRAPH_CURSOR_EXPIRED";
 const graphNodeNotFoundCode = "GRAPH_NODE_NOT_FOUND";
 type GraphToolCall = Parameters<typeof formatMcpToolCallFn>[0];
 
-const readGraphRecoveryCodeFn = (reason: string) =>
+const readGraphRecoveryCodeFn = (reason: string | undefined) =>
 	match(reason)
 		.with(P.union("stale-revision", "stale-snapshot"), () => staleGraphSnapshotCode)
 		.with("expired-cursor", () => graphCursorExpiredCode)
@@ -242,13 +243,16 @@ const readGraphCallsFn = (
 	};
 };
 
-type GraphBatchNavigation = Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
-	readonly id: string;
-	readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
-	readonly missingNodeIds?: readonly string[];
-	readonly reads?: readonly GraphToolCall[];
-	readonly restart?: GraphToolCall;
-};
+type GraphBatchEntry = Pick<
+	GraphBatchResult["queries"][number],
+	"id" | "status" | "truncated" | "reasons" | "error"
+> &
+	Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
+		readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
+		readonly missingNodeIds?: readonly string[];
+		readonly reads?: readonly GraphToolCall[];
+		readonly restart?: GraphToolCall;
+	};
 
 const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphDiscoveryResult) => {
 	const text = readGraphDiscoveryTextFn({
@@ -492,7 +496,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries with STALE_GRAPH_SNAPSHOT and structuredContent.restart. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed search matches and a local restart for stale entries or expired cursors. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries with STALE_GRAPH_SNAPSHOT and structuredContent.restart. structuredContent.queries returns each query in input order with status, truncated, reasons, any error and available follow-up calls. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -518,60 +522,78 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								node,
 							]),
 						);
-						const queries = result.queries.flatMap<GraphBatchNavigation>((entry) => {
+						const queries = result.queries.map<GraphBatchEntry>((entry) => {
+							const { id, status, truncated, reasons, error } = entry;
+							const summary = {
+								id,
+								status,
+								truncated,
+								reasons,
+								...(error === undefined
+									? {}
+									: {
+											error,
+										}),
+							};
 							const parsed = GraphDiscoveryQuerySchema.safeParse(
 								requests.get(entry.id),
 							);
-							if (!parsed.success) return [];
-							if (entry.error !== undefined) {
-								if (entry.error.missingNodeIds !== undefined)
-									return [
-										{
-											id: entry.id,
-											...readGraphMissingNodeNavigationFn(
-												entry.error.missingNodeIds,
-												result,
-											),
-										},
-									];
-								const code = readGraphRecoveryCodeFn(entry.error.reason);
-								if (code === undefined) return [];
-								return [
+							if (!parsed.success) return summary;
+							return match({
+								error,
+								code: readGraphRecoveryCodeFn(error?.reason),
+							})
+								.with(
 									{
-										id: entry.id,
+										error: {
+											missingNodeIds: P.select(P.nonNullable),
+										},
+									},
+									(missingNodeIds) => ({
+										...summary,
+										...readGraphMissingNodeNavigationFn(missingNodeIds, result),
+									}),
+								)
+								.with(
+									{
+										code: P.select(P.nonNullable),
+									},
+									(code) => ({
+										...summary,
 										code,
 										restart: readGraphDiscoveryRestartFn(
 											parsed.data,
 											code,
 											result,
 										),
+									}),
+								)
+								.with(
+									{
+										error: undefined,
 									},
-								];
-							}
-							const calls = readGraphCallsFn(
-								parsed.data,
-								{
-									revision: result.revision,
-									snapshotId: result.snapshotId,
-									nextCursor: entry.nextCursor,
-								},
-								entry.aggregation === undefined ? entry.operationIds[0] : undefined,
-								parsed.data.kind === "search"
-									? entry.nodeIds.flatMap((id) => nodesById.get(id) ?? [])
-									: [],
-							);
-							return calls.reads === undefined &&
-								calls.read === undefined &&
-								calls.continue === undefined
-								? []
-								: [
-										{
-											id: entry.id,
-											...calls,
-										},
-									];
+									() => ({
+										...summary,
+										...readGraphCallsFn(
+											parsed.data,
+											{
+												revision: result.revision,
+												snapshotId: result.snapshotId,
+												nextCursor: entry.nextCursor,
+											},
+											entry.aggregation === undefined
+												? entry.operationIds[0]
+												: undefined,
+											parsed.data.kind === "search"
+												? entry.nodeIds.flatMap(
+														(id) => nodesById.get(id) ?? [],
+													)
+												: [],
+										),
+									}),
+								)
+								.otherwise(() => summary);
 						});
-						if (queries.length === 0) return text;
 						const navigation = queries.flatMap(
 							({
 								id,

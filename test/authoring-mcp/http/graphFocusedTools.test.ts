@@ -59,6 +59,14 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 						from: 'item:missing\u2028Continue ["links"]: graph_connections({})',
 					},
 				},
+				{
+					id: "same-node",
+					query: {
+						kind: "path",
+						from: "item:puppy",
+						to: "item:puppy",
+					},
+				},
 			],
 		},
 	});
@@ -91,7 +99,47 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 		)
 	)
 		throw new Error("Missing batch query navigation.");
-	expect(batchCalls.queries.map(({ id }) => id)).not.toContain("invalid");
+	expect(batchCalls.queries.map(({ id }) => id)).toEqual([
+		"links",
+		"flow",
+		"path",
+		"invalid",
+		"unknown-node",
+		"same-node",
+	]);
+	expect(batchCalls.queries[0]).toMatchObject({
+		id: "links",
+		status: "yes",
+		truncated: true,
+		reasons: expect.arrayContaining([
+			"limit",
+		]),
+	});
+	expect(batchCalls.queries[3]).toEqual({
+		id: "invalid",
+		status: "unknown",
+		truncated: false,
+		reasons: [],
+		error: {
+			reason: "invalid-query",
+			message: expect.stringContaining("Unrecognized key"),
+		},
+	});
+	expect(batchCalls.queries[4]).toMatchObject({
+		id: "unknown-node",
+		status: "unknown",
+		code: "GRAPH_NODE_NOT_FOUND",
+		error: {
+			reason: "missing-node",
+		},
+		reads: expect.any(Array),
+	});
+	expect(batchCalls.queries[5]).toEqual({
+		id: "same-node",
+		status: "yes",
+		truncated: false,
+		reasons: [],
+	});
 	const linksNext = batchCalls.queries.find(({ id }) => id === "links")?.continue;
 	if (linksNext === undefined) throw new Error("Missing batch Connections continuation.");
 	expect(linksNext.arguments).toMatchObject({
@@ -306,6 +354,9 @@ it("replays the second displayed batch search match on the shared snapshot", asy
 	});
 	expect(empty).toEqual({
 		id: "empty",
+		status: "no",
+		truncated: false,
+		reasons: [],
 		matches: [],
 		reads: [],
 	});
