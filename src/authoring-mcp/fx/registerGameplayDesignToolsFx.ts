@@ -258,7 +258,7 @@ const readProjectConfigTextFn = (
 const formatListFn = (values: ReadonlyArray<string>) =>
 	values.length === 0 ? "none" : values.join(", ");
 
-const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(function* (
+const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(function* (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
@@ -276,7 +276,8 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		lines.push("Reference paths:");
 		for (const blocker of blockers) {
 			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
-			lines.push(`- [${label}] ${blocker.path.join(".")}: ${blocker.message}`);
+			const path = escapeJsonLineSeparatorsFn(JSON.stringify(blocker.path));
+			lines.push(`- [${label}] ${path}: ${blocker.message}`);
 		}
 	}
 	if (impact === null) {
@@ -285,18 +286,28 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		lines.push(
 			`Force delete unavailable. Resolve the ${protectedCount} ${references} marked [blocks force delete], then preview again.`,
 		);
-		return lines.join("\n");
+	} else {
+		lines.push(
+			"Force cleanup:",
+			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
+			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
+			...impact.removedSpaceEntries.map(
+				(space) =>
+					`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,
+			),
+		);
 	}
-	lines.push(
-		"Force cleanup:",
-		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
-		`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
-		...impact.removedSpaceEntries.map(
-			(space) =>
-				`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,
-		),
-	);
-	return lines.join("\n");
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text: lines.join("\n"),
+			},
+		],
+		structuredContent: {
+			references: blockers,
+		},
+	};
 });
 
 /** Registers the project lifecycle and destructive gameplay-design tools as one coherent surface. */
@@ -484,13 +495,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Preview safe-deletion blockers and force cleanup. Each reference shows whether force can clean it up or it blocks force delete. Read immediately before delete_item and copy its token.",
+				"Preview safe-deletion blockers and force cleanup. Read exact reference paths and forceDeletable flags in structuredContent.references. Read immediately before delete_item and copy its token.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemDeleteImpactTextFx(project, itemUid)),
+					Effect.flatMap((project) => readItemDeleteImpactResultFx(project, itemUid)),
 				),
 			),
 	);
