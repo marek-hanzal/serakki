@@ -628,6 +628,82 @@ export const createServerFx = Effect.fn("createServerFx")(
 				if (result.status === "failed") return Effect.fail(new Error(result.text));
 				return Effect.succeed(result);
 			};
+			const publishBoardCommandResultFx = (
+				projectId: string,
+				result: BoardCommandBatchResultSchema.Type,
+				requestOrigin: string | undefined,
+			) =>
+				Effect.sync((): CallToolResult => {
+					const screenshots: CallToolResult["content"] = [];
+					const screenshotPublicationErrors: Array<{
+						id: string;
+						error: string;
+					}> = [];
+					for (const screenshot of result.screenshots) {
+						try {
+							const stored = storeBoardScreenshotFn(projectId, screenshot.dataUrl);
+							const url =
+								requestOrigin === undefined
+									? undefined
+									: new URL(
+											`/api/board/screenshots/${stored.token}.png`,
+											requestOrigin,
+										).href;
+							screenshots.push({
+								type: "text",
+								text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+							});
+							screenshots.push({
+								type: "image",
+								data: stored.bytes.toString("base64"),
+								mimeType: "image/png",
+							});
+						} catch (cause) {
+							const error = errorTextFn(cause);
+							screenshotPublicationErrors.push({
+								id: screenshot.id,
+								error,
+							});
+							screenshots.push({
+								type: "text",
+								text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${error}. Earlier successful commands remain committed.`,
+							});
+						}
+					}
+					const isError =
+						result.status === "failed" || screenshotPublicationErrors.length > 0;
+					const status = isError ? "failed" : "success";
+					const failure = isMatching(
+						{
+							failure: P._,
+						},
+						result,
+					)
+						? result.failure
+						: undefined;
+					const executionStatus = failure?.executionStatus ?? result.status;
+					return {
+						content: [
+							{
+								type: "text",
+								text: `Result status: ${status}\n\nBoard execution status: ${executionStatus}\n\n${result.text}`,
+							},
+							...screenshots,
+						],
+						isError,
+						structuredContent: {
+							status,
+							executionStatus,
+							...(failure === undefined
+								? {}
+								: {
+										failure,
+									}),
+							steps: result.steps,
+							screenshotPublicationErrors,
+						},
+					};
+				});
 			// New schema Effects stay inside the original synchronous registration segments.
 			// Restore only at the existing child-owner boundaries; tool execution is independent.
 			const createRequestServerFx = Effect.fn("createRequestServerFx")(
@@ -823,93 +899,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 											}),
 											context.mcpReq.signal,
 										);
-										const content: Array<
-											| {
-													type: "text";
-													text: string;
-											  }
-											| {
-													type: "image";
-													data: string;
-													mimeType: "image/png";
-											  }
-										> = [
-											{
-												type: "text",
-												text: result.text,
-											},
-										];
-										const screenshotPublicationErrors: Array<{
-											id: string;
-											error: string;
-										}> = [];
-										for (const screenshot of result.screenshots) {
-											try {
-												const stored = storeBoardScreenshotFn(
-													projectId,
-													screenshot.dataUrl,
-												);
-												const url =
-													requestOrigin === undefined
-														? undefined
-														: new URL(
-																`/api/board/screenshots/${stored.token}.png`,
-																requestOrigin,
-															).href;
-												content.push({
-													type: "text",
-													text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
-												});
-												content.push({
-													type: "image",
-													data: stored.bytes.toString("base64"),
-													mimeType: "image/png",
-												});
-											} catch (cause) {
-												screenshotPublicationErrors.push({
-													id: screenshot.id,
-													error: errorTextFn(cause),
-												});
-												content.push({
-													type: "text",
-													text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${errorTextFn(cause)}. Earlier successful commands remain committed.`,
-												});
-											}
-										}
-										const status =
-											result.status === "failed" ||
-											screenshotPublicationErrors.length > 0
-												? "failed"
-												: "success";
-										const failure = isMatching(
-											{
-												failure: P._,
-											},
-											result,
-										)
-											? result.failure
-											: undefined;
-										const executionStatus =
-											failure?.executionStatus ?? result.status;
-										content[0] = {
-											type: "text",
-											text: `Result status: ${status}\n\nBoard execution status: ${executionStatus}\n\n${result.text}`,
-										};
-										return {
-											content,
-											isError: status === "failed",
-											structuredContent: {
-												status,
-												executionStatus,
-												...(failure === undefined
-													? {}
-													: {
-															failure,
-														}),
-												steps: result.steps,
-												screenshotPublicationErrors,
-											},
-										};
+										// Publication runs after the cancellable Board dispatch has settled.
+										return Effect.runSync(
+											publishBoardCommandResultFx(
+												projectId,
+												result,
+												requestOrigin,
+											),
+										);
 									} catch (cause) {
 										if (context.mcpReq.signal.aborted) throw cause;
 										const failure = {
