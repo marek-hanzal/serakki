@@ -210,6 +210,7 @@ export const createFixtureFn = async ({
 				value: serializeProjectFn({
 					...readProjectDescriptorFn(current),
 					config: prepareGameConfigFn(request.config),
+					resources: current.resources,
 					revision: request.expectedRevision + 1,
 					previousRevision: request.expectedRevision,
 				}),

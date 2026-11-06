@@ -143,6 +143,7 @@ export const mountFn = async ({
 				value: serializeProjectFn({
 					...readProjectDescriptorFn(p),
 					config,
+					resources: p.resources,
 					revision: request.expectedRevision + 1,
 					previousRevision: request.expectedRevision,
 				}),

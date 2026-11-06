@@ -36,7 +36,7 @@ const createCommit = (
 	previousRevision: number,
 	revision: number,
 ): ProjectCommitPayloadSchema.Type => {
-	const { resources: _resources, ...project } = createProject(revision);
+	const project = createProject(revision);
 	return {
 		...project,
 		previousRevision,

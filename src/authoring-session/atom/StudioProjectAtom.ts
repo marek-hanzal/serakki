@@ -49,7 +49,6 @@ export const StudioProjectAtom = Atom.family((projectId: string) => {
 			project = {
 				...project,
 				...commit,
-				resources: project.resources,
 			};
 		}
 	};

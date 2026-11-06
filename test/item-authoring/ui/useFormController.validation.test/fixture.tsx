@@ -78,9 +78,8 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 				},
 			};
 		const saved = ItemSchema.parse(request.item);
-		const { resources: _resources, ...record } = project;
 		const commit: ProjectCommitPayloadSchema.Type = {
-			...record,
+			...project,
 			previousRevision: project.revision,
 			revision: project.revision + 1,
 			updatedAtMs: project.updatedAtMs + 1,

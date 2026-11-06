@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { createProjectResourceUrlStoreFx } from "~/authoring-session/fx/createProjectResourceUrlStoreFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -62,6 +63,9 @@ const urls: ProjectResourceUrls = {
 
 it("publishes synchronously in each mount's Context and ignores retired unsubscribe receipts", async () => {
 	const initialProject = projectFn("1");
+	registry.set(StudioProjectAtom("project"), {
+		project: initialProject,
+	});
 	const firstHost = {},
 		currentHost = {};
 	const observedHosts: Array<object | undefined> = [];
@@ -90,7 +94,14 @@ it("publishes synchronously in each mount's Context and ignores retired unsubscr
 	oldReleaseFn();
 	notifyFn.mockClear();
 	registry.set(StudioProjectAtom("project"), {
-		project: projectFn("2"),
+		commit: projectCommitFn(
+			{
+				...projectFn("2"),
+				revision: 2,
+				updatedAtMs: 2,
+			},
+			1,
+		),
 	});
 	expect(store.readFn("hero")).toBe("hero:2");
 	expect(store.readFn("overlay")).toBe("overlay:2");

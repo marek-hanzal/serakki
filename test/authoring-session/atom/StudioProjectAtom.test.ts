@@ -61,7 +61,7 @@ describe("StudioProjectAtom", () => {
 		expect(registry.get(atom)?.revision).toBe(revisionB);
 	});
 
-	it("queues an item commit until a delayed resource snapshot closes its revision gap", () => {
+	it("queues config and resources together until a delayed predecessor closes their revision gap", () => {
 		const registry = createRegistry();
 		const atom = StudioProjectAtom("project");
 		registry.mount(atom);
@@ -73,7 +73,10 @@ describe("StudioProjectAtom", () => {
 					}
 				: resource,
 		);
-		const { resources: _resources, ...commit } = createProject(900);
+		const commit = {
+			...createProject(900),
+			resources: changedResources,
+		};
 
 		registry.set(atom, {
 			project: createProject(100),
@@ -98,10 +101,7 @@ describe("StudioProjectAtom", () => {
 		expect(registry.get(atom)?.revision).toBe(100);
 
 		registry.set(atom, {
-			project: {
-				...createProject(250),
-				resources: changedResources,
-			},
+			project: createProject(250),
 		});
 
 		const projected = registry.get(atom);
@@ -114,7 +114,7 @@ describe("StudioProjectAtom", () => {
 		const registry = createRegistry();
 		const atom = StudioProjectAtom("project");
 		registry.mount(atom);
-		const { resources: _resources, ...commit } = createProject(500);
+		const commit = createProject(500);
 
 		registry.set(atom, {
 			commit: {
@@ -136,7 +136,7 @@ describe("StudioProjectAtom", () => {
 		const atom = StudioProjectAtom("project");
 		first.mount(atom);
 		second.mount(atom);
-		const { resources: _resources, ...commit } = createProject(500);
+		const commit = createProject(500);
 
 		first.set(atom, {
 			commit: {

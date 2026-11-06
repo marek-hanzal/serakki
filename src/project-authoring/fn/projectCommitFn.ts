@@ -1,15 +1,12 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
+import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 
-/** Detached committed config projection; resource bodies remain owned by the repository. */
+/** Config and prepared resource metadata share one detached commit; bodies stay repository-owned. */
 export const projectCommitFn = (
-	{ resources: _resources, ...project }: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type,
 	previousRevision: number,
 ): ProjectCommitPayloadSchema.Type => ({
-	...project,
-	version: {
-		...project.version,
-	},
-	config: structuredClone(project.config),
+	...cloneProjectFn(project),
 	previousRevision,
 });

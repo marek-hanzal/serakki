@@ -121,6 +121,7 @@ export const mountFormFn = async ({
 					updatedAtMs: current.updatedAtMs,
 					revision: current.revision,
 					config: current.config,
+					resources: current.resources,
 					previousRevision,
 				}),
 			};

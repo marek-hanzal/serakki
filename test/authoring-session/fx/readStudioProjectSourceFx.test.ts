@@ -133,7 +133,7 @@ it("returns the accepted source with queued commit bridging to route and draft r
 	fixture.registry.set(fixture.atom, {
 		project: createProjectFn(1),
 	});
-	const { resources: _resources, ...committed } = createProjectFn(3);
+	const committed = createProjectFn(3);
 	fixture.registry.set(fixture.atom, {
 		commit: {
 			...committed,

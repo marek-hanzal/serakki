@@ -95,6 +95,7 @@ const mountFn = async () => {
 			type: "success",
 			value: serializeProjectFn({
 				...readProjectDescriptorFn(p),
+				resources: p.resources,
 				config: {
 					...p.config,
 					itemById: new Map(p.config.itemById).set(item.uid, item),

@@ -24,6 +24,7 @@ export const studioProjectIpcCommit = {
 	previousRevision: 0,
 	revision: 1,
 	config: prepareGameConfigFn(studioTestPayload.config),
+	resources: studioTestResources,
 };
 
 export const studioProjectIpcProject = {

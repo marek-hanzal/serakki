@@ -254,6 +254,7 @@ it.each([
 								previousRevision: 0,
 								revision: 1,
 								config: serializeGameConfigFn(saved.config),
+								resources: saved.resources,
 							},
 			}),
 		);

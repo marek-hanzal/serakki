@@ -123,11 +123,17 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	const accepted = results.find((result) => result._tag === "Success");
 	if (accepted?._tag !== "Success") throw new Error("Expected committed result");
 	const committedTitle = requireConfigItem(accepted.success.config, "water").title;
+	const committedResources = structuredClone(accepted.success.resources);
+	const resource = accepted.success.resources[0];
+	if (resource === undefined) throw new Error("Missing committed resource.");
+	resource.title = "Corrupted resource";
+	if (resource.pack !== undefined) resource.pack.version = "Corrupted pack";
 	requireConfigItem(accepted.success.config, "water").title = "Corrupted return";
 	await Effect.runPromise(repository.awaitIdleFx);
 	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (current === null) throw new Error("Missing project");
 	expect(requireConfigItem(current.config, "water").title).toBe(committedTitle);
+	expect(current.resources).toEqual(committedResources);
 	expect(current.revision).toBeGreaterThan(project.revision);
 });
 

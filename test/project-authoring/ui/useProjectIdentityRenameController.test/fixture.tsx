@@ -127,6 +127,7 @@ export const mountIdentityRenameFn = async (
 					previousRevision: 2,
 					revision: 3,
 					config: request.config,
+					resources: project.resources,
 				},
 			};
 		},

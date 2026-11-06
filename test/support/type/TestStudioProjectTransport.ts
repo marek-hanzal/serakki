@@ -36,10 +36,8 @@ export namespace TestStudioProjectTransport {
 				readonly validationError: string;
 		  };
 
-	export interface Commit extends ProjectDescriptorSchema.Type {
+	export interface Commit extends Project {
 		readonly previousRevision: number;
-		readonly revision: number;
-		readonly config: unknown;
 	}
 
 	export interface Resource {

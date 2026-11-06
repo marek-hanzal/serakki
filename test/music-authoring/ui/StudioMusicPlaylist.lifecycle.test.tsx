@@ -43,7 +43,7 @@ const mountFn = async (options: Omit<Parameters<typeof createFixtureFn>[0], "fam
 		family: "music",
 	});
 	fixture.replaceConfigFn.mockImplementation(async (request: saveProjectConfigFx.Props) => {
-		const { resources: _resources, ...record } = projectFn(request.projectId);
+		const record = projectFn(request.projectId);
 		return {
 			type: "success",
 			value: serializeProjectFn({

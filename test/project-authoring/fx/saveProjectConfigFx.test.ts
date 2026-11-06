@@ -91,7 +91,7 @@ it.each([
 				title: "Committed title",
 			},
 		};
-		const { resources: _resources, ...saved } = createProject(1);
+		const saved = createProject(1);
 		let blocked = false;
 		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>(() =>
 			Effect.sync(() => {

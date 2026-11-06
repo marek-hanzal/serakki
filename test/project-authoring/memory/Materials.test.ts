@@ -5,6 +5,8 @@ import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProject
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("publishes flat prepared textures with placement data and reuses them for uniform edits", async () => {
@@ -67,7 +69,7 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	await Effect.runPromise(Deferred.await(entered));
 	expect(repository.readResourcesFn()).toEqual(beforePending);
 	Effect.runSync(Deferred.succeed(gate, undefined));
-	await Effect.runPromise(Fiber.join(pending));
+	const committed = await Effect.runPromise(Fiber.join(pending));
 	held = false;
 	const current = (await Effect.runPromise(repository.readProjectFx(initial.projectId)))!;
 	const uid = readMaterialBakeResourceUidFn(material.uid, "bloom");
@@ -75,6 +77,9 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	const body = repository.readResourcesFn().find((source) => source.identity.resourceUid === uid);
 	expect(body?.identity.version).toBeDefined();
 	expect(current.config.materials[0]?.baked?.bloom).toBeDefined();
+	expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(committed)).resources).toEqual(
+		current.resources,
+	);
 	const tinted = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: current.projectId,
