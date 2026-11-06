@@ -14,7 +14,6 @@ Hanušová. These people, tools, and projects have helped make it possible.
 - **A huge shoutout to [Effect](https://effect.website/).** Serakki is built on it from end to end. Its approach to effects, errors, resources, and composition is what makes a project of this size possible to build and maintain sanely.
 - **[PixiJS](https://pixijs.com/)** powers the Board's rendering and brings Serakki's world to life on screen.
 - **Development assistance:** OpenAI's GPT models, including GPT-5.4, GPT-5.5, GPT-5.6, GPT-6, and Astra.
-- **Graph Engine:** [DataScript](https://github.com/tonsky/datascript) by Nikita Prokopov and contributors. The bundled version's [notice](public/licenses/DataScript-NOTICE.txt) and [Eclipse Public License 1.0](public/licenses/DataScript-EPL-1.0.txt) accompany the app.
 - **Other application foundations and interface tools:** [Electron](https://www.electronjs.org/), [React](https://react.dev/), [TanStack](https://tanstack.com/), and [Lucide](https://lucide.dev/), among others. [`package.json`](package.json) and the lockfile record the actual dependency set and versions; each dependency keeps its own license.
 
 The build-generated [third-party software licenses and notices](https://serakki.dev/licenses/THIRD-PARTY-NOTICES.txt)

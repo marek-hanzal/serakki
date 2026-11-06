@@ -104,7 +104,15 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		],
 		[
 			"A",
+			"B",
+		],
+		[
+			"A",
 			"C",
+		],
+		[
+			"B",
+			"A",
 		],
 	]);
 	const query = {
@@ -126,6 +134,18 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 			),
 		),
 	);
+	const structural = await Effect.runPromise(
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					limit: 50,
+				}),
+			),
+		),
+	);
+	expect(structural.edges.map(({ id }) => id)).toEqual(complete.edges.map(({ id }) => id));
+	expect(structural.expansions).toBe(5);
 	const first = await Effect.runPromise(
 		graph
 			.publishFx(project)
@@ -150,8 +170,8 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		cursor = page.nextCursor;
 	}
 	expect(ids).toEqual(complete.edges.map((edge) => edge.id));
-	expect(ids).toHaveLength(3);
-	expect(new Set(ids).size).toBe(3);
+	expect(ids).toHaveLength(5);
+	expect(new Set(ids).size).toBe(5);
 	for (const changed of [
 		{
 			...query,
@@ -198,13 +218,13 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					...query,
-					to: "item:B",
+					to: "item:C",
 				}),
 			),
 		),
 	);
 	expect(counterpart.edges.map((edge) => edge.to)).toEqual([
-		"item:B",
+		"item:C",
 	]);
 	expect(counterpart.truncated).toBe(false);
 	const revised = {

@@ -3,8 +3,8 @@ import { Clock, Effect, Exit, Fiber } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import * as encoding from "~/game-config/fn/encodeGameConfigJsonFn";
+import * as compilation from "~/graph/fn/compileGraphFactsFn";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
-import datascript from "datascript";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -141,7 +141,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	expect(stale.reason).toBe("stale-revision");
 });
 it("admits content once for bound reads, reuses rematerializations and detects same-marker replacements", async () => {
-	const init = vi.spyOn(datascript, "init_db");
+	const compile = vi.spyOn(compilation, "compileGraphFactsFn");
 	const encode = vi.spyOn(encoding, "encodeGameConfigJsonFn");
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
@@ -187,13 +187,13 @@ it("admits content once for bound reads, reuses rematerializations and detects s
 		}),
 	);
 	expect(batch.snapshotId).toBe(snapshot.snapshotId);
-	// Delegating spies retain real serialization and DataScript; only publication may repeat them.
+	// Delegating spies retain real serialization and compilation; only publication may repeat them.
 	expect(encode).toHaveBeenCalledTimes(1);
-	expect(init).toHaveBeenCalledTimes(1);
+	expect(compile).toHaveBeenCalledTimes(1);
 	const rematerialized = structuredClone(first);
 	const unchanged = await Effect.runPromise(graph.publishFx(rematerialized));
 	expect(unchanged.snapshotId).toBe(snapshot.snapshotId);
-	expect(init).toHaveBeenCalledTimes(1);
+	expect(compile).toHaveBeenCalledTimes(1);
 	requireConfigItem(rematerialized.config, "A").title = "Refreshed from disk";
 	expect((await Effect.runPromise(unchanged.queryFx(query))).nodes[0].title).toBe("A");
 	const replacement = await Effect.runPromise(graph.publishFx(rematerialized));
@@ -215,14 +215,14 @@ it("admits content once for bound reads, reuses rematerializations and detects s
 			)
 		).reason,
 	).toBe("stale-snapshot");
-	expect(init).toHaveBeenCalledTimes(2);
+	expect(compile).toHaveBeenCalledTimes(2);
 	await Effect.runPromise(
 		graph.publishFx({
 			...rematerialized,
 			revision: 2,
 		}),
 	);
-	expect(init).toHaveBeenCalledTimes(3);
+	expect(compile).toHaveBeenCalledTimes(3);
 	expect(encode).toHaveBeenCalledTimes(4);
 });
 it("interrupts exploration without poisoning the reusable revision snapshot", async () => {

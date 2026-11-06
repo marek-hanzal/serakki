@@ -29,10 +29,6 @@ const lockSchema = z.looseObject({
 
 /** Root omissions are tied to an exact released version, never inferred from a license label. */
 const canonicalLicenses = {
-	"datascript@1.8.1": [
-		"DataScript-NOTICE.txt",
-		"DataScript-EPL-1.0.txt",
-	],
 	"@audio/resample-polyphase@1.1.0": [
 		"audio-opus.txt",
 	],

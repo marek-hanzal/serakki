@@ -595,7 +595,7 @@ Missing root license texts fail preparation unless an exact-version supplement
 exists at `public/licenses/dependency-supplements/<encodeURIComponent(name)>@<version>.txt`.
 Present supplements are always included; AVIF, JPEG, WebP and resvg require their
 versioned codec notices even when the npm wrapper has its own root license.
-DataScript and the audio resampler reuse their canonical static notices; platform
+The audio resampler reuses its canonical static notice; platform
 esbuild and rolldown bindings use the corresponding package's LICENSE only when
 versions match. The website publishes the complete prepared `licenses/` tree;
 native packaging copies that same `.output/public/licenses/` tree without regeneration

@@ -7,9 +7,8 @@ import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
 import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
 import { isMatching, match, P } from "ts-pattern";
-import datascript from "datascript";
 import { Clock, Effect, Random } from "effect";
-import { z } from "zod";
+import type { z } from "zod";
 import { formatZodIssuesFn } from "~/graph/fn/formatZodIssuesFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
@@ -40,27 +39,26 @@ import type { GraphResult } from "~/graph/type/GraphResult";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
 
-const DirectionRules = {
-	out: '[[(adjacent ?e ?node ?next) [?e "edge/from" ?node] [?e "edge/to" ?next]]]',
-	in: '[[(adjacent ?e ?node ?next) [?e "edge/to" ?node] [?e "edge/from" ?next]]]',
-	both: '[[(adjacent ?e ?node ?next) [?e "edge/from" ?node] [?e "edge/to" ?next]] [(adjacent ?e ?node ?next) [?e "edge/to" ?node] [?e "edge/from" ?next]]]',
-} as const;
-const AdjacentQuery =
-	'[:find ?index ?next :in $ % ?node :where (adjacent ?e ?node ?next) [?e "edge/index" ?index]]';
-const AdjacentRowsSchema = z.array(
-	z.tuple([
-		z.number().int().nonnegative(),
-		z.string(),
-	]),
-);
-
 interface Snapshot {
 	readonly projectId: string;
 	readonly revision: number;
 	readonly snapshotId: string;
 	readonly configKey: string;
 	readonly facts: GraphFacts;
-	readonly db: ReturnType<typeof datascript.init_db>;
+	readonly outgoing: ReadonlyMap<
+		string,
+		readonly (readonly [
+			number,
+			string,
+		])[]
+	>;
+	readonly incoming: ReadonlyMap<
+		string,
+		readonly (readonly [
+			number,
+			string,
+		])[]
+	>;
 	readonly searchNodesFx: (query: string) => Effect.Effect<readonly number[]>;
 	readonly operationIndex: GraphOperationIndex;
 	readonly auditIndex: GraphAuditIndex;
@@ -78,6 +76,21 @@ interface Snapshot {
 	readonly participantRoles: ReadonlyMap<string, ReadonlySet<number>>;
 	readonly roles: ReadonlyMap<string, ReadonlySet<number>>;
 }
+
+const readAdjacentRowsFn = (
+	snapshot: Snapshot,
+	nodeId: string,
+	direction: GraphQuerySchema.Type["direction"],
+) =>
+	match(direction)
+		.with("out", () => snapshot.outgoing.get(nodeId) ?? [])
+		.with("in", () => snapshot.incoming.get(nodeId) ?? [])
+		.with("both", () => [
+			...(snapshot.outgoing.get(nodeId) ?? []),
+			// A self-edge has one occurrence ordinal even though both indexes contain it.
+			...(snapshot.incoming.get(nodeId) ?? []).filter(([, next]) => next !== nodeId),
+		])
+		.exhaustive();
 
 interface Continuation {
 	readonly snapshotId: string;
@@ -283,7 +296,7 @@ const readQueryStatusFn = (found: boolean, truncated: boolean): GraphResult["sta
 		)
 		.otherwise(() => "no" as const);
 
-/** DataScript owns indexed lookup; this boundary owns revision isolation and bounded traversal. */
+/** Owns snapshot-local adjacency indexes, revision isolation and bounded query capabilities. */
 export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 	function* (): Effect.fn.Return<ProjectGraph> {
 		const sessionId = [
@@ -324,36 +337,34 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					// Snapshot data is detached from caller-owned config and never returned by reference.
 					const config = structuredClone(project.config);
 					const facts = compileGraphFactsFn(config);
-					const datoms: [
-						number,
+					const outgoing = new Map<
 						string,
-						unknown,
-					][] = [];
-					let entity = 1;
-					const entityFn = (attributes: Readonly<Record<string, unknown>>) => {
-						for (const [attribute, value] of Object.entries(attributes))
-							if (value !== undefined)
-								datoms.push([
-									entity,
-									attribute,
-									value,
-								]);
-						entity++;
-					};
-					for (const [index, edge] of facts.edges.entries())
-						entityFn({
-							"edge/index": index,
-							"edge/from": edge.from,
-							"edge/to": edge.to,
-						});
-					const db = datascript.init_db(datoms, {
-						"edge/from": {
-							":db/index": true,
-						},
-						"edge/to": {
-							":db/index": true,
-						},
-					});
+						[
+							number,
+							string,
+						][]
+					>();
+					const incoming = new Map<
+						string,
+						[
+							number,
+							string,
+						][]
+					>();
+					for (const [index, edge] of facts.edges.entries()) {
+						const from = outgoing.get(edge.from) ?? [];
+						from.push([
+							index,
+							edge.to,
+						]);
+						outgoing.set(edge.from, from);
+						const to = incoming.get(edge.to) ?? [];
+						to.push([
+							index,
+							edge.from,
+						]);
+						incoming.set(edge.to, to);
+					}
 					const operationById = new Map(
 						facts.operations.map((operation, index) => [
 							operation.id,
@@ -562,7 +573,8 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 						revision: project.revision,
 						configKey,
 						facts,
-						db,
+						outgoing,
+						incoming,
 					};
 				}
 				return snapshot;
@@ -574,15 +586,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				projectId: snapshot.projectId,
 				revision: snapshot.revision,
 				query,
-				adjacentFn: (nodeId) =>
-					AdjacentRowsSchema.parse(
-						datascript.q(
-							AdjacentQuery,
-							snapshot.db,
-							DirectionRules[query.direction],
-							nodeId,
-						),
-					),
+				adjacentFn: (nodeId) => readAdjacentRowsFn(snapshot, nodeId, query.direction),
 			});
 		const parseInputFx = <T>(
 			schema: z.ZodType<T>,
@@ -862,14 +866,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			if (query.kind === "connections") {
 				candidates = [
 					...new Set(
-						AdjacentRowsSchema.parse(
-							datascript.q(
-								AdjacentQuery,
-								captured.db,
-								DirectionRules[query.direction],
-								query.from,
-							),
-						)
+						readAdjacentRowsFn(captured, query.from, query.direction)
 							.filter(
 								([index, next]) =>
 									(query.to === undefined || next === query.to) &&

@@ -40,7 +40,6 @@
 		"@tanstack/react-virtual": "3.14.21",
 		"@tanstack/router-core": "1.171.38",
 		"better-auth": "1.7.12",
-		"datascript": "1.8.1",
 		"effect": "4.0.5",
 		"eta": "4.6.0",
 		"eventsource": "5.1.3",

@@ -162,7 +162,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](../../../src/project-note/schema/NoteFileSchema.ts) |
 | `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Studio presentation | [`src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts`](../../../src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts) |
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](../../../src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](../../../src/graph/fn/readItemChainQueryFn.ts) |
-| `graph` | Authored relationships, DataScript snapshots and shared bounded queries | [`src/graph/README.md`](../../../src/graph/README.md) |
+| `graph` | Authored relationships, snapshot-local adjacency indexes and shared bounded queries | [`src/graph/README.md`](../../../src/graph/README.md) |
 
 The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/studio-project/README.md`](../../../electron/main/studio-project/README.md).
 

@@ -28,7 +28,7 @@ The important dense clusters are:
 | Authored schemas | Game Value is foundational; Config, Item, Location and Production compose its scalar contracts | [`src/game-config/README.md`](../../../src/game-config/README.md) |
 | Retained scene | Game Scene owns Board transitions and feedback requests; Tile Rendering draws actors and Tile Interaction owns gestures. Game Shell and Game Scene also share one explicit UI behavior seam. | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
 | Studio persistence | Renderer products, filesystem Project Repository, MCP and HTTP/SSE cross through exact capability, transport and replacement lifecycles | [`electron/main/studio-project/README.md`](../../../electron/main/studio-project/README.md) |
-| Authored relationships | Studio and MCP share one publication-scoped DataScript query backend | [`src/graph/README.md`](../../../src/graph/README.md) |
+| Authored relationships | Studio and MCP share one publication-scoped typed graph backend with outgoing/incoming adjacency indexes | [`src/graph/README.md`](../../../src/graph/README.md) |
 
 ## Stable boundaries
 

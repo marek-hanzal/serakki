@@ -31,7 +31,7 @@ const firstNodeTitleFn = (value: unknown): unknown => {
 	return propertyFn(nodes[0], "title");
 };
 
-it("runs the browser-bundled DataScript worker with the same canonical answers as Node and bounded large graphs", async () => {
+it("runs the browser-bundled graph worker with the same canonical answers as Node and bounded large graphs", async () => {
 	const code = await buildGraphWorkerFn();
 	// Only the worker message transport is adapted; execute the actual browser bundle unchanged.
 	const worker = new Worker(
