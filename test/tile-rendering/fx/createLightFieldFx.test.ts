@@ -53,7 +53,21 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			width: 1536,
 			height: 1024,
 		},
-		sources: [],
+		sources: Array.from(
+			{
+				length: 16,
+			},
+			(_, index) => ({
+				id: `lamp:${index}`,
+				ownerId: `lamp:${index}`,
+				x: index % 4,
+				y: Math.floor(index / 4),
+				radius: 5,
+				color: 0xffffff,
+				intensity: 0.1,
+				saturation: 1,
+			}),
+		),
 		casters: [],
 		lighting: {
 			ground: new Float32Array(8),
@@ -65,6 +79,31 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 	};
 	Effect.runSync(owner.updateFx(frame));
 	const stableCalls = render.mock.calls.length;
+	expect(stableCalls).toBe(1);
+	Effect.runSync(owner.updateFx(frame));
+	expect(render).toHaveBeenCalledTimes(stableCalls);
+	const sourceVersion = owner.readSourceVersionFn();
+	Effect.runSync(
+		owner.updateFx({
+			...frame,
+			sources: frame.sources.map((source, index) =>
+				index === 0
+					? {
+							...source,
+							x: 1.25,
+							color: 0xff0000,
+						}
+					: source,
+			),
+		}),
+	);
+	expect(render).toHaveBeenCalledTimes(stableCalls);
+	expect(owner.readSourceVersionFn()).toBe(sourceVersion + 1);
+	const sourceData: unknown = owner.sourceTexture.image.data;
+	if (!(sourceData instanceof Float32Array)) throw new Error("Missing packed lamp data.");
+	expect(sourceData[0]).toBe(1.25);
+	expect(sourceData[4]).toBeGreaterThan(0);
+	expect(sourceData[5]).toBe(0);
 	Effect.runSync(owner.updateFx(frame));
 	expect(render).toHaveBeenCalledTimes(stableCalls);
 	for (let index = 0; index < 40; index++) {
@@ -244,6 +283,28 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 	};
 	expect(updateFn()).toBe(3);
 	expect(fill).toHaveBeenCalledTimes(9);
+	const beforeEmpty = render.mock.calls.length;
+	Effect.runSync(
+		owner.updateFx({
+			...localFrame,
+			casters: [],
+		}),
+	);
+	expect(render.mock.calls.length - beforeEmpty).toBe(1);
+	Effect.runSync(
+		owner.updateFx({
+			...localFrame,
+			casters: [],
+			sources: localFrame.sources.map((source) => ({
+				...source,
+				intensity: source.intensity + 0.1,
+			})),
+		}),
+	);
+	expect(render.mock.calls.length - beforeEmpty).toBe(1);
+	// Returning identical casters must rebuild masks rather than reuse the shared empty atlas.
+	expect(updateFn()).toBe(3);
+	expect(fill).toHaveBeenCalledTimes(11);
 	fill.mockRestore();
 	for (const count of [
 		255,

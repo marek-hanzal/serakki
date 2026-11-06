@@ -253,7 +253,7 @@ updates before either shader's source table is consumed; camera pan and zoom do 
 
 [createLightFieldFx](../tile-rendering/fx/createLightFieldFx.ts) owns one native floor node material,
 a nearest-sampled float source table and a camera-independent RGBA8 mask atlas. Each local source
-and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel. Alpha silhouettes use native MAX blending and the existing
+and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel and one whole-atlas clear supplies their shared empty coverage. Lamp revisions still update illumination without redrawing empty tiles; returning casters invalidate that empty coverage. Atmospheric handoff snapshots retain their existing blend. Alpha silhouettes use native MAX blending and the existing
 [readShadowFillFn](../lighting/fn/readShadowFillFn.ts) and
 [readShadowPoseFn](../lighting/fn/readShadowPoseFn.ts) policies: soft alpha silhouettes shortened
 behind their visible foot in the fixed isometric view, bounded 0.20-cell displacement, source-owner exclusion

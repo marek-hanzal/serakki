@@ -325,6 +325,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	let sourceVersion = 0;
 	let previousSources: readonly unknown[] = [];
 	let previousBoard = "";
+	let emptyAtlas = false;
 	let closed = false;
 	let lastFrame: createLightFieldFx.Frame | undefined;
 	const snapshotMaterial = new MeshBasicNodeMaterial({
@@ -423,6 +424,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			if (previousBoard !== boardKey) {
 				previousBoard = boardKey;
 				previousKeys = [];
+				emptyAtlas = false;
 				atlas.setSize(columns * resolution, rows * resolution);
 				layout.value.set(columns, rows, resolution, 0);
 				progress.value = 1;
@@ -584,6 +586,20 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				autoClear = renderer.autoClear;
 			try {
 				renderer.autoClear = false;
+				if (frame.casters.length === 0) {
+					// All tiles share empty coverage. Clear once, without coupling it to lamp revisions
+					// or replacing the live atlas/history bindings used by an atmospheric handoff.
+					if (!emptyAtlas) {
+						atlas.viewport.set(0, 0, atlas.width, atlas.height);
+						atlas.scissorTest = false;
+						renderer.setRenderTarget(atlas);
+						renderer.render(maskScene, maskCamera);
+						emptyAtlas = true;
+					}
+					previousKeys = [];
+					return;
+				}
+				emptyAtlas = false;
 				for (let tile = 0; tile <= frame.sources.length; tile++) {
 					const source = tile === 0 ? undefined : frame.sources[tile - 1];
 					const tilePolicy = match(source)
