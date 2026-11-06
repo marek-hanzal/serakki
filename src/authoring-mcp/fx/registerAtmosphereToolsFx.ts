@@ -7,6 +7,8 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
@@ -121,7 +123,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Spaces reference complete definitions through atmosphereUid.",
+				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Pass structuredContent.previous or structuredContent.continue directly to callTool. Spaces reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
@@ -141,19 +143,40 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							(input.page - 1) * input.limit,
 							input.page * input.limit,
 						);
-						return [
+						const navigation = readCollectionPageCallsFn(
+							"atmosphere_collection",
+							input,
+							Math.ceil(matches.length / input.limit),
+						);
+						const { previous, continue: next } = navigation;
+						const text = [
 							`Token: ${project.token}`,
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
 							...entries.map(
 								(entry) =>
-									`- ${entry.title} [${entry.uid}] · ${entry.lighting.type}`,
+									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.type}`,
 							),
-							...(input.page * input.limit < matches.length
+							...(previous !== undefined
 								? [
-										`Next page: ${input.page + 1}`,
+										`Previous page: ${previous.arguments.page}`,
+									]
+								: []),
+							...(next !== undefined
+								? [
+										`Next page: ${next.arguments.page}`,
 									]
 								: []),
 						].join("\n");
+						if (previous === undefined && next === undefined) return text;
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text,
+								},
+							],
+							structuredContent: navigation,
+						};
 					}),
 				),
 			),
