@@ -32,18 +32,16 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 						candidate.executionUid === executionUid,
 				);
 	if (jobId !== undefined && job === undefined) return false;
-	const line =
-		job === undefined
-			? readItemLineUseFn({
-					item: owner.item,
-					executionUid,
-				})
-			: owner.item.lines.find((definition) => definition.uid === job.lineUid);
-	if (line === undefined) return false;
+	const line = readItemLineUseFn({
+		item: owner.item,
+		executionUid,
+	});
+	if (line?.type !== "production") return false;
 	return (yield* evaluateConditionGateFx({
+		explain: false,
 		definitions: owner.item,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

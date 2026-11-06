@@ -35,7 +35,6 @@ type Result<Value> =
 	  };
 
 const readUidFn = (value: { readonly uid: string }) => value.uid;
-const readLineUidFn = (value: { readonly lineUid: string }) => value.lineUid;
 
 /** Only the selected array changes; identity and order checks never normalize peers. */
 const editCollectionFn = <Value>(
@@ -112,7 +111,7 @@ const editDefinitionsFn = (
 	operation: Exclude<
 		EditItemSectionsInputSchema.Operation,
 		{
-			readonly operation: "configure" | "clear" | "bind-line";
+			readonly operation: "configure" | "clear";
 		}
 	>,
 ): Result<ItemSchema.Type> => {
@@ -174,13 +173,22 @@ const editDefinitionsFn = (
 							message:
 								"Production is absent; configure it before editing its bindings.",
 						}
-					: updateFn(production.lines, op, readUidFn, (lines) => ({
-							...item,
-							production: {
-								...production,
-								lines,
-							},
-						}));
+					: updateFn(production.lines, op, readUidFn, (lines) => {
+							const { defaultLineUid, ...settings } = production;
+							return {
+								...item,
+								production: {
+									...settings,
+									lines,
+									...(defaultLineUid === undefined ||
+									(op.operation === "delete" && op.uid === defaultLineUid)
+										? {}
+										: {
+												defaultLineUid,
+											}),
+								},
+							};
+						});
 			},
 		)
 		.with(
@@ -194,7 +202,7 @@ const editDefinitionsFn = (
 							success: false,
 							message: "Interval is absent; configure it before editing its pool.",
 						}
-					: updateFn(interval.lines, op, readLineUidFn, (lines) => ({
+					: updateFn(interval.lines, op, readUidFn, (lines) => ({
 							...item,
 							interval: {
 								...interval,
@@ -214,7 +222,7 @@ const editDefinitionsFn = (
 							success: false,
 							message: "Lifetime is absent; configure it before editing its pool.",
 						}
-					: updateFn(lifetime.lines, op, readLineUidFn, (lines) => ({
+					: updateFn(lifetime.lines, op, readUidFn, (lines) => ({
 							...item,
 							lifetime: {
 								...lifetime,
@@ -300,58 +308,12 @@ const applyOperationFn = (
 							},
 						},
 		)
-		.with(
-			{
-				operation: "bind-line",
-			},
-			({ lineUid, enable, disable }) =>
-				item.lines.some((line) => line.uid === lineUid)
-					? {
-							success: true as const,
-							value: {
-								...item,
-								lines: item.lines.map((line) =>
-									line.uid === lineUid
-										? {
-												...line,
-												...(enable === undefined
-													? {}
-													: {
-															enable,
-														}),
-												...(disable === undefined
-													? {}
-													: {
-															disable,
-														}),
-											}
-										: line,
-								),
-							},
-						}
-					: {
-							success: false as const,
-							message: `Line ${lineUid} does not exist on this Item.`,
-						},
-		)
 		.otherwise((operation) => editDefinitionsFn(item, operation));
 
 const readChangeFn = (
 	operation: EditItemSectionsInputSchema.Operation,
 ): ItemSectionMutationReceiptSchema.Type["changes"][number] =>
 	match(operation)
-		.with(
-			{
-				operation: "bind-line",
-			},
-			({ operation, lineUid }) => ({
-				operation,
-				section: "lines" as const,
-				uids: [
-					lineUid,
-				],
-			}),
-		)
 		.with(
 			{
 				operation: P.union("configure", "clear"),
@@ -384,18 +346,6 @@ const readChangeFn = (
 				],
 			}),
 		)
-		.with(
-			{
-				section: P.union("interval.lines", "lifetime.lines"),
-			},
-			({ operation, section, value }) => ({
-				operation,
-				section,
-				uids: [
-					value.lineUid,
-				],
-			}),
-		)
 		.otherwise(({ operation, section, value }) => ({
 			operation,
 			section,
@@ -414,7 +364,7 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
-	const { itemUid, revision, operations } = input;
+	const { itemUid, operations } = input;
 	const current = project.config.itemById.get(itemUid);
 	const failFx = (message: string) =>
 		Effect.fail(
@@ -451,9 +401,9 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 				});
 			});
 	}
-	const commit = yield* patchItemsFx({
+	yield* patchItemsFx({
 		project,
-		revision,
+		revision: project.revision,
 		items: [
 			{
 				itemUid,
@@ -493,11 +443,10 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 	);
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	const result = createItemMutationResultFn({
-		revision: commit.revision,
 		itemUids: [
 			itemUid,
 		],
-		text: `Edited Item ${itemUid}.\nRevision: ${commit.revision}\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
+		text: `Edited Item ${itemUid}.\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
 	});
 	return {
 		...result,

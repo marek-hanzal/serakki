@@ -1,4 +1,6 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -24,53 +26,49 @@ it("remote output drops around the destination center while navigation and rules
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
+					uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "home",
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.upgrade!.lines.push({
-		uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "home",
-								},
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
-	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.unshift({
 		type: "space",
 		space: {
 			type: "space",
 			spaceUid: "room-9",
 		},
-		...constantOutcomeConditions,
 	});
 	const remote = output.find(
 		(outcome) =>
@@ -80,7 +78,10 @@ it("remote output drops around the destination center while navigation and rules
 			outcome.destination.spaceUid === "room",
 	);
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
-	remote.enable = "condition:warehouse-at-origin";
+	Object.assign(remote, {
+		available: "condition:warehouse-at-origin",
+	});
+
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueDefaultLineFx({
@@ -138,11 +139,22 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			y: 0,
 		},
 	];
-	const positioned = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[1]!;
-	if (positioned.type !== "item") throw new Error("Expected Item outcome");
-	positioned.position = {
-		x: 0,
-		y: 0,
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
+	const positioned = output[1]!;
+	if (positioned.type !== "item" || positioned.subject !== "item")
+		throw new Error("Expected Item outcome");
+	const { destination: _, ...spawn } = positioned;
+	output[1] = {
+		...spawn,
+		placement: "drop",
+		target: {
+			type: "position",
+			spaceUid: "room",
+			x: 0,
+			y: 0,
+		},
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -244,19 +256,23 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 it("places random output on the addressed Board after navigation while rules keep the owner origin", () => {
 	const { config, state } = fixtureFn();
 	state.items = state.items.filter(({ id }) => id === "first");
-	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.shift();
 	const remote = output[0]!;
 	if (remote.type !== "item") throw new Error("Expected Item outcome");
 	remote.placement = "random";
-	remote.enable = "condition:warehouse-at-origin";
+	Object.assign(remote, {
+		available: "condition:warehouse-at-origin",
+	});
+
 	output.unshift({
 		type: "space",
 		space: {
 			type: "space",
 			spaceUid: "room-9",
 		},
-		...constantOutcomeConditions,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {

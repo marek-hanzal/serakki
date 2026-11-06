@@ -1,6 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { Effect } from "effect";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -12,7 +12,6 @@ export const drop = tableFn([
 		subject: "self",
 		placement: "drop",
 		destination: "previous",
-		...constantOutcomeConditions,
 	},
 ]);
 
@@ -38,54 +37,46 @@ export const configFn = () => {
 			},
 		],
 	] as const) {
-		owner.lines.push({
-			...owner.lines[0],
+		production.lines.push({
+			...production.lines[0],
 			uid,
 			outcome: tableFn([
 				spaceFn(space),
 			]),
-		});
-		production.lines.push({
-			...production.lines[0],
-			uid,
-			lineUid: uid,
-			default: false,
 		});
 	}
 	config.items.producer = {
 		...owner,
 		uid: "producer",
 		title: "Producer",
-		lines: [
-			{
-				...owner.lines[0],
-				uid: "reserve-work",
-				title: "Reserve owner",
-				outcome: undefined,
-				input: [
-					{
-						type: "materials",
-						mode: "reserve",
-						quantity: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "owner",
-							},
-							distance: "far",
-						},
-					},
-				],
-			},
-		],
+
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "reserve-work",
 			lines: [
 				{
 					...production.lines[0],
+					...production.lines[0],
+					title: "Reserve owner",
+					outcome: undefined,
+					input: [
+						{
+							type: "materials",
+							mode: "reserve",
+							quantity: 1,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "owner",
+								},
+								distance: "far",
+							},
+						},
+					],
 					uid: "reserve-work",
-					lineUid: "reserve-work",
-					runtimeMs: 2000,
+					runtimeMs: {
+						base: 2000,
+					},
 				},
 			],
 		},
@@ -95,15 +86,7 @@ export const configFn = () => {
 		uid: "portal",
 		title: "Portal",
 		ui: "detail",
-		lines: [
-			{
-				...owner.lines[0],
-				uid: "receiver-previous",
-				title: "Receiver Previous",
-				input: [],
-				outcome: drop,
-			},
-		],
+
 		interactions: [
 			{
 				uid: "receive-previous",
@@ -113,7 +96,11 @@ export const configFn = () => {
 				},
 				dragged: [
 					{
-						lineUid: "receiver-previous",
+						...production.lines[0],
+						uid: "receiver-previous",
+						title: "Receiver Previous",
+						input: [],
+						outcome: drop,
 						weight: 1,
 					},
 				],

@@ -9,17 +9,16 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 
 const CapabilityHelp = {
 	production:
-		"Removes this Item's Production settings and bindings. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Production.",
-	apply: "Removes this Item’s Apply rules. Receive rules and local Lines stay unchanged. Save keeps the removal; Discard restores the saved rules.",
+		"Removes this Item's Production settings and recipes. Save keeps the removal. Discard restores the saved Production.",
+	apply: "Removes this Item’s Apply rules and their recipes. Save keeps the removal. Discard restores the saved rules.",
 	receive:
-		"Removes this Item’s Receive rules. Apply rules and local Lines stay unchanged. Save keeps the removal; Discard restores the saved rules.",
+		"Removes this Item’s Receive rules and their recipes. Save keeps the removal. Discard restores the saved rules.",
 	lifetime:
-		"Removes the Lifetime timer and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Lifetime.",
+		"Removes the Lifetime timer and its recipes. Save keeps the removal. Discard restores the saved Lifetime.",
 	interval:
-		"Removes the Interval timer and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Interval.",
+		"Removes the Interval timer and its recipes. Save keeps the removal. Discard restores the saved Interval.",
 } satisfies Record<OptionalCapability, string>;
 
-/** Capability removal never deletes a reusable local Line definition. */
 export const ItemSectionDisableControl = ({
 	capability,
 }: {

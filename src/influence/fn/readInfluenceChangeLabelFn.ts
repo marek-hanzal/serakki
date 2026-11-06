@@ -1,32 +1,36 @@
 import { match } from "ts-pattern";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 
-/** Describes authored settings without calculating an effective runtime value. */
-export const readInfluenceChangeLabelFn = (modifier: InfluenceSchema.Type["modifier"]): string =>
-	match(modifier)
+export namespace readInfluenceChangeLabelFn {
+	export type Target = "minimum" | "maximum" | "duration";
+}
+
+/** Describes the change in its owning field's units. */
+export const readInfluenceChangeLabelFn = (
+	modifier: InfluenceSchema.Type["modifier"],
+	target: readInfluenceChangeLabelFn.Target,
+): string => {
+	const label = {
+		minimum: "Minimum",
+		maximum: "Maximum",
+		duration: "Duration",
+	}[target];
+	return match(modifier)
 		.with(
 			{
-				type: "duration-multiplier",
+				type: "multiplier",
 			},
-			({ multiplier }) => `Duration × ${multiplier}`,
+			({ multiplier }) => `${label} × ${multiplier}`,
 		)
 		.with(
 			{
-				type: "counter-multiplier",
+				type: "adjustment",
 			},
-			({ bound, multiplier }) => `${bound === "min" ? "Minimum" : "Maximum"} × ${multiplier}`,
-		)
-		.with(
-			{
-				type: "counter-adjustment",
+			({ adjust }) => {
+				const sign = adjust >= 0 ? "+" : "−";
+				const amount = Math.abs(adjust);
+				return `${label} ${sign}${target === "duration" ? `${amount / 1000} s` : amount}`;
 			},
-			({ bound, adjust }) =>
-				`${bound === "min" ? "Minimum" : "Maximum"} ${adjust >= 0 ? "+" : "−"}${Math.abs(adjust)}`,
-		)
-		.with(
-			{
-				type: "duration-adjustment",
-			},
-			({ adjustMs }) => `Duration ${adjustMs >= 0 ? "+" : "−"}${Math.abs(adjustMs) / 1000} s`,
 		)
 		.exhaustive();
+};

@@ -13,7 +13,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { queryFx } from "~/item-query/fx/queryFx";
+import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
@@ -21,7 +21,8 @@ import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { ConditionResult } from "~/condition/type/ConditionResult";
-import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { compileConditionFn } from "~/condition/fn/compileConditionFn";
+import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -29,7 +30,6 @@ import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
-import { readStaticConditionResultFn } from "~/condition/fn/readStaticConditionResultFn";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -40,6 +40,8 @@ export namespace evaluateConditionFx {
 		/** Pre-effect context may contain a newborn origin/subject absent from the pinned facts. */
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
+		/** Gameplay callers can stop as soon as the boolean is decided. */
+		readonly explain?: boolean;
 	}
 
 	export type Error = ConditionEvaluationError | ItemNotFoundError | SpaceNotFoundError;
@@ -49,7 +51,7 @@ export namespace evaluateConditionFx {
 
 interface RuleContext extends evaluateConditionFx.Props {
 	readonly runtime: RuntimeSchema.Type;
-	readonly ruleSetUid: IdSchema.Type;
+	readonly ruleSetUid?: IdSchema.Type;
 	readonly ruleIndex: number;
 }
 
@@ -135,8 +137,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					),
 				),
 			);
-		case "constant":
-			return yield* Effect.succeed(rule.value);
 		case "time-fact": {
 			const { atmosphereUid, fact } = rule;
 			return yield* Effect.gen(function* () {
@@ -252,60 +252,103 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						ruleIndex,
 						reason: "missing-origin",
 					});
-				const quantity = (yield* queryFx({
-					candidates: "physical",
+				return yield* matchesItemQueryRangeFx({
 					origin,
+					runtime,
 					query: rule.query,
-				})).length;
-				return (
-					(rule.min === undefined || quantity >= rule.min) &&
-					(rule.max === undefined || quantity <= rule.max)
-				);
+					min: rule.min,
+					max: rule.max,
+				});
 			});
 		default:
 			throw new NonExhaustiveError(rule satisfies never);
 	}
 });
 
-const evaluateRuleSetFx = Effect.fnUntraced(function* ({
-	ruleSet,
-	...context
-}: evaluateConditionFx.Props & {
-	readonly runtime: RuntimeSchema.Type;
-	readonly ruleSet: RuleSetSchema.Type;
-}) {
-	let first: evaluateConditionFx.Result | undefined;
-	for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-		const observed = yield* evaluatePrimitiveFx({
-			...context,
-			ruleSetUid: ruleSet.uid,
-			ruleIndex,
-			rule,
-		});
-		const hintField = observed ? "hintTrue" : "hintFalse";
-		const hint = rule[hintField];
-		const result: evaluateConditionFx.Result = {
-			active: rule.not ? !observed : observed,
-			ruleSetUid: ruleSet.uid,
-			ruleIndex,
-			hintField,
-			...(hint === undefined
-				? {}
-				: {
-						hint,
-					}),
-		};
-		first ??= result;
-		if (!result.active) return result;
+interface Frame {
+	readonly group: compileConditionFn.GroupStep;
+	first?: compileConditionFn.RuleStep;
+	failure?: compileConditionFn.RuleStep;
+}
+
+/** Passes select the deciding Rule, failures prefer the first relevant authored hint. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The step cursor and group stack jointly own short-circuiting and selection of the authored Rule witness. Keep their updates in one interpreter loop.
+const runConditionFx = Effect.fnUntraced(function* (
+	steps: readonly compileConditionFn.Step[],
+	context: evaluateConditionFx.Props & {
+		readonly runtime: RuntimeSchema.Type;
+	},
+) {
+	const explain = context.explain ?? true;
+	const frames: Frame[] = [];
+	let pc = 0;
+	while (pc < steps.length) {
+		const step = steps[pc++];
+		if (step.type === "group") {
+			frames.push({
+				group: step,
+			});
+			continue;
+		}
+		let active =
+			step.inverted !==
+			(yield* evaluatePrimitiveFx({
+				...context,
+				rule: step.rule,
+				ruleSetUid: step.ruleSetUid,
+				ruleIndex: step.ruleIndex,
+			}));
+		let witness = step;
+		let frame = frames.at(-1);
+		while (frame !== undefined) {
+			const { group } = frame;
+			frame.first ??= witness;
+			if (
+				!active &&
+				(frame.failure === undefined ||
+					(frame.failure.rule.hint === undefined && witness.rule.hint !== undefined))
+			)
+				frame.failure = witness;
+			const done =
+				group.operator === "and"
+					? frame.failure !== undefined &&
+						(!explain || frame.failure.rule.hint !== undefined || pc > group.lastHint)
+					: active;
+			if (!done && pc < group.end) break;
+			if (done) pc = group.end;
+			if (group.operator === "and") {
+				active = frame.failure === undefined;
+				witness = frame.failure ?? frame.first;
+			} else if (!active) {
+				witness = frame.failure ?? frame.first;
+			}
+			frames.pop();
+			frame = frames.at(-1);
+		}
+		if (frame === undefined) {
+			const hint = !active && explain ? witness.rule.hint : undefined;
+			return {
+				active,
+				conditionUid: context.conditionUid,
+				...(witness.ruleSetUid === undefined
+					? {}
+					: {
+							ruleSetUid: witness.ruleSetUid,
+						}),
+				ruleIndex: witness.ruleIndex,
+				...(hint === undefined
+					? {}
+					: {
+							hint,
+						}),
+			} satisfies ConditionResult;
+		}
 	}
-	if (first === undefined)
-		return yield* new ConditionEvaluationError({
-			definitionsUid: context.definitions.uid,
-			conditionUid: context.conditionUid,
-			ruleSetUid: ruleSet.uid,
-			reason: "empty-ruleset",
-		});
-	return first;
+	return yield* new ConditionEvaluationError({
+		definitionsUid: context.definitions.uid,
+		conditionUid: context.conditionUid,
+		reason: "empty-condition",
+	});
 });
 
 /** Context admission is independent of boolean short-circuiting. */
@@ -382,9 +425,9 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 			{
 				type: "query",
 			},
-			({ query }) =>
+			({ itemUid }) =>
 				resolveItemFx({
-					itemUid: query.selector.itemUid,
+					itemUid,
 				}),
 		)
 		.exhaustive();
@@ -411,6 +454,7 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 	subjectItemId,
 	contextRuntime,
 	subject,
+	explain,
 }: evaluateConditionFx.Props) {
 	if (subject !== undefined && subject.id !== subjectItemId)
 		return yield* new ConditionEvaluationError({
@@ -426,192 +470,188 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 			reason: "missing-condition",
 		});
 	const runtime = yield* readRuntimeFx();
-	const staticResult = readStaticConditionResultFn({
-		definitions,
-		conditionUid,
-	});
-	if (staticResult !== undefined) return staticResult;
+	const root = condition.root;
+	const plans =
+		root.type === "group"
+			? Option.getOrUndefined(yield* Effect.serviceOption(ConditionPlansFx))
+			: undefined;
+	const steps: readonly compileConditionFn.Step[] =
+		root.type === "group"
+			? (plans?.get(root) ?? compileConditionFn(root))
+			: [
+					{
+						type: "rule",
+						rule: root,
+						ruleIndex: 0,
+						inverted: root.not ?? false,
+					},
+				];
 	let originValidated = false;
-	for (const ruleSet of condition.ruleSets) {
-		if (ruleSet.rules.length === 0)
-			return yield* new ConditionEvaluationError({
-				definitionsUid: definitions.uid,
-				conditionUid,
-				ruleSetUid: ruleSet.uid,
-				reason: "empty-ruleset",
-			});
-		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			let selectors: readonly SelectorSchema.Type[];
-			let spatial: boolean;
-			// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: one dispatch replaces repeated selector and spatial pattern probes.
-			switch (rule.type) {
-				case "counter":
-					// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: narrow the real Counter target without allocating another matcher.
-					switch (rule.target.type) {
-						case "self":
-							selectors = [];
-							spatial = false;
-							break;
-						case "query":
-							selectors = [
-								rule.target.query.selector,
-							];
-							spatial = true;
-							break;
-						default:
-							throw new NonExhaustiveError(rule.target satisfies never);
-					}
-					break;
-				case "range":
-					selectors = [
-						rule.query.selector,
-					];
-					spatial = true;
-					break;
-				case "pattern":
-					selectors = rule.cells.flatMap(({ expect }) =>
-						match(expect)
-							.with(P.union("empty", "occupied"), () => [])
-							.otherwise((selector) => [
-								selector,
-							]),
-					);
-					spatial = true;
-					break;
-				case "illumination":
-				case "light-color":
-				case "in-space":
-					selectors = [];
-					spatial = true;
-					break;
-				case "constant":
-				case "time-fact":
-				case "time":
-					selectors = [];
-					spatial = false;
-					break;
-				default:
-					throw new NonExhaustiveError(rule satisfies never);
-			}
-			for (const selector of selectors) {
-				// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: selectors are admitted without per-selector matcher allocation.
-				switch (selector.type) {
-					case "any":
+	for (const [index, step] of steps.entries()) {
+		if (step.type === "group") {
+			if (step.end === index + 1)
+				return yield* new ConditionEvaluationError({
+					definitionsUid: definitions.uid,
+					conditionUid,
+					ruleSetUid: step.uid,
+					reason: "empty-ruleset",
+				});
+			continue;
+		}
+		const { rule, ruleSetUid, ruleIndex } = step;
+		let selectors: readonly SelectorSchema.Type[];
+		let spatial: boolean;
+		// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: one dispatch replaces repeated selector and spatial pattern probes.
+		switch (rule.type) {
+			case "counter":
+				// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: narrow the real Counter target without allocating another matcher.
+				switch (rule.target.type) {
+					case "self":
+						selectors = [];
+						spatial = false;
 						break;
-					case "item":
+					case "query":
 						yield* resolveItemFx({
-							itemUid: selector.itemUid,
+							itemUid: rule.target.itemUid,
 						});
+						selectors = [];
+						spatial = true;
 						break;
-					case "group": {
-						const { group } = selector;
-						yield* Effect.gen(function* () {
-							const config = yield* GameConfigFx;
-							if (
-								[
-									...config.itemById.values(),
-								].some((item) => item.groups?.includes(group))
-							)
-								return;
-							return yield* new ConditionEvaluationError({
-								definitionsUid: definitions.uid,
-								conditionUid,
-								ruleSetUid: ruleSet.uid,
-								ruleIndex,
-								group,
-								reason: "missing-group",
-							});
-						});
-						break;
-					}
 					default:
-						throw new NonExhaustiveError(selector satisfies never);
+						throw new NonExhaustiveError(rule.target satisfies never);
 				}
-			}
-			const context: RuleContext = {
-				conditionUid,
-				definitions,
-				origin,
-				subjectItemId,
-				contextRuntime,
-				subject,
-				runtime,
-				ruleSetUid: ruleSet.uid,
-				ruleIndex,
-			};
-			// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: avoid pattern probes on every rule while retaining reference-admission effects.
-			switch (rule.type) {
-				case "in-space": {
-					const { spaceUid } = rule;
+				break;
+			case "range":
+				selectors = [
+					rule.query.selector,
+				];
+				spatial = true;
+				break;
+			case "pattern":
+				selectors = rule.cells.flatMap(({ expect }) =>
+					match(expect)
+						.with(P.union("empty", "occupied"), () => [])
+						.otherwise((selector) => [
+							selector,
+						]),
+				);
+				spatial = true;
+				break;
+			case "illumination":
+			case "light-color":
+			case "in-space":
+				selectors = [];
+				spatial = true;
+				break;
+			case "time-fact":
+			case "time":
+				selectors = [];
+				spatial = false;
+				break;
+			default:
+				throw new NonExhaustiveError(rule satisfies never);
+		}
+		for (const selector of selectors) {
+			// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: selectors are admitted without per-selector matcher allocation.
+			switch (selector.type) {
+				case "any":
+					break;
+				case "item":
+					yield* resolveItemFx({
+						itemUid: selector.itemUid,
+					});
+					break;
+				case "group": {
+					const { group } = selector;
 					yield* Effect.gen(function* () {
 						const config = yield* GameConfigFx;
-						if (!config.spaces.some(({ uid }) => uid === spaceUid))
-							return yield* new ConditionEvaluationError({
-								definitionsUid: definitions.uid,
-								conditionUid,
-								ruleSetUid: ruleSet.uid,
-								ruleIndex,
-								spaceUid,
-								reason: "missing-space",
-							});
+						if (
+							[
+								...config.itemById.values(),
+							].some((item) => item.groups?.includes(group))
+						)
+							return;
+						return yield* new ConditionEvaluationError({
+							definitionsUid: definitions.uid,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+							group,
+							reason: "missing-group",
+						});
 					});
 					break;
 				}
-				case "time-fact":
-					yield* readTimeFactLightingFx(context, rule.atmosphereUid);
-					break;
-				case "counter":
-				case "constant":
-				case "time":
-				case "pattern":
-				case "illumination":
-				case "light-color":
-				case "range":
-					yield* Effect.void;
-					break;
 				default:
-					throw new NonExhaustiveError(rule satisfies never);
-			}
-			if (spatial && !originValidated) {
-				yield* assertRuleOriginFx(context);
-				originValidated = true;
-			}
-			if (rule.type === "counter") {
-				const admittedSubject = yield* assertCounterContextFx(context, rule);
-				// Self admission and evaluation share this exact immutable snapshot.
-				// Keep its first resolved subject instead of searching the world again.
-				subject ??= admittedSubject;
+					throw new NonExhaustiveError(selector satisfies never);
 			}
 		}
-	}
-	let first: evaluateConditionFx.Result | undefined;
-	for (const ruleSet of condition.ruleSets) {
-		const evaluated = yield* evaluateRuleSetFx({
+		const context: RuleContext = {
 			conditionUid,
 			definitions,
-			ruleSet,
 			origin,
 			subjectItemId,
-			runtime,
 			contextRuntime,
 			subject,
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		);
-		const result = {
-			...evaluated,
-			active: ruleSet.not ? !evaluated.active : evaluated.active,
+			runtime,
+			ruleSetUid,
+			ruleIndex,
 		};
-		first ??= result;
-		if (result.active) return result;
+		// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: avoid pattern probes on every rule while retaining reference-admission effects.
+		switch (rule.type) {
+			case "in-space": {
+				const { spaceUid } = rule;
+				yield* Effect.gen(function* () {
+					const config = yield* GameConfigFx;
+					if (!config.spaces.some(({ uid }) => uid === spaceUid))
+						return yield* new ConditionEvaluationError({
+							definitionsUid: definitions.uid,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+							spaceUid,
+							reason: "missing-space",
+						});
+				});
+				break;
+			}
+			case "time-fact":
+				yield* readTimeFactLightingFx(context, rule.atmosphereUid);
+				break;
+			case "counter":
+			case "time":
+			case "pattern":
+			case "illumination":
+			case "light-color":
+			case "range":
+				yield* Effect.void;
+				break;
+			default:
+				throw new NonExhaustiveError(rule satisfies never);
+		}
+		if (spatial && !originValidated) {
+			yield* assertRuleOriginFx(context);
+			originValidated = true;
+		}
+		if (rule.type === "counter") {
+			const admittedSubject = yield* assertCounterContextFx(context, rule);
+			// Self admission and evaluation share this exact immutable snapshot.
+			// Keep its first resolved subject instead of searching the world again.
+			subject ??= admittedSubject;
+		}
 	}
-	if (first === undefined)
-		return yield* new ConditionEvaluationError({
-			definitionsUid: definitions.uid,
-			conditionUid,
-			reason: "empty-condition",
-		});
-	return first;
+	return yield* runConditionFx(steps, {
+		conditionUid,
+		definitions,
+		origin,
+		subjectItemId,
+		contextRuntime,
+		subject,
+		runtime,
+		explain,
+	}).pipe(
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+	);
 });

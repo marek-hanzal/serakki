@@ -135,7 +135,9 @@ describe("game load action lifecycle", () => {
 					.querySelector<HTMLButtonElement>('[data-action="next tutorial screen"]')
 					?.click(),
 			);
-			expect(container.querySelector('[data-action="previous tutorial screen"]')).not.toBeNull();
+			expect(
+				container.querySelector('[data-action="previous tutorial screen"]'),
+			).not.toBeNull();
 			backGate.resolve();
 			await act(async () =>
 				container

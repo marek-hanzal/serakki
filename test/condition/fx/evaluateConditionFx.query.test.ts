@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -11,7 +10,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { z } from "zod";
 
@@ -38,7 +37,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:condition-query-test",
 		title: "Condition query test",
-		board: {
+		defaultSpaceSize: {
 			width: 10,
 			height: 10,
 		},
@@ -54,7 +53,7 @@ const config = GameConfigSchema.parse({
 		source: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -63,12 +62,11 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 		tree: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+
 			uid: "tree",
 			progress: "default",
 			title: "Tree",
@@ -77,7 +75,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
-			lines: [],
 		},
 	},
 	spaces: [
@@ -124,16 +121,16 @@ const evaluateQueryFx = ({
 				{
 					uid: "query",
 					title: "Query",
-					ruleSets: [
-						RuleSetSchema.parse({
-							uid: "query",
-							title: "Query",
-							rules: [
-								rule,
-							],
-							not: false,
-						}),
-					],
+					root: ConditionSchema.shape.root.parse({
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "query",
+						title: "Query",
+						children: [
+							rule,
+						],
+						not: false,
+					}),
 				},
 			],
 		},

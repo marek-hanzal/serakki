@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -19,27 +16,20 @@ export const createConsumeFixtureFn = () => {
 		items: {
 			...inputRuntimeTestConfig.items,
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...inputRuntimeTestConfig.items.water,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:water:idle",
-						title: "Idle",
-						input: [],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:water:idle",
-							lineUid: "line:water:idle",
-							runtimeMs: 100,
-							default: false,
+							title: "Idle",
+							input: [],
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -109,7 +99,6 @@ export const createConsumeFixtureFn = () => {
 	const job = {
 		id: "job",
 		ownerItemId: owner.id,
-		lineUid: "line:workshop:build",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",

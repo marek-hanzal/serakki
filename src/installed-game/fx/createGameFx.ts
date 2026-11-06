@@ -1,4 +1,5 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Clock, Effect, Exit, Scope } from "effect";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -55,7 +56,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			state === undefined ? yield* (yield* SimpleModePreferences).readFx : false;
 		const resourceUrls = yield* createGameMediaUrlsFx(loaded, yield* GameDirectoryStorage);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
-		const sessionId = crypto.randomUUID();
+		const identityFx = yield* RuntimeIdentityFx;
+		const sessionId = yield* identityFx;
 		const diagnostics = yield* installGameDiagnosticsFx({
 			incidentStorage,
 			directory: loaded.descriptor,
@@ -108,11 +110,15 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 							request.slot,
 						)
 						.pipe(
-							Effect.map(() => ({
-								writeId: crypto.randomUUID(),
-								slot: request.slot,
-								savedAtUnixMs: clock.currentTimeMillisUnsafe(),
-							})),
+							Effect.flatMap(() =>
+								identityFx.pipe(
+									Effect.map((writeId) => ({
+										writeId,
+										slot: request.slot,
+										savedAtUnixMs: clock.currentTimeMillisUnsafe(),
+									})),
+								),
+							),
 						),
 				),
 		}).pipe(

@@ -1,9 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -15,7 +12,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -36,7 +33,6 @@ const move = {
 		type: "item" as const,
 		itemUid: "target",
 	},
-	...constantOutcomeConditions,
 };
 const configFn = (width: number) => {
 	const config = createInteractionTestConfig({
@@ -63,20 +59,22 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 			const line = LineSchema.parse({
 				uid: "attempt",
 				title: "Attempt",
-				...constantLineConditions,
 				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: outcomes,
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: outcomes,
+								},
+							],
+						},
+					],
+				},
 			});
 			const applied: attemptImmediateLineFx.Result = yield* attemptImmediateLineFx({
 				definitions: owner.item,
@@ -167,36 +165,33 @@ describe("Move Outcome routing and atomic attempts", () => {
 
 	it("treats another Item's in-flight delivery origin as claimed until delivery settles", () => {
 		const config = configFn(3);
-		config.items.target.lines = [
-			LineSchema.parse({
-				uid: "receive-fuel",
-				title: "Receive fuel",
-				...constantLineConditions,
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						quantity: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "output",
-							},
-							distance: "close",
-						},
-					},
-				],
-			}),
-		];
+
 		config.items.target.production = {
 			maxQueueSize: 1,
 			lines: [
-				ProductionSchema.parse({
+				ProductionLineSchema.parse({
+					...LineSchema.parse({
+						uid: "receive-fuel",
+						title: "Receive fuel",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								quantity: 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "output",
+									},
+									distance: "close",
+								},
+							},
+						],
+					}),
 					uid: "receive-fuel-use",
-					lineUid: "receive-fuel",
-					runtimeMs: 100,
-					show: "condition:always",
-					hide: "condition:never",
+					runtimeMs: {
+						base: 100,
+					},
 				}),
 			],
 		};
@@ -310,7 +305,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 							min: 5,
 							max: 5,
 						},
-						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -363,7 +357,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 					move,
 					{
 						type: "remove",
-						...constantOutcomeConditions,
 					},
 				]);
 				expect(result.type).toBe("block");

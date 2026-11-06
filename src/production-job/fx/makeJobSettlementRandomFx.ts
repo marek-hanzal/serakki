@@ -13,14 +13,16 @@ const JobCompletionRandomVersion = 3;
  */
 export const makeJobSettlementRandomFx = Effect.fnUntraced(function* <Result, Error, Requirements>({
 	job,
+	lineUid,
 	program,
 }: {
 	job: JobSchema.Type;
+	lineUid: string;
 	program: Effect.Effect<Result, Error, Requirements>;
 }) {
 	return yield* program.pipe(
 		Random.withSeed(
-			`serakki:job-completion:v${JobCompletionRandomVersion}:${job.id}:${job.ownerItemId}:${job.lineUid}`,
+			`serakki:job-completion:v${JobCompletionRandomVersion}:${job.id}:${job.ownerItemId}:${lineUid}`,
 		),
 	);
 });

@@ -10,7 +10,7 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DetailFact } from "./DetailFact";
 import { DetailFacts } from "./DetailFacts";
 import { SelectorDetail } from "./SelectorDetail";
-import { LineReferencesDetail } from "./LineReferencesDetail";
+import { WeightedLinesDetail } from "./WeightedLinesDetail";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/ui/ui/Markdown";
 
@@ -59,6 +59,15 @@ export const InteractionDetail = ({
 						/>
 					}
 				/>
+				<DetailFact
+					label="Available"
+					value={
+						interaction.available === undefined
+							? "Always"
+							: (item.conditions.find(({ uid }) => uid === interaction.available)
+									?.title ?? "Condition not found.")
+					}
+				/>
 			</DetailFacts>
 			<StudioChoiceControl
 				label="Lines"
@@ -81,8 +90,12 @@ export const InteractionDetail = ({
 					<Markdown>Empty Lines pool. This interaction will reject.</Markdown>
 				))
 				.otherwise((references) => (
-					<LineReferencesDetail
+					<WeightedLinesDetail
 						item={item}
+						target={{
+							sectionId: direction,
+							interaction: index,
+						}}
 						value={references}
 						interactionUse={{
 							sourceUid: interaction.uid,

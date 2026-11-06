@@ -45,6 +45,7 @@ it("aborts the native thumbnail read when its caller leaves without starting the
 	const fiber = Effect.runFork(
 		createVisualThumbnailFx(source).pipe(
 			Effect.provideService(ImageProcessing, {
+				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 				processFx,
 			}),
 		),

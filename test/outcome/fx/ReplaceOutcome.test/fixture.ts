@@ -1,18 +1,17 @@
 import { Effect } from "effect";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { configFn, locationFn, order } from "../OrderOutcome.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export const replacement = {
 	type: "replace",
 	itemUid: "forge",
-	...constantOutcomeConditions,
 } as const;
 export const selfOrder = {
 	...order,
@@ -28,16 +27,19 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 				definitions: config.items.forge,
 				ownerItemId: "near",
 				origin: locationFn(1),
-				outcome: OutcomeTableSchema.parse([
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: rolls.map((outcome) => ({
-							type: "guaranteed",
-							outcome,
-						})),
-					},
-				]),
+				outcome: OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: rolls.map((outcome) => ({
+								chance: 1,
+								outcome,
+							})),
+						},
+					],
+				}),
 			});
 			const applied = yield* applyOutcomeTableFx({
 				outcome,
@@ -82,7 +84,6 @@ export const fillBoardFx = Effect.fn(function* () {
 export const laterSelfOutcomes = [
 	{
 		type: "move",
-		...constantOutcomeConditions,
 	},
 	{
 		type: "counter",
@@ -90,9 +91,7 @@ export const laterSelfOutcomes = [
 			type: "self",
 		},
 		counterUid: "coins",
-		operation: "add",
-		amount: 3,
-		...constantOutcomeConditions,
+		delta: 3,
 	},
 	selfOrder,
 	{
@@ -101,13 +100,11 @@ export const laterSelfOutcomes = [
 			type: "inventory",
 			spaceUid: "home",
 		},
-		...constantOutcomeConditions,
 	},
 	{
 		type: "item",
 		subject: "self",
 		placement: "drop",
-		...constantOutcomeConditions,
 	},
 	{
 		type: "item",
@@ -123,11 +120,9 @@ export const laterSelfOutcomes = [
 			owner: "self",
 			spaceUid: "home",
 		},
-		...constantOutcomeConditions,
 	},
 	{
 		type: "remove",
-		...constantOutcomeConditions,
 	},
 	{
 		...replacement,

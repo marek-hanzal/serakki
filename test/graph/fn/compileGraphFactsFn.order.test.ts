@@ -4,7 +4,6 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 
 it("keeps Apply/Receive Order Self in its actual target namespace and exact Production references outside acquisition outputs", () => {
 	const facts = compileGraphFactsFn(
@@ -21,68 +20,58 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 							},
 							receiver: [
 								{
-									lineUid: "L",
+									...lineFn("L", {
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "order",
+																	target: {
+																		type: "self",
+																	},
+																	productionUid: "slow",
+																},
+																{
+																	type: "order",
+																	target: {
+																		type: "query",
+																		itemUid: "B",
+																		distance: "near",
+																	},
+																	productionUid: "fast",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
 									weight: 1,
 								},
 							],
 						},
 					],
-					lines: [
-						lineFn("L", {
-							outcome: [
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "order",
-													target: {
-														type: "self",
-													},
-													productionUid: "slow",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "order",
-													target: {
-														type: "query",
-														query: {
-															selector: {
-																type: "item",
-																itemUid: "B",
-															},
-															distance: "near",
-														},
-													},
-													productionUid: "fast",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
-						}),
-					],
 				}),
 				B: itemFn("B", {
-					lines: [
-						lineFn("recipe"),
-					],
 					production: {
 						maxQueueSize: 2,
 						lines: [
 							"slow",
 							"fast",
 						].map((uid) => ({
+							...lineFn("recipe"),
 							uid,
-							lineUid: "recipe",
-							runtimeMs: 100,
-							show: "condition:always",
-							hide: "condition:never",
+							runtimeMs: {
+								base: 100,
+							},
 						})),
 					},
 				}),
@@ -105,13 +94,13 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 			from: "item:A",
 			to: "item:B",
 			uid: "slow",
-			source: "items.A.lines.0.outcome.0.roll.0.outcome.0.productionUid",
+			source: "items.A.interactions.0.receiver.0.outcome.sets.0.roll.0.outcome.0.productionUid",
 		},
 		{
 			from: "item:A",
 			to: "item:B",
 			uid: "fast",
-			source: "items.A.lines.0.outcome.0.roll.0.outcome.1.productionUid",
+			source: "items.A.interactions.0.receiver.0.outcome.sets.0.roll.0.outcome.1.productionUid",
 		},
 	]);
 	const index = compileGraphOperationIndexFn(facts);

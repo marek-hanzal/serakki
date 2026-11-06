@@ -45,7 +45,7 @@ const detail = {
 	watchId: 9,
 } as const;
 const base = createJobTestConfig(8);
-const originalLine = base.items.forge.lines[0];
+const originalLine = base.items.forge.production!.lines[0];
 if (originalLine === undefined) throw new Error("Missing fixture Line.");
 const config = GameConfigSchema.parse({
 	...base,
@@ -54,56 +54,51 @@ const config = GameConfigSchema.parse({
 		forge: {
 			...base.items.forge,
 			trigger: "default-production",
-			lines: [
-				{
-					...originalLine,
-					input: [],
-				},
-				{
-					...originalLine,
-					uid: "line:disabled",
-					input: [],
-					disable: "condition:always",
-				},
-			],
 			production: {
 				maxQueueSize: 8,
+				defaultLineUid: "line:forge:run",
 				lines: [
 					{
+						...originalLine,
+						input: [],
 						uid: "line:forge:run",
-						lineUid: originalLine.uid,
-						runtimeMs: 1000,
-						default: true,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
+						...{
+							...originalLine,
+							input: [],
+						},
 						uid: "production:second",
-						lineUid: originalLine.uid,
-						runtimeMs: 1000,
-						default: false,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
+						...{
+							...originalLine,
+							input: [],
+						},
 						uid: "production:hidden",
-						lineUid: originalLine.uid,
-						runtimeMs: 1000,
-						default: false,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:always",
+						visible: "condition:nighttime",
 					},
 					{
+						...originalLine,
+						input: [],
 						uid: "production:disabled",
-						lineUid: "line:disabled",
-						runtimeMs: 1000,
-						default: false,
+						available: "condition:nighttime",
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

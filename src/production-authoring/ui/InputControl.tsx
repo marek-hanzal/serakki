@@ -2,7 +2,6 @@ import { Markdown } from "~/ui/ui/Markdown";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
@@ -55,21 +54,21 @@ export const InputControl = ({
 							})
 						}
 					/>
-					<div className="flex min-w-0 justify-end">
-						<QueryDistanceControl
-							error={readStudioFormValidationErrorFn(issues, "query", "distance")}
-							value={input.query}
-							onChangeFn={(query) =>
-								onChangeFn({
-									...input,
-									query,
-								})
-							}
-						/>
-					</div>
+					<QueryDistanceControl
+						error={readStudioFormValidationErrorFn(issues, "query", "distance")}
+						value={input.query.distance}
+						onChangeFn={(distance) =>
+							onChangeFn({
+								...input,
+								query: {
+									...input.query,
+									distance,
+								},
+							})
+						}
+					/>
 				</div>
 			</div>
-			<SectionEnd />
 		</article>
 	);
 };

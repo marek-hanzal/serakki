@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
 import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
@@ -8,11 +9,12 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("returns only the shared text report without mutation, pins pages and refreshes after an accepted Item edit", async () => {
+it("continues the shared text report on one snapshot and refreshes after an accepted Item edit", async () => {
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise);
 	const config = createJobTestConfig();
 	const project = await Effect.runPromise(
@@ -35,21 +37,24 @@ it("returns only the shared text report without mutation, pins pages and refresh
 							{
 								uid: "energy",
 								title: "Energy",
-								min: 0,
-								max: 10,
-								initial: 0,
-								influences: [
-									{
-										uid: "bad",
-										title: "Raise minimum",
-										conditionUid: "condition:always",
-										modifier: {
-											type: "counter-adjustment",
-											bound: "min",
-											adjust: 11,
+								min: {
+									base: 0,
+									influences: [
+										{
+											uid: "bad",
+											title: "Raise minimum",
+											conditionUid: "condition:daytime",
+											modifier: {
+												type: "adjustment",
+												adjust: 11,
+											},
 										},
-									},
-								],
+									],
+								},
+								max: {
+									base: 10,
+								},
+								initial: 0,
 							},
 						],
 					},
@@ -72,32 +77,66 @@ it("returns only the shared text report without mutation, pins pages and refresh
 	});
 	if (report === undefined) throw new Error("Missing fixture report");
 	expect(report.findings).toHaveLength(3);
+	let request: Parameters<typeof client.callTool>[0] = {
+		name: "item_diagnostics",
+		arguments: {
+			itemUid: "forge",
+			limit: 1,
+		},
+	};
 	for (const page of [
 		1,
 		2,
 		3,
 	]) {
-		const result = await client.callTool({
-			name: "item_diagnostics",
-			arguments: {
-				itemUid: "forge",
+		const result = await client.callTool(request);
+		expect(result.isError).not.toBe(true);
+		const reportText = formatItemDiagnosticsTextFn(
+			report,
+			{
 				page,
 				limit: 1,
-				revision: project.revision,
-				snapshotId: report.snapshotId,
 			},
+			"segments",
+		);
+		if (page === 3) {
+			expect(result.structuredContent).toBeUndefined();
+			expect(result.content).toEqual([
+				{
+					type: "text",
+					text: reportText,
+				},
+			]);
+			break;
+		}
+		const structured = result.structuredContent;
+		if (
+			!isMatching(
+				{
+					continue: {
+						name: "item_diagnostics",
+						arguments: P.record(P.string, P.unknown),
+					},
+				},
+				structured,
+			)
+		)
+			throw new Error("Missing structured Diagnostics continuation.");
+		const continuation = structured.continue;
+		expect(continuation.arguments).toEqual({
+			itemUid: "forge",
+			revision: project.revision,
+			snapshotId: report.snapshotId,
+			page: page + 1,
+			limit: 1,
 		});
-		expect(result.isError).not.toBe(true);
-		expect(result.structuredContent).toBeUndefined();
 		expect(result.content).toEqual([
 			{
 				type: "text",
-				text: formatItemDiagnosticsTextFn(report, {
-					page,
-					limit: 1,
-				}),
+				text: `${reportText}\nContinue: item_diagnostics(${JSON.stringify(continuation.arguments)})\n`,
 			},
 		]);
+		request = continuation;
 	}
 	const beforeEdit = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(beforeEdit?.revision).toBe(project.revision);
@@ -106,7 +145,7 @@ it("returns only the shared text report without mutation, pins pages and refresh
 		name: "edit_item",
 		arguments: jsonToolInputFn({
 			itemUid: "forge",
-			revision: project.revision,
+			token: await readMcpProjectTokenFn(client),
 			patch: {
 				ui: "production",
 				trigger: "open",
@@ -115,14 +154,7 @@ it("returns only the shared text report without mutation, pins pages and refresh
 		}),
 	});
 	expect(edit.isError).not.toBe(true);
-	const stale = await client.callTool({
-		name: "item_diagnostics",
-		arguments: {
-			itemUid: "forge",
-			revision: project.revision,
-			snapshotId: report.snapshotId,
-		},
-	});
+	const stale = await client.callTool(request);
 	expect(stale.isError).toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (saved === null) throw new Error("Missing saved project");
@@ -143,10 +175,14 @@ it("returns only the shared text report without mutation, pins pages and refresh
 	expect(result.content).toEqual([
 		{
 			type: "text",
-			text: formatItemDiagnosticsTextFn(refreshed, {
-				page: 1,
-				limit: 10,
-			}),
+			text: formatItemDiagnosticsTextFn(
+				refreshed,
+				{
+					page: 1,
+					limit: 10,
+				},
+				"segments",
+			),
 		},
 	]);
 	expect(result.structuredContent).toBeUndefined();

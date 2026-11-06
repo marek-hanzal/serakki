@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -32,19 +32,24 @@ const config = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshop,
-			lines: workshop.lines.map((line) => ({
-				...line,
-				input: [
-					line.input[0],
-					{
-						...line.input[0],
-						mode: "reserve",
-					},
-					...line.input.slice(1),
-				],
-			})),
+			production: {
+				...workshop.production!,
+				lines: workshop.production!.lines.map((production) => ({
+					...production,
+					...production,
+					input: [
+						production.input[0],
+						{
+							...production.input[0],
+							mode: "reserve",
+						},
+						...production.input.slice(1),
+					],
+					uid: production.uid,
+				})),
+			},
 		},
 	},
 });
@@ -254,23 +259,30 @@ it("rejects an Autofill click targeting a non-material slot", () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						min: 0,
+						min: {
+							base: 0,
+						},
 					},
 				],
-				lines: config.items.workshop.lines.map((line) => ({
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
+				production: {
+					...config.items.workshop.production!,
+					lines: config.items.workshop.production!.lines.map((production) => ({
+						...production,
+						...production,
+						input: [
+							...production.input,
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "energy",
+								cost: 1,
 							},
-							counterUid: "energy",
-							cost: 1,
-						},
-					],
-				})),
+						],
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});

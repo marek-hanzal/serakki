@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -36,23 +36,23 @@ const createDisabledJobConfig = () => {
 	const forge = base.items.forge;
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:enqueueLineFx:0:enable",
 				title: "enable gate",
-				ruleSets: [
-					{
-						uid: "ruleset:fixture:enqueueLineFx:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								...existsWhen("permit"),
-								not: false,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:fixture:enqueueLineFx:0:enable",
+					title: "enable gate",
+					children: [
+						{
+							...existsWhen("permit"),
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;
@@ -62,19 +62,22 @@ const createDisabledJobConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					enable: "condition:fixture:enqueueLineFx:0:enable",
-				})),
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:enqueueLineFx:0:enable",
+					})),
+				},
 
 				...localLogic,
 			},
@@ -90,12 +93,17 @@ const createTimedQueueJobConfig = () => {
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: [],
-				})),
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						...production,
+						input: [],
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});
@@ -336,7 +344,6 @@ describe("enqueueLineFx", () => {
 		expect(result.runtime.jobQueue).toEqual([]);
 		expect(result.runtime.jobs).toEqual([
 			expect.objectContaining({
-				lineUid: "line:forge:run",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",

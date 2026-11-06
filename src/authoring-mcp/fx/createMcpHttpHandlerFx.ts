@@ -1,3 +1,4 @@
+import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
 import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
@@ -9,7 +10,7 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStatusSchema";
 
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
@@ -113,6 +114,7 @@ type ArtworkImageRoute =
 	| {
 			readonly kind: "preview";
 			readonly encodedId: string;
+			readonly url: URL;
 	  }
 	| {
 			readonly kind: "atlas";
@@ -135,6 +137,7 @@ const readArtworkImageRouteFn = (request: IncomingMessage): ArtworkImageRoute =>
 			return {
 				kind: "preview",
 				encodedId: previewMatch[1]!,
+				url,
 			};
 		if (artworkAtlasPath.test(url.pathname))
 			return {
@@ -347,6 +350,16 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			if (route.kind === "not-found") return writeNotFoundFn(response);
 			const projectId = readProjectContextFn();
 			if (projectId === undefined) return writeNotFoundFn(response);
+			const pin = route.url.searchParams.get("pin");
+			const assertPinFx = Effect.gen(function* () {
+				if (pin === null) return;
+				const snapshot = yield* studio.repository.readProjectSnapshotFx(projectId);
+				if (
+					snapshot?.status !== "changed" ||
+					readArtworkDownloadPinFn(snapshot.authoringToken) !== pin
+				)
+					return yield* Effect.fail(new Error("Artwork download publication changed."));
+			});
 			const imageRequest =
 				route.kind === "atlas" ? readArtworkAtlasInputFn(route.url) : route;
 			if (imageRequest.kind === "bad-request") return writeBadRequestFn(response);
@@ -365,17 +378,37 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						},
 						unknown
 					>(
-						imageRequest.kind === "preview"
-							? readArtworkPreviewFx({
-									repository: studio.repository,
-									projectId,
-									artworkId: decodeURIComponent(imageRequest.encodedId),
-								})
-							: readArtworkAtlasFx({
-									repository: studio.repository,
-									projectId,
-									artworks: imageRequest.artworks,
-								}),
+						Effect.gen(function* () {
+							yield* assertPinFx;
+							const rendered = yield* match(imageRequest)
+								.with(
+									{
+										kind: "preview",
+										encodedId: P.select(),
+									},
+									(encodedId) =>
+										readArtworkPreviewFx({
+											repository: studio.repository,
+											projectId,
+											artworkId: decodeURIComponent(encodedId),
+										}),
+								)
+								.with(
+									{
+										kind: "atlas",
+										artworks: P.select(),
+									},
+									(artworks) =>
+										readArtworkAtlasFx({
+											repository: studio.repository,
+											projectId,
+											artworks,
+										}),
+								)
+								.exhaustive();
+							yield* assertPinFx;
+							return rendered;
+						}),
 					);
 					if (readProjectContextFn() !== projectId) return writeNotFoundFn(response);
 					writePngFn(response, image.bytes);

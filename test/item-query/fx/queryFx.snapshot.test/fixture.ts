@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -21,7 +21,7 @@ const definitionFn = (uid: string) =>
 	ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -30,7 +30,6 @@ const definitionFn = (uid: string) =>
 			scale: 1,
 			materialUid: `artwork:${uid}`,
 		},
-		lines: [],
 	});
 export const water = definitionFn("water");
 export const ownerDefinition = definitionFn("owner");
@@ -66,7 +65,6 @@ export const itemFn = (
 export const jobFn = (id: string, ownerItemId: string) => ({
 	id,
 	ownerItemId,
-	lineUid: "line",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line",

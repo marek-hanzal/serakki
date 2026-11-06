@@ -25,8 +25,11 @@ export namespace useSpaceFormNavigation {
 export const useSpaceFormNavigation = ({
 	space,
 	section,
+	selection,
 }: useSpaceFormNavigation.Props): useSpaceFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
+	const conditionUid = selection?.conditionUid;
+	const ruleSetUid = selection?.ruleSetUid;
 
 	const router = useRouter();
 	const { projectId } = useStudioProject();
@@ -45,6 +48,10 @@ export const useSpaceFormNavigation = ({
 						spaceUid,
 						sectionId: section,
 					},
+					search: {
+						conditionUid,
+						ruleSetUid,
+					},
 				}),
 				true,
 			),
@@ -54,6 +61,8 @@ export const useSpaceFormNavigation = ({
 			navigation,
 			projectId,
 			section,
+			conditionUid,
+			ruleSetUid,
 		],
 	);
 	const discardFn = useCallback(
@@ -78,6 +87,10 @@ export const useSpaceFormNavigation = ({
 							spaceUid: space.uid,
 							sectionId: section,
 						},
+						search: {
+							conditionUid,
+							ruleSetUid,
+						},
 					}),
 				);
 			}
@@ -89,6 +102,8 @@ export const useSpaceFormNavigation = ({
 			projectId,
 			section,
 			space,
+			conditionUid,
+			ruleSetUid,
 		],
 	);
 	return {

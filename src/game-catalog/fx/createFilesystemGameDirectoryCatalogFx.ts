@@ -1,5 +1,5 @@
 import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
-import { randomUUID } from "node:crypto";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { basename, join } from "node:path";
 import { Effect, FileSystem, Option, Path, Semaphore } from "effect";
 import { z } from "zod";
@@ -75,7 +75,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		yield* fileSystem.makeDirectory(userRoot, {
 			recursive: true,
 		});
-		const temporary = join(userRoot, `.${randomUUID()}.pending`);
+		const temporary = join(userRoot, `.${yield* (yield* RuntimeIdentityFx)}.pending`);
 		yield* fileSystem.writeFileString(temporary, JSON.stringify(roots)).pipe(
 			Effect.andThen(fileSystem.rename(temporary, catalogFile)),
 			Effect.uninterruptible,
@@ -236,7 +236,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 									},
 									defaultId,
 								);
-								const resourceSessionId = randomUUID();
+								const resourceSessionId = yield* yield* RuntimeIdentityFx;
 								sessions.set(resourceSessionId, {
 									consumerId,
 									resources: new Map(

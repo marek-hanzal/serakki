@@ -30,7 +30,7 @@ export const materialFn = (
 
 export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 	const base = inputRuntimeTestConfig.items.workshop!;
-	const baseLine = base.lines[0]!;
+	const baseLine = base.production!.lines[0];
 	const material = {
 		...baseLine.input[0]!,
 		quantity: 1,
@@ -41,43 +41,32 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 		location: workshopLocation,
 		item: {
 			...base,
-			lines: [
-				{
-					...baseLine,
-					uid: "c",
-					input: [
-						material,
-						material,
-					],
-				},
-				{
-					...baseLine,
-					uid: "other",
-					input: [
-						material,
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...baseLine,
+						input: [
+							material,
+							material,
+						],
 						uid: "c",
-						lineUid: "c",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
+						...baseLine,
+						input: [
+							material,
+						],
 						uid: "other",
-						lineUid: "other",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -89,26 +78,20 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 		revision: "second-owner",
 		item: {
 			...base,
-			lines: [
-				{
-					...baseLine,
-					uid: "b|c",
-					input: [
-						material,
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...baseLine,
+						input: [
+							material,
+						],
 						uid: "b|c",
-						lineUid: "b|c",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -137,7 +120,6 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				...firstOwner,
 				item: {
 					...base,
-					lines: [],
 				},
 			},
 			materialFn("a:first", firstOwner.id, "c"),
@@ -152,7 +134,6 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 			{
 				id: "active",
 				ownerItemId: firstOwner.id,
-				lineUid: "c",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "c",

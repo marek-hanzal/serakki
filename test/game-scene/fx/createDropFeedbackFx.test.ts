@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { Mesh, MeshBasicNodeMaterial } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import { createDropFeedbackFx } from "~/game-scene/fx/createDropFeedbackFx";
@@ -41,13 +42,31 @@ describe("Board drop feedback retirement", () => {
 		tweens[0]?.onUpdateFn(0.5);
 		Effect.runSync(feedback.clearFx);
 		expect(stop).toHaveBeenCalledOnce();
-		expect(feedback.container.children.every((child) => child.alpha === 0)).toBe(true);
+		expect(
+			feedback.container.children.every(
+				(child) =>
+					child instanceof Mesh &&
+					child.material instanceof MeshBasicNodeMaterial &&
+					child.material.opacity === 0 &&
+					!child.visible,
+			),
+		).toBe(true);
 		Effect.runSync(feedback.renderFx(marker));
 		tweens[1]?.onUpdateFn(0.75);
-		const nextFrame = feedback.container.children.map((child) => child.alpha);
+		const nextFrame = feedback.container.children.map((child) =>
+			child instanceof Mesh && child.material instanceof MeshBasicNodeMaterial
+				? child.material.opacity
+				: undefined,
+		);
 		tweens[0]?.onUpdateFn(1);
 		tweens[0]?.onCompleteFn?.();
-		expect(feedback.container.children.map((child) => child.alpha)).toEqual(nextFrame);
+		expect(
+			feedback.container.children.map((child) =>
+				child instanceof Mesh && child.material instanceof MeshBasicNodeMaterial
+					? child.material.opacity
+					: undefined,
+			),
+		).toEqual(nextFrame);
 		expect(nextFrame).toContain(0.75);
 		Effect.runSync(feedback.closeFx);
 	});

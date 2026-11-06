@@ -1,3 +1,4 @@
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
@@ -15,15 +16,15 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { match, P } from "ts-pattern";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { ResolvedOutcomeRoll } from "~/outcome/type/ResolvedOutcomeRoll";
-import { selectRollSetFx } from "./selectRollSetFx";
+import { selectOutcomeSetFx } from "./selectOutcomeSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
@@ -39,7 +40,7 @@ export namespace resolveOutcomeTableFx {
 		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly outcome: OutcomeTableSchema.Type;
+		readonly outcome: OutcomePlanSchema.Type;
 		readonly selection?: LineSelection;
 	}
 	export interface Result {
@@ -66,23 +67,45 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 		});
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
-		const selected = yield* selectRollSetFx({
-			definitions,
-			set: outcome,
-			subjectItemId: ownerItemId,
-			origin,
-			contextRuntime,
-			subject,
-		});
+		const selected = yield* match(outcome)
+			.with(
+				{
+					type: "roll-set",
+				},
+				({ sets }) =>
+					selectOutcomeSetFx({
+						definitions,
+						set: sets,
+						subjectItemId: ownerItemId,
+						origin,
+						contextRuntime,
+						subject,
+					}),
+			)
+			.with(
+				{
+					available: P.string,
+				},
+				(block) =>
+					evaluateConditionGateFx({
+						explain: false,
+						definitions,
+						origin,
+						conditionUid: block.available,
+						runtime,
+						subjectItemId: ownerItemId,
+						contextRuntime,
+						subject,
+					}).pipe(Effect.map(({ active }) => (active ? block : undefined))),
+			)
+			.otherwise((block) => Effect.succeed(block));
 		if (selected === undefined)
 			return {
 				roll: [],
 			} satisfies resolveOutcomeTableFx.Result;
-		const rolls: ResolvedOutcomeRoll[] = [];
-		for (const roll of selected.roll) {
-			const selectedOutcomes = yield* rollFx({
-				roll,
-			});
+		const resolveGroupFx = Effect.fnUntraced(function* (
+			selectedOutcomes: readonly OutcomeSchema.Type[],
+		) {
 			const results = yield* Effect.forEach(
 				selectedOutcomes,
 				(
@@ -167,12 +190,15 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 										return yield* new OutcomeContextError({
 											reason: "missing-self",
 										});
+
 									if (
+										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											conditionUid: outcome.available,
+
 											runtime,
 											subjectItemId: ownerItemId,
 
@@ -250,11 +276,13 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							(outcome) =>
 								Effect.gen(function* () {
 									if (
+										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											conditionUid: outcome.available,
+
 											runtime,
 											subjectItemId: ownerItemId,
 
@@ -309,11 +337,13 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							(outcome) =>
 								Effect.gen(function* () {
 									if (
+										outcome.available !== undefined &&
 										!(yield* evaluateConditionGateFx({
+											explain: false,
 											definitions,
 											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
+											conditionUid: outcome.available,
+
 											runtime,
 											subjectItemId: ownerItemId,
 
@@ -336,12 +366,26 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 						)
 						.exhaustive(),
 			);
-			rolls.push({
+			return {
 				origin,
 				placementOrigin,
 				spaceExecution,
 				outcome: results.filter((result) => result !== undefined),
+			} satisfies ResolvedOutcomeRoll;
+		});
+		if (selected.type === "sequence")
+			return {
+				roll: [
+					yield* resolveGroupFx(selected.outcome),
+				],
+			} satisfies resolveOutcomeTableFx.Result;
+
+		const rolls: ResolvedOutcomeRoll[] = [];
+		for (const roll of selected.roll) {
+			const outcomes = yield* rollFx({
+				roll,
 			});
+			rolls.push(yield* resolveGroupFx(outcomes));
 		}
 		return {
 			roll: rolls,

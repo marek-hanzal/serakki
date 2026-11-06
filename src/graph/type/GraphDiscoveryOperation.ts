@@ -1,3 +1,4 @@
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
@@ -11,11 +12,13 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
+			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
 			readonly consumer?: "production" | "interval" | "lifetime" | "reaction" | "interaction";
 			readonly interactionUid?: string;
+			readonly interactionAvailableConditionUid?: string;
 			readonly interactionBranch?: "dragged" | "target";
 			readonly reactionTitle?: string;
 			readonly reactionConditionUid?: string;
@@ -24,14 +27,13 @@ export type GraphDiscoveryOperation = {
 			readonly trigger?: LineTriggerEnumSchema.Type | "space-lifetime";
 			readonly terminationCause?: LineUseCauseSchema.Type;
 			readonly weight?: number;
-			readonly showConditionUid?: string;
-			readonly hideConditionUid?: string;
-			readonly enableConditionUid: string;
-			readonly disableConditionUid: string;
+			readonly visibleConditionUid?: string;
+			readonly availableConditionUid?: string;
 	  }
 	| {
 			readonly kind: "interaction";
 			readonly on: InteractionSchema.Type["on"];
+			readonly availableConditionUid?: string;
 			readonly draggedLineCount: number;
 			readonly targetLineCount: number;
 			readonly ownership: "source" | "receiver";

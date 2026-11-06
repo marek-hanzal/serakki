@@ -2,7 +2,7 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { Markdown } from "~/ui/ui/Markdown";
 import { Flame, Gauge, LockKeyhole } from "lucide-react";
 import { match } from "ts-pattern";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -21,6 +21,7 @@ import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthorin
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 interface InputsControlProps {
 	readonly onChangeFn: (inputs: LineInputSchema.Type[]) => void;
@@ -29,6 +30,7 @@ interface InputsControlProps {
 
 /** Authors material requirements and exact Counter costs committed by Production. */
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
+	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
@@ -68,14 +70,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		{
 			id: "materials-consume",
 			label: "Materials — Consume",
-			description: "Spend matching material items.",
+			description: "Consume matching Item instances as ingredients.",
 			icon: <Flame className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.materials),
 		},
 		{
 			id: "materials-reserve",
 			label: "Materials — Reserve",
-			description: "Require matching items without spending them.",
+			description: "Require matching Item instances as ingredients without consuming them.",
 			icon: <LockKeyhole className="size-5" />,
 			onSelectFn: () =>
 				addInputFn({
@@ -95,13 +97,8 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								...DraftDefaults.inputs.counter,
 								target: {
 									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "",
-										},
-										distance: "any",
-									},
+									itemUid: "",
+									distance: "any",
 								},
 							}
 						: DraftDefaults.inputs.counter,
@@ -123,6 +120,17 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 			/>
 			<StudioCollectionSelector
 				dataUi="StudioInputsCollection"
+				panel={
+					panelWorkspace === undefined
+						? undefined
+						: {
+								title: "Inputs",
+								openLabel: "View inputs",
+								openAction: "open line inputs",
+								entryTitle: "Input",
+								createLabel: "Create input",
+							}
+				}
 				initialSelectedIndex={inputIndex}
 				key={inputIndex}
 				count={value.length}
@@ -195,6 +203,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							(material) => (
 								<StudioCollectionOption
 									label={label}
+									icon={material.mode === "consume" ? Flame : LockKeyhole}
 									details={
 										<span className="text-xs text-subtle">
 											×{material.quantity}
@@ -224,13 +233,13 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								return (
 									<StudioCollectionOption
 										label={label}
+										icon={Gauge}
 										details={
 											<span className="text-xs text-subtle">
 												Paid at start
 											</span>
 										}
 									>
-										<Gauge className="size-5 shrink-0 text-accent" />
 										<span className="min-w-0 truncate text-xs text-subtle">
 											{presentation.payerLabel}
 										</span>

@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -16,7 +15,7 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 		...config.spaces,
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			mask: [],
@@ -28,31 +27,32 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 	];
 	const line = createLine({
 		uid: "expiry",
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space-reset",
-								spaceUid: "empty",
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "space-reset",
+									spaceUid: "empty",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
 	});
-	config.items.forge.lines.push(line);
 	config.items.forge.lifetime = {
 		durationMs: 100,
 		lines: [
 			{
-				lineUid: line.uid,
+				...line,
 				weight: 1,
 			},
 		],

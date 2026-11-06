@@ -181,7 +181,6 @@ it("keeps sibling-only group edits inside the Item draft and discards them witho
 		...fixture.item,
 		uid: "sibling",
 		title: "Sibling",
-		lines: [],
 	};
 	await fixture.publishFn({
 		...fixture.project,

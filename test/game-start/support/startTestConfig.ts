@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -6,7 +6,7 @@ const simpleItem = ({ id }: { id: string }) => {
 	return {
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		progress: "default",
 		title: id,
@@ -15,7 +15,6 @@ const simpleItem = ({ id }: { id: string }) => {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
 	} as const;
 };
 
@@ -43,7 +42,7 @@ export const startTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:start",
 		title: "Start",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},

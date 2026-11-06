@@ -2,10 +2,7 @@ import {
 	secondReplacementBinding,
 	targetOutcomeBindingFn,
 } from "./PositionedItemInteraction.test/fixture";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -15,6 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	locationFn,
@@ -90,16 +88,9 @@ it.each([
 			Effect.gen(function* () {
 				if (mode === "unmatched") yield* spawnFx("blocker", "blocker", 1);
 				yield* spawnFx("nearby", "target", 2);
-				const drop = dropFn();
-				if (mode === "unpositioned") {
-					const { position: _, ...ordinary } = drop;
-					yield* applyFx([
-						ordinary,
-					]);
-				} else
-					yield* applyFx([
-						drop,
-					]);
+				yield* applyFx([
+					mode === "unpositioned" ? untargetedDropFn() : dropFn(),
+				]);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
@@ -128,71 +119,59 @@ it("never interactions a newly placed identity with itself even when its selecto
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:bfa400232821d9b3c8606357:dragged",
+					uid: "interaction-line:bfa400232821d9b3c8606357:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "interaction-line:bfa400232821d9b3c8606357:target",
+					uid: "interaction-line:bfa400232821d9b3c8606357:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "interaction-line:bfa400232821d9b3c8606357:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				uid: "interaction-line:bfa400232821d9b3c8606357:target",
-				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -311,7 +290,7 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 		items: {
 			...base.items,
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
 				interactions: [
 					{
@@ -322,42 +301,35 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					{
-						uid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "room-2",
+								uid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-2",
+															},
+														},
+													],
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
+											],
+										},
+									],
+								},
+								weight: 1,
 							},
 						],
 					},
@@ -375,7 +347,8 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 				{
 					...drop,
 					itemUid: "output",
-					position: {
+					target: {
+						...drop.target,
 						x: 2,
 						y: 0,
 					},
@@ -418,8 +391,7 @@ it("rolls back earlier outcomes and target replacement when interaction output c
 		targetOutcomeBindingFn(
 			tableFn([
 				{
-					...dropFn(4),
-					position: undefined,
+					...untargetedDropFn(4),
 					itemUid: "output",
 				},
 			]),
@@ -432,12 +404,7 @@ it("rolls back earlier outcomes and target replacement when interaction output c
 			const before = yield* store.read;
 			const result = yield* applyFx([
 				{
-					...dropFn(),
-					position: undefined,
-					destination: {
-						type: "space",
-						spaceUid: "home",
-					},
+					...untargetedDropFn(1, "home"),
 					itemUid: "output",
 				},
 				dropFn(),
@@ -466,7 +433,6 @@ it("does not resurrect later quantity identities destroyed by a nested Space res
 					type: "space-reset",
 					spaceUid: "empty",
 					targetSpaceUid: "remote",
-					...constantOutcomeConditions,
 				},
 			]),
 		),

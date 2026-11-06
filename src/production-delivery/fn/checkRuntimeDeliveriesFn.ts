@@ -7,7 +7,8 @@ import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { RuntimeValidationItems } from "~/game-runtime/type/RuntimeValidationItems";
+import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
@@ -18,6 +19,7 @@ import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorF
 export namespace checkRuntimeDeliveriesFn {
 	export interface Props {
 		readonly runtime: RuntimeSchema.Type;
+		readonly itemIndex?: RuntimeValidationItems;
 	}
 }
 
@@ -38,22 +40,25 @@ const readInputSlotKeyFn = (
 	]);
 
 /** Reports invalid targets and claims beyond one slot's exact required quantity. */
-export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.Props) => {
+export const checkRuntimeDeliveriesFn = ({
+	runtime,
+	itemIndex,
+}: checkRuntimeDeliveriesFn.Props) => {
+	const population =
+		itemIndex?.runtime === runtime ? itemIndex : indexRuntimeValidationItemsFn(runtime);
+	if (population.outboundDeliveries.length === 0) return [];
 	const issues: DeliveryTargetIssueSchema.Type[] = [];
-	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
 	const claimsBySlot = new Map<string, ValidClaims>();
 
-	for (const item of runtime.items) {
-		// Invalid duplicate IDs retain the same first-owner resolution as Array.find.
-		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+	for (const item of population.inputs) {
 		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
 		const key = readInputSlotKeyFn(item.location);
 		// Every stored root occupies capacity, including a separately diagnosed selector mismatch.
 		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
 	}
 
-	for (const item of runtime.items) {
+	for (const item of population.outboundDeliveries) {
 		const delivery = narrowDeliveryRuntimeItemFn(item);
 		if (Option.isNone(delivery)) continue;
 		const current = delivery.value;
@@ -70,7 +75,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			type: RuntimeCheckIssueEnumSchema.enum.DeliveryTarget,
 		});
 
-		const owner = itemsById.get(target.ownerItemId);
+		const owner = population.byId?.get(target.ownerItemId);
 		if (owner === undefined) {
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerMissing));
 			continue;

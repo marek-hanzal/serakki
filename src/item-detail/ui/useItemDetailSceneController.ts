@@ -15,16 +15,12 @@ import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMa
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
 export namespace useItemDetailSceneController {
-	export interface DetachedJob extends GameViewSchema.DetachedJob {
-		readonly line: LineSchema.Type;
-	}
 	export type ReactionCandidate = GameViewSchema.Reaction["candidates"][number] & {
 		readonly line: LineSchema.Type & {
 			readonly lineUid: string;
 			readonly weight: number;
 		};
-		readonly enableTitle: string;
-		readonly disableTitle: string;
+		readonly availableTitle?: string;
 	};
 	export type Reaction = Omit<GameViewSchema.Reaction, "candidates"> & {
 		readonly title: string;
@@ -48,7 +44,6 @@ export namespace useItemDetailSceneController {
 				type: "production";
 			}
 		>[];
-		readonly detachedJobs: readonly DetachedJob[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
@@ -84,17 +79,16 @@ const readLineFx = (
 	>
 > =>
 	Effect.sync(() => {
-		const line = item.lines.find(({ uid }) => uid === projected.lineUid);
 		const production = item.production?.lines.find(
 			({ uid }) => uid === projected.productionUid,
 		);
-		if (line === undefined || production === undefined)
+		if (production === undefined)
 			throw new Error("Detail projection references an unavailable Production definition.");
 		return {
-			...line,
 			...production,
+			default: item.production?.defaultLineUid === production.uid,
 			uid: projected.executionUid,
-			lineUid: projected.lineUid,
+			lineUid: production.uid,
 			sourceUid: production.uid,
 			type: "production",
 			trigger: "manual",
@@ -152,15 +146,6 @@ export const useItemDetailSceneController = ({
 				title: item.counters?.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid,
 			})),
 			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
-			detachedJobs: projection.detachedJobs.map((job) => {
-				const line = item.lines.find(({ uid }) => uid === job.lineUid);
-				if (line === undefined)
-					throw new Error("Detail job references an unavailable Line definition.");
-				return {
-					...job,
-					line,
-				};
-			}),
 			reactions: projection.reactions.map((reaction) => {
 				const authored = item.reactions?.find(({ uid }) => uid === reaction.uid);
 				if (authored === undefined)
@@ -174,28 +159,28 @@ export const useItemDetailSceneController = ({
 						item.conditions.find(({ uid }) => uid === authored.conditionUid)?.title ??
 						authored.conditionUid,
 					candidates: reaction.candidates.map((candidate) => {
-						const line = item.lines.find(({ uid }) => uid === candidate.lineUid);
 						const reference = authored.lines.find(
-							({ lineUid }) => lineUid === candidate.lineUid,
+							({ uid }) => uid === candidate.lineUid,
 						);
-						if (line === undefined || reference === undefined)
+						if (reference === undefined)
 							throw new Error(
 								"Detail Reaction references an unavailable Line definition.",
 							);
 						return {
 							...candidate,
 							line: {
-								...line,
+								...reference,
 								uid: candidate.executionUid,
-								lineUid: line.uid,
+								lineUid: reference.uid,
 								weight: reference.weight,
+								available: reference.available,
 							},
-							enableTitle:
-								item.conditions.find(({ uid }) => uid === line.enable)?.title ??
-								line.enable,
-							disableTitle:
-								item.conditions.find(({ uid }) => uid === line.disable)?.title ??
-								line.disable,
+							availableTitle:
+								reference.available === undefined
+									? undefined
+									: (item.conditions.find(
+											({ uid }) => uid === reference.available,
+										)?.title ?? reference.available),
 						};
 					}),
 				};

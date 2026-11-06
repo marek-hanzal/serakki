@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -29,20 +29,23 @@ it.each([
 			items: {
 				...config.items,
 				producer: {
-					...constantConditions,
+					...timeConditions,
 					...owner,
-					lines: [
-						{
-							...owner.lines[0],
+					production: {
+						...owner.production!,
+						lines: owner.production!.lines.map((production) => ({
+							...production,
+							...owner.production!.lines[0],
 							input: [
 								{
-									...owner.lines[0].input[0],
+									...owner.production!.lines[0].input[0],
 									mode,
 									quantity: 2,
 								},
 							],
-						},
-					],
+							uid: production.uid,
+						})),
+					},
 				},
 			},
 		});

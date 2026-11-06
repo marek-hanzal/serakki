@@ -9,6 +9,13 @@ import { item, keyboard, mountController, pointer } from "./MainDragController.t
 it("refreshes stationary hover from live action readiness and retires it with interaction ownership", () => {
 	const mounted = mountController();
 	mounted.actorEvents.emit("pointerenter", pointer(10, 20));
+	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			kind: "slot",
+			x: 1,
+			y: 0,
+		}),
+	);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			type: ItemHoverEvent,
@@ -146,8 +153,10 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	mounted.setItem(direct);
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+	const hoverCallsBeforeDrag = mounted.hoverFeedback.mock.calls.length;
 	mounted.stage.emit("globalpointermove", pointer(30, 20));
 	mounted.flushFrame();
+	expect(mounted.hoverFeedback).toHaveBeenCalledTimes(hoverCallsBeforeDrag);
 	expect(
 		mounted.dispatchCanvasEvent.mock.calls.slice(-2).map(([event]) => [
 			event.type,
@@ -215,6 +224,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		}),
 	);
 	Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
+	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(null);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			type: ItemHoverEvent,
@@ -223,6 +233,13 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	);
 	Effect.runSync(mounted.controller.setInteractionBlockedFx(false));
 	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			kind: "slot",
+			x: 1,
+			y: 0,
+		}),
+	);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			type: ItemHoverEvent,
@@ -230,6 +247,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		}),
 	);
 	mounted.actorEvents.emit("pointerleave", pointer(10, 20));
+	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(null);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			type: ItemHoverEvent,

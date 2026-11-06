@@ -50,6 +50,7 @@ export namespace useFormController {
 		readonly onInvalidSectionFn: (
 			section: SectionId,
 			path: ReadonlyArray<PropertyKey>,
+			conditionUid?: string,
 		) => void | Promise<void>;
 		readonly onSavedFn?: (item: ItemSchema.Type) => void | Promise<void>;
 	}
@@ -63,10 +64,6 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	groupMembershipChanges: {},
 	counters: item.counters ?? [],
 	reactions: item.reactions ?? [],
-	lines: item.lines.map((line) => ({
-		...line,
-		description: line.description ?? "",
-	})),
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
 	interactions:
@@ -369,6 +366,7 @@ export const useFormController = ({
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Submission must belong to the current draft and a live Item. User-triggered submission also needs action admission.
 				(notify && !canActFn()) ||
 				currentFormRef.current !== form ||
 				missingRef.current ||
@@ -403,10 +401,16 @@ export const useFormController = ({
 			const issue = readStudioFormIssuesFn({
 				errors: form.state.errorMap.onDynamic,
 			})[0];
+			// biome-ignore lint/plugin/review-if-heavy-block: Only a current submission that reached validation can expose its first mapped issue. The earlier guards handle ownership and settlement.
 			if (issue === undefined) return false;
 
 			const section = readSectionForPathFn(issue.path, values);
-			await onInvalidSectionFn(section, issue.path);
+			const invalidConditionUid =
+				issue.path[0] === "conditions" && typeof issue.path[1] === "number"
+					? values.conditions[issue.path[1]]?.uid
+					: undefined;
+			if (invalidConditionUid === undefined) await onInvalidSectionFn(section, issue.path);
+			else await onInvalidSectionFn(section, issue.path, invalidConditionUid);
 			if (!isValidationCurrentFn()) return false;
 			const root = rootRef.current;
 			if (root === null || root.dataset.uiItemSection !== section) return false;

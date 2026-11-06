@@ -10,10 +10,7 @@ import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { boardLocation, multiSpaceTestConfig } from "~test/space/support/multiSpaceTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -31,20 +28,15 @@ const config = GameConfigSchema.parse({
 		...multiSpaceTestConfig.items,
 		worker: {
 			...multiSpaceTestConfig.items.worker,
-			lines: [
-				{
-					uid: "line:worker:run",
-					title: "Work",
-					...constantLineConditions,
-					input: [],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						...multiSpaceTestConfig.items.worker.production?.lines[0],
-						runtimeMs: 100_000,
+						runtimeMs: {
+							base: 100_000,
+						},
 					},
 				],
 			},
@@ -60,10 +52,12 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "line:worker:run",
+							uid: "line:worker:run",
+							title: "Work",
+							input: [],
 							weight: 1,
 						},
 					],
@@ -73,21 +67,24 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "energy",
 					title: "Energy",
-					min: 0,
-					max: 10,
-					initial: 10,
-					influences: [
-						{
-							uid: "cap",
-							title: "Cap",
-							conditionUid: "condition:always",
-							modifier: {
-								type: "counter-adjustment",
-								bound: "max",
-								adjust: -5,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 10,
+						influences: [
+							{
+								uid: "cap",
+								title: "Cap",
+								conditionUid: "condition:daytime",
+								modifier: {
+									type: "adjustment",
+									adjust: -5,
+								},
 							},
-						},
-					],
+						],
+					},
+					initial: 10,
 				},
 			],
 		},
@@ -97,15 +94,8 @@ const config = GameConfigSchema.parse({
 			? space
 			: {
 					...space,
-					...constantConditions,
-					lines: [
-						{
-							uid: "space:noop",
-							title: "Watch",
-							...constantLineConditions,
-							input: [],
-						},
-					],
+					...timeConditions,
+
 					interval: {
 						intervalMs: 100,
 						lines: [],
@@ -118,10 +108,12 @@ const config = GameConfigSchema.parse({
 						{
 							uid: "watch",
 							title: "Watch",
-							conditionUid: "condition:always",
+							conditionUid: "condition:daytime",
 							lines: [
 								{
-									lineUid: "space:noop",
+									uid: "space:noop",
+									title: "Watch",
+									input: [],
 									weight: 1,
 								},
 							],

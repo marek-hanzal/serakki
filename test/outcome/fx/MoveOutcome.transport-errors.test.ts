@@ -1,8 +1,7 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
 import { expect, it } from "vitest";
@@ -16,6 +15,7 @@ import { DropDestinationUnavailableError } from "~/outcome/error/DropDestination
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -30,24 +30,30 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const incomingLine = config.items.portal.lines.find(
-		(line) => line.uid === config.items.portal.interactions![0].dragged?.[0].lineUid,
-	);
+	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0];
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
-	incomingLine.outcome[0].roll.push(
-		...tableFn([
-			{
-				subject: "item" as const,
-				type: "item",
-				itemUid: "reward",
-				quantity: {
-					min: 2,
-					max: 2,
-				},
-				placement: "drop",
-				...constantOutcomeConditions,
-			},
-		])[0].roll,
+	const transport = OutcomeRollsSchema.parse({
+		type: "roll",
+		roll: readOutcomeRollsFn(readOutcomeSetsFn(incomingLine.outcome)[0]),
+	});
+	incomingLine.outcome = transport;
+	transport.roll.push(
+		...readOutcomeRollsFn(
+			readOutcomeSetsFn(
+				tableFn([
+					{
+						subject: "item" as const,
+						type: "item",
+						itemUid: "reward",
+						quantity: {
+							min: 2,
+							max: 2,
+						},
+						placement: "drop",
+					},
+				]),
+			)[0],
+		),
 	);
 	config.items.blocker = {
 		...config.items.reward,
@@ -56,25 +62,20 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			durationMs: 300,
 			lines: [
 				{
-					lineUid: "blocker-expiry",
+					...LineSchema.parse({
+						uid: "blocker-expiry",
+						title: "Expire",
+						input: [],
+						outcome: tableFn([
+							{
+								type: "remove",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			LineSchema.parse({
-				...constantLineConditions,
-				uid: "blocker-expiry",
-				title: "Expire",
-				input: [],
-				outcome: tableFn([
-					{
-						type: "remove",
-						...constantOutcomeConditions,
-					},
-				]),
-			}),
-		],
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

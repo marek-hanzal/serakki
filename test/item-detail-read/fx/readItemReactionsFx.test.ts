@@ -12,6 +12,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 it("projects Reaction world inputs and saved activation independently of Production buffers without dispatching a read", () => {
 	const base = createJobTestConfig();
 	const forge = base.items.forge;
+	const recipe = forge.production!.lines[0];
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -30,32 +31,33 @@ it("projects Reaction world inputs and saved activation independently of Product
 					{
 						uid: "react",
 						title: "React",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "line:forge:run",
+								uid: "line:forge:reaction",
+								title: recipe.title,
+								description: recipe.description,
+								input: recipe.input.map((input) =>
+									input.type === "materials" && input.mode === "consume"
+										? {
+												...input,
+												query: {
+													...input.query,
+													selector: {
+														type: "group",
+														group: "Supply",
+													},
+												},
+											}
+										: input,
+								),
+								outcome: recipe.outcome,
+								available: recipe.available,
 								weight: 1,
 							},
 						],
 					},
 				],
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: line.input.map((input) =>
-						input.type === "materials" && input.mode === "consume"
-							? {
-									...input,
-									query: {
-										...input.query,
-										selector: {
-											type: "group",
-											group: "Supply",
-										},
-									},
-								}
-							: input,
-					),
-				})),
 			},
 		},
 	});

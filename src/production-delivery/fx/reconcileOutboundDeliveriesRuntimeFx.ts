@@ -44,21 +44,27 @@ const countStoredSlotRootsFn = (
 
 const readReconciliationLookupsFn = (
 	runtime: RuntimeSchema.Type,
-	population?: RuntimeItemIndexFx.Population,
+	referencedItemIds: ReadonlySet<IdSchema.Type>,
+	population?: RuntimeItemIndexFx.DeliveryPopulation,
+	jobExecutions?: ReadonlyMap<IdSchema.Type, ReadonlySet<IdSchema.Type>>,
 ) => {
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
 	const closedExecutionUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
-	let duplicateItemIds = population?.hasDuplicateIds ?? false;
+	let aliasedReferences = population?.hasDuplicateIds ?? false;
 	const length = population === undefined ? runtime.items.length : population.held.length;
 	// Input capacity is current value data: Input -> Reserved keeps held topology.
 	for (let index = 0; index < length; index += 1) {
 		const item = runtime.items[population === undefined ? index : population.held[index]];
-		if (population === undefined) {
-			if (itemsById.has(item.id)) duplicateItemIds = true;
+		if (population === undefined && referencedItemIds.has(item.id)) {
+			if (itemsById.has(item.id)) aliasedReferences = true;
 			else itemsById.set(item.id, item);
 		}
-		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
+		if (
+			item.location.scope !== LocationScopeEnumSchema.enum.Input ||
+			!referencedItemIds.has(item.location.ownerItemId)
+		)
+			continue;
 		const key = JSON.stringify([
 			item.location.ownerItemId,
 			item.location.executionUid,
@@ -66,17 +72,19 @@ const readReconciliationLookupsFn = (
 		]);
 		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
 	}
-	for (const job of runtime.jobs) {
-		const lines =
-			closedExecutionUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
-		lines.add(job.executionUid);
-		closedExecutionUidsByOwnerItemId.set(job.ownerItemId, lines);
-	}
+	if (jobExecutions === undefined)
+		for (const job of runtime.jobs) {
+			if (!referencedItemIds.has(job.ownerItemId)) continue;
+			const lines =
+				closedExecutionUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
+			lines.add(job.executionUid);
+			closedExecutionUidsByOwnerItemId.set(job.ownerItemId, lines);
+		}
 	return {
 		itemsById,
 		storedQuantityBySlot,
-		closedExecutionUidsByOwnerItemId,
-		duplicateItemIds,
+		closedExecutionUidsByOwnerItemId: jobExecutions ?? closedExecutionUidsByOwnerItemId,
+		aliasedReferences,
 	};
 };
 
@@ -88,13 +96,14 @@ const readReconciliationLookupsFn = (
  * becomes a canonical return using the target owner's current board position as the persisted
  * return origin.
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reconciliation claims capacity in runtime order, then either batches unaliased returns or applies each aliased return before the next claim.
 export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* ({
 	returnFromByOwnerItemId,
 	returnExecutionUidsByOwnerItemId,
 	runtime,
 }: reconcileOutboundDeliveriesRuntimeFx.Props) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
-	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
+	const population = runtimeItemIndex?.peekDeliveryPopulationFn(runtime.items);
 	const outbound = population === undefined ? runtime.items.filter(isOutboundDeliveryFn) : [];
 	if (population !== undefined) {
 		for (const ordinal of population.deliveries) {
@@ -103,11 +112,29 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 		}
 	}
 	if (outbound.length === 0) return runtime;
-	// One delivery keeps ordinary reads; repeated work shares only this call's structural facts.
+	// Only target owners are read and outbound identities rewritten. Prepare facts
+	// for those IDs on either topology path, checking every occurrence for aliases
+	// and physical Input capacity. One delivery keeps its ordinary reads.
+	const referencedItemIds =
+		outbound.length > 1
+			? new Set(
+					outbound.flatMap((item) => [
+						item.id,
+						item.location.target.ownerItemId,
+					]),
+				)
+			: undefined;
 	const lookups =
-		outbound.length > 1 ? readReconciliationLookupsFn(runtime, population) : undefined;
-	// With unique IDs, returns change no Board owners, Input roots or Jobs in these lookups.
-	const indexed = lookups !== undefined && !lookups.duplicateItemIds ? lookups : undefined;
+		referencedItemIds !== undefined
+			? readReconciliationLookupsFn(
+					runtime,
+					referencedItemIds,
+					population,
+					runtimeItemIndex?.readJobExecutionsFn(runtime.jobs, referencedItemIds),
+				)
+			: undefined;
+	// Unaliased read/write IDs keep Board owners, Input roots and Jobs stable across returns.
+	const indexed = lookups !== undefined && !lookups.aliasedReferences ? lookups : undefined;
 	const remainingTargetBySlot = new Map<string, number>();
 	let nextRuntime = runtime;
 	const returningByItemId = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
@@ -196,6 +223,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 				},
 			},
 		});
+		// biome-ignore lint/plugin/review-if-heavy-block: Phase, slot capacity and return placement are ordered checks. Only unaliased replacements can be deferred into a batch.
 		if (indexed !== undefined) {
 			returningByItemId.set(revised.id, revised);
 			continue;
@@ -210,7 +238,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 
 	if (returningByItemId.size === 0) return nextRuntime;
 	const items = nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item);
-	// Only the unique-ID indexed path fills returningByItemId; duplicate fallback may change topology.
+	// Unaliased delivery IDs cannot rewrite another scope; unrelated duplicates keep their topology.
 	runtimeItemIndex?.shareTopologyFn(nextRuntime.items, items);
 	return {
 		...nextRuntime,

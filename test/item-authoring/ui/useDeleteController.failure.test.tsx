@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { deleteStudioItemFx } from "~/item-authoring/fx/deleteStudioItemFx";
 import { mountFn, pathFn, projectFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 
@@ -28,7 +28,7 @@ const failure = new ProjectRepositoryError({
 });
 const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Publication defect")));
 
-it("keeps a local RuleSet-blocked preview mounted without admitting Safe or Force deletion", async () => {
+it("keeps a local Rule-blocked preview mounted without admitting Safe or Force deletion", async () => {
 	fixture = await mountFn();
 	const project = projectFn();
 	const stone = project.config.itemById.get("stone");
@@ -46,25 +46,17 @@ it("keeps a local RuleSet-blocked preview mounted without admitting Safe or Forc
 							{
 								uid: "condition:water-present",
 								title: "Water present",
-								ruleSets: [
-									RuleSetSchema.parse({
-										uid: "water-present",
-										title: "Water present",
-										rules: [
-											{
-												type: "range",
-												min: 1,
-												query: {
-													selector: {
-														type: "item",
-														itemUid: "water",
-													},
-													distance: "any",
-												},
-											},
-										],
-									}),
-								],
+								root: RuleSchema.parse({
+									type: "range",
+									min: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "any",
+									},
+								}),
 							},
 						],
 					}),

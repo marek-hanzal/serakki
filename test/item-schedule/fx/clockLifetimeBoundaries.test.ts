@@ -9,10 +9,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { tickClockFx } from "./clockSchedule.test/fixture";
@@ -41,7 +38,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 600,
@@ -145,58 +142,35 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
-					lines: [
-						createLine({
-							uid: "buffer",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "residue",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-						}),
-						createLine({
-							uid: "remove",
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
-						}),
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
+								...createLine({
+									uid: "buffer",
+									input: [
+										{
+											type: "materials",
+											query: {
+												distance: "far",
+												selector: {
+													type: "item",
+													itemUid: "residue",
+												},
+											},
+											quantity: 1,
+											mode: "consume",
+										},
+									],
+								}),
 								uid: "buffer",
-								lineUid: "buffer",
-								runtimeMs: 0,
-								default: false,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
@@ -204,7 +178,28 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "remove",
+								...createLine({
+									uid: "remove",
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
 								weight: 1,
 							},
 						],
@@ -286,53 +281,43 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				owner: {
-					...constantConditions,
+					...timeConditions,
 					...owner,
-					lines: [
-						{
-							...createLine({
-								uid: "first",
-							}),
-						},
-						{
-							...owner.lines[0],
-							input: owner.lines[0].input.map((input) => ({
-								...input,
-							})),
-						},
-					],
 					production: {
 						maxQueueSize: 2,
 						lines: [
 							{
+								...createLine({
+									uid: "first",
+								}),
 								uid: "first",
-								lineUid: "first",
-								runtimeMs: 100,
-								default: false,
+								runtimeMs: {
+									base: 100,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 							{
-								uid: owner.lines[0].uid,
-								lineUid: owner.lines[0].uid,
-								runtimeMs: 0,
-								default: false,
+								...owner.production!.lines[0],
+								input: owner.production!.lines[0].input.map((input) => ({
+									...input,
+								})),
+								uid: owner.production!.lines[0].uid,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "expiry:temporary",
+								...base.items.temporary.lifetime!.lines[0],
 								weight: 1,
 							},
 						],

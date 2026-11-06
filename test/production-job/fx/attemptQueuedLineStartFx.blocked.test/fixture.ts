@@ -1,9 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -29,23 +26,23 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 	};
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:fixture:0:enable",
 				title: "enable gate",
-				ruleSets: [
-					{
-						uid: "ruleset:fixture:fixture:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								...existsWhen("permit"),
-								not: false,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:fixture:fixture:0:enable",
+					title: "enable gate",
+					children: [
+						{
+							...existsWhen("permit"),
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;
@@ -54,7 +51,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		...base,
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -62,64 +59,51 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 
 				...localLogic,
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "result",
 
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "blocked",
-						title: "Blocked",
-						description: "Blocked work",
-						input: [
-							material,
-						],
-						enable:
-							blocker === "rule"
-								? "condition:fixture:fixture:0:enable"
-								: constantLineConditions.enable,
-					},
-					{
-						...constantLineConditions,
-						uid: "ready",
-						title: "Ready",
-						description: "Ready work",
-						input: [],
-					},
-				],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "blocked",
-							lineUid: "blocked",
-							runtimeMs: 1_000,
-							default: false,
+							title: "Blocked",
+							description: "Blocked work",
+							input: [
+								material,
+							],
+							available:
+								blocker === "rule"
+									? "condition:fixture:fixture:0:enable"
+									: "condition:daytime",
+							runtimeMs: {
+								base: 1_000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "ready",
-							lineUid: "ready",
-							runtimeMs: 1_000,
-							default: false,
+							title: "Ready",
+							description: "Ready work",
+							input: [],
+							runtimeMs: {
+								base: 1_000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

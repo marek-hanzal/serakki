@@ -86,7 +86,7 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			lines.push("", `${label}:`);
 			for (const job of jobs) {
 				lines.push(
-					`- ${job.jobId} · line ${job.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
+					`- ${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
 				);
 			}
 		};

@@ -1,11 +1,15 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 export namespace readSpaceExecutionContextIssuesFn {
-	export interface Props {
+	export interface Props extends readSpaceLineEntriesFn.Owner {
 		readonly conditions: readonly ConditionSchema.Type[];
-		readonly lines: readonly LineSchema.Type[];
 	}
 	export interface Issue {
 		readonly path: Array<string | number>;
@@ -31,41 +35,37 @@ export const readSpaceExecutionContextIssuesFn = (
 		});
 	};
 	for (const [conditionIndex, condition] of definition.conditions.entries())
-		for (const [setIndex, set] of condition.ruleSets.entries())
-			for (const [ruleIndex, rule] of set.rules.entries()) {
-				const issue = match(rule)
-					.with(
-						{
-							type: "in-space",
+		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
+			const issue = match(rule)
+				.with(
+					{
+						type: "in-space",
+					},
+					() =>
+						"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
+				)
+				.with(
+					{
+						type: "counter",
+						target: {
+							type: "self",
 						},
-						() =>
-							"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
-					)
-					.with(
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-						},
-						() => "Space Conditions have no Self Item; Self Counters are unavailable.",
-					)
-					.otherwise(() => undefined);
-				if (issue !== undefined)
-					addFn(
-						[
-							"conditions",
-							conditionIndex,
-							"ruleSets",
-							setIndex,
-							"rules",
-							ruleIndex,
-						],
-						issue,
-						"unsupported-rule",
-					);
-			}
-	for (const [lineIndex, line] of definition.lines.entries()) {
+					},
+					() => "Space Conditions have no Self Item; Self Counters are unavailable.",
+				)
+				.otherwise(() => undefined);
+			if (issue !== undefined)
+				addFn(
+					[
+						"conditions",
+						conditionIndex,
+						...nodePath,
+					],
+					issue,
+					"unsupported-rule",
+				);
+		}
+	for (const { line, path } of readSpaceLineEntriesFn(definition)) {
 		for (const [inputIndex, input] of line.input.entries())
 			if (
 				match(input)
@@ -82,8 +82,7 @@ export const readSpaceExecutionContextIssuesFn = (
 			)
 				addFn(
 					[
-						"lines",
-						lineIndex,
+						...path,
 						"input",
 						inputIndex,
 						"target",
@@ -91,8 +90,8 @@ export const readSpaceExecutionContextIssuesFn = (
 					"Space inputs require a query Counter target; Space has no Self Item.",
 					"unsupported-input",
 				);
-		for (const [setIndex, set] of (line.outcome ?? []).entries())
-			for (const [rollIndex, roll] of set.roll.entries())
+		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
+			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					const unsupported = match(outcome)
 						.with(
@@ -133,12 +132,10 @@ export const readSpaceExecutionContextIssuesFn = (
 					if (unsupported)
 						addFn(
 							[
-								"lines",
-								lineIndex,
+								...path,
 								"outcome",
-								setIndex,
-								"roll",
-								rollIndex,
+								...readOutcomeSetSourceFn(line.outcome, setIndex),
+								...readOutcomeRollSourceFn(set, rollIndex),
 								"outcome",
 								outcomeIndex,
 							],

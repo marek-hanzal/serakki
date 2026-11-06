@@ -1,4 +1,5 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect, Exit, Scope } from "effect";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
@@ -23,7 +24,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 	const scope = yield* Scope.make();
 	return yield* Effect.gen(function* () {
 		const resourceSession = yield* (yield* ProjectResourceUrls).openSessionFx;
-		const sessionId = crypto.randomUUID();
+		const sessionId = yield* yield* RuntimeIdentityFx;
 		const diagnostics = yield* installGameDiagnosticsFx({
 			projectId: project.projectId,
 			projectRevision: project.revision,
@@ -93,7 +94,8 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 				return resourceSession.readUrlFn({
 					projectId: project.projectId,
 					resourceUid,
-					version: resource.version,
+					version: resource.pack?.version ?? resource.version,
+					body: resource.pack === undefined ? undefined : "pack",
 				});
 			},
 		} satisfies StudioBoardGame;

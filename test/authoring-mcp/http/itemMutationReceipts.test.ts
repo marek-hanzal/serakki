@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
@@ -12,11 +9,12 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("chains every Item/Line write using only committed receipts and canonical generated identities", async () => {
+it("chains Item writes using only committed receipts and canonical generated identities", async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
@@ -34,7 +32,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const line = {
-		...readLineAuthoringFn(config.items.forge.lines[0]!),
+		...readLineAuthoringFn(config.items.forge.production!.lines[0]),
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
@@ -43,12 +41,12 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		});
 		expect(response.isError, name).not.toBe(true);
 		const receipt = ItemMutationReceiptSchema.parse(response.structuredContent);
-		const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-		expect(receipt.revision, name).toBe(saved?.revision);
+		expect(receipt.token, name).not.toBe(input.token);
 		return receipt;
 	};
 	let receipt = await callFn("create_item", {
-		...constantConditions,
+		token: await readMcpProjectTokenFn(client),
+		...timeConditions,
 		title: "Receipt fixture",
 		ui: "simple-production",
 		trigger: "default-production",
@@ -56,37 +54,37 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			maxQueueSize: 1,
 			lines: [
 				{
-					...constantProductionConditions,
+					...line,
 					uid: "receipt:production",
-					lineUid: "receipt:first-line",
-					default: true,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "simple",
 				},
 			],
 		},
-		lines: [
-			{
-				...line,
-				uid: "receipt:first-line",
-			},
-		],
 	});
 	const itemUid = receipt.itemUids[0]!;
 	const firstLineUid = receipt.lineUids?.[0];
-	expect(firstLineUid).toBe("receipt:first-line");
+	expect(firstLineUid).toBe("receipt:production");
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
+	const createdProduction = created?.config.itemById.get(itemUid)?.production;
+	if (createdProduction === undefined) throw new Error("Missing created Production.");
+	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.uid).toBe(firstLineUid);
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 
 	receipt = await callFn("edit_item", {
-		revision: receipt.revision,
+		token: receipt.token,
 		itemUid,
 		patch: {
 			title: "Edited",
 			ui: "reaction",
+			production: {
+				...createdProduction,
+				defaultLineUid: firstLineUid,
+			},
 		},
 	});
 	expect(receipt.itemUids).toEqual([
@@ -96,10 +94,15 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
 			itemUid,
-		)?.ui,
-	).toBe("reaction");
+		),
+	).toMatchObject({
+		ui: "reaction",
+		production: {
+			defaultLineUid: firstLineUid,
+		},
+	});
 	receipt = await callFn("edit_items", {
-		revision: receipt.revision,
+		token: receipt.token,
 		items: [
 			{
 				itemUid,
@@ -127,99 +130,10 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			itemUid,
 		)?.ui,
 	).toBe("simple-production");
-	receipt = await callFn("create_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		line,
-	});
-	const newLineUid = receipt.lineUids?.[0];
-	if (newLineUid === undefined) throw new Error("Missing generated Line UID.");
-	expect(newLineUid).not.toBe(firstLineUid);
-	expect(receipt.lineUids).toEqual([
-		newLineUid,
-	]);
-	const withDefault = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(withDefault?.config.itemById.get(itemUid)?.production?.lines).toMatchObject([
-		{
-			uid: "receipt:production",
-			lineUid: firstLineUid,
-			default: true,
-		},
-	]);
-
-	receipt = await callFn("replace_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		lineUid: newLineUid,
-		line: {
-			...line,
-			title: "Replacement",
-		},
-	});
-	expect(receipt.lineUids).toEqual([
-		newLineUid,
-	]);
-	expect(
-		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById
-			.get(itemUid)
-			?.lines.find(({ uid }) => uid === newLineUid)?.title,
-	).toBe("Replacement");
-	receipt = await callFn("edit_item_lines", {
-		revision: receipt.revision,
-		operations: [
-			{
-				operation: "replace",
-				itemUid,
-				lineUid: firstLineUid,
-				line: {
-					...line,
-				},
-			},
-			{
-				operation: "create",
-				itemUid,
-				line: {
-					...line,
-				},
-			},
-		],
-	});
-	expect(receipt.itemUids).toEqual([
-		itemUid,
-	]);
-	expect(receipt.lineUids?.[0]).toBe(firstLineUid);
-	const batchLineUid = receipt.lineUids?.[1];
-	if (batchLineUid === undefined) throw new Error("Missing batch-created Line UID.");
-	receipt = await callFn(
-		"item_line_order",
-		{
-			revision: receipt.revision,
-			itemUid,
-			lineUids: [
-				batchLineUid,
-				newLineUid,
-				firstLineUid,
-			],
-		},
-		false,
-	);
-	expect(receipt.lineUids).toEqual([
-		batchLineUid,
-		newLineUid,
-		firstLineUid,
-	]);
-	receipt = await callFn("delete_item_line", {
-		revision: receipt.revision,
-		itemUid,
-		lineUid: batchLineUid,
-	});
-	expect(receipt.lineUids).toEqual([
-		batchLineUid,
-	]);
 	receipt = await callFn(
 		"rename_item",
 		{
-			revision: receipt.revision,
+			token: receipt.token,
 			itemUid,
 			title: "Renamed",
 		},
@@ -232,7 +146,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	receipt = await callFn(
 		"delete_item",
 		{
-			revision: receipt.revision,
+			token: receipt.token,
 			itemUid,
 			force: false,
 		},
@@ -241,18 +155,18 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	expect(receipt.itemUids).toEqual([
 		itemUid,
 	]);
-	expect(receipt.revision).toBeGreaterThan(beforeDelete.revision);
+	expect(receipt.token).not.toBe(beforeDelete.token);
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.has(
 			itemUid,
 		),
 	).toBe(false);
-	expect(notifyFn).toHaveBeenCalledTimes(10);
+	expect(notifyFn).toHaveBeenCalledTimes(5);
 
 	const stale = await client.callTool({
 		name: "edit_item",
 		arguments: jsonToolInputFn({
-			revision: beforeDelete.revision,
+			token: beforeDelete.token,
 			itemUid: "water",
 			patch: {
 				title: "Must not save",
@@ -260,9 +174,9 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		}),
 	});
 	expect(stale.isError).toBe(true);
-	expect(stale.structuredContent).toBeUndefined();
-	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
-		receipt.revision,
-	);
-	expect(notifyFn).toHaveBeenCalledTimes(10);
+	expect(stale.structuredContent).toEqual({
+		code: "STALE_PROJECT_SNAPSHOT",
+	});
+	expect(await readMcpProjectTokenFn(client)).toBe(receipt.token);
+	expect(notifyFn).toHaveBeenCalledTimes(5);
 });

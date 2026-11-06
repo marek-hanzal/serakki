@@ -88,15 +88,12 @@ export const useItemLineWorkController = ({
 		projection?.target.kind === "live" &&
 		projection.target.itemId === ownerItemId &&
 		jobId !== undefined &&
-		(projection.lines.some(
+		projection.lines.some(
 			(line) =>
 				line.executionUid === executionUid &&
 				line.work.jobId === jobId &&
 				line.controls.canCancel,
-		) ||
-			projection.detachedJobs.some(
-				(job) => job.executionUid === executionUid && job.jobId === jobId && job.canCancel,
-			));
+		);
 	const line = detail?.lines.find((line) => line.executionUid === executionUid);
 	const clearQueueFn = (one: boolean) => {
 		if (!admission.active || disabled || ownerItemId === undefined) return;

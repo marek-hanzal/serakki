@@ -15,6 +15,8 @@ export interface FilesystemWrite {
 		props: {
 			readonly lock: string;
 			readonly target: string;
+			/** Keeps existing readers on their original file when publishing a replacement. */
+			readonly atomic?: true;
 		} & (
 			| {
 					readonly bytes: Uint8Array;

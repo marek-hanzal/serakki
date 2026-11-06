@@ -1,5 +1,4 @@
-import { constantProductionConditions } from "~test/condition/support/constantConditions";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -15,50 +14,45 @@ export const searchProjectFn = () => {
 	]);
 	requireConfigItem(project.config, "A").title = "Beagle Puppy";
 	requireConfigItem(project.config, "B").title = "Bio-Waste";
-	requireConfigItem(project.config, "A").lines = [
-		LineSchema.parse(
-			lineFn("a", {
-				title: "Digest Food",
-			}),
-		),
-		LineSchema.parse(
-			lineFn("b", {
-				title: "Digest",
 
-				outcome: outputFn("B"),
-			}),
-		),
-		LineSchema.parse(
-			lineFn("c", {
-				title: "Plague Exposure",
-				enable: "condition:never",
-
-				input: [
-					{
-						type: "materials",
-						query: queryFn("B"),
-						mode: "reserve",
-						quantity: 1,
-					},
-				],
-			}),
-		),
-	];
 	requireConfigItem(project.config, "A").production = {
 		maxQueueSize: 1,
 		lines: [
-			ProductionSchema.parse({
-				...constantProductionConditions,
+			ProductionLineSchema.parse({
+				...LineSchema.parse(
+					lineFn("b", {
+						title: "Digest",
+
+						outcome: outputFn("B"),
+					}),
+				),
 				uid: "production:b",
-				lineUid: "b",
-				runtimeMs: 2000,
-				show: "condition:never",
+				available: "condition:daytime",
+				runtimeMs: {
+					base: 2000,
+				},
+				visible: "condition:nighttime",
 			}),
-			ProductionSchema.parse({
-				...constantProductionConditions,
+			ProductionLineSchema.parse({
+				...LineSchema.parse(
+					lineFn("c", {
+						title: "Plague Exposure",
+
+						input: [
+							{
+								type: "materials",
+								query: queryFn("B"),
+								mode: "reserve",
+								quantity: 1,
+							},
+						],
+					}),
+				),
 				uid: "production:c",
-				lineUid: "c",
-				runtimeMs: 3000,
+				available: "condition:nighttime",
+				runtimeMs: {
+					base: 3000,
+				},
 			}),
 		],
 	};
@@ -67,7 +61,9 @@ export const searchProjectFn = () => {
 		intervalMs: 1000,
 		lines: [
 			{
-				lineUid: "a",
+				...lineFn("a", {
+					title: "Digest Food",
+				}),
 				weight: 15,
 			},
 		],

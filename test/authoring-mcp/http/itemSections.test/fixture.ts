@@ -1,26 +1,37 @@
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
-import { createMcpHarness, connectMcpClient, jsonToolInputFn } from "../support/createMcpHarness";
+import {
+	createMcpHarness,
+	connectMcpClient,
+	jsonToolInputFn,
+	readMcpProjectTokenFn,
+} from "../support/createMcpHarness";
 import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
 export const counter = CounterSchema.parse({
 	uid: "energy",
 	title: "Energy",
 	initial: 5,
-	min: 0,
-	max: 10,
+	min: {
+		base: 0,
+	},
+	max: {
+		base: 10,
+	},
 });
-export const ruleSet = RuleSetSchema.parse({
+export const ruleSet = ConditionSchema.shape.root.parse({
+	type: "group" as const,
+	operator: "and" as const,
 	uid: "ready",
 	title: "Ready",
-	rules: [
+	children: [
 		{
-			type: "constant",
-			value: true,
+			type: "time",
+			min: 600,
+			max: 900,
 			not: false,
 		},
 	],
@@ -28,20 +39,21 @@ export const ruleSet = RuleSetSchema.parse({
 export const condition = ConditionSchema.parse({
 	uid: "ready",
 	title: "Ready",
-	ruleSets: [
-		{
-			uid: "ready",
-			title: "Ready",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					not: false,
-				},
-			],
-			not: false,
-		},
-	],
+	root: {
+		type: "group" as const,
+		operator: "and" as const,
+		uid: "ready",
+		title: "Ready",
+		children: [
+			{
+				type: "time",
+				min: 600,
+				max: 900,
+				not: false,
+			},
+		],
+		not: false,
+	},
 });
 
 export const textFn = (result: { content: unknown }) => {
@@ -58,6 +70,8 @@ export const setupFn = async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
+	const production = config.items.forge.production!;
+	production.defaultLineUid = production.lines[0].uid;
 	config.items.forge.counters = [
 		counter,
 		{
@@ -73,19 +87,17 @@ export const setupFn = async () => {
 		},
 	];
 
-	config.items.water.conditions.push(condition);
-	config.items.forge.lines.push({
-		uid: "pulse",
-		title: "Pulse",
-		input: [],
-		enable: "condition:always",
-		disable: "condition:never",
-	});
+	config.items.water.conditions = [
+		...config.items.water.conditions,
+		condition,
+	];
 	config.items.forge.interval = {
 		intervalMs: 1000,
 		lines: [
 			{
-				lineUid: "pulse",
+				uid: "pulse:interval",
+				title: "Pulse",
+				input: [],
 				weight: 7,
 			},
 		],
@@ -103,16 +115,13 @@ export const setupFn = async () => {
 	ownership.setProjectContextFn(before.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const callFn = (
-		operations: readonly unknown[],
-		revision = before.revision,
-		itemUid = "forge",
-	) =>
+	const beforeToken = await readMcpProjectTokenFn(client);
+	const callFn = (operations: readonly unknown[], token = beforeToken, itemUid = "forge") =>
 		client.callTool({
 			name: "edit_item_sections",
 			arguments: jsonToolInputFn({
 				itemUid,
-				revision,
+				token,
 				operations,
 			}),
 		});
@@ -123,6 +132,7 @@ export const setupFn = async () => {
 	};
 	return {
 		before,
+		beforeToken,
 		client,
 		repository,
 		notifyFn,

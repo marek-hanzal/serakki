@@ -31,10 +31,7 @@ export const applicationHostMiddleware = createMiddleware().server(
 			const { cloudHost } = host;
 			const cloud = await cloudHost.runPromiseFn(CloudBackend);
 			const origin = request.headers.get("origin");
-			if (
-				(origin !== null && origin !== cloud.origin) ||
-				(request.method === "POST" && origin === null)
-			)
+			if (origin === null ? request.method === "POST" : origin !== cloud.origin)
 				throw new Response("Request origin is not allowed.", {
 					status: 403,
 				});

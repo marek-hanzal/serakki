@@ -94,6 +94,7 @@ export const usePurchaseWelcomeController = ({
 				frame = requestAnimationFrame(() => {
 					const bounds = element.getBoundingClientRect();
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Intersection delivery can outlive the owner or the visible control. Recheck both and avoid starting another request while one is pending.
 						!active ||
 						!owner.lifetime.active ||
 						auth.isRevokedFn() ||

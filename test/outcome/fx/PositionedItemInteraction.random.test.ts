@@ -1,6 +1,8 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -10,6 +12,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -26,86 +29,75 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					selector: replaceRule.rule.selector,
 					dragged: [
 						{
-							lineUid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
+							uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: readOutcomeSetsFn(
+									tableFn([
+										{
+											...untargetedDropFn(),
+											itemUid: "blocker",
+										},
+										{
+											type: "move",
+										},
+									]),
+								).map((set) => ({
+									type: "roll",
+									weight: 1,
+									roll: [
+										...readOutcomeRollsFn(set),
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								})),
+							}),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: OutcomeTableSchema.parse(
-							tableFn([
-								{
-									...dropFn(),
-									position: undefined,
-									itemUid: "blocker",
-								},
-								{
-									type: "move",
-									...constantOutcomeConditions,
-								},
-							]).map((set) => ({
-								...set,
-								roll: [
-									...set.roll,
+							uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed" as const,
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							})),
-						),
-					},
-					{
-						uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
+							weight: 1,
+						},
+					],
+				},
 			},
 			draggedOutcomeBindingFn(
-				OutcomeTableSchema.parse(
-					[
+				OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: [
 						{
 							type: "space",
 							spaceUid: "room-7",
@@ -119,22 +111,21 @@ it("replays nested Move interaction randomness against two fresh participants ac
 							spaceUid: "room-9",
 						},
 					].map((space) => ({
+						type: "roll",
 						weight: 1,
-						...constantOutcomeConditions,
 						roll: [
 							{
-								type: "guaranteed",
+								chance: 1,
 								outcome: [
 									{
 										type: "space",
 										space,
-										...constantOutcomeConditions,
 									},
 								],
 							},
 						],
 					})),
-				),
+				}),
 				{
 					type: "item",
 					itemUid: "blocker",
@@ -155,14 +146,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 			},
 		},
 	];
-	const lineUids = new Set(
-		[
-			...(initial.dragged ?? []),
-			...(initial.receiver ?? []),
-		].map(({ lineUid }) => lineUid),
-	);
-	config.items.target.lines = config.items.source.lines.filter(({ uid }) => lineUids.has(uid));
-	config.items.source.lines = config.items.source.lines.filter(({ uid }) => !lineUids.has(uid));
 	config.items.source.interactions = [
 		nested,
 		...remaining,
@@ -192,10 +175,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 				const spaces: string[] = [];
 				const rejection = yield* applyFx([
 					dropFn(),
-					{
-						...dropFn(3),
-						position: undefined,
-					},
+					untargetedDropFn(3),
 				]).pipe(
 					Effect.provideService(InteractionRuntimeFx, {
 						applyFx: (props) =>

@@ -23,6 +23,7 @@ describe("scoped Studio MCP ownership", () => {
 		let finalized = false;
 		const blockingRepository: OwnedStudioProjectRepository = {
 			...repository,
+			writeProjectSnapshotFx: () => Effect.die("Unexpected native publication write."),
 			readProjectSnapshotFx: () =>
 				Effect.sync(announceReadFn).pipe(
 					Effect.andThen(Effect.never),

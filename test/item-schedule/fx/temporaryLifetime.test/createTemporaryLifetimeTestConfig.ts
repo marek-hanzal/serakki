@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -20,32 +16,33 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-const guaranteedOutput = ({ itemId }: { itemId: string }) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
-	...constantLineConditions,
 	uid,
 	title: "Expiry",
 	description: "Expiry",
@@ -80,7 +77,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 		meta: {
 			id: "game:temporary-lifetime",
 			title: "Temporary lifetime test",
-			board: {
+			defaultSpaceSize: {
 				width: 4,
 				height: 1,
 			},
@@ -94,81 +91,70 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		items: {
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "blocker",
 				}),
-				lines: [],
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "result",
 				}),
-				lines: [],
 			},
 			temporaryPlain: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "temporaryPlain",
 				}),
-				lines: [],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [],
 				},
 			},
 			temporaryOutput: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "temporaryOutput",
 				}),
-				lines: [
-					expiryLineFn(
-						"expiry:temporaryOutput",
-						guaranteedOutput({
-							itemId: "result",
-						}),
-					),
-				],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [
 						{
-							lineUid: "expiry:temporaryOutput",
+							...expiryLineFn(
+								"expiry:temporaryOutput",
+								guaranteedOutput({
+									itemId: "result",
+								}),
+							),
 							weight: 1,
 						},
 					],
 				},
 			},
 			producer: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "producer",
 				}),
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:producer:temporary",
-						title: "Temporary",
-						description: "Produces one temporary item.",
-						input: [],
-						outcome: guaranteedOutput({
-							itemId: "temporaryPlain",
-						}),
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:producer:temporary",
-							lineUid: "line:producer:temporary",
-							runtimeMs: 200,
-							default: false,
+							title: "Temporary",
+							description: "Produces one temporary item.",
+							input: [],
+							outcome: guaranteedOutput({
+								itemId: "temporaryPlain",
+							}),
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

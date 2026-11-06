@@ -1,51 +1,39 @@
 import { z } from "zod";
-import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
-/** One authored timed use of a Line. The definition and each use have separate identities. */
+/** Production gives an Item a shared queue and owns its timed Lines. */
 export const ProductionSchema = z
-	.object({
-		uid: IdSchema.describe(
-			"The immutable UID of this Production, distinct from its referenced Line.",
+	.strictObject({
+		maxQueueSize: PositiveIntegerSchema.default(1).describe(
+			"Maximum accepted active and queued work for this Item.",
 		),
-		lineUid: IdSchema.describe("The exact Line definition used by this Production."),
-		artwork: IdSchema.optional().describe("Optional Artwork shown for this Production."),
-		runtimeMs: TimeSchema.describe(
-			"Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+		defaultLineUid: IdSchema.optional().describe(
+			"UID of the authored default Production Line. It must identify a Line in this Production. Omission leaves the authored selection unset. A player selection may override the authored default at runtime.",
 		),
-		default: z
-			.boolean()
-			.default(false)
-			.describe(
-				"The owner's authored Default Production, used by engine consumers as well as player controls.",
-			),
-		ui: z
-			.enum([
-				"default",
-				"simple",
-			])
-			.default("default")
-			.describe(
-				"Default shows the input panel; Simple hides it while retaining the same execution requirements.",
-			),
-		show: IdSchema.describe("The Condition required to show this Production."),
-		hide: IdSchema.describe("The Condition that hides this Production when it passes."),
-		influences: z
-			.array(InfluenceSchema)
-			.refine((values) => new Set(values.map(({ uid }) => uid)).size === values.length, {
-				message: "Influence UIDs must be unique within this Production.",
-			})
-			.meta({
-				uniqueItems: true,
-			})
-			.optional()
-			.describe("Ordered inline duration Influences evaluated when this Production starts."),
+		lines: z
+			.array(ProductionLineSchema)
+			.default([])
+			.describe("Timed Production Lines that use this capability’s queue."),
 	})
-	.strict()
+	.refine(
+		({ defaultLineUid, lines }) =>
+			defaultLineUid === undefined || lines.some(({ uid }) => uid === defaultLineUid),
+		{
+			path: [
+				"defaultLineUid",
+			],
+			message: "Default Line UID must identify a Line in this Production.",
+		},
+	)
 	.meta({
 		id: "ProductionSchema",
-		description: "One timed, optionally Default use of an Item's Line definition.",
+		"x-serakki-canonical-validation": [
+			"default-line-owned-by-production",
+		],
+		description:
+			"An Item capability that owns the queue, timed Production Lines and an optional authored default.",
 	});
 export type ProductionSchema = typeof ProductionSchema;
 export namespace ProductionSchema {

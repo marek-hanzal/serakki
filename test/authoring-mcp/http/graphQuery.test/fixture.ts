@@ -11,6 +11,26 @@ export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }):
 export const createGraphDiscoveryFixtureFn = async () => {
 	const harness = await createMcpHarness();
 	const base = createJobTestConfig();
+	const feedLine = {
+		...base.items.forge!.production!.lines[0],
+		uid: "line:puppy:feed",
+		title: "Feed Puppy",
+		description: "PRIVATE_LINE_DOCUMENT",
+		input: [
+			{
+				type: "materials",
+				mode: "consume",
+				quantity: 1,
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "fawn",
+					},
+				},
+			},
+		],
+	};
 	const config = GameConfigSchema.parse({
 		...base,
 		meta: {
@@ -33,13 +53,56 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
+								uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:target",
+								uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "paired",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
@@ -53,128 +116,46 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						{
-							...base.items.forge!.lines[0],
-							uid: "line:puppy:feed",
-							title: "Feed Puppy",
-							description: "PRIVATE_LINE_DOCUMENT",
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									quantity: 1,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "fawn",
+								uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+														},
+													],
+												},
+											],
 										},
-									},
+									],
 								},
-							],
-						},
-					],
-					{
-						uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "paired",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},
 				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...feedLine,
 							uid: "line:puppy:feed",
-							lineUid: "line:puppy:feed",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -193,71 +174,59 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
+								uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:target",
+								uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "paired",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					{
-						uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "paired",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},

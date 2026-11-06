@@ -11,7 +11,11 @@ export interface PackTranslationLookup {
 		field: "title" | "description",
 		source: string,
 	) => string;
-	readonly translateHintFn: (ownerItemUid: string, ruleSetUid: string, source: string) => string;
+	readonly translateHintFn: (
+		ownerItemUid: string,
+		conditionUid: string,
+		source: string,
+	) => string;
 	readonly translateCounterFn: (
 		ownerItemUid: string,
 		counterUid: string,

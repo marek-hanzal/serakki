@@ -1,5 +1,5 @@
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -33,9 +33,10 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 				cause,
 			}),
 	});
-	const heroUid = createId();
-	const atmosphereUid = createId();
-	const spaceUid = createId();
+	const identityFx = yield* RuntimeIdentityFx;
+	const heroUid = yield* identityFx;
+	const atmosphereUid = yield* identityFx;
+	const spaceUid = yield* identityFx;
 	const config = GameConfigSchema.parse({
 		cursors: {},
 		materials: [],
@@ -49,7 +50,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		meta: {
 			id: projectId,
 			title,
-			board: {
+			defaultSpaceSize: {
 				width: 15,
 				height: 9,
 			},

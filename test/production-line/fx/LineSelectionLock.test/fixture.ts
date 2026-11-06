@@ -7,10 +7,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -27,7 +24,6 @@ export const locationFn = (x = 0) => ({
 export const lockFn = (unlock = "permit"): OutcomeSchema.Type => ({
 	type: "lock",
 	unlock,
-	...constantOutcomeConditions,
 });
 export const count: OutcomeSchema.Type = {
 	type: "counter",
@@ -35,9 +31,7 @@ export const count: OutcomeSchema.Type = {
 		type: "self",
 	},
 	counterUid: "count",
-	operation: "add",
-	amount: 1,
-	...constantOutcomeConditions,
+	delta: 1,
 };
 export const spawnFn = (itemUid: string, quantity = 1): OutcomeSchema.Type => ({
 	type: "item",
@@ -48,20 +42,11 @@ export const spawnFn = (itemUid: string, quantity = 1): OutcomeSchema.Type => ({
 		max: quantity,
 	},
 	placement: "random",
-	...constantOutcomeConditions,
 });
-export const tableFn = (outcomes: readonly OutcomeSchema.Type[]) => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: outcomes,
-			},
-		],
-	},
-];
+export const tableFn = (outcome: readonly OutcomeSchema.Type[]) => ({
+	type: "sequence",
+	outcome,
+});
 export const lineFn = (
 	uid: string,
 	outcomes: readonly OutcomeSchema.Type[] = [
@@ -72,7 +57,6 @@ export const lineFn = (
 	LineSchema.parse({
 		uid,
 		title: uid,
-		...constantLineConditions,
 		input: [],
 		outcome: tableFn(outcomes),
 	});
@@ -104,13 +88,15 @@ export const configFn = ({
 			},
 			dragged: [
 				{
-					lineUid: "a",
+					...lineFn("interaction:a", a),
+					available: "unblocked",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "b",
+					...lineFn("interaction:b", b),
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -126,31 +112,42 @@ export const configFn = ({
 			{
 				uid: "blocked",
 				itemUid: "blocker",
+				not: false,
 			},
-		].map(({ uid, itemUid }) => ({
+			{
+				uid: "unblocked",
+				itemUid: "blocker",
+				not: true,
+			},
+			{
+				uid: "not-permitted",
+				itemUid: "output",
+				not: true,
+			},
+		].map(({ uid, itemUid, not = false }) => ({
 			uid,
 			title: uid,
-			ruleSets: [
-				{
-					uid: `group:${uid}`,
-					title: uid,
-					not: false,
-					rules: [
-						{
-							type: "range" as const,
-							min: 1,
-							not: false,
-							query: {
-								selector: {
-									type: "item" as const,
-									itemUid,
-								},
-								distance: "far" as const,
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: `group:${uid}`,
+				title: uid,
+				not: false,
+				children: [
+					{
+						type: "range" as const,
+						min: 1,
+						not,
+						query: {
+							selector: {
+								type: "item" as const,
+								itemUid,
 							},
+							distance: "far" as const,
 						},
-					],
-				},
-			],
+					},
+				],
+			},
 		})),
 	];
 	config.items.source = {
@@ -161,29 +158,26 @@ export const configFn = ({
 				uid: "count",
 				title: "Count",
 				initial: 0,
-				min: 0,
-				max: 100,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 100,
+				},
 			},
 		],
-		lines: [
-			{
-				...lineFn("a", a),
-				disable: "blocked",
-			},
-			{
-				...lineFn("b", b),
-				enable: "blocked",
-			},
-		],
+
 		interval: {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "a",
+					...lineFn("a", a),
+					available: "unblocked",
 					weight: 1,
 				},
 				{
-					lineUid: "b",
+					...lineFn("b", b),
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -192,11 +186,13 @@ export const configFn = ({
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "a",
+					...lineFn("lifetime:a", a),
+					available: "unblocked",
 					weight: 1,
 				},
 				{
-					lineUid: "b",
+					...lineFn("lifetime:b", b),
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -207,14 +203,16 @@ export const configFn = ({
 		].map((uid) => ({
 			uid,
 			title: uid,
-			conditionUid: "condition:never",
+			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					lineUid: "a",
+					...lineFn(uid === "r1" ? "reaction:a" : "reaction:r2:a", a),
+					available: "unblocked",
 					weight: 1,
 				},
 				{
-					lineUid: "b",
+					...lineFn(uid === "r1" ? "reaction:b" : "reaction:r2:b", b),
+					available: "blocked",
 					weight: 1,
 				},
 			],
@@ -227,8 +225,12 @@ export const configFn = ({
 				uid: "count",
 				title: "Count",
 				initial: 0,
-				min: 0,
-				max: 100,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 100,
+				},
 			},
 		],
 	};

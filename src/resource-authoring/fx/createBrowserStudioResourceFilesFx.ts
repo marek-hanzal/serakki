@@ -1,5 +1,5 @@
 import { optimizeImportedVisualsFx } from "./optimizeImportedVisualsFx";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { prepareVisualResourceFx } from "~/game-config-resource/fx/prepareVisualResourceFx";
 import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
@@ -27,7 +27,12 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 			"readProjectFx" | "upsertResourceSourcesFx" | "optimizeResourceFx"
 		>,
 	) {
-		const prepareFx = (file: File, uid: string, type: ResourceTypeSchema.Type, title: string) =>
+		const prepareFx = (
+			file: File,
+			uid: string,
+			type: Exclude<ResourceTypeSchema.Type, "material">,
+			title: string,
+		) =>
 			Effect.gen(function* () {
 				const input = yield* Effect.tryPromise(() => file.arrayBuffer());
 				const source = new Uint8Array(input);
@@ -80,7 +85,14 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 					const resources = yield* Effect.forEach(
 						props.files,
 						(file) =>
-							prepareFx(file, createId(), type, readResourceImportTitleFn(file.name)),
+							Effect.gen(function* () {
+								return yield* prepareFx(
+									file,
+									yield* yield* RuntimeIdentityFx,
+									type,
+									readResourceImportTitleFn(file.name),
+								);
+							}),
 						{
 							concurrency: type === "artwork" || type === "image" ? 2 : 1,
 						},

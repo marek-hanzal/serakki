@@ -17,18 +17,11 @@ export const producer = {
 				...owner.item.production!.lines,
 				{
 					...owner.item.production!.lines[0],
+					...owner.item.production!.lines[0]!,
 					uid: otherLineUid,
-					lineUid: otherLineUid,
 				},
 			],
 		},
-		lines: [
-			...owner.item.lines,
-			{
-				...owner.item.lines[0],
-				uid: otherLineUid,
-			},
-		],
 	},
 } satisfies RuntimeItemSchema.Type;
 
@@ -74,7 +67,6 @@ export const storedFn = (id: string, expired = false) =>
 export const jobFn = (ownerItemId: string, lineUid: string): JobSchema.Type => ({
 	id: `job:${ownerItemId}:${lineUid}`,
 	ownerItemId,
-	lineUid,
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: lineUid,

@@ -1,31 +1,22 @@
 # Rules and Conditions
 
-**Rules check facts. Outcomes make changes.** A Condition connects those checks to a Line, Reaction, or other behavior.
+**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, a weighted Line, a Reaction, or other behavior.
 
 ## Build a requirement
 
-1. Open the Item’s **Logic → Conditions**, use **+**, and name the Condition.
-2. Under **Rule groups**, use **+** and name one alternative.
-3. Add Rules directly inside the group. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
-4. Add more groups when **any one complete alternative** may pass: this is **OR**.
-5. Select the Condition where you need it, then **Save** the Item.
+1. Open a field such as a Production’s **Available**, then click **Set up rules**.
+2. Choose a Rule type in the panel and set up the fact to check. One Rule is enough.
+3. Add more Rules as needed. Click **AND** or **OR** between members to set how that group combines.
+4. Use the right square to indent a row. Indent the next adjacent row to put it into the same group. Use the left square to take a row back out one level.
+5. Save the Item or Space. The field already selects the new Condition.
 
-Choose **Must not be met** to require the opposite. Use **Hint for true / Hint for false** to explain what the check found to the player.
+Conditions stay in their owning Item or Space. Editing a shared Condition updates every place that selects it.
 
-For a Space, create **Conditions** and their groups directly in its editor. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
+## Negate a rule or group
 
-## Negate a group
+Click **NOT** on a Rule to require the opposite. Click **NOT** on a group to reverse its combined result. For **Warm and dry**, this accepts **cold OR wet**. Negating the individual Rules would require both cold and wet.
 
-**This group… → Must not be met** reverses the result after all its Rules combine. For **Warm and dry**, it accepts **cold OR wet**. At least one check must fail; both may fail. An individual Rule's own negation is applied first.
-
-| Warm Rule passes | Dry Rule passes | Must be met | Must not be met |
-| --- | --- | --- | --- |
-| Yes | Yes | Yes | No |
-| Yes | No | No | Yes |
-| No | Yes | No | Yes |
-| No | No | No | Yes |
-
-Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating each Rule inside an ordinary group means `(NOT A) AND (NOT B)`, which requires both to fail. Hints still describe the observed primitive before either negation.
+Use the optional **Hint** on a Rule to explain why it blocks progress. If the Condition fails, the first applicable blocking hint follows the authored order.
 
 ## Choose the fact
 
@@ -36,7 +27,6 @@ Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating ea
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
 | **Counter Value — Self / Item** | Enough charge, health, or another value. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
-| **Fixed result** | Always or Never. |
 
 ## Choose the search area
 

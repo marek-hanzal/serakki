@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -16,63 +16,48 @@ export const configFn = (mode: "reserve" | "consume") => {
 		items: {
 			...inputRuntimeTestConfig.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				production: {
 					...workshop.production,
 					lines: [
 						{
 							...workshop.production!.lines[0],
-							default: true,
 						},
 						{
 							...workshop.production!.lines[0],
+							...workshop.production!.lines[0],
 							uid: "line:workshop:alternate",
-							lineUid: "line:workshop:alternate",
 						},
 					],
 				},
-				lines: [
-					{
-						...workshop.lines[0],
-					},
-					{
-						...workshop.lines[0],
-						uid: "line:workshop:alternate",
-					},
-				],
 			},
 			recycler: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [
-					{
-						...workshop.lines[0],
-						uid: "recycle",
-						input: [
-							{
-								type: "materials",
-								mode,
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "workshop",
-									},
-								},
-								quantity: 1,
-							},
-						],
-					},
-				],
+
 				production: {
 					...workshop.production,
 					lines: [
 						{
 							...workshop.production!.lines[0],
+							...workshop.production!.lines[0],
+							input: [
+								{
+									type: "materials",
+									mode,
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "workshop",
+										},
+									},
+									quantity: 1,
+								},
+							],
 							uid: "recycle",
-							lineUid: "recycle",
 						},
 					],
 				},

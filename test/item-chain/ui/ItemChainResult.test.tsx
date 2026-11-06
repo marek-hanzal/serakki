@@ -1,9 +1,5 @@
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -94,9 +90,9 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 				].map((uid) => [
 					uid,
 					{
-						...constantConditions,
+						...timeConditions,
 						uid,
-						lines: [],
+
 						counters: [
 							{
 								uid: "fuel",
@@ -119,7 +115,6 @@ import { ItemChainResult } from "~/item-chain/ui/ItemChainResult";
 
 it("retains parallel outcomes, alternatives and return cycles under their source and exact operation", () => {
 	const line = LineSchema.parse({
-		...constantLineConditions,
 		uid: "line",
 		title: "Recipe",
 		input: [],
@@ -141,7 +136,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			max: 2,
 		},
 		placement: "drop",
-		...constantOutcomeConditions,
 	});
 	const first: GraphEdge = {
 		id: "first",
@@ -155,6 +149,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -166,7 +161,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			setWeight: 1,
 			alternative: true,
 			rollIndex: 0,
-			rollType: "chance",
 			chance: 0,
 			outcomeIndex: 0,
 			outcome,
@@ -193,6 +187,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			1,
 			"roll",
 			0,
@@ -267,6 +262,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					"production",
 					"lines",
 					0,
+					"runtimeMs",
 					"influences",
 					0,
 				],
@@ -302,6 +298,13 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					0,
 				],
 				data: line,
+				executionSource: [
+					"items",
+					"A",
+					"production",
+					"lines",
+					0,
+				],
 				execution: {
 					...line,
 					uid: "production:recipe",
@@ -312,15 +315,14 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					runtimeMs: 1000,
 					default: false,
 					ui: "default",
-					show: constantLineConditions.enable,
-					hide: constantLineConditions.disable,
+					visible: "condition:daytime",
 					influences: [
 						{
 							uid: "warmth",
 							title: "Warmth",
-							conditionUid: constantLineConditions.enable,
+							conditionUid: "condition:daytime",
 							modifier: {
-								type: "duration-multiplier",
+								type: "multiplier",
 								multiplier: 0.5,
 							},
 						},
@@ -397,7 +399,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	).toBe("Warmth");
 });
 
-it("keeps Space Line, set and Order conditions in their exact namespace and shows world inputs", () => {
+it("keeps use, set and Order conditions in their exact Item or Space namespace and shows world inputs", () => {
 	const owners = [
 		{
 			kind: "item",
@@ -438,16 +440,16 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 		distance: "any",
 	} as const;
 	const outcome = OutcomeSchema.parse({
+		available: "condition:daytime",
 		type: "order",
 		productionUid: "production:recipe",
 		target: {
 			type: "query",
-			query,
+			itemUid: query.selector.itemUid,
+			distance: query.distance,
 		},
-		...constantOutcomeConditions,
 	});
 	const line = LineSchema.parse({
-		...constantLineConditions,
 		uid: "line",
 		title: "World recipe",
 		input: [
@@ -461,26 +463,31 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 				type: "counter",
 				target: {
 					type: "query",
-					query,
+					itemUid: query.selector.itemUid,
+					distance: query.distance,
 				},
 				counterUid: "fuel",
 				cost: 3,
 			},
 		],
-		outcome: [
-			{
-				...constantOutcomeConditions,
-				weight: 1,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							outcome,
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					available: "condition:daytime",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								outcome,
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const result: GraphResult = {
 		projectId: "project",
@@ -508,7 +515,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 					missing: false,
 					source: owner.source,
 				},
-				...constantConditions.conditions.map((condition, index) => ({
+				...timeConditions.conditions.map((condition, index) => ({
 					id: readGraphLogicIdFn({
 						kind: "condition",
 						...owner.logic,
@@ -540,6 +547,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -550,7 +558,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 						setIndex: 0,
 						setWeight: 1,
 						rollIndex: 0,
-						rollType: "guaranteed",
+						chance: 1,
 						outcomeIndex: 0,
 						outcome,
 					},
@@ -562,7 +570,37 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 				({
 					id: owner.kind,
 					kind: "line",
+					execution:
+						owner.kind === "space"
+							? {
+									ownerKind: "space",
+									uid: "space-interval-use",
+									lineUid: line.uid,
+									sourceUid: line.uid,
+									type: "interval",
+									trigger: "clock-interval",
+									weight: 1,
+									available: "condition:daytime",
+								}
+							: {
+									...line,
+									uid: "item-production-use",
+									lineUid: line.uid,
+									sourceUid: "item-production",
+									type: "production",
+									trigger: "manual",
+									runtimeMs: 1000,
+									default: false,
+									ui: "default",
+									available: "condition:daytime",
+								},
 					owner: owner.id,
+					executionSource: [
+						...owner.source,
+						owner.kind === "space" ? "interval" : "production",
+						"lines",
+						0,
+					],
 					source: [
 						...owner.source,
 						"lines",
@@ -590,7 +628,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 			set?.children[1],
 			set?.querySelector('[data-ui="StudioChainRelationship"]')?.lastElementChild,
 		];
-		const expectedIds = constantConditions.conditions.map(({ uid }) =>
+		const expectedIds = timeConditions.conditions.slice(0, 1).map(({ uid }) =>
 			readGraphLogicIdFn({
 				kind: "condition",
 				...owner.logic,
@@ -606,7 +644,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 			);
 			for (const [index, reference] of references.entries()) {
 				const link = reference.querySelector("a");
-				expect(link?.textContent).toBe(constantConditions.conditions[index].title);
+				expect(link?.textContent).toBe(timeConditions.conditions[index].title);
 				expect(link?.getAttribute("data-to")).toBe(owner.to);
 				expect(JSON.parse(link?.getAttribute("data-params") ?? "null")).toEqual({
 					projectId: "project",
@@ -614,7 +652,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 					sectionId: "conditions",
 				});
 				expect(JSON.parse(link?.getAttribute("data-search") ?? "null")).toEqual({
-					conditionUid: constantConditions.conditions[index].uid,
+					conditionUid: timeConditions.conditions[index].uid,
 				});
 			}
 		}

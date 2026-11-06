@@ -1,4 +1,3 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
@@ -29,13 +28,19 @@ export const projectAtom = StudioProjectAtom("form-validation");
 export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
 		...studioTestConfig.items.water,
-		lines: [
+		reactions: [
 			{
-				enable: constantLineConditions.enable,
-				disable: constantLineConditions.disable,
-				uid: "own-line",
-				title: "Produce",
-				input: [],
+				uid: "watch",
+				title: "Watch",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						weight: 1,
+						uid: "own-line",
+						title: "Produce",
+						input: [],
+					},
+				],
 			},
 		],
 	});

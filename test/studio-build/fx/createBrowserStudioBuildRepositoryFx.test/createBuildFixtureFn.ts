@@ -1,4 +1,5 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -10,6 +11,31 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 export const createBuildFixtureFn = () => {
+	const sourceLine = LineSchema.parse({
+		uid: "line:time",
+		title: "Set time",
+		input: [],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "time",
+									time: 60,
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	});
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		$schema: "source-only-schema.json",
@@ -28,11 +54,46 @@ export const createBuildFixtureFn = () => {
 		},
 		items: {
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...studioTestConfig.items.water,
 				music: "detail",
+				reactions: [
+					{
+						uid: "react",
+						title: "React",
+						conditionUid: "condition:daytime",
+						lines: [
+							{
+								...sourceLine,
+								weight: 1,
+							},
+						],
+					},
+				],
 			},
 		},
+		spaces: studioTestConfig.spaces.map((space, index) =>
+			index === 0
+				? {
+						...space,
+						...timeConditions,
+						reactions: [
+							{
+								uid: "react",
+								title: "React",
+								conditionUid: "condition:daytime",
+								lines: [
+									{
+										...sourceLine,
+										uid: "space-line:time",
+										weight: 1,
+									},
+								],
+							},
+						],
+					}
+				: space,
+		),
 	});
 	const project: ProjectPayloadSchema.Type = {
 		projectId: config.meta.id,

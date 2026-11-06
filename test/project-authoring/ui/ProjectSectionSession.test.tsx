@@ -613,7 +613,7 @@ describe("project section form session", () => {
 					...serializeGameConfigFn(original.config),
 					meta: {
 						...original.config.meta,
-						board: {
+						defaultSpaceSize: {
 							width: 31,
 							height: 31,
 						},
@@ -651,7 +651,7 @@ describe("project section form session", () => {
 			expectedRevision: 2,
 			config: {
 				meta: {
-					board: {
+					defaultSpaceSize: {
 						width: 31,
 						height: 31,
 					},

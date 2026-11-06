@@ -29,6 +29,7 @@ export const readCanvasPointFx = Effect.fn("readCanvasPointFx")(
 				matrix = matrix === null ? next : next.multiply(matrix);
 			}
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Only a positive axis-aligned transform can use bounding-rectangle coordinates directly.
 				matrix === null ||
 				(matrix.b === 0 && matrix.c === 0 && matrix.a > 0 && matrix.d > 0)
 			) {

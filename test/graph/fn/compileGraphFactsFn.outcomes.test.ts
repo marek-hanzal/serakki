@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -61,7 +61,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			1,
 			0,
 			7,
-			undefined,
+			1,
 		],
 		[
 			"item:A",
@@ -70,7 +70,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 			0,
 			2,
-			undefined,
+			1,
 		],
 		[
 			"item:A",
@@ -79,7 +79,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 			0,
 			1,
-			undefined,
+			1,
 		],
 	]);
 	expect(new Set(outputs.map((edge) => edge.id)).size).toBe(5);
@@ -95,9 +95,11 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	const tablePath = [
 		"items",
 		"A",
+		"production",
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 	];
 	for (const [kind, to, path] of [
@@ -110,7 +112,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			}),
 			[
 				...tablePath,
-				"enable",
+				"available",
 			],
 		],
 		[
@@ -126,7 +128,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				0,
 				"outcome",
 				1,
-				"disable",
+				"available",
 			],
 		],
 		[
@@ -142,7 +144,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				0,
 				"outcome",
 				2,
-				"enable",
+				"available",
 			],
 		],
 	])
@@ -253,48 +255,57 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lines: [
-						lineFn("L", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("L", {
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											roll: [
 												{
-													type: "space",
-													space: {
-														type: "space",
-														spaceUid: "room-7",
-													},
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space-reset",
-													spaceUid: "T",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space",
-													space: {
-														type: "space",
-														spaceUid: "room-8",
-													},
-													...constantOutcomeConditions,
-												},
-												{
-													type: "space-reset",
-													spaceUid: "T",
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "space",
+															space: {
+																type: "space",
+																spaceUid: "room-7",
+															},
+														},
+														{
+															type: "space-reset",
+															spaceUid: "T",
+														},
+														{
+															type: "space",
+															space: {
+																type: "space",
+																spaceUid: "room-8",
+															},
+														},
+														{
+															type: "space-reset",
+															spaceUid: "T",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 			}),
 		),
@@ -341,28 +352,40 @@ it("retains an explicit Space target space without treating it as board-local", 
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lines: [
-						lineFn("L", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("L", {
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											roll: [
 												{
-													type: "space-reset",
-													spaceUid: "T",
-													targetSpaceUid: "room-12",
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															spaceUid: "T",
+															targetSpaceUid: "room-12",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 			}),
 		),
@@ -393,26 +416,20 @@ it("retains authored interval and termination line outcomes", () => {
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "L",
+								...lineFn("L", {
+									outcome: outputFn("B"),
+								}),
 								weight: 3,
 							},
 						],
 					},
-					lines: [
-						lineFn("L", {
-							outcome: outputFn("B"),
-						}),
-					],
 				}),
 				B: itemFn("B", {
-					lines: [
-						expiryLineFn("B-expiry", outputFn("A")),
-					],
 					lifetime: {
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "B-expiry",
+								...expiryLineFn("B-expiry", outputFn("A")),
 								weight: 1,
 							},
 						],
@@ -464,58 +481,39 @@ it("retains authored interval and termination line outcomes", () => {
 it("preserves Previous Space as a dynamic destination with separate outcome and transport provenance", () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				...[
+			production: {
+				maxQueueSize: 1,
+				lines: [
 					lineFn("return", {
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: "previous",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
-				{
-					uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: "previous",
-											enable: "condition:always",
-											disable: "condition:never",
+											chance: 1,
+											outcome: [
+												{
+													type: "space",
+													space: "previous",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-			],
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 			interactions: [
 				{
 					uid: "interaction:cff0c07d4c12c9a73c9f0c14",
@@ -525,7 +523,31 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: "previous",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -546,9 +568,11 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	expect(edges.find(({ kind }) => kind === "space-outcome")?.source).toEqual([
 		"items",
 		"A",
+		"production",
 		"lines",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,
@@ -559,9 +583,12 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	expect(edges.find(({ kind }) => kind === "item-space")?.source).toEqual([
 		"items",
 		"A",
-		"lines",
-		1,
+		"interactions",
+		0,
+		"dragged",
+		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,

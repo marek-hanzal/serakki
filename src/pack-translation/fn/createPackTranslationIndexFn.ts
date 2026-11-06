@@ -55,14 +55,15 @@ const createLocaleFn = (
 			)
 			.with(
 				{
-					type: "ruleset",
+					type: "condition",
 				},
 				(target) => {
+					const { conditionUid } = target;
 					const owner =
 						hints.get(target.ownerItemUid) ?? new Map<string, Map<string, string>>();
-					const translated = owner.get(target.ruleSetUid) ?? new Map<string, string>();
+					const translated = owner.get(conditionUid) ?? new Map<string, string>();
 					translated.set(entry.value, entry.translation);
-					owner.set(target.ruleSetUid, translated);
+					owner.set(conditionUid, translated);
 					hints.set(target.ownerItemUid, owner);
 				},
 			)
@@ -82,8 +83,8 @@ const createLocaleFn = (
 		translateGameFn: (field, source) => game[field] ?? source,
 		translateItemFn: (itemUid, field, source) => items.get(itemUid)?.[field] ?? source,
 		translateLineFn: (lineUid, field, source) => lines.get(lineUid)?.[field] ?? source,
-		translateHintFn: (ownerItemUid, ruleSetUid, source) =>
-			hints.get(ownerItemUid)?.get(ruleSetUid)?.get(source) ?? source,
+		translateHintFn: (ownerItemUid, conditionUid, source) =>
+			hints.get(ownerItemUid)?.get(conditionUid)?.get(source) ?? source,
 		translateCounterFn: (ownerItemUid, counterUid, source) =>
 			counters.get(ownerItemUid)?.get(counterUid) ?? source,
 	};

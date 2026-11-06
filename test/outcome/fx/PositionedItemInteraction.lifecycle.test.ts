@@ -1,9 +1,6 @@
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -16,6 +13,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -25,7 +23,6 @@ import {
 it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
 	const base = configFn();
 	const send = LineSchema.parse({
-		...constantLineConditions,
 		uid: "send",
 		title: "Send",
 		input: [],
@@ -34,23 +31,16 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		]),
 	});
 	const work = LineSchema.parse({
-		...constantLineConditions,
 		uid: "work",
 		title: "Work",
 		input: [],
 	});
 	const independent = LineSchema.parse({
-		...constantLineConditions,
 		...send,
 		uid: "independent",
 		outcome: tableFn([
 			{
-				...dropFn(),
-				position: undefined,
-				destination: {
-					type: "space",
-					spaceUid: "home",
-				},
+				...untargetedDropFn(1, "home"),
 				itemUid: "output",
 			},
 		]),
@@ -60,65 +50,54 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		items: {
 			...base.items,
 			source: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
-					send,
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...send,
 							uid: "send",
-							lineUid: "send",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
-				lines: [
-					work,
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...work,
 							uid: "work",
-							lineUid: "work",
-							runtimeMs: 1000,
-							default: false,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.blocker,
-				lines: [
-					independent,
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...independent,
 							uid: "independent",
-							lineUid: "independent",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -208,7 +187,7 @@ it.each([
 		items: {
 			...base.items,
 			target: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.target,
 				interactions: [
 					{
@@ -219,45 +198,38 @@ it.each([
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
+								uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination:
+																mode === "previous"
+																	? "previous"
+																	: {
+																			type: "space",
+																			spaceUid: "room-2",
+																		},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					{
-						uid: "interaction-line:3d49f4c410e4366d237b9c8e:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination:
-													mode === "previous"
-														? "previous"
-														: {
-																type: "space",
-																spaceUid: "room-2",
-															},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},

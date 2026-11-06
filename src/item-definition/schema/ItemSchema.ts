@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnumSchema";
@@ -11,16 +12,14 @@ import { z } from "zod";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
-import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
- * An Item's independent authored capabilities and reusable Line definitions.
+ * An Item's independent authored capabilities and their owned recipes.
  */
 export const ItemSchema = z
 	.object({
@@ -145,40 +144,23 @@ export const ItemSchema = z
 					"unique-item-reaction-uids",
 				],
 			}),
-		production: z
-			.object({
-				maxQueueSize: PositiveIntegerSchema.default(1).describe(
-					"Maximum accepted active and queued work for this Item.",
-				),
-				lines: z
-					.array(ProductionSchema)
-					.default([])
-					.describe("Timed uses of this Item's Line definitions."),
-			})
-			.strict()
-			.optional()
-			.describe("Optional Production capability and its shared queue capacity."),
-		/**
-		 * Definitions shared by this Item's explicit consumers.
-		 */
-		lines: z
-			.array(LineSchema)
-			.default([])
-			.describe("Standalone Line definitions; their callers own execution and timing."),
+		production: ProductionSchema.optional().describe(
+			"Optional Production capability and its shared queue capacity.",
+		),
 	})
 	.strict()
 	.superRefine((item, context) => {
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
-			for (const [groupIndex, group] of condition.ruleSets.entries()) {
+			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
+				if (group.type !== "group") continue;
 				if (groups.has(group.uid))
 					context.addIssue({
 						code: "custom",
 						path: [
 							"conditions",
 							conditionIndex,
-							"ruleSets",
-							groupIndex,
+							...path,
 							"uid",
 						],
 						message: "Rule group UIDs must be unique within this Item.",
@@ -186,15 +168,14 @@ export const ItemSchema = z
 				groups.add(group.uid);
 			}
 		for (const [index, production] of (item.production?.lines ?? []).entries()) {
-			const line = item.lines.find(({ uid }) => uid === production.lineUid);
-			if (requiresLineSelectionFn(line?.outcome))
+			if (requiresLineSelectionFn(production.outcome))
 				context.addIssue({
 					code: "custom",
 					path: [
 						"production",
 						"lines",
 						index,
-						"lineUid",
+						"outcome",
 					],
 					message:
 						"Lock requires a weighted Line pool. Production schedules a fixed Line and cannot use Lock.",
@@ -203,8 +184,7 @@ export const ItemSchema = z
 	})
 	.meta({
 		id: "ItemSchema",
-		description:
-			"An ordinary Item with standalone Lines, Production, Lifetime, Interval and Reactions.",
+		description: "An ordinary Item with Production, Lifetime, Interval and Reactions.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

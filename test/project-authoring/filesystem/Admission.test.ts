@@ -42,6 +42,7 @@ describe("filesystem Studio project admission", () => {
 		let cause = Cause.fail(failure);
 		const listFx = repository.listProjectsFx.pipe(
 			Effect.provideService(ImageProcessing, {
+				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 				processFx: () => Effect.failCause(cause),
 			}),
 		);

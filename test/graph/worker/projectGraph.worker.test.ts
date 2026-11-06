@@ -155,17 +155,27 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 						return [
 							uid,
 							itemFn(uid, {
-								lines: Array.from(
-									{
-										length: 3,
-									},
-									(_, branch) =>
-										lineFn(`${uid}-line-${branch}`, {
-											outcome: outputFn(
-												`item-${(index + branch + 1) % count}`,
-											),
-										}),
-								),
+								production: {
+									maxQueueSize: 1,
+									lines: Array.from(
+										{
+											length: 3,
+										},
+										(_, branch) =>
+											lineFn(`${uid}-line-${branch}`, {
+												outcome: outputFn(
+													`item-${(index + branch + 1) % count}`,
+												),
+											}),
+									).map((line) => ({
+										...line,
+										uid: line.uid,
+										runtimeMs: {
+											base: 0,
+										},
+										ui: "default",
+									})),
+								},
 							}),
 						];
 					},

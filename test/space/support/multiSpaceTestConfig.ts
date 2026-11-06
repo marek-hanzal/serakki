@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -20,29 +16,31 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-const guaranteedOutput = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
 	materials: [
@@ -71,7 +69,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:multi-space",
 		title: "Multi-space test",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -85,21 +83,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		log: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "log",
 			}),
-			lines: [],
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),
-			lines: [],
 		},
 		interactionSource: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "interactionSource",
 			}),
@@ -113,111 +109,92 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+							uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
-						},
-					],
-				},
-			],
-			lines: [
-				...[],
-				{
-					uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
 						},
 					],
 				},
 			],
 		},
 		interactionTarget: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "interactionTarget",
 			}),
-			lines: [],
 		},
 		worker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:worker:run",
-					title: "Run",
-					description: "Produces one log.",
-					input: [],
-					outcome: guaranteedOutput("log"),
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker:run",
-						lineUid: "line:worker:run",
-						runtimeMs: 200,
-						default: false,
+						title: "Run",
+						description: "Produces one log.",
+						input: [],
+						outcome: guaranteedOutput("log"),
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		temporary: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "temporary",
 			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "expiry:temporary",
-					title: "Expiry",
-					description: "Expiry",
-					input: [],
-					outcome: guaranteedOutput("log").map((set) => ({
-						...set,
-						roll: set.roll.map((roll) => ({
-							...roll,
-							outcome: [
-								{
-									type: "remove",
-									...constantOutcomeConditions,
-								},
-								...roll.outcome,
-							],
-						})),
-					})),
-				},
-			],
+
 			lifetime: {
 				durationMs: 600,
 				lines: [
 					{
-						lineUid: "expiry:temporary",
+						uid: "expiry:temporary",
+						title: "Expiry",
+						description: "Expiry",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: guaranteedOutput("log").sets.map((set) => ({
+								...set,
+								roll: set.roll.map((roll) => ({
+									...roll,
+									outcome: [
+										{
+											type: "remove",
+										},
+										...roll.outcome,
+									],
+								})),
+							})),
+						},
 						weight: 1,
 					},
 				],

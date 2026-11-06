@@ -14,7 +14,7 @@ const createVisual = () => {
 	const visual = createDragActor(item).currentVisual;
 	visual.textureGeneration = 4;
 	visual.textureState = "loading";
-	const destroy = vi.spyOn(visual.container, "destroy");
+	const destroy = vi.spyOn(visual.primaryOcclusion.geometry, "dispose");
 	return {
 		destroy,
 		visual,
@@ -33,7 +33,7 @@ describe("tile actor destruction", () => {
 		vi.spyOn(first, "releaseTexturesFn").mockImplementation(() => {
 			throw textureFailure;
 		});
-		vi.spyOn(first.primaryShadow, "destroy").mockImplementation(() => {
+		vi.spyOn(first.primaryOcclusion.geometry, "dispose").mockImplementation(() => {
 			throw maskFailure;
 		});
 		const result = Effect.runSyncExit(destroyTileActorFx(actor));
@@ -45,10 +45,10 @@ describe("tile actor destruction", () => {
 			expect(defects[1]?.defect).toBe(textureFailure);
 		}
 		expect(first.textureState).toBe("destroyed");
-		expect(first.container.destroyed).toBe(true);
+		expect(first.closed).toBe(true);
 		expect(pending.visual.textureState).toBe("destroyed");
 		expect(pending.destroy).toHaveBeenCalledOnce();
-		expect(actor.container.destroyed).toBe(true);
+		expect(actor.closed).toBe(true);
 		expect(actor.pendingVisual).toBeNull();
 		expect(actor.visuals.size).toBe(0);
 	});
@@ -67,7 +67,7 @@ describe("tile actor destruction", () => {
 			onReadyFn: vi.fn(),
 		});
 		const actor = createDragActor(createItem("runtime:tile", 0));
-		const destroy = vi.spyOn(actor.container, "destroy");
+		const destroy = vi.spyOn(actor.progressBar.geometry, "dispose");
 		actor.currentVisual = current.visual;
 		actor.pendingVisual = pending.visual;
 		actor.visuals.clear();
@@ -83,15 +83,9 @@ describe("tile actor destruction", () => {
 		expect(pending.visual.textureState).toBe("destroyed");
 		expect(cancelCurrent).toHaveBeenCalledOnce();
 		expect(cancelPending).toHaveBeenCalledOnce();
-		expect(current.destroy).toHaveBeenCalledExactlyOnceWith({
-			children: true,
-		});
-		expect(pending.destroy).toHaveBeenCalledExactlyOnceWith({
-			children: true,
-		});
-		expect(destroy).toHaveBeenCalledExactlyOnceWith({
-			children: true,
-		});
+		expect(current.destroy).toHaveBeenCalledOnce();
+		expect(pending.destroy).toHaveBeenCalledOnce();
+		expect(destroy).toHaveBeenCalledOnce();
 	});
 
 	it("retains a released exit actor until store teardown cancels its visual readiness", () => {
@@ -103,8 +97,6 @@ describe("tile actor destruction", () => {
 			onReadyFn: ready,
 		});
 		const actor = createDragActor(createItem("runtime:exiting", 0));
-		const actorContainer = actor.container;
-		vi.spyOn(actorContainer, "off");
 		const onPointerDown = vi.fn();
 		actor.currentVisual = visual;
 		actor.visuals.clear();
@@ -117,7 +109,7 @@ describe("tile actor destruction", () => {
 		expect(Effect.runSync(store.releaseActorFx(actor.item.id))).toBe(actor);
 		expect(store.actors.has(actor.item.id)).toBe(false);
 		expect(actor.onPointerDownFn).toBeNull();
-		expect(actorContainer.eventMode).toBe("none");
+		expect(actor.interactive).toBe(false);
 		Effect.runSync(store.closeFx);
 		Effect.runSync(
 			runVisualReadinessFx({
@@ -130,6 +122,6 @@ describe("tile actor destruction", () => {
 		expect(canceled).toHaveBeenCalledOnce();
 		expect(ready).not.toHaveBeenCalled();
 		expect(visual.textureState).toBe("destroyed");
-		expect(actor.container.destroyed).toBe(true);
+		expect(actor.closed).toBe(true);
 	});
 });

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
@@ -9,55 +9,60 @@ import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 it("preserves state-changing roles and Condition provenance without inventing Remove or Counter producers", () => {
 	const target = {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "fed",
-			},
-			distance: "close",
-		},
+		itemUid: "fed",
+		distance: "close",
 	};
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
 				wolf: itemFn("wolf", {
-					lines: [
-						lineFn("act", {
-							input: [
-								{
-									type: "counter",
-									counterUid: "energy",
-									cost: 0.25,
-									target,
-								},
-							],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									enable: "guard",
-									roll: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("act", {
+								input: [
+									{
+										type: "counter",
+										counterUid: "energy",
+										cost: 0.25,
+										target,
+									},
+								],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											available: "guard",
+											roll: [
 												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "counter",
-													counterUid: "energy",
-													operation: "subtract",
-													amount: 0.5,
-													target,
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+														{
+															type: "counter",
+															counterUid: "energy",
+															delta: -0.5,
+															target,
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				fed: itemFn("fed", {
 					counters: [
@@ -65,7 +70,9 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 							uid: "energy",
 							title: "Energy",
 							initial: 2,
-							max: 10,
+							max: {
+								base: 10,
+							},
 						},
 					],
 				}),
@@ -111,9 +118,11 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -123,8 +132,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		],
 		annotations: {
 			outcome: {
-				operation: "subtract",
-				amount: 0.5,
+				delta: -0.5,
 			},
 		},
 	});
@@ -134,9 +142,11 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
 			"roll",
 			0,
@@ -148,7 +158,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	expect(line.outputs).toEqual([]);
 	expect(
 		facts.edges.find(
-			({ kind, source }) => kind === "outcome-set-condition" && source.at(-1) === "enable",
+			({ kind, source }) => kind === "outcome-set-condition" && source.at(-1) === "available",
 		),
 	).toMatchObject({
 		to: readGraphLogicIdFn({
@@ -159,11 +169,13 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		source: [
 			"items",
 			"wolf",
+			"production",
 			"lines",
 			0,
 			"outcome",
+			"sets",
 			0,
-			"enable",
+			"available",
 		],
 	});
 });

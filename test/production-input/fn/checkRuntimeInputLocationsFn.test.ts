@@ -89,11 +89,12 @@ describe("checkRuntimeInputLocationsFn", () => {
 									title: "Build now",
 									lines: [
 										{
-											lineUid: "line:workshop:build",
+											...owner.item.production!.lines[0],
+											uid: "reaction:build-line",
 											weight: 1,
 										},
 									],
-									conditionUid: "condition:always",
+									conditionUid: "condition:daytime",
 								},
 							],
 						},
@@ -121,7 +122,7 @@ describe("checkRuntimeInputLocationsFn", () => {
 							executionUid: readItemLineUseUidFn({
 								type: "reaction",
 								uid: "reaction:build",
-								lineUid: "line:workshop:build",
+								lineUid: "reaction:build-line",
 							}),
 						},
 					},

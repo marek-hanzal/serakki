@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -29,72 +26,61 @@ const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		forge: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.forge,
 			trigger: "default-production",
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:fallback",
-					title: "Fallback",
-					input: [],
-				},
-				{
-					...constantLineConditions,
-					uid: lineUid,
-					title: "Selected",
-					input: [],
-				},
-			],
+
 			production: {
 				maxQueueSize: 4,
+				defaultLineUid: "line:fallback",
 				lines: [
 					{
 						uid: "line:fallback",
-						lineUid: "line:fallback",
-						runtimeMs: 1_000,
-						default: true,
+						title: "Fallback",
+						input: [],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: lineUid,
-						lineUid: lineUid,
-						runtimeMs: 1_000,
-						default: false,
+						title: "Selected",
+						input: [],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:fixture:defaultLineVisibility:0:hide",
+						visible: "condition:fixture:defaultLineVisibility:0:visible",
 					},
 				],
 			},
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
-					uid: "condition:fixture:defaultLineVisibility:0:hide",
-					title: "hide gate",
-					ruleSets: [
-						{
-							uid: "ruleset:fixture:defaultLineVisibility:0:hide",
-							title: "hide gate",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
+					uid: "condition:fixture:defaultLineVisibility:0:visible",
+					title: "Visibility gate",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:fixture:defaultLineVisibility:0:visible",
+						title: "Visibility gate",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									not: false,
 								},
-							],
-							not: false,
-						},
-					],
+								not: false,
+							},
+						],
+						not: true,
+					},
 				},
 			],
 		},

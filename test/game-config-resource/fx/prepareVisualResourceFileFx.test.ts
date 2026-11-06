@@ -105,6 +105,7 @@ it("preserves AVIF without decoding, another encoding pass or a temporary copy",
 			type: "image",
 		}).pipe(
 			Effect.provideService(ImageProcessing, {
+				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 				processFx: () => Effect.die("Admitted Image AVIF bytes must bypass the codec."),
 			}),
 		),
@@ -139,4 +140,38 @@ it("rejects non-square Artwork before publishing a converted target", async () =
 		),
 	).rejects.toThrow("must be square");
 	await expect(access(target)).rejects.toBeDefined();
+});
+
+it("stages the validated Artwork bytes even if the selected AVIF is overwritten during decoding", async () => {
+	const source = join(root, "input.avif");
+	const target = join(root, "prepared.avif");
+	const bytes = await createTestImage({
+		width: 2,
+		height: 2,
+	});
+	await writeFile(source, bytes);
+	const result = await Effect.runPromise(
+		prepareVisualResourceFileFx({
+			source,
+			target,
+			uid: "artwork",
+			type: "artwork",
+		}).pipe(
+			Effect.provideService(ImageProcessing, {
+				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
+				processFx: (input) =>
+					Effect.promise(async () => {
+						expect(input.bytes).toEqual(bytes);
+						const decoded = await readTestImage(input.bytes);
+						await writeFile(source, "changed during decoding");
+						return decoded;
+					}),
+			}),
+		),
+	);
+	expect(result).toEqual({
+		path: target,
+		size: bytes.byteLength,
+	});
+	expect(await readFile(result.path)).toEqual(bytes);
 });

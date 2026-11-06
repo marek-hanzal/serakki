@@ -15,11 +15,10 @@ Follow [Studio setup](../overview.md), then create four Items with distinct Artw
 
 ## Set it up
 
-1. Edit **Lever off → Logic → Lines**. Add **Pull**, leaving Inputs empty. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → Lever on**.
-2. Open **Behavior → Production**, click **Enable**, and add a binding to **Pull**. Set **Duration (seconds)** to **0.1** and select **Default**. In the **Item** section, set **Primary activation → Default Production**.
-3. Edit **Closed door → Logic → Conditions**. Create **Lever pulled**, add and name a rule group, then add an **Item exists** Rule: **Item → Lever on**, **Search area → Any**.
-4. In **Logic → Lines**, add **Open** with a Guaranteed **Replace → Open door** outcome.
-5. In **Behavior → Reactions**, add **Open when pulled**. Select Condition **Lever pulled** and add Line **Open**, Weight **1**. Save all Items.
+1. Edit **Lever off → Behavior → Production**, choose **Enable → View Production Lines → Create Production Line**, and name it **Pull**. Leave its Inputs empty. Under **Outcomes**, choose **Set up outcomes → Direct outcomes → Create outcome → Replace** and select **Item → Lever on**.
+2. On Pull, set **Duration (mm:ss)** to **0** and set **Default → Yes**. In the **Item** section, set **Primary activation → Default Production**.
+3. Edit **Closed door → Behavior → Reactions**. Create **Open when pulled**, choose **Condition → Set up rules → Item exists**. Set **Item → Lever on**, **Search area → Any**.
+4. In **Open when pulled**, choose **View lines → Create Line**. Name it **Open**, keep **Weight → 1**, and add a **Replace** under **Direct outcomes**. Select **Item → Open door**. Save all Items.
 
 ## Try it
 

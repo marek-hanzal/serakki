@@ -32,7 +32,7 @@ import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 const ProjectFormPathLabelBySegment = {
 	avatars: "About avatars",
-	board: "Board",
+	defaultSpaceSize: "Default Space size",
 	height: "Height",
 	hero: "Hero image",
 	start: "Initial layout",
@@ -137,7 +137,7 @@ export const useProjectFormController = ({
 	}, [
 		project.projectId,
 	]);
-	const baseline = useMemo(
+	const baseline = useMemo<ProjectFormSchema.Draft>(
 		() => readProjectFormValuesFn(source),
 		[
 			source,
@@ -289,6 +289,7 @@ export const useProjectFormController = ({
 		submissionAttempts,
 	});
 	const runSaveFn = useCallback(
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The Save attempt owns admission, submission and one-shot invalid-field reveal. The deferred focus must retain that same form, values, attempt and rendered section.
 		async (notify: boolean) => {
 			if (notify && !canActFn()) return false;
 			if (currentFormRef.current !== form || !dirty || form.state.isSubmitting) return false;

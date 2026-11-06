@@ -10,15 +10,10 @@ export function useNearViewportAdmission(enabled: boolean) {
 		const admitFn = () => {
 			if (document.visibilityState !== "visible") return;
 			const bounds = host.getBoundingClientRect();
-			if (
-				bounds.width > 0 &&
-				bounds.height > 0 &&
-				bounds.bottom >= -600 &&
-				bounds.top <= window.innerHeight + 600 &&
-				bounds.right > 0 &&
-				bounds.left < window.innerWidth
-			)
-				setAdmitted(true);
+			if (!(bounds.width > 0 && bounds.height > 0)) return;
+			const nearVertically = bounds.bottom >= -600 && bounds.top <= window.innerHeight + 600;
+			const overlapsHorizontally = bounds.right > 0 && bounds.left < window.innerWidth;
+			if (nearVertically && overlapsHorizontally) setAdmitted(true);
 		};
 		const observer = new IntersectionObserver(admitFn, {
 			rootMargin: "600px 0px",

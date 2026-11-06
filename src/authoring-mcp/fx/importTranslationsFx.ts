@@ -7,7 +7,7 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
-/** Source admission precedes one revision-guarded replacement or explicit partial merge. */
+/** Source admission precedes one guarded replacement or explicit partial merge. */
 export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* ({
 	input,
 	project,
@@ -29,7 +29,7 @@ export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* 
 				message: imported.issues.join("\n"),
 			}),
 		);
-	const commit = yield* commitProjectConfigFx({
+	yield* commitProjectConfigFx({
 		config: {
 			...serializeGameConfigFn(project.config),
 			translations: imported.translations,
@@ -37,12 +37,10 @@ export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* 
 		notifyProjectChangedFn,
 		project,
 		repository,
-		revision: input.revision,
 	});
 	return [
 		mode === "patch" ? "Patched translations." : "Imported translations.",
 		`Project ID: ${project.projectId}`,
-		`Revision: ${commit.revision}`,
 		`Language: ${input.document.language}`,
 		...(mode === "patch"
 			? [

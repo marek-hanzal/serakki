@@ -25,11 +25,7 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 		reference,
 		runtime,
 	}).pipe(Effect.catchTag("BoardItemReferenceConflictError", () => Effect.succeed(undefined)));
-	if (
-		owner === undefined ||
-		owner.location.scope !== "board" ||
-		owner.location.space !== runtime.currentSpace
-	)
+	if (owner === undefined || owner.location.space !== runtime.currentSpace)
 		return "stale" satisfies activateRuntimeItemFx.Result;
 	if (owner.item.trigger === "open") return "open" satisfies activateRuntimeItemFx.Result;
 	// The canonical command rechecks identity and cell under its write lock. Missing material remains

@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
@@ -7,8 +8,6 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
@@ -91,7 +90,7 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution }) => [
+			({ data, execution, interactionAvailableConditionUid }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
 				...(execution?.weight === undefined
 					? []
@@ -99,9 +98,6 @@ export const readGraphFlowEvidenceFn = (
 							`Selection weight=${execution.weight}`,
 						]),
 				...match(execution)
-					.with(undefined, () => [
-						"Standalone definition; no execution binding",
-					])
 					.with(
 						{
 							type: "reaction",
@@ -138,17 +134,30 @@ export const readGraphFlowEvidenceFn = (
 					.otherwise((execution) => [
 						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
 					]),
-				...LineConditionFields.map(
-					(field) =>
-						`${field} Condition: ${labelFn(
-							nodes,
-							readGraphLogicIdFn({
-								kind: "condition",
-								...logicOwner,
-								uid: data[field],
-							}),
-						)}`,
-				),
+				...(execution?.available === undefined
+					? []
+					: [
+							`Available Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: execution.available,
+								}),
+							)}`,
+						]),
+				...(interactionAvailableConditionUid === undefined
+					? []
+					: [
+							`Interaction Available Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: interactionAvailableConditionUid,
+								}),
+							)}`,
+						]),
 				...(execution === undefined
 					? []
 					: (execution.influences ?? []).map(
@@ -193,8 +202,8 @@ export const readGraphFlowEvidenceFn = (
 										{
 											type: "query",
 										},
-										({ query }) => [
-											query.selector.itemUid,
+										({ itemUid }) => [
+											itemUid,
 										],
 									)
 									.exhaustive();
@@ -227,7 +236,7 @@ export const readGraphFlowEvidenceFn = (
 			({ data }) => [
 				`${data.on === "apply" ? "Apply" : "Receive"}; owner branch runs first; two exact Self branches settle atomically`,
 				`${data.on === "apply" ? "Target" : "Incoming"}: ${selectorFn(data.selector, nodes)}`,
-				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the referenced Lines`,
+				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the embedded Lines`,
 			],
 		)
 		.with(
@@ -247,33 +256,59 @@ export const readGraphFlowEvidenceFn = (
 			],
 		)
 		.exhaustive();
-	const table = operation.kind === "line" ? operation.data.outcome : undefined;
+	const root = operation.kind === "line" ? operation.data.outcome : undefined;
+	const table = readOutcomeSetsFn(root);
+	if (root !== undefined)
+		facts.push(
+			`Outcome form=${root.type}; ${match(root.type)
+				.with("sequence", () => "direct ordered outcomes")
+				.with("roll", () => "ordered rolls without sets")
+				.with("roll-set", () => "weighted alternative sets")
+				.exhaustive()}`,
+		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
-	const set = setIndex === undefined ? undefined : table?.[setIndex];
-	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
-	if (set !== undefined && setIndex !== undefined) {
+	const set = table[setIndex ?? 0];
+	if (root?.type === "roll-set" && set?.available !== undefined)
 		facts.push(
-			`Output set ${setIndex + 1}/${table?.length}; relative weight=${set.weight}; weighted selection of one Condition-eligible set`,
+			`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
 		);
+	if (set?.available !== undefined) {
+		const label =
+			root?.type === "roll-set" ? `Output set ${(setIndex ?? 0) + 1}` : "Outcome plan";
 		facts.push(
-			...OutcomeConditionFields.map(
-				(field) =>
-					`Output set ${setIndex + 1} ${field} Condition: ${labelFn(
-						nodes,
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid: set[field],
-						}),
-					)}`,
-			),
-		);
-	}
-	if (roll !== undefined && rollIndex !== undefined) {
-		facts.push(
-			`Roll ${rollIndex + 1}/${set?.roll.length}: ${roll.type}${roll.type === "chance" ? `; chance=${roll.chance}` : ""}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
+			`${label} available Condition: ${labelFn(
+				nodes,
+				readGraphLogicIdFn({
+					kind: "condition",
+					...logicOwner,
+					uid: set.available,
+				}),
+			)}`,
 		);
 	}
+	match(set)
+		.with(
+			{
+				type: "sequence",
+			},
+			({ outcome }) =>
+				facts.push(
+					`Direct sequence: outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${outcome.length}; outcomes run in authored order with their own Condition gates`,
+				),
+		)
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) => {
+				const selected = rollIndex === undefined ? undefined : roll[rollIndex];
+				if (selected === undefined || rollIndex === undefined) return;
+				facts.push(
+					`Roll ${rollIndex + 1}/${roll.length}: chance=${selected.chance}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${selected.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
+				);
+			},
+		)
+		.otherwise(() => undefined);
 	if (outcome !== undefined) {
 		facts.push(
 			match(outcome)
@@ -310,8 +345,8 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "counter",
 					},
-					({ operation, amount }) =>
-						`Outcome: ${operation} ${amount} ${operation === "add" ? "to" : "from"} ${labelFn(nodes, output.to)}; changes existing instances, no Item is produced`,
+					({ delta }) =>
+						`Outcome: change ${labelFn(nodes, output.to)} by ${delta > 0 ? "+" : ""}${delta}; changes existing instances, no Item is produced`,
 				)
 				.with(
 					{
@@ -336,8 +371,10 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "lock",
 					},
-					() =>
-						"Outcome: keep this pool's selected Line until its unlock Condition passes",
+					({ unlock }) =>
+						unlock === undefined
+							? "Outcome: permanently keep this pool's selected Line"
+							: "Outcome: keep this pool's selected Line until its unlock Condition passes",
 				)
 				.with(
 					{
@@ -352,7 +389,7 @@ export const readGraphFlowEvidenceFn = (
 						subject: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.target?.type === "position" ? `; target=${value.target.spaceUid} (${value.target.x}, ${value.target.y})` : ""}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{
@@ -369,19 +406,17 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.exhaustive(),
 		);
-		facts.push(
-			...OutcomeConditionFields.map(
-				(field) =>
-					`Selected outcome ${field} Condition: ${labelFn(
-						nodes,
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid: outcome[field],
-						}),
-					)}`,
-			),
-		);
+		if (outcome.available !== undefined)
+			facts.push(
+				`Selected outcome available Condition: ${labelFn(
+					nodes,
+					readGraphLogicIdFn({
+						kind: "condition",
+						...logicOwner,
+						uid: outcome.available,
+					}),
+				)}`,
+			);
 	}
 	return {
 		fromRole,

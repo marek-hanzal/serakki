@@ -1,4 +1,3 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
@@ -10,6 +9,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -85,32 +85,36 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const linesPerItem = 100;
+	const linesPerItem = 150;
 	const input = {
-		revision: project.revision,
+		token: await readMcpProjectTokenFn(client),
 		items: items.map((item) => ({
 			itemUid: item.uid,
 			patch: {
-				lines: Array.from(
-					{
-						length: linesPerItem,
-					},
-					(_, index) =>
-						LineSchema.parse({
-							...constantLineConditions,
-							uid: `${item.uid}:line:${index}`,
-							title: 'Output "quoted"',
-							description:
-								"A representative authored line with escaped text.\n".repeat(2),
-							input: [],
+				interval: {
+					intervalMs: 100,
+					lines: Array.from(
+						{
+							length: linesPerItem,
+						},
+						(_, index) => ({
+							weight: 1,
+							...LineSchema.parse({
+								uid: `${item.uid}:line:${index}`,
+								title: 'Output "quoted"',
+								description:
+									"A representative authored line with escaped text.\n".repeat(2),
+								input: [],
+							}),
 						}),
-				),
+					),
+				},
 			},
 		})),
 	};
 	// Canonical Line fields alone exceed the SDK budget; serialized input needs its larger budget.
 	expect(
-		items.length * linesPerItem * Object.keys(input.items[0]!.patch.lines[0]!).length,
+		items.length * linesPerItem * Object.keys(input.items[0]!.patch.interval.lines[0]!).length,
 	).toBeGreaterThan(McpInputLimits.toolElements);
 	const arguments_ = jsonToolInputFn(input);
 	expect(
@@ -132,7 +136,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	});
 	expect(result.isError).not.toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(saved?.config.itemById.get(items[0]!.uid)?.lines).toHaveLength(linesPerItem);
+	expect(saved?.config.itemById.get(items[0]!.uid)?.interval?.lines).toHaveLength(linesPerItem);
 	expect(saved?.revision).toBeGreaterThan(project.revision);
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 });

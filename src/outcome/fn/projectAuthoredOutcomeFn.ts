@@ -1,3 +1,4 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
@@ -5,15 +6,12 @@ import { match, P } from "ts-pattern";
 
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-type ItemTitles = ReadonlyMap<
-	string,
-	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines">
->;
+type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "counters" | "production">>;
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
@@ -80,9 +78,7 @@ const projectOutcomeFn = (
 			},
 			(outcome) => {
 				const productionOwnerItemUid =
-					outcome.target.type === "self"
-						? ownerItemUid
-						: outcome.target.query.selector.itemUid;
+					outcome.target.type === "self" ? ownerItemUid : outcome.target.itemUid;
 				const owner =
 					productionOwnerItemUid === undefined
 						? undefined
@@ -93,8 +89,8 @@ const projectOutcomeFn = (
 				return {
 					...outcome,
 					productionOwnerItemUid,
-					lineUid: production?.lineUid,
-					title: owner?.lines.find(({ uid }) => uid === production?.lineUid)?.title,
+					lineUid: production?.uid,
+					title: production?.title,
 					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
 					activeRuleHints: [],
 				};
@@ -116,7 +112,7 @@ const projectOutcomeFn = (
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const owner =
@@ -138,8 +134,7 @@ const projectOutcomeFn = (
 				type: outcome.type,
 				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -149,8 +144,7 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "remove",
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -165,8 +159,7 @@ const projectOutcomeFn = (
 					outcome.playlistUid === undefined
 						? undefined
 						: playlists?.[outcome.playlistUid]?.title,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -193,8 +186,7 @@ const projectOutcomeFn = (
 								selector: outcome.target,
 								items,
 							}),
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -211,8 +203,7 @@ const projectOutcomeFn = (
 							targetSpaceUid: outcome.targetSpaceUid,
 						}),
 				title: spaces.find((definition) => definition.uid === outcome.spaceUid)?.title,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -220,10 +211,10 @@ const projectOutcomeFn = (
 			{
 				type: "space",
 			},
-			({ space, enable, disable }) => ({
+			(outcome) => ({
 				type: "space",
-				space,
-				...match(space)
+				space: outcome.space,
+				...match(outcome.space)
 					.with(
 						{
 							spaceUid: P.select(),
@@ -234,8 +225,7 @@ const projectOutcomeFn = (
 						}),
 					)
 					.otherwise(() => ({})),
-				enable,
-				disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -253,8 +243,7 @@ const projectOutcomeFn = (
 					outcome.destination === undefined
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -269,7 +258,6 @@ const projectOutcomeFn = (
 				itemUid: outcome.itemUid,
 				quantity: outcome.quantity,
 				placement: outcome.placement,
-				position: outcome.position,
 				target: outcome.target,
 				targetLabel:
 					outcome.target === undefined
@@ -285,8 +273,7 @@ const projectOutcomeFn = (
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				enable: outcome.enable,
-				disable: outcome.disable,
+				available: outcome.available,
 				activeRuleHints: [],
 			}),
 		)
@@ -294,7 +281,7 @@ const projectOutcomeFn = (
 
 /** Projects canonical authored table into the shared visible table structure. */
 export const projectAuthoredOutcomeFn = (
-	table: OutcomeTableSchema.Type | undefined,
+	table: OutcomePlanSchema.Type | undefined,
 	items: ItemTitles,
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
@@ -304,36 +291,67 @@ export const projectAuthoredOutcomeFn = (
 		readonly title: string;
 	}[],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
-	table?.map((set) => ({
+	readOutcomeSetsFn(table).map((set) => ({
 		activeRuleHints: [],
-		enable: set.enable,
-		disable: set.disable,
-		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
-			const outcome = roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid, atmospheres),
-			);
-			return match(roll)
-				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()
-				.with(
-					{
-						type: "guaranteed",
-					},
-					() => ({
-						outcome,
-						kind: "guaranteed",
-					}),
-				)
-				.with(
-					{
-						type: "chance",
-					},
-					(roll) => ({
-						chance: roll.chance,
-						outcome,
-						kind: "chance",
-					}),
-				)
-				.exhaustive();
-		}),
-		weight: set.weight,
-	})) ?? [];
+		...match(set)
+			.with(
+				{
+					available: P.string,
+				},
+				({ available }) => ({
+					available,
+				}),
+			)
+			.otherwise(() => ({})),
+		...match(set)
+			.with(
+				{
+					weight: P.number,
+				},
+				({ weight }) => ({
+					weight,
+				}),
+			)
+			.otherwise(() => ({})),
+		...match(set)
+			.with(
+				{
+					type: "sequence",
+				},
+				({ outcome }) => ({
+					type: "sequence" as const,
+					outcome: outcome.map((entry) =>
+						projectOutcomeFn(
+							entry,
+							items,
+							spaces,
+							playlists,
+							ownerItemUid,
+							atmospheres,
+						),
+					),
+				}),
+			)
+			.with(
+				{
+					type: "roll",
+				},
+				({ roll }) => ({
+					type: "roll" as const,
+					roll: roll.map(({ chance, outcome }) => ({
+						chance,
+						outcome: outcome.map((entry) =>
+							projectOutcomeFn(
+								entry,
+								items,
+								spaces,
+								playlists,
+								ownerItemUid,
+								atmospheres,
+							),
+						),
+					})),
+				}),
+			)
+			.exhaustive(),
+	}));

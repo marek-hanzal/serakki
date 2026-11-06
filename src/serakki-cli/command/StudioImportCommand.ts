@@ -1,12 +1,13 @@
 import { basename, resolve } from "node:path";
 import { Console, Effect } from "effect";
-import { Argument, CliError, Command, Flag } from "effect/cli";
+import { CliError, Command, Flag } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
-import { requestStudioCliImportFx } from "~/resource-authoring/fx/requestStudioCliImportFx";
+import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
+import { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import type { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
 
@@ -42,9 +43,10 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		projectId,
 		type,
 	};
-	const live = yield* requestStudioCliImportFx({
+	const live = yield* requestStudioCliResourceFx({
 		runtimeMetadataPath: paths.studio.runtime,
 		request,
+		resultSchema: StudioCliImportResultSchema,
 	});
 	if (live !== null) {
 		yield* Console.log(live.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"));
@@ -75,7 +77,9 @@ const importTypeCommandFn = (type: StudioCliImportSchema.Type["type"]) =>
 	Command.make(
 		type,
 		{
-			projectId: Argument.String("projectId"),
+			projectId: Flag.String("project-id").pipe(
+				Flag.withDescription("Exact ID of the target Studio project from project list."),
+			),
 			files: Flag.String("file").pipe(
 				Flag.atLeast(1),
 				Flag.withDescription("Source file to import; repeat --file for multiple files."),

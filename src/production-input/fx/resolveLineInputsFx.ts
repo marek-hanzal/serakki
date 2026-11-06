@@ -40,8 +40,9 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 		return yield* new InputContextError({
 			executionUid,
 		});
+	if (inputs.length === 0) return [];
 	const materials =
-		materialSource === "world"
+		materialSource === "world" && inputs.some(({ type }) => type === "materials")
 			? resolveQueryMaterialInputsFn({
 					inputs,
 					priorInput,

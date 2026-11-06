@@ -4,7 +4,6 @@ import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Markdown } from "~/ui/ui/Markdown";
 
 /** A fixed payment is authored here; actual payer selection belongs to Production start. */
@@ -70,7 +69,6 @@ export const CounterInputControl = ({
 					})
 				}
 			/>
-			<SectionEnd />
 		</article>
 	);
 };

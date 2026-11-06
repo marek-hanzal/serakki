@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -9,7 +11,7 @@ import {
 	createLine,
 	createOutput,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnClockItemFx } from "./clockSchedule.test/fixture";
 import { configFn, costs } from "./ImmediateTimerInputs.test/fixture";
@@ -65,8 +67,10 @@ it.each([
 
 it("filters a high-weight Line with unavailable inputs before selecting a ready sibling", () => {
 	const config = configFn();
-	config.items.clock.lines.push(
-		createLine({
+	const pool = config.items.clock.interval!.lines;
+	pool[0].weight = 999;
+	pool.push({
+		...createLine({
 			uid: "free",
 			outcome: createOutput([
 				{
@@ -74,17 +78,8 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 				},
 			]),
 		}),
-	);
-	config.items.clock.interval!.lines = [
-		{
-			lineUid: "paid",
-			weight: 999,
-		},
-		{
-			lineUid: "free",
-			weight: 1,
-		},
-	];
+		weight: 1,
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();
@@ -107,7 +102,7 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 
 it("rolls back timer payment and a new Lock when its selected output blocks", () => {
 	const config = configFn();
-	config.items.clock.lines[0].outcome = createOutput(
+	config.items.clock.interval!.lines[0].outcome = createOutput(
 		Array.from(
 			{
 				length: 13,
@@ -117,10 +112,11 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 			}),
 		),
 	);
-	config.items.clock.lines[0].outcome![0].roll[0].outcome.unshift({
+	readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.clock.interval!.lines[0].outcome!)[0],
+	)[0].outcome.unshift({
 		type: "lock",
-		unlock: "condition:never",
-		...constantOutcomeConditions,
+		unlock: "condition:nighttime",
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -147,7 +143,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 
 it("pays input-only timer Lines even when they have no Outcomes", () => {
 	const config = configFn();
-	delete config.items.clock.lines[0].outcome;
+	delete config.items.clock.interval!.lines[0].outcome;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();
@@ -172,7 +168,7 @@ it("pays input-only timer Lines even when they have no Outcomes", () => {
 
 it("uses the holder's physical origin for held Lifetime Materials and the held Item for Self costs", () => {
 	const config = configFn("lifetime");
-	config.items.clock.lines[0].input = [
+	config.items.clock.lifetime!.lines[0].input = [
 		costs[0],
 		costs[2],
 	];
@@ -183,40 +179,41 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 				uid: "fuel",
 				title: "Holder fuel",
 				initial: 5,
-				min: 0,
-				max: 5,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 5,
+				},
 			},
 		],
-		lines: [
-			createLine({
-				uid: "store",
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "clock",
-							},
-							distance: "far",
-						},
-						quantity: 1,
-					},
-				],
-			}),
-		],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "store",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "clock",
+									},
+									distance: "far",
+								},
+								quantity: 1,
+							},
+						],
+					}),
 					uid: "store",
-					lineUid: "store",
-					runtimeMs: 1000,
-					default: false,
+					runtimeMs: {
+						base: 1000,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

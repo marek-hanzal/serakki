@@ -27,6 +27,38 @@ export namespace useStudioMaterialFormController {
 	}
 }
 
+const omitUndefinedMapArtworkFn = <
+	Map extends {
+		readonly artworkUid?: string | undefined;
+	},
+>(
+	map: Map,
+) => {
+	if (map.artworkUid !== undefined || !Object.hasOwn(map, "artworkUid")) return map;
+	const { artworkUid: _artworkUid, ...settings } = map;
+	return settings;
+};
+
+const normalizeMaterialDraftFn = (material: MaterialSchema.Type): MaterialSchema.Type => {
+	const draft = {
+		...material,
+	};
+	if (draft.normal === undefined) delete draft.normal;
+	if (draft.glow === undefined) delete draft.glow;
+	for (const key of [
+		"roughness",
+		"metallic",
+		"specular",
+	] as const) {
+		const map = draft[key];
+		if (map === undefined) delete draft[key];
+		else draft[key] = omitUndefinedMapArtworkFn(map);
+	}
+	if (draft.emissive === undefined) delete draft.emissive;
+	else draft.emissive = omitUndefinedMapArtworkFn(draft.emissive);
+	return draft;
+};
+
 /** Material identity, map fields and exact catalogue/route binding; draft settlement stays shared. */
 export const useStudioMaterialFormController = ({
 	materialUid,
@@ -136,6 +168,7 @@ export const useStudioMaterialFormController = ({
 		isNew: identity.isNew,
 		fallback: material ?? identity.seed,
 		schema: MaterialSchema,
+		normalizeDraftFn: normalizeMaterialDraftFn,
 		readDefinitionFn,
 		replaceConfigFn,
 		listLocation: locations.list,

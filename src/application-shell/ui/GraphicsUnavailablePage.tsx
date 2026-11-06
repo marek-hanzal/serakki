@@ -5,13 +5,13 @@ interface GraphicsUnavailablePageProps {
 	readonly onCloseFn?: () => void;
 }
 
-/** Terminal startup surface when Pixi has no supported GPU renderer. */
+/** Terminal startup surface when the required WebGPU renderer is unavailable. */
 export const GraphicsUnavailablePage = ({ onCloseFn }: GraphicsUnavailablePageProps) => (
 	<FailureScreen
 		dataUi="GraphicsUnavailablePage"
 		panelDataUi="GraphicsUnavailableAlert"
 		title="Graphics unavailable"
-		description="Serakki needs WebGL or WebGPU to run. Enable hardware acceleration or update your graphics driver, then restart Serakki."
+		description="Serakki needs WebGPU to run. Enable hardware acceleration or update your graphics driver, then restart Serakki."
 		action={
 			onCloseFn === undefined ? undefined : (
 				<PrimaryButton

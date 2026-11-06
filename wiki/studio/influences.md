@@ -4,17 +4,17 @@
 
 | Add it to | Supported changes | Use it for |
 | --- | --- | --- |
-| **Production binding → Influences** | **Multiply duration**, **Add time** | Tired workers, faster work in sunlight, a slow damaged machine. |
+| **Production → Influences** | **Multiply duration**, **Add time** | Tired workers, faster work in sunlight, a slow damaged machine. |
 | **Counter → Influences** | **Multiply minimum / maximum**, **Adjust minimum / maximum** | An injury lowers maximum Health; a nearby power source raises capacity. |
 
-Use **+** in that Production’s or Counter’s **Influences** section to choose a supported change. Each entry belongs to that Production or Counter; other entries can share its Condition.
+Open **View influences** in that Production’s or Counter’s **Influences** section. The separate list offers **Create influence**, duplicate, remove, and reorder controls. Choose a supported change when creating an entry; select an existing row to open its full configuration in the next pane. Its **Condition** opens the Rules panel. Each entry belongs to that Production or Counter; other entries can share its Condition. All edits remain part of the Item’s Save and Discard.
 
 ## Make fatigue slow work
 
 1. Give the worker a [Fatigue Counter](counters.md): Name `fatigue`, Initial **0**, Minimum **0**, Maximum **10**.
-2. Create **Work** and **Rest** Lines. Work adds **2** Fatigue; Rest subtracts **3**. Bind both under **Behavior → Production** with a nonzero duration. Set **Item → Item interface → Production** so both actions are shown.
-3. In **Logic → Conditions**, create **Tired**, add and name a rule group, then add **Counter Value — Self → Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Keep the group inside **Tired**.
-4. In the **Work** Production binding, choose **Influences → + → Multiply duration**. Name it **Tired work**, select Condition **Tired**, and set the multiplier to **2**.
+2. Under **Behavior → Production**, create **Work** and **Rest** Productions with a nonzero duration. Give Work a Counter Outcome adding **2** Fatigue and Rest one subtracting **3**. Set **Item → Item interface → Production** so both actions are shown.
+3. In the **Work** Production, choose **View influences → Create influence → Multiply duration**. Name it **Tired work**, then choose **Condition → Set up rules**.
+4. Choose **Counter Value — Self** in the Rules panel. Choose **Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Return to the Influence and set its multiplier to **2**.
 5. Leave Rest without this change. Save.
 
 **Try it:** complete Work three times, then start it again. At Fatigue 6, the next job takes twice as long. Rest lowers fatigue; once below 6, future Work returns to its ordinary duration.
@@ -23,7 +23,7 @@ Use **+** in that Production’s or Counter’s **Influences** section to choose
 
 ## Change a Counter’s capacity
 
-For an injured creature, make a Condition such as **Poison nearby**. Open a Health Counter whose base Maximum is **10**, then choose **Influences → + → Multiply maximum**. Select that Condition and set the multiplier to **0.5**. While active, its maximum becomes **5** and excess Health clips to 5.
+Open a Health Counter whose base Maximum is **10**, then choose **View influences → Create influence → Multiply maximum**. Use **Condition → Set up rules** to require nearby poison and set the multiplier to **0.5**. While active, its maximum becomes **5** and excess Health clips to 5.
 
 Removing the poison restores the limit to 10, but does not heal the lost points. Use a Counter Outcome to heal. Only influence a bound the Counter actually defines, and keep every combination of limits valid.
 

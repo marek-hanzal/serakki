@@ -12,7 +12,6 @@ import type { InputRun } from "~/production-input/type/InputRun";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
@@ -20,6 +19,7 @@ import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediate
 import { withOutcomeCascadeFx } from "~/outcome/fx/withOutcomeCascadeFx";
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 interface PreparedBranch {
 	readonly branch: "dragged" | "target";
@@ -52,6 +52,24 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			});
 		const owner = rule.on === "receive" ? target : source;
 		const conditionRuntime = yield* readRuntimeFx();
+		const availability = yield* evaluateConditionGateFx({
+			definitions: owner.item,
+			conditionUid: rule.available,
+			runtime: conditionRuntime,
+			contextRuntime: runtime,
+			origin: owner.location,
+			subjectItemId: owner.id,
+			subject: owner,
+		});
+		if (rule.available !== undefined && !availability.active)
+			return yield* new InteractionUnavailableError({
+				interactionUid: rule.uid,
+				reason: "availability-unmet",
+				conditionUid: rule.available,
+				ruleSetUid: availability.ruleSetUid,
+				ruleIndex: availability.ruleIndex,
+				hint: availability.hint,
+			});
 		const prepared: PreparedBranch[] = [];
 		// The rule owner claims inputs and applies Outcomes before its counterparty.
 		const order =
@@ -66,8 +84,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 					] as const);
 		let selectionRuntime = runtime;
 		for (const branch of order) {
-			const references = branch === "dragged" ? rule.dragged : rule.receiver;
-			if (references === undefined) continue;
+			const lines = branch === "dragged" ? rule.dragged : rule.receiver;
+			if (lines === undefined) continue;
 			const subject = branch === "dragged" ? source : target;
 			const pool: LineSelectionPool = {
 				owner: {
@@ -84,7 +102,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			const selection = yield* prepareLineSelectionFx({
 				pool,
 				definitions: owner.item,
-				references,
+				candidates: lines,
+				readLineUidFn: ({ uid }) => uid,
 				runtime: selectionRuntime,
 				conditionRuntime,
 				origin: subject.location,
@@ -92,25 +111,17 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				subject,
 			});
 			selectionRuntime = selection.runtime;
-			const candidates: selectImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of selection.references) {
-				const line = owner.item.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined)
-					return yield* new LineNotFoundError({
-						itemId: owner.id,
-						lineUid,
-					});
-				candidates.push({
-					line,
-					weight,
-					executionUid: readItemLineUseUidFn({
-						type: "interaction",
-						uid: rule.uid,
-						branch,
-						lineUid,
-					}),
-				});
-			}
+			const candidates = selection.candidates.map((line) => ({
+				line,
+				weight: line.weight,
+				available: line.available,
+				executionUid: readItemLineUseUidFn({
+					type: "interaction",
+					uid: rule.uid,
+					branch,
+					lineUid: line.uid,
+				}),
+			}));
 			const selected = yield* selectImmediateLineFx({
 				definitions: owner.item,
 				subjectItemId: subject.id,

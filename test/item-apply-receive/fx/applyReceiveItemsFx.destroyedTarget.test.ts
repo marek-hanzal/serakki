@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -19,6 +19,28 @@ it.each([
 	"rolls back when the %s owner consumes the other mandatory subject before application",
 	(on) => {
 		const first = on === "apply" ? "dragged" : "target";
+		const lineFn = (branch: "dragged" | "target") =>
+			LineSchema.parse({
+				uid: branch,
+				title: branch,
+				input:
+					branch === first
+						? [
+								{
+									type: "materials",
+									mode: "consume",
+									quantity: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: branch === "dragged" ? "target" : "source",
+										},
+										distance: "far",
+									},
+								},
+							]
+						: [],
+			});
 		const config = createInteractionTestConfig({
 			rule: {
 				uid: "required-subjects",
@@ -29,52 +51,21 @@ it.each([
 				},
 				dragged: [
 					{
-						lineUid: "dragged",
+						...lineFn("dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "target",
+						...lineFn("target"),
 						weight: 1,
 					},
 				],
 			},
-			lines: (
-				[
-					"dragged",
-					"target",
-				] as const
-			).map((branch) =>
-				LineSchema.parse({
-					uid: branch,
-					title: branch,
-					...constantLineConditions,
-					input:
-						branch === first
-							? [
-									{
-										type: "materials",
-										mode: "consume",
-										quantity: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: branch === "dragged" ? "target" : "source",
-											},
-											distance: "far",
-										},
-									},
-								]
-							: [],
-				}),
-			),
 		});
 		if (on === "receive") {
 			config.items.target.interactions = config.items.source.interactions;
-			config.items.target.lines = config.items.source.lines;
 			delete config.items.source.interactions;
-			config.items.source.lines = [];
 		}
 		const result = Effect.runSync(
 			Effect.gen(function* () {

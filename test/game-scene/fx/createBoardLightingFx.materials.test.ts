@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
+import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import {
 	createHarnessFn,
@@ -18,12 +21,13 @@ import {
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
-	createLightFieldFx: () =>
+	createLightFieldFx: vi.fn(() =>
 		Effect.succeed({
 			captureFx: Effect.void,
 			updateFx: () => Effect.void,
 			closeFx: Effect.void,
 		}),
+	),
 }));
 vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 	createAtmosphereBloomFx: () =>
@@ -45,8 +49,14 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		id: "receiver:advanced",
 		material: {
 			...advancedMaterial,
+			normal: "advanced-normal",
 			definition: {
 				...advancedMaterial.definition,
+				normal: {
+					artworkUid: "advanced-normal",
+					strength: 1,
+					influence: 1,
+				},
 				specular: {
 					factor: 1,
 				},
@@ -76,9 +86,9 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	});
 	receiver.updateFn(receiverItem, 512);
 	advanced.updateFn(advancedItem, 512);
-	advanced.actor.container.y = 512;
+	advanced.actor.container.position.y = 512;
 	lamp.updateFn(lamp.actor.item, 512);
-	lamp.actor.container.x = 512;
+	lamp.actor.container.position.x = 512;
 	await vi.waitFor(() => {
 		expect(receiver.actor.currentVisual.textureState).toBe("ready");
 		expect(advanced.actor.currentVisual.textureState).toBe("ready");
@@ -90,8 +100,8 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	const advancedUpdate = vi
 		.spyOn(advanced.actor.currentVisual.primaryLighting, "updateFx")
 		.mockReturnValue(Effect.void);
-	const stage = new Container();
-	stage.addChild(receiver.actor.container, advanced.actor.container, lamp.actor.container);
+	const stage = new Group();
+	stage.add(receiver.actor.container, advanced.actor.container, lamp.actor.container);
 	const store = Effect.runSync(createMainActorStoreFx());
 	Effect.runSync(store.setActorFx(receiver.actor));
 	Effect.runSync(store.setActorFx(advanced.actor));
@@ -104,6 +114,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 				return () => undefined;
 			}),
 		closeFx: Effect.void,
+		prepareFx: Effect.void,
 		flushFx: Effect.void,
 		invalidateFx: Effect.void,
 		reportCriticalFailureFn: () => undefined,
@@ -111,28 +122,44 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		scheduleFx: () => Effect.succeed(() => undefined),
 	};
 	const sources = Effect.runSync(createArtworkLightSourcesFx());
+	const sourceIndex = Effect.runSync(createLightSourceIndexFx());
 	const sourceUpdate = vi.spyOn(sources, "updateFx");
+	const startTweenFx = vi.fn<AnimationDriver["startTweenFx"]>(() =>
+		Effect.succeed({
+			stopFx: Effect.void,
+		}),
+	);
 	const lighting = Effect.runSync(
 		createBoardLightingFx({
-			time: 0,
-			readEnvironmentFn: () => ({}),
+			sourceIndex,
+			time: 720,
+			readEnvironmentFn: () => ({
+				lighting: DefaultAtmosphereLighting,
+			}),
 			application: {
-				app: {
-					screen: {
-						width: 1280,
-						height: 720,
-					},
-					renderer: {
-						resolution: 1,
-					},
+				screen: {
+					width: 1280,
+					height: 720,
+				},
+				view: {
+					x: 0,
+					y: 0,
+					scale: 1,
+				},
+				billboardQuaternion: new Quaternion(),
+				atmosphereFog: {
+					updateFx: () => Effect.void,
+					closeFx: Effect.void,
+				},
+				atmosphereBloom: {
+					updateFx: () => Effect.void,
 				},
 				stage,
 				frames,
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This native fixture supplies only viewport data; the unrelated GPU light field is mocked.
-			} as unknown as PixiApplicationOwner,
+			} as unknown as SceneApplication,
 			surface: {
-				lightingContainer: new Container(),
-				bloomContainer: new Container(),
+				ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 				readLayoutFn: () => ({
 					kind: "board",
 					cellSize: 512,
@@ -157,7 +184,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			Effect.provideService(AnimationDriver, {
 				closeFx: Effect.void,
 				createSpringFx: () => Effect.die("Unexpected spring"),
-				startTweenFx: () => Effect.die("Unexpected tween"),
+				startTweenFx,
 			}),
 		),
 	);
@@ -167,7 +194,44 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(primaryUpdate.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(primaryUpdate.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
 		expect(advancedUpdate.mock.lastCall?.[0].surface).toBeDefined();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
+		expect(vi.mocked(createLightFieldFx).mock.lastCall?.[0].sourceIndex).toBe(
+			sourceIndex.frame,
+		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
+		const noonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(noonKey?.[0]).toBeLessThan(0);
+		expect(noonKey?.[1]).toBeGreaterThan(0);
+		expect(noonKey?.[2]).toBe(DefaultAtmosphereLighting.day.body.strength);
+
+		Effect.runSync(lighting.setStaticTimeFx(1080));
+		prepareFn();
+		const duskKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(duskKey?.[0]).toBeGreaterThan(0);
+		expect(duskKey?.[2]).toBe(noonKey?.[2]);
+		Effect.runSync(lighting.setStaticTimeFx(720));
+
+		Effect.runSync(lighting.setTimeFx(0));
+		const midnight = startTweenFx.mock.lastCall?.[0];
+		if (midnight === undefined) throw new Error("Missing clock handoff.");
+		midnight.onUpdateFn((midnight.from + midnight.to) / 2);
+		prepareFn();
+		const visibleKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(visibleKey?.[2]).toBeCloseTo(0.23);
+		Effect.runSync(lighting.setTimeFx(420));
+		const retarget = startTweenFx.mock.lastCall?.[0];
+		if (retarget === undefined || retarget === midnight)
+			throw new Error("Missing clock retarget.");
+		retarget.onUpdateFn(retarget.from);
+		prepareFn();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight).toEqual(visibleKey);
+		// Settle before exercising the material swap assertions below.
+		Effect.runSync(lighting.setStaticTimeFx(0));
+		prepareFn();
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight?.[2]).toBe(
+			DefaultAtmosphereLighting.night.body.strength,
+		);
+		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {
 			...advancedItem,
@@ -185,7 +249,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(disabledPrimary.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(disabledAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(disabledAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
-		expect(sourceUpdate).toHaveBeenCalledOnce();
+		expect(sourceUpdate).toHaveBeenCalledTimes(uploadsBeforeDisable);
 
 		const enabled = {
 			...receiverItem,
@@ -209,16 +273,27 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			.mockReturnValue(Effect.void);
 		prepareFn();
 		expect(enabledPrimary.mock.lastCall?.[0].surface).toBeDefined();
+		expect(enabledPrimary.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
 		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		receiver.actor.dragging = true;
+		prepareFn();
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
+		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
+			advanced.actor.currentVisual.badge.renderOrder,
+		);
+		receiver.actor.dragging = false;
+		prepareFn();
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);
 	} finally {
 		Effect.runSync(lighting.closeFx);
 		Effect.runSync(destroyTileActorFx(receiver.actor));
 		Effect.runSync(destroyTileActorFx(advanced.actor));
 		Effect.runSync(destroyTileActorFx(lamp.actor));
 		Effect.runSync(sources.closeFx);
-		stage.destroy({
-			children: true,
-		});
+		Effect.runSync(sourceIndex.closeFx);
+		stage.clear();
 	}
 });

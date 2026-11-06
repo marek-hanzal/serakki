@@ -16,6 +16,13 @@ const readFrameFn = (
 	frame: AtmosphereLightingFrameSchema.Type,
 	lighting: AtmosphereLightingSchema.Type,
 ): AtmosphereLighting => ({
+	fog:
+		frame.fog === undefined || frame.fog.density === 0
+			? undefined
+			: {
+					...frame.fog,
+					ambientColor: Number.parseInt(frame.fog.ambientColor.slice(1), 16),
+				},
 	boardOcclusionColor: Number.parseInt((frame.boardOcclusionColor ?? "#FFFFFF").slice(1), 16),
 	bloom: frame.bloom,
 	board: {
@@ -42,11 +49,14 @@ const readMovingBodyFn = (
 	strength: number,
 ): readonly BodyShadowSchema.Type[] => {
 	if (body === undefined || strength <= 0) return [];
+	// During dawn and dusk the outgoing body holds its end as the incoming body fades in at its start.
 	const progress =
-		elapsed < 360 ? smoothFn(elapsed / 360) * 0.5 : 0.5 + smoothFn((elapsed - 450) / 360) * 0.5;
+		elapsed < 360
+			? smoothFn((elapsed - 90) / 270) * 0.5
+			: 0.5 + smoothFn((elapsed - 450) / 270) * 0.5;
 	return [
 		{
-			angle: (body.angle + (progress - 0.5) * 120 + 360) % 360,
+			angle: (body.angle + (progress - 0.5) * 90 + 360) % 360,
 			strength: body.strength * strength,
 		},
 	];
@@ -69,6 +79,16 @@ export const readAtmosphereLightingFn = (
 				type: "off",
 			},
 			(lighting) => ({
+				fog:
+					lighting?.fog === undefined || lighting.fog.density === 0
+						? undefined
+						: {
+								...lighting.fog,
+								ambientColor: Number.parseInt(
+									lighting.fog.ambientColor.slice(1),
+									16,
+								),
+							},
 				boardOcclusionColor: Number.parseInt(
 					(lighting?.boardOcclusionColor ?? "#FFFFFF").slice(1),
 					16,
@@ -110,7 +130,6 @@ export const readAtmosphereLightingFn = (
 						weight,
 					})),
 				);
-
 				return {
 					...sample,
 					bodies: [

@@ -5,7 +5,6 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 
 it("discovers indexed operations without a root, including owners with no relationship edges", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -19,18 +18,19 @@ it("discovers indexed operations without a root, including owners with no relati
 			"B",
 		],
 	]);
-	requireConfigItem(project.config, "A").lines = [
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "idle",
-			title: "Idle",
-			description: "Idle operation",
-
-			input: [],
-		}),
-	];
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
+		lines: [
+			{
+				...LineSchema.parse({
+					uid: "idle",
+					title: "Idle",
+					description: "Idle operation",
+					input: [],
+				}),
+				weight: 1,
+			},
+		],
 	});
 	const operations = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -305,39 +305,34 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+				uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+				title: "dragged Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
 	};
-	requireConfigItem(next.config, "A").lines.push({
-		uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	const [batch, latest] = await Promise.all([
 		Effect.runPromise(
 			graph.publishFx(project).pipe(

@@ -1,17 +1,37 @@
-import type { StandardSchemaWithJSON } from "@modelcontextprotocol/server";
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import type { StandardSchemaV1, StandardSchemaWithJSON } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { Effect } from "effect";
 
-/** Catalog publication changes documentation only; the canonical Zod parser stays authoritative. */
+const formatAdmissionResultFn = <Output>(
+	result: StandardSchemaV1.Result<Output>,
+): StandardSchemaV1.Result<Output> => {
+	if (result.issues === undefined) return result;
+	return {
+		issues: result.issues.map(({ path = [], message }) => ({
+			// The SDK otherwise flattens Standard Schema paths with dots.
+			message: `${formatDiagnosticPathFn(path.map((segment) => (typeof segment === "object" ? segment.key : segment)))}: ${message}`,
+		})),
+	};
+};
+
+/** Publish catalog schemas and render canonical Zod failures before SDK text formatting. */
 export const createCatalogInputSchemaFx = <Input, Output>(schema: z.ZodType<Output, Input>) =>
-	Effect.sync(
-		(): StandardSchemaWithJSON<Input, Output> => ({
+	Effect.sync((): StandardSchemaWithJSON<Input, Output> => {
+		const standard = schema["~standard"];
+		return {
 			"~standard": {
-				...schema["~standard"],
+				...standard,
+				validate: (value, options) => {
+					const result = standard.validate(value, options);
+					return result instanceof Promise
+						? result.then(formatAdmissionResultFn)
+						: formatAdmissionResultFn(result);
+				},
 				jsonSchema: {
-					...schema["~standard"].jsonSchema,
+					...standard.jsonSchema,
 					input: (options) =>
-						schema["~standard"].jsonSchema.input({
+						standard.jsonSchema.input({
 							...options,
 							libraryOptions: {
 								...options.libraryOptions,
@@ -33,5 +53,5 @@ export const createCatalogInputSchemaFx = <Input, Output>(schema: z.ZodType<Outp
 						}),
 				},
 			},
-		}),
-	);
+		};
+	});

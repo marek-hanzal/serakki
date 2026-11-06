@@ -26,61 +26,98 @@ export const config = GameConfigSchema.parse({
 			conditions: [
 				...baseConfig.items.forge.conditions,
 				{
+					uid: "condition:runnable:ready",
+					title: "Water without tool",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:ready",
+						title: "Water without tool",
+						not: false,
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "close",
+								},
+							},
+							{
+								type: "range",
+								min: 1,
+								not: true,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "tool",
+									},
+									distance: "any",
+								},
+							},
+						],
+					},
+				},
+				{
 					uid: "condition:runnable:water",
 					title: "Nearby water",
-					ruleSets: [
-						{
-							uid: "ruleset:runnable:water",
-							title: "Nearby water",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "close",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:water",
+						title: "Nearby water",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
+									distance: "close",
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 				{
 					uid: "condition:runnable:tool",
 					title: "Tool exists",
-					ruleSets: [
-						{
-							uid: "ruleset:runnable:tool",
-							title: "Tool exists",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
-										distance: "any",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:runnable:tool",
+						title: "Tool exists",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "tool",
 									},
+									distance: "any",
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 			],
 		},
 	},
 });
 export const preparedConfig = prepareGameConfigFn(config);
-export const line = config.items.forge.lines[0];
+export const line = config.items.forge.production!.lines[0];
 export const board = {
 	scope: "board",
 	space: readSpaceInstanceIdFn({
@@ -94,7 +131,6 @@ export const board = {
 export const job: JobSchema.Type = {
 	id: "job:z",
 	ownerItemId: "owner",
-	lineUid: line.uid,
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: line.uid,
@@ -192,11 +228,11 @@ export const runRunnablePathsFn = (
 export const liveOwnerFn = () =>
 	itemFn("owner", {
 		...config.items.forge,
-		lines: [
-			{
-				...line,
-				enable: "condition:runnable:water",
-				disable: "condition:runnable:tool",
-			},
-		],
+		production: {
+			...config.items.forge.production!,
+			lines: config.items.forge.production!.lines.map((production) => ({
+				...production,
+				available: "condition:runnable:ready",
+			})),
+		},
 	});

@@ -133,6 +133,7 @@ export const useStudioResourceDeleteController = ({
 	]);
 	const confirmFn = useCallback(async () => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Confirmation requires the same live owner and confirmation state, delete authority and an idle request before consuming the action.
 			!isCurrentFn() ||
 			!canDelete ||
 			owner.state.value !== state ||

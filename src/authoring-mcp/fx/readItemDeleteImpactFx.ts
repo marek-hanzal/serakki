@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
@@ -9,7 +10,10 @@ export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(functi
 	itemUid: string,
 ) {
 	const item = project.config.itemById.get(itemUid);
-	if (item === undefined) return yield* Effect.fail(new Error(`Item ${itemUid} does not exist.`));
+	if (item === undefined)
+		return yield* Effect.fail(
+			new Error(`Item ${readSingleLineValueFn(itemUid)} does not exist.`),
+		);
 	const blockers = readDeleteBlockersFn({
 		config: project.config,
 		itemUid,

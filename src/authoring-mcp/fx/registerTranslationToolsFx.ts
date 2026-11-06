@@ -1,4 +1,5 @@
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
@@ -13,10 +14,9 @@ import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema"
 import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 
 const ExportTranslationsInputSchema = z
 	.strictObject({
@@ -47,8 +47,8 @@ const ExportTranslationsInputSchema = z
 		],
 	})
 	.meta({
+		// An explicit $id here would rebase refs inside the definition emitted by tools/list.
 		id: "urn:serakki:schema:mcp:export-translations-input",
-		$id: "urn:serakki:schema:mcp:export-translations-input",
 		title: "Export translations tool input",
 		description:
 			"Export a complete language or a bounded batch of missing translations from current English source.",
@@ -60,35 +60,22 @@ const ExportTranslationsInputSchema = z
 const DeleteTranslationsInputSchema = z
 	.strictObject({
 		language: PackTranslationLanguageSchema,
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-translations-input",
 		title: "Delete translations input",
-		description:
-			"One translated language and the current project revision for guarded deletion.",
+		description: "One translated language and the current project token for guarded deletion.",
 	});
 
-/** Full files replace a language; missing batches have an explicit revision-guarded patch path. */
+/** Full files replace a language; missing batches have an explicit token-guarded patch path. */
 export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx")(function* ({
 	server,
 	readProjectFx,
-	repository,
+	writeProjectFx,
 	runToolFn,
 	notifyProjectChangedFn,
-}: {
-	readonly server: McpServer;
-	readonly readProjectFx: () => Effect.Effect<
-		ProjectPayloadSchema.Type,
-		unknown,
-		ProjectRepository
-	>;
-	readonly repository: ProjectRepository.Service;
-	readonly runToolFn: (
-		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
-	) => Promise<CallToolResult>;
-	readonly notifyProjectChangedFn: (projectId: string) => void;
-}) {
+}: StudioMcpConfigTools) {
 	const importSchemaId = yield* resolveSchemaIdFx(ImportTranslationsInputSchema);
 	const patchSchemaId = yield* resolveSchemaIdFx(PatchTranslationsInputSchema);
 	server.registerTool(
@@ -96,7 +83,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Export current English sources with valid translations. Default JSON is the complete Studio file format. With missing: true, JSON returns {revision,total,missing,returned,document} containing the first missing/stale slots (limit defaults to 20, max 20). Translate that batch and use patch_translations, then export missing again until missing is zero. Never send a missing batch to import_translations. Full Markdown is preserved.",
+				"Export current English sources with valid translations. Default JSON text is the complete Studio file format; copy structuredContent.token for import. With missing: true, JSON text returns {token,total,missing,returned,document} containing the first missing/stale slots (limit defaults to 20, max 20). Translate that batch and use patch_translations, then export missing again until missing is zero. Never send a missing batch to import_translations. Full Markdown is preserved.",
 			inputSchema: yield* createCatalogInputSchemaFx(ExportTranslationsInputSchema),
 		},
 		async ({ language, format, missing, limit }) =>
@@ -113,23 +100,34 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 									entries: untranslated.slice(0, limit ?? 20),
 								}
 							: exported;
-						if (format === "json")
-							return JSON.stringify(
+						if (format === "json") {
+							const text = JSON.stringify(
 								missing
 									? {
-											revision: project.revision,
+											token: project.token,
 											total: exported.entries.length,
 											missing: untranslated.length,
 											returned: document.entries.length,
 											document,
 										}
 									: document,
-								undefined,
-								"\t",
 							);
+							if (missing) return text;
+							return {
+								content: [
+									{
+										type: "text" as const,
+										text,
+									},
+								],
+								structuredContent: {
+									token: project.token,
+								},
+							};
+						}
 						return [
-							`Project ID: ${document.projectId}`,
-							`Revision: ${project.revision}`,
+							`Project ID: ${readSingleLineValueFn(document.projectId)}`,
+							`Token: ${project.token}`,
 							`Language: ${document.language}`,
 							`Fields: ${document.entries.length}`,
 							`Total: ${exported.entries.length}; missing: ${untranslated.length}`,
@@ -140,10 +138,14 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 								: []),
 							...document.entries.map((entry) =>
 								[
-									entry.ref,
-									`Target: ${JSON.stringify(entry.target)}`,
-									`English:\n${entry.value}`,
-									`Translation:\n${entry.translation}`,
+									readSingleLineValueFn(entry.ref),
+									`Target: ${escapeJsonLineSeparatorsFn(JSON.stringify(entry.target))}`,
+									entry.target.field === "title"
+										? `English: ${readSingleLineValueFn(entry.value)}`
+										: `English:\n${entry.value}`,
+									entry.target.field === "title"
+										? `Translation: ${readSingleLineValueFn(entry.translation)}`
+										: `Translation:\n${entry.translation}`,
 								].join("\n"),
 							),
 						].join("\n\n");
@@ -155,22 +157,20 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		"import_translations",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Import a complete exported translation JSON document at the current project revision. Replaces the entire document language; omitted entries remove that translation, blank translations use English, and other languages stay unchanged. Export/import removes dead source references. Do not import chunks as full documents. Input schema: ${JSON.stringify(importSchemaId)}.`,
+			description: `Import a complete exported translation JSON document using the token from export_translations. Replaces the entire document language; omitted entries remove that translation, blank translations use English, and other languages stay unchanged. Export/import removes dead source references. Do not import chunks as full documents. Input schema: ${JSON.stringify(importSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				parseToolInputJsonFx(input, ImportTranslationsInputSchema).pipe(
 					Effect.flatMap((decodedInput) =>
-						readProjectFx().pipe(
-							Effect.flatMap((project) =>
-								importTranslationsFx({
-									input: decodedInput,
-									project,
-									repository,
-									notifyProjectChangedFn,
-								}),
-							),
+						writeProjectFx(decodedInput.token, (project, repository) =>
+							importTranslationsFx({
+								input: decodedInput,
+								project,
+								repository,
+								notifyProjectChangedFn,
+							}),
 						),
 					),
 				),
@@ -180,23 +180,21 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		"patch_translations",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Merge 1–20 translated entries at the exact revision returned by export_translations (missing: true). Input is {revision,document}, retaining the batch projectId, language, targets, refs and exact English values. Only supplied slots are replaced; omitted translations and other languages stay unchanged. Blank, duplicate, removed or stale-source entries reject the entire batch. Repeat missing export after each successful patch. Input schema: ${JSON.stringify(patchSchemaId)}.`,
+			description: `Merge 1–20 translated entries using the token returned by export_translations (missing: true). Input is {token,document}, retaining the batch projectId, language, targets, refs and exact English values. Only supplied slots are replaced; omitted translations and other languages stay unchanged. Blank, duplicate, removed or stale-source entries reject the entire batch. Repeat missing export after each successful patch. Input schema: ${JSON.stringify(patchSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				parseToolInputJsonFx(input, PatchTranslationsInputSchema).pipe(
 					Effect.flatMap((decodedInput) =>
-						readProjectFx().pipe(
-							Effect.flatMap((project) =>
-								importTranslationsFx({
-									input: decodedInput,
-									project,
-									repository,
-									notifyProjectChangedFn,
-									mode: "patch",
-								}),
-							),
+						writeProjectFx(decodedInput.token, (project, repository) =>
+							importTranslationsFx({
+								input: decodedInput,
+								project,
+								repository,
+								notifyProjectChangedFn,
+								mode: "patch",
+							}),
 						),
 					),
 				),
@@ -207,39 +205,38 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete one complete translated language from the open project at the current revision from project_json. Other languages and the canonical English source remain unchanged. Only cs and zh-Hans can be removed; a missing language rejects without a write.",
+				"Delete one complete translated language from the open project using the token from project_json. Other languages and the canonical English source remain unchanged. Only cs and zh-Hans can be removed; a missing language rejects without a write.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteTranslationsInputSchema),
 		},
-		async ({ language, revision }) =>
+		async ({ language, token }) =>
 			runToolFn(
-				Effect.gen(function* () {
-					const project = yield* readProjectFx();
-					const config = serializeGameConfigFn(project.config);
-					const translations = config.translations;
-					if (translations?.[language] === undefined)
-						return yield* Effect.fail(
-							new ProjectOperationError({
-								reason: "invalid-config",
-								message: `Translation language ${language} does not exist in this project.`,
-							}),
-						);
-					delete translations[language];
-					if (Object.keys(translations).length === 0) delete config.translations;
-					const commit = yield* commitProjectConfigFx({
-						config,
-						notifyProjectChangedFn,
-						project,
-						repository,
-						revision,
-					});
-					return [
-						"Deleted translations.",
-						`Project ID: ${project.projectId}`,
-						`Revision: ${commit.revision}`,
-						`Language: ${language}`,
-						"Other languages and the English source were preserved.",
-					].join("\n");
-				}),
+				writeProjectFx(token, (project, repository) =>
+					Effect.gen(function* () {
+						const config = serializeGameConfigFn(project.config);
+						const translations = config.translations;
+						if (translations?.[language] === undefined)
+							return yield* Effect.fail(
+								new ProjectOperationError({
+									reason: "invalid-config",
+									message: `Translation language ${language} does not exist in this project.`,
+								}),
+							);
+						delete translations[language];
+						if (Object.keys(translations).length === 0) delete config.translations;
+						yield* commitProjectConfigFx({
+							config,
+							notifyProjectChangedFn,
+							project,
+							repository,
+						});
+						return [
+							"Deleted translations.",
+							`Project ID: ${project.projectId}`,
+							`Language: ${language}`,
+							"Other languages and the English source were preserved.",
+						].join("\n");
+					}),
+				),
 			),
 	);
 });

@@ -22,15 +22,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 			},
 			stone: {
 				...configInput.items.stone,
-				lines: [
-					{
-						uid: "receive-line",
-						title: "Receive",
-						enable: "condition:never",
-						disable: "condition:never",
-						input: [],
-					},
-				],
+
 				interactions: [
 					{
 						uid: "not-this-item",
@@ -49,7 +41,10 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 						},
 						dragged: [
 							{
-								lineUid: "receive-line",
+								uid: "receive-line",
+								title: "Receive",
+								input: [],
+								available: "condition:nighttime",
 								weight: 1,
 							},
 						],
@@ -111,7 +106,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 	expect(blocked.result.kind).toBe("reject");
 	expect(blocked.after).toEqual(blocked.before);
 	const ready = structuredClone(config);
-	ready.items.stone!.lines[0]!.enable = "condition:always";
+	ready.items.stone!.interactions![1]!.dragged![0]!.available = "condition:daytime";
 	expect(attemptFn(ready).result).toMatchObject({
 		kind: "interaction",
 		interactionUid: "selected-group",

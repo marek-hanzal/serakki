@@ -137,6 +137,7 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 			if (from === undefined || to === undefined) {
 				return false;
 			}
+			// biome-ignore lint/plugin/review-if-heavy-block: Document transitions and exact project or package changes take precedence before classifying the remaining visual route pair.
 			if (from === "entry" || to === "entry")
 				return [
 					"serakki-entry",

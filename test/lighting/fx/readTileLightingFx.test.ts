@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -28,7 +28,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "light-test",
 		title: "Light",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 3,
 		},
@@ -117,7 +117,7 @@ const config = GameConfigSchema.parse({
 		lamp: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "lamp",
 			progress: "default",
 			title: "Lamp",
@@ -143,7 +143,6 @@ const config = GameConfigSchema.parse({
 					},
 				},
 			},
-			lines: [],
 		},
 	},
 });

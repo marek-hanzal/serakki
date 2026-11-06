@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { resolveCounterTargetsFx } from "~/counter/fx/resolveCounterTargetsFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
@@ -13,17 +13,24 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	definitions,
 	...context
 }: Omit<resolveCounterTargetsFx.Props, "target" | "runtime"> & {
-	readonly outcome: CounterOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "counter";
+		}
+	>;
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 }) {
 	const runtime = yield* readRuntimeFx();
+
 	if (
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			...context,
 			runtime,
 			definitions,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			conditionUid: outcome.available,
 		})).active
 	)
 		return undefined;
@@ -46,7 +53,7 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	return {
 		type: "counter",
 		counterUid: outcome.counterUid,
-		delta: outcome.operation === "subtract" ? -outcome.amount : outcome.amount,
+		delta: outcome.delta,
 		targets: items.map((item) => ({
 			itemId: item.id,
 			itemUid: item.item.uid,

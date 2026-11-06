@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { isMatching } from "ts-pattern";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -11,14 +10,14 @@ export namespace readItemLinePresentationFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		/** Accepted Stop is addressed to this exact Job, independently of binding membership. */
+		/** Stop addresses the exact active Job of this Production. */
 		readonly jobId?: IdSchema.Type;
 		/** Controls bound to the effective Default cannot submit a peer Line. */
 		readonly defaultOnly?: boolean;
 	}
 }
 
-/** New UI intent uses live presentation membership; accepted exact-Line commands do not. */
+/** Presentation admits only the displayed Production and its exact active Job. */
 export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
@@ -37,24 +36,7 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 				candidate.ownerItemId === ownerItemId &&
 				candidate.executionUid === executionUid,
 		);
-		if (
-			job === undefined ||
-			!owner.item.lines.some((definition) => definition.uid === job.lineUid)
-		)
-			return false;
-		if (
-			!isMatching(
-				{
-					type: "production",
-					lineUid: job.lineUid,
-				},
-				readItemLineUseFn({
-					item: owner.item,
-					executionUid,
-				}),
-			)
-		)
-			return true;
+		if (job === undefined) return false;
 	}
 	const line = readItemLineUseFn({
 		item: owner.item,
@@ -71,9 +53,10 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	)
 		return false;
 	return (yield* evaluateConditionGateFx({
+		explain: false,
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

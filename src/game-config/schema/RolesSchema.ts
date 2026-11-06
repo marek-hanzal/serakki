@@ -2,15 +2,10 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/**
- * Explicit non-item resources used by the game runtime or presentation shell.
- *
- * Item visuals remain declared on each item. This root config owns only named
- * non-item roles such as the splash hero so no filesystem convention is needed.
- */
+/** Resource roles assign media UIDs to the game shell. */
 export const RolesSchema = z
 	.object({
-		hero: IdSchema.describe("The explicit resource ID used by the game splash hero."),
+		hero: IdSchema.describe("The Image UID used as the game splash hero."),
 		icon: IdSchema.optional().describe(
 			"Optional Artwork resource UID for the project preview icon.",
 		),
@@ -26,7 +21,8 @@ export const RolesSchema = z
 	.strict()
 	.meta({
 		id: "resource.RolesSchema",
-		description: "Named non-item resource references required by the game.",
+		description:
+			"Resource roles assign the hero Image, optional preview icon Artwork and optional avatar Images. The media inventories are stored separately.",
 	});
 
 export type RolesSchema = typeof RolesSchema;

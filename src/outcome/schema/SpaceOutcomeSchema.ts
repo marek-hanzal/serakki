@@ -1,14 +1,14 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 export const SpaceOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Space",
 		]),
 		space: SpaceDestinationSchema.describe("The destination Board space."),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

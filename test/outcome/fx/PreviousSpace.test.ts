@@ -1,3 +1,6 @@
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -162,15 +165,19 @@ describe("Previous Space", () => {
 						}),
 					]),
 				);
-				const mixed = tableFn([
+				const first = tableFn([
 					spaceFn({
 						type: "space",
 						spaceUid: "room-9",
 					}),
 					spaceFn("previous"),
 				]);
-				mixed[0]!.roll.push({
-					type: "guaranteed",
+				const mixed = OutcomeRollsSchema.parse({
+					type: "roll",
+					roll: readOutcomeRollsFn(first),
+				});
+				mixed.roll.push({
+					chance: 1,
 					outcome: [
 						spaceFn("previous"),
 					],
@@ -248,7 +255,7 @@ describe("Previous Space", () => {
 
 	it("resolves the return at job completion, after navigation changed since the job started", () => {
 		const config = configFn(previous);
-		config.items.owner!.production!.lines[0]!.runtimeMs = 300;
+		config.items.owner!.production!.lines[0]!.runtimeMs.base = 300;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

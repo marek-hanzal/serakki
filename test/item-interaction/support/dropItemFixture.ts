@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
@@ -31,7 +31,7 @@ export const configInput = {
 	meta: {
 		id: "game:drop-item",
 		title: "Drop item",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},
@@ -47,7 +47,7 @@ export const configInput = {
 		water: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",
@@ -56,12 +56,11 @@ export const configInput = {
 				scale: 0.8,
 				materialUid: "artwork:water",
 			},
-			lines: [],
 		},
 		stone: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "stone",
 			progress: "default",
 			title: "Stone",
@@ -70,7 +69,6 @@ export const configInput = {
 				scale: 0.8,
 				materialUid: "artwork:stone",
 			},
-			lines: [],
 		},
 	},
 	spaces: [
@@ -104,7 +102,7 @@ export const interactionConfig = GameConfigSchema.parse({
 	items: {
 		...configInput.items,
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...configInput.items.water,
 			interactions: [
 				{
@@ -116,36 +114,29 @@ export const interactionConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+							uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
-						},
-					],
-				},
-			],
-			lines: [
-				{
-					uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
 						},
 					],
 				},

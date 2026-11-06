@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
@@ -20,20 +22,21 @@ it.each([
 	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
-		const set = current.items.target.lines.find(
-			(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
-		)!.outcome![0];
+		const set = readOutcomeSetsFn(
+			current.items.target.interactions![0].dragged![0].outcome!,
+		)[0];
+		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
 		if (separateRolls) {
-			const [reset, drop] = set.roll[0].outcome;
+			const [reset, drop] = readOutcomeRollsFn(set)[0].outcome;
 			set.roll = [
 				{
-					type: "guaranteed",
+					chance: 1,
 					outcome: [
 						reset,
 					],
 				},
 				{
-					type: "guaranteed",
+					chance: 1,
 					outcome: [
 						drop,
 					],
@@ -97,48 +100,46 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	const current = structuredClone(config);
 
 	current.items.target.conditions.push({
-		uid: "condition:target-close",
-		title: "Target one tile away",
-		ruleSets: [
-			{
-				uid: "ruleset:target-close",
-				title: "Target one tile away",
-				rules: [
-					{
-						type: "illumination",
-						min: 0,
-						max: 0,
-						not: false,
-					},
-					{
-						type: "light-color",
-						color: "#000000",
-						tolerance: 0,
-						not: false,
-					},
-					{
-						type: "range",
-						min: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
-							distance: "close",
+		uid: "condition:target-not-close",
+		title: "Target not one tile away",
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid: "ruleset:target-close",
+			title: "Target not one tile away",
+			children: [
+				{
+					type: "illumination",
+					min: 0,
+					max: 0,
+					not: false,
+				},
+				{
+					type: "light-color",
+					color: "#000000",
+					tolerance: 0,
+					not: false,
+				},
+				{
+					type: "range",
+					min: 1,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "target",
 						},
-						not: false,
+						distance: "close",
 					},
-				],
-				not: false,
-			},
-		],
+					not: false,
+				},
+			],
+			not: true,
+		},
 	});
-	current.items.target.lines.find(
-		(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
-	)!.outcome = tableFn([
+	current.items.target.interactions![0].dragged![0].outcome = tableFn([
 		{
 			...output,
-			disable: "condition:target-close",
+			available: "condition:target-not-close",
 		},
 	]);
 	const result = Effect.runSync(
@@ -167,7 +168,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 		),
 	);
 	// The target exists in the new room's ownership snapshot, but not in the
-	// outer job's pinned rule snapshot. That must not newly activate the veto.
+	// outer job's pinned rule snapshot. The absence predicate must keep using that pinned snapshot.
 	expect(result.items.find((item) => item.item.uid === "output")?.location).toMatchObject({
 		scope: "board",
 		space: readSpaceInstanceIdFn({

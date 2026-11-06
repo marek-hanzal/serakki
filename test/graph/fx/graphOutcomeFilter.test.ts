@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -22,38 +21,44 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 			},
 		},
 	};
-	project.config.itemById.get("A")!.lines.push(
-		LineSchema.parse(
+	const initialOwner = project.config.itemById.get("A")!;
+	initialOwner.production!.lines.push({
+		runtimeMs: {
+			base: 0,
+		},
+		ui: "default",
+		...LineSchema.parse(
 			lineFn("A-move", {
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "playlist",
-										playlistUid: "global",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "playlist",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "move",
+										},
+										{
+											type: "playlist",
+											playlistUid: "global",
+										},
+										{
+											type: "playlist",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			}),
 		),
-	);
+		uid: "A-move",
+	});
 	const listFn = async (outcomeType: "item" | "move" | "space" | "space-reset" | "playlist") =>
 		Effect.runPromise(
 			graph.publishFx(project).pipe(
@@ -126,11 +131,17 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	expect((await listFn("space-reset")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
-	project.config.itemById.get("A")!.interval = {
+	const owner = project.config.itemById.get("A")!;
+	const line = owner.production!.lines.find((line) => line.uid === "A-L")!;
+	owner.production!.lines = owner.production!.lines.filter(
+		(production) => production.uid !== line.uid,
+	);
+	owner.interval = {
 		intervalMs: 100,
 		lines: [
 			{
-				lineUid: "A-L",
+				...line,
+				available: "available",
 				weight: 1,
 			},
 		],
@@ -147,7 +158,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 					filter: {
 						outcomeType: "space-reset",
 						trigger: "clock-interval",
-						enableConditionUid: "available",
+						availableConditionUid: "available",
 					},
 				}),
 			),

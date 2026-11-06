@@ -1,5 +1,5 @@
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
@@ -16,6 +16,7 @@ import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 /** Expected admission failures carry engine-owned reason/index; presentation never repeats admission. */
 const readEnqueueRejectionBlockersFn = (
@@ -106,9 +107,9 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					jobId: job.id,
 					executionUid: job.executionUid,
 					lineTitle:
-						readItemLineFn({
+						readItemLineUseFn({
 							item: owner.item,
-							lineUid: job.lineUid,
+							executionUid: job.executionUid,
 						})?.title ?? null,
 					durationMs: job.durationMs,
 					remainingMs: job.remainingMs,
@@ -131,6 +132,16 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				ownerItemId,
 				executionUid: line.uid,
 				runtime,
+				explain: true,
+			});
+			const visibility = yield* evaluateConditionGateFx({
+				definitions: owner.item,
+				conditionUid: line.visible,
+				explain: false,
+				origin: owner.location,
+				subject: owner,
+				subjectItemId: owner.id,
+				runtime,
 			});
 			const coverage = yield* readLineInputAutofillCoverageFx({
 				ownerItemId,
@@ -138,7 +149,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				runtime,
 			});
 			const ruleBlockers = readLineRuleBlockersFn({
-				line,
+				conditionUid: line.available,
 				gate: start.run.availability,
 			});
 			const open = isLineAdmissionOpenFn({
@@ -157,9 +168,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				enqueueBlockers.push({
 					type: "queue-full",
 				});
-			const rejection = yield* assertLineEnqueueConditionsFx({
-				resolution: start,
-			}).pipe(
+			const rejection = yield* assertLineEnqueueConditionsFx(start.run).pipe(
 				Effect.as(undefined),
 				Effect.catchTag("LineRunUnavailableError", (error) => Effect.succeed(error)),
 			);
@@ -232,8 +241,8 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 			return {
 				executionUid: line.uid,
 				title: line.title,
-				shown: start.run.show,
-				enabled: start.run.enable,
+				shown: visibility.active,
+				enabled: start.run.available,
 				runtimeMs: start.run.runtimeMs ?? null,
 				inputsReady: inputs.every((input) => input.ready),
 				inputs,

@@ -17,7 +17,6 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 				{
 					id: "job:b",
 					ownerItemId: "b",
-					lineUid: "timed",
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "timed",
@@ -28,7 +27,6 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 				{
 					id: "job:a",
 					ownerItemId: "a",
-					lineUid: "timed",
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "timed",

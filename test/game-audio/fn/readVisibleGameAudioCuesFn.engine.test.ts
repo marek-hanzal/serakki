@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -28,6 +24,8 @@ it("keeps each completion at its event-time Space after portal transport and own
 		},
 		2,
 	);
+	const movementProduction = base.items.owner.production?.lines[0];
+	if (movementProduction === undefined) throw new Error("Missing movement Production fixture.");
 	const config = GameConfigSchema.parse({
 		...base,
 		start: {
@@ -37,54 +35,47 @@ it("keeps each completion at its event-time Space after portal transport and own
 		items: {
 			...base.items,
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.owner,
 				ui: "production",
-				lines: [
-					base.items.owner.lines[0],
-					{
-						...constantLineConditions,
-						uid: "work",
-						title: "Work",
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
+
+				production: {
+					maxQueueSize: 2,
+					lines: [
+						{
+							...movementProduction,
+							uid: movementProduction.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						},
+						{
+							uid: "work",
+							title: "Work",
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												type: "remove",
-												...constantOutcomeConditions,
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-						input: [],
-					},
-				],
-				production: {
-					maxQueueSize: 2,
-					lines: [
-						{
-							uid: base.items.owner.lines[0].uid,
-							lineUid: base.items.owner.lines[0].uid,
-							runtimeMs: 0,
-							default: false,
+							input: [],
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
-						},
-						{
-							uid: "work",
-							lineUid: "work",
-							runtimeMs: 100,
-							default: false,
-							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

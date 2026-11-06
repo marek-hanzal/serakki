@@ -1,3 +1,5 @@
+import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
+import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -11,16 +13,55 @@ export namespace readItemLineEntriesFn {
 }
 
 /** Reads every product line owned by one canonical item with stable authoring paths. */
-export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.Props) =>
-	item.lines.map(
-		(line, index) =>
+export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.Props) => [
+	...(item.production?.lines ?? []).map(
+		(production, index) =>
+			({
+				line: production,
+				path: [
+					"items",
+					itemUid,
+					"production",
+					"lines",
+					index,
+				],
+			}) satisfies ItemLineEntrySchema.Type,
+	),
+	...(item.interactions ?? []).flatMap((interaction, interactionIndex) =>
+		(
+			[
+				"dragged",
+				"receiver",
+			] as const
+		).flatMap((branch) =>
+			(interaction[branch] ?? []).map(
+				(line, candidateIndex) =>
+					({
+						line,
+						path: [
+							"items",
+							itemUid,
+							"interactions",
+							interactionIndex,
+							branch,
+							candidateIndex,
+						],
+					}) satisfies ItemLineEntrySchema.Type,
+			),
+		),
+	),
+	...[
+		...readReactionLineEntriesFn(item),
+		...readTimerLineEntriesFn(item),
+	].map(
+		({ line, path }) =>
 			({
 				line,
 				path: [
 					"items",
 					itemUid,
-					"lines",
-					index,
+					...path,
 				],
 			}) satisfies ItemLineEntrySchema.Type,
-	);
+	),
+];

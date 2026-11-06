@@ -10,11 +10,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -30,71 +26,71 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
 				production: {
 					...production,
 					lines: production.lines.map((line) => ({
 						...line,
-						runtimeMs: 100,
+						runtimeMs: {
+							base: 100,
+						},
 					})),
 				},
 			},
 			completionOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.completionOutput,
 				counters: [
 					{
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 				lifetime: {
 					durationMs: 100,
 					lines: [
 						{
-							lineUid: "line:expire",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "line:expire",
-						title: "Expire",
-						...constantLineConditions,
-						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
+							uid: "line:expire",
+							title: "Expire",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												type: "counter",
-												target: {
-													type: "self",
-												},
-												counterUid: "energy",
-												operation: "subtract",
-												amount: 1,
-												...constantOutcomeConditions,
-											},
-											{
-												type: "remove",
-												...constantOutcomeConditions,
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														target: {
+															type: "self",
+														},
+														counterUid: "energy",
+														delta: -1,
+													},
+													{
+														type: "remove",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
+							weight: 1,
+						},
+					],
+				},
 			},
 		},
 	});

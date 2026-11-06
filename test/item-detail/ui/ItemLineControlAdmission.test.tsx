@@ -7,8 +7,8 @@ import { createDetailProjectionFn } from "~test/game-presentation/support/create
 import { alternateLine, board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
-	"disable",
-	"hide",
+	"unavailable",
+	"hidden",
 ] as const)(
 	"retires a connected Simple action when the Worker projects %s and shows only the supplied hint",
 	async (blocker) => {
@@ -24,10 +24,10 @@ it.each([
 			queueReady: false,
 			playReady: false,
 			blockingHint:
-				blocker === "disable"
+				blocker === "unavailable"
 					? {
 							hint: "Find the missing flag first.",
-							ruleSetUid: "hint",
+							conditionUid: "hint",
 						}
 					: undefined,
 		};
@@ -36,7 +36,7 @@ it.each([
 				...f.readDetailFn(),
 				defaultLine: disabled,
 				lines:
-					blocker === "hide"
+					blocker === "hidden"
 						? []
 						: [
 								disabled,
@@ -49,11 +49,11 @@ it.each([
 		const current = f.container.querySelector<HTMLButtonElement>(
 			'[data-ui="ItemSimpleDefaultAction"]',
 		);
-		if (blocker === "hide") expect(current).toBeNull();
+		if (blocker === "hidden") expect(current).toBeNull();
 		else expect(current?.disabled).toBe(true);
 		expect(
 			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
-		).toBe(blocker === "hide" ? undefined : "Find the missing flag first.");
+		).toBe(blocker === "hidden" ? undefined : "Find the missing flag first.");
 	},
 );
 
@@ -98,8 +98,8 @@ it.each([
 );
 
 it.each([
-	"disable",
-	"hide",
+	"unavailable",
+	"hidden",
 	"watch",
 ] as const)(
 	"rejects connected Make, Input, Default and Clear after %s supersedes their displayed projection",
@@ -141,12 +141,12 @@ it.each([
 				...detail,
 				watchId: supersession === "watch" ? detail.watchId + 1 : detail.watchId,
 				lines:
-					supersession === "hide"
+					supersession === "hidden"
 						? []
 						: [
 								{
 									...queued,
-									enabled: supersession !== "disable",
+									enabled: supersession !== "unavailable",
 								},
 							],
 			});
@@ -293,91 +293,6 @@ it("keeps accepted Stop and Clear available from explicit controls even when new
 			},
 		},
 	]);
-});
-
-it("renders captured paid inputs separately from a retargeted Default and retains Stop when the replacement is hidden", async () => {
-	const replacement = {
-		...alternateLine,
-		executionUid: mainLine.executionUid,
-		productionUid: mainLine.productionUid,
-	};
-	const detached = {
-		jobId: "accepted",
-		executionUid: mainLine.executionUid,
-		lineUid: "main",
-		durationMs: 1000,
-		remainingMs: 800,
-		status: "running" as const,
-		ruleDisabled: false,
-		canCancel: true,
-		inputs: [
-			{
-				type: "materials" as const,
-				inputIndex: 0,
-				filled: 1,
-				available: false,
-				availableQuantity: 0,
-				committed: true,
-				canWithdraw: false,
-				canAutofill: false,
-			},
-			{
-				type: "counter" as const,
-				inputIndex: 1,
-				available: 18,
-				ready: true,
-				paid: true,
-			},
-		],
-	};
-	const f = await setup({
-		retarget: true,
-		detail: {
-			...createDetailProjectionFn("owner", "owner:1"),
-			materialUid: "asset-water",
-			canMake: true,
-			defaultExecutionUid: replacement.executionUid,
-			defaultLine: replacement,
-			lines: [
-				replacement,
-			],
-			detachedJobs: [
-				detached,
-			],
-		},
-	});
-	await f.renderFn();
-	const retained = f.container.querySelector('[data-ui="ItemDetachedJob"]');
-	expect(retained?.textContent).toContain("Main");
-	expect(
-		retained?.querySelector('[data-ui="ItemCounterInput"][data-ui-paid="true"]')?.textContent,
-	).toContain("−2");
-	const next = f.container.querySelector('[data-ui="ItemLinePresence"]');
-	expect(next?.textContent).toContain("Alternate");
-	expect(
-		next?.querySelector('[data-ui="ItemCounterInput"][data-ui-paid="false"]')?.textContent,
-	).toContain("−7");
-	expect(next?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
-	await act(async () =>
-		f.publishDetailFn({
-			...f.readDetailFn(),
-			lines: [],
-		}),
-	);
-	await act(async () =>
-		f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]').click(),
-	);
-	expect(f.requestFn.mock.calls[0]?.[0]).toEqual({
-		op: "production.cancelJob",
-		payload: {
-			origin: {
-				kind: "detail",
-				watchId: 1,
-			},
-			ownerItemId: "owner:1",
-			jobId: "accepted",
-		},
-	});
 });
 
 it("opens live and definition observations without submitting an authored Default trigger", async () => {

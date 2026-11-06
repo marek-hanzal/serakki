@@ -22,7 +22,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 export namespace useStudioResourceImport {
 	export interface Props {
 		readonly projectId: string;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 		readonly isImportBlockedFn?: () => boolean;
 	}
 	export interface Output {
@@ -99,6 +99,7 @@ export const useStudioResourceImport = ({
 	]);
 	const canImportFn = () => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Import admission combines live ownership, navigation permission, caller policy and an idle import so a stale callback cannot start a write.
 			!owner.active ||
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||

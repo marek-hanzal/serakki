@@ -133,6 +133,21 @@ const fixtureFn = async (
 	};
 };
 
+it("keeps loading paused until the last exact scene holder retires", async () => {
+	const { client } = await fixtureFn();
+	await client.setSimulationModeFn("automatic");
+	await client.setPauseReasonFn("board", false);
+	const oldScene = {},
+		newScene = {};
+	await client.setPauseReasonFn("loading", true, oldScene);
+	await client.setPauseReasonFn("loading", true, newScene);
+	await client.setPauseReasonFn("loading", false, oldScene);
+	await client.setPauseReasonFn("loading", false, oldScene);
+	expect(client.getStatusFn().playback.running).toBe(false);
+	await client.setPauseReasonFn("loading", false, newScene);
+	expect(client.getStatusFn().playback.running).toBe(true);
+});
+
 it("bounds a burst of 1000 UI mutations before transport and resolves accepted commands against applied projections", async () => {
 	const { client, worker } = await fixtureFn();
 	const replies = await Promise.allSettled(

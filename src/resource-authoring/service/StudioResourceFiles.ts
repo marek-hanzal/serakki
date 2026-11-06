@@ -6,7 +6,7 @@ export namespace StudioResourceFiles {
 	export interface ImportProps {
 		readonly files: ReadonlyArray<File>;
 		readonly projectId: string;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 	}
 
 	export interface ImportResult {

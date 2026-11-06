@@ -1,9 +1,11 @@
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { Effect } from "effect";
-import type { Container } from "pixi.js";
+import type { Group } from "three/webgpu";
 
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export namespace MainInteractionSurface {
@@ -23,17 +25,12 @@ export namespace MainInteractionSurface {
 }
 
 export interface MainInteractionSurface {
-	readonly transientActorLayer: Container;
-	readonly readActorPoseFx: (item: TileActorItem) => Effect.Effect<
-		{
-			readonly layer: Container;
-			readonly size: number;
-			readonly x: number;
-			readonly y: number;
-		} | null,
-		never,
-		never
-	>;
+	readonly readHitActorFx: (pointer: {
+		readonly x: number;
+		readonly y: number;
+	}) => Effect.Effect<TileActor | null>;
+	readonly transientActorLayer: Group;
+	readonly readActorPoseFx: (item: TileActorItem) => Effect.Effect<ActorPose | null>;
 	readonly readTargetFactsFx: (
 		x: number,
 		y: number,
@@ -42,4 +39,7 @@ export interface MainInteractionSurface {
 		target: MainInteractionSurface.DropTarget | null,
 		kind: GameViewSchema.InteractionPreview["kind"] | null,
 	) => Effect.Effect<void, never, never>;
+	readonly renderHoverFeedbackFx: (
+		target: MainInteractionSurface.DropTarget | null,
+	) => Effect.Effect<void>;
 }

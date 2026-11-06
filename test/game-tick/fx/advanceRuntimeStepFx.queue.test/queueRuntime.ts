@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -20,86 +17,67 @@ export const queueConfig = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		forge: {
-			...constantConditions,
+			...timeConditions,
 			...forge,
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:older",
-					title: "Older",
-					description: "Wait for two tools.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-							},
-							quantity: 2,
-							mode: "consume",
-						},
-					],
-				},
-				{
-					...constantLineConditions,
-					uid: "line:later",
-					title: "Later",
-					description: "Run without materials.",
-					input: [],
-				},
-				{
-					...constantLineConditions,
-					uid: "line:water",
-					title: "Water",
-					description: "Compete for the shared water.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 1,
-							mode: "consume",
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: base.items.forge.production!.maxQueueSize,
 				lines: [
 					{
 						uid: "line:older",
-						lineUid: "line:older",
-						runtimeMs: 1_000,
-						default: false,
+						title: "Older",
+						description: "Wait for two tools.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "tool",
+									},
+								},
+								quantity: 2,
+								mode: "consume",
+							},
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:later",
-						lineUid: "line:later",
-						runtimeMs: 1_000,
-						default: false,
+						title: "Later",
+						description: "Run without materials.",
+						input: [],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:water",
-						lineUid: "line:water",
-						runtimeMs: 1_000,
-						default: false,
+						title: "Water",
+						description: "Compete for the shared water.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+								},
+								quantity: 1,
+								mode: "consume",
+							},
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

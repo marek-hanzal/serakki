@@ -8,6 +8,7 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
+import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -94,6 +95,22 @@ describe("physical query snapshot ownership", () => {
 		}
 		expect(itemReads).toBeLessThanOrEqual(noiseItems.length * 3);
 		expect(jobReads).toBeLessThanOrEqual(noiseJobs.length * 3);
+		const countMatches = Effect.runSync(
+			Effect.gen(function* () {
+				const index = yield* createRuntimeItemIndexFx();
+				return yield* matchesItemQueryRangeFx({
+					origin: boardFn(),
+					query: {
+						...query,
+						distance: "close",
+					},
+					min: expected.length,
+					max: expected.length,
+					runtime,
+				}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
+			}),
+		);
+		expect(countMatches).toBe(true);
 	});
 
 	it("refreshes Space candidates and ancestry on the next exact snapshot despite unchanged revisions", () => {
@@ -226,6 +243,13 @@ describe("physical query snapshot ownership", () => {
 		const { runtime, error } = malformedCaseFn(kind);
 		const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
 		const physical = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
+		const index = Effect.runSync(createRuntimeItemIndexFx());
+		index.readPopulationFn(runtime.items);
+		const range = {
+			runtime,
+			origin: boardFn(),
+			min: 1,
+		};
 		const effects: readonly Effect.Effect<unknown, never, RuntimeFx>[] = [
 			queryFx({
 				origin: boardFn(),
@@ -240,6 +264,17 @@ describe("physical query snapshot ownership", () => {
 				candidates: "physical",
 				query,
 			}),
+			matchesItemQueryRangeFx({
+				...range,
+				query,
+			}),
+			matchesItemQueryRangeFx({
+				...range,
+				query: {
+					...query,
+					distance: "spaces",
+				},
+			}).pipe(Effect.provideService(RuntimeItemIndexFx, index)),
 		];
 		for (const effect of effects) {
 			const exit = Effect.runSync(

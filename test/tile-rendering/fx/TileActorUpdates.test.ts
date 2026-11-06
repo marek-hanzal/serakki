@@ -2,30 +2,49 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
-import { Mesh, Text, Texture } from "pixi.js";
-import { beforeEach, expect, it, vi } from "vitest";
+import { Mesh, MeshBasicMaterial, Quaternion, type Texture } from "three/webgpu";
+import {
+	createTestTexture,
+	isTestTextureDisposed,
+} from "~test/tile-rendering/support/createTestTexture";
+const whiteTexture = createTestTexture();
+import { expect, it, vi } from "vitest";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
+import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
 
-beforeEach(() => {
-	// jsdom has no Canvas text metrics; retain the real Pixi layout/update boundary.
-	vi.spyOn(Text.prototype, "width", "get").mockReturnValue(36);
-	vi.spyOn(Text.prototype, "height", "get").mockReturnValue(20);
-});
-
-it("preserves pending artwork and live action cursor feedback through actor updates", async () => {
+it("hides the retained outgoing halo at zero alpha before retiring the face", async () => {
 	const item = createItemFn(0.8);
 	const ready = Effect.runSync(Deferred.make<Texture>());
 	const completions: Array<() => void> = [];
-	const { actor, updateFn, occlusionLayer } = createHarnessFn(
+	const { actor, updateFn } = createHarnessFn(
 		item,
 		(completeFn) => completions.push(completeFn),
 		(url) =>
-			url === "resource:pending" ? Deferred.await(ready) : Effect.succeed(Texture.WHITE),
+			url === "resource:pending" ? Deferred.await(ready) : Effect.succeed(whiteTexture),
 	);
 	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 	const outgoing = actor.currentVisual;
+	const billboardQuaternion = new Quaternion();
+	const prepareFn = () =>
+		Effect.runSync(
+			prepareTileActorFrameFx({
+				actor,
+				billboardQuaternion,
+				shadows: true,
+			}),
+		);
+	const readVisibleMeshesFn = () => {
+		const meshes: Mesh[] = [];
+		actor.container.traverseVisible((object) => {
+			if (object instanceof Mesh) meshes.push(object);
+		});
+		return meshes;
+	};
+	updateFn(item, 100);
+	outgoing.opacity = 0.5;
+	prepareFn();
 	Effect.runSync(
 		outgoing.primaryLighting.updateFx({
 			ambient: {
@@ -39,26 +58,35 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 			},
 			maxBrightness: 1,
 			saturation: 1,
+			material: {
+				...item.material.definition,
+				emissive: {
+					color: "#FFFFFF",
+					intensity: 1,
+					bloom: {
+						intensity: 1,
+						radius: 0.5,
+					},
+				},
+			},
+			bloom: whiteTexture,
 		}),
 	);
-	expect(outgoing.primary.renderable).toBe(false);
-	expect(
-		outgoing.container.children.some((child) => child instanceof Mesh && child.visible),
-	).toBe(true);
+	expect(outgoing.primary.material.colorNode).toBeDefined();
+	const halo = readVisibleMeshesFn().find(
+		(mesh) => mesh.parent === outgoing.container && mesh.layers.isEnabled(1),
+	);
+	if (!(halo?.material instanceof MeshBasicMaterial)) throw new Error("Missing outgoing halo.");
+	expect(halo.material.opacity).toBe(0.5);
 	const masksRetiredAtRelease: boolean[] = [];
 	const observeReleaseFn = (visual: typeof outgoing) => {
 		const releaseFn = visual.releaseTexturesFn;
 		vi.spyOn(visual, "releaseTexturesFn").mockImplementation(() => {
-			masksRetiredAtRelease.push(
-				visual.primaryShadow.destroyed && visual.primaryOcclusion.destroyed,
-			);
+			masksRetiredAtRelease.push(visual.primaryOcclusion.parent === null);
 			releaseFn();
 		});
 	};
 	observeReleaseFn(outgoing);
-	expect(outgoing.primaryShadow.parent).toBeNull();
-	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
-	expect(outgoing.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	const pendingItem = {
 		...item,
 		material: createTestArtworkMaterial("resource:pending"),
@@ -75,65 +103,31 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	expect(actor.pendingVisual).toBe(incoming);
 	expect(incoming.item).toBe(latest);
 	expect(completions).toHaveLength(0);
-	Effect.runSync(Deferred.succeed(ready, Texture.WHITE));
+	prepareFn();
+	expect(readVisibleMeshesFn()).not.toContain(incoming.primary);
+	Effect.runSync(Deferred.succeed(ready, whiteTexture));
 	await vi.waitFor(() => expect(actor.currentVisual).toBe(incoming));
-	expect(incoming.primaryShadow.parent).toBeNull();
-	expect(incoming.primaryShadow.texture).toBe(Texture.WHITE);
-	expect(incoming.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
+	expect(incoming.shadowMask?.texture).toBeDefined();
 	expect(actor.pendingVisual).toBeNull();
 	updateFn(latest, 300);
 	expect(completions).toHaveLength(1);
-	expect(outgoing.container.destroyed).toBe(false);
+	incoming.opacity = 1;
+	outgoing.opacity = 0;
+	prepareFn();
+	expect(outgoing.closed).toBe(false);
+	const visibleMeshes = readVisibleMeshesFn();
+	expect(visibleMeshes).not.toContain(halo);
+	expect(visibleMeshes).toContain(incoming.primary);
 	completions[0]?.();
-	expect(outgoing.container.destroyed).toBe(true);
-	expect(outgoing.primaryShadow.destroyed).toBe(true);
-	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
-	expect(outgoing.primaryOcclusion.parentRenderLayer).toBeNull();
+	expect(outgoing.closed).toBe(true);
 	expect(masksRetiredAtRelease).toEqual([
 		true,
 	]);
 	observeReleaseFn(incoming);
-	const direct = {
-		...latest,
-		running: false,
-		shortcutAvailable: true,
-	};
-	updateFn(direct, 300);
-	expect(actor.container.cursor).toBe("pointer");
-	updateFn(
-		{
-			...direct,
-			shortcutAvailable: false,
-		},
-		300,
-	);
-	expect(actor.container.cursor).toBe("grab");
-	updateFn(
-		{
-			...direct,
-			shortcutAvailable: false,
-		},
-		300,
-	);
-	expect(actor.container.cursor).toBe("grab");
-	updateFn(
-		{
-			...direct,
-			running: true,
-		},
-		300,
-	);
-	expect(actor.container.cursor).toBe("progress");
-	actor.dragging = true;
-	actor.container.cursor = "grabbing";
-	updateFn(direct, 300);
-	expect(actor.container.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
 	expect(masksRetiredAtRelease).toEqual([
 		true,
 		true,
 	]);
-	expect(incoming.primaryShadow.destroyed).toBe(true);
-	expect(incoming.primaryShadow.parentRenderLayer).toBeNull();
-	expect(Texture.WHITE.destroyed).toBe(false);
+	expect(isTestTextureDisposed(whiteTexture)).toBe(false);
 });

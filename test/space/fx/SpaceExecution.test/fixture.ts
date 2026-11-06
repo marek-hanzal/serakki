@@ -1,4 +1,4 @@
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -10,33 +10,31 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn } from "~test/space/support/inventoryTestConfig";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 export const logic = {
-	conditions: constantConditions.conditions,
+	conditions: timeConditions.conditions,
 };
 export const tableFn = (
 	outcome: [
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => [
-	{
-		...constantOutcomeConditions,
-		weight: 1,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome,
-			},
-		],
-	},
-];
+): OutcomePlanSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome,
+				},
+			],
+		},
+	],
+});
 export const spawnFn = (itemUid: string): OutcomeSchema.Type => ({
 	type: "item",
 	subject: "item",
@@ -46,7 +44,6 @@ export const spawnFn = (itemUid: string): OutcomeSchema.Type => ({
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 });
 export const costs: InputSchema.Type[] = [
 	{
@@ -65,35 +62,30 @@ export const costs: InputSchema.Type[] = [
 		type: "counter",
 		target: {
 			type: "query",
-			query: {
-				selector: {
-					type: "item",
-					itemUid: "bank",
-				},
-				distance: "any",
-			},
+			itemUid: "bank",
+			distance: "any",
 		},
 		counterUid: "fuel",
 		cost: 1,
 	},
 ];
+export const transform = {
+	uid: "space:transform",
+	title: "Transform",
+	input: costs,
+	outcome: tableFn([
+		spawnFn("bar"),
+	]),
+};
+
 export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) => {
 	const base = inventoryTestConfigFn();
 	const itemFn = (uid: string) => ({
 		...base.items.token,
 		uid,
 		title: uid,
-		lines: [],
 	});
-	const transform = {
-		uid: "space:transform",
-		title: "Transform",
-		...constantLineConditions,
-		input: costs,
-		outcome: tableFn([
-			spawnFn("bar"),
-		]),
-	};
+
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -109,29 +101,29 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						uid: "fuel",
 						title: "Fuel",
 						initial: bankInitial,
-						min: 0,
-						max: 2,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 2,
+						},
 					},
 				],
 			},
 			producer: {
 				...itemFn("producer"),
-				lines: [
-					{
-						...transform,
-						uid: "item:transform",
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "item:work",
 					lines: [
 						{
+							...transform,
 							uid: "item:work",
-							lineUid: "item:transform",
-							runtimeMs: 100,
-							default: true,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							...constantProductionConditions,
 						},
 					],
 				},
@@ -172,32 +164,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						itemUid: "bank",
 					},
 				],
-				lines: [
-					transform,
-					{
-						uid: "space:fog",
-						title: "Fog",
-						...constantLineConditions,
-						input: [],
-						outcome: tableFn([
-							spawnFn("fog"),
-						]),
-					},
-					{
-						uid: "space:spark",
-						title: "Spark",
-						...constantLineConditions,
-						input: [],
-						outcome: tableFn([
-							spawnFn("spark"),
-						]),
-					},
-				],
+
 				interval: {
 					intervalMs: 200,
 					lines: [
 						{
-							lineUid: transform.uid,
+							...transform,
 							weight: 1,
 						},
 					],
@@ -206,7 +178,12 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					durationMs: 300,
 					lines: [
 						{
-							lineUid: "space:spark",
+							uid: "space:spark",
+							title: "Spark",
+							input: [],
+							outcome: tableFn([
+								spawnFn("spark"),
+							]),
 							weight: 1,
 						},
 					],
@@ -215,10 +192,15 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "weather",
 						title: "Weather",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "space:fog",
+								uid: "space:fog",
+								title: "Fog",
+								input: [],
+								outcome: tableFn([
+									spawnFn("fog"),
+								]),
 								weight: 1,
 							},
 						],
@@ -244,22 +226,17 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 				atmosphereUid: "atmosphere:default",
 				...logic,
 				board: [],
-				lines: [
-					{
-						uid: "alternate:spawn",
-						title: "Spawn",
-						...constantLineConditions,
-						input: [],
-						outcome: tableFn([
-							spawnFn("spark"),
-						]),
-					},
-				],
+
 				interval: {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "alternate:spawn",
+							uid: "alternate:spawn",
+							title: "Spawn",
+							input: [],
+							outcome: tableFn([
+								spawnFn("spark"),
+							]),
 							weight: 1,
 						},
 					],

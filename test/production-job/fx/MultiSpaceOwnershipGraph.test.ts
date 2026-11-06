@@ -1,9 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Effect } from "effect";
@@ -26,31 +23,31 @@ const createConfig = () => {
 
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 				title: "enable gate",
-				ruleSets: [
-					{
-						uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								type: "range",
-								min: 1,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "permit",
-									},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+					title: "enable gate",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "permit",
 								},
-								not: false,
 							},
-						],
-						not: false,
-					},
-				],
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;
@@ -60,7 +57,7 @@ const createConfig = () => {
 		items: {
 			...base.items,
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
 				title: "Permit",
@@ -69,7 +66,7 @@ const createConfig = () => {
 				...localLogic,
 			},
 			ingot: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "ingot",
 				title: "Ingot",
@@ -78,7 +75,7 @@ const createConfig = () => {
 				...localLogic,
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
@@ -87,35 +84,42 @@ const createConfig = () => {
 				...localLogic,
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					enable: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							roll: [
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
+						...production,
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									roll: [
 										{
-											subject: "item" as const,
-											type: "item" as const,
-											itemUid: "ingot",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
-											...constantOutcomeConditions,
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "ingot",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				})),
+						uid: production.uid,
+					})),
+				},
 
 				...localLogic,
 			},

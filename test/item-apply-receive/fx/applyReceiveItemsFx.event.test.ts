@@ -43,61 +43,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
-				lines: [
-					{
-						uid: "interaction-line:3e4a732d11cff60b2a95b366:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
 				rule: {
 					uid: "interaction:3e4a732d11cff60b2a95b366",
 					on: "apply" as const,
@@ -107,13 +52,56 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
+							uid: "interaction-line:3e4a732d11cff60b2a95b366:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:3e4a732d11cff60b2a95b366:target",
+							uid: "interaction-line:3e4a732d11cff60b2a95b366:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -246,42 +234,6 @@ it("publishes exact interaction output placement facts after the interaction out
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
-				lines: [
-					{
-						uid: "interaction-line:6c051d41a3a46353fd13bc15:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: guaranteedInteractionOutput(),
-					},
-					{
-						uid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
 				rule: {
 					uid: "interaction:6c051d41a3a46353fd13bc15",
 					on: "apply" as const,
@@ -291,13 +243,37 @@ it("publishes exact interaction output placement facts after the interaction out
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
+							uid: "interaction-line:6c051d41a3a46353fd13bc15:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:6c051d41a3a46353fd13bc15:target",
+							uid: "interaction-line:6c051d41a3a46353fd13bc15:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: guaranteedInteractionOutput(),
 							weight: 1,
 						},
 					],

@@ -31,7 +31,6 @@ import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
-import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 
 interface AdvanceRuntimeElapsedProps {
@@ -58,7 +57,6 @@ export namespace advanceRuntimeElapsedFx {
 		| ItemStatefulError
 		| PlacementPlanInvalidError
 		| PlacementUnavailableError
-		| LineNotFoundError
 		| ItemLineUseNotFoundError
 		| ItemJobScopedError
 		| JobOwnerBusyError

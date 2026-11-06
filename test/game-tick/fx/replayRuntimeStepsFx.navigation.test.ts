@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -33,27 +29,28 @@ const base = (uid: string) => ({
 	},
 });
 const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
-	...constantLineConditions,
 	uid,
 	title: uid,
 	input: [],
-	outcome: [
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space",
-							space,
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	],
+	outcome: {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "space",
+								space,
+							},
+						],
+					},
+				],
+			},
+		],
+	},
 });
 const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({
@@ -79,7 +76,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 		meta: {
 			id: "navigation-replay",
 			title: "Navigation replay",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -119,46 +116,40 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 		},
 		items: {
 			outward: {
-				...constantConditions,
+				...timeConditions,
 				...base("outward"),
-				lines: [
-					line("outward-line", {
-						type: "space",
-						spaceUid: "remote",
-					}),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...line("outward-line", {
+								type: "space",
+								spaceUid: "remote",
+							}),
 							uid: "outward-line",
-							lineUid: "outward-line",
-							runtimeMs: 100,
-							default: false,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			inward: {
-				...constantConditions,
+				...timeConditions,
 				...base("inward"),
-				lines: [
-					line("inward-line", destination),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...line("inward-line", destination),
 							uid: "inward-line",
-							lineUid: "inward-line",
-							runtimeMs: 200,
-							default: false,
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

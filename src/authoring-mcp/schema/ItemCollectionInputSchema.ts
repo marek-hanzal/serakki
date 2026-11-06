@@ -1,7 +1,9 @@
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { z } from "zod";
 
 export const ItemCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z
 			.number()

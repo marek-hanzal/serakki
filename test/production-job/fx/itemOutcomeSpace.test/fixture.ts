@@ -1,7 +1,3 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -12,88 +8,86 @@ export const fixtureFn = () => {
 	config.items.warehouse.conditions.push({
 		uid: "condition:warehouse-at-origin",
 		title: "Warehouse at the physical source",
-		ruleSets: [
-			{
-				uid: "ruleset:warehouse-at-origin",
-				title: "Warehouse at the physical source",
-				rules: [
-					{
-						type: "range",
-						min: 1,
-						query: {
-							distance: "self",
-							selector: {
-								type: "item",
-								itemUid: "warehouse",
-							},
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid: "ruleset:warehouse-at-origin",
+			title: "Warehouse at the physical source",
+			children: [
+				{
+					type: "range",
+					min: 1,
+					query: {
+						distance: "self",
+						selector: {
+							type: "item",
+							itemUid: "warehouse",
 						},
-						not: false,
 					},
-				],
-				not: false,
-			},
-		],
+					not: false,
+				},
+			],
+			not: false,
+		},
 	});
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.production = {
 		maxQueueSize: 1,
+		defaultLineUid: "produce",
 		lines: [
 			{
+				...LineSchema.parse({
+					uid: "produce",
+					title: "Produce",
+					description: "Produce",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "upgrade",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "token",
+												destination: {
+													type: "space",
+													spaceUid: "room",
+												},
+												quantity: {
+													min: 2,
+													max: 2,
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				uid: "produce",
-				lineUid: "produce",
-				runtimeMs: 0,
-				default: true,
+				runtimeMs: {
+					base: 0,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
-	config.items.warehouse!.lines = [
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "produce",
-			title: "Produce",
-			description: "Produce",
-			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "upgrade",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									...constantOutcomeConditions,
-								},
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "token",
-									destination: {
-										type: "space",
-										spaceUid: "room",
-									},
-									quantity: {
-										min: 2,
-										max: 2,
-									},
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
-		}),
-	];
+
 	const state = inventoryStateFn([
 		{
 			id: "first",

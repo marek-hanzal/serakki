@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { describe, expect, it } from "vitest";
@@ -26,26 +26,31 @@ const twoInputTestConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...inputTestWorkshop,
-			lines: inputTestWorkshop.lines.map((line) => ({
-				...line,
-				input: [
-					line.input[0],
-					{
-						type: "materials",
-						query: {
-							distance: "far" as const,
-							selector: {
-								type: "item",
-								itemUid: "stone",
+			production: {
+				...inputTestWorkshop.production!,
+				lines: inputTestWorkshop.production!.lines.map((production) => ({
+					...production,
+					...production,
+					input: [
+						production.input[0],
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "stone",
+								},
 							},
+							quantity: 2,
 						},
-						quantity: 2,
-					},
-					...line.input.slice(1),
-				],
-			})),
+						...production.input.slice(1),
+					],
+					uid: production.uid,
+				})),
+			},
 		},
 	},
 });
@@ -58,7 +63,7 @@ const blockedPlacementTestConfig = GameConfigSchema.parse({
 	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -69,36 +74,41 @@ const competingInputTestConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...inputTestWorkshop,
-			lines: inputTestWorkshop.lines.map((line) => ({
-				...line,
-				input: [
-					{
-						type: "materials",
-						query: {
-							distance: "far" as const,
-							selector: {
-								type: "item",
-								itemUid: "water",
+			production: {
+				...inputTestWorkshop.production!,
+				lines: inputTestWorkshop.production!.lines.map((production) => ({
+					...production,
+					...production,
+					input: [
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
 							},
+							quantity: 2,
 						},
-						quantity: 2,
-					},
-					{
-						type: "materials",
-						query: {
-							distance: "far" as const,
-							selector: {
-								type: "item",
-								itemUid: "water",
+						{
+							type: "materials",
+							query: {
+								distance: "far" as const,
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
 							},
+							quantity: 2,
 						},
-						quantity: 2,
-					},
-					...line.input.slice(1),
-				],
-			})),
+						...production.input.slice(1),
+					],
+					uid: production.uid,
+				})),
+			},
 		},
 	},
 });

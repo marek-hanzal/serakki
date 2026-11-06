@@ -24,78 +24,69 @@ describe("compiled Item catalog admission", () => {
 				{
 					uid: "water-ready",
 					title: "Water ready",
-					ruleSets: [
-						{
-							uid: "missing-water",
-							title: "Missing water",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "any",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "missing-water",
+						title: "Missing water",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-									not: true,
-									hintTrue: "Bring water.",
-									hintFalse: "Water is ready.",
+									distance: "any",
 								},
-								{
-									type: "illumination",
-									min: 0.15,
-									max: 2.5,
-									not: false,
-									hintTrue: "Enough light.",
-									hintFalse: "Bring a lamp closer.",
-								},
-								{
-									type: "time",
-									min: 1320,
-									max: 300,
-									not: true,
-									hintTrue: "The world is asleep.",
-									hintFalse: "Daylight has returned.",
-								},
-							],
-							not: true,
-						},
-					],
+								not: true,
+								hint: "Water is ready.",
+							},
+							{
+								type: "illumination",
+								min: 0.15,
+								max: 2.5,
+								not: false,
+								hint: "Bring a lamp closer.",
+							},
+							{
+								type: "time",
+								min: 1320,
+								max: 300,
+								not: true,
+								hint: "Daylight has returned.",
+							},
+						],
+						not: true,
+					},
 				},
 			],
-			lines: [
-				{
-					uid: "assist",
-					title: "Assist",
-					input: [],
-					enable: "water-ready",
-					disable: "water-ready",
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "assist",
-						lineUid: "assist",
-						runtimeMs: 1000,
-						default: false,
-						ui: "default",
-						show: "water-ready",
-						hide: "water-ready",
-						influences: [
-							{
-								uid: "water-assistance",
-								title: "Water assistance",
-								conditionUid: "water-ready",
-								modifier: {
-									type: "duration-adjustment",
-									adjustMs: -500,
+						title: "Assist",
+						input: [],
+						available: "water-ready",
+						runtimeMs: {
+							base: 1000,
+							influences: [
+								{
+									uid: "water-assistance",
+									title: "Water assistance",
+									conditionUid: "water-ready",
+									modifier: {
+										type: "adjustment",
+										adjust: -500,
+									},
 								},
-							},
-						],
+							],
+						},
+						ui: "default",
+						visible: "water-ready",
 					},
 				],
 			},
@@ -109,8 +100,8 @@ describe("compiled Item catalog admission", () => {
 		const compilation = await Effect.runPromise(compileGameSourceFx(source));
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
 		expect(config.items.owner.conditions).toEqual(owner.conditions);
-		expect(config.items.owner.production?.lines[0].influences).toEqual(
-			owner.production.lines[0].influences,
+		expect(config.items.owner.production?.lines[0].runtimeMs.influences).toEqual(
+			owner.production.lines[0].runtimeMs.influences,
 		);
 		expect(compilation.provenance).toMatchObject({
 			items: {

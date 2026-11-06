@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -33,7 +30,7 @@ export const queueConfig = prepareGameConfigFn(
 		meta: {
 			id: "queue-actors",
 			title: "Queue actors",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -59,105 +56,98 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "timed",
-						title: "Timed",
-						input: [],
-						disable: "condition:fixture:fixture:0:disable",
-					},
-					{
-						...constantLineConditions,
-						uid: "instant",
-						title: "Instant",
-						input: [],
-					},
-					{
-						...constantLineConditions,
-						uid: "material",
-						title: "Material",
-						input: [
-							{
-								type: "materials",
-								quantity: 1,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "supply",
-									},
-								},
-							},
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize: 3,
+					defaultLineUid: "timed",
 					lines: [
 						{
 							uid: "timed",
-							lineUid: "timed",
-							runtimeMs: 1000,
-							default: true,
+							title: "Timed",
+							input: [],
+							available: "condition:timed-available",
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "instant",
-							lineUid: "instant",
-							runtimeMs: 0,
-							default: false,
+							title: "Instant",
+							input: [],
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
 							uid: "material",
-							lineUid: "material",
-							runtimeMs: 0,
-							default: false,
+							title: "Material",
+							input: [
+								{
+									type: "materials",
+									quantity: 1,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "supply",
+										},
+									},
+								},
+							],
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
-				...constantConditions,
+				...timeConditions,
 				conditions: [
-					...constantConditions.conditions,
-					{
-						uid: "condition:fixture:fixture:0:disable",
-						title: "disable gate",
-						ruleSets: [
-							{
-								uid: "ruleset:fixture:fixture:0:disable",
-								title: "disable gate",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "blocker",
-											},
+					...timeConditions.conditions,
+					...[
+						{
+							uid: "condition:fixture:fixture:0:disable",
+							title: "Blocker present",
+							not: false,
+						},
+						{
+							uid: "condition:timed-available",
+							title: "No blocker",
+							not: true,
+						},
+					].map(({ uid, title, not }) => ({
+						uid,
+						title,
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: `ruleset:${uid}`,
+							title,
+							not,
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "blocker",
 										},
-										not: false,
 									},
-								],
-								not: false,
-							},
-						],
-					},
+									not: false,
+								},
+							],
+						},
+					})),
 				],
 			},
 			supply: {
 				ui: "simple-production",
 				trigger: "open",
-				...constantConditions,
+				...timeConditions,
 				uid: "supply",
 				progress: "default",
 				title: "Supply",
@@ -165,12 +155,11 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [],
 			},
 			blocker: {
 				ui: "simple-production",
 				trigger: "open",
-				...constantConditions,
+				...timeConditions,
 				uid: "blocker",
 				progress: "default",
 				title: "Blocker",
@@ -178,7 +167,6 @@ export const queueConfig = prepareGameConfigFn(
 					materialUid: "art",
 					scale: 1,
 				},
-				lines: [],
 			},
 		},
 		spaces: [

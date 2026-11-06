@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -30,7 +30,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 		items: {
 			...inputRuntimeTestConfig.items,
 			portal: {
-				...constantConditions,
+				...timeConditions,
 				...inputRuntimeTestConfig.items.stone,
 				uid: "portal",
 				interactions: [
@@ -42,42 +42,35 @@ it("returns locally admitted deliveries after their transported owner is erased 
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:291e95d2f39943773e5c5664:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					{
-						uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "room-7",
+								uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-7",
+															},
+														},
+													],
 												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
+											],
+										},
+									],
+								},
+								weight: 1,
 							},
 						],
 					},

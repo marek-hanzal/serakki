@@ -105,6 +105,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		const nextTransition = atmosphere?.transition;
 		// A cascade may retarget A → B → A in one commit. Elapsed Tick updates retain its frozen source.
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A retirement, changed Atmosphere identity or changed transition source establishes a new assignment revision.
 			retired ||
 			oldAtmosphere?.atmosphereUid !== atmosphere?.atmosphereUid ||
 			(nextTransition !== undefined &&
@@ -120,6 +121,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			});
 		simulationStep += (transition.simulationElapsedMs ?? 0) / SimulationStepMs;
 		current = transition;
+		// biome-ignore lint/plugin/review-if-heavy-block: The earlier guards handle publication ownership and revision. A reset separately discards accumulated cosmetic facts before wake-up.
 		if (!reset) {
 			const captured = captureGamePresentationFactsFn({
 				transition,
@@ -178,6 +180,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		navigationBaselinePending = true;
 		dirtyFn();
 	};
+	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Frame credit, cadence, snapshot ownership and retry state are checked within the single publication loop.
 	const publishFx = Effect.gen(function* () {
 		while (!stopped) {
 			if (!dirty || inFlight !== null) {

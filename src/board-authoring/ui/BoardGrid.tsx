@@ -22,6 +22,7 @@ import { BoardGridSlotClassName } from "~/board-authoring/constant/BoardGridSlot
 
 interface BoardGridCommonProps extends SizeSchema.Type {
 	readonly cells: readonly BoardGridCell[];
+	readonly fit?: boolean;
 	readonly mask?: SpaceMaskSchema.Type;
 }
 interface BoardGridDetailProps extends BoardGridCommonProps {
@@ -30,6 +31,7 @@ interface BoardGridDetailProps extends BoardGridCommonProps {
 	readonly projectId: string;
 }
 interface BoardGridEditProps extends Omit<useBoardGridEditController.Props, "items"> {
+	readonly fit?: boolean;
 	readonly invalidCells?: ReadonlyArray<BoardGridPosition>;
 	readonly mode: "edit";
 }
@@ -63,6 +65,7 @@ const BoardGridCellContent = ({
 
 const BoardGridSurface = ({
 	cells,
+	fit = false,
 	height,
 	items,
 	mask = [],
@@ -117,9 +120,14 @@ const BoardGridSurface = ({
 	);
 	return (
 		<Scrollable
-			axis="vertical"
-			className="min-h-0 min-w-0 w-full data-[mode=edit]:h-full"
-			data-ui="StudioBoardGrid"
+			axis={fit ? "none" : "vertical"}
+			className="min-h-0 min-w-0 w-full data-[mode=edit]:h-full data-[ui-fit=true]:h-full data-[ui-fit=true]:grid data-[ui-fit=true]:place-items-center data-[ui-fit=true]:[container-type:size]"
+			{...readDataUiFn({
+				dataUi: "StudioBoardGrid",
+				state: {
+					fit,
+				},
+			})}
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
 			<div
@@ -128,6 +136,7 @@ const BoardGridSurface = ({
 				ref={edit?.gridRef}
 				style={{
 					gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
+					width: fit ? `min(100cqw, calc(100cqh * ${width / height}))` : undefined,
 				}}
 			>
 				{positions.map((position) => {
@@ -138,7 +147,7 @@ const BoardGridSurface = ({
 					const state = {
 						enabled,
 						alternate: (position.x + position.y) % 2 === 1,
-						invalid: invalid.has(key) || (!enabled && cell !== undefined),
+						invalid: invalid.has(key),
 						dragSource:
 							edit?.dragSource?.x === position.x && edit.dragSource.y === position.y,
 						dragTarget: edit?.dragTargetKey === key,
@@ -309,6 +318,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 			data-ui="StudioBoardEditor"
 		>
 			<MemoBoardGridSurface
+				fit={props.fit}
 				cells={props.cells}
 				width={props.width}
 				height={props.height}
@@ -317,7 +327,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 				edit={edit}
 			/>
 			<aside
-				className="grid max-h-full min-w-0 self-start gap-4"
+				className="grid max-h-full min-w-0 self-start gap-4 overflow-y-auto"
 				data-ui="StudioBoardTools"
 			>
 				<div className="grid gap-2">
@@ -357,6 +367,11 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 						<StudioItemSearchThumbnail item={search.items.get(option.id)} />
 					)}
 				/>
+				{props.onMaskPaintFn === undefined ? null : (
+					<p className="text-xs text-muted">
+						Items on disabled cells are removed on Save.
+					</p>
+				)}
 			</aside>
 			{drag === undefined || draggedItem === undefined
 				? null

@@ -6,7 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
-import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Capture exact Self and the authored selector; routing waits for ordered application. */
@@ -18,7 +18,12 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	origin,
 	contextRuntime,
 }: {
-	readonly outcome: MoveOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "move";
+		}
+	>;
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly subjectItemId?: string;
 	readonly subject?: RuntimeItemSchema.Type;
@@ -26,16 +31,18 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	readonly contextRuntime?: RuntimeSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
+
 	if (
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			subjectItemId,
 			subject,
 			origin,
 			contextRuntime,
 			runtime,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			conditionUid: outcome.available,
 		})).active
 	)
 		return undefined;

@@ -12,52 +12,52 @@ afterEach(cleanupMcpHarnesses);
 it.each([
 	[
 		"board_command",
-		"item_line_order",
+		"edit_items",
 		"audio_collection",
-		16,
+		11,
 	],
 	[
 		"audio_collection",
 		"delete_item",
 		"space_collection",
-		27,
+		24,
 	],
 	[
 		"space_collection",
 		"delete_space",
 		"project",
-		37,
+		34,
 	],
 
 	[
 		"project",
 		"artwork_atlas",
 		"note_collection",
-		51,
+		48,
 	],
 	[
 		"note_collection",
 		"delete_note",
 		"item_section_read",
-		56,
+		53,
 	],
 	[
 		"item_section_read",
 		"edit_item_sections",
 		"item_read",
-		58,
+		55,
 	],
 	[
 		"item_read",
-		"item_line_json",
+		"items_json",
 		"graph_schema_json",
-		63,
+		57,
 	],
 	[
 		"graph_schema_json",
 		"graph_operations_json",
 		undefined,
-		73,
+		67,
 	],
 ] as const)(
 	"settles the admitted synchronous registration segment before cancellation at %s",

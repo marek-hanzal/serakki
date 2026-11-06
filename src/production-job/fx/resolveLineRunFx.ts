@@ -6,11 +6,8 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import type { LineRun } from "~/production-job/type/LineRun";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 
 export namespace resolveLineRunFx {
 	export interface Props {
@@ -22,10 +19,11 @@ export namespace resolveLineRunFx {
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
+		readonly explain?: boolean;
 	}
 }
 
-/** Production composes shared Line requirements with its own visibility and captured work time. */
+/** Production composes shared Line requirements with its captured work time. */
 export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	executionUid,
 	ownerItemId,
@@ -34,6 +32,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	conditionRuntime,
 	conditionOrigin,
 	conditionSubject,
+	explain,
 }: resolveLineRunFx.Props) {
 	const { owner, line } = yield* snapshot === undefined
 		? readBoardItemLineFx({
@@ -46,17 +45,6 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 				executionUid,
 				runtime,
 			});
-	const definition = readItemLineFn({
-		item: owner.item,
-		lineUid: line.lineUid,
-	});
-	if (definition === undefined)
-		return yield* Effect.fail(
-			new LineNotFoundError({
-				itemId: owner.id,
-				lineUid: line.lineUid,
-			}),
-		);
 	const evaluationSubject =
 		conditionSubject ??
 		(conditionRuntime === undefined || conditionRuntime === runtime ? owner : undefined);
@@ -65,26 +53,17 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		subject: evaluationSubject,
 		conditionRuntime,
 		definitions: owner.item,
-		line: definition,
+		line,
+		available: line.available,
+		explain,
 		ownerItemId,
 		executionUid,
 		origin: owner.location,
 		runtime,
 	});
-	const show = (yield* evaluateConditionGateFx({
+	const runtimeMs = yield* resolveProductionDurationFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
-		contextRuntime: runtime,
-		runtime: conditionRuntime ?? runtime,
-		origin: conditionOrigin ?? owner.location,
-		subject: evaluationSubject,
-		subjectItemId: owner.id,
-	})).active;
-	const runtimeMs = yield* resolveInfluencedDurationFx({
-		definitions: owner.item,
-		durationMs: line.runtimeMs,
-		influences: line.influences ?? [],
+		value: line.runtimeMs,
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,
@@ -97,15 +76,13 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 			: {
 					ownerItemId,
 					executionUid,
-					lineUid: line.lineUid,
 					runtimeMs,
 					input: compiled.plan.input,
 				};
 	return {
 		ownerItemId,
 		executionUid,
-		show,
-		enable: compiled.availability.active,
+		available: compiled.availability.active,
 		availability: compiled.availability,
 		runtimeMs,
 		input: compiled.input,

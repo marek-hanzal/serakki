@@ -1,11 +1,12 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 /** Packs share immutable bodies only inside their project's delivery prefix. */
 export const readHostedResourceUrlFn = (
 	packUrl: string,
-	resource: Pick<ProjectResourceSchema.Type, "type" | "version">,
+	resource: Pick<ProjectResourceSchema.Type, "uid" | "type" | "version">,
 ) => {
 	const project = packUrl.replace(/\/pack\.json(?:[?#].*)?$/, "/");
-	const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
+	const extension = readResourceExtensionFn(resource.type, resource.uid);
 	return `${project}assets/${resource.version}.${extension}`;
 };

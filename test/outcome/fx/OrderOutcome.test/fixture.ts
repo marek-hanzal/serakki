@@ -1,10 +1,6 @@
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -18,16 +14,10 @@ export const order: OrderOutcomeSchema.Type = {
 	type: "order",
 	target: {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "forge",
-			},
-			distance: "far",
-		},
+		itemUid: "forge",
+		distance: "far",
 	},
 	productionUid: "recipe:slow",
-	...constantOutcomeConditions,
 };
 export const executionUid = readItemLineUseUidFn({
 	type: "production",
@@ -48,21 +38,38 @@ export const tableFn = (
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],
 	],
-): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome,
-			},
-		],
-	},
-];
+): OutcomePlanSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1 as const,
+					outcome,
+				},
+			],
+		},
+	],
+});
 export const configFn = (material = false) => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
+	const recipe = {
+		...forge.production!.lines[0],
+		input: [
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+				counterUid: "coins",
+				cost: 3,
+			},
+			...(material ? forge.production!.lines[0].input : []),
+		],
+	};
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -74,75 +81,64 @@ export const configFn = (material = false) => {
 						uid: "coins",
 						title: "Coins",
 						initial: 5,
-						min: 0,
+						min: {
+							base: 0,
+						},
 					},
 				],
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "coins",
-							cost: 3,
-						},
-						...(material ? line.input : []),
-					],
-				})),
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "recipe:fast",
 					lines: [
 						{
 							...forge.production?.lines[0],
+							...recipe,
+							runtimeMs: {
+								base: 100,
+							},
 							uid: "recipe:fast",
-							runtimeMs: 100,
-							default: true,
 						},
 						{
 							...forge.production?.lines[0],
+							...recipe,
+							runtimeMs: {
+								base: 500,
+							},
 							uid: "recipe:slow",
-							runtimeMs: 500,
 						},
 					],
 				},
 			},
 			water: {
 				...base.items.water,
-				...constantConditions,
-				lines: [
-					{
-						uid: "order-line",
-						title: "Order",
-						...constantLineConditions,
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								quantity: 1,
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-									distance: "any",
-								},
-							},
-						],
-						outcome: tableFn([
-							order,
-						]),
-					},
-				],
+				...timeConditions,
+
 				reactions: [
 					{
 						uid: "orders",
 						title: "Orders",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "order-line",
+								uid: "order-line",
+								title: "Order",
+								input: [
+									{
+										type: "materials",
+										mode: "consume",
+										quantity: 1,
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "tool",
+											},
+											distance: "any",
+										},
+									},
+								],
+								outcome: tableFn([
+									order,
+								]),
 								weight: 1,
 							},
 						],
@@ -186,7 +182,7 @@ export const attemptFx = Effect.fn(function* (
 ) {
 	const source = config.items.water;
 	const line = {
-		...source.lines[0]!,
+		...source.reactions![0].lines[0],
 		outcome: tableFn(outcomes),
 	};
 	return yield* attemptImmediateLineFx({

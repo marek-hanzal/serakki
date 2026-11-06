@@ -1,3 +1,4 @@
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
@@ -11,7 +12,6 @@ import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLine
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -181,23 +181,17 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 	runtime,
 }: readItemLineInputsFx.Props) {
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
-	const liveLine = owner?.item.lines.find((candidate) => candidate.uid === line.lineUid);
-	const currentLine =
+	const liveLine =
 		owner === undefined
 			? undefined
-			: readItemLineUsesFn({
+			: readItemLineUseFn({
 					item: owner.item,
-				}).find(
-					(candidate) =>
-						candidate.type === "production" &&
-						candidate.uid === line.uid &&
-						candidate.lineUid === line.lineUid,
-				);
+					executionUid: line.uid,
+				});
+	const currentLine =
+		liveLine?.type === "production" && liveLine.lineUid === line.lineUid ? liveLine : undefined;
 	const job = runtime.jobs.find(
-		(candidate) =>
-			candidate.ownerItemId === ownerItemId &&
-			candidate.executionUid === line.uid &&
-			candidate.lineUid === line.lineUid,
+		(candidate) => candidate.ownerItemId === ownerItemId && candidate.executionUid === line.uid,
 	);
 	const plan =
 		owner?.location.scope === "board" && currentLine !== undefined
@@ -258,7 +252,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive(),
 				counterUid: input.counterUid,

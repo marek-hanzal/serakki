@@ -5,13 +5,15 @@ import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectCon
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
 import { ProjectFormSchema } from "./ProjectFormSchema";
 import { match } from "ts-pattern";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 
 /** Gives project form controls the same authoring issues as the persisted config. */
 export const createProjectFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	baseline: ProjectFormSchema.Type,
 ) =>
-	z.custom<ProjectFormSchema.Type>().transform((draftValue, context) => {
+	z.custom<ProjectFormSchema.Draft>().transform((draftValue, context) => {
 		const parsed = ProjectFormSchema.safeParse(draftValue);
 		if (!parsed.success) {
 			for (const issue of parsed.error.issues)
@@ -24,6 +26,22 @@ export const createProjectFormSchema = (
 			return z.NEVER;
 		}
 		const value = parsed.data;
+		for (const [index, space] of value.spaces.entries()) {
+			const saved = SpaceSchema.safeParse({
+				...space,
+				board: readSpaceSaveBoardFn(space),
+			});
+			if (saved.success) continue;
+			for (const issue of saved.error.issues)
+				context.addIssue({
+					...issue,
+					path: [
+						"spaces",
+						index,
+						...issue.path,
+					],
+				});
+		}
 		const draft = applyProjectFormDraftFn(project, value, baseline);
 		for (const uid of draft.missingSpaceUids)
 			context.addIssue({
@@ -40,7 +58,6 @@ export const createProjectFormSchema = (
 			scope: "all",
 		});
 		for (const issue of issues) {
-			if (issue.path[0] === "meta" && issue.path[1] === "board") continue;
 			const [head, second, ...tail] = issue.path;
 			const path = match(head)
 				.with("resources", () =>

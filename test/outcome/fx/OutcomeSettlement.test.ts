@@ -1,6 +1,8 @@
+import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
@@ -27,26 +29,25 @@ import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialF
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 
-const counterChangeFn = (
-	operation: "add" | "subtract",
-	amount: number,
-): CounterOutcomeSchema.Type => ({
+const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
 	counterUid: "charge",
 	target: {
 		type: "self",
 	},
-	operation,
-	amount,
-	...constantOutcomeConditions,
+	delta,
 });
 const ownerCounters = [
 	{
 		uid: "charge",
 		title: "Charge",
 		initial: 8,
-		min: 0,
-		max: 10,
+		min: {
+			base: 0,
+		},
+		max: {
+			base: 10,
+		},
 	},
 ];
 
@@ -56,7 +57,6 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -64,7 +64,6 @@ describe("Outcome settlement", () => {
 			}),
 			{
 				...itemOutcome,
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -73,12 +72,11 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "night",
-				...constantOutcomeConditions,
 			},
-			counterChangeFn("add", 5),
-			counterChangeFn("subtract", 10.25),
-			counterChangeFn("add", 0.1),
-			counterChangeFn("add", 0.2),
+			counterChangeFn(5),
+			counterChangeFn(-10.25),
+			counterChangeFn(0.1),
+			counterChangeFn(0.2),
 		]);
 		const config = configFn(outcome, 3, ownerCounters);
 		const result = Effect.runSync(
@@ -97,7 +95,6 @@ describe("Outcome settlement", () => {
 						{
 							type: "playlist",
 							playlistUid: "night",
-							...constantOutcomeConditions,
 						},
 					]),
 				);
@@ -106,7 +103,6 @@ describe("Outcome settlement", () => {
 					tableFn([
 						{
 							type: "playlist",
-							...constantOutcomeConditions,
 						},
 					]),
 				);
@@ -155,7 +151,7 @@ describe("Outcome settlement", () => {
 						quantity: 1,
 						placement: "drop",
 						destination: undefined,
-						position: undefined,
+						target: undefined,
 					},
 					{
 						type: "space",
@@ -252,24 +248,26 @@ describe("Outcome settlement", () => {
 	});
 
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
-		const outcome = tableFn([
-			counterChangeFn("add", 5),
+		const first = tableFn([
+			counterChangeFn(5),
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
 				spaceUid: "remote",
 			}),
 		]);
-		outcome[0].roll.push({
-			type: "guaranteed",
+		const outcome = OutcomeRollsSchema.parse({
+			type: "roll",
+			roll: readOutcomeRollsFn(first),
+		});
+		outcome.roll.push({
+			chance: 1,
 			outcome: [
 				{
 					type: "remove",
-					...constantOutcomeConditions,
 				},
 				{
 					...itemOutcome,
@@ -277,7 +275,6 @@ describe("Outcome settlement", () => {
 						min: 2,
 						max: 2,
 					},
-					...constantOutcomeConditions,
 				},
 				spaceFn({
 					type: "space",
@@ -328,7 +325,6 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -408,11 +404,9 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -420,7 +414,7 @@ describe("Outcome settlement", () => {
 			}),
 		]);
 		const config = configFn(outcome, 2);
-		config.items.owner!.lines[0]!.input = [
+		config.items.owner!.production!.lines[0]!.input = [
 			{
 				type: "materials",
 				mode: "reserve",
@@ -566,7 +560,6 @@ describe("Outcome settlement", () => {
 		const outcome = tableFn([
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -617,16 +610,13 @@ describe("Outcome settlement", () => {
 		const outcome = tableFn([
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 			{
 				...itemOutcome,
-				...constantOutcomeConditions,
 			},
 			{
 				type: "space-reset",
 				spaceUid: "empty",
-				...constantOutcomeConditions,
 			},
 		]);
 		const config = {
@@ -640,7 +630,7 @@ describe("Outcome settlement", () => {
 				),
 				{
 					conditions: [],
-					lines: [],
+
 					atmosphereUid: "atmosphere:default",
 					uid: "empty",
 					mask: [],
@@ -689,8 +679,7 @@ describe("Outcome settlement", () => {
 					type: "space",
 					spaceUid: "room-3",
 				},
-				enable: "condition:reward",
-				disable: "condition:never",
+				available: "condition:reward",
 			},
 		]);
 		const result = Effect.runSync(
@@ -703,7 +692,7 @@ describe("Outcome settlement", () => {
 								type: "space",
 								spaceUid: "room-3",
 							}),
-							enable: "condition:never",
+							available: "condition:nighttime",
 						},
 					]),
 				);

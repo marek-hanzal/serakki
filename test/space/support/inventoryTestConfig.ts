@@ -1,9 +1,5 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -18,7 +14,7 @@ import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 const itemFn = (uid: string) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid,
 	progress: "default",
 	title: uid,
@@ -27,7 +23,6 @@ const itemFn = (uid: string) => ({
 		scale: 0.8,
 		materialUid: `artwork:${uid}`,
 	},
-	lines: [],
 });
 
 export const inventoryTestConfigFn = () =>
@@ -55,7 +50,7 @@ export const inventoryTestConfigFn = () =>
 		meta: {
 			id: "inventory-test",
 			title: "Inventory",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 1,
 			},
@@ -134,7 +129,7 @@ export const inventoryTestConfigFn = () =>
 		items: {
 			token: itemFn("token"),
 			warehouse: {
-				...constantConditions,
+				...timeConditions,
 				...itemFn("warehouse"),
 				interactions: [
 					{
@@ -145,95 +140,84 @@ export const inventoryTestConfigFn = () =>
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						{
-							...constantLineConditions,
-							uid: "enter",
-							title: "Enter",
-							description: "Enter",
-							input: [],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
+								uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "space",
-													space: {
-														type: "inventory",
-														spaceUid: "room",
-													},
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...{
+																	type: "inventory",
+																	spaceUid: "room",
+																},
+																owner: "interaction-target",
+															},
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						},
-					],
-					{
-						uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
+							},
+						],
+					},
+				],
+
+				production: {
+					maxQueueSize: 1,
+					defaultLineUid: "enter",
+					lines: [
+						{
+							uid: "enter",
+							title: "Enter",
+							description: "Enter",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													...{
-														type: "inventory",
-														spaceUid: "room",
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space: {
+															type: "inventory",
+															spaceUid: "room",
+														},
 													},
-													owner: "interaction-target",
-												},
-												enable: "condition:always",
-												disable: "condition:never",
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: "enter",
-							lineUid: "enter",
-							runtimeMs: 0,
-							default: true,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			upgrade: {
-				...constantConditions,
+				...timeConditions,
 				...itemFn("upgrade"),
 				interactions: [
 					{
@@ -245,69 +229,57 @@ export const inventoryTestConfigFn = () =>
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
+								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
+								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "warehouse",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					{
-						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "warehouse",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},

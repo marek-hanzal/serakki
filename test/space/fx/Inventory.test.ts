@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -28,9 +30,9 @@ const applyInventoryOutcomeFx = (
 ) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const table = structuredClone(config.items.warehouse!.lines[0]!.outcome!);
+			const table = structuredClone(config.items.warehouse!.production!.lines[0]!.outcome!);
 			if (destination !== undefined) {
-				const entry = table[0]!.roll[0]!.outcome[0]!;
+				const entry = readOutcomeRollsFn(readOutcomeSetsFn(table)[0]!)[0]!.outcome[0]!;
 				if (entry.type !== "space") throw new Error("Expected navigation outcome");
 				entry.space = destination;
 			}
@@ -69,18 +71,24 @@ describe("Inventory", () => {
 			...structuredClone(config.spaces![0]!),
 			uid: secondSpaceUid,
 		});
-		const firstSet = structuredClone(config.items.warehouse!.lines[0]!.outcome![0]!);
+		const firstSet = structuredClone(
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		);
+		if (!("weight" in firstSet)) throw new Error("Expected a weighted Inventory alternative.");
 		const secondSet = structuredClone(firstSet);
 		firstSet.weight = 1;
 		secondSet.weight = 1;
-		const secondDestination = secondSet.roll[0]!.outcome[0]!;
+		const secondDestination = readOutcomeRollsFn(secondSet)[0]!.outcome[0]!;
 		if (secondDestination.type !== "space" || typeof secondDestination.space !== "object")
 			throw new Error("Expected an Inventory outcome");
 		secondDestination.space.spaceUid = secondSpaceUid;
-		config.items.warehouse!.lines[0]!.outcome = [
-			firstSet,
-			secondSet,
-		];
+		config.items.warehouse!.production!.lines[0]!.outcome = {
+			type: "roll-set",
+			sets: [
+				firstSet,
+				secondSet,
+			],
+		};
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* applyInventoryOutcomeFx(config);
@@ -164,7 +172,9 @@ describe("Inventory", () => {
 
 	it("rejects a template UID that cannot survive JSON record parsing", () => {
 		const config = inventoryTestConfigFn();
-		const destination = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[0]!;
+		const destination = readOutcomeRollsFn(
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		)[0]!.outcome[0]!;
 		if (destination.type !== "space" || typeof destination.space !== "object")
 			throw new Error("Expected Inventory outcome");
 		destination.space.spaceUid = "__proto__";

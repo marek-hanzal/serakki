@@ -8,6 +8,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -46,6 +47,7 @@ describe("Studio MCP item creation", () => {
 		const created = await client.callTool({
 			name: "create_item",
 			arguments: jsonToolInputFn({
+				token: await readMcpProjectTokenFn(client),
 				title: "Committed",
 				description: "Persists before renderer notification.",
 			}),
@@ -58,7 +60,7 @@ describe("Studio MCP item creation", () => {
 		expect(item?.artwork.materialUid).toEqual("material-default");
 		expect(created.structuredContent).toEqual({
 			status: "success",
-			revision: committed!.revision,
+			token: await readMcpProjectTokenFn(client),
 			itemUids: [
 				item!.uid,
 			],

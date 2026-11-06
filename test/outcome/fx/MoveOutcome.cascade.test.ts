@@ -1,6 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
 import { expect, it } from "vitest";
@@ -136,7 +136,6 @@ it("rolls back a rejected cascade and restores its invocation-local allowance fo
 						max: 2,
 					},
 					placement: "drop",
-					...constantOutcomeConditions,
 				},
 			]).pipe(Effect.result);
 			expect(yield* store.read).toBe(before);

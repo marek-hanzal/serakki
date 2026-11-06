@@ -1,13 +1,9 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -16,7 +12,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 export const createItemBase = (id: string) => ({
 	ui: "detail",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -41,10 +37,9 @@ export const createLine = ({
 }: {
 	uid?: string;
 	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomeTableSchema.Type;
+	outcome?: OutcomePlanSchema.Type;
 }) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
@@ -52,7 +47,7 @@ export const createLine = ({
 		outcome,
 	});
 
-export const createExpiryLine = (outcome: OutcomeTableSchema.Type, uid = "line:expiry") =>
+export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid = "line:expiry") =>
 	createLine({
 		uid,
 		input: [],
@@ -70,7 +65,7 @@ export const createProducerItem = ({
 }: {
 	id: string;
 	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomeTableSchema.Type;
+	outcome?: OutcomePlanSchema.Type;
 	lines?: ReadonlyArray<LineSchema.Type>;
 	production?: ItemSchema.Type["production"];
 	lifetime?: ItemSchema.Type["lifetime"];
@@ -82,30 +77,37 @@ export const createProducerItem = ({
 		trigger: "open",
 		lifetime,
 		interval,
-		lines: lines ?? [
-			createLine({
-				input,
-				outcome,
-			}),
-		],
 		production:
-			production ??
-			(lines === undefined
-				? {
+			lines === undefined
+				? (production ?? {
 						maxQueueSize: 1,
 						lines: [
 							{
+								...createLine({
+									input,
+									outcome,
+								}),
 								uid: "line:test",
-								lineUid: "line:test",
-								runtimeMs: 0,
-								default: false,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
-					}
-				: undefined),
+					})
+				: {
+						maxQueueSize: production?.maxQueueSize ?? 1,
+						lines: [
+							...(production?.lines ?? []),
+							...lines.map((line) => ({
+								...line,
+								runtimeMs: {
+									base: 0,
+								},
+								ui: "default",
+							})),
+						],
+					},
 	});
 
 export const createOutput = (
@@ -114,27 +116,29 @@ export const createOutput = (
 		placement?: "drop" | "random";
 	}>,
 ) =>
-	OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: drops.map(({ itemUid, placement = "drop" }) => ({
-						subject: "item" as const,
-						type: "item",
-						itemUid,
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						placement,
-						...constantOutcomeConditions,
-					})),
-				},
-			],
-		},
-	]);
+	OutcomePlanSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: drops.map(({ itemUid, placement = "drop" }) => ({
+							subject: "item" as const,
+							type: "item",
+							itemUid,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement,
+						})),
+					},
+				],
+			},
+		],
+	});
 
 export const createRootSource = ({
 	path = "/game/project.json",
@@ -145,7 +149,7 @@ export const createRootSource = ({
 	spaces = [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "initial",
@@ -191,7 +195,7 @@ export const createRootSource = ({
 		meta: {
 			id: "game:test",
 			title: "Test",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},

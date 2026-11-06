@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
 import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
@@ -91,7 +92,7 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 					catch: (cause) => cause,
 				});
 				files.push({
-					path: `${resource.type}/${resource.uid}.${visual ? "avif" : "ogg"}`,
+					path: `${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
 					size: resource.size,
 					url: originalUrl,
 				});

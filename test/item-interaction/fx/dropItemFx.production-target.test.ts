@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, type Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -28,7 +28,7 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...inputRuntimeTestConfig.items.water,
 			interactions: [
 				{
@@ -40,36 +40,29 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:fe280111f340a5fd15656924:dragged",
+							uid: "interaction-line:fe280111f340a5fd15656924:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
-						},
-					],
-				},
-			],
-			lines: [
-				{
-					uid: "interaction-line:fe280111f340a5fd15656924:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
 						},
 					],
 				},
@@ -92,14 +85,11 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshopDefinition,
 			production: {
 				...workshopDefinition.production,
-				lines: workshopDefinition.production!.lines.map((line) => ({
-					...line,
-					default: true,
-				})),
+				defaultLineUid: workshopDefinition.production?.lines[0]?.uid,
 			},
 		},
 	},

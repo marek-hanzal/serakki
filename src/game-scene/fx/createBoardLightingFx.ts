@@ -1,27 +1,29 @@
+import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
+import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
-import { isMatching } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { Matrix, Texture, type Container } from "pixi.js";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
+import { readAtmospherePhaseBlendFn } from "~/atmosphere/fn/readAtmospherePhaseBlendFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
-import { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBloomFx";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
-import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -34,13 +36,88 @@ const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
 	settings: ArtworkSurfaceLighting | undefined,
 ) =>
-	material !== undefined &&
-	settings?.enabled === true &&
-	(settings.view !== "lit" ||
-		material.normal !== undefined ||
-		material.roughness !== undefined ||
-		material.metallic !== undefined ||
-		material.specular !== undefined);
+	match({
+		material,
+		settings,
+	})
+		.with(
+			{
+				material: P.not(undefined),
+				settings: {
+					enabled: true,
+				},
+			},
+			({ material, settings }) =>
+				!isMatching(
+					{
+						view: "lit",
+					},
+					settings,
+				) ||
+				match(material)
+					.with(
+						P.union(
+							{
+								normal: P.not(undefined),
+							},
+							{
+								roughness: P.not(undefined),
+							},
+							{
+								metallic: P.not(undefined),
+							},
+							{
+								specular: P.not(undefined),
+							},
+						),
+						() => true,
+					)
+					.otherwise(() => false),
+		)
+		.otherwise(() => false);
+
+const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number) =>
+	environment.transition !== undefined ||
+	(isMatching(
+		{
+			type: "cycle",
+		},
+		environment.lighting,
+	) &&
+		readAtmospherePhaseBlendFn(environment.lighting, time).spatial);
+
+const readCelestialLightFn = (
+	lighting: AtmosphereLighting,
+): captureAtmosphereLightingFn.CelestialLight => {
+	let x = 0;
+	let y = 0;
+	let strength = 0;
+	for (const body of lighting.bodies) {
+		// Shift the moving key so the orbit crosses the sprite's visible faces
+		// between noon and dusk, while the ground keeps its authored shadow direction.
+		const angle = (body.angle + 155) * (Math.PI / 180);
+		const dx = Math.cos(angle);
+		const dy = Math.sin(angle);
+		// Project into the fixed billboard axes with an upward lift.
+		x += (dy - dx) * Math.SQRT1_2 * body.strength;
+		y += ((dx + dy) * (Math.SQRT1_2 / 2) + 0.35) * body.strength;
+		strength += body.strength;
+	}
+	return [
+		x / 0.4,
+		y / 0.4,
+		strength,
+	];
+};
+
+const readCelestialSampleFn = (
+	lighting: AtmosphereLighting,
+): captureAtmosphereLightingFn.Sample => ({
+	lighting,
+	get celestialLight() {
+		return readCelestialLightFn(lighting);
+	},
+});
 
 /** Owns bounded clock interpolation and the physical faces contributing to this Board's light field. */
 export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function* ({
@@ -52,14 +129,16 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readAdditionalSourcesFn,
 	readGraphicsSettingsFn = () => defaultGraphicsSettings,
 	captureBackgroundFx = () => Effect.succeed([]),
+	sourceIndex,
 }: {
 	readonly captureBackgroundFx?: (
 		samples: readonly AtmosphereBackgroundSample[],
 	) => Effect.Effect<readonly AtmosphereBackgroundSample[]>;
+	readonly sourceIndex?: createLightSourceIndexFx.Owner;
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
-	readonly application: PixiApplicationOwner;
-	readonly surface: Pick<MainSurface, "lightingContainer" | "bloomContainer" | "readLayoutFn">;
+	readonly application: SceneApplication;
+	readonly surface: Pick<MainSurface, "ground" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly readAdditionalSourcesFn?: () => readonly PointLight[];
 	readonly surfaceLighting?: {
@@ -76,6 +155,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let target = time;
 	let profile = readEnvironmentFn();
 	let targetProfile = profile;
+	let appliedClock:
+		| {
+				readonly boardEpoch: number;
+				readonly simulationStep: number;
+		  }
+		| undefined;
 	// Ordinary simulation receipts coalesce; a new assignment immediately replaces the visible handoff.
 	let pendingRetarget = false;
 	const offsets = new Map<number, number>();
@@ -84,7 +169,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let handoff:
 		| {
 				readonly from: AtmosphereEnvironment;
-				readonly sourceSampleFn?: (x: number, y: number) => AtmosphereLighting;
+				readonly sourceSampleFn?: (
+					x: number,
+					y: number,
+				) => captureAtmosphereLightingFn.Sample;
 				readonly fromTime: number;
 				readonly to: AtmosphereEnvironment;
 				readonly toTime: number;
@@ -95,18 +183,20 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let background = sampleAtmosphereBackgroundFn(profile, time);
 	let bodyKey: readonly number[] = [];
 	let sampledAspect = 1;
-	let sampleFn = (x: number, y: number) =>
-		sampleAtmosphereEnvironmentFn(profile, visible, {
-			x,
-			y,
-			aspectRatio: surface.readLayoutFn().width / surface.readLayoutFn().height,
-		});
+	let clearSamplesFn = () => {};
+	let previousUniformField: readonly unknown[] | undefined;
+	const initialSample = readCelestialSampleFn(current);
+	let sampleFn: (x: number, y: number) => captureAtmosphereLightingFn.Sample = () =>
+		initialSample;
 	let capturePoints: readonly {
 		readonly x: number;
 		readonly y: number;
 	}[] = [];
 	let ground = new Float32Array(0);
+	let fogField: Float32Array | undefined;
+	let fogHeight = 0;
 	const fieldSize = 33;
+	let bloomEnabled = false;
 	let animation: AnimationDriver.Control | undefined;
 	let generation = 0;
 	let closed = false;
@@ -114,6 +204,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		Effect.sync(() => {
 			closed = true;
 			generation += 1;
+			clearSamplesFn();
 		}).pipe(
 			Effect.ensuring(Scope.close(scope, Exit.void)),
 			Effect.exit,
@@ -128,26 +219,13 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const field = yield* Effect.acquireRelease(
 			createLightFieldFx({
 				application,
-				container: surface.lightingContainer,
+				ground: surface.ground,
+				sourceIndex: sourceIndex?.frame,
 			}),
 			(field) => field.closeFx,
 		);
-		const bloom = yield* Effect.acquireRelease(
-			createAtmosphereBloomFx({
-				container: surface.bloomContainer,
-				atmosphereSource: field.atmosphereSource,
-			}),
-			(owner) => owner.closeFx,
-		);
-		let bloomEnabled = false;
-		const camera = new Matrix();
-		const inverseCamera = new Matrix();
-		const physical = new Matrix();
-		const materialPose = new Matrix();
-		const point = {
-			x: 0,
-			y: 0,
-		};
+		// Remove the native fog hook before its borrowed source table can retire.
+		yield* Effect.addFinalizer(() => application.atmosphereFog.updateFx(undefined));
 		const refreshBackgroundFx = Effect.sync(() => {
 			const sampledProfile = profile,
 				sampledTime = visible,
@@ -191,73 +269,198 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					visibleOffsets.delete(period);
 				}
 		});
+		const refreshFieldsFx = (uniform: boolean) =>
+			Effect.sync(() => {
+				const uniformField = uniform
+					? [
+							current.board.color,
+							current.board.intensity,
+							current.maxBrightness,
+							current.saturation,
+							current.shadowCapacity,
+							current.bloom,
+							current.fog?.ambientColor,
+							current.fog?.density,
+							current.fog?.height,
+						]
+					: undefined;
+				if (
+					uniformField === undefined ||
+					previousUniformField === undefined ||
+					uniformField.some((value, index) => value !== previousUniformField?.[index])
+				) {
+					// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
+					const nextGround = new Float32Array(fieldSize * fieldSize * 8);
+					let nextFog: Float32Array | undefined;
+					fogHeight = 0;
+					bloomEnabled = false;
+					for (let y = 0; y < fieldSize; y++)
+						for (let x = 0; x < fieldSize; x++) {
+							const { lighting: sample } = sampleFn(
+								x / (fieldSize - 1),
+								y / (fieldSize - 1),
+							);
+							const offset = (y * fieldSize * 2 + x) * 4;
+							const sky = readLightRadianceFn(sample.board);
+							nextGround[offset] = sky.red;
+							nextGround[offset + 1] = sky.green;
+							nextGround[offset + 2] = sky.blue;
+							nextGround[offset + 3] = sample.maxBrightness ** 2.2;
+							nextGround[offset + fieldSize * 4] = sample.saturation;
+							nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
+							nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
+							bloomEnabled ||= sample.bloom > 0;
+							if (sample.fog !== undefined && sample.fog.density > 0) {
+								nextFog ??= new Float32Array(fieldSize * fieldSize * 8);
+								const fog = sample.fog;
+								fogHeight = Math.max(fogHeight, fog.height);
+								const ambient = readLightRadianceFn({
+									color: fog.ambientColor,
+									intensity: sample.board.intensity,
+								});
+								nextFog[offset] = fog.density;
+								nextFog[offset + 1] = fog.height * fog.density;
+								nextFog[offset + fieldSize * 4] = ambient.red * fog.density;
+								nextFog[offset + fieldSize * 4 + 1] = ambient.green * fog.density;
+								nextFog[offset + fieldSize * 4 + 2] = ambient.blue * fog.density;
+							}
+						}
+					if (
+						nextFog === undefined ||
+						fogField === undefined ||
+						nextFog.some((value, index) => value !== fogField?.[index])
+					)
+						fogField = nextFog;
+					if (
+						ground.length !== nextGround.length ||
+						nextGround.some((value, index) => value !== ground[index])
+					)
+						ground = nextGround;
+				}
+				previousUniformField = uniformField;
+			});
 		const refreshFx = Effect.gen(function* () {
 			if (closed) return;
+			clearSamplesFn();
+			clearSamplesFn = () => {};
 			const sampledProfile = profile,
 				sampledTime = visible,
 				sampledHandoff = handoff;
 			const layout = surface.readLayoutFn();
 			sampledAspect = layout.width / layout.height;
-			sampleFn = (x, y) => {
-				const position = {
-					x,
-					y,
-					aspectRatio: layout.width / layout.height,
-				};
-				if (sampledHandoff === undefined)
-					return sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, position);
-				const targetSample = sampleAtmosphereEnvironmentFn(
-					sampledHandoff.to,
-					sampledHandoff.toTime,
-					position,
-				);
-				if (sampledHandoff.sourceSampleFn !== undefined)
-					return {
-						...blendAtmosphereLightingFn(
-							sampledHandoff.sourceSampleFn(x, y),
-							targetSample,
-							sampledHandoff.progress,
-						),
-						bodies: targetSample.bodies,
+			const readPositionFn = (x: number, y: number) => ({
+				x,
+				y,
+				aspectRatio: layout.width / layout.height,
+			});
+			const uniform = match(sampledHandoff)
+				.with(undefined, () => {
+					sampleFn = (x, y) =>
+						readCelestialSampleFn(
+							sampleAtmosphereEnvironmentFn(
+								sampledProfile,
+								sampledTime,
+								readPositionFn(x, y),
+							),
+						);
+					return !isSpatialEnvironmentFn(sampledProfile, sampledTime);
+				})
+				.with(
+					{
+						sourceSampleFn: P.select(P.not(undefined)),
+					},
+					(sourceSampleFn, handoff) => {
+						sampleFn = (x, y) => {
+							const targetSample = sampleAtmosphereEnvironmentFn(
+								handoff.to,
+								handoff.toTime,
+								readPositionFn(x, y),
+							);
+							const progress = handoff.progress;
+							const from = sourceSampleFn(x, y);
+							return {
+								lighting: {
+									...blendAtmosphereLightingFn(
+										from.lighting,
+										targetSample,
+										progress,
+									),
+									bodies: targetSample.bodies,
+								},
+								get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
+									const start = from.celestialLight;
+									const end = readCelestialLightFn(targetSample);
+									const blendFn = (channel: 0 | 1 | 2) =>
+										start[channel] + (end[channel] - start[channel]) * progress;
+									return [
+										blendFn(0),
+										blendFn(1),
+										blendFn(2),
+									];
+								},
+							};
+						};
+						return false;
+					},
+				)
+				.otherwise((handoff) => {
+					sampleFn = (x, y) => {
+						const position = readPositionFn(x, y);
+						const targetSample = sampleAtmosphereEnvironmentFn(
+							handoff.to,
+							handoff.toTime,
+							position,
+						);
+						const progress = handoff.progress;
+						return readCelestialSampleFn(
+							blendAtmosphereLightingFn(
+								sampleAtmosphereEnvironmentFn(
+									handoff.from,
+									handoff.fromTime,
+									position,
+								),
+								targetSample,
+								progress,
+							),
+						);
 					};
-				return blendAtmosphereLightingFn(
-					sampleAtmosphereEnvironmentFn(
-						sampledHandoff.from,
-						sampledHandoff.fromTime,
-						position,
-					),
-					sampleAtmosphereEnvironmentFn(
-						sampledHandoff.to,
-						sampledHandoff.toTime,
-						position,
-					),
-					sampledHandoff.progress,
-				);
-			};
-			current = sampleFn(0.5, 0.5);
+					return (
+						!isSpatialEnvironmentFn(handoff.from, handoff.fromTime) &&
+						!isSpatialEnvironmentFn(handoff.to, handoff.toTime)
+					);
+				});
+			const center = sampleFn(0.5, 0.5);
+			current = center.lighting;
+			if (uniform) {
+				// The immutable sample belongs to this exact visible time, including borrowed old samplers.
+				const sample = {
+					lighting: current,
+					celestialLight: center.celestialLight,
+				};
+				sampleFn = () => sample;
+			}
 			yield* refreshBackgroundFx;
-			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
-			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
-			bloomEnabled = false;
-			for (let y = 0; y < fieldSize; y++)
-				for (let x = 0; x < fieldSize; x++) {
-					const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
-					const offset = (y * fieldSize * 2 + x) * 4;
-					const sky = readLightRadianceFn(sample.board);
-					nextGround[offset] = sky.red;
-					nextGround[offset + 1] = sky.green;
-					nextGround[offset + 2] = sky.blue;
-					nextGround[offset + 3] = sample.maxBrightness ** 2.2;
-					nextGround[offset + fieldSize * 4] = sample.saturation;
-					nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
-					nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
-					bloomEnabled ||= sample.bloom > 0;
-				}
-			if (
-				ground.length !== nextGround.length ||
-				nextGround.some((value, index) => value !== ground[index])
-			)
-				ground = nextGround;
+			yield* refreshFieldsFx(uniform);
+			if (!uniform) {
+				const readSampleFn = sampleFn;
+				const samples = new Map<number, Map<number, captureAtmosphereLightingFn.Sample>>();
+				// One render may query the same receiver for its face and its shadow. Moving poses
+				// cannot accumulate samples across frames, and old samplers retain their own inputs.
+				clearSamplesFn = () => samples.clear();
+				sampleFn = (x, y) => {
+					let column = samples.get(x);
+					if (column === undefined) {
+						column = new Map();
+						samples.set(x, column);
+					}
+					let illumination = column.get(y);
+					if (illumination === undefined) {
+						illumination = readSampleFn(x, y);
+						column.set(y, illumination);
+					}
+					return illumination;
+				};
+			}
 			bodyKey = [
 				...(handoff === undefined
 					? []
@@ -280,15 +483,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						[]),
 					profile.transition?.blend?.front?.from,
 					profile.transition?.blend?.front?.to,
-				].some(
-					(lighting) =>
-						isMatching(
+				].some((lighting) =>
+					isMatching(
+						P.intersection(
 							{
 								type: "cycle",
 							},
-							lighting,
-						) &&
-						(lighting.day.body !== undefined || lighting.night.body !== undefined),
+							P.union(
+								{
+									day: {
+										body: P.not(undefined),
+									},
+								},
+								{
+									night: {
+										body: P.not(undefined),
+									},
+								},
+							),
+						),
+						lighting,
+					),
 				)
 					? [
 							visible,
@@ -297,11 +512,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			];
 			yield* application.frames.invalidateFx;
 		});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The actor walk derives faces, sources and casters from one prepared pose. Each membership check applies to a different optical contribution.
 		const readContributorsFx = Effect.fnUntraced(function* () {
 			const graphics = readGraphicsSettingsFn();
 			const layout = surface.readLayoutFn();
-			application.stage.getGlobalTransform(camera, false);
-			inverseCamera.copyFrom(camera).invert();
 			const sources: PointLight[] = [
 				...(readAdditionalSourcesFn?.() ?? []),
 			];
@@ -311,49 +525,42 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				ownerId: IdSchema.Type;
 				x: number;
 				y: number;
+				scale: number;
 			}[] = [];
 			for (const actor of [
 				...store.actors.values(),
 				...store.exitingActors,
 			]) {
-				if (actor.container.destroyed || !actor.container.visible || actor.size <= 0)
-					continue;
-				yield* updateActorOcclusionFx(actor);
-				// Cosmetic hover/drop feedback does not move lights. Read transforms before Pixi's render update.
-				// Cancelling camera matrices reintroduces floating-point jitter into static world positions.
-				physical.identity();
-				for (
-					let current: Container | null = actor.lifecycleLayer;
-					current !== null && current !== application.stage;
-					current = current.parent
-				) {
-					current.updateLocalTransform();
-					physical.prepend(current.localTransform);
-				}
-				physical.apply(
-					{
-						x: actor.size / 2,
-						y: actor.size / 2,
-					},
-					point,
-				);
-				const x = point.x / layout.cellSize;
-				const y = point.y / layout.cellSize;
-				const scale = Math.hypot(physical.a, physical.b);
+				if (actor.closed || !actor.container.visible || actor.size <= 0) continue;
+				yield* prepareTileActorFrameFx({
+					actor,
+					billboardQuaternion: application.billboardQuaternion,
+					shadows: graphics.shadows,
+				});
+				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
+				const x =
+					(actor.container.position.x +
+						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.x) *
+							actor.container.scale.x) /
+					layout.cellSize;
+				const y =
+					(actor.container.position.y +
+						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.y) *
+							actor.container.scale.y) /
+					layout.cellSize;
 				let index = 0;
 				for (const visual of actor.visuals) {
-					visual.primaryOcclusion.renderable = graphics.shadows;
 					index += 1;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
-					const alpha =
-						actor.container.alpha * visual.container.alpha * visual.primary.alpha;
+					const alpha = actor.opacity * visual.opacity;
 					if (alpha <= 0) continue;
 					faces.push({
 						ownerId: actor.instanceId,
 						visual,
 						x,
 						y,
+						scale,
 					});
 					const source = visual.item.lighting?.source;
 					if (source !== undefined && source.intensity > 0)
@@ -374,30 +581,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					// Switch cast membership once per assistance transition; fading caster alpha
 					// would invalidate every source's cached light field on every animation frame.
 					if (
-						actor.lifecycleLayer.alpha < 1 ||
+						actor.assistanceOpacity < 1 ||
 						!graphics.shadows ||
 						visual.item.lighting?.shadow === false
 					)
 						continue;
-					const sprite = visual.primary;
-					const mask = visual.primaryShadow;
-					physical.apply(
-						{
-							x: sprite.x + sprite.width / 2,
-							y: sprite.y + sprite.height / 2,
-						},
-						point,
-					);
+					const mask = visual.shadowMask;
+					if (mask === undefined) continue;
+					const imageSize = (visual.artworkLayout?.size ?? visual.size) * scale;
+					const bounds = visual.alphaBounds;
+
 					casters.push({
 						key: mask,
 						ownerId: actor.instanceId,
 						x,
 						y,
-						imageX: point.x / layout.cellSize,
-						imageY: point.y / layout.cellSize,
-						alpha: actor.container.alpha * visual.container.alpha * sprite.alpha,
-						size: sprite.width * scale,
-						primary: mask.texture,
+						imageAnchorX: bounds === undefined ? 0.5 : (bounds.left + bounds.right) / 2,
+						imageAnchorY: bounds?.bottom ?? 1,
+						imageTop: bounds?.top ?? 0,
+						alpha: actor.opacity * visual.opacity,
+						size: imageSize,
+						primary: mask,
 						offset: visual.item.lighting?.shadowOffset,
 					});
 				}
@@ -410,8 +614,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				faces,
 			};
 		});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One frame samples illumination, admits material inputs and publishes the corresponding visual and caster updates in order.
 		const prepareFn = () => {
 			if (closed) return;
+			clearSamplesFn();
 			const { graphics, layout, sources, casters, faces } = runSyncFn(readContributorsFx());
 			capturePoints = [
 				...faces,
@@ -421,6 +627,15 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				y: (y * layout.cellSize - layout.y) / layout.height,
 			}));
 			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
+			const readSampleFn = sampleFn;
+			runSyncFn(
+				sourceIndex?.updateFx(sources, {
+					x: layout.x / layout.cellSize,
+					y: layout.y / layout.cellSize,
+					width: layout.width / layout.cellSize,
+					height: layout.height / layout.cellSize,
+				}) ?? Effect.void,
+			);
 			const surfaceSettings = graphics.advancedMaterials
 				? surfaceLighting?.readSettingsFn()
 				: undefined;
@@ -431,11 +646,24 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
-			for (const { visual, x, y, ownerId } of faces) {
-				const illumination = sampleFn(
+			const artworkSurface = match({
+				sources: artworkSources,
+				settings: surfaceSettings,
+			})
+				.with(
+					{
+						sources: P.not(undefined),
+						settings: P.not(undefined),
+					},
+					(surface) => surface,
+				)
+				.otherwise(() => undefined);
+			for (const { visual, x, y, ownerId, scale } of faces) {
+				const sample = readSampleFn(
 					(x * layout.cellSize - layout.x) / layout.width,
 					(y * layout.cellSize - layout.y) / layout.height,
 				);
+				const illumination = sample.lighting;
 				const local = {
 					red: 0,
 					green: 0,
@@ -443,10 +671,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				};
 				let saturation = illumination.saturation;
 				const definition = visual.item.material.definition;
-				const needsFlatLighting =
-					artworkSources === undefined ||
-					!usesMaterialSurfaceFn(definition, surfaceSettings);
-				if (needsFlatLighting) {
+				const useArtworkSurface =
+					artworkSurface !== undefined &&
+					usesMaterialSurfaceFn(definition, artworkSurface.settings);
+				if (!useArtworkSurface) {
 					const lighting = readPointLightingFn({
 						x,
 						y,
@@ -473,7 +701,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					saturation,
 					maxBrightness: illumination.maxBrightness,
 				};
-				const sprite = visual.primary;
 				const normal = visual.primaryNormal;
 				const packed = visual.primarySurface;
 				const emissive = visual.primaryEmissive;
@@ -491,11 +718,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						maxBrightness: illumination.maxBrightness,
 					}) ?? Effect.void,
 				);
-				if (
-					artworkSources === undefined ||
-					surfaceSettings === undefined ||
-					!usesMaterialSurfaceFn(definition, surfaceSettings)
-				) {
+				if (!useArtworkSurface) {
 					runSyncFn(
 						owner.updateFx({
 							...input,
@@ -506,22 +729,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					);
 					continue;
 				}
-				sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
-				const { width, height } = sprite.texture.orig;
+				const imageSpan =
+					((visual.artworkLayout?.size ?? visual.size) * scale) / layout.cellSize;
+				const imageOffsetX = (visual.primary.position.x * scale) / layout.cellSize;
+				const imageOffsetY = (visual.primary.position.y * scale) / layout.cellSize;
+				// Mini-PBR samples a camera-facing image in authored Board coordinates.
+				// Its horizontal and downward image axes use the same ground inverse as pointer input.
 				const axisX: [
 					number,
 					number,
 				] = [
-					(materialPose.a * width) / layout.cellSize,
-					(materialPose.b * width) / layout.cellSize,
+					imageSpan * Math.SQRT1_2,
+					-imageSpan * Math.SQRT1_2,
 				];
 				const axisY: [
 					number,
 					number,
 				] = [
-					(materialPose.c * height) / layout.cellSize,
-					(materialPose.d * height) / layout.cellSize,
+					imageSpan * Math.SQRT2,
+					imageSpan * Math.SQRT2,
 				];
+
 				runSyncFn(
 					owner.updateFx({
 						...input,
@@ -529,21 +757,26 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						emissive,
 						bloom,
 						surface: {
-							normal: normal ?? Texture.EMPTY,
-							surface: packed ?? Texture.WHITE,
-							lights: artworkSources,
-							settings: surfaceSettings,
+							sourceIndex: sourceIndex?.frame,
+							normal,
+							surface: packed,
+							lights: artworkSurface.sources,
+							settings: artworkSurface.settings,
+							celestialLight:
+								normal === undefined ? undefined : sample.celestialLight,
 							material: definition,
 							emissive,
 							ambientSaturation: illumination.saturation,
-							owner: artworkSources.owners.get(ownerId) ?? -1,
+							owner: artworkSurface.sources.owners.get(ownerId) ?? -1,
 							origin: [
-								materialPose.tx / layout.cellSize -
-									sprite.anchor.x * axisX[0] -
-									sprite.anchor.y * axisY[0],
-								materialPose.ty / layout.cellSize -
-									sprite.anchor.x * axisX[1] -
-									sprite.anchor.y * axisY[1],
+								x +
+									Math.SQRT1_2 * imageOffsetX -
+									Math.SQRT2 * imageOffsetY -
+									imageSpan * (Math.SQRT1_2 / 2 + Math.SQRT2),
+								y -
+									Math.SQRT1_2 * imageOffsetX -
+									Math.SQRT2 * imageOffsetY -
+									imageSpan * (-Math.SQRT1_2 / 2 + Math.SQRT2),
 							],
 							axisX,
 							axisY,
@@ -553,9 +786,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			}
 			runSyncFn(
 				field.updateFx({
-					width: application.app.screen.width,
-					height: application.app.screen.height,
-					resolution: application.app.renderer.resolution,
 					cellSize: layout.cellSize,
 					board: {
 						x: layout.x,
@@ -563,7 +793,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						width: layout.width,
 						height: layout.height,
 					},
-					camera,
 					sources,
 					casters,
 					lighting: {
@@ -571,7 +800,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							handoff?.sourceSampleFn === undefined ? undefined : handoff.progress,
 						ground,
 						size: fieldSize,
-						sampleFn,
+						sampleFn: (x, y) => readSampleFn(x, y).lighting,
 						bodyKey,
 						policyKey: [
 							handoff?.from,
@@ -592,10 +821,28 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				}),
 			);
 			runSyncFn(
-				bloom.updateFx({
-					width: application.app.screen.width,
-					height: application.app.screen.height,
+				application.atmosphereFog.updateFx(
+					fogField === undefined
+						? undefined
+						: {
+								field: fogField,
+								fieldSize,
+								height: fogHeight,
+								board: layout,
+								sources: field.sourceTexture,
+								sourceCount: sources.length,
+								sourceVersion: field.readSourceVersionFn(),
+							},
+				),
+			);
+			runSyncFn(
+				application.atmosphereBloom.updateFx({
+					field: field.atmosphere,
+					fieldSize,
 					board: layout,
+					view: application.view,
+					width: application.screen.width,
+					height: application.screen.height,
 					enabled: bloomEnabled,
 				}),
 			);
@@ -637,18 +884,20 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					driftDistance,
 				};
 			});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Clock acceptance, retarget coalescing, source capture and driver replacement share one lighting generation and its mutable handoff.
 		const setTimeFx = Effect.fnUntraced(function* (
 			next: GameTimeSchema.Type,
 			simulationElapsedMs = 0,
-			forceHandoff = false,
+			resumePending = false,
 		) {
 			const settings = readEnvironmentFn();
-			const unchanged =
+			const sameBasis =
 				settings.lighting === targetProfile.lighting &&
 				settings.transition?.from === targetProfile.transition?.from &&
 				settings.transition?.blend?.source === targetProfile.transition?.blend?.source &&
-				settings.transition?.progress === targetProfile.transition?.progress &&
 				settings.transition?.sweep === targetProfile.transition?.sweep;
+			const unchanged =
+				sameBasis && settings.transition?.progress === targetProfile.transition?.progress;
 			if (closed) return;
 			const { clockJump, driftFrom, driftDistance } = yield* acceptClockFx(
 				next,
@@ -656,7 +905,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				settings,
 			);
 
-			if (!forceHandoff && next === target && unchanged && simulationElapsedMs === 0) return;
+			if (!resumePending && next === target && unchanged && simulationElapsedMs === 0) return;
 			// A new plain command can arrive after canonical completion but before its last display tween settles.
 			const retargeted =
 				(settings.transition?.blend !== undefined &&
@@ -666,6 +915,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					profile.transition !== undefined &&
 					settings.lighting !== targetProfile.lighting);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: A running animation accepts a deferred retarget only across continuous time, while the active handoff still owns the displayed source.
 				animation !== undefined &&
 				!clockJump &&
 				(handoff !== undefined ||
@@ -676,7 +926,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				pendingRetarget = true;
 				return;
 			}
-			const crossfade = forceHandoff || retargeted || clockJump;
+			// A queued Tick resumes the clock; repeating a palette handoff would pulse MAX-composited shadows.
+			const crossfade = (resumePending && !sameBasis) || retargeted || clockJump;
 			const driftOnly =
 				!crossfade &&
 				unchanged &&
@@ -709,26 +960,18 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const ownGeneration = ++generation;
 			if (animation !== undefined) yield* animation.stopFx;
 			animation = undefined;
-			if (
-				!crossfade &&
-				offsets.size === 0 &&
-				unchanged &&
-				settings.lighting?.type !== "cycle" &&
-				settings.transition === undefined &&
-				profile.transition === undefined
-			) {
+			// biome-ignore lint/plugin/review-if-heavy-block: The guards advance separate clock and animation phases. Drift without offsets needs no replacement driver after the old one stops.
+			if (driftOnly && offsets.size === 0) {
 				visible = next;
 				return;
 			}
 			const clockDistance = (next - visible + 1440) % 1440;
 			const distance = clockJump ? 0 : clockDistance;
-			if (
-				(!crossfade && replaced) ||
-				(!crossfade &&
-					clockDistance === 0 &&
-					simulationElapsedMs === 0 &&
-					settings.transition === undefined)
-			) {
+			const clockAtRest =
+				clockDistance === 0 &&
+				simulationElapsedMs === 0 &&
+				settings.transition === undefined;
+			if (!crossfade && (replaced || clockAtRest)) {
 				profile = settings;
 				visible = next;
 				visibleOffsets = driftTo;
@@ -834,7 +1077,23 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				visible = target = next;
 				yield* refreshFx;
 			});
+		const applyFrameFx = Effect.fnUntraced(function* (frame: GameSceneFrame) {
+			if (closed) return;
+			// Room reveal needs a settled destination; hint replay never decides clock continuity.
+			yield* appliedClock === undefined || appliedClock.boardEpoch !== frame.board.boardEpoch
+				? setStaticTimeFx(frame.worldTime)
+				: setTimeFx(
+						frame.worldTime,
+						Math.max(0, frame.simulationStep - appliedClock.simulationStep) *
+							SimulationStepMs,
+					);
+			appliedClock = {
+				boardEpoch: frame.board.boardEpoch,
+				simulationStep: frame.simulationStep,
+			};
+		}, Effect.uninterruptible);
 		return {
+			applyFrameFx,
 			setStaticTimeFx,
 			readFn: () => current,
 			readBackgroundFn: () => background,

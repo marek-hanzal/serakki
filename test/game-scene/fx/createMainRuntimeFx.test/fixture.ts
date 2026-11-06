@@ -3,7 +3,7 @@ import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentat
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { type Cause, Effect } from "effect";
-import { Matrix } from "pixi.js";
+import { Group } from "three/webgpu";
 import { vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -21,7 +21,9 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
-	actors: new Map<string, PixiTileActor>(),
+	actors: new Map<string, TileActor>(),
+	dropSettled: true,
+	poseActive: new Set<TileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
 	failAt: "",
@@ -60,7 +62,7 @@ export const preparationControl = {
 	backgroundFx: Effect.void,
 	beforeLightingFn: (): void => undefined,
 	initialLightingFn: vi.fn<(time: number) => void>(),
-	setLightingTimeFn: vi.fn<(time: number, elapsedMs?: number) => void>(),
+	applyLightingFrameFn: vi.fn<(frame: GameSceneFrame) => void>(),
 	initialPresenterFn: vi.fn<(transition: GameSceneFrame) => void>(),
 	applyTransitionFn: (
 		_frame: GameSceneFrame,
@@ -90,6 +92,7 @@ const ownerFx = (name: string) =>
 
 export const frames = {
 	closeFx: Effect.void,
+	prepareFx: Effect.void,
 	flushFx: Effect.sync(state.flush),
 	invalidateFx: Effect.void,
 	addBeforeRenderListenerFx: () => Effect.succeed(() => undefined),
@@ -115,20 +118,20 @@ vi.mock("~/game-scene/fx/copyRenderedCanvasPngFx", () => ({
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 	createApplicationOwnerFx: () =>
 		Effect.succeed({
-			app: {
-				canvas: document.createElement("canvas"),
-				screen: {
-					width: 800,
-					height: 600,
-				},
-				renderer: {
-					render: state.captureRender,
-				},
+			canvas: document.createElement("canvas"),
+			screen: {
+				width: 800,
+				height: 600,
 			},
-			stage: {
-				localTransform: new Matrix(),
+			stage: new Group(),
+			view: {
+				x: 0,
+				y: 0,
+				scale: 1,
 			},
 			frames: applicationControl.frames,
+			setRenderingSuspendedFx: () => Effect.void,
+			prepareRenderingFx: Effect.void,
 			closeFx: applicationControl.frames.closeFx.pipe(Effect.andThen(closeFx("application"))),
 			addResizeListenerFx: (listenerFn: () => void) =>
 				Effect.sync(() => {
@@ -194,16 +197,29 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 					shadowCapacity: 1,
 				}),
 				refreshFx: Effect.void,
-				setTimeFx: (time: number, elapsedMs?: number) =>
-					Effect.sync(() => preparationControl.setLightingTimeFn(time, elapsedMs)),
+				applyFrameFx: (frame: GameSceneFrame) =>
+					Effect.sync(() => preparationControl.applyLightingFrameFn(frame)),
 			})),
 		),
 }));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
-	createActorAnimatorFx: () => ownerFx("animator"),
+	createActorAnimatorFx: () =>
+		Effect.map(ownerFx("animator"), (owner) => {
+			const animator = {
+				...owner,
+				isChannelActiveFx: (actor: TileActor, channel: ActorAnimator.Channel) =>
+					Effect.sync(() => channel === "pose" && state.poseActive.has(actor)),
+			};
+			state.owners.set("animator", animator);
+			return animator;
+		}),
 }));
 vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
-	createDropFeedbackFx: () => ownerFx("feedback"),
+	createDropFeedbackFx: () =>
+		Effect.map(ownerFx("feedback"), (owner) => ({
+			...owner,
+			clearFx: Effect.void,
+		})),
 }));
 vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 	createMainSurfaceFx: () =>
@@ -225,13 +241,21 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 		}),
 }));
 vi.mock("~/tile-interaction/fx/createDragOriginGhostsFx", () => ({
-	createDragOriginGhostsFx: () => ownerFx("ghosts"),
+	createDragOriginGhostsFx: () =>
+		Effect.map(ownerFx("ghosts"), (owner) => ({
+			...owner,
+			clearFx: Effect.void,
+		})),
 }));
 vi.mock("~/tile-interaction/fx/createCursorGrabMotionFx", () => ({
 	createCursorGrabMotionFx: () => ownerFx("grab"),
 }));
 vi.mock("~/tile-interaction/fx/createDropPresentationFx", () => ({
-	createDropPresentationFx: () => ownerFx("drop-presentation"),
+	createDropPresentationFx: () =>
+		Effect.map(ownerFx("drop-presentation"), (owner) => ({
+			...owner,
+			isSettledFx: Effect.sync(() => state.dropSettled),
+		})),
 }));
 vi.mock("~/tile-interaction/fx/createDropSubmissionFx", () => ({
 	createDropSubmissionFx: () =>
@@ -250,6 +274,7 @@ vi.mock("~/game-scene/fx/createPresentationRuntimeFx", () => ({
 		Effect.map(ownerFx("presentation"), (owner) => {
 			const presentation = {
 				...owner,
+				cancelAllFx: Effect.void,
 				isSettledFx: Effect.sync(() => state.presentationSettled),
 			};
 			state.owners.set("presentation", presentation);
@@ -265,6 +290,7 @@ vi.mock("~/game-scene/fx/createBoardCameraFx", () => ({
 			...owner,
 			cancelInteractionFx: Effect.void,
 			setInteractionBlockedFx: () => Effect.void,
+			setSurfacesFx: () => Effect.void,
 		})),
 }));
 vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
@@ -287,16 +313,16 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 }));
 vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 	createBoardTransitionPresenterFx: ({
-		renderBoardFn,
+		prepareBoardFx,
 		initialTransition,
 		applyTransitionFn,
 	}: {
-		readonly renderBoardFn: () => Promise<void>;
+		readonly prepareBoardFx: Effect.Effect<void, unknown>;
 		readonly initialTransition: GameSceneFrame;
 		readonly applyTransitionFn: typeof preparationControl.applyTransitionFn;
 	}) =>
 		Effect.map(ownerFx("transition-presenter"), (owner) => {
-			state.renderBoardFn = renderBoardFn;
+			state.renderBoardFn = () => Effect.runPromise(prepareBoardFx);
 			preparationControl.initialPresenterFn(initialTransition);
 			preparationControl.applyTransitionFn = applyTransitionFn;
 			return {
@@ -357,7 +383,7 @@ const game = {
 			meta: {
 				id: "scene",
 				title: "Scene",
-				board: {
+				defaultSpaceSize: {
 					width: 3,
 					height: 3,
 				},
@@ -433,7 +459,6 @@ export const createFx = (
 		host: document.createElement("div"),
 		onActivateFn: () => undefined,
 		textures: {
-			acquireFn: unavailable,
 			acquireMaterialFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),
 		},
@@ -449,6 +474,8 @@ export const resetSceneMocksFn = () => {
 	preparationControl.backgroundFx = Effect.void;
 	preparationControl.beforeLightingFn = () => undefined;
 	state.actors.clear();
+	state.dropSettled = true;
+	state.poseActive.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
 	captureControl.fatalError = null;

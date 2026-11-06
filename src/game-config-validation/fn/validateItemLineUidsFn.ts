@@ -1,3 +1,4 @@
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -6,7 +7,6 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
-import { readItemDefaultProductionConflictsFn } from "./readItemDefaultProductionConflictsFn";
 import { readMissingDefaultProductionDiagnosticsFn } from "~/game-config-diagnostic/fn/readMissingDefaultProductionDiagnosticsFn";
 
 export namespace validateItemLineUidsFn {
@@ -16,24 +16,13 @@ export namespace validateItemLineUidsFn {
 	}
 }
 
-/** Definitions and their Production uses have independent project-wide identities. */
+/** Every authored Line, including Production rows, owns one project-wide identity. */
 export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineUidsFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const firstLineByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
-	const firstProductionByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
 	for (const [ownerItemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(ownerItemUid);
 		diagnostics.push(...readMissingDefaultProductionDiagnosticsFn(ownerItemUid, item, source));
-		for (const conflict of readItemDefaultProductionConflictsFn(ownerItemUid, item)) {
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				...conflict,
-				source,
-				selection: "default",
-				ownerItemUid,
-			});
-		}
 		for (const entry of readItemLineEntriesFn({
 			itemUid: ownerItemUid,
 			item,
@@ -61,42 +50,13 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 				],
 			});
 		}
-		for (const [index, production] of (item.production?.lines ?? []).entries()) {
-			const path = [
-				"items",
-				ownerItemUid,
-				"production",
-				"lines",
-				index,
-				"uid",
-			] satisfies DiagnosticPathSchema.Type;
-			const previous = firstProductionByUid.get(production.uid);
-			if (previous === undefined) {
-				firstProductionByUid.set(production.uid, path);
-				continue;
-			}
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ProductionDuplicateUid,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path,
-				source,
-				ownerItemUid,
-				productionUid: production.uid,
-				message: `Production UID ${production.uid} is duplicated across the project.`,
-				paths: [
-					previous,
-					path,
-				],
-			});
-		}
 	}
 	for (const [spaceIndex, space] of config.spaces.entries())
-		for (const [lineIndex, line] of space.lines.entries()) {
+		for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {
 			const path = [
 				"spaces",
 				spaceIndex,
-				"lines",
-				lineIndex,
+				...bodyPath,
 				"uid",
 			] satisfies DiagnosticPathSchema.Type;
 			const previous = firstLineByUid.get(line.uid);

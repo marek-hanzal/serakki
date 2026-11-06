@@ -44,7 +44,7 @@ it("persists the supplied project and exact binary identities through Start tran
 				...studioTestPayload.config.meta,
 				id: "created-\udc00/日本",
 				title: "Prepared project",
-				board: {
+				defaultSpaceSize: {
 					width: 7,
 					height: 5,
 				},

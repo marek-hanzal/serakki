@@ -248,11 +248,25 @@ const replaceFileFx = Effect.fn("replaceFileFx")(function* ({
 				message: `Filesystem write target ${prepared.target} is the active lock.`,
 			}),
 		);
-	return yield* (
+	const writeFx = (target: string) =>
 		props.source === undefined
-			? fileSystem.writeFile(prepared.target, props.bytes)
-			: fileSystem.copyFile(props.source, prepared.target)
-	).pipe(
+			? fileSystem.writeFile(target, props.bytes)
+			: fileSystem.copyFile(props.source, target);
+	const publishFx = props.atomic
+		? Effect.scoped(
+				Effect.gen(function* () {
+					const directory = yield* fileSystem.makeTempDirectoryScoped({
+						directory: path.dirname(prepared.target),
+						prefix: ".serakki-write-",
+					});
+					const temporary = path.join(directory, "body");
+					// Let native writes settle before the staging scope can remove their files.
+					yield* Effect.uninterruptible(writeFx(temporary));
+					yield* Effect.uninterruptible(fileSystem.rename(temporary, prepared.target));
+				}),
+			)
+		: writeFx(prepared.target);
+	return yield* publishFx.pipe(
 		Effect.catchCause((cause) =>
 			failInternalFx("replace-file", cause, "The filesystem file replacement failed."),
 		),

@@ -1,8 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -15,8 +12,64 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			configFn(
 				{
 					owner: itemFn("owner", {
+						production: {
+							lines: [
+								{
+									...lineFn("digest", {
+										input: [
+											{
+												type: "materials",
+												query: queryFn("input", "close"),
+												quantity: 2,
+												mode: "reserve",
+											},
+										],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 7,
+													available: "set-guard",
+													roll: [
+														{
+															chance: 0,
+															outcome: [
+																{
+																	subject: "item" as const,
+																	type: "item",
+																	itemUid: "result",
+																	destination: {
+																		type: "space",
+																		spaceUid: "room-7",
+																	},
+																	quantity: {
+																		min: 1,
+																		max: 2,
+																	},
+																	available: "leaf-veto",
+																},
+															],
+														},
+													],
+												},
+												{
+													...outputFn("other").sets[0],
+													available: "unrelated-guard",
+												},
+											],
+										},
+									}),
+									uid: "use:digest",
+									available: "condition:nighttime",
+									runtimeMs: {
+										base: 0,
+									},
+								},
+							],
+						},
 						conditions: [
-							...constantConditions.conditions,
+							...timeConditions.conditions,
 							...[
 								{
 									uid: "set-guard",
@@ -32,69 +85,22 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								},
 							].map((condition) => ({
 								...condition,
-								ruleSets: [
-									{
-										uid: `ruleset:${condition.uid}`,
-										title: "Never",
-										not: false,
-										rules: [
-											{
-												type: "constant",
-												value: false,
-												not: false,
-											},
-										],
-									},
-								],
+								root: {
+									type: "group" as const,
+									operator: "and" as const,
+									uid: `ruleset:${condition.uid}`,
+									title: "Nighttime",
+									not: false,
+									children: [
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: true,
+										},
+									],
+								},
 							})),
-						],
-
-						lines: [
-							lineFn("digest", {
-								enable: "condition:never",
-								input: [
-									{
-										type: "materials",
-										query: queryFn("input", "close"),
-										quantity: 2,
-										mode: "reserve",
-									},
-								],
-								outcome: [
-									{
-										weight: 7,
-										...constantOutcomeConditions,
-										enable: "set-guard",
-										roll: [
-											{
-												type: "chance",
-												chance: 0,
-												outcome: [
-													{
-														subject: "item" as const,
-														type: "item",
-														itemUid: "result",
-														destination: {
-															type: "space",
-															spaceUid: "room-7",
-														},
-														quantity: {
-															min: 1,
-															max: 2,
-														},
-														...constantOutcomeConditions,
-														disable: "leaf-veto",
-													},
-												],
-											},
-										],
-									},
-									{
-										...outputFn("other")[0],
-										disable: "unrelated-guard",
-									},
-								],
-							}),
 						],
 					}),
 					input: itemFn("input"),
@@ -134,12 +140,12 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:input",
 	]);
 	expect(text).toContain(
-		"enable Condition: Never [" +
+		"Available Condition: Nighttime [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
 					ownerItemUid: "owner",
-					uid: "condition:never",
+					uid: "condition:nighttime",
 				}),
 			) +
 			"]" +
@@ -147,7 +153,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 	);
 	expect(text).toContain("input [item:input]; distance=close; ×2; mode=reserve");
 	expect(text).toContain(
-		"Output set 1 enable Condition: Set guard [" +
+		"Output set 1 available Condition: Set guard [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
@@ -159,24 +165,13 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			"",
 	);
 	expect(text).toContain("Output set 1/2; relative weight=7");
-	expect(text).toContain(
-		"Output set 1 disable Condition: Never [" +
-			JSON.stringify(
-				readGraphLogicIdFn({
-					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "condition:never",
-				}),
-			) +
-			"]" +
-			"",
-	);
-	expect(text).toContain("Roll 1/1: chance; chance=0; outcome 1/1");
+
+	expect(text).toContain("Roll 1/1: chance=0; outcome 1/1");
 	expect(text).toContain(
 		'Output: result [item:result] ×1–2; placement=drop; destination={"type":"space","spaceUid":"room-7"}',
 	);
 	expect(text).toContain(
-		"Selected outcome disable Condition: Leaf veto [" +
+		"Selected outcome available Condition: Leaf veto [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",

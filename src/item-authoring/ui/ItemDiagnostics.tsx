@@ -1,3 +1,4 @@
+import { formatDiagnosticPointerFn } from "~/game-config-diagnostic/fn/formatDiagnosticPointerFn";
 import { useMemo } from "react";
 import { match } from "ts-pattern";
 import { ClipboardCheck, Download } from "lucide-react";
@@ -89,7 +90,7 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 									<p className="text-sm text-muted">{finding.evidence}</p>
 									{finding.sources.map((source) => (
 										<div
-											key={`${source.path}/${source.label}`}
+											key={`${formatDiagnosticPointerFn(source.path)}/${source.label}`}
 											className="grid min-w-0 gap-0.5"
 										>
 											<LinkButtonLink
@@ -99,7 +100,10 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 												params={{
 													projectId: project.projectId,
 													itemUid: source.itemUid,
-													sectionId: source.section,
+													sectionId:
+														source.section === "counters"
+															? "identity"
+															: source.section,
 												}}
 												search={{
 													ruleSetUid: undefined,
@@ -131,7 +135,7 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 												{source.label}
 											</LinkButtonLink>
 											<code className="break-all text-xs text-muted">
-												{source.path}
+												{formatDiagnosticPointerFn(source.path)}
 											</code>
 										</div>
 									))}

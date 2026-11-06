@@ -25,6 +25,9 @@ export const ProjectSchema = GameProjectManifestSchema.extend({
 		.refine(
 			(resources) => new Set(resources.map(({ uid }) => uid)).size === resources.length,
 			"Resource UIDs must be unique.",
+		)
+		.describe(
+			"Inventory of the project’s typed media files and their metadata. Resource roles in config reference entries by UID.",
 		),
 	notes: z.record(IdSchema, NoteFileSchema),
 })

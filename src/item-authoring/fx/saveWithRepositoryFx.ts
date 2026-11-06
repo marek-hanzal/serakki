@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -8,15 +9,6 @@ import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembershipChanges";
 import { applyGroupMembershipChangesFn } from "~/item-authoring/fn/applyGroupMembershipChangesFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-
-const readIssuePathFn = (path: readonly PropertyKey[]): string =>
-	path.reduce<string>(
-		(text, segment) =>
-			typeof segment === "number"
-				? `${text}[${segment}]`
-				: `${text}${text === "" ? "" : "."}${String(segment)}`,
-		"",
-	);
 
 /** Validates one Item and commits its sibling membership edits in the same repository write. */
 export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(function* ({
@@ -51,7 +43,7 @@ export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(
 	if (!result.success) {
 		const details = result.issues
 			.slice(0, 3)
-			.map((issue) => `${readIssuePathFn(issue.path) || "item"}: ${issue.message}`);
+			.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`);
 		const remaining = result.issues.length - details.length;
 		const candidateLabel =
 			candidate.uid === "" ? "Item candidate" : `Item candidate ${candidate.uid}`;

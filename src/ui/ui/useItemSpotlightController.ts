@@ -241,6 +241,7 @@ export const useItemSpotlightController = ({
 			const remaining = Effect.runSync(readTopOverlayFx(document, picker));
 			if (remaining !== undefined && !remaining.contains(previousFocus)) return;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Focus return requires the same saved node to remain connected, usable and outside the closing picker.
 				canReturnFocusFn() &&
 				previousFocus?.isConnected === true &&
 				!picker.contains(previousFocus) &&

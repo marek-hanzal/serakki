@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -37,7 +34,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:item-primary-action",
 		title: "Item primary action",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -72,7 +69,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			uid: "producer",
 			title: "Producer",
 			ui: "simple-production",
@@ -83,26 +80,20 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:producer",
 			},
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:produce",
-					title: "Produce",
-					description: "Produce one resource.",
-					input: [],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:produce",
 				lines: [
 					{
 						uid: "line:produce",
-						lineUid: "line:produce",
-						runtimeMs: 1_000,
-						default: true,
+						title: "Produce",
+						description: "Produce one resource.",
+						input: [],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -110,7 +101,7 @@ const config = GameConfigSchema.parse({
 		resource: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "resource",
 			progress: "default",
 			title: "Resource",
@@ -119,13 +110,12 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:resource",
 			},
-			lines: [],
 		},
 	},
 });
 
 describe("readRuntimeItemPrimaryActionFx", () => {
-	it("admits default production only when the Common item has lines", () => {
+	it("admits default production only when the Common item owns Production", () => {
 		const item = config.items.producer;
 		if (item === undefined) throw new Error("Expected Common fixture.");
 		for (const active of [
@@ -159,9 +149,9 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 							items: {
 								...config.items,
 								producer: {
-									...constantConditions,
+									...timeConditions,
 									...item,
-									lines: active ? item.lines : [],
+									production: active ? item.production : undefined,
 								},
 							},
 						}),

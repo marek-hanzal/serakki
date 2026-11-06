@@ -1,7 +1,10 @@
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";
 import { evaluate, parse } from "@swaggerexpert/json-pointer";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 // Reference expansion and UTF-8 output share one bounded schema response.
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
@@ -38,6 +41,32 @@ const schemaOverviewLeadingKeywords = new Set([
 ]);
 const isObjectFn = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
+
+const readSchemaSearchTermFn = (id: string) =>
+	id
+		.replace(/^urn:serakki:schema:mcp:/iu, "")
+		.replace(/([a-z\d])([A-Z])/gu, "$1 $2")
+		.replace(/[^a-z\d]+/giu, " ")
+		.trim();
+
+const suggestSchemaIdsFn = (schemas: Readonly<Record<string, unknown>>, id: string) => {
+	if (id.length > 256) return [];
+	const query = readSchemaSearchTermFn(id);
+	if (query.length < 3) return [];
+	return createFuzzySearchFn({
+		candidates: Object.keys(schemas).map((value) => {
+			const term = readSchemaSearchTermFn(value);
+			return {
+				value,
+				terms: [
+					value,
+					term,
+					term.replace(/\s+schema$/iu, ""),
+				],
+			};
+		}),
+	})(query).slice(0, 3);
+};
 
 /** Selection retains schema-map and annotation context; the library owns Pointer syntax and lookup. */
 const readPointerContextFn = (root: unknown, tokens: readonly string[]) => {
@@ -303,8 +332,21 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					throw new Error(
 						`resolveDepth must be an integer from 0 to ${schemaDetailResolveDepthLimit}. Read remaining $refs separately.`,
 					);
-				if (!Object.hasOwn(schemas, id))
-					throw new Error(`Schema ${JSON.stringify(id)} is not registered.`);
+				if (!Object.hasOwn(schemas, id)) {
+					const message = `Schema ${JSON.stringify(id)} is not registered.`;
+					const reads = suggestSchemaIdsFn(schemas, id).map((id) => ({
+						name: "schema",
+						arguments: {
+							id,
+							format,
+						},
+					}));
+					if (reads.length === 0) throw new Error(message);
+					throw new McpReadSuggestionError({
+						message: `${message}\nDid you mean:\n${reads.map((read) => `- ${formatMcpToolCallFn(read)}`).join("\n")}`,
+						reads,
+					});
+				}
 				const selected = evaluate(schemas[id], pointer, {
 					trace: false,
 				});

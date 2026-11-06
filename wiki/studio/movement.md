@@ -1,12 +1,12 @@
 # Movement and placement
 
-**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination directly on the Outcome; the calling Line owns timing and costs.
+**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination directly on the Outcome; the Line owns its Inputs, while its consumer owns timing and availability.
 
 ## Make a creature wander
 
-1. Add an input-free Line with **Outcomes → Guaranteed → Move**.
-2. Leave **Destination → Wander** and set any movement requirements on the Line or Outcome.
-3. Assign the Line to **Interval**, choose the time between attempts, and Save.
+1. Open **Behavior → Interval**, enable it, and set the time between attempts.
+2. Choose **View lines → Create Line**. Under **Direct outcomes**, add **Move**.
+3. Keep **Destination → Wander**, leave Inputs empty, and save. Use **Available** on the Line or Outcome to add a movement requirement.
 
 Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes, occupants and delivery-origin claims block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
 
@@ -18,7 +18,7 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Conditions and probability
 
-The calling Line, Outcome set and Move Outcome own their Enable / Disable Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
+The calling Production or weighted Line, the Outcome set and the Move Outcome may each own an Available Condition. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
 
 ## Blocked attempts
 

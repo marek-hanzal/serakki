@@ -1,5 +1,5 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const config = {
@@ -27,7 +27,7 @@ const config = {
 		),
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			uid: "next",
 			mask: [],
@@ -55,7 +55,6 @@ const config = {
 const reset: OutcomeSchema.Type = {
 	type: "space-reset",
 	spaceUid: "next",
-	...constantOutcomeConditions,
 };
 const item: OutcomeSchema.Type = {
 	subject: "item" as const,
@@ -66,7 +65,6 @@ const item: OutcomeSchema.Type = {
 		max: 1,
 	},
 	placement: "random",
-	...constantOutcomeConditions,
 };
 const applyFx = (outcome: OutcomeSchema.Type[]) =>
 	modifyRuntimeFx((runtime) =>
@@ -84,22 +82,25 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "test-outcome-owner",
-					...constantConditions,
+					...timeConditions,
 				},
 				ownerItemId: "test-outcome-owner",
 				origin,
-				outcome: OutcomeTableSchema.parse([
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome,
-							},
-						],
-					},
-				]),
+				outcome: OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome,
+								},
+							],
+						},
+					],
+				}),
 			});
 			const placement = yield* applyOutcomeTableFx({
 				outcome: resolved,
@@ -296,7 +297,6 @@ it("a missing global destination rolls back earlier placements without publishin
 							type: "space",
 							spaceUid: "missing",
 						},
-						...constantOutcomeConditions,
 					},
 				]),
 			);

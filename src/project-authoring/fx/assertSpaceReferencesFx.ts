@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -21,7 +22,11 @@ export const assertSpaceReferencesFx = Effect.fn("assertStudioSpaceReferencesFx"
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation,
-					message: `Item ${itemUid}, ${issue.path.join(".")}: space ${issue.spaceUid} does not exist. Select an existing space.`,
+					message: `Item ${itemUid}, ${formatDiagnosticPathFn([
+						"items",
+						itemUid,
+						...issue.path,
+					])}: space ${issue.spaceUid} does not exist. Select an existing space.`,
 				}),
 			);
 		}

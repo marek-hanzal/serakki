@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -40,33 +37,40 @@ describe("replayRuntimeStepsFx", () => {
 			items: {
 				...queueConfig.items,
 				forge: {
-					...constantConditions,
+					...timeConditions,
 					...queueConfig.items.forge,
-					lines: queueConfig.items.forge!.lines.map((line) =>
-						line.uid === "line:later"
-							? {
-									...line,
-									outcome: [
-										{
-											weight: 1,
-											...constantOutcomeConditions,
-											roll: [
+					production: {
+						...queueConfig.items.forge!.production!,
+						lines: queueConfig.items.forge!.production!.lines.map((production) => ({
+							...production,
+							...(production.uid === "line:later"
+								? {
+										...production,
+										outcome: {
+											type: "roll-set",
+											sets: [
 												{
-													type: "guaranteed",
-													outcome: [
+													type: "roll",
+													weight: 1,
+													roll: [
 														{
-															type: "space-reset",
-															spaceUid: "empty",
-															...constantOutcomeConditions,
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	spaceUid: "empty",
+																},
+															],
 														},
 													],
 												},
 											],
 										},
-									],
-								}
-							: line,
-					),
+									}
+								: production),
+							uid: production.uid,
+						})),
+					},
 				},
 			},
 		});
@@ -93,7 +97,6 @@ describe("replayRuntimeStepsFx", () => {
 								{
 									id: "job:b",
 									ownerItemId: "owner:b",
-									lineUid: "line:later",
 									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:later",

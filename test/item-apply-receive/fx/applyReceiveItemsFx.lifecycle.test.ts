@@ -1,11 +1,6 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Option, Result } from "effect";
@@ -23,7 +18,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
-	...constantConditions,
+	...timeConditions,
 	ui: "simple-production",
 	trigger: "open",
 	uid: id,
@@ -53,39 +48,32 @@ const producerItem = ({
 		id,
 	}),
 	interactions,
-	lines: [
-		{
-			...constantLineConditions,
-			uid: `line:${id}`,
-			title: `line:${id}`,
-			description: `line:${id}`,
-			input: [
-				{
-					type: "materials" as const,
-					query: {
-						distance: "far" as const,
-						selector: {
-							type: "item" as const,
-							itemUid: selectorItemId,
-						},
-					},
-					quantity: 1,
-					mode: "reserve" as const,
-				},
-			],
-		},
-	],
+
 	production: {
 		maxQueueSize: 2,
 		lines: [
 			{
 				uid: `line:${id}`,
-				lineUid: `line:${id}`,
-				runtimeMs: 1_000,
-				default: false,
+				title: `line:${id}`,
+				description: `line:${id}`,
+				input: [
+					{
+						type: "materials" as const,
+						query: {
+							distance: "far" as const,
+							selector: {
+								type: "item" as const,
+								itemUid: selectorItemId,
+							},
+						},
+						quantity: 1,
+						mode: "reserve" as const,
+					},
+				],
+				runtimeMs: {
+					base: 1_000,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -120,7 +108,34 @@ const createLifecycleConfig = ({
 		selector: targetSelector,
 		dragged: [
 			{
-				lineUid: "lifecycle-dragged",
+				uid: "lifecycle-dragged",
+				title: "Dragged Item",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										action === "consume"
+											? {
+													type: "remove",
+												}
+											: {
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
@@ -129,7 +144,33 @@ const createLifecycleConfig = ({
 			: {
 					receiver: [
 						{
-							lineUid: "lifecycle-target",
+							uid: "lifecycle-target",
+							title: "Target Item",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													effect === "replace"
+														? {
+																type: "replace",
+																itemUid: "result",
+															}
+														: {
+																type: "remove",
+															},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -151,75 +192,8 @@ const createLifecycleConfig = ({
 					interactions: [
 						interactions,
 					],
-					lines: [],
 				},
 	);
-
-	source.lines.push(
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "lifecycle-dragged",
-			title: "Dragged Item",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					...constantLineConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								action === "consume"
-									? {
-											type: "remove",
-											...constantLineConditions,
-										}
-									: {
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											...constantLineConditions,
-										},
-							],
-						},
-					],
-				},
-			],
-		}),
-	);
-	if (effect !== "keep")
-		source.lines.push(
-			LineSchema.parse({
-				...constantLineConditions,
-				uid: "lifecycle-target",
-				title: "Target Item",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantLineConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									effect === "replace"
-										? {
-												type: "replace",
-												itemUid: "result",
-												...constantLineConditions,
-											}
-										: {
-												type: "remove",
-												...constantLineConditions,
-											},
-								],
-							},
-						],
-					},
-				],
-			}),
-		);
-
 	const target = match({
 		targetProducer,
 		targetDurationMs,
@@ -241,7 +215,6 @@ const createLifecycleConfig = ({
 				...baseItem({
 					id: "target",
 				}),
-				lines: [],
 			}),
 		)
 		.otherwise(({ targetDurationMs: durationMs }) => ({
@@ -281,7 +254,7 @@ const createLifecycleConfig = ({
 		meta: {
 			id: "game:interactions-lifecycle",
 			title: "Apply/Receive lifecycle",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -305,7 +278,6 @@ const createLifecycleConfig = ({
 							...baseItem({
 								id: "result",
 							}),
-							lines: [],
 						}
 					: {
 							...baseItem({
@@ -317,11 +289,10 @@ const createLifecycleConfig = ({
 							},
 						},
 			material: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "material",
 				}),
-				lines: [],
 			},
 			owner: producerItem({
 				id: "owner",
@@ -443,7 +414,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 									{
 										id: "job:owner",
 										ownerItemId: "runtime:owner",
-										lineUid: "line:owner",
 										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:owner",
@@ -458,7 +428,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					ownerInputItemId: participant,
 				});
 				if (scope === "job") {
-					const input = config.items.owner.lines[0].input[0];
+					const input = config.items.owner.production!.lines[0].input[0];
 					if (input.type !== "materials")
 						throw new Error("Expected Material fixture input.");
 					input.mode = "consume";
@@ -525,7 +495,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 								{
 									id: "job:source",
 									ownerItemId: "runtime:source",
-									lineUid: "line:source",
 									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:source",
@@ -745,7 +714,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					{
 						id: "job:target",
 						ownerItemId: "runtime:target",
-						lineUid: "line:target",
 						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:target",
@@ -795,7 +763,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				items: {
 					...base.items,
 					source: {
-						...constantConditions,
+						...timeConditions,
 						...base.items.source,
 						interval: {
 							intervalMs: 5_000,
@@ -1011,22 +979,34 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "old-energy",
 				title: "Energy",
 				initial: 2,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "coincidental",
 				title: "Heat",
 				initial: 1,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "removed",
 				title: "Removed",
 				initial: 4,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 		];
 		config.items.result.counters = [
@@ -1034,57 +1014,65 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "new-energy",
 				title: "Renamed player label",
 				initial: 2,
-				min: 0,
-				max: 5,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 5,
+				},
 			},
 			{
 				uid: "coincidental",
 				title: "Luck",
 				initial: 3,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "new",
 				title: "New",
 				initial: 7,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 		];
-		config.items.source.conditions = structuredClone(constantConditions.conditions);
+		config.items.source.conditions = structuredClone(timeConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
-		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "counter",
-								counterUid: "coincidental",
-								operation: "add",
-								amount: 5,
-								target: {
-									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "target",
-										},
+		interactions.dragged![0].outcome = {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: "coincidental",
+									delta: 5,
+									target: {
+										type: "query",
+										itemUid: "target",
 										distance: "any",
 									},
 								},
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		];
+							],
+						},
+					],
+				},
+			],
+		};
 		const state = {
 			cheats: {
 				enabled: false,

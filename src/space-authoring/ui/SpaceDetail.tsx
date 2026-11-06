@@ -1,5 +1,7 @@
+import { useSearch } from "@tanstack/react-router";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { SpaceExecutionDetail } from "~/space-authoring/ui/SpaceExecutionDetail";
+import { SpacePreview } from "~/space-authoring/ui/SpacePreview";
 import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSpaceCommands } from "~/space-authoring/ui/useSpaceCommands";
@@ -14,6 +16,7 @@ import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { ChevronRight, Copy, Map as MapIcon, Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
@@ -45,88 +48,113 @@ const SpaceDeleteBlockerLink = ({
 	if (target === undefined) return null;
 	const className =
 		"ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
-	if (target.kind === "board") {
-		return (
-			<ButtonLink
-				data-action="edit starting board"
-				from={studioEntry}
-				to="./project/form/$sectionId"
-				params={{
-					projectId: project.projectId,
-					sectionId: "board",
-				}}
-				search={{
-					space: target.space,
-				}}
-				className={className}
-				data-ui="SpaceDeleteBlocker"
-			>
-				<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
-					<MapIcon className="size-5" />
-				</span>
-				<span className="min-w-0 flex-1">
-					<span className="block truncate text-sm font-semibold">Project · Board</span>
-					<span className="mt-1 block text-xs leading-5 text-muted">
-						Space {target.space}
+	return match(target)
+		.with(
+			{
+				kind: "board",
+			},
+			(target) => (
+				<ButtonLink
+					data-action="edit starting board"
+					from={studioEntry}
+					to="./project/form/$sectionId"
+					params={{
+						projectId: project.projectId,
+						sectionId: "board",
+					}}
+					search={{
+						space: target.space,
+					}}
+					className={className}
+					data-ui="SpaceDeleteBlocker"
+				>
+					<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
+						<MapIcon className="size-5" />
 					</span>
-				</span>
-				<ChevronRight className="size-5 shrink-0 text-subtle" />
-			</ButtonLink>
-		);
-	}
-	if (target.kind === "space")
-		return (
-			<ButtonLink
-				data-action={`edit space ${target.space.uid} lines`}
-				from={studioEntry}
-				to="./spaces/$spaceUid/form/$sectionId"
-				params={{
-					projectId: project.projectId,
-					spaceUid: target.space.uid,
-					sectionId: "lines",
-				}}
-				search={{
-					lineUid: target.lineUid,
-				}}
-				className={className}
-				data-ui="SpaceDeleteBlocker"
-			>
-				<MapIcon className="size-5 text-accent" />
-				<span className="min-w-0 flex-1">
-					<span className="block font-semibold">{target.space.title} · Lines</span>
-					<span className="block text-xs text-muted">{target.location}</span>
-				</span>
-				<ChevronRight className="size-5 text-subtle" />
-			</ButtonLink>
-		);
-	const { item, sectionId, sectionLabel } = target;
-	return (
-		<ButtonLink
-			data-action={`edit item ${item.uid} ${sectionId}`}
-			from={studioEntry}
-			to="./items/$itemUid/form/$sectionId"
-			params={{
-				projectId: project.projectId,
-				itemUid: item.uid,
-				sectionId,
-			}}
-			search={target.search}
-			className={className}
-			data-ui="SpaceDeleteBlocker"
-		>
-			<StudioItemThumbnail
-				materialUid={item.artwork.materialUid}
-				size="sm"
-			/>
-			<span className="min-w-0 flex-1">
-				<span className="block truncate text-sm font-semibold">
-					{item.title || item.uid} · {sectionLabel}
-				</span>
-				<span className="mt-1 block text-xs leading-5 text-muted">{target.location}</span>
-			</span>
-			<ChevronRight className="size-5 shrink-0 text-subtle" />
-		</ButtonLink>
-	);
+					<span className="min-w-0 flex-1">
+						<span className="block truncate text-sm font-semibold">
+							Project · Board
+						</span>
+						<span className="mt-1 block text-xs leading-5 text-muted">
+							Space {target.space}
+						</span>
+					</span>
+					<ChevronRight className="size-5 shrink-0 text-subtle" />
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				kind: "space",
+			},
+			(target) => (
+				<ButtonLink
+					data-action={`edit space ${target.space.uid} ${target.sectionId}`}
+					from={studioEntry}
+					to="./spaces/$spaceUid/form/$sectionId"
+					params={{
+						projectId: project.projectId,
+						spaceUid: target.space.uid,
+						sectionId: target.sectionId,
+					}}
+					search={{
+						lineUid: target.lineUid,
+						reactionUid: target.reactionUid,
+					}}
+					className={className}
+					data-ui="SpaceDeleteBlocker"
+				>
+					<MapIcon className="size-5 text-accent" />
+					<span className="min-w-0 flex-1">
+						<span className="block font-semibold">
+							{target.space.title} ·{" "}
+							{SpaceSectionOptions.find(({ value }) => value === target.sectionId)
+								?.label ?? "Space"}
+						</span>
+						<span className="block text-xs text-muted">{target.location}</span>
+					</span>
+					<ChevronRight className="size-5 text-subtle" />
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				kind: "item",
+			},
+			(target) => {
+				const { item, sectionId, sectionLabel } = target;
+				return (
+					<ButtonLink
+						data-action={`edit item ${item.uid} ${sectionId}`}
+						from={studioEntry}
+						to="./items/$itemUid/form/$sectionId"
+						params={{
+							projectId: project.projectId,
+							itemUid: item.uid,
+							sectionId,
+						}}
+						search={target.search}
+						className={className}
+						data-ui="SpaceDeleteBlocker"
+					>
+						<StudioItemThumbnail
+							materialUid={item.artwork.materialUid}
+							size="sm"
+						/>
+						<span className="min-w-0 flex-1">
+							<span className="block truncate text-sm font-semibold">
+								{item.title || item.uid} · {sectionLabel}
+							</span>
+							<span className="mt-1 block text-xs leading-5 text-muted">
+								{target.location}
+							</span>
+						</span>
+						<ChevronRight className="size-5 shrink-0 text-subtle" />
+					</ButtonLink>
+				);
+			},
+		)
+		.exhaustive();
 };
 
 export const SpaceDetail = ({
@@ -137,6 +165,9 @@ export const SpaceDetail = ({
 	readonly section: SpaceSection | "delete";
 }) => {
 	const studioEntry = useStudioEntry();
+	const search = useSearch({
+		strict: false,
+	});
 
 	const project = useStudioProject();
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
@@ -153,7 +184,11 @@ export const SpaceDetail = ({
 	if (space === undefined) return <p className="p-6">Space not found.</p>;
 	return (
 		<StudioSectionPage
-			contentClassName={section === "delete" ? "mx-auto w-full" : "mx-auto w-3/4"}
+			contentMode={section === "board" ? "viewport" : "scroll"}
+			contentClassName={match(section)
+				.with("board", () => "w-full p-6")
+				.with("delete", () => "mx-auto w-full")
+				.otherwise(() => "mx-auto w-3/4")}
 			secondaryNavigation={
 				<SpaceSectionBar
 					actions={
@@ -194,6 +229,10 @@ export const SpaceDetail = ({
 							<div className="flex gap-2">
 								<PrimaryButtonLink
 									data-action={`edit space ${space.uid}`}
+									search={{
+										conditionUid: search.conditionUid,
+										ruleSetUid: search.ruleSetUid,
+									}}
 									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
@@ -214,8 +253,13 @@ export const SpaceDetail = ({
 			}
 		>
 			<div
-				className="mx-auto grid max-w-[90rem] gap-6"
-				data-ui="SpaceDetail"
+				className="mx-auto grid max-w-[90rem] gap-6 data-[ui-board=true]:max-w-none data-[ui-board=true]:flex data-[ui-board=true]:h-full data-[ui-board=true]:min-h-0 data-[ui-board=true]:flex-col"
+				{...readDataUiFn({
+					dataUi: "SpaceDetail",
+					state: {
+						board: section === "board",
+					},
+				})}
 			>
 				<StudioFormSectionDivider title={sectionTitle} />
 				{error === undefined ? null : <p className="text-danger">{error}</p>}
@@ -269,30 +313,37 @@ export const SpaceDetail = ({
 				) : null}
 				{match(section)
 					.with("general", () => (
-						<StudioRootCard dataUi="SpaceGeneralDetail">
-							<DetailFacts columns={2}>
-								<DetailFact
-									label="Title"
-									value={space.title}
-								/>
-								<DetailFact
-									label="UID"
-									value={<code>{space.uid}</code>}
-								/>
-								<DetailFact
-									label="Capacity"
-									value={`${space.width} × ${space.height}; ${space.width * space.height - space.mask.length} usable cells`}
-								/>
-								<DetailFact
-									label="Items"
-									value={space.board.length}
-								/>
-							</DetailFacts>
-						</StudioRootCard>
+						<>
+							<StudioRootCard dataUi="SpaceGeneralDetail">
+								<DetailFacts columns={2}>
+									<DetailFact
+										label="Title"
+										value={space.title}
+									/>
+									<DetailFact
+										label="UID"
+										value={<code>{space.uid}</code>}
+									/>
+									<DetailFact
+										label="Capacity"
+										value={`${space.width} × ${space.height}; ${space.width * space.height - space.mask.length} usable cells`}
+									/>
+									<DetailFact
+										label="Items"
+										value={space.board.length}
+									/>
+								</DetailFacts>
+							</StudioRootCard>
+							<SpacePreview space={space} />
+						</>
 					))
 					.with("board", () => (
-						<StudioRootCard dataUi="SpaceBoardDetail">
+						<StudioRootCard
+							className="min-h-0 flex-1"
+							dataUi="SpaceBoardDetail"
+						>
 							<BoardGrid
+								fit
 								mode="detail"
 								cells={space.board}
 								width={space.width}
@@ -308,8 +359,9 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
-					.with("lines", "conditions", "reactions", "interval", "lifetime", (section) => (
+					.with("conditions", "reactions", "interval", "lifetime", (section) => (
 						<SpaceExecutionDetail
+							conditionUid={search.conditionUid}
 							space={space}
 							section={section}
 						/>

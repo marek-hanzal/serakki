@@ -47,23 +47,27 @@ export const readAtmospherePreviewSamplesFn = (lighting: AtmosphereLightingSchem
 						label,
 						time: (phase.time + phase.duration / 2) % 1440,
 					})),
-				];
+				] as const;
 			},
 		)
 		.with(
 			{
 				type: "fixed",
 			},
-			() => [
-				{
-					label: "Fixed",
-					time: 720,
-				},
-			],
+			() =>
+				[
+					{
+						label: "Fixed",
+						time: 720,
+					},
+				] as const,
 		)
-		.otherwise(() => [
-			{
-				label: "Off",
-				time: 720,
-			},
-		]);
+		.otherwise(
+			() =>
+				[
+					{
+						label: "Off",
+						time: 720,
+					},
+				] as const,
+		);

@@ -10,25 +10,27 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
-import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
-import { isMatching, P } from "ts-pattern";
+import { locateBoardItemFx } from "~/game-scene/fx/locateBoardItemFx";
+import { isMatching, match, P } from "ts-pattern";
 
 interface CreateMainReconcilerProps {
-	readonly application: PixiApplicationOwner;
+	readonly application: SceneApplication;
 	readonly drag: MainDragController;
+	readonly dropPresentation: DropPresentation;
 	readonly game: GameEngine;
-	readonly readPaletteFn: () => PixiScenePalette;
+	readonly readPaletteFn: () => ScenePalette;
 	readonly textures: TextureStore;
 }
 
@@ -36,14 +38,17 @@ interface MainReconciler {
 	readonly hydrateFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly reconcileFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly boardArriveFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
-	readonly settleDroppedActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+	readonly settleDroppedActorFx: (
+		actor: TileActor,
+		swap?: boolean,
+	) => Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
 
 interface ContactTarget {
 	readonly targetId: string;
-	readonly impactActor: PixiTileActor | undefined;
+	readonly impactActor: TileActor | undefined;
 	readonly impactSlotKey: string | null;
 }
 
@@ -54,7 +59,7 @@ interface MoveContact extends ContactTarget {
 }
 
 interface PendingMoveSource {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly contacts: MoveContact[];
 	active: MoveContact | undefined;
 	// Completion advances the queue; its admitted order changes only on a new contact admission.
@@ -63,7 +68,7 @@ interface PendingMoveSource {
 }
 
 interface DeliveryFlight {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly order: number;
 	readonly generation: number;
 	readonly phase: "outbound" | "returning";
@@ -76,7 +81,7 @@ interface DeliveryFlight {
 const hasPendingTargetFn = (
 	incoming: ReadonlyMap<number, MoveContact> | undefined,
 	deliveries: ReadonlyMap<string, DeliveryFlight>,
-	actor: PixiTileActor | undefined,
+	actor: TileActor | undefined,
 	beforeOrder = Infinity,
 ) =>
 	[
@@ -92,16 +97,29 @@ const readContactPoseFn = ({
 	moving,
 	target,
 }: {
-	readonly moving: PixiTileActor | null;
-	readonly target: PixiTileActor | ActorPose;
+	readonly moving: TileActor | null;
+	readonly target: TileActor | ActorPose;
 }): PresentationRuntime.Target => {
-	// Travel reads this every frame; a native guard avoids matcher allocations in the pose hot path.
-	const actorTarget = "container" in target;
-	const scale = actorTarget ? target.container.scale.x : 1;
-	const targetX = actorTarget ? target.container.x : target.x;
-	const targetY = actorTarget ? target.container.y : target.y;
-	const targetPivotX = actorTarget ? target.container.pivot.x : 0;
-	const targetPivotY = actorTarget ? target.container.pivot.y : 0;
+	const { scale, targetX, targetY, targetPivotX, targetPivotY } = match(target)
+		.with(
+			P.select({
+				container: P._,
+			}),
+			(actor) => ({
+				scale: actor.container.scale.x,
+				targetX: actor.container.position.x,
+				targetY: actor.container.position.y,
+				targetPivotX: actor.grabOffset.x,
+				targetPivotY: actor.grabOffset.y,
+			}),
+		)
+		.otherwise((pose) => ({
+			scale: 1,
+			targetX: pose.x,
+			targetY: pose.y,
+			targetPivotX: 0,
+			targetPivotY: 0,
+		}));
 	const size = target.size * scale;
 
 	return {
@@ -109,18 +127,19 @@ const readContactPoseFn = ({
 		x:
 			targetX -
 			targetPivotX * scale +
-			((moving?.container.pivot.x ?? 0) * size) / Math.max(1, moving?.size ?? 1),
+			((moving?.grabOffset.x ?? 0) * size) / Math.max(1, moving?.size ?? 1),
 		y:
 			targetY -
 			targetPivotY * scale +
-			((moving?.container.pivot.y ?? 0) * size) / Math.max(1, moving?.size ?? 1),
+			((moving?.grabOffset.y ?? 0) * size) / Math.max(1, moving?.size ?? 1),
 	};
 };
 
-/** Projects the current canonical Board into retained Pixi actors. Interaction owns held poses. */
+/** Projects the current canonical Board into retained Three.js actors. Interaction owns held poses. */
 export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(function* ({
 	application,
 	drag,
+	dropPresentation,
 	game,
 	readPaletteFn,
 	textures,
@@ -129,7 +148,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const animator = yield* ActorAnimator;
 	const presentation = yield* PresentationRuntime;
 	const surface = yield* MainSurface;
-	const context = yield* Effect.context();
+	const context = yield* Effect.context<MainActorStore | ActorAnimator | PresentationRuntime>();
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
 	let latestItems: readonly TileActorItem[] = [];
@@ -139,7 +158,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const pendingMoveIncomingByTarget = new Map<string, Map<number, MoveContact>>();
 	const pendingDeliveries = new Map<string, DeliveryFlight>();
 	let nextMoveContactOrder = 0;
-	const pendingTravel = new WeakMap<PixiTileActor, PixiTileActor | null>();
+	const pendingTravel = new WeakMap<TileActor, TileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
 		`${item.location.space}:${item.location.position.x}:${item.location.position.y}`;
 	const readItemsFx = (frame: GameSceneFrame) =>
@@ -156,7 +175,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		item,
 		pose,
 	}: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly item: TileActorItem;
 		readonly pose: ActorPose;
 	}) {
@@ -191,9 +210,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const existing = actorStore.actors.get(item.id);
 		if (existing !== undefined) return existing;
 		const actor = yield* createTileActorFx({
-			foregroundLayer: surface.foregroundLayer,
-			occlusionLayer: surface.occlusionLayer,
-			glowLayer: surface.glowLayer,
 			frames: application.frames,
 			item,
 			palette: readPaletteFn(),
@@ -221,27 +237,33 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		});
 		yield* drag.prepareActorAssistanceFx(actor);
 		yield* actorStore.setActorFx(actor);
-		(origin === undefined ? pose.layer : surface.transientActorLayer).addChild(actor.container);
+		(origin === undefined ? pose.layer : surface.transientActorLayer).add(actor.container);
 		return actor;
 	});
 
-	const releaseActorFx = Effect.fn("MainReconciler.releaseActorFx")(function* (
-		actor: PixiTileActor,
-	) {
+	const retireHeldSwapFx = Effect.fnUntraced(function* (actor: TileActor) {
+		if (!(yield* dropPresentation.cancelSwapFx(actor))) return;
+		pendingTravel.delete(actor);
+		yield* animator.cancelChannelFx(actor, "swap-lift");
+	});
+
+	const releaseActorFx = Effect.fn("MainReconciler.releaseActorFx")(function* (actor: TileActor) {
 		if (actorStore.actors.get(actor.item.id) !== actor) return;
 		pendingTravel.delete(actor);
-		yield* drag.detachActorFx(actor);
-		yield* presentation.cancelActorFx(actor);
+		yield* retireHeldSwapFx(actor);
+		// The exiting actor can still be visible in a fade or the next flight.
+		yield* drag.detachActorFx(actor, true);
+		yield* presentation.cancelActorFx(actor, true);
 		yield* animator.cancelActorFx(actor);
 		yield* actorStore.releaseActorFx(actor.item.id);
 	});
 
-	const destroyReleasedActorFn = (actor: PixiTileActor) => {
+	const destroyReleasedActorFn = (actor: TileActor) => {
 		if (!actorStore.exitingActors.has(actor)) return;
 		runSyncFn(destroyReleasedActorFx(actor));
 	};
-	const destroyReleasedActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never> =
-		Effect.fn("MainReconciler.destroyReleasedActorFx")(function* (actor: PixiTileActor) {
+	const destroyReleasedActorFx: (actor: TileActor) => Effect.Effect<void, never, never> =
+		Effect.fn("MainReconciler.destroyReleasedActorFx")(function* (actor: TileActor) {
 			const delivery = pendingDeliveries.get(actor.item.id);
 			if (delivery?.actor === actor) {
 				pendingDeliveries.delete(actor.item.id);
@@ -262,21 +284,27 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		item,
 		pose,
 		present,
+		swap = false,
 		targetActor,
 	}: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly item: TileActorItem;
 		readonly pose: ActorPose;
 		readonly present: boolean;
-		readonly targetActor: PixiTileActor | undefined;
+		readonly swap?: boolean;
+		readonly targetActor: TileActor | undefined;
 	}) {
 		const moved = !isSameTileActorLocationFn(actor.item.location, item.location);
 		const previousSize = actor.size * actor.container.scale.x;
 		const poseChannelActive = yield* animator.isChannelActiveFx(actor, "pose");
 		const traveling = yield* presentation.isTravelingFx(actor);
+		const heldSwap = yield* dropPresentation.readSwapFx(actor);
 		const retargetTravel = present && moved && traveling;
 		// A request owns position while artwork loads and between its animation phases too.
-		const poseOwned = actor.dragging || ((poseChannelActive || traveling) && !retargetTravel);
+		const poseOwned =
+			actor.dragging ||
+			heldSwap !== undefined ||
+			((poseChannelActive || traveling) && !retargetTravel);
 		yield* updateActorFx({
 			actor,
 			item,
@@ -298,13 +326,15 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					actor,
 					channel: "pose",
 					scale: previousSize / Math.max(1, pose.size),
-					x: actor.container.x,
-					y: actor.container.y,
+					x: actor.container.position.x,
+					y: actor.container.position.y,
+					z: actor.container.position.z,
 				});
 			}
-			surface.transientActorLayer.addChild(actor.container);
+			surface.transientActorLayer.add(actor.container);
 			yield* presentation.travelFx({
 				actor,
+				swap,
 				target: readContactPoseFn({
 					moving: actor,
 					target: pose,
@@ -316,7 +346,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					if (
 						flightTargetActor !== undefined &&
 						flightTargetActor !== actor &&
-						!flightTargetActor.container.destroyed &&
+						!flightTargetActor.closed &&
 						flightTargetActor.dragging
 					) {
 						return readContactPoseFn({
@@ -330,20 +360,19 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					});
 				},
 				onCompleteFn: () => {
-					if (actorStore.actors.get(item.id) !== actor || actor.container.destroyed)
-						return;
+					if (actorStore.actors.get(item.id) !== actor || actor.closed) return;
 					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
-					if (latest !== null) latest.layer.addChild(actor.container);
+					if (latest !== null) latest.layer.add(actor.container);
 					runSyncFn(drag.settleOriginGhostFx(actor));
 					runSyncFn(drag.refreshHoverFx);
 				},
 			});
 			return;
 		}
-		if (actor.container.parent !== pose.layer) pose.layer.addChild(actor.container);
+		if (actor.container.parent !== pose.layer) pose.layer.add(actor.container);
 		if (
-			actor.container.x !== pose.x ||
-			actor.container.y !== pose.y ||
+			actor.container.position.x !== pose.x ||
+			actor.container.position.y !== pose.y ||
 			actor.container.scale.x !== 1
 		) {
 			yield* animator.setFx({
@@ -352,11 +381,13 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				scale: 1,
 				x: pose.x,
 				y: pose.y,
+				z: actor.container.position.z,
 			});
 		}
 		yield* drag.settleOriginGhostFx(actor);
 	});
 
+	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Contact settlement orders pending departures and arrivals before it may adopt, replace or retire the visible target.
 	const settleTargetFx = Effect.fn("MainReconciler.settleTargetFx")(function* (
 		{ targetId, impactActor, impactSlotKey }: ContactTarget,
 		present = true,
@@ -401,6 +432,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			}
 			return;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: The earlier guards honor departing owners and pending contacts before the exact surviving impact actor can be placed.
 		if (targetActor === undefined || targetActor !== impactActor) return;
 		if (nextTarget !== undefined) {
 			const targetPose = yield* surface.readActorPoseFx(nextTarget);
@@ -487,6 +519,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const { actor } = flight;
 		// One actor keeps its earlier Move pose until that owner hands it to this delivery.
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A delivery may start only once while it still owns its actor and all earlier Move contacts have released that actor.
 			closed ||
 			flight.started ||
 			pendingDeliveries.get(actor.item.id) !== flight ||
@@ -514,7 +547,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		}
 		flight.started = true;
 		yield* releaseActorFx(actor);
-		surface.transientActorLayer.addChild(actor.container);
+		surface.transientActorLayer.add(actor.container);
 		yield* presentation.travelFx({
 			actor,
 			target: readContactPoseFn({
@@ -524,7 +557,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			readTargetFn: () => {
 				if (pendingDeliveries.get(actor.item.id) !== flight) return null;
 				const target = flight.target?.impactActor;
-				if (target !== undefined && !target.container.destroyed)
+				if (target !== undefined && !target.closed)
 					return readContactPoseFn({
 						moving: actor,
 						target,
@@ -543,7 +576,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		});
 	});
 	const retireMoveSourceFx = Effect.fn("MainReconciler.retireMoveSourceFx")(function* (
-		actor: PixiTileActor,
+		actor: TileActor,
 		present = true,
 	) {
 		const source = pendingMoveContactsBySource.get(actor.item.id);
@@ -568,6 +601,117 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		])
 			yield* destroyReleasedActorFx(actor);
 	});
+
+	const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
+		actor: TileActor,
+	) {
+		const source = pendingMoveContactsBySource.get(actor.item.id);
+		if (source?.actor !== actor) return;
+		pendingMoveContactsBySource.delete(actor.item.id);
+		source.startFx = undefined;
+		if (closed || actor.closed) return;
+		const delivery = pendingDeliveries.get(actor.item.id);
+		if (delivery?.actor === actor) {
+			yield* startDeliveryFx(delivery);
+			return;
+		}
+		const latestSource = latestItems.find((item) => item.id === actor.item.id);
+		if (actorStore.actors.get(actor.item.id) === actor && latestSource !== undefined) {
+			const pose = yield* surface.readActorPoseFx(latestSource);
+			if (pose !== null) {
+				yield* updateActorFx({
+					actor,
+					item: latestSource,
+					pose,
+				});
+				yield* drag.clearHoverFx(actor);
+				surface.transientActorLayer.add(actor.container);
+				yield* presentation.travelFx({
+					actor,
+					target: readContactPoseFn({
+						moving: actor,
+						target: pose,
+					}),
+					readTargetFn: () => {
+						if (actorStore.actors.get(actor.item.id) !== actor) return null;
+						const current = latestItems.find((item) => item.id === actor.item.id);
+						const latestPose =
+							current === undefined
+								? null
+								: runSyncFn(surface.readActorPoseFx(current));
+						return latestPose === null
+							? null
+							: readContactPoseFn({
+									moving: actor,
+									target: latestPose,
+								});
+					},
+					onCompleteFn: () => {
+						if (actorStore.actors.get(actor.item.id) !== actor) return;
+						const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
+						if (latestPose !== null) latestPose.layer.add(actor.container);
+						runSyncFn(drag.settleOriginGhostFx(actor));
+						runSyncFn(drag.refreshHoverFx);
+					},
+				});
+				return;
+			}
+		}
+		yield* releaseActorFx(actor);
+		yield* presentation.disappearFx({
+			actor,
+			onCompleteFn: () => destroyReleasedActorFn(actor),
+		});
+	});
+	const startMoveContactFx: (
+		actor: TileActor,
+		contacts: readonly MoveContact[],
+	) => Effect.Effect<void, never, never> = (actor, contacts) =>
+		Effect.gen(function* () {
+			const source = pendingMoveContactsBySource.get(actor.item.id);
+			if (source?.contacts !== contacts || source.active !== undefined) return;
+			const contact = contacts[0];
+			if (contact === undefined) return;
+			source.active = contact;
+			surface.transientActorLayer.add(actor.container);
+			yield* presentation.travelFx({
+				actor,
+				target: readContactPoseFn({
+					moving: actor,
+					target: contact.pose,
+				}),
+				readTargetFn: () => {
+					const current = actorStore.actors.get(contact.targetId);
+					return readContactPoseFn({
+						moving: actor,
+						target:
+							current === undefined ||
+							current !== contact.impactActor ||
+							current.closed ||
+							contact.heldAtContact ||
+							current.dragging
+								? contact.pose
+								: current,
+					});
+				},
+				onCompleteFn: () => {
+					if (
+						pendingMoveContactsBySource.get(actor.item.id) !== source ||
+						source.active !== contact
+					)
+						return;
+					source.active = undefined;
+					source.contacts.shift();
+					runSyncFn(
+						Effect.gen(function* () {
+							yield* settleMoveContactFx(contact);
+							if (contacts.length > 0) yield* startMoveContactFx(actor, contacts);
+							else yield* finishMoveSourceFx(actor);
+						}),
+					);
+				},
+			});
+		});
 
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reconciliation orders canonical replacement, event origins, move contacts, departures, and arrivals in one temporal scene transaction.
 	const reconcileTransitionFx = Effect.fn("MainReconciler.reconcileTransitionFx")(function* ({
@@ -634,7 +778,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const spawnOriginByItem = new Map<
 			string,
 			{
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly pose: PresentationRuntime.Target;
 			}
 		>();
@@ -675,11 +819,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				if (canonical !== undefined) {
 					pendingDeliveries.delete(canonical.id);
 					if (flight.target !== undefined) supersededDeliveryTargets.push(flight.target);
-					yield* presentation.cancelActorFx(flight.actor);
+					const continueTravel = !flight.arrived || flight.phase === "outbound";
+					yield* presentation.cancelActorFx(flight.actor, continueTravel);
 					yield* actorStore.setActorFx(flight.actor);
 					yield* drag.attachActorFx(flight.actor);
-					if (!flight.arrived || flight.phase === "outbound")
-						pendingTravel.set(flight.actor, null);
+					if (continueTravel) pendingTravel.set(flight.actor, null);
 					continue;
 				}
 				const delivery = deliveryById.get(flight.actor.item.id);
@@ -705,6 +849,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						),
 				);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: A flight actor is retired after another owner takes it, its return disappears, or its item definition changes.
 					endedElsewhere ||
 					(delivery === undefined && flight.phase === "returning") ||
 					(delivery !== undefined && delivery.itemUid !== flight.actor.item.itemUid)
@@ -724,6 +869,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const actor = existing?.actor ?? actorStore.actors.get(delivery.itemId);
 				if (actor === undefined || actor.item.itemUid !== delivery.itemUid) continue;
 				if (
+					// biome-ignore lint/plugin/review-long-condition: An existing flight already owns the actor. A new flight must prove the previous item and both sides of its origin handoff.
 					existing === undefined &&
 					(previous?.itemUid !== delivery.itemUid ||
 						!isSameTileActorLocationFn(previous.location, delivery.origin) ||
@@ -735,7 +881,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					continue;
 				if (existing !== undefined) {
 					pendingDeliveries.delete(delivery.itemId);
-					yield* presentation.cancelActorFx(actor);
+					yield* presentation.cancelActorFx(actor, true);
 					if (existing.target !== undefined)
 						supersededDeliveryTargets.push(existing.target);
 				}
@@ -807,14 +953,32 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				});
 			}
 		}
-		const priorBySlot = new Map<string, PixiTileActor>();
-		const departures: PixiTileActor[] = [];
+		const priorBySlot = new Map<string, TileActor>();
+		const departures: TileActor[] = [];
 		for (const actor of actorStore.actors.values()) {
 			const key = readSlotKeyFn(actor.item);
 			priorBySlot.set(key, actor);
 			const next = nextById.get(actor.item.id);
 			if (next === undefined || actor.item.location.space !== next.location.space)
 				departures.push(actor);
+			const swap = yield* dropPresentation.readSwapFx(actor);
+			if (swap === undefined) continue;
+			const previousLocation = previousById.get(actor.item.id)?.location ?? swap.origin;
+			if (
+				// biome-ignore lint/plugin/review-long-condition: A held Swap survives only while its canonical Item stays at the origin or the committed destination.
+				!present ||
+				next === undefined ||
+				(!isSameTileActorLocationFn(next.location, previousLocation) &&
+					!isSameTileActorLocationFn(next.location, swap.destination))
+			) {
+				yield* retireHeldSwapFx(actor);
+				if (!present)
+					yield* animator.setFx({
+						actor,
+						channel: "swap-lift",
+						z: 0,
+					});
+			}
 		}
 		const departureBySlot = new Map(
 			departures.map((actor) => [
@@ -867,6 +1031,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const pose =
 					location !== undefined ? yield* surface.readBoardPoseFx(location) : null;
 				if (pose === null) continue;
+				// Contact ownership can precede the drop receipt and its first animation frame.
+				yield* retireHeldSwapFx(sourceActor);
 				const impactActor = actorStore.actors.get(targetId);
 				const contact: MoveContact = {
 					order,
@@ -883,7 +1049,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const incoming = pendingMoveIncomingByTarget.get(targetId) ?? new Map();
 				incoming.set(order, contact);
 				pendingMoveIncomingByTarget.set(targetId, incoming);
-				if (contacts.length === 0) continue;
 				contactsBySource.set(sourceId, contacts);
 				const source: PendingMoveSource = existing ?? {
 					actor: sourceActor,
@@ -896,121 +1061,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const firstContact = contacts[0];
 				if (firstContact === undefined) continue;
 				source.order = firstContact.order;
+				// biome-ignore lint/plugin/review-if-heavy-block: These guards admit each contact and its pose in order. Freshness is checked after queue ownership and order have been recorded.
 				if (existing?.active === undefined) {
 					freshMoveSources.add(sourceId);
 				}
 			}
 		}
-		const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
-			actor: PixiTileActor,
-		) {
-			const source = pendingMoveContactsBySource.get(actor.item.id);
-			if (source?.actor !== actor) return;
-			pendingMoveContactsBySource.delete(actor.item.id);
-			source.startFx = undefined;
-			if (closed || actor.container.destroyed) return;
-			const delivery = pendingDeliveries.get(actor.item.id);
-			if (delivery?.actor === actor) {
-				yield* startDeliveryFx(delivery);
-				return;
-			}
-			const latestSource = latestItems.find((item) => item.id === actor.item.id);
-			if (actorStore.actors.get(actor.item.id) === actor && latestSource !== undefined) {
-				const pose = yield* surface.readActorPoseFx(latestSource);
-				if (pose !== null) {
-					yield* updateActorFx({
-						actor,
-						item: latestSource,
-						pose,
-					});
-					yield* drag.clearHoverFx(actor);
-					surface.transientActorLayer.addChild(actor.container);
-					yield* presentation.travelFx({
-						actor,
-						target: readContactPoseFn({
-							moving: actor,
-							target: pose,
-						}),
-						readTargetFn: () => {
-							if (actorStore.actors.get(actor.item.id) !== actor) return null;
-							const current = latestItems.find((item) => item.id === actor.item.id);
-							const latestPose =
-								current === undefined
-									? null
-									: runSyncFn(surface.readActorPoseFx(current));
-							return latestPose === null
-								? null
-								: readContactPoseFn({
-										moving: actor,
-										target: latestPose,
-									});
-						},
-						onCompleteFn: () => {
-							if (actorStore.actors.get(actor.item.id) !== actor) return;
-							const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
-							if (latestPose !== null) latestPose.layer.addChild(actor.container);
-							runSyncFn(drag.settleOriginGhostFx(actor));
-							runSyncFn(drag.refreshHoverFx);
-						},
-					});
-					return;
-				}
-			}
-			yield* releaseActorFx(actor);
-			yield* presentation.disappearFx({
-				actor,
-				onCompleteFn: () => destroyReleasedActorFn(actor),
-			});
-		});
-		const startMoveContactFx: (
-			actor: PixiTileActor,
-			contacts: readonly MoveContact[],
-		) => Effect.Effect<void, never, never> = (actor, contacts) =>
-			Effect.gen(function* () {
-				const source = pendingMoveContactsBySource.get(actor.item.id);
-				if (source?.contacts !== contacts || source.active !== undefined) return;
-				const contact = contacts[0];
-				if (contact === undefined) return;
-				source.active = contact;
-				surface.transientActorLayer.addChild(actor.container);
-				yield* presentation.travelFx({
-					actor,
-					target: readContactPoseFn({
-						moving: actor,
-						target: contact.pose,
-					}),
-					readTargetFn: () => {
-						const current = actorStore.actors.get(contact.targetId);
-						return readContactPoseFn({
-							moving: actor,
-							target:
-								current === undefined ||
-								current !== contact.impactActor ||
-								current.container.destroyed ||
-								contact.heldAtContact ||
-								current.dragging
-									? contact.pose
-									: current,
-						});
-					},
-					onCompleteFn: () => {
-						if (
-							pendingMoveContactsBySource.get(actor.item.id) !== source ||
-							source.active !== contact
-						)
-							return;
-						source.active = undefined;
-						source.contacts.shift();
-						runSyncFn(
-							Effect.gen(function* () {
-								yield* settleMoveContactFx(contact);
-								if (contacts.length > 0) yield* startMoveContactFx(actor, contacts);
-								else yield* finishMoveSourceFx(actor);
-							}),
-						);
-					},
-				});
-			});
 		const startedMoveSources = new Set<string>();
 		const departureActors = new Set(departures);
 		const startPendingSourceFx = Effect.fn("MainReconciler.startPendingSourceFx")(function* (
@@ -1145,11 +1201,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 								onCompleteFn: () => {
 									if (
 										actorStore.actors.get(item.id) !== created ||
-										created.container.destroyed
+										created.closed
 									)
 										return;
 									const latest = runSyncFn(surface.readActorPoseFx(created.item));
-									if (latest !== null) latest.layer.addChild(created.container);
+									if (latest !== null) latest.layer.add(created.container);
 									runSyncFn(drag.refreshHoverFx);
 								},
 							});
@@ -1220,87 +1276,32 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		for (const actor of actorStore.actors.values()) {
 			const pose = yield* surface.readActorPoseFx(actor.item);
 			if (pose === null) continue;
-			yield* updateTileActorFx({
+			yield* updateActorFx({
 				actor,
-				crossfadeArtworkFx: presentation.crossfadeArtworkFx,
-				frames: application.frames,
 				item: actor.item,
-				palette: readPaletteFn(),
-				size: pose.size,
-				textures,
+				pose,
 			});
 		}
 	});
 
-	const locateFx = Effect.fn("MainReconciler.locateFx")(function* (
-		query: LocateRequestSchema.Type,
-	) {
-		const canvas = application.app.canvas;
-		if (closed || !canvas.isConnected) return null;
-		const board = latestTransition?.board;
-		if (board?.space !== query.space || board.spaceUid !== query.spaceUid) return null;
-		let selected:
-			| {
-					readonly actor: PixiTileActor;
-					readonly item: TileActorItem;
-			  }
-			| undefined;
-		let nearest = Number.POSITIVE_INFINITY;
-		for (const item of actorStore.canonicalItems.values()) {
-			if (
-				item.itemUid !== query.itemUid ||
-				item.location.space !== query.space ||
-				(query.itemId !== undefined && item.id !== query.itemId)
-			)
-				continue;
-			const actor = actorStore.actors.get(item.id);
-			if (
-				actor === undefined ||
-				actor.container.destroyed ||
-				!actor.container.isRenderable ||
-				actor.container.globalDisplayStatus !== 7 ||
-				actor.item.itemUid !== item.itemUid ||
-				actor.currentVisual.item.itemUid !== item.itemUid ||
-				actor.currentVisual.textureState !== "ready"
-			)
-				continue;
-			const distance =
-				(item.location.position.x + 0.5 - query.near.x) ** 2 +
-				(item.location.position.y + 0.5 - query.near.y) ** 2;
-			if (distance < nearest) {
-				selected = {
-					actor,
-					item,
-				};
-				nearest = distance;
-			}
-		}
-		if (selected === undefined) return null;
-		const { actor, item } = selected;
-		const point = actor.container.toGlobal({
-			x: actor.size / 2,
-			y: actor.size / 2,
-		});
-		return {
-			itemId: item.id,
-			itemUid: item.itemUid,
-			x: point.x / application.app.screen.width,
-			y: point.y / application.app.screen.height,
-			cell: {
-				...item.location.position,
-			},
-			moving:
-				(yield* presentation.isTravelingFx(actor)) ||
-				(yield* animator.isChannelActiveFx(actor, "pose")),
-		} satisfies LocatedItemSchema.Type;
-	});
 	const locateFn = (event: Event) => {
 		if (!(event instanceof CustomEvent)) return;
 		const detail: unknown = event.detail;
 		const query = LocateRequestSchema.safeParse(detail);
-		if (query.success) query.data.replyFn(runSyncFn(locateFx(query.data)));
+		if (query.success)
+			query.data.replyFn(
+				closed
+					? null
+					: runSyncFn(
+							locateBoardItemFx({
+								application,
+								board: latestTransition?.board,
+								query: query.data,
+							}),
+						),
+			);
 	};
-	application.app.canvas.addEventListener(LocateEvent, locateFn);
+	application.canvas.addEventListener(LocateEvent, locateFn);
 
 	return {
 		hydrateFx: (transition) =>
@@ -1314,18 +1315,22 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				transition,
 			}),
 		boardArriveFx,
-		settleDroppedActorFx: Effect.fn("MainReconciler.settleDroppedActorFx")(function* (actor) {
-			if (
-				closed ||
-				actor.dragging ||
-				actorStore.actors.get(actor.item.id) !== actor ||
-				!pendingTravel.has(actor)
-			)
-				return;
+		settleDroppedActorFx: Effect.fn("MainReconciler.settleDroppedActorFx")(function* (
+			actor,
+			swap?: boolean,
+		) {
+			if (closed || actor.dragging || actorStore.actors.get(actor.item.id) !== actor) return;
+			const returnLift = swap === false && !pendingTravel.has(actor);
+			if (returnLift) {
+				if (yield* presentation.isTravelingFx(actor)) return;
+				yield* animator.cancelChannelFx(actor, "swap-lift");
+				if (actor.container.position.z <= 0) return;
+			} else if (!pendingTravel.has(actor)) return;
 			const item = actorStore.canonicalItems.get(actor.item.id);
 			if (item === undefined) return;
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) return;
+			if (returnLift) pendingTravel.set(actor, null);
 			// The Worker receipt follows projection. Only this held pose remains to settle;
 			// replaying the Board would retire already admitted lifecycle feedback.
 			yield* placeActorFx({
@@ -1333,6 +1338,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				item,
 				pose,
 				present: true,
+				swap: swap === true,
 				targetActor: undefined,
 			});
 		}),
@@ -1341,7 +1347,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			closed = true;
 			latestItems = [];
 			latestTransition = undefined;
-			application.app.canvas.removeEventListener(LocateEvent, locateFn);
+			application.canvas.removeEventListener(LocateEvent, locateFn);
 			yield* rebasePresentationFx;
 		}),
 	} satisfies MainReconciler;

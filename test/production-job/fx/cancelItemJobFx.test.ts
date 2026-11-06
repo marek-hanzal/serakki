@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -32,24 +32,33 @@ it("cancels exact active work without refunding consumed material or cancelling 
 						uid: "energy",
 						title: "Energy",
 						initial: 2,
-						min: 0,
-						max: 2,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 2,
+						},
 					},
 				],
-				lines: base.items.forge.lines.map((line) => ({
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
+				production: {
+					...base.items.forge.production!,
+					lines: base.items.forge.production!.lines.map((production) => ({
+						...production,
+						...production,
+						input: [
+							...production.input,
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "energy",
+								cost: 1,
 							},
-							counterUid: "energy",
-							cost: 1,
-						},
-					],
-				})),
+						],
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});
@@ -108,10 +117,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 				itemUid: owner.item.uid,
 				jobId: job.id,
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: job.lineUid,
-				}),
+				executionUid: job.executionUid,
 				reason: "player-cancelled",
 			});
 			expect(transition.events.some((event) => event.type === "job:completed")).toBe(false);
@@ -157,7 +163,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 		})),
 		meta: {
 			...clearItemJobQueueConfig.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},
@@ -165,7 +171,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 		items: {
 			...clearItemJobQueueConfig.items,
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...clearItemJobQueueConfig.items.tool,
 			},
 		},

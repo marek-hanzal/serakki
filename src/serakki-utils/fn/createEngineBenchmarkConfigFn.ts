@@ -1,4 +1,7 @@
+import { isMatching } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 
 /** Rebind only authored identity strings; canonical parsing admits the completed fixture at the caller. */
@@ -13,6 +16,35 @@ const rebindFn = (value: unknown, from: string, to: string): unknown => {
 			]),
 		);
 	return value;
+};
+
+const createCourierFn = (
+	source: GameConfigSchema.Type["items"][string],
+	courierUid: string,
+	spaceUid: string,
+	height: number,
+) => {
+	const courier = structuredClone(source);
+	for (const line of courier.production?.lines ?? [])
+		for (const set of readOutcomeSetsFn(line.outcome))
+			for (const roll of readOutcomeRollsFn(set))
+				for (const outcome of roll.outcome)
+					if (
+						isMatching(
+							{
+								type: "item",
+								target: {
+									type: "position",
+								},
+							},
+							outcome,
+						)
+					)
+						Object.assign(outcome.target, {
+							x: 1,
+							y: height - 1,
+						});
+	return rebindFn(rebindFn(courier, "stress:courier:0", courierUid), "stress:space:0", spaceUid);
 };
 
 /** Preserve real repeating mechanics while scaling room footprints, occupancy and active populations. */
@@ -47,20 +79,11 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:clock", 0, height - 1);
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
-			const courier = structuredClone(template.items["stress:courier:0"]);
-			for (const line of courier.lines)
-				for (const set of line.outcome ?? [])
-					for (const roll of set.roll)
-						for (const outcome of roll.outcome)
-							if (outcome.type === "item" && outcome.subject === "item")
-								outcome.position = {
-									x: 1,
-									y: height - 1,
-								};
-			items[`stress:courier:${index}`] = rebindFn(
-				rebindFn(courier, "stress:courier:0", `stress:courier:${index}`),
-				"stress:space:0",
+			items[`stress:courier:${index}`] = createCourierFn(
+				template.items["stress:courier:0"],
+				`stress:courier:${index}`,
 				spaceUid,
+				height,
 			);
 		}
 		const movers = enabled
@@ -118,7 +141,6 @@ export const createEngineBenchmarkConfigFn = (
 			board,
 			interval: enabled ? rebound.interval : undefined,
 			reactions: enabled ? rebound.reactions : [],
-			lines: enabled ? rebound.lines : [],
 		};
 	});
 	return {
@@ -126,7 +148,7 @@ export const createEngineBenchmarkConfigFn = (
 			...template,
 			meta: {
 				...template.meta,
-				board: {
+				defaultSpaceSize: {
 					width: 17,
 					height: 15,
 				},

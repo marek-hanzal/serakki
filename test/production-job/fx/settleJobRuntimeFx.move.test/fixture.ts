@@ -1,11 +1,7 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -29,7 +25,7 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -41,20 +37,19 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	});
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		input: [],
 		...fields,
 	});
 
-const productionFn = (uid: string, runtimeMs = 0) =>
-	ProductionSchema.parse({
-		uid,
-		lineUid: uid,
-		runtimeMs,
-		show: "condition:always",
-		hide: "condition:never",
+const productionFn = (line: LineSchema.Type, runtimeMs = 0) =>
+	ProductionLineSchema.parse({
+		...line,
+		uid: line.uid,
+		runtimeMs: {
+			base: runtimeMs,
+		},
 	});
 
 export const config = GameConfigSchema.parse({
@@ -85,7 +80,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "reservation-move",
 		title: "Reservation Move",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -102,94 +97,51 @@ export const config = GameConfigSchema.parse({
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open"),
+					productionFn(
+						lineFn("open", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
-			lines: [
-				lineFn("open", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "room",
-						}),
-					]),
-				}),
-			],
 		}),
 		walker: itemFn("walker", {
-			lines: [
-				lineFn("escape", {
-					...constantLineConditions,
-					input: [
-						{
-							type: "materials",
-							mode: "reserve",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-								distance: "far",
-							},
-						},
-					],
-					outcome: tableFn([
-						{
-							type: "move",
-							...constantOutcomeConditions,
-						},
-					]),
-				}),
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("escape", 200),
+					productionFn(
+						lineFn("escape", {
+							input: [
+								{
+									type: "materials",
+									mode: "reserve",
+									quantity: 1,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+										distance: "far",
+									},
+								},
+							],
+							outcome: tableFn([
+								{
+									type: "move",
+								},
+							]),
+						}),
+						200,
+					),
 				],
 			},
 		}),
 		portal: itemFn("portal", {
-			lines: [
-				{
-					uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-7",
-											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-										{
-											type: "space-reset",
-											targetSpaceUid: "initial",
-											spaceUid: "cleared",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			interactions: [
 				{
 					uid: "interaction:69b7e306616b7af114d99da2",
@@ -199,7 +151,39 @@ export const config = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+							uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-7",
+														},
+													},
+													{
+														type: "space-reset",
+														targetSpaceUid: "initial",
+														spaceUid: "cleared",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -210,85 +194,79 @@ export const config = GameConfigSchema.parse({
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open-tool"),
+					productionFn(
+						lineFn("open-tool", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "tool-room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
 			lifetime: {
 				durationMs: 100000,
 				lines: [
 					{
-						lineUid: "expire-tool",
+						...lineFn("expire-tool", {
+							outcome: tableFn([
+								{
+									subject: "item" as const,
+									type: "item",
+									itemUid: "forbidden",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							]),
+						}),
 						weight: 1,
 					},
 				],
 			},
-
-			lines: [
-				lineFn("open-tool", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "tool-room",
-						}),
-					]),
-				}),
-				lineFn("expire-tool", {
-					outcome: tableFn([
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "forbidden",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-							...constantOutcomeConditions,
-						},
-					]),
-				}),
-			],
 		}),
 		inner: itemFn("inner", {
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("open-inner"),
+					productionFn(
+						lineFn("open-inner", {
+							outcome: tableFn([
+								spaceFn({
+									type: "inventory",
+									spaceUid: "inner-room",
+								}),
+							]),
+						}),
+					),
 				],
 			},
-			lines: [
-				lineFn("open-inner", {
-					outcome: tableFn([
-						spaceFn({
-							type: "inventory",
-							spaceUid: "inner-room",
-						}),
-					]),
-				}),
-			],
 		}),
 		kept: itemFn("kept", {
-			lines: [
-				lineFn("long-work", {
-					outcome: tableFn([
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "forbidden",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-							...constantOutcomeConditions,
-						},
-					]),
-				}),
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
-					productionFn("long-work", 100000),
+					productionFn(
+						lineFn("long-work", {
+							outcome: tableFn([
+								{
+									subject: "item" as const,
+									type: "item",
+									itemUid: "forbidden",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
+							]),
+						}),
+						100000,
+					),
 				],
 			},
 		}),

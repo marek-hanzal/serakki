@@ -1,10 +1,10 @@
 import type { Effect } from "effect";
-import type { Container } from "pixi.js";
+import type { Group } from "three/webgpu";
 
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export interface DropFeedback {
-	readonly container: Container;
+	readonly container: Group;
 	readonly clearFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 	readonly renderFx: (props: {

@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -7,6 +8,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	conditions: "Conditions",
+	reactions: "Reactions",
 	production: "Production",
 	interval: "Interval",
 	lifetime: "Lifetime",
@@ -27,6 +29,8 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
+				readonly sectionId: "general" | "reactions" | "interval" | "lifetime";
+				readonly reactionUid?: string;
 				readonly lineUid?: string;
 				readonly location: string;
 		  }
@@ -40,6 +44,8 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly ruleSetUid?: string;
 					readonly conditionUid?: string;
 					readonly lineUid?: string;
+					readonly productionUid?: string;
+					readonly reactionUid?: string;
 					readonly interaction?: number;
 					readonly outcomeSet?: number;
 					readonly outcomeRoll?: number;
@@ -90,14 +96,49 @@ export const readSpaceDeleteBlockerLocationFn = ({
 			({ index }) => {
 				const space = config.spaces[index];
 				if (space === undefined) return undefined;
-				const lineIndex =
-					path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
-				const line = lineIndex === undefined ? undefined : space.lines[lineIndex];
+				const recipe = match(path.slice(2))
+					.with(
+						[
+							"reactions",
+							P.number,
+							"lines",
+							P.number,
+							...P.array(),
+						],
+						([, reactionIndex, , index]) => {
+							const reaction = space.reactions?.[reactionIndex];
+							return {
+								line: reaction?.lines[index],
+								sectionId: "reactions" as const,
+								reactionUid: reaction?.uid,
+							};
+						},
+					)
+					.with(
+						[
+							P.union("interval", "lifetime"),
+							"lines",
+							P.number,
+							...P.array(),
+						],
+						([kind, , index]) => ({
+							line: space[kind]?.lines[index],
+							sectionId: kind,
+							reactionUid: undefined,
+						}),
+					)
+					.otherwise(() => ({
+						line: undefined,
+						sectionId: "general" as const,
+						reactionUid: undefined,
+					}));
 				return {
 					kind: "space",
 					space,
-					lineUid: line?.uid,
-					location: line?.title ?? "Space",
+					sectionId: recipe.sectionId,
+					lineUid: recipe.line?.uid,
+					reactionUid: recipe.reactionUid,
+					location: recipe.line?.title ?? "Space",
 				};
 			},
 		)
@@ -111,10 +152,70 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				if (item === undefined) return undefined;
 				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
 				const itemPath = path.slice(2);
-				const lineIndex =
-					itemPath[0] === "lines" && typeof itemPath[1] === "number"
-						? itemPath[1]
-						: undefined;
+				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
+					.with(
+						{
+							0: "reactions",
+							1: P.select("reactionIndex", P.number),
+							2: "lines",
+							3: P.select("index", P.number),
+						},
+						({ reactionIndex, index }) => {
+							const line = item.reactions?.[reactionIndex]?.lines[index];
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
+					)
+					.with(
+						{
+							0: "production",
+							1: "lines",
+							2: P.select("index", P.number),
+						},
+						({ index }) => {
+							const production = item.production?.lines[index];
+							return {
+								label: production?.title || `Production ${index + 1}`,
+								lineUid: production?.uid,
+								productionUid: production?.uid,
+							};
+						},
+					)
+					.with(
+						{
+							0: "interactions",
+							1: P.select("interactionIndex", P.number),
+							2: P.select("branch", P.union("dragged", "receiver")),
+							3: P.select("index", P.number),
+						},
+						({ interactionIndex, branch, index }) => {
+							const line = item.interactions?.[interactionIndex]?.[branch]?.[index];
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
+					)
+					.with(
+						{
+							0: P.select("kind", P.union("interval", "lifetime")),
+							1: "lines",
+							2: P.select("index", P.number),
+						},
+						({ kind, index }) => {
+							const line = item[kind]?.lines[index];
+							return {
+								label: line?.title || `Line ${index + 1}`,
+								lineUid: line?.uid,
+								productionUid: undefined,
+							};
+						},
+					)
+					.otherwise(() => undefined);
 				const interactionIndex =
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"
 						? itemPath[1]
@@ -124,25 +225,24 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					itemPath[0] === "conditions" && typeof itemPath[1] === "number"
 						? item.conditions[itemPath[1]]
 						: undefined;
-				const ruleSet =
-					condition !== undefined &&
-					itemPath[2] === "ruleSets" &&
-					typeof itemPath[3] === "number"
-						? condition.ruleSets[itemPath[3]]
-						: undefined;
-				const ruleIndex =
-					ruleSet !== undefined &&
-					itemPath[4] === "rules" &&
-					typeof itemPath[5] === "number"
-						? itemPath[5]
-						: undefined;
+				const rule =
+					condition === undefined
+						? undefined
+						: readConditionNodesFn(condition.root).find(
+								({ node, path }) =>
+									node.type !== "group" &&
+									path.every((part, index) => part === itemPath[index + 2]),
+							);
+				const ruleSet = rule?.parent;
+				const ruleIndex = rule?.index;
 				const readIndexFn = (name: string) => {
 					const position = itemPath.indexOf(name);
 					const value = itemPath[position + 1];
 					return position >= 0 && typeof value === "number" ? value : undefined;
 				};
 				const tablePosition = itemPath.indexOf("outcome");
-				const setValue = itemPath[tablePosition + 1];
+				const setValue =
+					itemPath[tablePosition + 1] === "sets" ? itemPath[tablePosition + 2] : 0;
 				const outcomePosition = itemPath.lastIndexOf("outcome");
 				const outcomeValue = itemPath[outcomePosition + 1];
 				const outcomeSet =
@@ -156,24 +256,24 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					...(ruleSet === undefined
 						? []
 						: [
-								ruleSet.title,
+								ruleSet.title || ruleSet.operator.toUpperCase(),
 							]),
 					...(ruleIndex === undefined
 						? []
 						: [
 								`Rule ${ruleIndex + 1}`,
 							]),
-					...(lineIndex === undefined
+					...(recipe === undefined
 						? []
 						: [
-								item.lines[lineIndex]?.title || `Production line ${lineIndex + 1}`,
+								recipe.label,
 							]),
 					...(interactionIndex === undefined
 						? []
 						: [
 								`Interaction ${interactionIndex + 1}`,
 							]),
-					...(outcomeSet === undefined
+					...(outcomeSet === undefined || itemPath[tablePosition + 1] !== "sets"
 						? []
 						: [
 								`Outcome set ${outcomeSet + 1}`,
@@ -199,7 +299,12 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					search: {
 						ruleSetUid: ruleSet?.uid,
 						conditionUid: condition?.uid,
-						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
+						lineUid: recipe?.lineUid,
+						productionUid: recipe?.productionUid,
+						reactionUid:
+							itemPath[0] === "reactions" && typeof itemPath[1] === "number"
+								? item.reactions?.[itemPath[1]]?.uid
+								: undefined,
 						interaction: interactionIndex,
 						outcomeSet,
 						outcomeRoll,

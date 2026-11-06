@@ -11,7 +11,7 @@ import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnu
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -71,12 +71,14 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 				location: runtimeOwner.location,
 			}),
 		);
-	const line = readItemLineFn({
+	const line = readItemLineUseFn({
 		item: completionOwner.item,
-		lineUid: job.lineUid,
+		executionUid: job.executionUid,
 	});
-	if (line === undefined)
-		return yield* Effect.die(new Error(`Job ${job.id} line ${job.lineUid} is missing.`));
+	if (line?.type !== "production")
+		return yield* Effect.die(
+			new Error(`Job ${job.id} Production ${job.executionUid} is missing.`),
+		);
 	const consumedItems: JobRuntimeItemSchema.Type[] = [];
 	const reservations: ReservedRuntimeItemSchema.Type[] = [];
 	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
@@ -105,6 +107,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	}
 	const completion = yield* makeJobSettlementRandomFx({
 		job,
+		lineUid: line.lineUid,
 		program: settleJobRuntimeFx({
 			ownershipRuntime: runtime,
 			job,

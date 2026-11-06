@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -35,33 +32,37 @@ it("does not announce a queued job erased by another job's template outcome in t
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...forge.lines[0],
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
+						...forge.production!.lines[0],
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space-reset",
-												spaceUid: "empty",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
-				production: forge.production,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "empty",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});
@@ -106,7 +107,6 @@ it("does not announce a queued job erased by another job's template outcome in t
 					{
 						id: "job:b",
 						ownerItemId: "owner:b",
-						lineUid: "line:forge:run",
 						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",

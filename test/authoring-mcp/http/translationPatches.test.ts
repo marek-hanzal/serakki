@@ -14,7 +14,7 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 const BatchSchema = z.object({
-	revision: z.number(),
+	token: z.string().min(1),
 	total: z.number(),
 	missing: z.number(),
 	returned: z.number(),
@@ -119,7 +119,6 @@ it("drains missing translations through guarded MCP batches while preserving com
 	};
 	const first = await readBatchFn();
 	expect(first).toMatchObject({
-		revision: created.revision,
 		total: 3,
 		missing: 2,
 		returned: 1,
@@ -130,7 +129,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 		field: "title",
 	});
 	const firstPatch = {
-		revision: first.revision,
+		token: first.token,
 		document: {
 			...first.document,
 			entries: first.document.entries.map((entry) => ({
@@ -150,14 +149,14 @@ it("drains missing translations through guarded MCP batches while preserving com
 		missing: 1,
 		returned: 1,
 	});
-	expect(second.revision).not.toBe(first.revision);
+	expect(second.token).not.toBe(first.token);
 	expect(second.document.entries[0]?.target).toEqual({
 		type: "item",
 		itemUid: "water",
 		field: "description",
 	});
 	const accepted = {
-		revision: second.revision,
+		token: second.token,
 		document: {
 			...second.document,
 			entries: second.document.entries.map((entry) => ({
@@ -166,6 +165,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 			})),
 		},
 	};
+	const afterFirstPatch = await Effect.runPromise(repository.readProjectFx(created.projectId));
 	const entry = accepted.document.entries[0];
 	if (!entry) throw new Error("Missing description entry.");
 	for (const invalid of [
@@ -207,7 +207,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 		expect(rejected.isError).toBe(true);
 		expect(
 			(await Effect.runPromise(repository.readProjectFx(created.projectId)))?.revision,
-		).toBe(second.revision);
+		).toBe(afterFirstPatch?.revision);
 	}
 	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(1);
 	const last = await client.callTool({

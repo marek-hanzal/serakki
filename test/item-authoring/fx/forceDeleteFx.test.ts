@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -42,17 +42,19 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "expiry:clock",
+							...createExpiryLine(waterOutput, "expiry:clock:dragged"),
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "expiry:clock",
+							...createExpiryLine(waterOutput, "expiry:clock:receiver"),
 							weight: 5,
 						},
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock:embedded:1",
+							}),
 							weight: 2,
 						},
 					],
@@ -65,7 +67,9 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock:embedded:2",
+							}),
 							weight: 3,
 						},
 					],
@@ -75,7 +79,7 @@ describe("forceDeleteFx", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "expiry:clock",
+						...createExpiryLine(waterOutput, "expiry:clock:lifetime"),
 						weight: 1,
 					},
 				],
@@ -84,10 +88,10 @@ describe("forceDeleteFx", () => {
 				{
 					uid: "reaction:clock",
 					title: "Clock strike",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "expiry:clock",
+							...createExpiryLine(waterOutput, "expiry:clock:reaction"),
 							weight: 1,
 						},
 					],
@@ -95,14 +99,16 @@ describe("forceDeleteFx", () => {
 				{
 					uid: "reaction:retained",
 					title: "Still useful",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "expiry:clock",
+							...createExpiryLine(waterOutput, "expiry:clock:retained"),
 							weight: 5,
 						},
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock",
+							}),
 							weight: 2,
 						},
 					],
@@ -112,22 +118,22 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "expiry:clock",
+						...createExpiryLine(waterOutput, "expiry:clock:interval:2"),
 						weight: 1,
 					},
 				],
 			},
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "production:clock",
 				lines: [
 					{
+						...createExpiryLine(waterOutput, "production:clock:recipe"),
 						uid: "production:clock",
-						lineUid: "expiry:clock",
-						runtimeMs: 1000,
-						default: false,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -156,7 +162,9 @@ describe("forceDeleteFx", () => {
 					dragged: undefined,
 					receiver: [
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock:embedded:1",
+							}),
 							weight: 2,
 						},
 					],
@@ -169,7 +177,9 @@ describe("forceDeleteFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock:embedded:2",
+							}),
 							weight: 3,
 						},
 					],
@@ -180,7 +190,9 @@ describe("forceDeleteFx", () => {
 					uid: "reaction:retained",
 					lines: [
 						{
-							lineUid: "safe:clock",
+							...createLine({
+								uid: "safe:clock",
+							}),
 							weight: 2,
 						},
 					],
@@ -198,17 +210,13 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [],
 			},
-			lines: [
-				{
-					uid: "safe:clock",
-				},
-			],
 		});
+		expect(result.config.itemById.get("clock")?.production?.defaultLineUid).toBeUndefined();
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					ownerItemUid: "clock",
-					lineUid: "expiry:clock",
+					lineUid: "expiry:clock:reaction",
 				}),
 			]),
 		);
@@ -224,7 +232,7 @@ describe("forceDeleteFx", () => {
 			items: {
 				water: studioTestConfig.items.water,
 				oil: {
-					...constantConditions,
+					...timeConditions,
 					...oil,
 					interactions: [
 						{
@@ -236,38 +244,31 @@ describe("forceDeleteFx", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+									uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
-								},
-							],
-						},
-					],
-					lines: [
-						{
-							uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
 								},
 							],
 						},
@@ -305,11 +306,11 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("oil")?.title).toBe(oil.title);
 		expect(result.config.itemById.get("oil")?.interactions).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
-			lines: [
-				{
-					uid: "oil-line",
-				},
-			],
+			production: {
+				lines: [
+					{},
+				],
+			},
 		});
 		expect(result.impact).toEqual({
 			removedSpaceEntries: [

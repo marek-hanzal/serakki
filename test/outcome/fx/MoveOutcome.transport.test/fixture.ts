@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -33,7 +30,6 @@ export const createConfigFn = (
 		tableFn([
 			{
 				type: "move",
-				...constantOutcomeConditions,
 			},
 		]),
 		width,
@@ -50,30 +46,25 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.owner,
-				lines: [
-					{
-						...base.items.owner.lines[0],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
-							uid: base.items.owner.lines[0].uid,
-							lineUid: base.items.owner.lines[0].uid,
-							runtimeMs: 100,
-							default: false,
+							...base.items.owner.production!.lines[0]!,
+							uid: base.items.owner.production!.lines[0]!.uid,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			portal: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "portal",
 				title: "Portal",
@@ -86,54 +77,45 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						{
-							uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
+								uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: match(space)
-														.with(
-															{
-																type: "inventory",
-															},
-															(inventory) => ({
-																...inventory,
-																owner: "interaction-target" as const,
-															}),
-														)
-														.otherwise(() => space),
-													enable: "condition:always",
-													disable: "condition:never",
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: match(space)
+																.with(
+																	{
+																		type: "inventory",
+																	},
+																	(inventory) => ({
+																		...inventory,
+																		owner: "interaction-target" as const,
+																	}),
+																)
+																.otherwise(() => space),
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						},
-					],
+								weight: 1,
+							},
+						],
+					},
 				],
 			},
 		},

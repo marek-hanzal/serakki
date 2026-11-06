@@ -1,10 +1,6 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 const space = SpaceSchema.parse({
 	uid: "space",
@@ -15,66 +11,73 @@ const space = SpaceSchema.parse({
 	board: [],
 });
 
-it("rejects Item-only requirements, payments and Outcomes even in disabled unbound definitions", () => {
+it("rejects Item-only requirements, payments and Outcomes even when the timer candidate cannot run", () => {
 	const result = SpaceSchema.safeParse({
 		...space,
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:" + "item-context",
 				title: "Unused",
-				ruleSets: [
-					{
-						uid: "item-context",
-						title: "Unused",
-						rules: [
-							{
-								type: "in-space",
-								spaceUid: "space",
-								not: false,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "item-context",
+					title: "Unused",
+					children: [
+						{
+							type: "in-space",
+							spaceUid: "space",
+							not: false,
+						},
+					],
+					not: false,
+				},
 			},
 		],
-		lines: [
-			{
-				uid: "unused",
-				title: "Unused",
-				...constantLineConditions,
-				input: [
-					{
-						type: "counter",
-						target: {
-							type: "self",
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					uid: "unused",
+					title: "Unused",
+					input: [
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "energy",
+							cost: 1,
 						},
-						counterUid: "energy",
-						cost: 1,
-					},
-				],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
 							{
-								type: "guaranteed",
-								outcome: [
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										...constantOutcomeConditions,
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
 									},
 								],
 							},
 						],
 					},
-				],
-			},
-		],
+				},
+			].map((line) => ({
+				...line,
+				weight: 1,
+			})),
+		},
 	});
 	expect(result.success).toBe(false);
 	if (result.success) throw new Error("Item-only Space context was admitted.");
@@ -83,12 +86,12 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 			[
 				"conditions",
 				2,
-				"ruleSets",
-				0,
-				"rules",
+				"root",
+				"children",
 				0,
 			],
 			[
+				"interval",
 				"lines",
 				0,
 				"input",
@@ -96,9 +99,11 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				"target",
 			],
 			[
+				"interval",
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 				"roll",
 				0,

@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import {
 	createRootSource,
@@ -17,120 +14,141 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
 		const modifiesDuration = mode !== "disable";
 		const owner = ItemSchema.parse({
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("owner"),
-			lines: [
-				{
-					...createLine({
-						uid: "line:bounded",
-					}),
-					disable: modifiesDuration ? "condition:never" : "condition:blocked",
-					input: [
-						{
-							type: "materials",
-							mode: "consume",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
-						uid: "line:bounded",
-						lineUid: "line:bounded",
-						runtimeMs: 1000,
-						default: false,
-						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
-						influences: modifiesDuration
-							? [
-									{
-										uid: "influence:bounded",
-										title: "Conditional duration",
-										conditionUid: "condition:blocked",
-										modifier: {
-											type: "duration-multiplier",
-											multiplier:
-												mode === "nonfinite-duration"
-													? Number.MAX_VALUE
-													: Number.MAX_SAFE_INTEGER,
-										},
+						...createLine({
+							uid: "line:bounded",
+						}),
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
 									},
-								]
-							: undefined,
+								},
+								quantity: 1,
+							},
+						],
+						uid: "line:bounded",
+						available: modifiesDuration ? undefined : "condition:unblocked",
+						runtimeMs: {
+							base: 1000,
+							influences: modifiesDuration
+								? [
+										{
+											uid: "influence:bounded",
+											title: "Conditional duration",
+											conditionUid: "condition:blocked",
+											modifier: {
+												type: "multiplier",
+												multiplier:
+													mode === "nonfinite-duration"
+														? Number.MAX_VALUE
+														: Number.MAX_SAFE_INTEGER,
+											},
+										},
+									]
+								: undefined,
+						},
+						ui: "default",
 					},
 				],
 			},
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
+				{
+					uid: "condition:unblocked",
+					title: "No nearby blocker",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:unblocked",
+						title: "No nearby blocker",
+						not: false,
+						children: [
+							{
+								type: "range",
+								max: 0,
+								not: false,
+								hint: "Remove the blocker.",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "modifier",
+									},
+								},
+							},
+						],
+					},
+				},
 				{
 					uid: "condition:blocked",
 					title: "Blocker nearby",
-					ruleSets: [
-						{
-							uid: "ruleset:blocked",
-							title: "Blocker nearby",
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									hintTrue: "Remove the blocker.",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "modifier",
-										},
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:blocked",
+						title: "Blocker nearby",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								hint: "Remove the blocker.",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "modifier",
 									},
 								},
-							],
-							not: false,
-						},
-					],
+							},
+						],
+						not: false,
+					},
 				},
 			],
 		});
 		const modifier = ItemSchema.parse({
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("modifier"),
-			lines: [
-				createLine({
-					uid: "remove:modifier",
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							weight: 1,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
-				}),
-			],
+
 			lifetime: {
 				durationMs: 200,
 				lines: [
 					{
-						lineUid: "remove:modifier",
+						...createLine({
+							uid: "remove:modifier",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						}),
 						weight: 1,
 					},
 				],
@@ -145,7 +163,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			spaces: [
 				{
 					conditions: [],
-					lines: [],
+
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "initial",

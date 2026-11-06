@@ -1,25 +1,20 @@
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
-import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
+import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-/** References read the surrounding owner draft, including unsaved Conditions and Lines. */
+/** Edits the trigger and its owned recipes within the surrounding draft. */
 export const ReactionFields = ({
 	value,
-	lines,
-	initialLineUid,
 	validationIssues,
 	onChangeFn,
 }: {
-	readonly value: ReactionSchema.Type;
-	readonly lines: readonly ProductionDraft.Line[];
-	readonly initialLineUid?: string;
+	readonly value: ProductionDraft.Reaction;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
-	readonly onChangeFn: (value: ReactionSchema.Type) => void;
+	readonly onChangeFn: (value: ProductionDraft.Reaction) => void;
 }) => (
 	<div
 		className="grid min-w-0 gap-4"
@@ -53,16 +48,13 @@ export const ReactionFields = ({
 				}
 			/>
 		</StudioFormCard>
-		<LineReferencesControl
-			key={initialLineUid}
-			initialLineUid={initialLineUid}
+		<WeightedLinesControl
 			value={value.lines}
-			lines={lines}
 			error={readStudioFormValidationErrorFn(validationIssues, "lines")}
-			onChangeFn={(references) =>
+			onChangeFn={(lines) =>
 				onChangeFn({
 					...value,
-					lines: references,
+					lines,
 				})
 			}
 		/>

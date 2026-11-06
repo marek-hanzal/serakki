@@ -1,10 +1,9 @@
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
+import { useContext } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
@@ -35,19 +34,31 @@ import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
+const outcomeTypeLabels = {
+	item: "Drop",
+	counter: "Counter",
+	remove: "Remove",
+	replace: "Replace",
+	order: "Order",
+	move: "Move",
+	lock: "Lock",
+	space: "Space",
+	"space-reset": "Reset Space",
+	atmosphere: "Atmosphere",
+	time: "Time",
+	playlist: "Playlist",
+} satisfies Record<OutcomeSchema.Type["type"], string>;
+
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces" | "atmospheres"> & Pick<ItemSchema.Type, "conditions">,
+	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
-	const conditions = {
-		enable: readConstantConditionUidFn(true, catalog) ?? "",
-		disable: readConstantConditionUidFn(false, catalog) ?? "",
-	};
 	return [
 		{
 			id: "drop-local",
@@ -57,7 +68,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
 				}),
 		},
 		{
@@ -68,7 +78,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
 					placement: "random",
 				}),
 		},
@@ -87,18 +96,11 @@ const readOutcomeAddOptionsFn = (
 							}
 						: {
 								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "",
-									},
-									distance: "any",
-								},
+								itemUid: "",
+								distance: "any",
 							},
 					counterUid: "",
-					operation: "add",
-					amount: Number.NaN,
-					...conditions,
+					delta: Number.NaN,
 				}),
 		},
 		{
@@ -109,7 +111,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "remove",
-					...conditions,
 				}),
 		},
 		{
@@ -122,7 +123,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "replace",
 					itemUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -136,16 +136,10 @@ const readOutcomeAddOptionsFn = (
 					type: "order",
 					target: {
 						type: "query",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "",
-							},
-							distance: "any",
-						},
+						itemUid: "",
+						distance: "any",
 					},
 					productionUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -156,7 +150,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "move",
-					...conditions,
 				}),
 		},
 		{
@@ -168,8 +161,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "lock",
-					unlock: conditions.disable,
-					...conditions,
 				}),
 		},
 		{
@@ -184,7 +175,6 @@ const readOutcomeAddOptionsFn = (
 						type: "space",
 						spaceUid: inventorySpaceUid ?? "",
 					},
-					...conditions,
 				}),
 		},
 		{
@@ -197,7 +187,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "space",
 					space: "previous",
-					...conditions,
 				}),
 		},
 		{
@@ -213,7 +202,6 @@ const readOutcomeAddOptionsFn = (
 						type: "inventory",
 						spaceUid: inventorySpaceUid ?? "",
 					},
-					...conditions,
 				}),
 		},
 		{
@@ -226,7 +214,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "space-reset",
 					spaceUid: "",
-					...conditions,
 				}),
 		},
 		{
@@ -238,7 +225,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "atmosphere",
 					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
-					...conditions,
 				}),
 		},
 		{
@@ -251,7 +237,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "time",
 					time: 720,
-					...conditions,
 				}),
 		},
 		{
@@ -262,7 +247,6 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "playlist",
-					...conditions,
 				}),
 		},
 	].filter(
@@ -278,14 +262,17 @@ const readOutcomeAddOptionsFn = (
 };
 
 export const OutcomeList = ({
+	inline = false,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
+	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
 	readonly value: OutcomeSchema.Type[];
 }) => {
+	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const {
@@ -311,33 +298,53 @@ export const OutcomeList = ({
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<OutcomeSchema.Type>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(
-		{
-			atmospheres: project.config.atmospheres,
-			spaces: project.config.spaces,
-			conditions,
-		},
-		(outcome) =>
-			onEditFn({
-				type: "append",
-				value: outcome,
-			}),
-		ownerItem !== undefined,
-	);
+	const catalog = {
+		atmospheres: project.config.atmospheres,
+		spaces: project.config.spaces,
+		conditions,
+	};
+	const appendOutcomeFn = (outcome: OutcomeSchema.Type) =>
+		onEditFn({
+			type: "append",
+			value: outcome,
+		});
+	const addOptions = readOutcomeAddOptionsFn(catalog, appendOutcomeFn, ownerItem !== undefined);
 	return (
-		<section className="grid gap-3">
-			<StudioFormSectionDivider
-				description={
-					<Markdown>
-						Choose what happens when this roll succeeds. Each result can have its own
-						conditions.
-					</Markdown>
-				}
-				title="Outcomes"
-				variant="secondary"
-			/>
+		<section className="grid min-h-0 min-w-0 gap-3">
+			{inline ? null : (
+				<StudioFormSectionDivider
+					description={
+						<Markdown>
+							Outcomes apply in order. Each result can have its own conditions.
+						</Markdown>
+					}
+					title="Outcomes"
+					variant="secondary"
+				/>
+			)}
 			<StudioCollectionSelector
 				dataUi="StudioOutcomesCollection"
+				panel={
+					panelWorkspace === undefined
+						? undefined
+						: {
+								title: "Outcomes",
+								...(inline
+									? {
+											inline: true as const,
+										}
+									: {
+											openLabel: "View outcomes",
+											openAction: "open outcomes",
+										}),
+								entryTitle: "Outcome",
+								entryTitleFn: (index) =>
+									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
+								createLabel: "Create outcome",
+								initialOpen: initialOutcomeIndex !== undefined,
+								icon: Sparkles,
+							}
+				}
 				count={value.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,

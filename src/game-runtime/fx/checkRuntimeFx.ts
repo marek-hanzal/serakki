@@ -13,7 +13,8 @@ import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOri
 import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/LocationUnavailableIssueSchema";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -31,6 +32,7 @@ import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntime
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 
 export namespace checkRuntimeFx {
 	/** Internal evidence supplied only by the session's successful validation owner. */
@@ -128,6 +130,29 @@ const hasSameInventoryLocationFn = (before: LocationSchema.Type, after: Location
 		)
 		.otherwise(() => false);
 
+const readChangedSpaceExecutionsFn = (
+	previous: RuntimeSchema.Type,
+	runtime: RuntimeSchema.Type,
+): ReadonlySet<IdSchema.Type> | undefined => {
+	// Registry identity covers both definition rebinding and instance removal.
+	if (previous.spaceUidByInstance !== runtime.spaceUidByInstance) return undefined;
+	const before = previous.spaceExecutionByInstance ?? {};
+	const after = runtime.spaceExecutionByInstance ?? {};
+	const spaces = new Set<IdSchema.Type>();
+	for (const space of new Set([
+		...Object.keys(runtime.spaceUidByInstance),
+		...Object.keys(after),
+	])) {
+		// Presence matters even for malformed undefined values.
+		if (
+			Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
+			before[space] !== after[space]
+		)
+			spaces.add(space);
+	}
+	return spaces;
+};
+
 /** Reuse only proven immutable inputs; a changed global relationship still checks the whole candidate. */
 const readCheckScopeFx = (
 	runtime: RuntimeSchema.Type,
@@ -168,6 +193,7 @@ const readCheckScopeFx = (
 			if (before === item) continue;
 			if (before.item !== item.item) sameDefinitions = false;
 			if (before.inventories !== item.inventories) sameInventories = false;
+			// biome-ignore lint/plugin/review-if-heavy-block: Definition, inventory, location and ownership reuse have separate proofs. Unchanged location skips only the location-dependent checks.
 			if (before.location === item.location) continue;
 			if (sameInventories && !hasSameInventoryLocationFn(before.location, item.location))
 				sameInventories = false;
@@ -188,23 +214,7 @@ const readCheckScopeFx = (
 						job.ownerItemId === previous.jobs[index]?.ownerItemId,
 				);
 		}
-		// Registry identity covers both definition rebinding and instance removal. Presence matters even for malformed undefined values.
-		let spaces: Set<IdSchema.Type> | undefined;
-		if (previous.spaceUidByInstance === runtime.spaceUidByInstance) {
-			spaces = new Set<IdSchema.Type>();
-			const before = previous.spaceExecutionByInstance ?? {};
-			const after = runtime.spaceExecutionByInstance ?? {};
-			for (const space of new Set([
-				...Object.keys(runtime.spaceUidByInstance),
-				...Object.keys(after),
-			])) {
-				if (
-					Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
-					before[space] !== after[space]
-				)
-					spaces.add(space);
-			}
-		}
+
 		return {
 			items,
 			sameIds,
@@ -212,7 +222,7 @@ const readCheckScopeFx = (
 			sameOwnership,
 			sameLocations,
 			sameInventories,
-			spaces,
+			spaces: readChangedSpaceExecutionsFn(previous, runtime),
 		};
 	});
 
@@ -365,16 +375,21 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 			: checkRuntimeDefaultLinesFn({
 					runtime,
 				});
+	const itemIndex = indexRuntimeValidationItemsFn(runtime);
 	const inputLocationIssues = checkRuntimeInputLocationsFn({
 		runtime,
+		itemIndex,
 	});
 	const deliveryIssues = checkRuntimeDeliveriesFn({
 		runtime,
+		itemIndex,
 	});
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
+		itemIndex,
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
+	const spaceChecks = Option.getOrUndefined(yield* Effect.serviceOption(SpaceExecutionChecksFx));
 
 	return {
 		issues: [
@@ -398,6 +413,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 				runtime,
 				config,
 				spaces: scope.spaces,
+				checks: spaceChecks,
 			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {

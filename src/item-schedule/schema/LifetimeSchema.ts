@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
-import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
+import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 
 /** One active-time countdown that attempts a Line once, without implicit removal. */
 export const LifetimeSchema = z
 	.object({
 		durationMs: TimeSchema.min(100),
-		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
+		lines: WeightedLinesSchema.default([]).describe(
+			"Owned weighted Lines eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
 		),
 	})
 	.strict()

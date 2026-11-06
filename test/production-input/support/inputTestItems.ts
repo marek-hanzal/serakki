@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -7,7 +7,7 @@ const simpleItem = ({ id }: { id: string }) => {
 	return ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		progress: "default",
 		title: id,
@@ -16,7 +16,6 @@ const simpleItem = ({ id }: { id: string }) => {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
 	});
 };
 

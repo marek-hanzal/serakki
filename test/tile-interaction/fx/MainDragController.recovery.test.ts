@@ -1,4 +1,4 @@
-import { Container } from "pixi.js";
+import { Group } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -29,8 +29,8 @@ describe("main drag controller: recovery", () => {
 
 	it("settles a rejected release from its exact pose", async () => {
 		const mounted = mountController();
-		const canonicalLayer = new Container();
-		vi.spyOn(canonicalLayer, "addChild");
+		const canonicalLayer = new Group();
+		vi.spyOn(canonicalLayer, "add");
 		mounted.setActorPose({
 			layer: canonicalLayer,
 			size: 80,
@@ -53,15 +53,13 @@ describe("main drag controller: recovery", () => {
 		const settleAnimation = mounted.animations.at(-1);
 		if (settleAnimation === undefined) throw new Error("Expected a settle animation.");
 
-		expect(mounted.transientActorLayer.addChild).toHaveBeenLastCalledWith(
-			mounted.actor.container,
-		);
-		expect(canonicalLayer.addChild).not.toHaveBeenCalled();
+		expect(mounted.transientActorLayer.add).toHaveBeenLastCalledWith(mounted.actor.container);
+		expect(canonicalLayer.add).not.toHaveBeenCalled();
 		samplePoseAnimation(settleAnimation, 1);
 		settleAnimation.onCompleteFn?.();
 		expect(mounted.onSettledDrop).toHaveBeenCalledOnce();
-		expect(canonicalLayer.addChild).toHaveBeenCalledOnce();
-		expect(canonicalLayer.addChild).toHaveBeenCalledWith(mounted.actor.container);
+		expect(canonicalLayer.add).toHaveBeenCalledOnce();
+		expect(canonicalLayer.add).toHaveBeenCalledWith(mounted.actor.container);
 		expect(mounted.actor.dragging).toBe(false);
 	});
 

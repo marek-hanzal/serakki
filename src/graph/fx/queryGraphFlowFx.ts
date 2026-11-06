@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
@@ -23,7 +24,7 @@ const readSchedulerFn = (
 	operation: GraphOperation,
 	schedulers: ReadonlyMap<string, GraphOperation>,
 ): GraphOperation | undefined => {
-	if (operation.kind !== "line" || operation.execution === undefined) return undefined;
+	if (operation.kind !== "line") return undefined;
 	const kind = match(operation.execution)
 		.with(
 			{
@@ -156,7 +157,7 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 			return yield* Effect.fail(
 				new GraphQueryError({
 					reason: "missing-node",
-					message: `Unknown graph node ${node}.`,
+					message: `Unknown graph node ${readSingleLineValueFn(node)}.`,
 				}),
 			);
 	const initial: FlowPath = {

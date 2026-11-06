@@ -36,6 +36,13 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 					message: `Resource ${resourceUid} does not exist.`,
 				}),
 			);
+		if (resource.type === "material")
+			return yield* Effect.fail(
+				new ProjectRepositoryError({
+					operation: "delete-resource",
+					message: "Prepared resources are deleted with their Material.",
+				}),
+			);
 		const withoutMusicReference =
 			resource.type === "music"
 				? prepareGameConfigFn(
@@ -90,6 +97,7 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 				new ProjectRepositoryError({
 					operation: "delete-resource",
 					message: `Resource ${resourceUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
+					resourceUsagePaths: blockers.map(({ path }) => path),
 				}),
 			);
 		return {

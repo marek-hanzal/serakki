@@ -16,7 +16,7 @@ An Inventory is a Space owned by one Item instance: two boxes never share conten
 
 Hint: Space Reactions Interval Lifetime Origin Inputs
 
-A Space owns its own `lines`, `conditions`, `reactions`, `interval` and `lifetime`. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
+A Space owns its Conditions, Reactions, Interval and Lifetime. Each Reaction and timer owns its weighted Lines. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
 
 Space material inputs select direct Board candidates and query Counter inputs pay one exact Item instance through ordinary immediate atomic planning. Item timers share this immediate input policy and additionally support exact Self Counter costs. Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop with `subject: "item"`, queried Counter operations, global/Previous navigation, Space reset, Time, Playlist and Lock for the current weighted pool. Self Drop, Move, Remove, Replace, Counter Self and Inventory destinations reject canonical admission.
 
@@ -34,7 +34,7 @@ A Reset Space outcome can replace an instance's Board while the player is elsewh
 
 ## Compound recipe
 
-These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through revision-guarded Item/Line tools. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
+These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through revision-guarded Item tools. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
 
 ## A portable container with separate Item and player routes
 
@@ -44,46 +44,42 @@ Schemas: `InteractionSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `L
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const carryIntoBag = {
   uid: carryIntoBagLineUid, title: 'Carry into bag', input: [],
-  enable: alwaysConditionUid, disable: neverConditionUid,
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
-    type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' }, enable: alwaysConditionUid, disable: neverConditionUid }]
-  }] }]
+  outcome: { type: 'sequence', outcome: [
+    { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' } }
+  ] }
 };
-const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
+const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryIntoBag, weight: 1 }] };
 const enterBag = {
-  uid: 'line:open-bag', title: 'Open bag',
-  enable: alwaysConditionUid, disable: neverConditionUid,
+  uid: openBagProductionUid, title: 'Open bag',
   input: [],
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
-    type: 'guaranteed', outcome: [{ type: 'space', space: destination, enable: alwaysConditionUid, disable: neverConditionUid }]
-  }] }]
+  outcome: { type: 'sequence', outcome: [
+    { type: 'space', space: destination }
+  ] }
 };
 const carryOutside = {
   ...carryIntoBag, uid: carryOutsideLineUid, title: 'Carry outside',
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
-    type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
-  }] }]
+  outcome: { type: 'sequence', outcome: [
+    { type: 'item', subject: 'self', placement: 'drop', destination: 'previous' }
+  ] }
 };
-const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
+const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryOutside, weight: 1 }] };
 const leaveBag = {
-  uid: 'line:look-outside', title: 'Look outside',
-  enable: alwaysConditionUid, disable: neverConditionUid,
+  uid: lookOutsideProductionUid, title: 'Look outside',
   input: [],
-  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
-    type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
-  }] }]
+  outcome: { type: 'sequence', outcome: [
+    { type: 'space', space: 'previous' }
+  ] }
 };
 const enterBagProduction = {
-  uid: openBagProductionUid, lineUid: enterBag.uid,
-  runtimeMs: 0, default: true, ui: 'simple',
-  show: alwaysConditionUid, hide: neverConditionUid
+  ...enterBag,
+  runtimeMs: { base: 0 }, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,
-  uid: lookOutsideProductionUid, lineUid: leaveBag.uid
+  ...leaveBag
 };
 ```
 
-Put `bagTransport` in the bag’s `interactions` array, `carryIntoBag` and `enterBag` in its `lines`, and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport`, `carryOutside`, `leaveBag` and `leaveBagProduction` on the Inventory window Item in their corresponding fields. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
+Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each rule and Production already contains its Line. Set each owner’s `production.defaultLineUid` to its portal Line UID. Retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.

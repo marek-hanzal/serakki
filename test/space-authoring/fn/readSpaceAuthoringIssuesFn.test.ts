@@ -3,10 +3,7 @@ import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 it("validates the addressed Space's exact local references without blocking an unfinished peer", () => {
 	const candidate = SpaceSchema.parse({
@@ -16,26 +13,40 @@ it("validates the addressed Space's exact local references without blocking an u
 		width: 3,
 		height: 3,
 		board: [],
-		conditions: constantConditions.conditions,
-		lines: [
+		conditions: timeConditions.conditions,
+		reactions: [
 			{
-				uid: "line:authored",
-				title: "Line",
-				...constantLineConditions,
-				input: [],
+				uid: "react",
+				title: "React",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						uid: "line:authored",
+						title: "Line",
+						input: [],
+					},
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
 			},
 		],
 	});
 	const peer = {
 		...candidate,
 		uid: "unfinished",
-		lines: [
-			{
-				...candidate.lines[0],
-				uid: "line:unfinished",
-				enable: "not-finished",
-			},
-		],
+		reactions: undefined,
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					...candidate.reactions![0].lines[0],
+					uid: "line:unfinished",
+					weight: 1,
+					available: "not-finished",
+				},
+			],
+		},
 	};
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -50,10 +61,20 @@ it("validates the addressed Space's exact local references without blocking an u
 		readSpaceAuthoringIssuesFn(
 			{
 				...candidate,
-				lines: [
+				reactions: [
 					{
-						...candidate.lines[0],
-						uid: peer.lines[0].uid,
+						uid: "react",
+						title: "React",
+						conditionUid: "condition:daytime",
+						lines: [
+							{
+								...candidate.reactions![0].lines[0],
+								uid: peer.interval.lines[0].uid,
+							},
+						].map((line) => ({
+							...line,
+							weight: 1,
+						})),
 					},
 				],
 			},
@@ -62,6 +83,8 @@ it("validates the addressed Space's exact local references without blocking an u
 	).toContainEqual(
 		expect.objectContaining({
 			path: [
+				"reactions",
+				0,
 				"lines",
 				0,
 				"uid",
@@ -71,34 +94,40 @@ it("validates the addressed Space's exact local references without blocking an u
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
-			lines: [
+			reactions: [
 				{
-					...candidate.lines[0],
-					enable: "missing-condition",
-					input: [
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
 						{
-							type: "counter",
-							target: {
-								type: "query",
-								query: {
-									selector: {
-										type: "item",
+							...candidate.reactions![0].lines[0],
+							input: [
+								{
+									type: "counter" as const,
+									target: {
+										type: "query" as const,
 										itemUid: "water",
+										distance: "any" as const,
 									},
-									distance: "any",
+									counterUid: "missing-counter",
+									cost: 1,
 								},
-							},
-							counterUid: "missing-counter",
-							cost: 1,
+							],
 						},
-					],
+					].map((line) => ({
+						...line,
+						weight: 1,
+					})),
 				},
 			],
 			lifetime: {
 				durationMs: 100,
 				lines: [
 					{
-						lineUid: "missing-line",
+						...candidate.reactions![0].lines[0],
+						uid: "line:lifetime",
+						available: "missing-condition",
 						weight: 1,
 					},
 				],
@@ -109,22 +138,19 @@ it("validates the addressed Space's exact local references without blocking an u
 	expect(issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
+				"lifetime",
 				"lines",
 				0,
-				"enable",
+				"available",
 			],
 			[
+				"reactions",
+				0,
 				"lines",
 				0,
 				"input",
 				0,
 				"counterUid",
-			],
-			[
-				"lifetime",
-				"lines",
-				0,
-				"lineUid",
 			],
 		]),
 	);

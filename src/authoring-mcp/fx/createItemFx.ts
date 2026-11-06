@@ -1,6 +1,7 @@
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
@@ -20,29 +21,30 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 }) {
 	const draft = createDraftFn({
 		materials: project.config.materials,
-		uid: createId(),
+		uid: yield* yield* RuntimeIdentityFx,
 	});
-	const { commit, item } = yield* saveWithRepositoryFx({
+	const { token: _token, ...fields } = input;
+	const { item } = yield* saveWithRepositoryFx({
 		config: project.config,
 		expectedRevision: project.revision,
 		item: {
 			...draft,
-			...input,
-			lines: input.lines ?? [],
+			...fields,
 		},
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	return createItemMutationResultFn({
-		revision: commit.revision,
 		itemUids: [
 			item.uid,
 		],
-		lineUids: item.lines.map(({ uid }) => uid),
+		lineUids: readItemLineEntriesFn({
+			item,
+			itemUid: item.uid,
+		}).map(({ line }) => line.uid),
 		text: [
 			"Created item.",
 			`UID: ${item.uid}`,
-			`Revision: ${commit.revision}`,
 		].join("\n"),
 	});
 });

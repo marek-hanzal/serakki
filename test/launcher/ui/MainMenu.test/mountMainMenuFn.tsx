@@ -58,6 +58,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 							disabled={link.disabled}
 							onClick={(event) => {
 								if (
+									// biome-ignore lint/plugin/review-long-condition: The fixture preserves native navigation for non-primary and modified clicks, as the launcher does.
 									event.button !== 0 ||
 									event.metaKey ||
 									event.altKey ||

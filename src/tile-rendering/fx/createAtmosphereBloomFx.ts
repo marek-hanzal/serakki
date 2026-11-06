@@ -1,294 +1,99 @@
 import { Effect } from "effect";
 import {
-	BlurFilterPass,
-	Filter,
-	Matrix,
-	Rectangle,
-	Texture,
-	TexturePool,
-	UniformGroup,
-	defaultFilterVert,
-	type BufferImageSource,
-	type Container,
-} from "pixi.js";
-import type { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
+	DataTexture,
+	LinearFilter,
+	RGBAFormat,
+	UnsignedByteType,
+	Vector4,
+	type Node,
+	type Texture,
+} from "three/webgpu";
+import { exp, rtt, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
+import { gaussianBlur } from "three/addons/tsl/display/GaussianBlurNode.js";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import type { SceneView } from "~/tile-rendering/type/SceneView";
 
 export namespace createAtmosphereBloomFx {
-	export interface Frame extends Pick<createLightFieldFx.Frame, "width" | "height" | "board"> {
+	export interface Frame {
+		readonly field: Texture;
+		readonly fieldSize: number;
+		readonly board: SurfaceLayout;
+		readonly view: SceneView;
+		readonly width: number;
+		readonly height: number;
 		readonly enabled: boolean;
 	}
 	export interface Owner {
+		readonly node: Node<"vec4">;
+		readonly isEnabledFn: () => boolean;
 		readonly updateFx: (frame: Frame) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
 }
 
-const wgslVertex = `
-struct GlobalFilterUniforms {
-  uInputSize:vec4<f32>,uInputPixel:vec4<f32>,uInputClamp:vec4<f32>,
-  uOutputFrame:vec4<f32>,uGlobalFrame:vec4<f32>,uOutputTexture:vec4<f32>,
-};
-@group(0) @binding(0) var<uniform> gfu:GlobalFilterUniforms;
-@group(0) @binding(1) var uTexture:texture_2d<f32>;
-@group(0) @binding(2) var uSampler:sampler;
-struct VertexOutput{@builtin(position) position:vec4<f32>,@location(0) uv:vec2<f32>,};
-@vertex fn mainVertex(@location(0) aPosition:vec2<f32>)->VertexOutput{
-  var p=aPosition*gfu.uOutputFrame.zw+gfu.uOutputFrame.xy;
-  p.x=p.x*2.0/gfu.uOutputTexture.x-1.0;
-  p.y=p.y*2.0*gfu.uOutputTexture.z/gfu.uOutputTexture.y-gfu.uOutputTexture.z;
-  return VertexOutput(vec4<f32>(p,0.0,1.0),aPosition*gfu.uOutputFrame.zw*gfu.uInputSize.zw);
-}`;
-const extractFragment = `
-precision highp float;
-in vec2 vTextureCoord;out vec4 finalColor;
-uniform sampler2D uTexture;uniform sampler2D uAtmosphere;
-uniform vec4 uInputSize;uniform vec4 uBoardX;uniform vec4 uBoardY;uniform vec2 uFieldSize;
-void main(){
-  vec4 source=texture(uTexture,vTextureCoord);
-  vec3 screen=vec3(vTextureCoord*uInputSize.xy,1.0);
-  vec2 board=clamp(vec2(dot(screen,uBoardX.xyz),dot(screen,uBoardY.xyz)),0.0,1.0);
-  vec2 field=vec2(.5,0.0)+(board*(uFieldSize-1.0)+.5)/vec2(uFieldSize.x*2.0,uFieldSize.y);
-  float strength=texture(uAtmosphere,field).b;
-  vec3 energy=pow(source.rgb/max(source.a,.00001),vec3(2.2));
-  finalColor=vec4(energy*source.a*strength,0.0);
-}`;
-const extractWgsl = `${wgslVertex}
-struct BloomUniforms{uBoardX:vec4<f32>,uBoardY:vec4<f32>,uFieldSize:vec2<f32>,};
-@group(1) @binding(0) var<uniform> bloomUniforms:BloomUniforms;
-@group(1) @binding(1) var uAtmosphere:texture_2d<f32>;
-@group(1) @binding(2) var uAtmosphereSampler:sampler;
-@fragment fn mainFragment(@location(0) uv:vec2<f32>)->@location(0) vec4<f32>{
-  let source=textureSample(uTexture,uSampler,uv);
-  let screen=vec3<f32>(uv*gfu.uInputSize.xy,1.0);
-  let board=clamp(vec2<f32>(dot(screen,bloomUniforms.uBoardX.xyz),dot(screen,bloomUniforms.uBoardY.xyz)),vec2<f32>(0.0),vec2<f32>(1.0));
-  let size=bloomUniforms.uFieldSize;
-  let field=vec2<f32>(.5,0.0)+(board*(size-1.0)+.5)/vec2<f32>(size.x*2.0,size.y);
-  let strength=textureSample(uAtmosphere,uAtmosphereSampler,field).b;
-  let energy=pow(source.rgb/max(source.a,.00001),vec3<f32>(2.2));
-  return vec4<f32>(energy*source.a*strength,0.0);
-}`;
-const combineFragment = `
-precision highp float;
-in vec2 vTextureCoord;out vec4 finalColor;
-uniform sampler2D uTexture;uniform sampler2D uGlow;uniform vec2 uGlowScale;uniform vec4 uGlowClamp;
-void main(){
-  vec4 source=texture(uTexture,vTextureCoord);
-  vec3 energy=pow(source.rgb/max(source.a,.00001),vec3(2.2));
-  vec3 glow=texture(uGlow,clamp(vTextureCoord*uGlowScale,uGlowClamp.xy,uGlowClamp.zw)).rgb;
-  vec3 color=pow(1.0-(1.0-energy)*exp(-glow),vec3(1.0/2.2));
-  finalColor=vec4(color*source.a,source.a);
-}`;
-const combineWgsl = `${wgslVertex}
-struct BloomUniforms{uGlowClamp:vec4<f32>,uGlowScale:vec2<f32>,};
-@group(1) @binding(0) var<uniform> bloomUniforms:BloomUniforms;
-@group(1) @binding(1) var uGlow:texture_2d<f32>;
-@group(1) @binding(2) var uGlowSampler:sampler;
-@fragment fn mainFragment(@location(0) uv:vec2<f32>)->@location(0) vec4<f32>{
-  let source=textureSample(uTexture,uSampler,uv);
-  let energy=pow(source.rgb/max(source.a,.00001),vec3<f32>(2.2));
-  let glow=textureSample(uGlow,uGlowSampler,clamp(uv*bloomUniforms.uGlowScale,bloomUniforms.uGlowClamp.xy,bloomUniforms.uGlowClamp.zw)).rgb;
-  let color=pow(vec3<f32>(1.0)-(vec3<f32>(1.0)-energy)*exp(-glow),vec3<f32>(1.0/2.2));
-  return vec4<f32>(color*source.a,source.a);
-}`;
-
-/** Borrows the light field's LUT; keeps the sharp scene and its coverage separate from optical glow. */
-export const createAtmosphereBloomFx = Effect.fn("createAtmosphereBloomFx")(function* ({
-	container,
-	atmosphereSource,
-}: {
-	readonly container: Container;
-	readonly atmosphereSource: BufferImageSource;
-}) {
-	const extractionUniforms = new UniformGroup({
-		uBoardX: {
-			value: new Float32Array(4),
-			type: "vec4<f32>",
-		},
-		uBoardY: {
-			value: new Float32Array(4),
-			type: "vec4<f32>",
-		},
-		uFieldSize: {
-			value: new Float32Array(2),
-			type: "vec2<f32>",
-		},
-	});
-	const combineUniforms = new UniformGroup({
-		uGlowClamp: {
-			value: new Float32Array(4),
-			type: "vec4<f32>",
-		},
-		uGlowScale: {
-			value: new Float32Array(2),
-			type: "vec2<f32>",
-		},
-	});
-	const extraction = Filter.from({
-		gl: {
-			vertex: defaultFilterVert,
-			fragment: extractFragment,
-		},
-		gpu: {
-			vertex: {
-				source: extractWgsl,
-				entryPoint: "mainVertex",
-			},
-			fragment: {
-				source: extractWgsl,
-				entryPoint: "mainFragment",
-			},
-		},
-		resources: {
-			bloomUniforms: extractionUniforms,
-			uAtmosphere: atmosphereSource,
-			uAtmosphereSampler: atmosphereSource.style,
-		},
-	});
-	const bloom = Filter.from({
-		gl: {
-			vertex: defaultFilterVert,
-			fragment: combineFragment,
-		},
-		gpu: {
-			vertex: {
-				source: combineWgsl,
-				entryPoint: "mainVertex",
-			},
-			fragment: {
-				source: combineWgsl,
-				entryPoint: "mainFragment",
-			},
-		},
-		resources: {
-			bloomUniforms: combineUniforms,
-			uGlow: Texture.EMPTY.source,
-			uGlowSampler: Texture.EMPTY.source.style,
-		},
-		resolution: "inherit",
-	});
-	const horizontal = new BlurFilterPass({
-		horizontal: true,
-		strength: 1,
-		quality: 1,
-		kernelSize: 15,
-	});
-	const vertical = new BlurFilterPass({
-		horizontal: false,
-		strength: 1,
-		quality: 1,
-		kernelSize: 15,
-	});
-	const inverse = new Matrix();
-	const area = new Rectangle();
-	let closed = false;
-	bloom.enabled = false;
-	bloom.apply = (manager, input, output, clear) => {
-		const resolution = Math.min(1, 512 / Math.max(input.frame.width, input.frame.height));
-		// Adjacent low-resolution texels form a continuous blur. Sparse wide taps repeat sharp edges.
-		horizontal.strength = vertical.strength = 1 / resolution;
-		const first = TexturePool.getOptimalTexture({
-			width: input.frame.width,
-			height: input.frame.height,
-			resolution,
-			format: "rgba16float",
-			scaleMode: "linear",
-		});
-		let second: Texture | undefined;
-		try {
-			second = TexturePool.getOptimalTexture({
-				width: input.frame.width,
-				height: input.frame.height,
-				resolution,
-				format: "rgba16float",
-				scaleMode: "linear",
-			});
-			manager.applyFilter(extraction, input, first, true);
-			horizontal.apply(manager, first, second, true);
-			vertical.apply(manager, second, first, true);
-			combineUniforms.uniforms.uGlowScale.set([
-				input.source.width / first.source.width,
-				input.source.height / first.source.height,
-			]);
-			combineUniforms.uniforms.uGlowClamp.set([
-				0.5 / first.source.pixelWidth,
-				0.5 / first.source.pixelHeight,
-				(first.frame.width - 0.5 / resolution) / first.source.width,
-				(first.frame.height - 0.5 / resolution) / first.source.height,
-			]);
-			bloom.resources.uGlow = first.source;
-			bloom.resources.uGlowSampler = first.source.style;
-			manager.applyFilter(bloom, input, output, clear);
-		} finally {
-			bloom.resources.uGlow = Texture.EMPTY.source;
-			bloom.resources.uGlowSampler = Texture.EMPTY.source.style;
-			if (second !== undefined) TexturePool.returnTexture(second);
-			TexturePool.returnTexture(first);
-		}
-	};
-	container.filters = [
-		bloom,
-	];
-	return {
-		updateFx: ({ width, height, board, enabled }) =>
-			Effect.sync(() => {
-				if (closed) return;
-				bloom.enabled = enabled;
-				if (!enabled) return;
-				container.getGlobalTransform(inverse, false).invert();
-				// A viewport capture has a stable screen origin, including while the camera pans/zooms.
-				const corners = [
-					inverse.apply({
-						x: -1,
-						y: -1,
-					}),
-					inverse.apply({
-						x: width + 1,
-						y: -1,
-					}),
-					inverse.apply({
-						x: -1,
-						y: height + 1,
-					}),
-					inverse.apply({
-						x: width + 1,
-						y: height + 1,
-					}),
-				];
-				area.x = Math.min(...corners.map((point) => point.x));
-				area.y = Math.min(...corners.map((point) => point.y));
-				area.width = Math.max(...corners.map((point) => point.x)) - area.x;
-				area.height = Math.max(...corners.map((point) => point.y)) - area.y;
-				container.filterArea = area;
-				extractionUniforms.uniforms.uBoardX.set([
-					inverse.a / board.width,
-					inverse.c / board.width,
-					(inverse.tx - board.x) / board.width,
-					0,
-				]);
-				extractionUniforms.uniforms.uBoardY.set([
-					inverse.b / board.height,
-					inverse.d / board.height,
-					(inverse.ty - board.y) / board.height,
-					0,
-				]);
-				extractionUniforms.uniforms.uFieldSize.set([
-					atmosphereSource.width / 2,
-					atmosphereSource.height,
-				]);
-			}),
-		closeFx: Effect.sync(() => {
-			if (closed) return;
+/** The existing spatial optical response, with native separable blur bounded to 512 pixels. */
+export const createAtmosphereBloomFx = Effect.fn("createAtmosphereBloomFx")(function* (
+	source: Node<"vec4">,
+) {
+	const blank = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat, UnsignedByteType);
+	blank.generateMipmaps = false;
+	blank.minFilter = blank.magFilter = LinearFilter;
+	blank.needsUpdate = true;
+	const field = texture(blank),
+		board = uniform(new Vector4()),
+		view = uniform(new Vector4()),
+		viewport = uniform(new Vector4(1, 1, 1, 0));
+	const screen = vec2(uv().x, uv().y.oneMinus()).mul(viewport.xy);
+	const horizontal = screen.x.sub(view.x).div(view.z),
+		vertical = screen.y.sub(view.y).div(view.z);
+	const point = vec2(
+		horizontal.mul(Math.SQRT1_2).add(vertical.mul(Math.SQRT2)),
+		horizontal.mul(-Math.SQRT1_2).add(vertical.mul(Math.SQRT2)),
+	);
+	const normalized = point.sub(board.xy).div(board.zw).clamp(0, 1);
+	const lut = normalized.mul(viewport.z).add(viewport.w);
+	const strength = field.sample(lut.mul(vec2(0.5, 1)).add(vec2(0.5, 0))).b;
+	const extracted = rtt(vec4(source.rgb.mul(strength), 0), 1, 1);
+	const blurred = gaussianBlur(extracted, vec2(1, 1), 3);
+	const energy = source.rgb.div(source.a.max(0.00001));
+	const combined = vec3(1).sub(vec3(1).sub(energy).mul(exp(blurred.rgb.negate())));
+	let enabled = false,
+		closed = false;
+	const closeExitFx = yield* Effect.cached(
+		Effect.sync(() => {
 			closed = true;
-			container.filters = null;
-			container.filterArea = undefined;
-			bloom.destroy();
-			extraction.destroy();
-			horizontal.resources.blurUniforms.buffer?.destroy();
-			vertical.resources.blurUniforms.buffer?.destroy();
-			horizontal.destroy();
-			vertical.destroy();
-			extractionUniforms.buffer?.destroy();
-			combineUniforms.buffer?.destroy();
+			enabled = false;
+		}).pipe(
+			Effect.ensuring(Effect.sync(() => blurred.dispose())),
+			Effect.ensuring(Effect.sync(() => extracted.dispose())),
+			Effect.ensuring(Effect.sync(() => blank.dispose())),
+			Effect.exit,
+			Effect.uninterruptible,
+		),
+	);
+	return {
+		node: vec4(combined.mul(source.a), source.a),
+		isEnabledFn: () => enabled,
+		updateFx: Effect.fnUntraced(function* (frame: createAtmosphereBloomFx.Frame) {
+			if (closed) return;
+			enabled = frame.enabled;
+			field.value = frame.field;
+			board.value.set(frame.board.x, frame.board.y, frame.board.width, frame.board.height);
+			view.value.set(frame.view.x, frame.view.y, frame.view.scale, 0);
+			viewport.value.set(
+				frame.width,
+				frame.height,
+				(frame.fieldSize - 1) / frame.fieldSize,
+				0.5 / frame.fieldSize,
+			);
+			const scale = Math.min(1, 512 / Math.max(frame.width, frame.height));
+			extracted.width = Math.max(1, Math.round(frame.width * scale));
+			extracted.height = Math.max(1, Math.round(frame.height * scale));
+			extracted.setSize(extracted.width, extracted.height);
 		}),
+		closeFx: closeExitFx.pipe(
+			Effect.flatMap((exit) => exit),
+			Effect.uninterruptible,
+		),
 	} satisfies createAtmosphereBloomFx.Owner;
 });

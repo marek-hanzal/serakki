@@ -1,8 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
@@ -48,46 +45,59 @@ it("keeps each production input bound to its own outputs and never follows owner
 		{
 			factory: itemFn("factory", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "marker-condition",
 						title: "Marker condition",
-						ruleSets: [
-							{
-								uid: "marker-guard",
-								title: "Marker guard",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("marker"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "marker-guard",
+							title: "Marker guard",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("marker"),
+								},
+							],
+							not: false,
+						},
 					},
 				],
 
-				lines: [
-					lineFn("recycle", {
-						input: [
-							materialFn("raw"),
-						],
-						outcome: outputFn("scrap"),
-					}),
-					lineFn("smelt", {
-						input: [
-							materialFn("fuel"),
-						],
-						outcome: [
-							{
-								...outputFn("product")[0],
-								enable: "marker-condition",
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("recycle", {
+							input: [
+								materialFn("raw"),
+							],
+							outcome: outputFn("scrap"),
+						}),
+						lineFn("smelt", {
+							input: [
+								materialFn("fuel"),
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										...outputFn("product").sets[0],
+										available: "marker-condition",
+									},
+								],
 							},
-						],
-					}),
-				],
+						}),
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: {
+							base: 0,
+						},
+						ui: "default",
+					})),
+				},
 			}),
 			raw: itemFn("raw"),
 			scrap: itemFn("scrap"),
@@ -124,7 +134,13 @@ it("keeps each production input bound to its own outputs and never follows owner
 	const consumed = await readFn(index, "item:raw", "item:scrap");
 	expect(consumed.flows[0].steps).toHaveLength(1);
 	expect(consumed.flows[0].steps[0]).toMatchObject({
-		operationId: '["line","recycle"]',
+		operationId: JSON.stringify([
+			"line-execution",
+			JSON.stringify([
+				"production",
+				"recycle",
+			]),
+		]),
 		evidence: {
 			fromRole: "input",
 			participants: [
@@ -156,61 +172,6 @@ it("keeps each production input bound to its own outputs and never follows owner
 it("follows interaction replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
-			lines: [
-				{
-					uid: "interaction-line:045b153df4c09550c2f23ad4:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "lit",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			interactions: [
 				{
 					uid: "interaction:045b153df4c09550c2f23ad4",
@@ -221,13 +182,56 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+							uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:045b153df4c09550c2f23ad4:target",
+							uid: "interaction-line:045b153df4c09550c2f23ad4:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "lit",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -236,14 +240,11 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		unlit: itemFn("unlit"),
 		lit: itemFn("lit", {
-			lines: [
-				expiryLineFn("lit-expiry", outputFn("ash")),
-			],
 			lifetime: {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "lit-expiry",
+						...expiryLineFn("lit-expiry", outputFn("ash")),
 						weight: 1,
 					},
 				],
@@ -251,67 +252,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
-			lines: [
-				{
-					uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "ash",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-9",
-											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			interactions: [
 				{
 					uid: "interaction:40bda70f6b034c4349e77a9b",
@@ -321,13 +261,62 @@ it("follows interaction replacement and expiry through exact operations", async 
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+							uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-9",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+							uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "ash",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -415,35 +404,50 @@ it("follows interaction replacement and expiry through exact operations", async 
 
 it("keeps disabled, zero-chance, missing and parallel authored output occurrences discoverable", async () => {
 	const chanceFn = (chance: number) => ({
-		...outputFn("B")[0].roll[0],
-		type: "chance",
+		...outputFn("B").sets[0].roll[0],
 		chance,
 	});
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				expiryLineFn("A-expiry", outputFn("B")),
-				lineFn("disabled", {
-					enable: "condition:never",
-					outcome: outputFn("missing"),
-				}),
-				lineFn("parallel", {
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							roll: [
-								chanceFn(0),
-								chanceFn(0.25),
-							],
+			production: {
+				lines: [
+					{
+						...lineFn("disabled", {
+							outcome: outputFn("missing"),
+						}),
+						uid: "use:disabled",
+						available: "condition:nighttime",
+						runtimeMs: {
+							base: 0,
 						},
-					],
-				}),
-			],
-			lifetime: {
-				durationMs: 1000,
+					},
+				],
 			},
 			interval: {
 				intervalMs: 1000,
+				lines: [
+					expiryLineFn("A-expiry", outputFn("B")),
+					lineFn("parallel", {
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										chanceFn(0),
+										chanceFn(0.25),
+									],
+								},
+							],
+						},
+					}),
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
+			lifetime: {
+				durationMs: 1000,
 			},
 		}),
 		B: itemFn("B"),
@@ -453,7 +457,17 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 	const result = await readFn(index, "item:A", "item:B");
 	expect(result.flows).toHaveLength(3);
 	expect(
-		result.flows.filter((flow) => flow.steps[0].operationId === '["line","parallel"]'),
+		result.flows.filter(
+			(flow) =>
+				flow.steps[0].operationId ===
+				JSON.stringify([
+					"line-execution",
+					JSON.stringify([
+						"interval",
+						"parallel",
+					]),
+				]),
+		),
 	).toHaveLength(2);
 	// Returned projections must not retain aliases into the reusable snapshot.
 	Reflect.apply(Array.prototype.push, result.flows[0].steps[0].evidence.participants, [
@@ -470,21 +484,41 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 it("reports incomplete absence and omitted alternatives under operation depth, expansion and result budgets", async () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				lineFn("ab", {
-					outcome: outputFn("B"),
-				}),
-				lineFn("ab2", {
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ab", {
+						outcome: outputFn("B"),
+					}),
+					lineFn("ab2", {
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B", {
-			lines: [
-				lineFn("bc", {
-					outcome: outputFn("C"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("bc", {
+						outcome: outputFn("C"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		C: itemFn("C"),
 	});

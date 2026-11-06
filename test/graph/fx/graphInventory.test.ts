@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -16,27 +15,39 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	const config = configFn(
 		{
 			A: itemFn("A", {
-				lines: [
-					lineFn("entry", {
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("entry", {
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												type: "space",
-												space,
-												...constantOutcomeConditions,
+												chance: 1,
+												outcome: [
+													{
+														type: "space",
+														space,
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					}),
-				],
+						}),
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: {
+							base: 0,
+						},
+						ui: "default",
+					})),
+				},
 			}),
 			B: itemFn("B", {
 				interactions: [
@@ -48,87 +59,41 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						{
-							uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
+								uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														...space,
-														owner: "interaction-target" as const,
-													},
-													enable: "condition:always",
-													disable: "condition:never",
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...space,
+																owner: "interaction-target" as const,
+															},
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						},
-					],
-				],
-			}),
-			C: itemFn("C", {
-				lines: [
-					{
-						uid: "interaction-line:b98c46884837e6d111a44184:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													...{
-														type: "inventory",
-														spaceUid: "missing",
-													},
-													owner: "interaction-target",
-												},
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},
 				],
+			}),
+			C: itemFn("C", {
 				interactions: [
 					{
 						uid: "interaction:b98c46884837e6d111a44184",
@@ -138,7 +103,37 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:b98c46884837e6d111a44184:dragged",
+								uid: "interaction-line:b98c46884837e6d111a44184:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																...{
+																	type: "inventory",
+																	spaceUid: "missing",
+																},
+																owner: "interaction-target",
+															},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
@@ -191,9 +186,11 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
@@ -209,9 +206,12 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				source: [
 					"items",
 					"B",
-					"lines",
+					"interactions",
+					0,
+					"dragged",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,

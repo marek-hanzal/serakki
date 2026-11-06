@@ -11,7 +11,8 @@ import type { LineInputClosedIssueSchema } from "~/production-job/schema/LineInp
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeValidationItems } from "~/game-runtime/type/RuntimeValidationItems";
+import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
@@ -19,6 +20,7 @@ import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnu
 export namespace checkRuntimeInputLocationsFn {
 	export interface Props {
 		runtime: RuntimeSchema.Type;
+		readonly itemIndex?: RuntimeValidationItems;
 	}
 }
 
@@ -37,14 +39,19 @@ interface ValidInputItem extends LocatedInputItem {
  * Job-owned materials leave the input buffer entirely. Reserved live instances
  * relocate through existing-item placement; consumed roots survive only to completion.
  */
-export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocationsFn.Props) => {
+export const checkRuntimeInputLocationsFn = ({
+	runtime,
+	itemIndex,
+}: checkRuntimeInputLocationsFn.Props) => {
+	const population =
+		itemIndex?.runtime === runtime ? itemIndex : indexRuntimeValidationItemsFn(runtime);
+	if (population.inputs.length === 0) return [];
 	const ownerIssues: InputOwnerMissingIssueSchema.Type[] = [];
 	const lineIssues: InputLineMissingIssueSchema.Type[] = [];
 	const slotIssues: InputSlotInvalidIssueSchema.Type[] = [];
 	const selectorIssues: InputSelectorMismatchIssueSchema.Type[] = [];
 	const capacityIssues: InputCapacityExceededIssueSchema.Type[] = [];
 	const closedIssues: LineInputClosedIssueSchema.Type[] = [];
-	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const itemsByLocation = new Map<
 		string,
 		[
@@ -53,19 +60,10 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 		]
 	>();
 
-	const locatedItems: LocatedInputItem[] = [];
-	for (const item of runtime.items) {
-		// Invalid duplicate IDs retain the same first-owner resolution as Array.find.
-		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
-		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
-		locatedItems.push({
-			item,
-			location: item.location,
-		});
-	}
-
-	for (const { item, location } of locatedItems) {
-		const owner = itemsById.get(location.ownerItemId);
+	for (const item of population.inputs) {
+		const location = item.location;
+		if (location.scope !== LocationScopeEnumSchema.enum.Input) continue;
+		const owner = population.byId?.get(location.ownerItemId);
 		if (owner === undefined) {
 			ownerIssues.push({
 				itemId: item.id,
@@ -123,6 +121,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			location.inputIndex,
 		]);
 		const items = itemsByLocation.get(key);
+		// biome-ignore lint/plugin/review-if-heavy-block: Each preceding guard records its own diagnostic. Only validated roots may enter the slot count.
 		if (items === undefined)
 			itemsByLocation.set(key, [
 				current,

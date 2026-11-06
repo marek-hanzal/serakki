@@ -10,20 +10,17 @@ import { configFn, dropFn, applyFx } from "./PositionedItemInteraction.test/fixt
 const remote = readSpaceInstanceIdFn({
 	spaceUid: "remote",
 });
-const targetFn = (quantity: number) => {
-	const { position: _position, destination: _destination, ...spawn } = dropFn(quantity);
-	return {
-		...spawn,
-		target: {
-			type: "space" as const,
-			spaceUid: "remote",
-			selector: {
-				type: "group" as const,
-				group: "receiver",
-			},
+const targetFn = (quantity: number) => ({
+	...dropFn(quantity),
+	target: {
+		type: "space" as const,
+		spaceUid: "remote",
+		selector: {
+			type: "group" as const,
+			group: "receiver",
 		},
-	};
-};
+	},
+});
 const coldConfigFn = () => {
 	const base = configFn();
 	return GameConfigSchema.parse({
@@ -126,7 +123,7 @@ it("rolls cold initialization, every spawn and its Apply/Receive facts back when
 it("keeps outer queries pinned while a newly initialized target supplies real Apply/Receive context", () => {
 	const base = coldConfigFn();
 	const source = base.items.source;
-	const draggedLine = source.interactions?.[0]?.dragged?.[0]?.lineUid;
+	const draggedLine = source.interactions?.[0]?.dragged?.[0]?.uid;
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -138,37 +135,39 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 					{
 						uid: "condition:receiver",
 						title: "Receiver nearby",
-						ruleSets: [
-							{
-								uid: "ruleset:receiver",
-								title: "Receiver nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										not: false,
-										query: {
-											selector: {
-												type: "group",
-												group: "receiver",
-											},
-											distance: "close",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:receiver",
+							title: "Receiver nearby",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									not: false,
+									query: {
+										selector: {
+											type: "group",
+											group: "receiver",
 										},
+										distance: "close",
 									},
-								],
-								not: false,
-							},
-						],
+								},
+							],
+							not: false,
+						},
 					},
 				],
-				lines: source.lines.map((line) =>
-					line.uid === draggedLine
-						? {
-								...line,
-								enable: "condition:receiver",
-							}
-						: line,
-				),
+				interactions: source.interactions?.map((interaction) => ({
+					...interaction,
+					dragged: interaction.dragged?.map((reference) => ({
+						...reference,
+						available:
+							reference.uid === draggedLine
+								? "condition:receiver"
+								: reference.available,
+					})),
+				})),
 			},
 		},
 	});

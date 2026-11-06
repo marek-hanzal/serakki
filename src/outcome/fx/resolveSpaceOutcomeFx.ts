@@ -5,7 +5,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { Effect } from "effect";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import { match } from "ts-pattern";
-import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -22,18 +22,26 @@ export const resolveSpaceOutcomeFx = Effect.fnUntraced(function* ({
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly ownerItemId?: IdSchema.Type;
-	readonly outcome: SpaceOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "space";
+		}
+	>;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subject?: RuntimeItemSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
+
 	if (
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			origin,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			conditionUid: outcome.available,
+
 			runtime,
 			subjectItemId: ownerItemId,
 

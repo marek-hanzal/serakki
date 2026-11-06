@@ -116,7 +116,8 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			{
 				projectId: "studio-board",
 				resourceUid: "item-water",
-				version: "1",
+				version: "1-pack",
+				body: "pack",
 			},
 		]);
 		await runFn(owner.resetFx(project, state.resource.game));

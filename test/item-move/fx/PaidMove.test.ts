@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import { expect, it } from "vitest";
 import { Effect, Random } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { useGameFx } from "~test/support/useGameFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -37,53 +34,52 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		},
 	});
 	delete config.items.source.interactions;
-	config.items.source.lines = [
-		LineSchema.parse({
-			uid: "burn",
-			title: "Paid step",
-			...constantLineConditions,
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					quantity: 1,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "output",
-						},
-						distance: "far",
-					},
-				},
-			],
-			outcome: [
-				{
-					weight: 1,
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "move",
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
-		}),
-	];
+
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [
-			ProductionSchema.parse({
+			ProductionLineSchema.parse({
+				...LineSchema.parse({
+					uid: "burn",
+					title: "Paid step",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							quantity: 1,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "output",
+								},
+								distance: "far",
+							},
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "move",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				uid: "burn-use",
-				lineUid: "burn",
-				runtimeMs: 100,
-				show: "condition:always",
-				hide: "condition:never",
+				runtimeMs: {
+					base: 100,
+				},
 			}),
 		],
 	};

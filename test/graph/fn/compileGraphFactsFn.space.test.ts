@@ -92,7 +92,7 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 				({ operationId, kind, annotations }) =>
 					operationId === operation.id &&
 					kind === "line-condition" &&
-					annotations.conditionField === "enable",
+					annotations.conditionField === "available",
 			)?.to,
 		).toBe(spaceGate);
 	}
@@ -102,6 +102,8 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	expect(reaction).toMatchObject({
 		source: [
 			"spaces",
+			0,
+			"reactions",
 			0,
 			"lines",
 			0,
@@ -152,17 +154,10 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	);
 	const text = evidence.facts.join("\n");
 	const gateLabel = `Space gate [${JSON.stringify(spaceGate)}]`;
-	const alwaysLabel = `Always [${JSON.stringify(
-		readGraphLogicIdFn({
-			kind: "condition",
-			ownerSpaceUid: "T",
-			uid: "condition:always",
-		}),
-	)}]`;
 	expect(text).toContain(`Trigger Condition: ${gateLabel}`);
-	expect(text).toContain(`enable Condition: ${gateLabel}`);
-	expect(text).toContain(`Output set 1 enable Condition: ${alwaysLabel}`);
-	expect(text).toContain(`Selected outcome enable Condition: ${alwaysLabel}`);
+	expect(text).toContain(`Available Condition: ${gateLabel}`);
+	expect(text).not.toContain("Output set 1 available Condition:");
+	expect(text).not.toContain("Selected outcome available Condition:");
 	expect(text).toContain(
 		`Input 2: Counter Energy [${JSON.stringify(
 			readGraphLogicIdFn({

@@ -9,7 +9,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
@@ -30,7 +29,9 @@ const litWater = ItemSchema.parse({
 		{
 			uid: "charge",
 			title: "Charge",
-			min: 0,
+			min: {
+				base: 0,
+			},
 			initial: 1,
 		},
 	],
@@ -57,7 +58,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "condition-test",
 		title: "Conditions",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -147,64 +148,79 @@ const query = {
 	},
 	distance: "self",
 };
-const ruleSets = RuleSetSchema.array().parse([
+const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "pass",
 		title: "Pass",
-		rules: [
+		children: [
 			{
-				type: "constant",
-				value: false,
+				type: "time",
+				min: 600,
+				max: 900,
 				not: true,
-				hintFalse: "Observed false",
+				hint: "Observed false",
 			},
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "Later pass",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "Later pass",
 			},
 		],
 	},
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "fail",
 		title: "Fail",
-		rules: [
+		children: [
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "First pass",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "First pass",
 			},
 			{
-				type: "constant",
-				value: true,
+				type: "time",
+				min: 0,
+				max: 360,
 				not: true,
-				hintTrue: "Observed true",
+				hint: "Observed true",
 			},
 			{
-				type: "constant",
-				value: false,
-				hintFalse: "Later failure",
+				type: "time",
+				min: 600,
+				max: 900,
+				hint: "Later failure",
 			},
 		],
 	},
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "silent",
 		title: "Silent",
-		rules: [
+		children: [
 			{
-				type: "constant",
-				value: true,
+				type: "time",
+				min: 0,
+				max: 360,
 			},
 		],
 	},
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "world",
 		title: "Frozen facts",
-		rules: [
+		children: [
 			{
-				type: "constant",
-				value: true,
-				hintTrue: "Frozen facts",
+				type: "time",
+				min: 0,
+				max: 360,
+				hint: "Frozen facts",
 			},
 			{
 				type: "range",
@@ -259,9 +275,11 @@ const ruleSets = RuleSetSchema.array().parse([
 		],
 	},
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "night",
 		title: "Night",
-		rules: [
+		children: [
 			{
 				type: "time",
 				min: 1320,
@@ -270,9 +288,11 @@ const ruleSets = RuleSetSchema.array().parse([
 		],
 	},
 	{
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "exact",
 		title: "Exact",
-		rules: [
+		children: [
 			{
 				type: "time",
 				min: 360.25,
@@ -284,72 +304,96 @@ const ruleSets = RuleSetSchema.array().parse([
 export const logicDefinitions = {
 	uid: "owner",
 	conditions: ConditionSchema.array().parse([
-		...ruleSets.map((group) => ({
-			uid: group.uid,
-			title: group.title,
-			ruleSets: [
-				group,
-			],
-		})),
+		...ruleSets
+			.filter((node) => node.type === "group")
+			.map((group) => ({
+				uid: group.uid,
+				title: group.title,
+				root: group,
+			})),
 		{
 			uid: "or-success",
 			title: "OR success",
-			ruleSets: [
-				{
-					...ruleSets[0],
-					not: true,
-				},
-				{
-					...ruleSets[1],
-					not: true,
-				},
-				{
-					...ruleSets[2],
-					not: false,
-				},
-			],
+			root: {
+				type: "group",
+				uid: "or-success" + ":alternatives",
+				title: "",
+				operator: "or",
+				children: [
+					{
+						...ruleSets[0],
+						not: true,
+					},
+					{
+						...ruleSets[1],
+						not: true,
+					},
+					{
+						...ruleSets[2],
+						not: false,
+					},
+				],
+			},
 		},
 		{
 			uid: "or-failure",
 			title: "OR failure",
-			ruleSets: [
-				{
-					...ruleSets[0],
-					not: true,
-				},
-				{
-					...ruleSets[1],
-					not: false,
-				},
-			],
+			root: {
+				type: "group",
+				uid: "or-failure" + ":alternatives",
+				title: "",
+				operator: "or",
+				children: [
+					{
+						...ruleSets[0],
+						not: true,
+					},
+					{
+						...ruleSets[1],
+						not: false,
+					},
+				],
+			},
 		},
 		{
 			uid: "no-fallback",
 			title: "No fallback",
-			ruleSets: [
-				{
-					...ruleSets[2],
-					not: false,
-				},
-				{
-					...ruleSets[0],
-					not: false,
-				},
-			],
+			root: {
+				type: "group",
+				uid: "no-fallback" + ":alternatives",
+				title: "",
+				operator: "or",
+				children: [
+					{
+						...ruleSets[2],
+						not: false,
+					},
+					{
+						...ruleSets[0],
+						not: false,
+					},
+				],
+			},
 		},
 		{
 			uid: "preflight",
 			title: "Preflight",
-			ruleSets: [
-				{
-					...ruleSets[2],
-					not: false,
-				},
-				{
-					...ruleSets[3],
-					not: false,
-				},
-			],
+			root: {
+				type: "group",
+				uid: "preflight" + ":alternatives",
+				title: "",
+				operator: "or",
+				children: [
+					{
+						...ruleSets[2],
+						not: false,
+					},
+					{
+						...ruleSets[3],
+						not: false,
+					},
+				],
+			},
 		},
 	]),
 };

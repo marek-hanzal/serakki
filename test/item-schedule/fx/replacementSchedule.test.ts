@@ -7,7 +7,13 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
+import {
+	createConfigFn,
+	pulseLine,
+	readCheckedFx,
+	removeLine,
+	setupFx,
+} from "./replacementSchedule.test/fixture";
 
 it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", () => {
 	const result = Effect.runSync(
@@ -102,7 +108,7 @@ it.each([
 								durationMs: 100,
 								lines: [
 									{
-										lineUid: "remove",
+										...removeLine,
 										weight: 1,
 									},
 								],
@@ -151,7 +157,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "pulse",
+								...pulseLine,
 								weight: 1,
 							},
 						],
@@ -192,7 +198,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 						durationMs: 100,
 						lines: [
 							{
-								lineUid: "remove",
+								...removeLine,
 								weight: 1,
 							},
 						],
@@ -223,44 +229,39 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+					uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.old!.lines.push({
-		uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "room-7",
-								},
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;

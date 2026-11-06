@@ -3,10 +3,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
 import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -86,23 +83,18 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		width: 3,
 		height: 3,
 		board: [],
-		conditions: constantConditions.conditions,
-		lines: [
-			{
-				uid: "line:original",
-				title: "Line",
-				...constantLineConditions,
-				input: [],
-			},
-		],
+		conditions: timeConditions.conditions,
+
 		reactions: [
 			{
 				uid: "reaction",
 				title: "Reaction",
-				conditionUid: "condition:always",
+				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: "line:original",
+						uid: "line:original",
+						title: "Line",
+						input: [],
 						weight: 2,
 					},
 				],
@@ -112,7 +104,9 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "line:original",
+					uid: "line:original:interval",
+					title: "Line",
+					input: [],
 					weight: 3,
 				},
 			],
@@ -121,7 +115,9 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "line:original",
+					uid: "line:original:lifetime:2",
+					title: "Line",
+					input: [],
 					weight: 4,
 				},
 			],
@@ -129,51 +125,46 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 	});
 	let previous = original;
 	const lineUids = new Set([
-		original.lines[0].uid,
+		original.reactions![0].lines[0].uid,
 	]);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		const lineUid = copied.lines[0].uid;
+		const lineUid = copied.reactions![0].lines[0].uid;
 		expect(lineUids.has(lineUid)).toBe(false);
 		expect(lineUid.length).toBeLessThan(128);
-		expect(copied.lines).toEqual([
-			{
-				...original.lines[0],
-				uid: lineUid,
-			},
-		]);
 		expect(copied.conditions).toEqual(original.conditions);
 		expect(copied.reactions).toEqual([
 			{
 				...original.reactions?.[0],
 				lines: [
 					{
-						lineUid,
+						...original.reactions![0].lines[0],
+						uid: lineUid,
 						weight: 2,
 					},
 				],
 			},
 		]);
-		expect(copied.interval).toEqual({
-			...original.interval,
-			lines: [
-				{
-					lineUid,
-					weight: 3,
-				},
-			],
-		});
-		expect(copied.lifetime).toEqual({
-			...original.lifetime,
-			lines: [
-				{
-					lineUid,
-					weight: 4,
-				},
-			],
-		});
+		for (const kind of [
+			"interval",
+			"lifetime",
+		] as const) {
+			const candidate = copied[kind]!.lines[0];
+			expect(lineUids.has(candidate.uid)).toBe(false);
+			expect(candidate.uid).not.toBe(lineUid);
+			expect(copied[kind]).toEqual({
+				...original[kind],
+				lines: [
+					{
+						...original[kind]!.lines[0],
+						uid: candidate.uid,
+					},
+				],
+			});
+			lineUids.add(candidate.uid);
+		}
 		lineUids.add(lineUid);
 		previous = copied;
 	}
-	expect(original.lines[0].uid).toBe("line:original");
+	expect(original.reactions![0].lines[0].uid).toBe("line:original");
 });

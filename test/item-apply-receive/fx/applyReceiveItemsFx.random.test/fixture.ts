@@ -1,4 +1,5 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -13,35 +14,6 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 
 export const createConfigFn = (small = false) =>
 	createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: OutcomeTableSchema.parse(
-					weightedInteractionOutput().map((set) => ({
-						...set,
-						roll: [
-							...set.roll,
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					})),
-				),
-			},
-		],
 		board: {
 			width: small ? 4 : 20,
 			height: small ? 1 : 20,
@@ -55,7 +27,28 @@ export const createConfigFn = (small = false) =>
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
+					uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: OutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: weightedInteractionOutput().sets.map((set) => ({
+							...set,
+							roll: [
+								...readOutcomeRollsFn(set),
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+										},
+									],
+								},
+							],
+						})),
+					}),
 					weight: 1,
 				},
 			],

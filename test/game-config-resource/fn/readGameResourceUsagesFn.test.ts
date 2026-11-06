@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -92,7 +89,7 @@ it("tracks Item description images and only current translated descriptions unde
 			...studioTestConfig,
 			items: {
 				water: {
-					...constantConditions,
+					...timeConditions,
 					...studioTestConfig.items.water,
 					description,
 				},
@@ -242,33 +239,26 @@ it("retains every authored resource identity and field path without inventing op
 		},
 		items: {
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...studioTestConfig.items.water,
 				music: "detail-track",
 				artwork: {
 					...studioTestConfig.items.water.artwork,
 					materialUid: "surface:base",
 				},
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "gather",
-						title: "Gather",
-						input: [],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "gather",
-							lineUid: "gather",
+							title: "Gather",
+							input: [],
 							artwork: "line-art",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

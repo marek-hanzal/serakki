@@ -1,22 +1,16 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import { ProductionSchema } from "~/production/schema/ProductionSchema";
-import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
+import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
+import { ItemCollectionSectionSchema } from "./ItemCollectionSectionSchema";
 
-const collectionSection = ItemSectionSchema.exclude([
-	"production",
-	"interval",
-	"lifetime",
-]);
 const capabilitySection = ItemSectionSchema.extract([
 	"production",
 	"interval",
@@ -46,17 +40,15 @@ const definitionWrite = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("production.lines"),
-		value: ProductionSchema,
+		value: ProductionLineSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,
-		section: z.literal("interval.lines"),
-		value: LineReferenceSchema,
-	}),
-	z.strictObject({
-		operation: writeOperation,
-		section: z.literal("lifetime.lines"),
-		value: LineReferenceSchema,
+		section: ItemSectionSchema.extract([
+			"interval.lines",
+			"lifetime.lines",
+		]),
+		value: WeightedLinesSchema.element,
 	}),
 ]);
 
@@ -82,12 +74,12 @@ const operation = z.discriminatedUnion("operation", [
 	definitionWrite,
 	z.strictObject({
 		operation: z.literal("delete"),
-		section: collectionSection,
+		section: ItemCollectionSectionSchema,
 		uid: IdSchema,
 	}),
 	z.strictObject({
 		operation: z.literal("order"),
-		section: collectionSection,
+		section: ItemCollectionSectionSchema,
 		uids: z.array(IdSchema),
 	}),
 	configure,
@@ -95,16 +87,6 @@ const operation = z.discriminatedUnion("operation", [
 		operation: z.literal("clear"),
 		section: capabilitySection,
 	}),
-	z
-		.strictObject({
-			operation: z.literal("bind-line"),
-			lineUid: IdSchema,
-			enable: LineSchema.shape.enable.optional(),
-			disable: LineSchema.shape.disable.optional(),
-		})
-		.refine((value) => value.enable !== undefined || value.disable !== undefined, {
-			message: "Provide enable or disable; omitted bindings are preserved.",
-		}),
 ]);
 
 export const EditItemSectionsInputSchema = z
@@ -112,13 +94,15 @@ export const EditItemSectionsInputSchema = z
 		itemUid: IdSchema.describe(
 			"Exact owning Item; all definition UIDs resolve inside this scope.",
 		),
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema.describe(
+			"The token from a current project read or successful authoring receipt.",
+		),
 		operations: z.array(operation).min(1).max(20),
 	})
 	.meta({
 		id: "urn:serakki:schema:mcp:edit-item-sections-input",
 		description:
-			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only the named capability scalar, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Timer reference identity is lineUid. Final canonical and reference admission runs before one guarded commit.",
+			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only the named capability scalar, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Line collections address the authored Line UID. Final canonical and reference admission runs before one guarded commit.",
 	});
 export type EditItemSectionsInputSchema = typeof EditItemSectionsInputSchema;
 export namespace EditItemSectionsInputSchema {

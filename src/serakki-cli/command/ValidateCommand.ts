@@ -1,4 +1,4 @@
-import { Argument, Command, Flag } from "effect/cli";
+import { Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Path } from "effect";
 
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
@@ -49,7 +49,10 @@ export const ValidateCommand = ({ input }: ValidateCommand.Props) =>
 	Command.make(
 		"validate",
 		{
-			input: Argument.Directory("input").pipe(Argument.withDefault(input)),
+			input: Flag.Directory("project").pipe(
+				Flag.withDefault(input),
+				Flag.withDescription("Portable project directory to validate."),
+			),
 			silent: Flag.Boolean("silent").pipe(
 				Flag.withDefault(false),
 				Flag.withDescription(

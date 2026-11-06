@@ -47,23 +47,20 @@ it.each([
 				id,
 				createProducerItem({
 					id,
-					lines: [
-						createLine({
-							uid: `line:${id}`,
-							input: materialsFn(acceptedUid),
-						}),
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
+								...createLine({
+									uid: `line:${id}`,
+									input: materialsFn(acceptedUid),
+								}),
 								uid: `line:${id}`,
-								lineUid: `line:${id}`,
-								runtimeMs: 0,
-								default: false,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

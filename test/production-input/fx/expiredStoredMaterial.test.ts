@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -79,20 +79,22 @@ it("fills only genuinely free input capacity and counts delivery claims even for
 		items: {
 			...config.items,
 			producer: {
-				...constantConditions,
+				...timeConditions,
 				...config.items.producer,
-				lines: [
-					{
-						...config.items.producer.lines[0],
+				production: {
+					...config.items.producer.production!,
+					lines: config.items.producer.production!.lines.map((production) => ({
+						...production,
+						...config.items.producer.production!.lines[0],
 						input: [
 							{
-								...config.items.producer.lines[0].input[0],
+								...config.items.producer.production!.lines[0].input[0],
 								quantity: 2,
 							},
 						],
-					},
-				],
-				production: config.items.producer.production,
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});

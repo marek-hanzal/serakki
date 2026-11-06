@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { configFn, itemFn, lineFn, outputFn, queryFn } from "./fixtures";
 
 /** Same entity/local UIDs deliberately require distinct Item and Space namespaces. */
@@ -7,31 +7,42 @@ export const spaceConfigFn = () =>
 		{
 			T: itemFn("T", {
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "gate",
 						title: "Item gate",
-						ruleSets: [
-							{
-								uid: "gate",
-								title: "Item facts",
-								rules: [
-									{
-										type: "constant",
-										value: false,
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "gate",
+							title: "Item facts",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: true,
+								},
+							],
+							not: false,
+						},
 					},
 				],
-				lines: [
-					lineFn("item-line", {
-						enable: "gate",
-						outcome: outputFn("B"),
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("item-line", {
+							outcome: outputFn("B"),
+						}),
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: {
+							base: 0,
+						},
+						ui: "default",
+					})),
+				},
 			}),
 			B: itemFn("B", {
 				counters: [
@@ -39,8 +50,12 @@ export const spaceConfigFn = () =>
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 			}),
@@ -60,53 +75,32 @@ export const spaceConfigFn = () =>
 						y: 2,
 					},
 					conditions: [
-						...constantConditions.conditions,
+						...timeConditions.conditions,
 						{
 							uid: "gate",
 							title: "Space gate",
-							ruleSets: [
-								{
-									uid: "gate",
-									title: "Space facts",
-									rules: [
-										{
-											type: "counter",
-											target: {
-												type: "query",
-												query: queryFn("B", "any"),
-											},
-											counterUid: "energy",
-											min: 1,
+							root: {
+								type: "group" as const,
+								operator: "and" as const,
+								uid: "gate",
+								title: "Space facts",
+								children: [
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											itemUid: "B",
+											distance: "any",
 										},
-									],
-									not: false,
-								},
-							],
+										counterUid: "energy",
+										min: 1,
+									},
+								],
+								not: false,
+							},
 						},
 					],
-					lines: [
-						lineFn("space-line", {
-							enable: "gate",
-							input: [
-								{
-									type: "materials",
-									query: queryFn("B", "any"),
-									mode: "consume",
-									quantity: 1,
-								},
-								{
-									type: "counter",
-									target: {
-										type: "query",
-										query: queryFn("B", "any"),
-									},
-									counterUid: "energy",
-									cost: 2,
-								},
-							],
-							outcome: outputFn("B"),
-						}),
-					],
+
 					reactions: [
 						{
 							uid: "pulse",
@@ -114,7 +108,28 @@ export const spaceConfigFn = () =>
 							conditionUid: "gate",
 							lines: [
 								{
-									lineUid: "space-line",
+									...lineFn("space-line", {
+										input: [
+											{
+												type: "materials",
+												query: queryFn("B", "any"),
+												mode: "consume",
+												quantity: 1,
+											},
+											{
+												type: "counter",
+												target: {
+													type: "query",
+													itemUid: "B",
+													distance: "any",
+												},
+												counterUid: "energy",
+												cost: 2,
+											},
+										],
+										outcome: outputFn("B"),
+									}),
+									available: "gate",
 									weight: 3,
 								},
 							],
@@ -124,7 +139,28 @@ export const spaceConfigFn = () =>
 						intervalMs: 500,
 						lines: [
 							{
-								lineUid: "space-line",
+								...lineFn("space-line:interval", {
+									input: [
+										{
+											type: "materials",
+											query: queryFn("B", "any"),
+											mode: "consume",
+											quantity: 1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												itemUid: "B",
+												distance: "any",
+											},
+											counterUid: "energy",
+											cost: 2,
+										},
+									],
+									outcome: outputFn("B"),
+								}),
+								available: "gate",
 								weight: 5,
 							},
 						],
@@ -133,7 +169,28 @@ export const spaceConfigFn = () =>
 						durationMs: 1000,
 						lines: [
 							{
-								lineUid: "space-line",
+								...lineFn("space-line:lifetime:2", {
+									input: [
+										{
+											type: "materials",
+											query: queryFn("B", "any"),
+											mode: "consume",
+											quantity: 1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												itemUid: "B",
+												distance: "any",
+											},
+											counterUid: "energy",
+											cost: 2,
+										},
+									],
+									outcome: outputFn("B"),
+								}),
+								available: "gate",
 								weight: 7,
 							},
 						],

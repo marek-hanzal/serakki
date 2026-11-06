@@ -1,3 +1,6 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
@@ -92,8 +95,8 @@ const readOperationFilterFn = (
 	if (filter.outcomeType !== undefined) {
 		const outcomes = authored.kind === "line" ? authored.data.outcome : undefined;
 		if (
-			!outcomes?.some((set) =>
-				set.roll.some((roll) =>
+			!readOutcomeSetsFn(outcomes).some((set) =>
+				readOutcomeRollsFn(set).some((roll) =>
 					roll.outcome.some((outcome) => outcome.type === filter.outcomeType),
 				),
 			)
@@ -587,7 +590,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				: Effect.fail(
 						new GraphQueryError({
 							reason: "invalid-query",
-							message: formatZodIssuesFn(parsed.error, "query", 10),
+							message: formatZodIssuesFn(parsed.error, 10),
 						}),
 					);
 		};
@@ -695,7 +698,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					return yield* Effect.fail(
 						new GraphQueryError({
 							reason: "missing-node",
-							message: `Unknown authored Item UID(s): ${missing.join(", ")}.`,
+							message: `Unknown authored Item UID(s): ${missing.map(readSingleLineValueFn).join(", ")}.`,
 						}),
 					);
 			}
@@ -1050,7 +1053,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					return yield* Effect.fail(
 						new GraphQueryError({
 							reason: "missing-node",
-							message: `Unknown graph node ${nodeId}.`,
+							message: `Unknown graph node ${readSingleLineValueFn(nodeId)}.`,
 						}),
 					);
 			}

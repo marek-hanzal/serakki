@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -18,8 +14,7 @@ const itemFn = (uid: string) =>
 			scale: 1,
 			materialUid: "art",
 		},
-		...constantConditions,
-		lines: [],
+		...timeConditions,
 	});
 const lampFn = (uid: string, color: string, intensity: number) =>
 	ItemSchema.parse({
@@ -68,7 +63,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "color-rule-proof",
 		title: "Color rule",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 2,
 		},
@@ -136,83 +131,80 @@ export const config = GameConfigSchema.parse({
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: 0,
+					min: {
+						base: 0,
+					},
 				},
 			],
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
 					uid: "blue",
 					title: "Blue",
-					ruleSets: [
-						{
-							uid: "blue",
-							title: "Blue light",
-							rules: [
-								{
-									type: "light-color",
-									color: "#0000FF",
-									tolerance: 0.02,
-									hintTrue: "Blue enough",
-									hintFalse: "Wrong light",
-								},
-							],
-							not: false,
-						},
-					],
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "blue",
+						title: "Blue light",
+						children: [
+							{
+								type: "light-color",
+								color: "#0000FF",
+								tolerance: 0.02,
+								hint: "Wrong light",
+							},
+						],
+						not: false,
+					},
 				},
 			],
-			lines: [
-				{
-					uid: "work",
-					title: "Work",
-					enable: "blue",
-					disable: "condition:never",
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
+
+			production: {
+				maxQueueSize: 1,
+				defaultLineUid: "work",
+				lines: [
+					{
+						uid: "work",
+						title: "Work",
+						input: [
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "energy",
+								cost: 1,
 							},
-							counterUid: "energy",
-							cost: 1,
-						},
-					],
-					outcome: [
-						{
-							...constantOutcomeConditions,
-							weight: 1,
-							roll: [
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											...constantOutcomeConditions,
-											type: "counter",
-											target: {
-												type: "self",
-											},
-											counterUid: "energy",
-											operation: "add",
-											amount: 1,
+											chance: 1,
+											outcome: [
+												{
+													type: "counter",
+													target: {
+														type: "self",
+													},
+													counterUid: "energy",
+													delta: 1,
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-			],
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						uid: "work",
-						lineUid: "work",
-						runtimeMs: 300,
-						default: true,
+						available: "blue",
+						runtimeMs: {
+							base: 300,
+						},
 						ui: "default",
-						...constantProductionConditions,
 					},
 				],
 			},

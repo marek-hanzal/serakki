@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -28,7 +28,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...clearItemJobQueueConfig.items,
 		forge: {
-			...constantConditions,
+			...timeConditions,
 			...clearItemJobQueueConfig.items.forge,
 			production: {
 				...production,
@@ -37,27 +37,16 @@ const config = GameConfigSchema.parse({
 					...production.lines,
 					{
 						...firstProduction,
+						...clearItemJobQueueConfig.items.forge!.production!.lines[0],
 						uid: otherLineUid,
-						lineUid: otherLineUid,
 					},
 					{
 						...firstProduction,
+						...clearItemJobQueueConfig.items.forge!.production!.lines[0],
 						uid: "line:active",
-						lineUid: "line:active",
 					},
 				],
 			},
-			lines: [
-				...clearItemJobQueueConfig.items.forge!.lines,
-				{
-					...clearItemJobQueueConfig.items.forge!.lines[0],
-					uid: otherLineUid,
-				},
-				{
-					...clearItemJobQueueConfig.items.forge!.lines[0],
-					uid: "line:active",
-				},
-			],
 		},
 	},
 });
@@ -65,7 +54,6 @@ const state: StateSchema.Type = {
 	...clearItemJobQueueState,
 	jobs: clearItemJobQueueState.jobs.map((job) => ({
 		...job,
-		lineUid: "line:active",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:active",
@@ -213,7 +201,7 @@ it("rolls back the selected line clear when its buffered material cannot return"
 		})),
 		meta: {
 			...config.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 1,
 			},
@@ -221,7 +209,7 @@ it("rolls back the selected line clear when its buffered material cannot return"
 		items: {
 			...config.items,
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...config.items.tool,
 			},
 		},

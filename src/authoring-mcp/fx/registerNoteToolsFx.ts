@@ -1,11 +1,19 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 
 import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -15,6 +23,7 @@ import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 const NoteCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z
 			.number()
@@ -42,7 +51,14 @@ const NoteCollectionInputSchema = z
 
 const NoteDetailInputSchema = z
 	.object({
-		noteId: IdSchema.describe("The exact note ID returned by note_collection."),
+		token: ProjectDetailTokenSchema,
+		noteId: IdSchema.describe("The exact note ID returned by note_collection or create_note."),
+		format: z
+			.enum([
+				"text",
+				"json",
+			])
+			.default("text"),
 	})
 	.strict()
 	.meta({
@@ -53,6 +69,9 @@ const NoteDetailInputSchema = z
 
 const CreateNoteInputSchema = z
 	.object({
+		token: IdSchema.describe(
+			"The token from a current project read or successful authoring receipt.",
+		),
 		content: NoteContentSchema.describe("The complete Markdown note content."),
 		itemUids: NoteSchema.shape.itemUids.describe(
 			"Complete unique list of existing immutable item UIDs; use [] for no item links.",
@@ -71,8 +90,8 @@ const CreateNoteInputSchema = z
 const noteMutationSchema = z
 	.object({
 		noteId: IdSchema.describe("The exact note ID returned by note_collection."),
-		expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.describe(
-			"The exact updatedAtMs returned by note_detail or note_collection.",
+		token: IdSchema.describe(
+			"The token from note_detail, note_collection, or a successful authoring receipt.",
 		),
 	})
 	.strict();
@@ -106,45 +125,55 @@ namespace NoteCollectionInputSchema {
 }
 
 const readExcerptFn = (content: string) => {
-	const normalized = content.replaceAll(/\s+/g, " ").trim();
+	const normalized = content.replaceAll(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
 	const characters = [
 		...normalized,
 	];
 	return characters.length <= 240 ? normalized : `${characters.slice(0, 240).join("")}…`;
 };
 
+const readNoteProjectHeaderFn = (project: ProjectPayloadSchema.Type) =>
+	`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`;
+
 const readNoteLinksFn = (note: NoteSchema.Type, project: ProjectPayloadSchema.Type) => [
 	...note.itemUids.map((uid) => {
 		const item = project.config.itemById.get(uid);
-		return `Item: ${item?.title ?? "Missing item"} [${uid}]`;
+		return `Item: ${readSingleLineValueFn(item?.title ?? "Missing item")} [${readSingleLineValueFn(uid)}]`;
 	}),
 	...note.resourceUids.map((uid) => {
 		const resource = project.resources.find((candidate) => candidate.uid === uid);
+		const id = readSingleLineValueFn(uid);
 		return resource === undefined
-			? `Resource: Missing resource [${uid}]`
-			: `Resource: ${resource.title ?? resource.type} [${uid}] (${resource.type})`;
+			? `Resource: Missing resource [${id}]`
+			: `Resource: ${readSingleLineValueFn(resource.title ?? resource.type)} [${id}] (${resource.type})`;
 	}),
 ];
 
-const readNoteDetailTextFn = (note: NoteSchema.Type, project: ProjectPayloadSchema.Type) =>
+const readNoteDetailTextFn = (
+	note: NoteSchema.Type,
+	project: ProjectPayloadSchema.Type,
+	token: string,
+) =>
 	[
-		`Note ID: ${note.noteId}`,
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
-		`Revision: ${project.revision}`,
+		`Note ID: ${readSingleLineValueFn(note.noteId)}`,
+		readNoteProjectHeaderFn(project),
+		`Token: ${token}`,
 		`Created: ${new Date(note.createdAtMs).toISOString()}`,
 		`Updated: ${new Date(note.updatedAtMs).toISOString()}`,
-		`Updated at ms: ${note.updatedAtMs}`,
 		...readNoteLinksFn(note, project),
 		"",
 		"Content:",
 		note.content,
 	].join("\n");
 
-const readNoteCollectionTextFn = (
+const readNoteCollectionResultFn = (
 	notes: ReadonlyArray<NoteSchema.Type>,
 	input: NoteCollectionInputSchema.Type,
 	project: ProjectPayloadSchema.Type,
+	token: string,
 ) => {
+	const stale = readStaleCollectionPageResultFn("note_collection", input, token);
+	if (stale !== undefined) return stale;
 	const query = input.query?.trim() ?? "";
 	const linkedNotes = notes.filter(
 		(note) =>
@@ -164,45 +193,57 @@ const readNoteCollectionTextFn = (
 				})(query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const hasPreviousPage = input.page > 1;
-	const hasNextPage = input.page * input.limit < matches.length;
-	return [
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
-		`Revision: ${project.revision}`,
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"note_collection",
+		input,
+		token,
+		totalPages,
+	);
+	const rows = pageNotes.map((note) => ({
+		note,
+		read: {
+			name: "note_detail",
+			arguments: {
+				token,
+				noteId: note.noteId,
+				format: "text",
+			},
+		},
+	}));
+	const text = [
+		readNoteProjectHeaderFn(project),
+		`Token: ${token}`,
 		`Project notes: ${notes.length}`,
 		`Matched notes: ${matches.length}`,
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
-		...(hasPreviousPage
-			? [
-					`Previous page: ${input.page - 1}`,
-				]
-			: []),
-		...(hasNextPage
-			? [
-					`Next page: ${input.page + 1}`,
-				]
-			: []),
+		...pageLines,
 		"",
-		...pageNotes.map((note) =>
+		...rows.map(({ note, read }) =>
 			[
 				`- ${readExcerptFn(note.content)}`,
-				`  Note ID: ${note.noteId}`,
-				`  Updated: ${new Date(note.updatedAtMs).toISOString()}; updatedAtMs: ${note.updatedAtMs}`,
+				`  Note ID: ${readSingleLineValueFn(note.noteId)}`,
+				`  Read: ${formatMcpToolCallFn(read)}`,
+				`  Updated: ${new Date(note.updatedAtMs).toISOString()}`,
 				...readNoteLinksFn(note, project).map((link) => `  ${link}`),
 			].join("\n"),
 		),
 	].join("\n");
+	return readCollectionPageResultFn(
+		text,
+		navigation,
+		rows.map(({ read }) => read),
+	);
 };
 
 const readNoteFx = Effect.fn("readMcpNoteFx")(function* (
-	repository: ProjectRepository.Service,
-	projectId: string,
+	notes: ReadonlyArray<NoteSchema.Type>,
 	noteId: string,
 ) {
-	const notes = yield* repository.listNotesFx(projectId);
 	const note = notes.find((candidate) => candidate.noteId === noteId);
 	if (note === undefined)
-		return yield* Effect.fail(new Error(`Note ${noteId} does not exist in the open project.`));
+		return yield* Effect.fail(
+			new Error(`Note ${readSingleLineValueFn(noteId)} does not exist in the open project.`),
+		);
 	return note;
 });
 
@@ -214,50 +255,31 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 		`Updated at ms: ${note.updatedAtMs}`,
 	].join("\n");
 
-export namespace registerNoteToolsFx {
-	export interface Props {
-		readonly notifyProjectChangedFn: (projectId: string) => void;
-		readonly readProjectFx: () => Effect.Effect<
-			ProjectPayloadSchema.Type,
-			unknown,
-			ProjectRepository
-		>;
-		readonly repository: ProjectRepository.Service;
-		readonly runToolFn: (
-			effect: Effect.Effect<string, unknown, ProjectRepository>,
-		) => Promise<CallToolResult>;
-		readonly server: McpServer;
-	}
-}
-
 /** Registers project-scoped note discovery and freshness-guarded mutation tools. */
 // Schema preparation must not split the previously synchronous registration segment.
 export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
-	readProjectFx,
-	repository,
+	readNotesFx,
+	writeProjectFx,
 	runToolFn,
 	server,
-}: registerNoteToolsFx.Props) {
+}: Pick<
+	StudioMcpConfigTools,
+	"notifyProjectChangedFn" | "readNotesFx" | "writeProjectFx" | "runToolFn" | "server"
+>) {
 	server.registerTool(
 		"note_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"List Notes newest first, or search complete content by fuzzy relevance, with previews, IDs and timestamps. Link filters intersect with search before pagination. Full text: note_detail.",
+				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.previous/continue to keep the same filters and limit. Use structuredContent.reads to open each full Note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						repository
-							.listNotesFx(project.projectId)
-							.pipe(
-								Effect.map((notes) =>
-									readNoteCollectionTextFn(notes, input, project),
-								),
-							),
+				readNotesFx().pipe(
+					Effect.map(({ notes, project, token }) =>
+						readNoteCollectionResultFn(notes, input, project, token),
 					),
 				),
 			),
@@ -267,16 +289,34 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read complete Markdown, links and timestamps as text. Copy Updated at ms into expectedUpdatedAtMs for Note mutations.",
+				"Read complete Markdown, links, timestamps and the project token. Text is the default. Use format: json for {token,note} with exact itemUids and resourceUids for edit_note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteDetailInputSchema),
 		},
-		async ({ noteId }) =>
+		async ({ noteId, format, token: expectedToken }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						readNoteFx(repository, project.projectId, noteId).pipe(
-							Effect.map((note) => readNoteDetailTextFn(note, project)),
-						),
+				readNotesFx().pipe(
+					Effect.flatMap(
+						({
+							notes,
+							project,
+							token,
+						}): Effect.Effect<string | CallToolResult, Error> => {
+							const stale = readStaleProjectReadResultFn(expectedToken, token, {
+								name: "note_collection",
+								arguments: {},
+							});
+							if (stale !== undefined) return Effect.succeed(stale);
+							return readNoteFx(notes, noteId).pipe(
+								Effect.map((note) =>
+									format === "json"
+										? JSON.stringify({
+												token,
+												note,
+											})
+										: readNoteDetailTextFn(note, project, token),
+								),
+							);
+						},
 					),
 				),
 			),
@@ -284,32 +324,34 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"create_note",
 		{
-			annotations: StudioToolAnnotations.create,
+			annotations: StudioToolAnnotations.guardedCreate,
 			description:
-				"Create a Markdown Note with Item/resource links. Notes stay outside Games.",
+				"Create a Markdown Note with Item/resource links at the current project token. Notes stay outside Games. Success returns structuredContent.noteId and structuredContent.token.",
 			inputSchema: yield* createCatalogInputSchemaFx(CreateNoteInputSchema),
 		},
-		async ({ content, itemUids, resourceUids }) =>
+		async ({ token, content, itemUids, resourceUids }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						repository
-							.createNoteFx({
-								projectId: project.projectId,
-								content,
-								itemUids,
-								resourceUids,
-							})
-							.pipe(
-								Effect.tap(() =>
-									notifyProjectChangedFx(
-										notifyProjectChangedFn,
-										project.projectId,
-									),
-								),
-							),
-					),
-					Effect.map((note) => describeNoteMutationFn("created", note)),
+				writeProjectFx(token, (project, repository) =>
+					Effect.gen(function* () {
+						const note = yield* repository.createNoteFx({
+							projectId: project.projectId,
+							content,
+							itemUids,
+							resourceUids,
+						});
+						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text: describeNoteMutationFn("created", note),
+								},
+							],
+							structuredContent: {
+								noteId: note.noteId,
+							},
+						};
+					}),
 				),
 			),
 	);
@@ -318,32 +360,26 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Replace content and both complete link lists; omitted previous UIDs unlink. Requires expectedUpdatedAtMs from note_detail or note_collection.",
+				"Replace content and both complete link lists; omitted previous UIDs unlink. Copy the token from note_detail or note_collection. Success returns the next token in structuredContent.token.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditNoteInputSchema),
 		},
-		async ({ content, expectedUpdatedAtMs, itemUids, resourceUids, noteId }) =>
+		async ({ token, content, itemUids, resourceUids, noteId }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						repository
-							.updateNoteFx({
-								projectId: project.projectId,
-								content,
-								itemUids,
-								resourceUids,
-								expectedUpdatedAtMs,
-								noteId,
-							})
-							.pipe(
-								Effect.tap(() =>
-									notifyProjectChangedFx(
-										notifyProjectChangedFn,
-										project.projectId,
-									),
-								),
-							),
-					),
-					Effect.map((note) => describeNoteMutationFn("updated", note)),
+				writeProjectFx(token, (project, repository) =>
+					Effect.gen(function* () {
+						const notes = yield* repository.listNotesFx(project.projectId);
+						const current = yield* readNoteFx(notes, noteId);
+						const note = yield* repository.updateNoteFx({
+							projectId: project.projectId,
+							content,
+							itemUids,
+							resourceUids,
+							expectedUpdatedAtMs: current.updatedAtMs,
+							noteId,
+						});
+						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
+						return describeNoteMutationFn("updated", note);
+					}),
 				),
 			),
 	);
@@ -352,29 +388,23 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete one Note using expectedUpdatedAtMs from note_detail or note_collection; stale timestamps reject.",
+				"Delete one Note using the token from note_detail or note_collection. Success returns the next token in structuredContent.token.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteNoteInputSchema),
 		},
-		async ({ expectedUpdatedAtMs, noteId }) =>
+		async ({ token, noteId }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						repository
-							.deleteNoteFx({
-								projectId: project.projectId,
-								expectedUpdatedAtMs,
-								noteId,
-							})
-							.pipe(
-								Effect.tap(() =>
-									notifyProjectChangedFx(
-										notifyProjectChangedFn,
-										project.projectId,
-									),
-								),
-								Effect.as(`Note deleted\nID: ${noteId}`),
-							),
-					),
+				writeProjectFx(token, (project, repository) =>
+					Effect.gen(function* () {
+						const notes = yield* repository.listNotesFx(project.projectId);
+						const current = yield* readNoteFx(notes, noteId);
+						yield* repository.deleteNoteFx({
+							projectId: project.projectId,
+							expectedUpdatedAtMs: current.updatedAtMs,
+							noteId,
+						});
+						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
+						return `Note deleted\nID: ${noteId}`;
+					}),
 				),
 			),
 	);

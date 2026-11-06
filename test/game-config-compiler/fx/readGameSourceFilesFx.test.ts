@@ -19,7 +19,7 @@ describe("readGameSourceFilesFx", () => {
 				...studioTestPayload.config,
 				meta: {
 					...studioTestPayload.config.meta,
-					board: {
+					defaultSpaceSize: {
 						width: 64,
 						height: 64,
 					},
@@ -27,7 +27,7 @@ describe("readGameSourceFilesFx", () => {
 				spaces: [
 					{
 						conditions: [],
-						lines: [],
+
 						atmosphereUid: "atmosphere:default",
 						mask: [],
 						uid: "initial",
@@ -43,7 +43,9 @@ describe("readGameSourceFilesFx", () => {
 				input,
 			});
 			expect(accepted.diagnostics).toEqual([]);
-			expect(accepted.project?.config.meta.board).toEqual(maximum.meta.board);
+			expect(accepted.project?.config.meta.defaultSpaceSize).toEqual(
+				maximum.meta.defaultSpaceSize,
+			);
 			expect(accepted.project?.config.spaces).toEqual(maximum.spaces);
 			const source = yield* fileSystem.readFileString(projectPath);
 			for (const dimension of [
@@ -57,7 +59,7 @@ describe("readGameSourceFilesFx", () => {
 					const snapshot = JSON.parse(source);
 					const board =
 						target === "fallback"
-							? snapshot.config.meta.board
+							? snapshot.config.meta.defaultSpaceSize
 							: snapshot.config.spaces[0];
 					board.width = dimension;
 					board.height = dimension;
@@ -74,7 +76,7 @@ describe("readGameSourceFilesFx", () => {
 							path: [
 								"config",
 								target === "fallback" ? "meta" : "spaces",
-								target === "fallback" ? "board" : 0,
+								target === "fallback" ? "defaultSpaceSize" : 0,
 								"width",
 							],
 						}),

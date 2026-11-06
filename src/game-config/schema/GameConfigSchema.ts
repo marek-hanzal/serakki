@@ -30,13 +30,17 @@ export const GameConfigSchema = z
 			.optional()
 			.describe("The optional JSON Schema reference used by configuration authoring tools."),
 		/**
-		 * Core metadata and player-available layouts for this game.
+		 * Game metadata and the authoring size used when creating a Space definition.
 		 */
-		meta: MetaSchema.describe("Core metadata and player-available layouts for this game."),
+		meta: MetaSchema.describe(
+			"Game metadata and the authoring size used when creating a Space definition.",
+		),
 		/**
-		 * Explicit non-item resource roles used by the game shell.
+		 * Named media assignments used by the game shell.
 		 */
-		resources: RolesSchema.describe("Explicit non-item resource roles used by the game shell."),
+		resources: RolesSchema.describe(
+			"Resource roles for the hero image, preview icon and avatars. Resource inventories live in project.json.resources and pack.json.resources.",
+		),
 		cursors: z
 			.partialRecord(CursorSlotEnumSchema, CursorSchema)
 			.describe("Cursor overrides. Unassigned slots use the application's built-in artwork."),
@@ -46,7 +50,9 @@ export const GameConfigSchema = z
 				(materials) => new Set(materials.map(({ uid }) => uid)).size === materials.length,
 				"Material UIDs must be unique.",
 			)
-			.describe("Reusable Materials selected by Item artwork compositions.")
+			.describe(
+				"Reusable visual Materials that reference Artwork maps and define the appearance of Items and Board backgrounds.",
+			)
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-material-uids",
@@ -76,7 +82,7 @@ export const GameConfigSchema = z
 		 */
 		sfx: SfxSchema.optional().describe("Optional SFX event assignments for this game."),
 		/**
-		 * Reusable authored boards, packaged for future application by gameplay.
+		 * Reusable Space definitions provide the geometry and initial contents of their Boards.
 		 */
 		spaces: z
 			.array(SpaceSchema)
@@ -93,7 +99,9 @@ export const GameConfigSchema = z
 				],
 			}),
 		translations: PackTranslationsSchema.optional(),
-		start: StartSchema.describe("The initial Board contents created for a new game."),
+		start: StartSchema.describe(
+			"Initial game time, the home Space shown first, and the global Spaces initialized at game start. The initial Board contents come from each Space definition’s board field.",
+		),
 		/**
 		 * Canonical game items keyed by their unique identifier.
 		 */

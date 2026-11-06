@@ -1,13 +1,23 @@
 import { Effect } from "effect";
 import { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
 import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
+import { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkSchema";
+import { z } from "zod";
+import { isMatching, match, P } from "ts-pattern";
+
+const requestSchema = z.union([
+	StudioCliImportSchema,
+	StudioCliReplaceArtworkSchema,
+]);
+
 /** Only the launch-local discovery token admits the CLI's native file paths. */
 export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(function* (
 	request: Request,
 ) {
 	const admission = yield* readLocalServerAdmissionFx;
 	if (
-		admission?.importFn === undefined ||
+		admission === undefined ||
+		(admission.importFn === undefined && admission.replaceArtworkFn === undefined) ||
 		request.headers.has("origin") ||
 		request.headers.get("authorization") !== `Bearer ${admission.token}`
 	)
@@ -34,17 +44,64 @@ export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(func
 		chunks.push(chunk.value);
 	}
 	const decoded = yield* Effect.try(() =>
-		StudioCliImportSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
+		requestSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
 	).pipe(Effect.result);
-	if (decoded._tag === "Failure" || !decoded.success.success)
+	if (
+		!isMatching(
+			{
+				_tag: "Success",
+				success: {
+					success: true,
+				},
+			},
+			decoded,
+		)
+	)
 		return new Response("Invalid import request.", {
 			status: 400,
 		});
-	const input = decoded.success;
-	const result = yield* Effect.tryPromise(() =>
-		admission.importFn === undefined
-			? Promise.reject(new Error("CLI import capability retired."))
-			: admission.importFn(input.data),
-	);
-	return Response.json(result);
+	return yield* match(decoded.success.data)
+		.with(
+			{
+				operation: "replace-artwork",
+			},
+			(input) =>
+				Effect.gen(function* () {
+					const replaceArtworkFn = admission.replaceArtworkFn;
+					if (replaceArtworkFn === undefined)
+						return new Response(null, {
+							status: 404,
+						});
+					const result = yield* Effect.tryPromise(() => replaceArtworkFn(input));
+					return match(result)
+						.with(
+							{
+								_tag: "Failure",
+								failure: P.select(),
+							},
+							(failure) =>
+								new Response(failure.message, {
+									status: failure.reason === "snapshot-conflict" ? 409 : 400,
+								}),
+						)
+						.with(
+							{
+								_tag: "Success",
+								success: P.select(),
+							},
+							(success) => Response.json(success),
+						)
+						.exhaustive();
+				}),
+		)
+		.otherwise((input) =>
+			Effect.gen(function* () {
+				const importFn = admission.importFn;
+				if (importFn === undefined)
+					return new Response(null, {
+						status: 404,
+					});
+				return Response.json(yield* Effect.tryPromise(() => importFn(input)));
+			}),
+		);
 });

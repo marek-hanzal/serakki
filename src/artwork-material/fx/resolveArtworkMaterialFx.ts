@@ -1,11 +1,13 @@
+import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
+import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 
-/** Resolves every authored map through the exact session's resource capability. */
+/** Resolves the complete prepared Material through the exact session's resource capability. */
 export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
 	materialUid,
 	config,
@@ -25,16 +27,36 @@ export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
 				materialUid,
 			}),
 		);
-	const sourceFn = (uid: string | undefined) =>
-		uid === undefined ? undefined : getResourceUrlFn(uid);
+	const textures = Object.fromEntries(
+		yield* Effect.forEach(
+			definition.baked === undefined ? [] : readMaterialTextureChannelsFn(definition),
+			(channel) =>
+				Effect.try(() =>
+					getResourceUrlFn(readMaterialBakeResourceUidFn(definition.uid, channel)),
+				).pipe(
+					Effect.catch(() => Effect.succeed(undefined)),
+					Effect.map((url) => [
+						channel,
+						url,
+					]),
+				),
+		),
+	);
 	return {
 		definition,
+		...textures,
 		albedo: getResourceUrlFn(definition.artworkUid),
-		normal: sourceFn(definition.normal?.artworkUid),
-		roughness: sourceFn(definition.roughness?.artworkUid),
-		metallic: sourceFn(definition.metallic?.artworkUid),
-		specular: sourceFn(definition.specular?.artworkUid),
-		emissive: sourceFn(definition.emissive?.artworkUid),
-		glow: sourceFn(definition.glow?.artworkUid),
+		normal:
+			definition.normal === undefined
+				? undefined
+				: getResourceUrlFn(definition.normal.artworkUid),
+		emissive:
+			definition.emissive?.artworkUid === undefined
+				? undefined
+				: getResourceUrlFn(definition.emissive.artworkUid),
+		glow:
+			definition.glow === undefined
+				? undefined
+				: getResourceUrlFn(definition.glow.artworkUid),
 	};
 });

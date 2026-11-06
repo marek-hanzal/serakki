@@ -1,9 +1,12 @@
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { z } from "zod";
 
+import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const ArtworkAtlasInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		artworks: z
 			.array(
 				z
@@ -19,7 +22,7 @@ export const ArtworkAtlasInputSchema = z
 					.strict(),
 			)
 			.min(1)
-			.max(9)
+			.max(ArtworkAtlasMaxCells)
 			.describe("One to nine Artwork cells in row-major order, at most three columns."),
 	})
 	.strict()

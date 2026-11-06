@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -10,11 +10,11 @@ import { beforeEach, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
-import { Container, Graphics, RenderLayer } from "pixi.js";
+import { BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from "three/webgpu";
 
 import { Effect } from "effect";
 
@@ -38,8 +38,8 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 const projectionState = vi.hoisted(
@@ -86,7 +86,7 @@ vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 		}) =>
 			EffectModule.sync(() => {
 				const visual = createDragActor(item).currentVisual;
-				visual.container.label = `TestVisual:${item.itemUid}`;
+				visual.container.name = `TestVisual:${item.itemUid}`;
 				visual.size = size;
 				visual.textureGeneration = 1;
 				visual.textureState = "loading";
@@ -104,7 +104,7 @@ vi.mock("~/tile-rendering/fx/updateTileActorFx", async () => {
 			item,
 			size,
 		}: {
-			readonly actor: PixiTileActor;
+			readonly actor: TileActor;
 			readonly item: TileActorItem;
 			readonly size: number;
 		}) =>
@@ -152,7 +152,7 @@ export const createRuntimeItem = (
 	item: ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid: item.itemUid,
 		progress: "default",
 		title: item.itemUid,
@@ -170,55 +170,26 @@ export const createVisual = (
 	textureState: ActorVisual["textureState"] = "ready",
 ) => {
 	const visual = createDragActor(item).currentVisual;
-	visual.container.label = `CurrentVisual:${item.itemUid}`;
+	visual.container.name = `CurrentVisual:${item.itemUid}`;
 	visual.textureGeneration = 1;
 	visual.textureState = textureState;
 	return visual;
 };
 
 const visibleItems = new Map<string, TileActorItem>();
-export const createActor = (item: TileActorItem): PixiTileActor => {
+export const createActor = (item: TileActorItem): TileActor => {
 	visibleItems.set(item.id, item);
-	const container = new Container({
-		eventMode: "static",
-	});
-	container.alpha = 1;
-	container.position.set(40, 60);
-	const lifecycleLayer = new Container();
-	const hoverLayer = new Container();
-	const visualLayer = new Container();
-	const progressBar = new Graphics();
-	const currentVisual = createVisual(item);
-	visualLayer.addChild(currentVisual.container);
-	hoverLayer.addChild(visualLayer);
-	lifecycleLayer.addChild(hoverLayer);
-	container.addChild(lifecycleLayer);
-	return {
-		instanceId: `test:${item.id}`,
-		container,
-		lifecycleLayer,
-		hoverLayer,
-		visualLayer,
-		progressBar,
-		visuals: new Set([
-			currentVisual,
-		]),
-		currentVisual,
-		pendingVisual: null,
-		item,
-		size: 80,
-		visualTransitionGeneration: 0,
-		dragging: false,
-		dragOcclusion: 0,
-		dragOffsetX: 0,
-		dragOffsetY: 0,
-		onPointerDownFn: null,
-		onPointerEnterFn: null,
-		onPointerLeaveFn: null,
-	} satisfies PixiTileActor;
+	const actor = createDragActor(item);
+	actor.container.position.set(40, 60, 0);
+	actor.currentVisual = createVisual(item);
+	actor.visuals.clear();
+	actor.visuals.add(actor.currentVisual);
+	actor.visualLayer.clear();
+	actor.visualLayer.add(actor.currentVisual.container);
+	return actor;
 };
 
-export const createActorStore = (actor: PixiTileActor) => {
+export const createActorStore = (actor: TileActor) => {
 	const actors = new Map([
 		[
 			actor.item.id,
@@ -231,7 +202,7 @@ export const createActorStore = (actor: PixiTileActor) => {
 			actor.item,
 		],
 	]);
-	const exitingActors = new Set<PixiTileActor>();
+	const exitingActors = new Set<TileActor>();
 	return {
 		actors,
 		canonicalItems,
@@ -240,7 +211,7 @@ export const createActorStore = (actor: PixiTileActor) => {
 			exitingActors,
 			canonicalItems,
 			closeFx: Effect.void,
-			destroyExitingActorFx: (exitingActor: PixiTileActor) =>
+			destroyExitingActorFx: (exitingActor: TileActor) =>
 				Effect.gen(function* () {
 					exitingActors.delete(exitingActor);
 					yield* destroyTileActorFx(exitingActor);
@@ -261,12 +232,12 @@ export const createActorStore = (actor: PixiTileActor) => {
 					const released = actors.get(actorId) ?? null;
 					actors.delete(actorId);
 					if (released !== null) {
-						released.container.eventMode = "none";
+						released.interactive = false;
 						exitingActors.add(released);
 					}
 					return released;
 				}),
-			setActorFx: (nextActor: PixiTileActor) =>
+			setActorFx: (nextActor: TileActor) =>
 				Effect.sync(() => {
 					exitingActors.delete(nextActor);
 					actors.set(nextActor.item.id, nextActor);
@@ -277,15 +248,15 @@ export const createActorStore = (actor: PixiTileActor) => {
 
 export const createAnimator = () => {
 	const animations: ActorAnimator.Animation[] = [];
-	const activeChannels = new WeakMap<PixiTileActor, Map<ActorAnimator.Channel, symbol>>();
-	const canceledActors: PixiTileActor[] = [];
+	const activeChannels = new WeakMap<TileActor, Map<ActorAnimator.Channel, symbol>>();
+	const canceledActors: TileActor[] = [];
 	const canceledChannels: Array<{
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly channel: ActorAnimator.Channel;
 	}> = [];
 	const canceledOwners: string[] = [];
 	const writes: ActorAnimator.Write[] = [];
-	const clearChannel = (actor: PixiTileActor, channel: ActorAnimator.Channel, token?: symbol) => {
+	const clearChannel = (actor: TileActor, channel: ActorAnimator.Channel, token?: symbol) => {
 		const channels = activeChannels.get(actor);
 		if (channels === undefined) return;
 		if (token !== undefined && channels.get(channel) !== token) return;
@@ -346,12 +317,12 @@ export const createAnimator = () => {
 					// biome-ignore lint/plugin/no-switch: The fixture applies distinct imperative Pixi writes for each animation channel.
 					switch (write.channel) {
 						case "pose":
-							write.actor.container.position.set(write.x, write.y);
+							write.actor.container.position.set(write.x, write.y, 0);
 							if (write.scale !== undefined)
-								write.actor.container.scale.set(write.scale);
+								write.actor.container.scale.setScalar(write.scale);
 							break;
 						case "lifecycle-opacity":
-							write.actor.container.alpha = write.alpha;
+							write.actor.opacity = write.alpha;
 							break;
 					}
 				}),
@@ -360,11 +331,11 @@ export const createAnimator = () => {
 };
 
 export const createDrag = () => {
-	const detached: PixiTileActor[] = [];
-	const hoverClears: PixiTileActor[] = [];
+	const detached: TileActor[] = [];
+	const hoverClears: TileActor[] = [];
 	const requestRefresh = vi.fn();
 	const refreshHover = vi.fn();
-	const settledOriginGhosts: PixiTileActor[] = [];
+	const settledOriginGhosts: TileActor[] = [];
 	return {
 		detached,
 		hoverClears,
@@ -373,15 +344,15 @@ export const createDrag = () => {
 		settledOriginGhosts,
 		drag: {
 			refreshAssistanceFx: Effect.void,
-			prepareActorAssistanceFx: (_actor: PixiTileActor) => Effect.void,
+			prepareActorAssistanceFx: (_actor: TileActor) => Effect.void,
 			attachActorFx: () => Effect.void,
 			cancelInteractionFx: Effect.void,
-			clearHoverFx: (actor: PixiTileActor) =>
+			clearHoverFx: (actor: TileActor) =>
 				Effect.sync(() => {
 					hoverClears.push(actor);
 				}),
 			closeFx: Effect.void,
-			detachActorFx: (actor: PixiTileActor) =>
+			detachActorFx: (actor: TileActor) =>
 				Effect.sync(() => {
 					detached.push(actor);
 					actor.dragging = false;
@@ -390,7 +361,7 @@ export const createDrag = () => {
 			refreshHoverFx: Effect.sync(refreshHover),
 			refreshHoverAtFx: () => Effect.void,
 			refreshPointerFx: () => Effect.void,
-			settleOriginGhostFx: (actor: PixiTileActor) =>
+			settleOriginGhostFx: (actor: TileActor) =>
 				Effect.sync(() => {
 					settledOriginGhosts.push(actor);
 				}),
@@ -405,12 +376,12 @@ const createPresentation = (animator: ActorAnimator) => {
 	const crossfades: Parameters<PresentationRuntime["crossfadeFx"]>[0][] = [];
 	const arrivals: Parameters<PresentationRuntime["arriveFromFx"]>[0][] = [];
 	const travels: Parameters<PresentationRuntime["travelFx"]>[0][] = [];
-	const traveling = new Set<PixiTileActor>();
-	const activeArrivals = new Set<PixiTileActor>();
-	const cancelActorFx = (actor: PixiTileActor) =>
+	const traveling = new Set<TileActor>();
+	const activeArrivals = new Set<TileActor>();
+	const cancelActorFx = (actor: TileActor) =>
 		Effect.gen(function* () {
 			if (traveling.delete(actor)) yield* animator.cancelChannelFx(actor, "pose");
-			if (activeArrivals.delete(actor)) actor.container.eventMode = "static";
+			if (activeArrivals.delete(actor)) actor.interactive = true;
 		});
 	return {
 		appears,
@@ -422,7 +393,7 @@ const createPresentation = (animator: ActorAnimator) => {
 			arriveFromFx: (props) =>
 				Effect.sync(() => {
 					activeArrivals.add(props.actor);
-					props.actor.container.eventMode = "none";
+					props.actor.interactive = false;
 					arrivals.push({
 						...props,
 						onCompleteFn: () => {
@@ -430,7 +401,7 @@ const createPresentation = (animator: ActorAnimator) => {
 							props.onCompleteFn?.();
 						},
 					});
-					props.actor.container.position.set(props.origin.x, props.origin.y);
+					props.actor.container.position.set(props.origin.x, props.origin.y, 0);
 				}),
 			appearFx: (props) =>
 				Effect.sync(() => {
@@ -482,7 +453,7 @@ export const createReconcilerHarness = ({
 	},
 	readPose = true,
 }: {
-	readonly actor: PixiTileActor;
+	readonly actor: TileActor;
 	readonly pose?: {
 		readonly size: number;
 		readonly x: number;
@@ -495,11 +466,14 @@ export const createReconcilerHarness = ({
 	const dragHarness = createDrag();
 	const presentationHarness = createPresentation(animatorHarness.animator);
 	const invalidate = vi.fn();
-	const layer = new Container();
-	const transientActorLayer = new Container();
+	const layer = new Group();
+	const transientActorLayer = new Group();
+	const stage = new Group();
+	stage.scale.y = -1;
+	stage.add(layer, transientActorLayer);
 	const surface = {
-		lightingContainer: new Container(),
-		bloomContainer: new Container(),
+		readHitActorFx: () => Effect.succeed(null),
+		ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 		readGeometryFn: () => ({
 			width: 3,
 			height: 3,
@@ -515,9 +489,6 @@ export const createReconcilerHarness = ({
 			x: 0,
 			y: 0,
 		}),
-		foregroundLayer: new RenderLayer(),
-		glowLayer: new RenderLayer(),
-		occlusionLayer: new RenderLayer(),
 
 		closeFx: Effect.void,
 		readBoardPoseFx: (_location: TileActorItem["location"]) =>
@@ -540,6 +511,7 @@ export const createReconcilerHarness = ({
 			),
 		readTargetFactsFx: () => Effect.die("Unexpected drop target read."),
 		renderDropFeedbackFx: () => Effect.void,
+		renderHoverFeedbackFx: () => Effect.void,
 		redrawFx: Effect.void,
 		setPaletteFx: () => Effect.void,
 		setBoardFx: () => Effect.void,
@@ -554,28 +526,25 @@ export const createReconcilerHarness = ({
 	const game = {} as GameEngine;
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
+			dropPresentation,
 			application: {
-				app: {
-					canvas,
-					screen: {
-						width: 1280,
-						height: 720,
-					},
+				canvas,
+				screen: {
+					width: 1280,
+					height: 720,
 				},
-				stage: {
-					scale: {
-						x: 1,
-					},
-				},
+				projectFn: (point: { readonly x: number; readonly y: number }) => point,
+				stage,
 				frames: {
 					invalidateFx: Effect.sync(invalidate),
+					prepareFx: Effect.void,
 					flushFx: Effect.void,
 				},
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The harness supplies canvas geometry, stage scale and frame invalidation; a live Pixi Application requires renderer initialization.
-			} as unknown as PixiApplicationOwner,
+			} as unknown as SceneApplication,
 			drag: dragHarness.drag,
 			game,
-			readPaletteFn: (): PixiScenePalette => ({
+			readPaletteFn: (): ScenePalette => ({
 				accent: 0,
 				danger: 0,
 				line: 0,
@@ -586,12 +555,6 @@ export const createReconcilerHarness = ({
 				acquireMaterialFn: () => ({
 					releaseFn: () => {},
 					textureFx: Effect.die("Unexpected material texture load."),
-					shadowTextureFx: Effect.die("Unexpected shadow load."),
-					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
-				}),
-				acquireFn: () => ({
-					releaseFn: () => {},
-					textureFx: Effect.die("Unexpected texture load."),
 					shadowTextureFx: Effect.die("Unexpected shadow load."),
 					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
 				}),

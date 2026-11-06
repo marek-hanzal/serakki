@@ -1,8 +1,9 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { match, P } from "ts-pattern";
@@ -16,8 +17,6 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
@@ -157,22 +156,38 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids }) => {
+			({ data, execution, selfItemUids, interactionAvailableConditionUid }) => {
 				const conditions = [
-					...LineConditionFields.map((field) => ({
-						field,
-						uid: data[field],
-					})),
+					...(execution?.available === undefined
+						? []
+						: [
+								{
+									field: "available",
+									uid: execution.available,
+								},
+							]),
+					...(interactionAvailableConditionUid === undefined
+						? []
+						: [
+								{
+									field: "interaction available",
+									uid: interactionAvailableConditionUid,
+								},
+							]),
 					...match(execution)
 						.with(
 							{
 								type: "production",
 							},
 							(production) =>
-								ProductionConditionFields.map((field) => ({
-									field,
-									uid: production[field],
-								})),
+								production.visible === undefined
+									? []
+									: [
+											{
+												field: "visible",
+												uid: production.visible,
+											},
+										],
 						)
 						.with(
 							{
@@ -215,7 +230,6 @@ const OperationSummary = ({
 									},
 									({ weight }) => `When Lifetime ends · Weight ${weight}`,
 								)
-								.with(P.nullish, () => "Unbound Line definition")
 								.with(
 									{
 										type: "interaction",
@@ -299,6 +313,23 @@ const OperationSummary = ({
 						{data.on === "receive" ? "Receive" : "Apply"}
 					</h4>
 					<SelectorDetail selector={data.selector} />
+					{data.available === undefined ? null : (
+						<p className="text-xs text-muted">
+							Available Condition:{" "}
+							<Node
+								id={
+									logicOwner === undefined
+										? data.available
+										: readGraphLogicIdFn({
+												kind: "condition",
+												...logicOwner,
+												uid: data.available,
+											})
+								}
+								result={result}
+							/>
+						</p>
+					)}
 					<p className="text-xs text-muted">
 						Dragged: {data.dragged?.length ?? 0} Lines · Target:{" "}
 						{data.receiver?.length ?? 0} Lines
@@ -341,6 +372,7 @@ const Relationship = ({
 	readonly result: GraphResult;
 }) => {
 	const outcome = edge.annotations.outcome;
+	const outcomeConditionUid = outcome?.available;
 	const project = useStudioProject();
 	const logicOwner = match(operation)
 		.with(
@@ -366,7 +398,7 @@ const Relationship = ({
 				const production = target?.production?.lines.find(
 					({ uid }) => uid === order.productionUid,
 				);
-				const line = target?.lines.find(({ uid }) => uid === production?.lineUid);
+				const line = production;
 				const reach = match(order.target)
 					.with(
 						{
@@ -378,7 +410,7 @@ const Relationship = ({
 						{
 							type: "query",
 						},
-						({ query }) => BoardDistancePresentation[query.distance].label,
+						({ distance }) => BoardDistancePresentation[distance].label,
 					)
 					.exhaustive();
 				return `${reach} · ${line?.title || "Production"} · ${order.productionUid}`;
@@ -417,17 +449,8 @@ const Relationship = ({
 			<div className="ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
 				<span>{GraphEdgeKindLabels[edge.kind]}</span>
 				{orderDetail === undefined ? null : <span>{orderDetail}</span>}
-				{edge.annotations.rollIndex === undefined ? null : (
-					<span>
-						{match(edge.annotations)
-							.with(
-								{
-									rollType: "chance",
-								},
-								({ chance }) => `${(chance ?? 0) * 100}% chance`,
-							)
-							.otherwise(() => "Guaranteed")}
-					</span>
+				{edge.annotations.chance === undefined ? null : (
+					<span>{edge.annotations.chance * 100}% chance</span>
 				)}
 				{itemOutcome === undefined ? null : (
 					<span>
@@ -435,9 +458,13 @@ const Relationship = ({
 						{itemOutcome.destination === undefined
 							? ""
 							: ` · ${readSpaceDestinationLabelFn(itemOutcome.destination)}`}
-						{itemOutcome.position === undefined
-							? ""
-							: ` · Origin (${itemOutcome.position.x}, ${itemOutcome.position.y})`}
+						{itemOutcome.target?.type === "position"
+							? ` · ${readDropTargetLabelFn({
+									target: itemOutcome.target,
+									items: project.config.itemById,
+									spaces: project.config.spaces,
+								})}`
+							: ""}
 					</span>
 				)}
 				{edge.annotations.position === undefined ? null : (
@@ -455,24 +482,21 @@ const Relationship = ({
 					}
 				/>
 			</div>
-			{outcome === undefined ? null : (
+			{outcomeConditionUid === undefined ? null : (
 				<div className="ml-7 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-					{OutcomeConditionFields.map((field) => (
-						<span key={field}>
-							{field[0]?.toUpperCase()}
-							{field.slice(1)}:{" "}
-							{logicOwner === undefined ? null : (
-								<Node
-									id={readGraphLogicIdFn({
-										kind: "condition",
-										...logicOwner,
-										uid: outcome[field],
-									})}
-									result={result}
-								/>
-							)}
-						</span>
-					))}
+					<span>
+						Available:{" "}
+						{logicOwner === undefined ? null : (
+							<Node
+								id={readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: outcomeConditionUid,
+								})}
+								result={result}
+							/>
+						)}
+					</span>
 				</div>
 			)}
 		</div>
@@ -502,7 +526,7 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const set = setIndex === undefined ? undefined : table?.[setIndex];
+					const setConditionUid = readOutcomeSetsFn(table)[setIndex ?? 0]?.available;
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
 					return (
 						<div
@@ -522,22 +546,19 @@ const OperationResults = ({
 									<span>Weight {setEdges[0].annotations.setWeight}</span>
 								</div>
 							)}
-							{set === undefined || logicOwner === undefined ? null : (
+							{setConditionUid === undefined || logicOwner === undefined ? null : (
 								<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-									{OutcomeConditionFields.map((field) => (
-										<span key={field}>
-											{field[0]?.toUpperCase()}
-											{field.slice(1)}:{" "}
-											<Node
-												id={readGraphLogicIdFn({
-													kind: "condition",
-													...logicOwner,
-													uid: set[field],
-												})}
-												result={result}
-											/>
-										</span>
-									))}
+									<span>
+										Available:{" "}
+										<Node
+											id={readGraphLogicIdFn({
+												kind: "condition",
+												...logicOwner,
+												uid: setConditionUid,
+											})}
+											result={result}
+										/>
+									</span>
 								</div>
 							)}
 							{Array.from(rolls, ([rollIndex, rollEdges]) => (

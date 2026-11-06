@@ -1,33 +1,32 @@
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export type TimeOutcomePath = "job" | "interval" | "lifetime" | "reaction";
 
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomePlanSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1 as const,
+						outcome,
+					},
+				],
+			},
+		],
+	});
 
 export const timeFn = (time: number): OutcomeSchema.Type => ({
 	type: "time",
 	time,
-	...constantOutcomeConditions,
 });
 
 /** One assignment competes with the fixed quantum and pinned gates; unrelated work stays live. */
@@ -60,21 +59,21 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			].map(({ uid, min, max }) => ({
 				uid,
 				title: uid,
-				ruleSets: [
-					{
-						uid,
-						title: uid,
-						not: false,
-						rules: [
-							{
-								type: "time",
-								min,
-								max,
-								not: false,
-							},
-						],
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid,
+					title: uid,
+					not: false,
+					children: [
+						{
+							type: "time",
+							min,
+							max,
+							not: false,
+						},
+					],
+				},
 			})),
 		],
 	};
@@ -82,22 +81,21 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 		uid: "set-time",
 		title: "Set world time",
 		input: [],
-		...constantLineConditions,
 		outcome: tableFn([
 			timeFn(0),
 			{
 				...timeFn(720),
-				enable: "window",
+				available: "window",
 			},
 			{
 				...timeFn(360),
-				enable: "midnight",
+				available: "midnight",
 			},
 		]),
 	};
 	const references = [
 		{
-			lineUid: clockLine.uid,
+			...clockLine,
 			weight: 1,
 		},
 	];
@@ -130,22 +128,19 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			forge: {
 				...base.items.forge,
 				...logic,
-				lines: [
-					clockLine,
-				],
 				production:
 					path === "job"
 						? {
 								maxQueueSize: 1,
+								defaultLineUid: "set-time",
 								lines: [
 									{
+										...clockLine,
 										uid: "set-time",
-										lineUid: clockLine.uid,
-										runtimeMs: 100,
-										default: true,
+										runtimeMs: {
+											base: 100,
+										},
 										ui: "default",
-										show: "condition:always",
-										hide: "condition:never",
 									},
 								],
 							}
@@ -154,14 +149,24 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					path === "interval"
 						? {
 								intervalMs: 200,
-								lines: references,
+								lines: [
+									{
+										...clockLine,
+										weight: 1,
+									},
+								],
 							}
 						: undefined,
 				lifetime:
 					path === "lifetime"
 						? {
 								durationMs: 200,
-								lines: references,
+								lines: [
+									{
+										...clockLine,
+										weight: 1,
+									},
+								],
 							}
 						: undefined,
 				reactions:
@@ -184,42 +189,26 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "seen",
 						title: "Seen",
 						initial: 0,
-						min: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "noon-bound",
-								title: "Noon bound",
-								conditionUid: "noon",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "max",
-									adjust: -5,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "noon-bound",
+									title: "Noon bound",
+									conditionUid: "noon",
+									modifier: {
+										type: "adjustment",
+										adjust: -5,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
-				lines: [
-					{
-						uid: "observe",
-						title: "Observe noon",
-						input: [],
-						...constantLineConditions,
-						outcome: tableFn([
-							{
-								type: "counter",
-								counterUid: "seen",
-								target: {
-									type: "self",
-								},
-								operation: "add",
-								amount: 1,
-								...constantOutcomeConditions,
-							},
-						]),
-					},
-				],
+
 				reactions: [
 					{
 						uid: "on-noon",
@@ -227,7 +216,19 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						conditionUid: "noon",
 						lines: [
 							{
-								lineUid: "observe",
+								uid: "observe",
+								title: "Observe noon",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "counter",
+										counterUid: "seen",
+										target: {
+											type: "self",
+										},
+										delta: 1,
+									},
+								]),
 								weight: 1,
 							},
 						],
@@ -236,25 +237,19 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 			tool: {
 				...base.items.tool,
-				lines: [
-					{
-						uid: "work",
-						title: "Work",
-						input: [],
-						...constantLineConditions,
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "work",
 					lines: [
 						{
 							uid: "work",
-							lineUid: "work",
-							runtimeMs: 10000,
-							default: true,
+							title: "Work",
+							input: [],
+							runtimeMs: {
+								base: 10000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

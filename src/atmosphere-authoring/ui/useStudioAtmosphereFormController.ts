@@ -1,9 +1,10 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
@@ -30,6 +31,117 @@ export namespace useStudioAtmosphereFormController {
 		readonly setLightingFn: (lighting: AtmosphereLightingSchema.Type) => void;
 	}
 }
+
+const omitUndefinedFieldsFn = <Value extends object>(
+	value: Value,
+	fields: ReadonlyArray<keyof Value>,
+) => {
+	let normalized = value;
+	for (const field of fields) {
+		if (!Object.hasOwn(value, field) || value[field] !== undefined) continue;
+		if (normalized === value)
+			normalized = {
+				...value,
+			};
+		delete normalized[field];
+	}
+	return normalized;
+};
+
+const normalizeAtmosphereFrameFn = <
+	Frame extends Pick<
+		AtmosphereLightingFrameSchema.Type,
+		"background" | "boardOcclusionColor" | "fog"
+	>,
+>(
+	frame: Frame,
+) => {
+	const normalized = omitUndefinedFieldsFn(frame, [
+		"background",
+		"boardOcclusionColor",
+		"fog",
+	]);
+	const background = normalized.background;
+	if (background === undefined) return normalized;
+	const nextBackground = omitUndefinedFieldsFn(background, [
+		"color",
+		"materialUid",
+	]);
+	return nextBackground === background
+		? normalized
+		: {
+				...normalized,
+				background: nextBackground,
+			};
+};
+
+const normalizeAtmosphereBodyFrameFn = (frame: AtmosphereLightingFrameSchema.Type) =>
+	omitUndefinedFieldsFn(normalizeAtmosphereFrameFn(frame), [
+		"body",
+	]);
+
+const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): AtmosphereSchema.Type => {
+	const lighting = match(
+		omitUndefinedFieldsFn(atmosphere.lighting, [
+			"backgroundPeriod",
+		]),
+	)
+		.with(
+			{
+				type: "off",
+			},
+			normalizeAtmosphereFrameFn,
+		)
+		.with(
+			{
+				type: "fixed",
+			},
+			(fixed) => {
+				const frame = normalizeAtmosphereBodyFrameFn(fixed.frame);
+				return frame === fixed.frame
+					? fixed
+					: {
+							...fixed,
+							frame,
+						};
+			},
+		)
+		.with(
+			{
+				type: "cycle",
+			},
+			(cycle) => {
+				let normalized = cycle;
+				for (const phase of [
+					"day",
+					"night",
+					"dawn",
+					"noon",
+					"dusk",
+					"midnight",
+				] as const) {
+					const frame = cycle[phase];
+					const nextFrame = match(phase)
+						.with("day", "night", () => normalizeAtmosphereBodyFrameFn(frame))
+						.otherwise(() => normalizeAtmosphereFrameFn(frame));
+					if (nextFrame === frame) continue;
+					if (normalized === cycle)
+						normalized = {
+							...cycle,
+						};
+					normalized[phase] = nextFrame;
+				}
+				return normalized;
+			},
+		)
+		.exhaustive();
+	return lighting === atmosphere.lighting
+		? atmosphere
+		: {
+				...atmosphere,
+				lighting,
+			};
+};
 
 /** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
 export const useStudioAtmosphereFormController = ({
@@ -142,6 +254,7 @@ export const useStudioAtmosphereFormController = ({
 		isNew: identity.isNew,
 		fallback: atmosphere ?? identity.seed,
 		schema: AtmosphereSchema,
+		normalizeDraftFn: normalizeAtmosphereDraftFn,
 		readDefinitionFn,
 		replaceConfigFn,
 		listLocation: locations.list,

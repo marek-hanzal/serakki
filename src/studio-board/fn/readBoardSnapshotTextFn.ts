@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -32,14 +33,15 @@ export const readBoardSnapshotTextFn = ({
 					spaceUid: uid,
 				}) === space,
 		)
-			? `Space instance ${space} has not been initialized.`
-			: `Space instance ${space} does not exist in this Board runtime.`;
+			? `Space instance ${readSingleLineValueFn(space)} has not been initialized.`
+			: `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`;
 	const size = readBoardGeometryFn({
 		config,
 		runtime,
 		space,
 	});
-	if (size === undefined) return `Space instance ${space} has no valid definition.`;
+	if (size === undefined)
+		return `Space instance ${readSingleLineValueFn(space)} has no valid definition.`;
 	const itemsById = new Map(
 		runtime.items.map((item) => [
 			item.id,
@@ -54,7 +56,7 @@ export const readBoardSnapshotTextFn = ({
 		const { x, y } = claim.location.position;
 		cells.set(`${x},${y}`, symbol);
 		legend.push(
-			`- ${symbol} = ${item?.item.title ?? "Unknown item"} [item definition:${item?.item.uid ?? "unknown"}; live instance:${claim.itemId}] at (x=${x}, y=${y})${claim.kind === "delivery-origin" ? "; delivery origin reserved, item is in transit" : "; item on Board"}`,
+			`- ${symbol} = ${readSingleLineValueFn(item?.item.title ?? "Unknown item")} [item definition:${readSingleLineValueFn(item?.item.uid ?? "unknown")}; live instance:${readSingleLineValueFn(claim.itemId)}] at (x=${x}, y=${y})${claim.kind === "delivery-origin" ? "; delivery origin reserved, item is in transit" : "; item on Board"}`,
 		);
 	});
 	const width = Math.max(
@@ -63,9 +65,9 @@ export const readBoardSnapshotTextFn = ({
 	);
 	const rowWidth = String(size.height - 1).length;
 	const lines = [
-		`Space: ${space} (active${space === runtime.currentSpace ? ", current" : ""})`,
+		`Space: ${readSingleLineValueFn(space)} (active${space === runtime.currentSpace ? ", current" : ""})`,
 		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied or reserved: ${claims.length}`,
-		`Space: ${runtime.spaceUidByInstance[space] ?? "none"}`,
+		`Space: ${readSingleLineValueFn(runtime.spaceUidByInstance[space] ?? "none")}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(
 			{

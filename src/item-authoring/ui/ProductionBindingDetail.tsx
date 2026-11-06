@@ -1,7 +1,7 @@
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
@@ -11,15 +11,15 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
 import { Fact } from "~/ui/ui/Fact";
 
-/** Presents binding settings separately from its reusable Line's requirements and results. */
+/** Presents Production settings and its owned recipe without a shared-definition lookup. */
 export const ProductionBindingDetail = ({
 	item,
 	production,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly production: ProductionSchema.Type;
+	readonly production: ProductionLineSchema.Type;
 }) => {
-	const line = item.lines.find(({ uid }) => uid === production.lineUid);
+	const line = production;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -35,53 +35,62 @@ export const ProductionBindingDetail = ({
 					)}
 					<LineEditLink
 						itemUid={item.uid}
-						lineUid={production.lineUid}
+						lineUid={line.uid}
 						productionUid={production.uid}
 						sectionId="production"
 					>
-						{line?.title ?? "Line not found."}
+						{line.title}
 						<ArrowUpRight className="size-4 shrink-0 text-muted" />
 					</LineEditLink>
-					<ProductionBadges production={production} />
+					<ProductionBadges
+						isDefault={item.production?.defaultLineUid === production.uid}
+					/>
 				</div>
 				<FactList>
 					<Fact
 						label="Duration"
-						value={formatDurationFn(production.runtimeMs)}
+						value={formatDurationFn(production.runtimeMs.base)}
 					/>
 					<Fact
 						label="Interface"
 						value={production.ui === "simple" ? "Simple" : "Default"}
 					/>
 					<Fact
-						label="Show"
+						label="Available"
 						value={
-							item.conditions.find(({ uid }) => uid === production.show)?.title ??
-							"Condition not found."
+							production.available === undefined
+								? "Always"
+								: (item.conditions.find(({ uid }) => uid === production.available)
+										?.title ?? "Condition not found.")
 						}
 					/>
 					<Fact
-						label="Hide"
+						label="Visible"
 						value={
-							item.conditions.find(({ uid }) => uid === production.hide)?.title ??
-							"Condition not found."
+							production.visible === undefined
+								? "Always"
+								: (item.conditions.find(({ uid }) => uid === production.visible)
+										?.title ?? "Condition not found.")
 						}
 					/>
 				</FactList>
-				{production.influences?.map((influence) => (
+				{production.runtimeMs.influences?.map((influence) => (
 					<InfluenceSummary
 						key={influence.uid}
 						item={item}
+						target="duration"
 						influence={influence}
 					/>
 				))}
 			</StudioRootCard>
-			{line === undefined ? null : (
-				<ProductionLineDetail
-					item={item}
-					line={line}
-				/>
-			)}
+			<ProductionLineDetail
+				item={item}
+				line={line}
+				target={{
+					sectionId: "production",
+					productionUid: production.uid,
+				}}
+			/>
 		</div>
 	);
 };

@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -14,7 +15,7 @@ export const assertMaterialReferencesFx = Effect.fn("assertMaterialReferencesFx"
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation,
-				message: `${path.join(".")}: Material ${materialUid} does not exist. Select an existing Material.`,
+				message: `${formatDiagnosticPathFn(path)}: Material ${materialUid} does not exist. Select an existing Material.`,
 			}),
 		);
 	}

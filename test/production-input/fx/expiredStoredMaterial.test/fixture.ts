@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -16,7 +12,7 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -61,7 +57,7 @@ export const config = GameConfigSchema.parse({
 	meta: {
 		id: "expired-input",
 		title: "Expired input",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 1,
 		},
@@ -93,86 +89,78 @@ export const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("producer"),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "work",
-					title: "Work",
-					input: [
-						{
-							type: "materials",
-							mode: "consume",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "food",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
-						lineUid: "work",
-						runtimeMs: 200,
-						default: false,
+						title: "Work",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "food",
+									},
+								},
+								quantity: 1,
+							},
+						],
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		food: {
-			...constantConditions,
+			...timeConditions,
 			...createSimpleItem("food"),
-			lines: [
-				createLine({
-					uid: "rot",
-					outcome: OutcomeTableSchema.parse([
-						{
-							...constantOutcomeConditions,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "waste",
-											placement: "drop",
-											quantity: {
-												min: 2,
-												max: 2,
-											},
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					]),
-				}),
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...createLine({
+							uid: "rot:production:rot",
+							outcome: OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "waste",
+														placement: "drop",
+														quantity: {
+															min: 2,
+															max: 2,
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
+						}),
 						uid: "rot",
-						lineUid: "rot",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -180,7 +168,34 @@ export const config = GameConfigSchema.parse({
 				durationMs: 10_000,
 				lines: [
 					{
-						lineUid: "rot",
+						...createLine({
+							uid: "rot:lifetime",
+							outcome: OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "waste",
+														placement: "drop",
+														quantity: {
+															min: 2,
+															max: 2,
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
+						}),
 						weight: 1,
 					},
 				],

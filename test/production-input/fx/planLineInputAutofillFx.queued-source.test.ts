@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -23,35 +23,30 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 		items: {
 			...inputRuntimeTestConfig.items,
 			recycler: {
-				...constantConditions,
+				...timeConditions,
 				...workshop,
 				uid: "recycler",
-				lines: [
-					{
-						...workshop.lines[0],
-						uid: "recycle",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "workshop",
-									},
-								},
-								quantity: 2,
-							},
-						],
-					},
-				],
+
 				production: {
 					...workshop.production!,
 					lines: [
 						{
 							...workshop.production!.lines[0],
+							...workshop.production!.lines[0],
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "workshop",
+										},
+									},
+									quantity: 2,
+								},
+							],
 							uid: "recycle",
-							lineUid: "recycle",
 						},
 					],
 				},

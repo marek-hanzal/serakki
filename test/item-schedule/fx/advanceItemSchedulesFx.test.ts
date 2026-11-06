@@ -8,10 +8,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
@@ -19,7 +16,7 @@ import { createClockConfig } from "./clockSchedule.test/fixture";
 it("ages all eligible timers without mutating the input or replacing untouched identities", () => {
 	const base = createClockConfig({
 		production: undefined,
-		lines: [],
+
 		interval: undefined,
 		lifetime: {
 			durationMs: 1000,
@@ -31,7 +28,7 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 		items: {
 			...base.items,
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.result,
 				lifetime: {
 					durationMs: 1000,
@@ -116,33 +113,32 @@ it.each([
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "remove",
+					...createLine({
+						uid: "remove",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			createLine({
-				uid: "remove",
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						weight: 1,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -238,35 +234,35 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [
-							createLine({
-								uid: "pulse",
-								outcome: [
-									{
-										...constantOutcomeConditions,
-										weight: 1,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "space-reset",
-														targetSpaceUid: "remote",
-														spaceUid: "remote",
-														...constantOutcomeConditions,
-													},
-												],
-											},
-										],
-									},
-								],
-							}),
-						],
+
 						interval: {
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "pulse",
+									...createLine({
+										uid: "pulse",
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	targetSpaceUid: "remote",
+																	spaceUid: "remote",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
 									weight: 1,
 								},
 							],
@@ -275,7 +271,30 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 							durationMs: 100,
 							lines: [
 								{
-									lineUid: "pulse",
+									...createLine({
+										uid: "pulse:lifetime:2",
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "space-reset",
+																	targetSpaceUid: "remote",
+																	spaceUid: "remote",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
 									weight: 1,
 								},
 							],

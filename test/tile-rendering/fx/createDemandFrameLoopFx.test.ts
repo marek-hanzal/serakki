@@ -71,11 +71,13 @@ describe("DemandFrameLoop", () => {
 		const fake = createFakeFrames();
 		const cancelFrame = vi.fn(fake.cancelFrameFn);
 		const order: string[] = [];
+		let suspended = false;
 		const loop = Effect.runSync(
 			createDemandFrameLoopFx({
 				cancelFrameFn: cancelFrame,
 				reportCriticalFailureFn: vi.fn(),
 				renderFn: () => order.push("render"),
+				isSuspendedFn: () => suspended,
 				requestFrameFn: fake.requestFrameFn,
 			}),
 		);
@@ -88,18 +90,36 @@ describe("DemandFrameLoop", () => {
 		Effect.runSync(loop.addBeforeRenderListenerFx(() => order.push("prepare")));
 		Effect.runSync(loop.scheduleAfterRenderFx(() => order.push("after")));
 		const queuedFrame = fake.callbacks.keys().next().value;
+		suspended = true;
+		Effect.runSync(loop.prepareFx);
+		expect(order).toEqual([
+			"work",
+			"prepare",
+		]);
+		expect(fake.callbacks).toHaveLength(0);
 
 		Effect.runSync(loop.flushFx);
 
 		expect(order).toEqual([
 			"work",
 			"prepare",
+			"prepare",
 			"render",
 			"after",
 		]);
 		expect(cancelFrame).toHaveBeenCalledExactlyOnceWith(queuedFrame);
 		expect(fake.callbacks).toHaveLength(0);
+		Effect.runSync(loop.scheduleAfterRenderFx(() => order.push("resumed")));
+		expect(fake.callbacks).toHaveLength(0);
 		Effect.runSync(loop.flushFx);
+		expect(order.slice(-3)).toEqual([
+			"prepare",
+			"render",
+			"resumed",
+		]);
+		suspended = false;
+		Effect.runSync(loop.invalidateFx);
+		fake.runNext(100);
 		expect(order.slice(-2)).toEqual([
 			"prepare",
 			"render",

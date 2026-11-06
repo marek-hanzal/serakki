@@ -135,7 +135,7 @@ const ReactionInputs = ({
 									{
 										type: "query",
 									},
-									({ query }) => query.selector.itemUid,
+									({ itemUid }) => itemUid,
 								)
 								.exhaustive();
 							const counter = game.config.itemById
@@ -160,13 +160,12 @@ const ReactionInputs = ({
 											{
 												type: "query",
 											},
-											({ query }) => (
+											({ distance }) => (
 												<span>
 													{" "}
 													· {translate("Distance")}:{" "}
 													{translate(
-														BoardDistancePresentation[query.distance]
-															.label,
+														BoardDistancePresentation[distance].label,
 													)}
 												</span>
 											),
@@ -251,13 +250,14 @@ const ReactionCandidate = ({
 					)}
 				</GameMarkdown>
 			)}
-			<p className="text-sm text-muted">
-				{translate("Requires")}: {candidate.enableTitle} · {translate("Prevented by")}:{" "}
-				{candidate.disableTitle}
-			</p>
+			{candidate.availableTitle === undefined ? null : (
+				<p className="text-sm text-muted">
+					{translate("Requires")}: {candidate.availableTitle}
+				</p>
+			)}
 			{hint === undefined ? null : (
 				<p className="text-sm text-muted">
-					{translateHintFn(itemUid, hint.ruleSetUid, hint.hint)}
+					{translateHintFn(itemUid, hint.conditionUid, hint.hint)}
 				</p>
 			)}
 			<ReactionInputs
@@ -352,7 +352,7 @@ export const ItemDetailReaction = ({
 								<p className="text-sm text-muted">
 									{translateHintFn(
 										detail.itemUid,
-										reaction.observation.hint.ruleSetUid,
+										reaction.observation.hint.conditionUid,
 										reaction.observation.hint.hint,
 									)}
 								</p>

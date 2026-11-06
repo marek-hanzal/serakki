@@ -12,7 +12,7 @@ export namespace importStudioResourcesFx {
 	export interface Props {
 		readonly files: ReadonlyArray<File>;
 		readonly projectId: string;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 	}
 }
 

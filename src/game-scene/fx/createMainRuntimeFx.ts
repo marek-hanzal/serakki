@@ -2,14 +2,14 @@ import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
-import { Cause, Context, Effect, Exit, Scope } from "effect";
-import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
+import { Context, Effect, Exit, Scope } from "effect";
+import { createBoardCaptureFx } from "~/game-scene/fx/createBoardCaptureFx";
 import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
 import { createDropFeedbackFx } from "~/game-scene/fx/createDropFeedbackFx";
@@ -37,13 +37,13 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
+import { prepareBoardFrameFx } from "~/game-scene/fx/prepareBoardFrameFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
-import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
+import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -74,7 +74,7 @@ interface CreateMainRuntimeProps {
  * Composes the main scene's explicit owner graph without taking ownership of gameplay state.
  *
  * Every acquisition registers a reverse-order rollback immediately. Transition subscribers,
- * interactions, animations, actors, surfaces, and finally the Pixi application must close in that
+ * interactions, animations, actors, surfaces, and finally the Three.js application must close in that
  * dependency order on both partial initialization failure and normal teardown.
  */
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
@@ -86,19 +86,20 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onRejectedDropFn,
 	textures,
 	showGridLines,
-	reveal,
+	reveal = false,
 	onCaptureDiagnosticFn,
 	readArtworkLightingFn,
 	graphics,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
-	const runPromiseFn = Effect.runPromiseWith(context);
+	const runSyncExitFn = Effect.runSyncExitWith(context);
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
 	let closed = false;
-	const pendingCaptures = new Set<() => void>();
+	let closeCaptureFx: Effect.Effect<void> = Effect.void;
+	let closeFramesFx: Effect.Effect<void> = Effect.void;
 	const rollbackEffects: Effect.Effect<void>[] = [];
 	const registerRollbackFn = (closeFx: Effect.Effect<void>) => {
 		rollbackEffects.unshift(closeFx);
@@ -114,9 +115,10 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	// All callers join the same disposal. An interrupted closer cannot retire only half a scene.
 	// Cache the settled Exit: native cached effects intentionally retry interrupted failures.
 	const closeExitFx = yield* Effect.cached(
-		Effect.sync(() => {
+		Effect.suspend(() => {
 			closed = true;
-			for (const retireCaptureFn of pendingCaptures) retireCaptureFn();
+			// Retire capture requests and their frame source before native cleanup can yield.
+			return runSyncExitFn(closeCaptureFx.pipe(Effect.ensuring(closeFramesFx)));
 		}).pipe(
 			Effect.ensuring(Scope.close(scope, Exit.void)),
 			Effect.exit,
@@ -146,6 +148,11 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		yield* Effect.acquireRelease(Effect.sync(game.observeBoardFn), (releaseFn) =>
 			Effect.sync(releaseFn),
 		).pipe(Scope.provide(scope));
+		const initialLoadingOwner = {};
+		const setInitialLoadingFx = (loading: boolean) =>
+			Effect.promise(() => game.setPauseReasonFn("loading", loading, initialLoadingOwner));
+		registerRollbackFn(setInitialLoadingFx(false));
+		yield* setInitialLoadingFx(true);
 		let latestTransition = yield* Effect.suspend(() => {
 			const available = readGameSceneFrameFn(game.getViewFn());
 			if (available !== null) return Effect.succeed(available);
@@ -170,15 +177,27 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			config: game.config,
 			environment: latestTransition.board.environment,
 		});
-		const application = yield* acquireOwnerFx(
-			createApplicationOwnerFx({
-				host,
-				reportCriticalFailureFn,
-			}),
+		const application = yield* Effect.uninterruptibleMask((restoreFx) =>
+			restoreFx(
+				createApplicationOwnerFx({
+					host,
+					reportCriticalFailureFn,
+					clipBoardGlow: true,
+				}),
+			).pipe(
+				Effect.tap((application) =>
+					Effect.sync(() => {
+						registerRollbackFn(application.closeFx);
+						closeFramesFx = application.frames.closeFx;
+					}),
+				),
+			),
 		);
-		if (reveal) application.app.canvas.style.opacity = "0";
+		if (reveal) application.canvas.style.opacity = "0";
+		yield* application.setRenderingSuspendedFx(true, initialLoadingOwner);
 		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
 		// Materials borrow this table, so it outlives every actor and its native shader.
+		const sourceIndex = yield* acquireOwnerFx(createLightSourceIndexFx());
 		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
 		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
 			enabled: true,
@@ -253,6 +272,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
+				sourceIndex,
 				captureBackgroundFx: (samples) =>
 					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				readGraphicsSettingsFn: graphics?.readFn,
@@ -275,6 +295,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				readEnabledFn: () => graphics?.readFn().shadows ?? true,
 			}),
 		);
+
 		const background = yield* acquireOwnerFx(
 			createAtmosphereBackgroundFx({
 				application,
@@ -305,12 +326,14 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}).pipe(Effect.provideContext(surfaceContext)),
 		);
 		const cursorGrab = yield* acquireOwnerFx(
-			createCursorGrabMotionFx().pipe(Effect.provideContext(surfaceContext)),
+			createCursorGrabMotionFx({
+				application,
+			}).pipe(Effect.provideContext(surfaceContext)),
 		);
 		const dropPresentation = yield* acquireOwnerFx(
 			createDropPresentationFx({
 				onPendingChangeFn: (pending) =>
-					application.app.canvas.dispatchEvent(
+					application.canvas.dispatchEvent(
 						new CustomEvent(ItemDropPendingEvent, {
 							bubbles: true,
 							detail: pending,
@@ -318,13 +341,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 			}),
 		);
-		let settleDroppedActorFn: (actor: PixiTileActor) => void = () => undefined;
+		let settleDroppedActorFn: (actor: TileActor, swap?: boolean) => void = () => undefined;
 		const dropSubmission = yield* acquireOwnerFx(
 			createDropSubmissionFx({
 				cursorGrab,
 				dropPresentation,
 				game,
-				onSettledDropFn: (actor) => settleDroppedActorFn(actor),
+				onSettledDropFn: (actor, swap) => settleDroppedActorFn(actor, swap),
 				onRejectedDropFn,
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),
@@ -368,13 +391,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createMainReconcilerFx({
 				application,
 				drag,
+				dropPresentation,
 				game,
 				readPaletteFn: () => paletteState.current,
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
 
-		settleDroppedActorFn = (actor) => runSyncFn(reconciler.settleDroppedActorFx(actor));
+		settleDroppedActorFn = (actor, swap) =>
+			runSyncFn(reconciler.settleDroppedActorFx(actor, swap));
 
 		const applyTransitionFn = (
 			transition: GameSceneFrame,
@@ -403,11 +428,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			// Hit testing, actors and lighting observe the same applied Worker publication.
 			runSyncFn(surface.setBoardFx(transition.board));
 			const nextGeometry = surface.readGeometryFn();
-			const acceptedSimulationMs =
-				mode === "present" && transition.presentation === "continue"
-					? Math.max(0, transition.simulationStep - previousFrame.simulationStep) * 100
-					: 0;
-			runSyncFn(lightingOwner.setTimeFx(transition.worldTime, acceptedSimulationMs));
+			runSyncFn(lightingOwner.applyFrameFx(transition));
 			const boundsChanged =
 				previousGeometry.width !== nextGeometry.width ||
 				previousGeometry.height !== nextGeometry.height;
@@ -438,34 +459,36 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			);
 		};
 		applyTransitionFn(observedTransition, "hydrate");
+		const prepareFrameFx = prepareBoardFrameFx({
+			application,
+			actorStore,
+			readFrameFn: () => latestTransition,
+			isClosedFn: () => closed,
+		});
+		const transitionLoadingOwner = {};
 		const transitionPresenter = yield* acquireOwnerFx(
 			createBoardTransitionPresenterFx({
+				host,
 				applyTransitionFn,
 				initialTransition: latestTransition,
-				// Native Board replacement reads the newest applied publication without replaying hidden hints.
-				readLatestTransitionFn: () => observedTransition,
-				renderBoardFn: async () => {
-					// Cold artwork settles without a browser frame; native capture suppresses rAF.
-					await Promise.all(
-						Array.from(
-							actorStore.actors.values(),
-							(actor) =>
-								new Promise<void>((resolveFn, rejectFn) => {
-									runSyncFn(
-										whenVisualReadyFx({
-											visual: actor.currentVisual,
-											onReadyFn: resolveFn,
-											onCancelFn: () =>
-												rejectFn(
-													new Error("The Board artwork is unavailable."),
-												),
-										}),
-									);
-								}),
-						),
-					);
-					if (!closed) runSyncFn(application.frames.flushFx);
+				initial: {
+					reveal,
 				},
+				// Hidden Board replacement reads the newest publication without replaying hidden hints.
+				readLatestTransitionFn: () => observedTransition,
+				prepareBoardFx: prepareFrameFx,
+				setLoadingFx: (loading) =>
+					Effect.gen(function* () {
+						if (!closed)
+							yield* application.setRenderingSuspendedFx(
+								loading,
+								transitionLoadingOwner,
+							);
+						yield* Effect.promise(() =>
+							game.setPauseReasonFn("loading", loading, transitionLoadingOwner),
+						);
+					}),
+				resumeFramesFx: application.setRenderingSuspendedFx(false, transitionLoadingOwner),
 				reportCriticalFailureFn,
 				setInteractionBlockedFn: (blocked) => {
 					// Apply deferred resize/palette to the visible projection before admitting input again.
@@ -474,6 +497,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				},
 			}),
 		);
+		if (reveal) application.canvas.style.opacity = "1";
 
 		const redrawFn = () => {
 			if (closed || !runSyncFn(transitionPresenter.isSettledFx)) return;
@@ -484,13 +508,17 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		presentTransitionFn = transitionPresenter.presentFn;
 		if (observedTransition.publicationId > latestTransition.publicationId)
 			presentTransitionFn(observedTransition);
+		// Presenter starts its exact loading holder synchronously before this bootstrap handoff.
+		yield* application.setRenderingSuspendedFx(false, initialLoadingOwner);
+		yield* setInitialLoadingFx(false);
 		const captureFrameFn = () => {
-			if (!closed) runSyncFn(application.frames.flushFx);
+			if (!closed && runSyncFn(transitionPresenter.isSettledFx))
+				runSyncFn(application.frames.flushFx);
 		};
-		application.app.canvas.addEventListener(BoardCaptureFrameEvent, captureFrameFn);
+		application.canvas.addEventListener(BoardCaptureFrameEvent, captureFrameFn);
 		registerRollbackFn(
 			Effect.sync(() =>
-				application.app.canvas.removeEventListener(BoardCaptureFrameEvent, captureFrameFn),
+				application.canvas.removeEventListener(BoardCaptureFrameEvent, captureFrameFn),
 			),
 		);
 		yield* Effect.uninterruptibleMask((restoreFx) =>
@@ -517,111 +545,24 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 		registerRollbackFn(Effect.sync(() => appearanceObserver.disconnect()));
 
-		if (reveal) {
-			let cancelFrameFn: () => void = () => undefined;
-			let animation: Animation | undefined;
-			registerRollbackFn(
+		const capture = yield* createBoardCaptureFx({
+			application,
+			animator,
+			actorStore,
+			dropPresentation,
+			presentation,
+			transitionSettledFx: transitionPresenter.isSettledFx,
+			game,
+			readAppliedFrameFn: () => latestTransition,
+			onDiagnosticFn: onCaptureDiagnosticFn,
+		}).pipe(
+			Effect.tap((owner) =>
 				Effect.sync(() => {
-					cancelFrameFn();
-					animation?.cancel();
+					closeCaptureFx = owner.closeFx;
 				}),
-			);
-			const revealAfterRenderFn = () => {
-				if (closed) return;
-				try {
-					for (const actor of actorStore.actors.values()) {
-						const visual = actor.pendingVisual ?? actor.currentVisual;
-						if (visual.textureState === "failed" || visual.textureState === "destroyed")
-							throw new Error("The Board artwork is unavailable.");
-						if (actor.pendingVisual !== null || visual.textureState !== "ready") {
-							cancelFrameFn = runSyncFn(
-								application.frames.scheduleAfterRenderFx(revealAfterRenderFn),
-							);
-							return;
-						}
-					}
-					// Route snapshots must finish before the first complete live frame fades in.
-					runSyncFn(
-						Effect.forkIn(
-							waitForActiveViewTransitionFx().pipe(
-								Effect.andThen(
-									Effect.sync(() => {
-										if (closed) return;
-										application.app.canvas.style.opacity = "1";
-										animation = application.app.canvas.animate(
-											[
-												{
-													opacity: 0,
-													filter: "brightness(0.45)",
-												},
-												{
-													opacity: 1,
-													filter: "brightness(1)",
-												},
-											],
-											{
-												duration: 700,
-												easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-											},
-										);
-									}),
-								),
-								Effect.catchCause((cause) =>
-									closed || Cause.hasInterruptsOnly(cause)
-										? Effect.void
-										: Effect.sync(() => reportCriticalFailureFn(cause)),
-								),
-							),
-							scope,
-						),
-					);
-				} catch (cause) {
-					reportCriticalFailureFn(cause);
-				}
-			};
-			cancelFrameFn = runSyncFn(
-				application.frames.scheduleAfterRenderFx(revealAfterRenderFn),
-			);
-			yield* application.frames.invalidateFx;
-		}
-
-		// Observe the visible frame only; diagnostics never participate in capture settlement.
-		const recordCaptureDiagnosticFx = Effect.sync(() => {
-			if (onCaptureDiagnosticFn === undefined) return;
-			onCaptureDiagnosticFn({
-				category: [
-					"game",
-					"presentation",
-				],
-				event: "board-screenshot-frame",
-				level: "info",
-				sessionId: game.diagnosticSessionId,
-				data: {
-					sequence: latestTransition.throughSequence,
-					space: latestTransition.board.space,
-					expectedItemIds: latestTransition.board.actors.map((item) => item.id),
-					actors: Array.from(actorStore.actors.values(), (actor) => ({
-						itemId: actor.item.id,
-						instanceId: actor.instanceId,
-						parent: actor.container.parent?.label ?? null,
-						alpha: actor.container.getGlobalAlpha(),
-						scaleX: actor.container.worldTransform.a,
-						scaleY: actor.container.worldTransform.d,
-						includeInBuild: actor.container.includeInBuild,
-						displayStatus: actor.container.globalDisplayStatus,
-						visualAlpha: actor.currentVisual.primary.getGlobalAlpha(),
-						visualX: actor.currentVisual.primary.worldTransform.tx,
-						visualY: actor.currentVisual.primary.worldTransform.ty,
-						visualScaleX: actor.currentVisual.primary.worldTransform.a,
-						visualScaleY: actor.currentVisual.primary.worldTransform.d,
-						textureState: actor.currentVisual.textureState,
-						textureUid: actor.currentVisual.primary.texture.uid,
-						sourceUid: actor.currentVisual.primary.texture.source.uid,
-						textureDestroyed: actor.currentVisual.primary.texture.destroyed,
-					})),
-				},
-			});
-		}).pipe(Effect.catchCause(() => Effect.void));
+			),
+			Effect.uninterruptible,
+		);
 
 		// Rendering owns activation: a prepared session cannot advance while native acquisition is cold.
 		yield* Effect.tryPromise(async (signal) => {
@@ -642,91 +583,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 
 		return {
-			canvas: application.app.canvas,
-			capturePngFx: Effect.callback<string, Error>((resumeFn) => {
-				if (closed || document.hidden) {
-					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
-					return;
-				}
-				let settled = false;
-				let cancelFrameFn: () => void = () => undefined;
-				const retireFn = () => {
-					if (settled) return false;
-					settled = true;
-					pendingCaptures.delete(unavailableFn);
-					cancelFrameFn();
-					return true;
-				};
-				const settleFn = (resultFx: Effect.Effect<string, Error>) => {
-					if (retireFn()) resumeFn(resultFx);
-				};
-				const unavailableFn = () =>
-					settleFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
-				const failFn = (cause: unknown) =>
-					settleFn(
-						Effect.fail(
-							new Error("The Board canvas could not be captured.", {
-								cause,
-							}),
-						),
-					);
-				pendingCaptures.add(unavailableFn);
-				const captureAfterRenderFn = () => {
-					if (settled) return;
-					if (closed || document.hidden) {
-						unavailableFn();
-						return;
-					}
-					try {
-						const fatalError = game.getFatalErrorFn();
-						if (fatalError !== null)
-							throw new Error("The Board scene failed before capture.", {
-								cause: fatalError,
-							});
-						let visualsReady = true;
-						for (const actor of actorStore.actors.values()) {
-							const visual = actor.pendingVisual ?? actor.currentVisual;
-							if (
-								visual.textureState === "failed" ||
-								visual.textureState === "destroyed"
-							)
-								throw new Error("The Board artwork is unavailable.");
-							if (actor.pendingVisual !== null || visual.textureState !== "ready")
-								visualsReady = false;
-						}
-						// A fresh frame can still show a held interaction target or a loading replacement.
-						// Recheck the exact owners until their finite feedback and textures settle.
-						if (
-							!visualsReady ||
-							!runSyncFn(presentation.isSettledFx) ||
-							!runSyncFn(transitionPresenter.isSettledFx)
-						) {
-							cancelFrameFn = runSyncFn(
-								application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
-							);
-							return;
-						}
-						const { width, height } = application.app.screen;
-						runSyncFn(recordCaptureDiagnosticFx);
-						void runPromiseFn(
-							copyRenderedCanvasPngFx({
-								canvas: application.app.canvas,
-								width,
-								height,
-							}),
-						).then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
-					} catch (cause) {
-						failFn(cause);
-					}
-				};
-				cancelFrameFn = runSyncFn(
-					application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
-				);
-				runSyncFn(application.frames.invalidateFx);
-				return Effect.sync(() => {
-					retireFn();
-				});
-			}),
+			canvas: application.canvas,
+			capturePngFx: capture.capturePngFx,
 			cancelInteractionFx: camera.cancelInteractionFx,
 			refreshLightingFx: lightingOwner.refreshFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,

@@ -87,7 +87,7 @@ export const DefaultAtmosphereLighting = {
 		bloom: 0.015,
 		saturation: 1,
 		body: {
-			angle: 270,
+			angle: 225,
 			strength: 0.28,
 		},
 		board: {
@@ -104,7 +104,7 @@ export const DefaultAtmosphereLighting = {
 		bloom: 0,
 		saturation: 0.8,
 		body: {
-			angle: 270,
+			angle: 225,
 			strength: 0.18,
 		},
 		board: {

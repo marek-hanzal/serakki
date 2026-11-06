@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -29,13 +29,15 @@ it("admits an arriving cohort at the boundary, settles instant work once, and ig
 				items: {
 					...queueConfig.items,
 					forge: {
-						...constantConditions,
+						...timeConditions,
 						...forge,
 						production: {
 							...forge.production,
 							lines: forge.production!.lines.map((line) => ({
 								...line,
-								runtimeMs: durationMs,
+								runtimeMs: {
+									base: durationMs,
+								},
 							})),
 						},
 						...(withInterval

@@ -12,8 +12,8 @@ import {
 	ShieldAlert,
 	ShieldCheck,
 } from "lucide-react";
-import { useState } from "react";
-import { match } from "ts-pattern";
+import { type ReactElement, useState } from "react";
+import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -458,11 +458,77 @@ export const StudioMaterialForm = createClientOnlyFn(
 		const [section, setSectionFn] =
 			useState<(typeof sectionOptions)[number]["value"]>("artwork");
 		const material = controller.material;
-		const channel = match(section)
-			.with("artwork", "delete", () => undefined)
-			.otherwise((channel) => channel);
-		const enableChannelFn = () => {
-			if (channel === undefined) return;
+		const readChannelSectionFn = <Channel extends keyof typeof channelPresentation>(
+			channel: Channel,
+			renderFn: (value: NonNullable<MaterialSchema.Type[Channel]>) => ReactElement,
+		) => {
+			const value = material[channel];
+			return {
+				section: channel,
+				fields: value === undefined ? undefined : renderFn(value),
+			};
+		};
+		const activeSection = match(section)
+			.with("artwork", (section) => ({
+				section,
+				fields: undefined,
+			}))
+			.with("delete", (section) => ({
+				section,
+				fields: undefined,
+			}))
+			.with("normal", (channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<NormalFields
+						value={value}
+						onChangeFn={(normal) =>
+							controller.editFn({
+								normal,
+							})
+						}
+					/>
+				)),
+			)
+			.with("emissive", (channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<EmissiveFields
+						value={value}
+						onChangeFn={(emissive) =>
+							controller.editFn({
+								emissive,
+							})
+						}
+					/>
+				)),
+			)
+			.with("glow", (channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<GlowFields
+						value={value}
+						onChangeFn={(glow) =>
+							controller.editFn({
+								glow,
+							})
+						}
+					/>
+				)),
+			)
+			.otherwise((channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<ScalarMapFields
+						channel={channel}
+						value={value}
+						onChangeFn={(value) =>
+							controller.editFn({
+								[channel]: value,
+							})
+						}
+					/>
+				)),
+			);
+		const enabledChannel =
+			activeSection.fields === undefined ? undefined : activeSection.section;
+		const enableChannelFn = (channel: keyof typeof channelPresentation) => {
 			match(channel)
 				.with("normal", () =>
 					controller.editFn({
@@ -514,8 +580,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 			(usage) => usage.materialUid === material.uid,
 		);
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
-		const previewVisible =
-			section !== "delete" && (channel === undefined || material[channel] !== undefined);
+		const previewVisible = section === "artwork" || enabledChannel !== undefined;
 		return (
 			<StudioFormSectionPage
 				draft={controller}
@@ -537,16 +602,16 @@ export const StudioMaterialForm = createClientOnlyFn(
 					<StudioSectionBar
 						help={<StudioPageHelp {...MaterialHelp} />}
 						actions={
-							channel === undefined || material[channel] === undefined ? undefined : (
+							enabledChannel === undefined ? undefined : (
 								<Tooltip content="Removes this channel’s map and settings. Enable starts from its defaults. Save keeps the removal; Discard restores the saved Material.">
 									<LinkButton
-										data-action={`disable material ${channel}`}
+										data-action={`disable material ${enabledChannel}`}
 										data-ui="MaterialChannelDisable"
 										className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 										disabled={disabled}
 										onClick={() =>
 											controller.editFn({
-												[channel]: undefined,
+												[enabledChannel]: undefined,
 											})
 										}
 									>
@@ -592,27 +657,12 @@ export const StudioMaterialForm = createClientOnlyFn(
 						material={material}
 						enabled={previewVisible}
 					>
-						{channel !== undefined && material[channel] === undefined ? (
-							<Status
-								dataUi="MaterialChannelDisabled"
-								icon={channelPresentation[channel].icon}
-								size="large"
-								variant="flat"
-								title={channelPresentation[channel].title}
-								description={channelPresentation[channel].description}
-								action={
-									<PrimaryButton
-										data-action={`enable material ${channel}`}
-										disabled={disabled}
-										onClick={enableChannelFn}
-									>
-										Enable
-									</PrimaryButton>
-								}
-							/>
-						) : (
-							match(section)
-								.with("artwork", () => (
+						{match(activeSection)
+							.with(
+								{
+									section: "artwork",
+								},
+								() => (
 									<StudioFormCard>
 										<StudioTextControl
 											name="material-title"
@@ -637,44 +687,13 @@ export const StudioMaterialForm = createClientOnlyFn(
 											}
 										/>
 									</StudioFormCard>
-								))
-								.with("normal", () =>
-									material.normal === undefined ? null : (
-										<NormalFields
-											value={material.normal}
-											onChangeFn={(normal) =>
-												controller.editFn({
-													normal,
-												})
-											}
-										/>
-									),
-								)
-								.with("emissive", () =>
-									material.emissive === undefined ? null : (
-										<EmissiveFields
-											value={material.emissive}
-											onChangeFn={(emissive) =>
-												controller.editFn({
-													emissive,
-												})
-											}
-										/>
-									),
-								)
-								.with("glow", () =>
-									material.glow === undefined ? null : (
-										<GlowFields
-											value={material.glow}
-											onChangeFn={(glow) =>
-												controller.editFn({
-													glow,
-												})
-											}
-										/>
-									),
-								)
-								.with("delete", () => (
+								),
+							)
+							.with(
+								{
+									section: "delete",
+								},
+								() => (
 									<section
 										className="grid gap-3"
 										data-ui="MaterialDeleteSection"
@@ -733,21 +752,33 @@ export const StudioMaterialForm = createClientOnlyFn(
 												.exhaustive(),
 										)}
 									</section>
-								))
-								.otherwise((channel) =>
-									material[channel] === undefined ? null : (
-										<ScalarMapFields
-											channel={channel}
-											value={material[channel]}
-											onChangeFn={(value) =>
-												controller.editFn({
-													[channel]: value,
-												})
-											}
-										/>
-									),
-								)
-						)}
+								),
+							)
+							.with(
+								{
+									fields: P.select(P.nonNullable),
+								},
+								(fields) => fields,
+							)
+							.otherwise(({ section: channel }) => (
+								<Status
+									dataUi="MaterialChannelDisabled"
+									icon={channelPresentation[channel].icon}
+									size="large"
+									variant="flat"
+									title={channelPresentation[channel].title}
+									description={channelPresentation[channel].description}
+									action={
+										<PrimaryButton
+											data-action={`enable material ${channel}`}
+											disabled={disabled}
+											onClick={() => enableChannelFn(channel)}
+										>
+											Enable
+										</PrimaryButton>
+									}
+								/>
+							))}
 					</MaterialPreview>
 				</fieldset>
 			</StudioFormSectionPage>

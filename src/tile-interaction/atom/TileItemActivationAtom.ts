@@ -23,7 +23,7 @@ interface AdmittedCommand extends Command {
 }
 
 /**
- * Immediately admits independent Item activations for the mounted Pixi game surface.
+ * Immediately admits independent Item activations for the mounted Three.js game surface.
  *
  * Repeated actions for the same owner coalesce while their engine command is
  * unsettled. Different owners still overlap and revalidate
@@ -90,6 +90,7 @@ export const TileItemActivationAtom = Effect.runSync(
 							(item) => item.id === command.item.itemId,
 						);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Opening requires the pressed Item to still own the exact cell on the same Board publication.
 							current?.boardEpoch === command.boardEpoch &&
 							current.space === command.item.location.space &&
 							owner?.itemUid === command.item.itemUid &&

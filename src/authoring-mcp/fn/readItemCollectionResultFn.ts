@@ -1,0 +1,121 @@
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import type { CallToolResult } from "@modelcontextprotocol/server";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { Order } from "effect";
+
+import { searchFn } from "~/item-authoring/fn/searchFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import type { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
+
+const descriptionPreviewLength = 240;
+
+const readDescriptionPreviewFn = (description: string) => {
+	let end = 0;
+	let length = 0;
+	for (const character of description) {
+		if (length === descriptionPreviewLength) break;
+		end += character.length;
+		length++;
+	}
+	const preview = description
+		.slice(0, end)
+		.replaceAll(/[\s\u001c-\u001e\u0085]+/gu, " ")
+		.trimEnd();
+	return end < description.length ? `${preview}… (truncated)` : preview;
+};
+
+/** Filters, pages, and formats one item_collection response. */
+export const readItemCollectionResultFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
+	input: ItemCollectionInputSchema.Type,
+): CallToolResult => {
+	const stale = readStaleCollectionPageResultFn("item_collection", input, project.token);
+	if (stale !== undefined) return stale;
+	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
+		Order.String(left.title, right.title),
+	);
+	const matches = input.query === undefined ? items : searchFn(items, input.query);
+	const totalPages = Math.ceil(matches.length / input.limit);
+	const pageItems = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
+	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+		"item_collection",
+		input,
+		project.token,
+		totalPages,
+	);
+	const { previous, continue: next } = navigation;
+	const entries = pageItems.map((item) => ({
+		item,
+		read: {
+			name: "item_read",
+			arguments: {
+				token: project.token,
+				itemUid: item.uid,
+				format: "json",
+			},
+		},
+	}));
+	const renderedItems = entries
+		.map(({ item, read }) =>
+			[
+				`- ${readSingleLineValueFn(item.title)}`,
+				`  UID: ${readSingleLineValueFn(item.uid)}`,
+				`  UI: ${item.ui}`,
+				`  Trigger: ${item.trigger}`,
+				`  Appearance: Material ${readSingleLineValueFn(item.artwork.materialUid)}`,
+				...(item.artwork.alternatives ?? []).map((alternative, index) => {
+					const condition = item.conditions.find(
+						({ uid }) => uid === alternative.conditionUid,
+					);
+					const title = readSingleLineValueFn(condition?.title ?? "Missing Condition");
+					return `  Variant ${index + 1}: ${title} (${readSingleLineValueFn(alternative.conditionUid)}) → Material ${readSingleLineValueFn(alternative.materialUid)}`;
+				}),
+				...((item.groups?.length ?? 0) === 0
+					? []
+					: [
+							`  Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ")}`,
+						]),
+				...(item.description === undefined
+					? []
+					: [
+							`  Description preview: ${readDescriptionPreviewFn(item.description)}`,
+						]),
+				`  Read: ${formatMcpToolCallFn(read)}`,
+			].join("\n"),
+		)
+		.join("\n\n");
+	const text = [
+		"Item collection",
+		`Token: ${project.token}`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
+		`Project items: ${items.length}`,
+		`Matched items: ${matches.length}`,
+		`Page: ${input.page}`,
+		`Total pages: ${totalPages}`,
+		`Limit: ${input.limit}`,
+		`Returned items: ${pageItems.length}`,
+		`Has previous page: ${previous !== undefined}`,
+		`Has next page: ${next !== undefined}`,
+		...pageLines,
+		"",
+		"Items:",
+		renderedItems || "- none",
+	].join("\n");
+	return {
+		content: [
+			{
+				type: "text",
+				text,
+			},
+		],
+		structuredContent: {
+			reads: entries.map(({ read }) => read),
+			...navigation,
+		},
+	};
+};

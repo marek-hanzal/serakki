@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -108,7 +108,7 @@ describe("interaction random stream lifecycle", () => {
 			items: {
 				...base.items,
 				target: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.target,
 					interactions: [
 						{
@@ -120,69 +120,57 @@ describe("interaction random stream lifecycle", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
+									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
+									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "result",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
-								},
-							],
-						},
-					],
-					lines: [
-						{
-							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
-							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "result",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						{
-							uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
 								},
 							],
 						},

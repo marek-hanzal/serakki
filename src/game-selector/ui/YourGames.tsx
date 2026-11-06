@@ -111,6 +111,7 @@ export const YourGames = ({
 			: !projectActions.deletedProjectIds.has(candidate.project.projectId),
 	);
 	const studioAvailable = SerakkiBuild.mode === "game";
+	const unavailableCollection = collection === "projects" && !studioAvailable;
 
 	return (
 		<LauncherPageLayout
@@ -215,7 +216,7 @@ export const YourGames = ({
 									: translate("Jump back into a game you're making")}
 							</p>
 						</div>
-						{collection === "games" || studioAvailable ? (
+						{!unavailableCollection ? (
 							<LinkButton
 								data-action={`refresh ${collection}`}
 								disabled={blocked}
@@ -228,7 +229,7 @@ export const YourGames = ({
 							</LinkButton>
 						) : null}
 					</header>
-					{collection === "projects" && !studioAvailable ? null : (
+					{unavailableCollection ? null : (
 						<div
 							className="flex shrink-0 items-center gap-3 px-6 py-4"
 							data-ui="YourGamesActions"
@@ -303,7 +304,7 @@ export const YourGames = ({
 							)}
 						</>
 					) : null}
-					{collection === "projects" && !studioAvailable ? (
+					{unavailableCollection ? (
 						<Status
 							dataUi="YourGamesStudioStatus"
 							icon={FolderKanban}

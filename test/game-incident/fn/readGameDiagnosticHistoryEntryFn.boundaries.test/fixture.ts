@@ -76,7 +76,6 @@ export const jobsFn = (ids: readonly string[]) =>
 	ids.map((id) => ({
 		id,
 		ownerItemId: "owner",
-		lineUid: `line:${id}`,
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: `line:${id}`,

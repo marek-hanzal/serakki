@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -69,7 +66,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:line-input-source-ownership",
 		title: "Line input source ownership",
-		board: {
+		defaultSpaceSize: {
 			width: 5,
 			height: 2,
 		},
@@ -83,103 +80,82 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		[workerItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(workerItemId),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: workerRunLineUid,
-					title: "Run",
-					description: "Run without material.",
-					input: [],
-				},
-				{
-					...constantLineConditions,
-					uid: workerFuelLineUid,
-					title: "Fuel",
-					description: "Wait for fuel.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: fuelItemId,
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
 						uid: workerRunLineUid,
-						lineUid: workerRunLineUid,
-						runtimeMs: 1_000,
-						default: false,
+						title: "Run",
+						description: "Run without material.",
+						input: [],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: workerFuelLineUid,
-						lineUid: workerFuelLineUid,
-						runtimeMs: 1_000,
-						default: false,
+						title: "Fuel",
+						description: "Wait for fuel.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: fuelItemId,
+									},
+								},
+								quantity: 1,
+							},
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		[upgradeItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(upgradeItemId),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: upgradeLineUid,
-					title: "Construct",
-					description: "Consume one idle worker.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: workerItemId,
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: upgradeLineUid,
-						lineUid: upgradeLineUid,
-						runtimeMs: 1_000,
-						default: false,
+						title: "Construct",
+						description: "Consume one idle worker.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: workerItemId,
+									},
+								},
+								quantity: 1,
+							},
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		[fuelItemId]: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem(fuelItemId),
-			lines: [],
 		},
 	},
 	spaces: [
@@ -265,7 +241,6 @@ describe("line input source ownership", () => {
 				{
 					id: workerRunRequestId,
 					ownerItemId: workerOwnerItemId,
-					lineUid: workerRunLineUid,
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: workerRunLineUid,

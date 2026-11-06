@@ -1,8 +1,4 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -69,38 +65,30 @@ it.each([
 			items: {
 				...inputRuntimeTestConfig.items,
 				workshop: {
-					...constantConditions,
 					...inputRuntimeTestConfig.items.workshop,
-					lines: [
-						{
-							...constantLineConditions,
-							uid: "build",
-							title: "Build",
-							input: [
-								{
-									type: "materials",
-									mode,
-									query: {
-										...query,
-										distance: "far",
-									},
-									quantity: 1,
-								},
-							],
-							enable: "condition:material-present",
-						},
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "build",
-								lineUid: "build",
-								runtimeMs: 1000,
-								default: false,
+								title: "Build",
+								input: [
+									{
+										type: "materials",
+										mode,
+										query: {
+											...query,
+											distance: "far",
+										},
+										quantity: 1,
+									},
+								],
+								available: "condition:material-present",
+								runtimeMs: {
+									base: 1000,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
@@ -109,21 +97,21 @@ it.each([
 						{
 							uid: "condition:material-present",
 							title: "enable gate",
-							ruleSets: [
-								{
-									uid: "ruleset:material-present",
-									title: "enable gate",
-									rules: [
-										{
-											type: "range",
-											min: 1,
-											query,
-											not: false,
-										},
-									],
-									not: false,
-								},
-							],
+							root: {
+								type: "group" as const,
+								operator: "and" as const,
+								uid: "ruleset:material-present",
+								title: "enable gate",
+								children: [
+									{
+										type: "range",
+										min: 1,
+										query,
+										not: false,
+									},
+								],
+								not: false,
+							},
 						},
 					],
 				},

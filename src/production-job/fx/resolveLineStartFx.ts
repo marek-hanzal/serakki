@@ -21,6 +21,7 @@ export namespace resolveLineStartFx {
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
+		readonly explain?: boolean;
 		readonly queueIndex?: readJobQueueIndexFn.Output;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
@@ -45,11 +46,13 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 	conditionRuntime,
 	conditionOrigin,
 	conditionSubject,
+	explain = false,
 }: resolveLineStartFx.Props) {
 	const run = yield* resolveLineRunFx({
 		conditionRuntime,
 		conditionOrigin,
 		conditionSubject,
+		explain,
 		snapshot,
 		ownerItemId,
 		executionUid,

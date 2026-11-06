@@ -12,15 +12,12 @@ import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema
 
 const fields = {
 	not: z.boolean().default(false).describe("Whether to negate this primitive's result."),
-	hintTrue: NonEmptyStringSchema.optional().describe(
-		"Optional player hint for a true primitive result before negation; negation preserves the explanation.",
-	),
-	hintFalse: NonEmptyStringSchema.optional().describe(
-		"Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+	hint: NonEmptyStringSchema.optional().describe(
+		"Explains why this Rule blocks availability when its enclosing Condition fails.",
 	),
 };
 
-/** Anonymous boolean facts; reusable identity belongs to the enclosing RuleSet. */
+/** Anonymous boolean facts; the enclosing Condition owns their reuse. */
 export const RuleSchema = z
 	.discriminatedUnion("type", [
 		z
@@ -144,13 +141,6 @@ export const RuleSchema = z
 				description:
 					"An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time.",
 			}),
-		z
-			.object({
-				type: z.literal("constant"),
-				value: z.boolean(),
-				...fields,
-			})
-			.strict(),
 	])
 	.meta({
 		id: "RuleSchema",

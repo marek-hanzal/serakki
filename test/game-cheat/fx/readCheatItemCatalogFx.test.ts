@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -16,7 +16,7 @@ it("resolves catalog preview Artwork through Material identity and rejects a mis
 		],
 		items: {
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...studioTestConfig.items.water,
 				artwork: {
 					materialUid: "surface:base",

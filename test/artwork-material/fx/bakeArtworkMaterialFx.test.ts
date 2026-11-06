@@ -1,0 +1,236 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { createTestImage, readTestImage } from "~test/image-processing/testImage";
+import { bakeArtworkMaterialFx } from "~/artwork-material/fx/bakeArtworkMaterialFx";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+
+const runBake = (material: MaterialSchema.Type, sources: ReadonlyMap<string, Uint8Array>) =>
+	Effect.runPromise(
+		Effect.scoped(
+			withNodeImageProcessingFx(
+				bakeArtworkMaterialFx({
+					material,
+					readSourceFx: (uid) => {
+						const bytes = sources.get(uid);
+						return bytes === undefined
+							? Effect.fail(new Error(`Missing source ${uid}`))
+							: Effect.succeed(bytes);
+					},
+				}),
+			),
+		),
+	);
+
+it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak independent f16 Glow in the native worker", async () => {
+	const source = await createTestImage({
+		width: 8,
+		height: 8,
+		color: [
+			230,
+			80,
+			40,
+			0,
+		],
+	});
+	const roughness = await createTestImage({
+		width: 2,
+		height: 2,
+		pixels: Uint8Array.from([
+			0,
+			0,
+			0,
+			255,
+			255,
+			255,
+			255,
+			255,
+			0,
+			0,
+			0,
+			255,
+			255,
+			255,
+			255,
+			255,
+		]),
+	});
+	const metallic = await createTestImage({
+		width: 4,
+		height: 4,
+		color: [
+			64,
+			64,
+			64,
+			255,
+		],
+	});
+	const normal = await createTestImage({
+		width: 8,
+		height: 8,
+		color: [
+			128,
+			128,
+			255,
+			255,
+		],
+	});
+	const glow = await createTestImage({
+		width: 8,
+		height: 8,
+		color: [
+			2,
+			3,
+			4,
+			255,
+		],
+	});
+	const material: MaterialSchema.Type = {
+		...createTestMaterial("baked", "base"),
+		normal: {
+			artworkUid: "normal",
+			strength: 1,
+			influence: 1,
+		},
+		roughness: {
+			artworkUid: "roughness",
+			factor: 0.65,
+		},
+		metallic: {
+			artworkUid: "metallic",
+			factor: 0.5,
+		},
+		emissive: {
+			artworkUid: "glow",
+			color: "#FFFFFF",
+			intensity: 1,
+			bloom: {
+				intensity: 1,
+				radius: 0.2,
+			},
+		},
+		glow: {
+			artworkUid: "glow",
+			color: "#FFFFFF",
+			intensity: 1,
+			offset: {
+				x: 10,
+				y: 0,
+			},
+			bloom: {
+				intensity: 1,
+				radius: 0.2,
+			},
+		},
+	};
+	const sources = new Map([
+		[
+			"base",
+			source,
+		],
+		[
+			"normal",
+			normal,
+		],
+		[
+			"roughness",
+			roughness,
+		],
+		[
+			"metallic",
+			metallic,
+		],
+		[
+			"glow",
+			glow,
+		],
+	]);
+	const bake = await runBake(material, sources);
+	const surface = await readTestImage(bake.textures.surface!);
+	expect(
+		[
+			...surface.bytes.filter((_, i) => i % 4 === 0),
+		].slice(0, 4),
+	).toEqual([
+		0,
+		64,
+		191,
+		255,
+	]);
+	expect([
+		...surface.bytes.filter((_, i) => i % 4 === 1),
+	]).toEqual(Array(16).fill(64));
+	expect([
+		...surface.bytes.filter((_, i) => i % 4 === 2),
+	]).toEqual(Array(16).fill(255));
+	const emission = new Uint16Array(Uint8Array.from(bake.textures.bloom!).buffer);
+	const halo = new Uint16Array(Uint8Array.from(bake.textures.glowBloom!).buffer);
+	expect(
+		[
+			...emission,
+		].some((value, index) => index % 4 !== 3 && value !== 0),
+	).toBe(false);
+	expect(
+		[
+			...halo,
+		].some((value, index) => index % 4 !== 3 && value > 0 && value < 1024),
+	).toBe(true);
+	expect(
+		[
+			...halo,
+		].every((value, index) => index % 4 !== 3 || value === 0x3c00),
+	).toBe(true);
+	expect(bake.data.alphaBounds).toEqual({
+		left: 0,
+		top: 0,
+		right: 1,
+		bottom: 1,
+	});
+	const ao = await readTestImage(bake.textures.occlusion!);
+	expect(
+		[
+			...ao.bytes,
+		]
+			.filter((_, i) => i % 4 === 3)
+			.every((value) => value === 0),
+	).toBe(true);
+});
+
+it("bakes visible alpha bounds in both axes for placement without runtime scanning", async () => {
+	const pixels = new Uint8Array(8 * 8 * 4);
+	for (let y = 1; y < 6; y++)
+		for (let x = 2; x < 7; x++)
+			pixels.set(
+				[
+					255,
+					80,
+					30,
+					255,
+				],
+				(y * 8 + x) * 4,
+			);
+	const source = await createTestImage({
+		width: 8,
+		height: 8,
+		pixels,
+	});
+	const bake = await runBake(
+		createTestMaterial("offset", "base"),
+		new Map([
+			[
+				"base",
+				source,
+			],
+		]),
+	);
+	expect(bake.data.alphaBounds).toEqual({
+		left: 2 / 8,
+		top: 1 / 8,
+		right: 7 / 8,
+		bottom: 6 / 8,
+	});
+	const image = await readTestImage(bake.textures.shadow!);
+	expect(image.width).toBe(bake.data.mask.width + 2 * bake.data.mask.padding);
+	expect(image.height).toBe(bake.data.mask.height + 2 * bake.data.mask.padding);
+});

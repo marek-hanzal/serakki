@@ -9,12 +9,14 @@ import { FactList } from "~/ui/ui/FactList";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useStudioMusicSelectionController } from "~/music-authoring/ui/useStudioMusicSelectionController";
+import type { ReactNode } from "react";
 
 const musicHelp =
 	"Choose music to set the mood while the player explores this item's detail. Use **Play** to listen before choosing.\n\nThe music fades in gently and keeps playing while the detail is open. Each repeat starts somewhere different in the track, so it doesn't always sound the same.\n\nWhen the player closes the detail, the previous music picks up where it left off. Opening another item switches to that item's music, or returns to the regular playlist if none is set.\n\nLeave **Music** empty to keep the regular playlist playing.\n";
 
 interface StudioMusicSelectionProps extends useStudioMusicSelectionController.Props {
 	readonly error?: string;
+	readonly summaryAside?: ReactNode;
 }
 
 /** Selects an item-detail track with one shared preview session for options and the selected track. */
@@ -22,6 +24,7 @@ export const StudioMusicSelection = ({
 	resourceUid,
 	onChangeFn,
 	error,
+	summaryAside,
 }: StudioMusicSelectionProps) => {
 	const studioEntry = useStudioEntry();
 
@@ -50,7 +53,7 @@ export const StudioMusicSelection = ({
 			})}
 		>
 			{onChangeFn === undefined ? (
-				<FactList columns={1}>
+				<FactList columns={summaryAside === undefined ? 1 : 2}>
 					<Fact
 						label="Music"
 						labelSuffix={
@@ -75,6 +78,7 @@ export const StudioMusicSelection = ({
 							)
 						}
 					/>
+					{summaryAside}
 				</FactList>
 			) : (
 				<StudioSearchCombobox

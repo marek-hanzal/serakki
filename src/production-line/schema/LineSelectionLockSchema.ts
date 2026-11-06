@@ -5,7 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const LineSelectionLockSchema = z
 	.strictObject({
 		lineUid: IdSchema,
-		unlockConditionUid: IdSchema,
+		unlockConditionUid: IdSchema.optional(),
 	})
 	.meta({
 		id: "LineSelectionLockSchema",

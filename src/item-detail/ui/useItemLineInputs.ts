@@ -22,18 +22,8 @@ export const useItemLineInputs = ({
 	)
 		return [];
 	const projected =
-		detail.lines.find(
-			(candidate) =>
-				candidate.executionUid === line.uid && candidate.lineUid === line.lineUid,
-		) ??
-		(detail.defaultLine?.executionUid === line.uid &&
-		detail.defaultLine.lineUid === line.lineUid
-			? detail.defaultLine
-			: undefined) ??
-		detail.detachedJobs.find(
-			(candidate) =>
-				candidate.executionUid === line.uid && candidate.lineUid === line.lineUid,
-		);
+		detail.lines.find((candidate) => candidate.executionUid === line.uid) ??
+		(detail.defaultLine?.executionUid === line.uid ? detail.defaultLine : undefined);
 	if (projected === undefined) return [];
 	return projected.inputs.map((input) =>
 		match({
@@ -69,9 +59,7 @@ export const useItemLineInputs = ({
 				({ input, authored }) => ({
 					...input,
 					counterOwnerItemUid:
-						authored.target.type === "self"
-							? ownerItemUid
-							: authored.target.query.selector.itemUid,
+						authored.target.type === "self" ? ownerItemUid : authored.target.itemUid,
 					counterUid: authored.counterUid,
 					cost: authored.cost,
 				}),

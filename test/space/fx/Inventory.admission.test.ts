@@ -1,5 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -12,75 +12,68 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 
 it("room destruction during first material admission discards later allocations and terminates the producer start", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "consume-buffers",
-			title: "Consume",
-			description: "Consume",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "upgrade",
-						},
-					},
-					quantity: 2,
-				},
-			],
-		}),
-	];
+
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		defaultLineUid: "consume-buffers",
 		lines: [
 			{
+				...LineSchema.parse({
+					uid: "consume-buffers",
+					title: "Consume",
+					description: "Consume",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "upgrade",
+								},
+							},
+							quantity: 2,
+						},
+					],
+				}),
 				uid: "consume-buffers",
-				lineUid: "consume-buffers",
-				runtimeMs: 100,
-				default: true,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
-	config.items.upgrade!.lines = [
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "stash",
-			title: "Stash",
-			description: "Stash",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-					quantity: 1,
-				},
-			],
-		}),
-	];
+
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
+				...LineSchema.parse({
+					uid: "stash",
+					title: "Stash",
+					description: "Stash",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "warehouse",
+								},
+							},
+							quantity: 1,
+						},
+					],
+				}),
 				uid: "stash",
-				lineUid: "stash",
-				runtimeMs: 100,
-				default: false,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};

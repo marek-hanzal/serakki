@@ -1,10 +1,14 @@
+import { useState } from "react";
+import { AtmosphereBackgroundFields } from "~/atmosphere-authoring/ui/AtmosphereBackgroundFields";
+import { AtmospherePreviews } from "~/atmosphere-authoring/ui/AtmospherePreviews";
+import { readAtmospherePreviewSamplesFn } from "~/atmosphere-authoring/fn/readAtmospherePreviewSamplesFn";
+import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { AtmosphereSweepFields } from "~/atmosphere-authoring/ui/AtmosphereSweepFields";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { SunMoon, CircleOff } from "lucide-react";
 import { AtmosphereCycleTimingFields } from "~/atmosphere-authoring/ui/AtmosphereCycleTimingFields";
 import { match, P } from "ts-pattern";
-import { CloudOff } from "lucide-react";
-import { Status } from "~/ui/ui/Status";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingModeEnumSchema } from "~/atmosphere/schema/AtmosphereLightingModeEnumSchema";
@@ -15,6 +19,112 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
+import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
+
+const secondsPerGameHour = (60 * SimulationStepMs) / (1000 * advanceGameTimeFn(0));
+
+const PhasePreview = ({
+	lighting,
+	phase,
+}: {
+	readonly lighting: AtmosphereLightingSchema.Type;
+	readonly phase: Exclude<AtmosphereLightingFields.Section, "general" | "timing" | "sweep">;
+}) => {
+	const samples = readAtmospherePreviewSamplesFn(lighting);
+	const sample = samples.find(({ label }) => label.toLowerCase() === phase) ?? samples[0];
+	const [time, setTimeFn] = useState<number>();
+	const previewTime = time ?? sample.time;
+	return (
+		<div className="sticky top-4 grid min-w-0 gap-4">
+			<StudioNumberControl
+				label="Preview time (game minutes)"
+				description="Inspect the shared daily clock, including phase blends. Does not change authored timing or the game clock."
+				value={previewTime}
+				min={0}
+				max={1439.9}
+				step={0.1}
+				onChangeFn={setTimeFn}
+			/>
+			<AtmospherePreviews
+				lighting={lighting}
+				time={previewTime}
+				label={sample.label}
+			/>
+		</div>
+	);
+};
+
+const FogFields = ({
+	value,
+	onChangeFn,
+}: {
+	readonly value?: AtmosphereFogSchema.Type;
+	readonly onChangeFn: (fog: AtmosphereFogSchema.Type) => void;
+}) => {
+	const fog = value ?? {
+		ambientColor: "#D9E4EC",
+		density: 0,
+		height: 0.6,
+	};
+	return (
+		<StudioFormSection
+			title="Ground mist"
+			variant="secondary"
+			description="Low mist lit by the current ambient and colored Item lights. Follows this phase and every atmosphere transition; Items do not shadow the mist."
+		>
+			<div
+				className="grid grid-cols-3 gap-4"
+				data-ui="AtmosphereFogFields"
+			>
+				<StudioValueField
+					label="Ambient color"
+					description="Independent fog ambient color, at the Board ambient intensity. Lamps add their own colors directly."
+				>
+					<input
+						type="color"
+						title="Choose fog color"
+						value={fog.ambientColor}
+						className={`${StudioInputClassName} cursor-pointer p-1`}
+						onChange={(event) =>
+							onChangeFn({
+								...fog,
+								ambientColor: event.currentTarget.value.toUpperCase(),
+							})
+						}
+					/>
+				</StudioValueField>
+				<StudioNumberControl
+					label="Density"
+					description="Density at ground level. 0 turns the mist off."
+					value={fog.density}
+					min={0}
+					max={2}
+					step={0.01}
+					onChangeFn={(density) =>
+						onChangeFn({
+							...fog,
+							density,
+						})
+					}
+				/>
+				<StudioNumberControl
+					label="Height (cells)"
+					description="Density smoothly falls to zero at this height above the floor."
+					value={fog.height}
+					min={0.05}
+					max={4}
+					step={0.05}
+					onChangeFn={(height) =>
+						onChangeFn({
+							...fog,
+							height,
+						})
+					}
+				/>
+			</div>
+		</StudioFormSection>
+	);
+};
 
 const ambientSections = [
 	{
@@ -160,6 +270,24 @@ const LightingFrameFields = ({
 				</StudioFormSection>
 			);
 		})}
+		<AtmosphereBackgroundFields
+			value={value.background}
+			onChangeFn={(background) =>
+				onChangeFn({
+					...value,
+					background,
+				})
+			}
+		/>
+		<FogFields
+			value={value.fog}
+			onChangeFn={(fog) =>
+				onChangeFn({
+					...value,
+					fog,
+				})
+			}
+		/>
 		<BoardOcclusionField
 			color={value.boardOcclusionColor}
 			onChangeFn={(boardOcclusionColor) =>
@@ -171,12 +299,12 @@ const LightingFrameFields = ({
 		/>
 		{directional ? (
 			<StudioFormSection
-				title="Sun / Moon shadows"
+				title="Sun / Moon"
 				variant="secondary"
-				description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Each global shadow removes only sky light; lamps fill it naturally. With this off, there is no global shadow for this phase."
+				description="The Sun and Moon cast global shadows and shade normal-mapped Items at a stylized angle along the same path. In Day/Night mode, they move along an arc and crossfade at dawn and dusk. Nearby lamps fill global shadows."
 			>
 				<StudioChoiceControl
-					label="Cast global shadows"
+					label="Directional light and shadows"
 					value={value.body === undefined ? "disabled" : "enabled"}
 					onChangeFn={(choice) =>
 						onChangeFn({
@@ -184,7 +312,7 @@ const LightingFrameFields = ({
 							body:
 								choice === "enabled"
 									? (value.body ?? {
-											angle: 270,
+											angle: moving ? 225 : 270,
 											strength: 0.28,
 										})
 									: undefined,
@@ -207,50 +335,59 @@ const LightingFrameFields = ({
 						},
 					]}
 				/>
-				{value.body === undefined ? null : (
-					<div className="grid grid-cols-2 gap-4">
-						<StudioNumberControl
-							label={moving ? "Arc center (degrees)" : "Shadow direction (degrees)"}
-							description={
-								moving
-									? "The middle of the shadow’s 120-degree arc. 270 points up: the shadow travels from about ten o’clock through twelve to two, holding at noon or midnight. Timing sets when the journey happens."
-									: "The direction shadows point on the Board: 0 right, 90 down, 180 left, 270 up."
-							}
-							min={0}
-							max={360}
-							step={1}
-							value={value.body.angle}
-							onChangeFn={(angle) => {
-								if (value.body)
-									onChangeFn({
-										...value,
-										body: {
-											...value.body,
-											angle,
-										},
-									});
-							}}
-						/>
-						<StudioNumberControl
-							label="Shadow strength"
-							description="How dark this global shadow becomes. Sun and Moon fade between each other at dawn and dusk; local Item shadows can remain visible alongside them."
-							min={0}
-							max={1}
-							step={0.01}
-							value={value.body.strength}
-							onChangeFn={(strength) => {
-								if (value.body)
-									onChangeFn({
-										...value,
-										body: {
-											...value.body,
-											strength,
-										},
-									});
-							}}
-						/>
-					</div>
-				)}
+				{match(value)
+					.with(
+						{
+							body: P.select(P.nonNullable),
+						},
+						(body) => (
+							<div className="grid grid-cols-2 gap-4">
+								<StudioNumberControl
+									label={
+										moving
+											? "Arc center (degrees)"
+											: "Shadow direction (degrees)"
+									}
+									description={
+										moving
+											? "Center of the 90-degree arc. At 225°, the shadow travels from the back-left tile edge to the back-right edge. At Dawn and Dusk, the outgoing shadow fades at the end and the incoming one fades in at the start."
+											: "The direction shadows point in Board coordinates: 0 +X, 90 +Y, 180 −X, 270 −Y."
+									}
+									min={0}
+									max={360}
+									step={1}
+									value={body.angle}
+									onChangeFn={(angle) =>
+										onChangeFn({
+											...value,
+											body: {
+												...body,
+												angle,
+											},
+										})
+									}
+								/>
+								<StudioNumberControl
+									label="Strength"
+									description="Controls global shadow opacity and how much the Sun or Moon changes the shading of normal-mapped Items."
+									min={0}
+									max={1}
+									step={0.01}
+									value={body.strength}
+									onChangeFn={(strength) =>
+										onChangeFn({
+											...value,
+											body: {
+												...body,
+												strength,
+											},
+										})
+									}
+								/>
+							</div>
+						),
+					)
+					.otherwise(() => null)}
 			</StudioFormSection>
 		) : null}
 	</div>
@@ -267,7 +404,8 @@ export namespace AtmosphereLightingFields {
 		| "dusk"
 		| "midnight"
 		| "sweep"
-		| "fixed";
+		| "fixed"
+		| "off";
 }
 
 /** Each section edits the same complete treatment owned by the Atmosphere draft. */
@@ -305,6 +443,7 @@ export const AtmosphereLightingFields = ({
 					maxBrightness: off.maxBrightness,
 					background: off.background,
 					boardOcclusionColor: off.boardOcclusionColor,
+					fog: off.fog,
 				}),
 			)
 			.exhaustive();
@@ -316,6 +455,7 @@ export const AtmosphereLightingFields = ({
 					maxBrightness: frame.maxBrightness,
 					background: frame.background,
 					boardOcclusionColor: frame.boardOcclusionColor,
+					fog: frame.fog,
 					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({
@@ -361,41 +501,20 @@ export const AtmosphereLightingFields = ({
 						]}
 					/>
 				</StudioValueField>
-				{match(value)
-					.with(
-						{
-							type: "off",
-						},
-						(off) => (
-							<>
-								<StudioNumberControl
-									label="Brightness limit"
-									description="The upper brightness of surfaces lit by Item lights while ambient light is off. 0 makes lit surfaces black; 1 allows full brightness. This does not change individual light strength or reach."
-									value={off.maxBrightness}
-									min={0}
-									max={1}
-									step={0.01}
-									onChangeFn={(maxBrightness) =>
-										onChangeFn({
-											...off,
-											maxBrightness,
-										})
-									}
-								/>
-
-								<BoardOcclusionField
-									color={off.boardOcclusionColor}
-									onChangeFn={(boardOcclusionColor) =>
-										onChangeFn({
-											...off,
-											boardOcclusionColor,
-										})
-									}
-								/>
-							</>
-						),
-					)
-					.otherwise(() => null)}
+				<StudioNumberControl
+					label="Background period (seconds)"
+					description="Seconds per horizontal Material repeat at normal playback speed. Smaller values move faster; 0 stops automatic drift. Shared by every phase and mode. Pause stops it and Speed up accelerates it; camera parallax remains active."
+					value={(value.backgroundPeriod ?? 0) * secondsPerGameHour}
+					min={0}
+					max={240 * secondsPerGameHour}
+					step={1}
+					onChangeFn={(seconds) =>
+						onChangeFn({
+							...value,
+							backgroundPeriod: seconds / secondsPerGameHour,
+						})
+					}
+				/>
 				<StudioNumberControl
 					label="Shadow capacity"
 					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it to let nearby lamps fill shadows sooner. Sun and Moon shadows affect only ambient light. It never changes brightness or artwork tint."
@@ -412,85 +531,70 @@ export const AtmosphereLightingFields = ({
 				/>
 			</>
 		);
-	return match(value)
-		.with(
-			{
-				type: "off",
-			},
-			() => (
-				<Status
-					dataUi="AtmosphereLightingOff"
-					size="large"
-					variant="flat"
-					icon={CloudOff}
-					title="Ambient light is off"
-					description="Item lights can still illuminate the scene. Choose Fixed or Day / night cycle in General to add ambient light."
-				/>
-			),
-		)
-		.otherwise((value) => (
-			<div
-				className="grid gap-6"
-				data-ui="AtmosphereLightingFields"
-			>
-				{match({
-					section,
-					value,
-				})
-					.with(
-						{
-							section: "sweep",
-							value: {
-								type: "cycle",
-							},
+	return (
+		<div
+			className="grid gap-6"
+			data-ui="AtmosphereLightingFields"
+		>
+			{match({
+				section,
+				value,
+			})
+				.with(
+					{
+						section: "sweep",
+						value: {
+							type: "cycle",
 						},
-						({ value: cycle }) => (
-							<StudioFormCard>
-								<AtmosphereSweepFields
-									value={cycle.sweep}
-									onChangeFn={(sweep) =>
-										onChangeFn({
-											...cycle,
-											sweep,
-										})
-									}
-								/>
-							</StudioFormCard>
-						),
-					)
-					.otherwise(() => null)}
-				{match({
-					section,
-					value,
-				})
-					.with(
-						{
-							section: "timing",
-							value: {
-								type: "cycle",
-							},
-						},
-						({ value: cycle }) => (
-							<AtmosphereCycleTimingFields
-								value={cycle.timing}
-								onChangeFn={(timing) =>
+					},
+					({ value: cycle }) => (
+						<StudioFormCard>
+							<AtmosphereSweepFields
+								value={cycle.sweep}
+								onChangeFn={(sweep) =>
 									onChangeFn({
 										...cycle,
-										timing,
+										sweep,
 									})
 								}
 							/>
-						),
-					)
-					.with(
-						{
-							section: P.union("day", "night", "dawn", "noon", "dusk", "midnight"),
-							value: {
-								type: "cycle",
-							},
+						</StudioFormCard>
+					),
+				)
+				.otherwise(() => null)}
+			{match({
+				section,
+				value,
+			})
+				.with(
+					{
+						section: "timing",
+						value: {
+							type: "cycle",
 						},
-						({ section: phase, value: cycle }) => (
-							<StudioFormCard>
+					},
+					({ value: cycle }) => (
+						<AtmosphereCycleTimingFields
+							value={cycle.timing}
+							onChangeFn={(timing) =>
+								onChangeFn({
+									...cycle,
+									timing,
+								})
+							}
+						/>
+					),
+				)
+				.with(
+					{
+						section: P.union("day", "night", "dawn", "noon", "dusk", "midnight"),
+						value: {
+							type: "cycle",
+						},
+					},
+					({ section: phase, value: cycle }) => (
+						<StudioFormCard>
+							<div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-6">
 								<LightingFrameFields
 									moving={phase === "day" || phase === "night"}
 									directional={phase === "day" || phase === "night"}
@@ -502,18 +606,88 @@ export const AtmosphereLightingFields = ({
 										})
 									}
 								/>
-							</StudioFormCard>
-						),
-					)
-					.with(
-						{
-							section: "fixed",
-							value: {
-								type: "fixed",
-							},
+								<PhasePreview
+									key={phase}
+									phase={phase}
+									lighting={cycle}
+								/>
+							</div>
+						</StudioFormCard>
+					),
+				)
+				.with(
+					{
+						section: "off",
+						value: {
+							type: "off",
 						},
-						({ value: fixed }) => (
-							<StudioFormCard>
+					},
+					({ value: off }) => (
+						<StudioFormCard>
+							<div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-6">
+								<div className="grid min-w-0 gap-6">
+									<StudioNumberControl
+										label="Brightness limit"
+										description="The upper brightness of surfaces lit by Item lights while ambient light is off. 0 makes lit surfaces black; 1 allows full brightness. This does not change individual light strength or reach."
+										value={off.maxBrightness}
+										min={0}
+										max={1}
+										step={0.01}
+										onChangeFn={(maxBrightness) =>
+											onChangeFn({
+												...off,
+												maxBrightness,
+											})
+										}
+									/>
+
+									<FogFields
+										value={off.fog}
+										onChangeFn={(fog) =>
+											onChangeFn({
+												...off,
+												fog,
+											})
+										}
+									/>
+									<BoardOcclusionField
+										color={off.boardOcclusionColor}
+										onChangeFn={(boardOcclusionColor) =>
+											onChangeFn({
+												...off,
+												boardOcclusionColor,
+											})
+										}
+									/>
+									<AtmosphereBackgroundFields
+										value={off.background}
+										onChangeFn={(background) =>
+											onChangeFn({
+												...off,
+												background,
+											})
+										}
+									/>
+								</div>
+								<PhasePreview
+									key="off"
+									phase="off"
+									lighting={off}
+								/>
+							</div>
+						</StudioFormCard>
+					),
+				)
+				.with(
+					{
+						section: "fixed",
+						value: {
+							type: "fixed",
+						},
+					},
+					({ value: fixed }) => (
+						<StudioFormCard>
+							<div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-6">
 								<LightingFrameFields
 									value={fixed.frame}
 									onChangeFn={(frame) =>
@@ -523,10 +697,16 @@ export const AtmosphereLightingFields = ({
 										})
 									}
 								/>
-							</StudioFormCard>
-						),
-					)
-					.otherwise(() => null)}
-			</div>
-		));
+								<PhasePreview
+									key="fixed"
+									phase="fixed"
+									lighting={fixed}
+								/>
+							</div>
+						</StudioFormCard>
+					),
+				)
+				.otherwise(() => null)}
+		</div>
+	);
 };

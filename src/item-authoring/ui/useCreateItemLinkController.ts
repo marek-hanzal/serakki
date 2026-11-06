@@ -1,4 +1,6 @@
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { Effect } from "effect";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import {
 	useImperativeHandle,
@@ -80,7 +82,9 @@ export const useCreateItemLinkController = (
 			);
 	};
 
-	const [uid] = useState(createId);
+	const [uid] = useState(() =>
+		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx)),
+	);
 	const linkRef = useRef<HTMLAnchorElement>(null);
 	useImperativeHandle<HTMLAnchorElement | null, HTMLAnchorElement | null>(
 		forwardedRef,

@@ -1,7 +1,7 @@
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { constantProductionConditions } from "~test/condition/support/constantConditions";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -24,64 +24,78 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					{
 						uid: "available",
 						title: "Available",
-						ruleSets: [
-							{
-								uid: "nearby",
-								title: "Nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("A"),
-										not: true,
-										hintFalse: "Bring A closer.",
-									},
-									{
-										type: "constant",
-										value: true,
-									},
-									{
-										type: "illumination",
-										min: 0,
-										max: 3,
-									},
-									{
-										type: "time",
-										min: 1320,
-										max: 300,
-									},
-								],
-								not: false,
-							},
-							{
-								uid: "nearby:0:1",
-								title: "Nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("A"),
-										not: true,
-										hintFalse: "Bring A closer.",
-									},
-									{
-										type: "constant",
-										value: true,
-									},
-									{
-										type: "illumination",
-										min: 0,
-										max: 3,
-									},
-									{
-										type: "time",
-										min: 1320,
-										max: 300,
-									},
-								],
-								not: true,
-							},
-						],
+						root: {
+							type: "group",
+							uid: "available" + ":alternatives",
+							title: "",
+							operator: "or",
+							children: [
+								{
+									type: "group" as const,
+									operator: "and" as const,
+									uid: "nearby",
+									title: "Nearby",
+									children: [
+										{
+											type: "range",
+											min: 1,
+											query: queryFn("A"),
+											not: true,
+											hint: "Bring A closer.",
+										},
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: false,
+										},
+										{
+											type: "illumination",
+											min: 0,
+											max: 3,
+										},
+										{
+											type: "time",
+											min: 1320,
+											max: 300,
+										},
+									],
+									not: false,
+								},
+								{
+									type: "group" as const,
+									operator: "and" as const,
+									uid: "nearby:0:1",
+									title: "Nearby",
+									children: [
+										{
+											type: "range",
+											min: 1,
+											query: queryFn("A"),
+											not: true,
+											hint: "Bring A closer.",
+										},
+										{
+											type: "time",
+											min: 600,
+											max: 900,
+											not: false,
+										},
+										{
+											type: "illumination",
+											min: 0,
+											max: 3,
+										},
+										{
+											type: "time",
+											min: 1320,
+											max: 300,
+										},
+									],
+									not: true,
+								},
+							],
+						},
 					},
 				],
 				counters: [
@@ -89,19 +103,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "warmth",
-								title: "Warmth",
-								conditionUid: "available",
-								modifier: {
-									type: "counter-multiplier",
-									bound: "max",
-									multiplier: 0.5,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "warmth",
+									title: "Warmth",
+									conditionUid: "available",
+									modifier: {
+										type: "multiplier",
+										multiplier: 0.5,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -110,20 +125,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					{
 						uid: "available",
 						title: "B available",
-						ruleSets: [
-							{
-								uid: "nearby",
-								title: "B nearby",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: queryFn("B"),
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "nearby",
+							title: "B nearby",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: queryFn("B"),
+								},
+							],
+							not: false,
+						},
 					},
 				],
 				counters: [
@@ -131,19 +146,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "warmth",
-								title: "B warmth",
-								conditionUid: "available",
-								modifier: {
-									type: "counter-multiplier",
-									bound: "max",
-									multiplier: 2,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "warmth",
+									title: "B warmth",
+									conditionUid: "available",
+									modifier: {
+										type: "multiplier",
+										multiplier: 2,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -184,9 +200,10 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					0,
-					"rules",
+					"children",
 					0,
 					"query",
 					"selector",
@@ -211,7 +228,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					0,
 				],
 				not: false,
@@ -233,7 +251,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
+					"root",
+					"children",
 					1,
 				],
 				not: true,
@@ -243,6 +262,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					consumer: {
 						type: "counter",
 						uid: "capacity",
+						bound: "max",
 					},
 					ownerItemUid: "A",
 					uid: "warmth",
@@ -258,6 +278,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"counters",
 					0,
+					"max",
 					"influences",
 					0,
 					"conditionUid",
@@ -266,8 +287,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			},
 		]),
 	);
-	expect(logic).toHaveLength(5);
-	expect(new Set(logic.map((edge) => edge.id)).size).toBe(5);
+	expect(logic).toHaveLength(6);
+	expect(new Set(logic.map((edge) => edge.id)).size).toBe(6);
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -291,6 +312,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					consumer: {
 						type: "counter",
 						uid: "capacity",
+						bound: "max",
 					},
 					ownerItemUid: "A",
 					uid: "warmth",
@@ -335,9 +357,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			"B",
 			"conditions",
 			0,
-			"ruleSets",
-			0,
-			"rules",
+			"root",
+			"children",
 			0,
 			"query",
 			"selector",
@@ -409,19 +430,20 @@ it("retains independent current and assigned Start space provenance", () => {
 	]);
 });
 
-it("retains Line availability and Production visibility occurrences and keeps Item queries under their RuleSets", () => {
+it("retains Production availability and visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
 	config.items.A!.production = {
 		maxQueueSize: 1,
 		lines: [
 			{
+				...config.items.A!.production!.lines[0],
 				uid: "A-production",
-				lineUid: "A-L",
-				runtimeMs: 0,
-				default: false,
+				available: "available",
+				runtimeMs: {
+					base: 0,
+				},
 				ui: "default",
-				show: "visible",
-				hide: "hidden",
+				visible: "visible",
 			},
 		],
 	};
@@ -449,39 +471,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			to: readGraphLogicIdFn({
 				kind: "condition",
 				ownerItemUid: "A",
-				uid: "blocked",
-			}),
-			source: [
-				"items",
-				"A",
-				"lines",
-				0,
-				"disable",
-			],
-			field: "disable",
-		},
-		{
-			from: "item:A",
-			to: readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
 				uid: "available",
-			}),
-			source: [
-				"items",
-				"A",
-				"lines",
-				0,
-				"enable",
-			],
-			field: "enable",
-		},
-		{
-			from: "item:A",
-			to: readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "hidden",
 			}),
 			source: [
 				"items",
@@ -489,9 +479,9 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				"production",
 				"lines",
 				0,
-				"hide",
+				"available",
 			],
-			field: "hide",
+			field: "available",
 		},
 		{
 			from: "item:A",
@@ -506,19 +496,19 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				"production",
 				"lines",
 				0,
-				"show",
+				"visible",
 			],
-			field: "show",
+			field: "visible",
 		},
 	]);
-	expect(new Set(gates.map(({ id }) => id)).size).toBe(4);
+	expect(new Set(gates.map(({ id }) => id)).size).toBe(2);
 	const rules = facts.edges.filter(
 		(edge) =>
 			edge.kind === "rule-reference" &&
 			edge.source[0] === "items" &&
 			edge.source[1] === "A" &&
 			edge.source[2] === "conditions" &&
-			edge.source[4] === "ruleSets",
+			edge.source[4] === "root",
 	);
 	expect(
 		rules.map(({ from, to, annotations }) => [
@@ -599,16 +589,14 @@ it("retains Line availability and Production visibility occurrences and keeps It
 	const shared = facts.edges.filter(
 		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-expiry"]',
 	);
-	expect(shared).toHaveLength(2);
-	expect(new Set(shared.map(({ to }) => to)).size).toBe(2);
-	expect(new Set(shared.map(({ id }) => id)).size).toBe(2);
+	expect(shared).toEqual([]);
 	const outcomeGates = facts.edges.filter(
 		(edge) =>
 			edge.operationId === operationId &&
 			(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
 	);
-	expect(outcomeGates).toHaveLength(16);
-	expect(new Set(outcomeGates.map(({ id }) => id)).size).toBe(16);
+	expect(outcomeGates).toHaveLength(4);
+	expect(new Set(outcomeGates.map(({ id }) => id)).size).toBe(4);
 	expect(outcomeGates).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -622,15 +610,17 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
-					"enable",
+					"available",
 				],
 				annotations: expect.objectContaining({
 					setIndex: 0,
-					outcomeConditionField: "enable",
+					outcomeConditionField: "available",
 				}),
 			}),
 			expect.objectContaining({
@@ -644,21 +634,23 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				source: [
 					"items",
 					"A",
+					"production",
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
 					"outcome",
 					0,
-					"enable",
+					"available",
 				],
 				annotations: expect.objectContaining({
 					setIndex: 0,
 					rollIndex: 0,
 					outcomeIndex: 0,
-					outcomeConditionField: "enable",
+					outcomeConditionField: "available",
 					chance: 0,
 				}),
 			}),
@@ -670,7 +662,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			({ edgeId, role }) =>
 				role === "reference" && outcomeGates.some(({ id }) => id === edgeId),
 		),
-	).toHaveLength(16);
+	).toHaveLength(4);
 	expect(
 		indexed.outgoing.has(
 			readGraphLogicIdFn({
@@ -685,30 +677,27 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			operation.kind === "line" &&
 			(operation.data.uid === "A-expiry" || operation.execution?.type === "interaction"),
 	)) {
-		const leaves =
-			operation.kind === "line"
-				? (operation.data.outcome?.reduce(
-						(sum, set) =>
-							sum + 1 + set.roll.reduce((sum, roll) => sum + roll.outcome.length, 0),
-						0,
-					) ?? 0)
-				: 0;
 		expect(
 			facts.edges.filter(
 				(edge) =>
 					edge.operationId === operation.id &&
 					(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
 			),
-		).toHaveLength(leaves * 2);
+		).toHaveLength(0);
 	}
 	const owner = config.items.A;
 	if (owner === undefined) throw new Error("Missing graph fixture owner.");
-	owner.lines.reverse();
+	owner.production!.lines.reverse();
 	const reordered = compileGraphFactsFn(prepareGameConfigFn(config)).edges.filter(({ id }) =>
 		outcomeGates.some((edge) => edge.id === id),
 	);
 	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
-	expect(reordered.every(({ source }) => source[3] === owner.lines.length - 1)).toBe(true);
+	expect(
+		reordered.every(
+			({ source }) =>
+				source[2] === "production" && source[4] === 0 && source[5] === "outcome",
+		),
+	).toBe(true);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
@@ -717,43 +706,22 @@ it("retains unresolved authoring references and self output without importing ru
 			configFn(
 				{
 					A: itemFn("A", {
-						lines: [
-							...[
+						production: {
+							maxQueueSize: 1,
+							lines: [
 								expiryLineFn("A-expiry", outputFn("missing")),
 								lineFn("L", {
-									enable: "missing-condition",
 									outcome: outputFn("A"),
 								}),
-							],
-							{
-								uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						],
+							].map((line) => ({
+								...line,
+								uid: line.uid,
+								runtimeMs: {
+									base: 0,
+								},
+								ui: "default",
+							})),
+						},
 						lifetime: {
 							durationMs: 100,
 						},
@@ -763,6 +731,7 @@ it("retains unresolved authoring references and self output without importing ru
 						interactions: [
 							{
 								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
+								available: "missing-condition",
 								on: "apply" as const,
 								selector: {
 									type: "item",
@@ -770,8 +739,31 @@ it("retains unresolved authoring references and self output without importing ru
 								},
 								dragged: [
 									{
-										lineUid:
-											"interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "item",
+																	subject: "self",
+																	placement: "drop",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+										available: "missing-condition",
 										weight: 1,
 									},
 								],
@@ -813,6 +805,22 @@ it("retains unresolved authoring references and self output without importing ru
 		"space:missing",
 		"space:room-99",
 	]);
+	const interactionGates = facts.edges.filter(({ kind }) => kind === "interaction-condition");
+	expect(interactionGates).toHaveLength(2);
+	expect(
+		interactionGates.every(
+			({ source }) => source.join(".") === "items.A.interactions.0.available",
+		),
+	).toBe(true);
+	expect(facts.edges.find(({ kind }) => kind === "line-condition")?.source).toEqual([
+		"items",
+		"A",
+		"interactions",
+		0,
+		"dragged",
+		0,
+		"available",
+	]);
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -846,48 +854,36 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		{
 			uid: "wind",
 			title: "Wind",
-			conditionUid: "condition:always",
+			conditionUid: "condition:daytime",
 			modifier: {
-				type: "duration-multiplier",
+				type: "multiplier",
 				multiplier: 0.5,
 			},
 		},
 		{
 			uid: "rain",
 			title: "Rain",
-			conditionUid: "condition:always",
+			conditionUid: "condition:daytime",
 			modifier: {
-				type: "duration-adjustment",
-				adjustMs: 500,
+				type: "adjustment",
+				adjust: 500,
 			},
 		},
 	];
 	const config = configFn(
 		{
-			[a]: itemFn(a, {
-				lines: [
-					lineFn(l, {
-						outcome: outputFn("B"),
-					}),
-					lineFn("second", {
-						outcome: outputFn("B"),
-					}),
-				],
-			}),
+			[a]: itemFn(a),
 			B: itemFn("B", {
-				lines: [
-					lineFn(`B:${l}`, {
-						outcome: outputFn(a),
-					}),
-				],
 				reactions: [
 					{
 						uid: "R",
 						title: "Other owner",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: `B:${l}`,
+								...lineFn(`B:${l}`, {
+									outcome: outputFn(a),
+								}),
 								weight: 1,
 							},
 						],
@@ -902,14 +898,18 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		{
 			uid: "R",
 			title: "First reaction",
-			conditionUid: "condition:always",
+			conditionUid: "condition:daytime",
 			lines: [
 				{
-					lineUid: l,
+					...lineFn(l, {
+						outcome: outputFn("B"),
+					}),
 					weight: 3,
 				},
 				{
-					lineUid: "second",
+					...lineFn("second", {
+						outcome: outputFn("B"),
+					}),
 					weight: 7,
 				},
 			],
@@ -917,10 +917,12 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		{
 			uid: "R2",
 			title: "Second reaction",
-			conditionUid: "condition:never",
+			conditionUid: "condition:nighttime",
 			lines: [
 				{
-					lineUid: l,
+					...lineFn(`${l}:R2`, {
+						outcome: outputFn("B"),
+					}),
 					weight: 1,
 				},
 			],
@@ -930,38 +932,50 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"production",
 		boundUid,
 	]);
-	config.items[a]!.lines.push({
-		...config.items[a]!.lines[0]!,
-		uid: collisionUid,
-	});
-	config.items[a]!.production = {
-		maxQueueSize: 2,
+	config.items[a]!.interval = {
+		intervalMs: 100,
 		lines: [
 			{
-				...constantProductionConditions,
+				...lineFn(collisionUid, {
+					outcome: outputFn("B"),
+				}),
+				weight: 1,
+			},
+		],
+	};
+	config.items[a]!.production = {
+		maxQueueSize: 2,
+		defaultLineUid: boundUid,
+		lines: [
+			{
+				...lineFn(l, {
+					outcome: outputFn("B"),
+				}),
 				uid: boundUid,
-				lineUid: l,
-				runtimeMs: 1000,
-				default: true,
+				runtimeMs: {
+					base: 1000,
+					influences,
+				},
 				ui: "default",
-				influences,
 			},
 			{
-				...constantProductionConditions,
+				...lineFn("second:production:P2", {
+					outcome: outputFn("B"),
+				}),
 				uid: "P2",
-				lineUid: "second",
-				runtimeMs: 2000,
-				default: false,
-				ui: "default",
-				influences: [
-					{
-						...influences[0],
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 2,
+				runtimeMs: {
+					base: 2000,
+					influences: [
+						{
+							...influences[0],
+							modifier: {
+								type: "multiplier",
+								multiplier: 2,
+							},
 						},
-					},
-				],
+					],
+				},
+				ui: "default",
 			},
 		],
 	};
@@ -995,9 +1009,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 							...reaction.lines,
 						].reverse(),
 					})),
-				lines: [
-					...config.items[a]!.lines,
-				].reverse(),
 				production: {
 					...config.items[a]!.production!,
 					lines: [
@@ -1006,12 +1017,15 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						.reverse()
 						.map((production) => ({
 							...production,
-							influences:
-								production.influences === undefined
-									? undefined
-									: [
-											...production.influences,
-										].reverse(),
+							runtimeMs: {
+								...production.runtimeMs,
+								influences:
+									production.runtimeMs.influences === undefined
+										? undefined
+										: [
+												...production.runtimeMs.influences,
+											].reverse(),
+							},
 						})),
 				},
 			},
@@ -1042,7 +1056,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		to: readGraphLogicIdFn({
 			kind: "condition",
 			ownerItemUid: a,
-			uid: "condition:always",
+			uid: "condition:daytime",
 		}),
 		source: [
 			"items",
@@ -1066,7 +1080,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		execution: {
 			sourceUid: "R",
 			type: "reaction",
-			conditionUid: "condition:always",
+			conditionUid: "condition:daytime",
 			weight: 3,
 		},
 		executionSource: [
@@ -1144,6 +1158,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"production",
 		"lines",
 		1,
+		"runtimeMs",
 		"influences",
 		1,
 	]);
@@ -1153,7 +1168,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	expect(before.operations.find(({ id }) => id === boundOperationId)).toMatchObject({
 		kind: "line",
 		data: {
-			uid: l,
+			uid: boundUid,
 		},
 		execution: {
 			sourceUid: boundUid,
@@ -1164,8 +1179,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			({ id }) =>
 				id ===
 				JSON.stringify([
-					"line",
-					collisionUid,
+					"line-execution",
+					JSON.stringify([
+						"interval",
+						collisionUid,
+					]),
 				]),
 		),
 	).toMatchObject({
@@ -1180,15 +1198,17 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		before.edges.map((edge) => edge.id).sort(),
 	);
 	const original = before.edges.find(
-		(edge) =>
-			edge.kind === "line-item-outcome" && edge.from === `item:${a}` && edge.source[3] === 0,
+		(edge) => edge.kind === "line-item-outcome" && edge.operationId === reactionOperationIds[0],
 	)!;
 	expect(after.edges.find((edge) => edge.id === original.id)?.source).toEqual([
 		"items",
 		a,
+		"reactions",
+		1,
 		"lines",
-		2,
+		1,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,
@@ -1218,6 +1238,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			"production",
 			"lines",
 			0,
+			"runtimeMs",
 			"influences",
 			1,
 		],
@@ -1236,6 +1257,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			"production",
 			"lines",
 			1,
+			"runtimeMs",
 			"influences",
 			0,
 		],
@@ -1262,25 +1284,35 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 it("changing one selector retargets only its occurrence and leaves the earlier snapshot intact", () => {
 	const config = configFn({
 		A: itemFn("A", {
-			lines: [
-				lineFn("L", {
-					input: [
-						{
-							type: "materials",
-							query: queryFn("B"),
-							quantity: 1,
-						},
-					],
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("L", {
+						input: [
+							{
+								type: "materials",
+								query: queryFn("B"),
+								quantity: 1,
+							},
+						],
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B"),
 		C: itemFn("C"),
 	});
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
-	const input = edited.items.A!.lines[0]!.input[0];
+	const input = edited.items.A!.production!.lines[0].input[0];
 	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
 	input.query.selector = {
 		type: "item",

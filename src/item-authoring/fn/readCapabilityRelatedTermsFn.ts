@@ -1,23 +1,22 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Interaction,
 	config: GameConfig,
-	logic: Pick<ItemSchema.Type, "conditions"> & {
-		readonly lines?: readonly ProductionDraft.Line[];
-	},
-	items: GameConfig["itemById"] = config.itemById,
+	logic: Pick<ItemSchema.Type, "conditions">,
+	useConditionUids: readonly string[] = [],
 ): readonly string[] => {
+	const items = config.itemById;
 	const definitions = [
 		...items.values(),
 	];
@@ -52,7 +51,7 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.exhaustive();
-	const references = match(capability)
+	const candidates = match(capability)
 		.with(
 			{
 				on: P.union("apply", "receive"),
@@ -72,11 +71,7 @@ export const readCapabilityRelatedTermsFn = (
 				line,
 			],
 		)
-		.otherwise(() =>
-			references.flatMap(
-				({ lineUid }) => logic.lines?.filter(({ uid }) => uid === lineUid) ?? [],
-			),
-		);
+		.otherwise(() => candidates);
 	const target = match(capability)
 		.with(
 			{
@@ -85,14 +80,49 @@ export const readCapabilityRelatedTermsFn = (
 			({ selector }) => selectorTermsFn(selector),
 		)
 		.otherwise(() => []);
-	const sets = lines.flatMap((line) => line.outcome ?? []);
-	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
+	const sets = lines.flatMap((line) => readOutcomeSetsFn(line.outcome));
+	const outcomes = sets.flatMap((set) =>
+		readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+	);
 	const conditionUids = new Set([
-		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),
-		...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
+		...useConditionUids,
+		...match(capability)
+			.with(
+				{
+					on: P.union("apply", "receive"),
+					available: P.string,
+				},
+				({ available }) => [
+					available,
+				],
+			)
+			.otherwise(() => []),
+		...candidates.flatMap(({ available }) =>
+			available === undefined
+				? []
+				: [
+						available,
+					],
+		),
+		...sets.flatMap((set) =>
+			match(set)
+				.with(
+					{
+						available: P.string,
+					},
+					({ available }) => [
+						available,
+					],
+				)
+				.otherwise(() => []),
+		),
 		...outcomes.flatMap((outcome) => [
-			...OutcomeConditionFields.map((field) => outcome[field]),
-			...(outcome.type === "lock"
+			...(outcome.available === undefined
+				? []
+				: [
+						outcome.available,
+					]),
+			...(outcome.type === "lock" && outcome.unlock !== undefined
 				? [
 						outcome.unlock,
 					]
@@ -101,28 +131,24 @@ export const readCapabilityRelatedTermsFn = (
 	]);
 	const spaceTerms = logic.conditions
 		.filter(({ uid }) => conditionUids.has(uid))
-		.flatMap(({ ruleSets }) =>
-			ruleSets.flatMap(({ rules }) =>
-				rules.flatMap((rule) =>
-					match(rule)
-						.with(
-							{
-								type: "in-space",
-							},
-							({ spaceUid }) => [
-								spaceUid,
-								config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
-									spaceUid,
-							],
-						)
-						.otherwise(() => []),
-				),
+		.flatMap(({ root }) =>
+			readConditionNodesFn(root).flatMap(({ node: rule }) =>
+				match(rule)
+					.with(
+						{
+							type: "in-space",
+						},
+						({ spaceUid }) => [
+							spaceUid,
+							config.spaces.find(({ uid }) => uid === spaceUid)?.title ?? spaceUid,
+						],
+					)
+					.otherwise(() => []),
 			),
 		);
 	const ids = new Set([
 		...target,
 		...lines.flatMap((line) => [
-			...readLineConditionItemUidsFn(line, logic, definitions),
 			...line.input.flatMap((input) =>
 				match(input)
 					.with(
@@ -139,7 +165,7 @@ export const readCapabilityRelatedTermsFn = (
 							},
 						},
 						({ target }) => [
-							target.query.selector.itemUid,
+							target.itemUid,
 						],
 					)
 					.otherwise(() => []),
@@ -147,10 +173,7 @@ export const readCapabilityRelatedTermsFn = (
 		]),
 		...readConditionItemUidsFn(
 			[
-				...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
-				...outcomes.flatMap((outcome) =>
-					OutcomeConditionFields.map((field) => outcome[field]),
-				),
+				...conditionUids,
 			],
 			logic,
 			definitions,

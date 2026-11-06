@@ -1,6 +1,6 @@
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -12,38 +12,38 @@ const definitions = {
 		{
 			uid: "check",
 			title: "Check",
-			ruleSets: [
-				RuleSetSchema.parse({
-					uid: "room",
-					title: "Room",
-					rules: [
-						{
-							type: "in-space",
-							spaceUid: "home",
-							hintTrue: "At home",
-							hintFalse: "Away from home",
-						},
-					],
-					not: false,
-				}),
-			],
+			root: ConditionSchema.shape.root.parse({
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "room",
+				title: "Room",
+				children: [
+					{
+						type: "in-space",
+						spaceUid: "home",
+						hint: "Away from home",
+					},
+				],
+				not: false,
+			}),
 		},
 		{
 			uid: "condition:" + "pass",
 			title: "Pass",
-			ruleSets: [
-				RuleSetSchema.parse({
-					uid: "pass",
-					title: "Pass",
-					rules: [
-						{
-							type: "constant",
-							value: true,
-						},
-					],
-					not: false,
-				}),
-			],
+			root: ConditionSchema.shape.root.parse({
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "pass",
+				title: "Pass",
+				children: [
+					{
+						type: "time",
+						min: 0,
+						max: 360,
+					},
+				],
+				not: false,
+			}),
 		},
 	],
 };
@@ -92,7 +92,6 @@ it("matches global and independent Item-bound instances without Self, and uses t
 					),
 				).toMatchObject({
 					active: true,
-					hint: "At home",
 				});
 			}
 			expect(
@@ -119,13 +118,16 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				...definitions,
 				conditions: definitions.conditions.map((condition) => ({
 					...condition,
-					ruleSets: condition.ruleSets.map((set) => ({
-						...set,
-						rules: set.rules.map((rule) => ({
-							...rule,
-							not: true,
-						})),
-					})),
+					root:
+						condition.root.type === "group"
+							? ((set: typeof condition.root) => ({
+									...set,
+									children: set.children.map((rule) => ({
+										...rule,
+										not: true,
+									})),
+								}))(condition.root)
+							: condition.root,
 				})),
 			};
 			expect(
@@ -141,8 +143,6 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				),
 			).toMatchObject({
 				active: true,
-				hint: "Away from home",
-				hintField: "hintFalse",
 			});
 			// A nested operation may admit a new room absent from the outer pinned facts.
 			expect(
@@ -170,32 +170,42 @@ it("rejects missing origin, initialized instance or selected definition before a
 			{
 				uid: "check",
 				title: "Check",
-				ruleSets: [
-					RuleSetSchema.parse({
-						uid: "pass",
-						title: "Pass",
-						rules: [
-							{
-								type: "constant",
-								value: true,
-							},
-						],
-						not: false,
-					}),
-					RuleSetSchema.parse({
-						uid: "room",
-						title: "Room",
-						rules: [
-							{
-								type: "in-space",
-								spaceUid: "home",
-								hintTrue: "At home",
-								hintFalse: "Away from home",
-							},
-						],
-						not: false,
-					}),
-				],
+				root: {
+					type: "group" as const,
+					uid: "check:alternatives",
+					title: "",
+					operator: "or" as const,
+					children: [
+						ConditionSchema.shape.root.parse({
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "pass",
+							title: "Pass",
+							children: [
+								{
+									type: "time",
+									min: 0,
+									max: 360,
+								},
+							],
+							not: false,
+						}),
+						ConditionSchema.shape.root.parse({
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "room",
+							title: "Room",
+							children: [
+								{
+									type: "in-space",
+									spaceUid: "home",
+									hint: "Away from home",
+								},
+							],
+							not: false,
+						}),
+					],
+				},
 			},
 		],
 	};

@@ -78,6 +78,7 @@ export const studioProjectIpcNote = {
 /** Creates one explicit repository spy for the studio-project IPC boundary. */
 export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository => ({
 	awaitIdleFx: Effect.void,
+	writeProjectSnapshotFx: () => Effect.die("Unexpected native publication write."),
 	readProjectSnapshotFx: () => Effect.die("Unexpected conditional native snapshot read."),
 	readResourceLocationFx: () => Effect.die("Unexpected resource location read."),
 	saveBuildVersionFx: vi.fn(({ version }) => Effect.succeed(version)),

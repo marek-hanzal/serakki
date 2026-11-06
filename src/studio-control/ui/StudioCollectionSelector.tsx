@@ -1,10 +1,13 @@
-import { ArrowDown, ArrowUp, CopyPlus, Plus, Trash2 } from "lucide-react";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { StudioCollectionActions } from "~/studio-control/ui/StudioCollectionActions";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioAddChoice } from "~/studio-control/ui/StudioAddChoice";
+import { StudioCollectionPanel } from "~/studio-control/ui/StudioCollectionPanel";
 import { useStudioCollectionSelectorController } from "./useStudioCollectionSelectorController";
 
 interface StudioCollectionSelectorProps extends useStudioCollectionSelectorController.Props {
@@ -12,7 +15,10 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly dataUi?: string;
 	readonly error?: string;
 	readonly label: string;
+	readonly panel?: StudioCollectionPanel.Content;
 	readonly navigationCard?: boolean;
+	readonly onEntrySelectFn?: (index: number) => void;
+	readonly itemKeyFn?: (index: number) => string;
 	readonly navigationHeader?: ReactNode;
 	readonly addChoiceTitle?: string;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
@@ -33,6 +39,7 @@ export const StudioCollectionSelector = ({
 	initialSelectedIndex = 0,
 	selectedIndex,
 	label,
+	panel,
 	navigationCard = false,
 	navigationHeader,
 	onAddFn,
@@ -43,7 +50,9 @@ export const StudioCollectionSelector = ({
 	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
-	removeDisabled = false,
+	onEntrySelectFn,
+	itemKeyFn,
+	removeDisabledFn,
 	renderItemContentFn,
 	renderItemPreviewFn,
 	renderSelectedItemPreviewFn,
@@ -52,6 +61,7 @@ export const StudioCollectionSelector = ({
 	const {
 		activeIndex,
 		selectionKey,
+		rowKeys,
 		moveFn,
 		navigationRef,
 		searchOptions,
@@ -60,6 +70,9 @@ export const StudioCollectionSelector = ({
 		duplicateFn,
 		removeFn,
 		removeAvailable,
+		duplicateIndexFn,
+		removeIndexFn,
+		moveIndexFn,
 		appendOptions,
 	} = useStudioCollectionSelectorController({
 		count,
@@ -76,9 +89,52 @@ export const StudioCollectionSelector = ({
 		onRemoveEmptyFn,
 		onMoveFn,
 		onSelectedIndexChangeFn,
-		removeDisabled,
+		removeDisabledFn,
 		focusRequest,
 	});
+	const entryKey =
+		activeIndex === undefined ? selectionKey : (itemKeyFn?.(activeIndex) ?? selectionKey);
+
+	if (panel !== undefined)
+		return (
+			<section
+				className="grid min-w-0 gap-4 data-[ui-root=true]:flex data-[ui-root=true]:min-h-0 data-[ui-root=true]:flex-1 data-[ui-root=true]:flex-col"
+				{...readDataUiFn({
+					dataUi,
+					state: {
+						root: panel.root === true || panel.inline === true,
+					},
+				})}
+			>
+				<StudioCollectionPanel
+					activeIndex={activeIndex}
+					selectionKey={entryKey}
+					rowKeys={
+						itemKeyFn === undefined
+							? rowKeys
+							: searchOptions.map((_, index) => itemKeyFn(index))
+					}
+					content={panel}
+					options={searchOptions}
+					appendOptions={appendOptions}
+					addChoiceTitle={addChoiceTitle ?? `Add to ${label}`}
+					error={error}
+					focusRequest={focusRequest}
+					onSelectFn={(index) => {
+						selectIndexFn(index);
+						onEntrySelectFn?.(index);
+					}}
+					onAddFn={onAddFn === undefined ? undefined : addFn}
+					onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateIndexFn}
+					onRemoveFn={onRemoveFn === undefined ? undefined : removeIndexFn}
+					onMoveFn={onMoveFn === undefined ? undefined : moveIndexFn}
+					removeDisabledFn={removeDisabledFn}
+					renderItemContentFn={renderItemContentFn}
+				>
+					{children}
+				</StudioCollectionPanel>
+			</section>
+		);
 	const navigation = (
 		<>
 			{navigationHeader}
@@ -134,52 +190,18 @@ export const StudioCollectionSelector = ({
 							<Plus className="size-5" />
 						</StudioIconButton>
 					) : null}
-					{onDuplicateFn === undefined ? null : (
-						<StudioIconButton
-							data-action="duplicate collection entry"
-							data-ui="StudioCollectionDuplicate"
-							tabIndex={-1}
-							disabled={activeIndex === undefined}
-							onClick={duplicateFn}
-						>
-							<CopyPlus className="size-4" />
-						</StudioIconButton>
-					)}
-					{onRemoveFn === undefined && onRemoveEmptyFn === undefined ? null : (
-						<StudioIconButton
-							data-action="remove collection entry"
-							data-ui="StudioCollectionRemove"
-							tabIndex={-1}
-							disabled={!removeAvailable}
-							onClick={removeFn}
-						>
-							<Trash2 className="size-4" />
-						</StudioIconButton>
-					)}
-					{onMoveFn === undefined ? null : (
-						<>
-							<StudioIconButton
-								data-action="move collection entry up"
-								data-ui="StudioCollectionMoveUp"
-								title="Move up"
-								tabIndex={-1}
-								disabled={activeIndex === undefined || activeIndex === 0}
-								onClick={() => moveFn(-1)}
-							>
-								<ArrowUp className="size-4" />
-							</StudioIconButton>
-							<StudioIconButton
-								data-action="move collection entry down"
-								data-ui="StudioCollectionMoveDown"
-								title="Move down"
-								tabIndex={-1}
-								disabled={activeIndex === undefined || activeIndex === count - 1}
-								onClick={() => moveFn(1)}
-							>
-								<ArrowDown className="size-4" />
-							</StudioIconButton>
-						</>
-					)}
+					<StudioCollectionActions
+						index={activeIndex}
+						count={count}
+						onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateFn}
+						onRemoveFn={
+							onRemoveFn === undefined && onRemoveEmptyFn === undefined
+								? undefined
+								: removeFn
+						}
+						onMoveFn={onMoveFn === undefined ? undefined : moveFn}
+						removeAvailable={removeAvailable}
+					/>
 				</div>
 			</nav>
 		</>
@@ -190,9 +212,7 @@ export const StudioCollectionSelector = ({
 			data-ui={dataUi}
 		>
 			{navigationCard ? <StudioFormCard>{navigation}</StudioFormCard> : navigation}
-			{activeIndex === undefined ? null : (
-				<div key={selectionKey}>{children(activeIndex)}</div>
-			)}
+			{activeIndex === undefined ? null : <div key={entryKey}>{children(activeIndex)}</div>}
 		</section>
 	);
 };

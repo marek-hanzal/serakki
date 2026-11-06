@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { Effect, Exit, Fiber } from "effect";
+import { Deferred, Effect, Exit, Fiber } from "effect";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	applicationControl,
 	captureControl,
+	closeControl,
 	createFx,
 	resetSceneMocksFn,
 	state,
@@ -22,6 +24,32 @@ afterEach(() => {
 });
 
 describe("settled Board capture", () => {
+	it("waits for a released drop and its return pose while allowing active drag feedback", async () => {
+		const scheduled = useCaptureFramesFn();
+		const returning = createDragActor(createItem("returning-drop", 0));
+		const held = createDragActor(createItem("currently-dragged", 1));
+		held.dragging = true;
+		state.actors.set(returning.instanceId, returning);
+		state.actors.set(held.instanceId, held);
+		state.poseActive.add(held);
+		state.dropSettled = false;
+		const runtime = await Effect.runPromise(createFx());
+		const capture = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(state.captureExtract).not.toHaveBeenCalled();
+
+		state.dropSettled = true;
+		state.poseActive.add(returning);
+		scheduled.runNextFn();
+		expect(state.captureExtract).not.toHaveBeenCalled();
+
+		state.poseActive.delete(returning);
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(capture))).toBe("data:image/png;base64,captured");
+		expect(state.captureExtract).toHaveBeenCalledOnce();
+		await Effect.runPromise(runtime.closeFx);
+	});
+
 	it("does not copy the native update's flushed Board until its transition releases settlement", async () => {
 		const scheduled = useCaptureFramesFn();
 		const actor = createDragActor(createItem("cold-native-board", 0));
@@ -61,22 +89,52 @@ describe("settled Board capture", () => {
 		expect(diagnostics).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("settles a capture discarded by real frame-loop closure without delivering its frame", async () => {
+	it("retires captures and cancels drawing before blocked scene cleanup", async () => {
 		const scheduled = useCaptureFramesFn();
+		const entered = Effect.runSync(Deferred.make<void>());
+		const release = Effect.runSync(Deferred.make<void>());
+		closeControl.barrierFx = Deferred.succeed(entered, undefined).pipe(
+			Effect.andThen(Deferred.await(release)),
+		);
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);
+		const prepareFn = vi.fn();
+		const afterRenderFn = vi.fn();
+		Effect.runSync(applicationControl.frames.addBeforeRenderListenerFx(prepareFn));
+		Effect.runSync(applicationControl.frames.scheduleAfterRenderFx(afterRenderFn));
 		expect(scheduled.callbacks.size).toBe(1);
-		await Effect.runPromise(runtime.closeFx);
-		expect(scheduled.callbacks.size).toBe(0);
-		expect(pending.pollUnsafe()).toBeDefined();
-		const result = await Effect.runPromise(Fiber.await(pending));
-		if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
-		expect(result.cause.reasons[0]).toMatchObject({
-			error: {
-				message: "The visible Board canvas is unavailable.",
-			},
-		});
-		expect(state.captureExtract).not.toHaveBeenCalled();
+		const staleFrameFn = scheduled.callbacks.values().next().value;
+		if (staleFrameFn === undefined) throw new Error("No frame is queued.");
+		const closer = Effect.runFork(runtime.closeFx);
+		try {
+			await Effect.runPromise(Deferred.await(entered));
+			expect(closer.pollUnsafe()).toBeUndefined();
+			expect(state.closed).not.toContain("application");
+			expect(pending.pollUnsafe()).toBeDefined();
+			const result = await Effect.runPromise(Fiber.await(pending));
+			if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
+			expect(result.cause.reasons[0]).toMatchObject({
+				error: {
+					message: "The visible Board canvas is unavailable.",
+				},
+			});
+			const queuedFrames = scheduled.callbacks.size;
+			staleFrameFn(0);
+			expect({
+				queuedFrames,
+				preparations: prepareFn.mock.calls.length,
+				renderedFrames: afterRenderFn.mock.calls.length,
+			}).toEqual({
+				queuedFrames: 0,
+				preparations: 0,
+				renderedFrames: 0,
+			});
+			expect(state.captureExtract).not.toHaveBeenCalled();
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await Effect.runPromise(Fiber.join(closer));
+		}
+		expect(state.closed).toContain("application");
 	});
 	it("interrupts only its exact pending capture while a sibling still captures the rendered frame", async () => {
 		const scheduled = useCaptureFramesFn();
@@ -167,7 +225,7 @@ describe("settled Board capture", () => {
 		scheduled.runNextFn();
 		expect(state.captureExtract).not.toHaveBeenCalled();
 		state.boardSettled = true;
-		actor.hoverLayer.scale.set(1.08);
+		actor.hoverLayer.scale.setScalar(1.08);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");
 		expect(state.captureExtract).toHaveBeenCalledOnce();

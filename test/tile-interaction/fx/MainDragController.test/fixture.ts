@@ -2,7 +2,8 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { Effect } from "effect";
-import { Application, Container } from "pixi.js";
+import { Group, Vector3 } from "three/webgpu";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { vi } from "vitest";
 import { match } from "ts-pattern";
 
@@ -17,7 +18,7 @@ import type { MainDragController } from "~/tile-interaction/type/MainDragControl
 import { createMainDragControllerFx } from "~/tile-interaction/fx/createMainDragControllerFx";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import {
@@ -118,13 +119,12 @@ export interface FakePointerEvent {
 }
 
 export class FakeEmitter {
-	constructor(readonly container = new Container()) {}
-
+	constructor(
+		readonly container: Group,
+		readonly dispatchFn: (name: string, event: FakePointerEvent) => void,
+	) {}
 	emit(name: string, event: FakePointerEvent) {
-		Reflect.apply(this.container.emit, this.container, [
-			name,
-			event,
-		]);
+		this.dispatchFn(name, event);
 	}
 }
 
@@ -170,8 +170,31 @@ export const mountController = ({
 	removalState.remove.mockClear();
 	gestureState.acquire.mockClear();
 	gestureState.release.mockClear();
-	const stageContainer = new Container();
-	const stage = new FakeEmitter(stageContainer);
+	const stageContainer = new Group();
+	const canvas = Object.assign(new EventTarget(), {
+		releasePointerCapture: vi.fn(),
+		setPointerCapture: vi.fn(),
+	});
+	let forcedHitActor: TileActor | undefined;
+	const dispatchPointerFn = (name: string, sample: FakePointerEvent, hitActor?: TileActor) => {
+		const type = name === "globalpointermove" || name === "pointerenter" ? "pointermove" : name;
+		const event = new Event(type, {
+			bubbles: true,
+			cancelable: true,
+		});
+		Object.assign(event, {
+			...sample,
+			clientX: sample.global.x,
+			clientY: sample.global.y,
+		});
+		forcedHitActor = hitActor;
+		try {
+			canvas.dispatchEvent(event);
+		} finally {
+			forcedHitActor = undefined;
+		}
+	};
+	const stage = new FakeEmitter(stageContainer, dispatchPointerFn);
 	const animateActor = vi.fn();
 	const cancelAnimation = vi.fn();
 	const cancelChannel = vi.fn();
@@ -191,10 +214,12 @@ export const mountController = ({
 		readonly x: number;
 		readonly y: number;
 	}> = [];
-	const transientActorLayer = new Container();
-	vi.spyOn(transientActorLayer, "addChild");
+	const transientActorLayer = new Group();
+	vi.spyOn(transientActorLayer, "add");
 	const actor = createDragActor(item);
-	const actorEvents = new FakeEmitter(actor.container);
+	const actorEvents = new FakeEmitter(actor.container, (name, event) =>
+		dispatchPointerFn(name, event, actor),
+	);
 	const actors = new Map([
 		[
 			item.id,
@@ -237,10 +262,18 @@ export const mountController = ({
 	const onSettledDrop = vi.fn();
 	const reportCriticalFailureFn = vi.fn();
 	const dropFeedback = vi.fn();
+	const hoverFeedback = vi.fn();
 	const isPoseActive = vi.fn(() => false);
+	const isSwapLiftActive = vi.fn(() => false);
 	const isTraveling = vi.fn(() => false);
-	const releasePointerCapture = vi.fn();
-	const dispatchCanvasEvent = vi.fn();
+	const releasePointerCapture = canvas.releasePointerCapture;
+	const dispatchCanvasEvent = vi.fn<(event: CustomEvent) => void>();
+	const nativeDispatchFn = canvas.dispatchEvent.bind(canvas);
+	canvas.dispatchEvent = (event) => {
+		if (event instanceof CustomEvent) dispatchCanvasEvent(event);
+		return nativeDispatchFn(event);
+	};
+	const removeCanvasListener = vi.spyOn(canvas, "removeEventListener");
 	const onPendingDropChange = vi.fn();
 	const dropPresentation = Effect.runSync(
 		createDropPresentationFx({
@@ -270,9 +303,8 @@ export const mountController = ({
 		closeFx: Effect.void,
 		destroyExitingActorFx: (exitingActor) =>
 			Effect.sync(() => {
-				exitingActor.container.destroy({
-					children: true,
-				});
+				exitingActor.closed = true;
+				exitingActor.container.clear();
 			}),
 		readCanonicalOccupantFx: () => Effect.succeed(null),
 		releaseActorFx: (actorId) =>
@@ -298,7 +330,7 @@ export const mountController = ({
 			Effect.sync(() => {
 				animations.push(animation);
 				if (animation.channel === "assistance-opacity")
-					animation.actor.lifecycleLayer.alpha = animation.toAlpha;
+					animation.actor.assistanceOpacity = animation.toAlpha;
 				animateActor(animation);
 			}),
 		cancelActorFx: () => Effect.void,
@@ -312,16 +344,18 @@ export const mountController = ({
 			}),
 		closeFx: Effect.void,
 		isChannelActiveFx: (_actor, channel) =>
-			Effect.sync(() => channel === "pose" && isPoseActive()),
+			Effect.sync(() =>
+				channel === "pose" ? isPoseActive() : channel === "swap-lift" && isSwapLiftActive(),
+			),
 		setFx: (write) =>
 			Effect.sync(() => {
 				presentationWrites.push(write);
 				if (write.channel === "assistance-opacity")
-					write.actor.lifecycleLayer.alpha = write.alpha;
+					write.actor.assistanceOpacity = write.alpha;
 				if (write.channel !== "pose") return;
-				write.actor.container.position.set(write.x, write.y);
+				write.actor.container.position.set(write.x, write.y, 0);
 				if (write.scale !== undefined) {
-					write.actor.container.scale.set(write.scale);
+					write.actor.container.scale.setScalar(write.scale);
 				}
 			}),
 	} satisfies ActorAnimator;
@@ -455,6 +489,11 @@ export const mountController = ({
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The scene fixture supplies only exercised presentation ports; an optional real client retains authoritative request/projection ownership.
 	} as unknown as GameEngine;
 	const surface = {
+		readHitActorFx: () =>
+			Effect.succeed(
+				forcedHitActor ??
+					(currentOccupant === null ? null : (actors.get(currentOccupant.id) ?? null)),
+			),
 		readActorPoseFx: (actorItem: TileActorItem) =>
 			Effect.succeed(actorPoses.get(actorItem.id) ?? currentActorPose),
 		readTargetFactsFx: (x: number, y: number) =>
@@ -489,6 +528,7 @@ export const mountController = ({
 				};
 			}),
 		renderDropFeedbackFx: (target, kind) => Effect.sync(() => dropFeedback(target, kind)),
+		renderHoverFeedbackFx: (target) => Effect.sync(() => hoverFeedback(target)),
 		transientActorLayer,
 	} satisfies MainInteractionSurface;
 	const onRejectedDrop = vi.fn();
@@ -505,28 +545,12 @@ export const mountController = ({
 			Effect.provideService(ActorAnimator, animator),
 		),
 	);
-	const pixiApplication: PixiApplicationOwner["app"] = Object.create(Application.prototype);
-	Object.defineProperty(pixiApplication, "canvas", {
-		configurable: true,
-		value: {
-			addEventListener: vi.fn(),
-			removeEventListener: vi.fn(),
-			dispatchEvent: dispatchCanvasEvent,
-			releasePointerCapture,
-			setPointerCapture: vi.fn(),
-		},
-	});
-	Object.defineProperty(pixiApplication, "screen", {
-		configurable: true,
-		value: {
-			width: 800,
-			height: 80,
-		},
-	});
+
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,
 		flushFx: Effect.void,
+		prepareFx: Effect.void,
 		invalidateFx: Effect.void,
 		reportCriticalFailureFn: () => {},
 		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
@@ -544,12 +568,29 @@ export const mountController = ({
 			createMainDragControllerFx({
 				application: {
 					addResizeListenerFx: () => Effect.succeed(() => {}),
-					app: pixiApplication,
+					canvas,
+					screen: {
+						width: 800,
+						height: 80,
+					},
+					// Gesture tests inject a real affine Group transform; native isometric projection is exercised by the application owner.
+					unprojectFn: ({ x, y }: { x: number; y: number }) => {
+						stageContainer.updateMatrixWorld();
+						const p = stageContainer.worldToLocal(new Vector3(x, y, 0));
+						return {
+							x: p.x,
+							y: p.y,
+						};
+					},
 					closeFx: Effect.void,
 					frames,
-					readCanvasPointFn: () => null,
+					readCanvasPointFn: (x: number, y: number) => ({
+						x,
+						y,
+					}),
 					stage: stageContainer,
-				} satisfies PixiApplicationOwner,
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: This gesture fixture supplies the canvas, coordinate and scheduling capabilities it exercises; GPU composition has its own native validation.
+				} as unknown as SceneApplication,
 				cursorGrab,
 				dragThreshold: 6,
 				dragOriginGhosts,
@@ -582,6 +623,7 @@ export const mountController = ({
 		animations,
 		animateActor,
 		isPoseActive,
+		isSwapLiftActive,
 		isTraveling,
 		beginOriginGhost,
 		canonicalItems,
@@ -591,6 +633,7 @@ export const mountController = ({
 		dropPresentation,
 		dropSubmission,
 		dropFeedback,
+		hoverFeedback,
 		dropTargetReads,
 		dispatchCanvasEvent,
 		finishCursorGrab,
@@ -603,6 +646,7 @@ export const mountController = ({
 		onRejectedDrop,
 		presentationWrites,
 		releasePointerCapture,
+		removeCanvasListener,
 		reportCriticalFailureFn,
 		removeDraggedItem: removalState.remove,
 		setActorPose: (pose: typeof currentActorPose) => {
@@ -696,7 +740,7 @@ export const samplePoseAnimation = (animation: ActorAnimator.Animation, progress
 		throw new Error("Expected a semantic pose animation.");
 	}
 	const pose = animation.readPoseFn(progress);
-	animation.actor.container.position.set(pose.x, pose.y);
-	if (pose.scale !== undefined) animation.actor.container.scale.set(pose.scale);
+	animation.actor.container.position.set(pose.x, pose.y, 0);
+	if (pose.scale !== undefined) animation.actor.container.scale.setScalar(pose.scale);
 	return pose;
 };

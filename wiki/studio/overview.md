@@ -6,14 +6,14 @@
 
 1. In **Items**, create **Fruit**, choose its picture under **Visuals → Artwork**, and **Save**.
 2. Create a second Item named **Tree** and choose its picture.
-3. Open **Logic → Lines** and use **+** to add a Line. Name it **Grow fruit**.
-4. In that Line’s **Outcomes**, add one outcome set and a **Guaranteed** roll. Add **Drop - Local** and choose the fruit Item to create.
-5. Open **Behavior → Production**, enable it, and add a binding for **Grow fruit**. Select **Default** and set **Duration (seconds)** to **0** for an instant test.
-6. **Save** the Item, place it on a Space’s Board, and [try its Production](board.md).
+3. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production Line**. Name it **Grow fruit**.
+4. In that Production’s **Outcomes**, choose **Set up outcomes → Direct outcomes → Create outcome → Drop - Local** and select **Fruit**.
+5. Set **Default → Yes** on this Production and enter **0** in **Duration (mm:ss)** for an instant test.
+6. Under **Item**, set **Primary activation → Default Production**. **Save**, paint Tree onto a Space’s Board, then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
 
-Keep the default Enable and Disable selections for this first test. Leave Inputs empty.
+Leave Available unset and Inputs empty for this first test.
 
-> **A Line does not start itself.** Production, a timer, a Reaction, or an Apply / Receive must use it.
+Edit each recipe under the action that runs it in **Behavior**.
 
 ## Where to go next
 

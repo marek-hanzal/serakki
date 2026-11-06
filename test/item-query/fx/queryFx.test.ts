@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -38,7 +38,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:query-test",
 		title: "Query test",
-		board: {
+		defaultSpaceSize: {
 			width: 10,
 			height: 10,
 		},
@@ -54,7 +54,7 @@ const config = GameConfigSchema.parse({
 		tree: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "tree",
 			progress: "default",
 			title: "Tree",
@@ -63,7 +63,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
-			lines: [],
 		},
 	},
 	spaces: [
@@ -369,7 +368,6 @@ it("resolves held identities through physical ownership without making them Boar
 			{
 				id: "job",
 				ownerItemId: "local",
-				lineUid: "line",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",

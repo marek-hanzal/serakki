@@ -54,37 +54,39 @@ describe("Line selection Lock", () => {
 					const sources = [
 						{
 							type: "lifetime" as const,
+							lineUid: "lifetime:b",
 						},
 						{
 							type: "reaction" as const,
+							lineUid: "reaction:b",
 							uid: "r1",
 						},
 						{
 							type: "reaction" as const,
+							lineUid: "reaction:b",
 							uid: "r2",
 						},
 						{
 							type: "interaction" as const,
 							uid: "interaction",
 							branch: "dragged" as const,
+							lineUid: "interaction:a",
 						},
 						{
 							type: "interaction" as const,
 							uid: "interaction",
 							branch: "target" as const,
+							lineUid: "interaction:b",
 						},
 					];
-					for (const source of sources)
+					for (const { lineUid, ...source } of sources)
 						runtime = yield* applyLockOutcomeFx({
 							runtime,
 							outcome: {
 								type: "lock",
 								pool: poolFn(source),
-								lineUid:
-									source.type === "interaction" && source.branch === "dragged"
-										? "a"
-										: "b",
-								unlockConditionUid: "condition:never",
+								lineUid,
+								unlockConditionUid: "condition:nighttime",
 							},
 						});
 					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(6);

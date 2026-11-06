@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -5,64 +7,66 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 it("rejects dangling spawn targets on Save and protects remote target definitions from Force Delete", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const line = LineSchema.parse({
 		uid: "spawn",
 		title: "Spawn",
-		...constantLineConditions,
 		input: [],
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "item",
-								itemUid: "water",
-								placement: "drop",
-								quantity: {
-									min: 2,
-									max: 2,
-								},
-								target: {
-									type: "space",
-									spaceUid: source.spaces[0]!.uid,
-									selector: {
-										type: "item",
-										itemUid: "receiver",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "item",
+									subject: "item",
+									itemUid: "water",
+									placement: "drop",
+									quantity: {
+										min: 2,
+										max: 2,
+									},
+									target: {
+										type: "space",
+										spaceUid: source.spaces[0]!.uid,
+										selector: {
+											type: "item",
+											itemUid: "receiver",
+										},
 									},
 								},
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const config = GameConfigSchema.parse({
 		...source,
 		items: {
 			water: {
 				...source.items.water,
-				lines: [
-					line,
-				],
+				interval: {
+					intervalMs: 100,
+					lines: [
+						line,
+					].map((line) => ({
+						...line,
+						weight: 1,
+					})),
+				},
 			},
 			receiver: {
 				...source.items.water,
 				uid: "receiver",
-				lines: [],
 				title: "Receiver",
 			},
 		},
@@ -103,25 +107,25 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	invalid.lines[0]!.outcome![0]!.roll[0]!.outcome[0] = {
-		type: "item",
-		subject: "item",
-		itemUid: "water",
-		placement: "drop",
-		quantity: {
-			min: 2,
-			max: 2,
-		},
-		target: {
-			type: "space",
-			spaceUid: source.spaces[0]!.uid,
-			selector: {
-				type: "item",
-				itemUid: "missing",
+	readOutcomeRollsFn(readOutcomeSetsFn(invalid.interval!.lines[0].outcome!)[0]!)[0]!.outcome[0] =
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "water",
+			placement: "drop",
+			quantity: {
+				min: 2,
+				max: 2,
 			},
-		},
-		...constantOutcomeConditions,
-	};
+			target: {
+				type: "space",
+				spaceUid: source.spaces[0]!.uid,
+				selector: {
+					type: "item",
+					itemUid: "missing",
+				},
+			},
+		};
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -130,6 +134,6 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 				item: invalid,
 			}),
 		),
-	).rejects.toThrow("target.selector.itemUid");
+	).rejects.toThrow('"target","selector","itemUid"]');
 	expect(await Effect.runPromise(repository.readProjectFx(saved.projectId))).toEqual(saved);
 });

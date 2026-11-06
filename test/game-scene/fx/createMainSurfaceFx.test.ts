@@ -4,7 +4,7 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
-import { Application, Container } from "pixi.js";
+import { Group, Scene, OrthographicCamera, Raycaster, Vector3, type Object3D } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -13,102 +13,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
-
-vi.mock("pixi.js", () => {
-	class Application {
-		readonly screen = {
-			height: 720,
-			width: 1280,
-		};
-		readonly stage = new Container();
-	}
-
-	class Container {
-		readonly children: Container[] = [];
-		destroyCalls = 0;
-		destroyed = false;
-		eventMode = "auto";
-		hitArea: unknown = null;
-		mask: Container | null = null;
-		parent: Container | null = null;
-		visible = true;
-
-		addChild(...children: Container[]) {
-			for (const child of children) {
-				child.parent?.removeChild(child);
-				this.children.push(child);
-				child.parent = this;
-			}
-		}
-
-		removeChild(child: Container) {
-			const index = this.children.indexOf(child);
-			if (index >= 0) this.children.splice(index, 1);
-			child.parent = null;
-			return child;
-		}
-
-		destroy(options?: { readonly children?: boolean }) {
-			this.destroyCalls += 1;
-			if (this.destroyed) return;
-			this.destroyed = true;
-			if (options?.children === true) {
-				for (const child of this.children) child.destroy(options);
-			}
-		}
-	}
-
-	class Graphics extends Container {
-		clearCalls = 0;
-		readonly rectangles: number[][] = [];
-		clear() {
-			this.clearCalls += 1;
-			this.rectangles.length = 0;
-			return this;
-		}
-
-		fill(_value: unknown) {
-			return this;
-		}
-
-		rect(x: number, y: number, width: number, height: number) {
-			this.rectangles.push([
-				x,
-				y,
-				width,
-				height,
-			]);
-			return this;
-		}
-
-		roundRect(_x: number, _y: number, _width: number, _height: number, _radius: number) {
-			return this;
-		}
-
-		stroke(_value: unknown) {
-			return this;
-		}
-	}
-
-	class Rectangle {
-		constructor(
-			readonly x: number,
-			readonly y: number,
-			readonly width: number,
-			readonly height: number,
-		) {}
-	}
-
-	return {
-		Application,
-		Container,
-		Graphics,
-		Rectangle,
-		RenderLayer: Container,
-	};
-});
 
 const palette = {
 	accent: 0x00ff00,
@@ -138,7 +44,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "main-surface",
 		title: "Main Surface",
-		board: {
+		defaultSpaceSize: {
 			height: 7,
 			width: 11,
 		},
@@ -231,11 +137,23 @@ const game = {
 } satisfies Pick<GameEngine, "config">;
 
 const createApplication = () => {
-	const app = new Application();
+	const stage = new Group(),
+		scene = new Scene();
+	scene.add(stage);
 	return {
-		app,
-		stage: app.stage,
+		scene,
+		camera: new OrthographicCamera(),
+		screen: {
+			width: 1280,
+			height: 720,
+		},
+		stage,
+		projectFn: ({ x, y }: { x: number; y: number }) => ({
+			x,
+			y,
+		}),
 		frames: {
+			prepareFx: Effect.void,
 			flushFx: Effect.void,
 			invalidateFx: Effect.void,
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
@@ -247,13 +165,9 @@ const createApplication = () => {
 		readCanvasPointFn: () => null,
 		addResizeListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,
-	} satisfies PixiApplicationOwner;
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Surface tests exercise native scene geometry and canonical occupancy; they do not submit GPU work.
+	} as unknown as SceneApplication;
 };
-
-const readTree = (root: Container): readonly Container[] => [
-	root,
-	...root.children.flatMap((child) => (child instanceof Container ? readTree(child) : [])),
-];
 
 const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
 	id,
@@ -308,14 +222,14 @@ describe("main surface", () => {
 			]),
 		);
 		const application = createApplication();
-		const screen = application.app.screen;
+		const screen = application.screen;
 		const surface = Effect.runSync(
 			createMainSurfaceFx({
 				application,
 				dropFeedback: {
 					clearFx: Effect.void,
 					closeFx: Effect.void,
-					container: new Container(),
+					container: new Group(),
 					renderFx: () => Effect.void,
 				},
 				game,
@@ -431,7 +345,10 @@ describe("main surface", () => {
 			),
 		);
 		Effect.runSync(surface.redrawFx);
-		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).toBeNull();
+		expect(
+			Effect.runSync(surface.readTargetFactsFx(2 * surface.readLayoutFn().cellSize + 1, 1))
+				.target,
+		).toBeNull();
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([
 				nextSpaceItem,
@@ -460,7 +377,10 @@ describe("main surface", () => {
 			),
 		);
 		Effect.runSync(surface.redrawFx);
-		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
+		expect(
+			Effect.runSync(surface.readTargetFactsFx(2 * surface.readLayoutFn().cellSize + 1, 1))
+				.target,
+		).not.toBeNull();
 		Effect.runSync(
 			surface.setBoardFx(
 				transition(
@@ -476,9 +396,15 @@ describe("main surface", () => {
 			),
 		);
 		Effect.runSync(surface.redrawFx);
+		const cellSize = surface.readLayoutFn().cellSize;
 		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget).toBeNull();
-		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 512 + 1)).target).toBeNull();
-		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
+		expect(
+			Effect.runSync(surface.readTargetFactsFx(2 * cellSize + 1, cellSize + 1)).target,
+		).toBeNull();
+		expect(
+			Effect.runSync(surface.readTargetFactsFx(2 * surface.readLayoutFn().cellSize + 1, 1))
+				.target,
+		).not.toBeNull();
 		expect(
 			Effect.runSync(
 				surface.readBoardPoseFx({
@@ -493,44 +419,24 @@ describe("main surface", () => {
 				}),
 			),
 		).toBeNull();
-		const receivingMask = surface.lightingContainer.mask;
-		if (!(receivingMask instanceof Container))
-			throw new Error("Expected receiving-surface display mask.");
-		expect(Reflect.get(receivingMask, "rectangles")).toEqual([
-			[
-				512,
-				0,
-				1536,
-				512,
-			],
-			[
-				0,
-				512,
-				1024,
-				512,
-			],
-			[
-				1536,
-				512,
-				512,
-				512,
-			],
-			[
-				0,
-				1024,
-				2048,
-				512,
-			],
-		]);
-		const maskDraws = Reflect.get(receivingMask, "clearCalls");
+		surface.ground.updateWorldMatrix(true, false);
+		const ray = new Raycaster();
+		const groundAtFn = (x: number, y: number) => {
+			ray.set(new Vector3(x, y, 1000), new Vector3(0, 0, -1));
+			return ray.intersectObject(surface.ground, false);
+		};
+		expect(groundAtFn(cellSize / 2, cellSize / 2)).toHaveLength(0);
+		expect(groundAtFn(2.5 * cellSize, 1.5 * cellSize)).toHaveLength(0);
+		expect(groundAtFn(2.5 * cellSize, cellSize / 2).length).toBeGreaterThan(0);
+		const receivingGeometry = surface.ground.geometry;
 		Effect.runSync(surface.redrawFx);
-		expect(Reflect.get(receivingMask, "clearCalls")).toBe(maskDraws);
+		expect(surface.ground.geometry).toBe(receivingGeometry);
 	});
 
 	it("destroys its owned display tree without closing borrowed drop feedback", () => {
 		const application = createApplication();
 		const stage = application.stage;
-		const dropFeedbackContainer = new Container();
+		const dropFeedbackContainer = new Group();
 		const dropFeedbackDisplayObject = dropFeedbackContainer;
 		const dropFeedback = {
 			clearFx: Effect.void,
@@ -549,20 +455,17 @@ describe("main surface", () => {
 				Effect.provideService(MainActorStore, Effect.runSync(createMainActorStoreFx())),
 			),
 		);
-		const owned = stage.children.flatMap(readTree);
-
+		const disposed = vi.fn(),
+			feedbackDetached = vi.fn();
+		surface.ground.geometry.addEventListener("dispose", disposed);
+		dropFeedbackDisplayObject.addEventListener("removed", feedbackDetached);
+		const ownedRoot: Object3D | undefined = stage.children[0];
 		Effect.runSync(surface.closeFx);
 		Effect.runSync(surface.closeFx);
-
-		for (const displayObject of owned) {
-			if (displayObject === dropFeedbackDisplayObject) {
-				expect(displayObject.destroyed).toBe(false);
-				expect(Reflect.get(displayObject, "destroyCalls")).toBe(0);
-				continue;
-			}
-			expect(displayObject.destroyed).toBe(true);
-			expect(Reflect.get(displayObject, "destroyCalls")).toBe(1);
-		}
-		expect(stage.destroyed).toBe(false);
+		expect(disposed).toHaveBeenCalledOnce();
+		expect(feedbackDetached).toHaveBeenCalledOnce();
+		expect(dropFeedbackDisplayObject.parent).toBeNull();
+		expect(ownedRoot?.parent).toBeNull();
+		expect(stage.children).toHaveLength(0);
 	});
 });

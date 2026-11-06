@@ -1,8 +1,7 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -14,41 +13,36 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	const transport = current.items.portal.lines[0].outcome![0].roll[0];
-	transport.outcome = [
-		transport.outcome[0],
-	];
-	current.items.forbidden.lines = [
-		{
-			uid: "remove",
-			title: "Remove",
-			...constantLineConditions,
-
-			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					weight: 1,
-					roll: [
+	const transport = readOutcomeRollsFn(
+		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].outcome!)[0],
+	)[0];
+	transport.outcome.splice(1);
+	current.items.forbidden.lifetime = {
+		durationMs: 500,
+		lines: [
+			{
+				uid: "remove",
+				title: "Remove",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
 						{
-							type: "guaranteed",
-							outcome: [
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "remove",
-									...constantOutcomeConditions,
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
 								},
 							],
 						},
 					],
 				},
-			],
-		},
-	];
-	current.items.forbidden.lifetime = {
-		durationMs: 500,
-		lines: [
-			{
-				lineUid: "remove",
 				weight: 1,
 			},
 		],
@@ -151,38 +145,33 @@ it("rejects a self-contained saved owner before its detached reservations can se
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:90558a03544c8f1a78560992:dragged",
+					uid: "interaction-line:90558a03544c8f1a78560992:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	current.items.walker.lines.push({
-		uid: "interaction-line:90558a03544c8f1a78560992:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "remove",
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	let identity = 0;
 	const prepared = Effect.runSync(
 		prepareFx.pipe(

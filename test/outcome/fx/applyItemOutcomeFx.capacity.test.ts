@@ -12,7 +12,7 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import {
 	configFn,
 	itemOutcome,
@@ -128,7 +128,6 @@ describe("random Item outcome capacity", () => {
 		const removalOutcome = tableFn([
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 			{
 				...itemOutcome,

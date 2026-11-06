@@ -3,8 +3,18 @@ import { describe, expect, it } from "vitest";
 import { flushMicrotasks, item, mountController, pointer } from "./MainDragController.test/fixture";
 
 describe("main drag Worker gesture", () => {
-	it("begins only after threshold and cancels exactly that gesture on retirement", async () => {
+	it("admits interactive Items only, begins after threshold and cancels exactly that gesture on retirement", async () => {
 		const mounted = mountController();
+		mounted.actor.interactive = false;
+		mounted.actor.opacity = 0;
+		mounted.setOccupant(mounted.actor.item);
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("pointerup", pointer(10, 20));
+		await flushMicrotasks();
+		expect(mounted.onActivate).not.toHaveBeenCalled();
+		expect(mounted.requests).toEqual([]);
+		mounted.actor.interactive = true;
+		mounted.actor.opacity = 1;
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		expect(mounted.requests).toEqual([]);
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
@@ -35,8 +45,11 @@ describe("main drag Worker gesture", () => {
 				},
 			},
 		]);
-		expect(mounted.stage.container.listenerCount("globalpointermove")).toBe(0);
-		expect(mounted.actor.container.listenerCount("pointerdown")).toBe(0);
+		expect(mounted.removeCanvasListener).toHaveBeenCalledWith(
+			"pointermove",
+			expect.any(Function),
+		);
+		expect(mounted.actor.onPointerDownFn).toBeNull();
 	});
 
 	it("sends final target explicitly while same-identity metadata refresh stays inside Worker", async () => {

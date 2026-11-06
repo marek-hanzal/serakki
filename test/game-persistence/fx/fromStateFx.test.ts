@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -37,7 +37,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:test",
 		title: "Test game",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 3,
 		},
@@ -62,7 +62,7 @@ const config = GameConfigSchema.parse({
 		tree: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "tree",
 			progress: "default",
 			title: "Tree",
@@ -71,7 +71,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
-			lines: [],
 		},
 	},
 	spaces: [

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
@@ -18,41 +18,34 @@ describe("readDeleteBlockersFn", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-						weight: 1,
-					},
-				],
-			},
-			lines: [
-				{
-					uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
+						uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-			],
+						weight: 1,
+					},
+				],
+			},
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,
@@ -64,19 +57,17 @@ describe("readDeleteBlockersFn", () => {
 			],
 			items: {
 				water: {
-					...constantConditions,
+					...timeConditions,
 					...studioTestConfig.items.water,
-					lines: interaction.lines,
 					interactions: [
 						interaction.rule,
 					],
 				},
 				oil: {
-					...constantConditions,
+					...timeConditions,
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",
-					lines: interaction.lines,
 					interactions: [
 						interaction.rule,
 					],

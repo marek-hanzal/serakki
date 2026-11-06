@@ -6,7 +6,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import {
 	attemptFx,
 	configFn,
@@ -35,17 +35,10 @@ describe("atomic Line selection locks", () => {
 							type: "item",
 							itemUid: "target",
 						},
-						...constantOutcomeConditions,
 					},
 					spawnFn("output", 20),
 				],
 			});
-			config.items.source.lines.push(
-				lineFn("contact", [
-					lockFn("condition:never"),
-					count,
-				]),
-			);
 			config.items.source.interactions = [
 				{
 					uid: "contact",
@@ -56,7 +49,10 @@ describe("atomic Line selection locks", () => {
 					},
 					dragged: [
 						{
-							lineUid: "contact",
+							...lineFn("contact", [
+								lockFn("condition:nighttime"),
+								count,
+							]),
 							weight: 1,
 						},
 					],
@@ -81,7 +77,7 @@ describe("atomic Line selection locks", () => {
 										branch: "dragged",
 									}),
 									lineUid: "contact",
-									unlockConditionUid: "condition:always",
+									unlockConditionUid: "condition:daytime",
 								},
 							})
 						: yield* readRuntimeFx();
@@ -118,7 +114,7 @@ describe("atomic Line selection locks", () => {
 							count,
 							lockFn(),
 							failure === "conflict"
-								? lockFn("condition:never")
+								? lockFn("condition:nighttime")
 								: spawnFn("output", 20),
 						],
 					}),
@@ -134,11 +130,12 @@ describe("atomic Line selection locks", () => {
 		const config = configFn({
 			b: [
 				count,
-				lockFn("condition:never"),
+				lockFn("condition:nighttime"),
 				spawnFn("output:a", 14),
 			],
 		});
-		if (failure === "unavailable") config.items.source.lines[1].disable = "permit";
+		if (failure === "unavailable")
+			config.items.source.interval!.lines[1].available = "not-permitted";
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -171,7 +168,7 @@ describe("atomic Line selection locks", () => {
 				expect(Object.values(next.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
 					{
 						lineUid: "b",
-						unlockConditionUid: "condition:never",
+						unlockConditionUid: "condition:nighttime",
 					},
 				]);
 			}).pipe(

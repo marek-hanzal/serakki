@@ -57,6 +57,7 @@ it("acknowledges standalone import only after its snapshot is published to disk"
 			version: "1.0",
 		})([
 			"artwork",
+			"--project-id",
 			project.projectId,
 			"--file",
 			source,
@@ -136,6 +137,7 @@ it("rejects failed standalone snapshot publication without a success ACK and ret
 			version: "1.0",
 		})([
 			"artwork",
+			"--project-id",
 			project.projectId,
 			"--file",
 			source,

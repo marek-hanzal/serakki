@@ -1,17 +1,24 @@
-import { Context, Effect } from "effect";
+import { Context, Effect, Random } from "effect";
 
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { readTravelDurationMsFn } from "~/tile-rendering/fn/readTravelDurationMsFn";
 
 interface ActiveActorRequest {
-	readonly actors: readonly PixiTileActor[];
+	readonly actors: readonly TileActor[];
 	readonly keys: readonly string[];
 	readonly slots: readonly string[];
+	detachReadyListenerFn?: () => boolean;
 	onRetireFn?: (replacementSlots: readonly string[]) => void;
+}
+
+interface TravelArc {
+	readonly heightFactor: number;
+	readonly angle: number;
+	readonly minimumDurationMs?: number;
 }
 
 const enterDurationMs = 160;
@@ -28,7 +35,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 			let nextGeneration = 0;
 			let closed = false;
 
-			const slotFn = (actor: PixiTileActor, kind: "lifecycle" | "pose" | "artwork") =>
+			const slotFn = (actor: TileActor, kind: "lifecycle" | "pose" | "artwork") =>
 				`${actor.instanceId}:${kind}`;
 			const ownsFn = (request: ActiveActorRequest) =>
 				!closed && request.slots.every((slot) => activeBySlot.get(slot) === request);
@@ -36,14 +43,12 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				for (const slot of request.slots) {
 					if (activeBySlot.get(slot) === request) activeBySlot.delete(slot);
 				}
+				request.detachReadyListenerFn?.();
 			};
 			const restoreAppearanceFx = Effect.fn("PresentationRuntime.restoreAppearanceFx")(
-				function* (actor: PixiTileActor, replacementSlots: readonly string[]) {
+				function* (actor: TileActor, replacementSlots: readonly string[]) {
 					// A replacing lifecycle starts from the current frame; other takeovers need a complete face.
-					if (
-						actor.container.destroyed ||
-						replacementSlots.includes(slotFn(actor, "lifecycle"))
-					)
+					if (actor.closed || replacementSlots.includes(slotFn(actor, "lifecycle")))
 						return;
 					yield* animator.setFx({
 						actor,
@@ -55,7 +60,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						channel: "lifecycle-scale",
 						scale: 1,
 					});
-					actor.container.eventMode = "static";
+					actor.interactive = true;
 				},
 			);
 			const retireFx = Effect.fn("PresentationRuntime.retireFx")(function* (
@@ -64,23 +69,40 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 			) {
 				releaseFn(request);
 				for (const key of request.keys) yield* animator.cancelFx(key);
+				for (const actor of request.actors) {
+					const poseSlot = slotFn(actor, "pose");
+					if (
+						actor.closed ||
+						actor.container.position.z === 0 ||
+						!request.slots.includes(poseSlot) ||
+						replacementSlots.includes(poseSlot)
+					)
+						continue;
+					// A successor pose starts at the visible height; an unowned pose must be grounded.
+					yield* animator.setFx({
+						actor,
+						channel: "pose",
+						x: actor.container.position.x,
+						y: actor.container.position.y,
+					});
+				}
 				request.onRetireFn?.(replacementSlots);
 			});
 			const beginFx = Effect.fn("PresentationRuntime.beginFx")(function* (
 				claims: readonly {
-					actor: PixiTileActor;
+					actor: TileActor;
 					kind: "lifecycle" | "pose" | "artwork";
 				}[],
 				channels: number,
 			) {
-				if (closed || claims.some(({ actor }) => actor.container.destroyed)) return null;
+				if (closed || claims.some(({ actor }) => actor.closed)) return null;
 				const slots = claims.map(({ actor, kind }) => slotFn(actor, kind));
 				for (const previous of new Set(slots.map((slot) => activeBySlot.get(slot)))) {
 					if (previous !== undefined) yield* retireFx(previous, slots);
 				}
 				// Retirement can synchronously destroy a claimed actor or close this owner.
 				// Never publish requests whose animator can no longer complete them.
-				if (closed || claims.some(({ actor }) => actor.container.destroyed)) return null;
+				if (closed || claims.some(({ actor }) => actor.closed)) return null;
 				const generation = ++nextGeneration;
 				const request: ActiveActorRequest = {
 					actors: claims.map(({ actor }) => actor),
@@ -102,12 +124,13 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 			};
 			const startWhenReadyFx = Effect.fn("PresentationRuntime.startWhenReadyFx")(function* (
 				request: ActiveActorRequest,
-				actor: PixiTileActor,
+				actor: TileActor,
 				startFx: () => Effect.Effect<void>,
 			) {
+				if (!ownsFn(request) || actor.closed) return;
 				const visual = actor.pendingVisual ?? actor.currentVisual;
 				const continueFn = () => {
-					if (!ownsFn(request) || actor.container.destroyed) return;
+					if (!ownsFn(request) || actor.closed) return;
 					if ((actor.pendingVisual ?? actor.currentVisual) !== visual) {
 						runSyncFn(startWhenReadyFx(request, actor, startFx));
 						return;
@@ -118,16 +141,28 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					continueFn();
 					return;
 				}
-				yield* whenVisualReadyFx({
+				let removeFn: (() => void) | undefined;
+				const detachFn = () => {
+					if (request.detachReadyListenerFn !== detachFn) return false;
+					request.detachReadyListenerFn = undefined;
+					removeFn?.();
+					return true;
+				};
+				// Terminal readiness can reenter before the provider returns its remover.
+				request.detachReadyListenerFn = detachFn;
+				removeFn = yield* whenVisualReadyFx({
 					visual,
-					onReadyFn: continueFn,
+					onReadyFn: () => {
+						if (detachFn()) continueFn();
+					},
 					onCancelFn: () => {
-						if (!ownsFn(request) || actor.container.destroyed) return;
+						if (!detachFn() || !ownsFn(request) || actor.closed) return;
 						if ((actor.pendingVisual ?? actor.currentVisual) !== visual) {
 							runSyncFn(startWhenReadyFx(request, actor, startFx));
 						} else runSyncFn(retireFx(request));
 					},
 				});
+				if (request.detachReadyListenerFn !== detachFn) removeFn();
 			});
 			const runTravelFx = Effect.fn("PresentationRuntime.runTravelFx")(function* ({
 				actor,
@@ -136,13 +171,15 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				readTargetFn,
 				request,
 				target,
+				toss,
 			}: {
-				readonly actor: PixiTileActor;
+				readonly actor: TileActor;
 				readonly onArriveFn: () => void;
 				readonly ownerKey: string;
 				readonly readTargetFn: () => PresentationRuntime.Target | null;
 				readonly request: ActiveActorRequest;
 				readonly target: PresentationRuntime.Target;
+				readonly toss?: TravelArc;
 			}) {
 				const readPoseFn = (): PresentationRuntime.Target & {
 					readonly scale: number;
@@ -155,18 +192,22 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						size: latest.size,
 					};
 				};
-				const startTravelFx = Effect.fn("PresentationRuntime.startTravelFx")(function* () {
-					if (!ownsFn(request) || actor.container.destroyed) return;
+				const startTravelFx = Effect.fn("PresentationRuntime.startTravelFx")(function* (
+					arc?: TravelArc,
+				) {
+					if (!ownsFn(request) || actor.closed) return;
 					const destination = readPoseFn();
 					const from = {
 						scale: actor.container.scale.x,
-						x: actor.container.x,
-						y: actor.container.y,
+						x: actor.container.position.x,
+						y: actor.container.position.y,
 					};
+					const fromZ = actor.container.position.z;
 					if (
 						from.x === destination.x &&
 						from.y === destination.y &&
-						from.scale === destination.scale
+						from.scale === destination.scale &&
+						fromZ === 0
 					) {
 						onArriveFn();
 						return;
@@ -175,11 +216,19 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						from,
 						readTargetFn: readPoseFn,
 					});
+					const dx = destination.x - from.x;
+					const dy = destination.y - from.y;
+					const distance = Math.hypot(dx, dy);
+					const tile = Math.max(1, destination.size);
+					const peak = Math.min(2 * tile, 1.5 * distance);
+					const bend = Math.min(1, (2 * tile) / Math.max(1, distance)) / 4;
+					const minimumDurationMs =
+						arc?.minimumDurationMs ?? (distance === 0 && fromZ > 0 ? 300 : 180);
 					yield* animator.animateFx({
 						actor,
 						channel: "pose",
 						durationMs: Math.max(
-							180,
+							minimumDurationMs,
 							readTravelDurationMsFn({
 								fromX: from.x,
 								fromY: from.y,
@@ -193,8 +242,8 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							const latest = readPoseFn();
 							if (
 								Math.hypot(
-									actor.container.x - latest.x,
-									actor.container.y - latest.y,
+									actor.container.position.x - latest.x,
+									actor.container.position.y - latest.y,
 								) < 0.25 &&
 								Math.abs(actor.container.scale.x - latest.scale) < 0.001
 							) {
@@ -213,10 +262,25 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							runSyncFn(startTravelFx());
 						},
 						ownerKey,
-						readPoseFn: sampleFn,
+						readPoseFn:
+							arc === undefined
+								? sampleFn
+								: (progress) => {
+										const pose = sampleFn(progress);
+										const envelope = 4 * progress * (1 - progress);
+										const drift = Math.tan(arc.angle) * bend * envelope;
+										return {
+											scale: pose.scale,
+											x: pose.x - dy * drift,
+											y: pose.y + dx * drift,
+											z:
+												fromZ * (1 - progress) +
+												peak * arc.heightFactor * envelope,
+										};
+									},
 					});
 				});
-				yield* startWhenReadyFx(request, actor, startTravelFx);
+				yield* startWhenReadyFx(request, actor, () => startTravelFx(toss));
 			});
 
 			return {
@@ -244,7 +308,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					if (request === null) return;
 					request.onRetireFn = (replacementSlots) =>
 						runSyncFn(restoreAppearanceFx(actor, replacementSlots));
-					actor.container.eventMode = "none";
+					actor.interactive = false;
 					yield* animator.setFx({
 						actor,
 						channel: "pose",
@@ -278,7 +342,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 											durationMs: 90,
 											onCompleteFn: () => {
 												if (!ownsFn(request)) return;
-												actor.container.eventMode = "static";
+												actor.interactive = true;
 												completeFn(request, onCompleteFn);
 											},
 											ownerKey: request.keys[1],
@@ -321,6 +385,10 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 								readTargetFn,
 								request,
 								target,
+								toss: {
+									heightFactor: yield* Random.nextBetween(0.88, 1.12),
+									angle: yield* Random.nextBetween(-0.09, 0.09),
+								},
 							});
 						}),
 					);
@@ -343,7 +411,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					if (request === null) return;
 					request.onRetireFn = (replacementSlots) =>
 						runSyncFn(restoreAppearanceFx(actor, replacementSlots));
-					actor.container.eventMode = "none";
+					actor.interactive = false;
 					yield* animator.setFx({
 						actor,
 						channel: "lifecycle-opacity",
@@ -359,7 +427,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							let completeChannels = 0;
 							const finishFn = () => {
 								if (++completeChannels !== 2 || !ownsFn(request)) return;
-								actor.container.eventMode = "static";
+								actor.interactive = true;
 								completeFn(request, onCompleteFn);
 							};
 							yield* animator.animateFx({
@@ -398,7 +466,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						2,
 					);
 					if (request === null) return;
-					actor.container.eventMode = "none";
+					actor.interactive = false;
 					let completeChannels = 0;
 					const finishFn = () => {
 						if (++completeChannels === 2) completeFn(request, onCompleteFn);
@@ -444,7 +512,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						runSyncFn(restoreAppearanceFx(incoming, replacementSlots));
 						onCompleteFn?.();
 					};
-					incoming.container.eventMode = "none";
+					incoming.interactive = false;
 					yield* animator.setFx({
 						actor: incoming,
 						channel: "lifecycle-opacity",
@@ -455,7 +523,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							let completeChannels = 0;
 							const finishFn = () => {
 								if (++completeChannels !== 2 || !ownsFn(request)) return;
-								incoming.container.eventMode = "static";
+								incoming.interactive = true;
 								completeFn(request, onCompleteFn);
 							};
 							yield* animator.animateFx({
@@ -510,6 +578,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					actor,
 					onCompleteFn,
 					readTargetFn,
+					swap = false,
 					target,
 				}) {
 					const request = yield* beginFx(
@@ -529,14 +598,29 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						readTargetFn,
 						request,
 						target,
+						toss: swap
+							? {
+									heightFactor: 0.35,
+									angle: 0,
+									minimumDurationMs: 340,
+								}
+							: undefined,
 					});
 				}),
-				cancelActorFx: Effect.fn("PresentationRuntime.cancelActorFx")(function* (actor) {
+				cancelActorFx: Effect.fn("PresentationRuntime.cancelActorFx")(function* (
+					actor,
+					preservePose = false,
+				) {
+					const replacement = preservePose
+						? [
+								slotFn(actor, "pose"),
+							]
+						: [];
 					for (const request of new Set(activeBySlot.values())) {
-						if (request.actors.includes(actor)) yield* retireFx(request);
+						if (request.actors.includes(actor)) yield* retireFx(request, replacement);
 					}
 				}),
-				isTravelingFx: Effect.fnUntraced(function* (actor: PixiTileActor) {
+				isTravelingFx: Effect.fnUntraced(function* (actor: TileActor) {
 					return yield* Effect.sync(() => activeBySlot.has(slotFn(actor, "pose")));
 				}),
 				cancelAllFx: Effect.gen(function* () {

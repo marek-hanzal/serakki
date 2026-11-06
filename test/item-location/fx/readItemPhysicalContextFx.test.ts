@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -33,53 +33,55 @@ describe("readItemPhysicalContextFx", () => {
 			items: {
 				...base.items,
 				owner: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.owner,
-					lines: base.items.owner.lines.map((line) => ({
-						...line,
-						input: line.input.map((input) =>
-							input.type === "materials"
-								? {
-										...input,
-										mode: "reserve" as const,
-									}
-								: input,
-						),
-					})),
+					production: {
+						...base.items.owner.production!,
+						lines: base.items.owner.production!.lines.map((production) => ({
+							...production,
+							...production,
+							input: production.input.map((input) =>
+								input.type === "materials"
+									? {
+											...input,
+											mode: "reserve" as const,
+										}
+									: input,
+							),
+							uid: production.uid,
+						})),
+					},
 				},
 				temporary: {
-					...constantConditions,
+					...timeConditions,
 					...base.items.temporary,
-					lines: [
-						createLine({
-							uid: "buffer",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "residue",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-						}),
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
+								...createLine({
+									uid: "buffer",
+									input: [
+										{
+											type: "materials",
+											query: {
+												distance: "far" as const,
+												selector: {
+													type: "item",
+													itemUid: "residue",
+												},
+											},
+											quantity: 1,
+											mode: "consume",
+										},
+									],
+								}),
 								uid: "buffer",
-								lineUid: "buffer",
-								runtimeMs: 0,
-								default: false,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

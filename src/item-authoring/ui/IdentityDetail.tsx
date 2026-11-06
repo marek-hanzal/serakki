@@ -1,3 +1,6 @@
+import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { Gauge } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -6,48 +9,49 @@ import { CopyButton } from "~/ui/ui/CopyButton";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
+import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
+import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 
 import { match } from "ts-pattern";
 
 /** Presents the authored identity and storage contract of one item. */
-export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
+export const IdentityDetail = ({
+	item,
+	counterUid,
+}: {
+	readonly item: ItemSchema.Type;
+	readonly counterUid?: string;
+}) => {
+	const selectedCounter = item.counters?.find(({ uid }) => uid === counterUid);
+	const counters =
+		selectedCounter === undefined
+			? (item.counters ?? [])
+			: [
+					selectedCounter,
+				];
 	return (
 		<div className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]">
 			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
+				className="grid min-w-0 content-start"
 				data-ui="StudioItemArtworkDetail"
 			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="artwork"
-					title="Artwork"
-					description={
-						<Markdown>
-							{
-								"Assigns one Material at the selected tile scale.\n\nArtwork changes only appearance, never placement or gameplay.\n"
-							}
-						</Markdown>
-					}
-				/>
 				<StudioRootCard
 					className="content-start"
 					dataUi="StudioItemArtworkDetailCard"
 				>
-					<ArtworkDetail item={item} />
+					<ArtworkTilePreview
+						className="aspect-square size-auto w-full"
+						materialUid={item.artwork.materialUid}
+						scale={item.artwork.scale}
+						lighting={item.lighting}
+					/>
 				</StudioRootCard>
 			</section>
 			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
+				className="grid min-w-0 content-start"
 				data-ui="StudioItemUidentityDetail"
 			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="identity"
-					title="Item"
-				/>
 				<StudioRootCard dataUi="StudioItemDetailCard">
 					<div className="grid content-start gap-5">
 						<FactList>
@@ -101,7 +105,40 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								}
 							/>
 						</FactList>
-						<StudioMusicSelection resourceUid={item.music} />
+						<StudioMusicSelection
+							resourceUid={item.music}
+							summaryAside={
+								<DetailFact
+									label="Appearance"
+									value={
+										<span className="inline-flex flex-wrap items-baseline gap-x-1">
+											<MaterialDetailReference
+												materialUid={item.artwork.materialUid}
+											/>
+											<span>· ×{Number(item.artwork.scale.toFixed(2))}</span>
+										</span>
+									}
+								/>
+							}
+						/>
+						{counters.length === 0 ? null : (
+							<section
+								className="grid gap-4"
+								data-ui="StudioItemCounterDetails"
+							>
+								<StudioFormSectionDivider
+									title="Counters"
+									icon={Gauge}
+								/>
+								{counters.map((counter) => (
+									<CounterDefinitionDetail
+										key={counter.uid}
+										item={item}
+										counter={counter}
+									/>
+								))}
+							</section>
+						)}
 						{item.description === undefined ? null : (
 							<FactList columns={1}>
 								<Fact

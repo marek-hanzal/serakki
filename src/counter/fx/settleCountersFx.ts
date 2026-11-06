@@ -2,9 +2,9 @@ import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { clampCounterFn } from "~/counter/fn/clampCounterFn";
-import { resolveCounterBoundsFn } from "~/counter/fn/resolveCounterBoundsFn";
+import { CounterBoundsSchema } from "~/counter/schema/CounterBoundsSchema";
 import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
-import { evaluateInfluenceFx } from "~/influence/fx/evaluateInfluenceFx";
+import { resolveModValueFx } from "~/influence/fx/resolveModValueFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
@@ -35,12 +35,21 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (
 		if (counters.length === 0) continue;
 		const states = new Map(Object.entries(item.counters ?? {}));
 		const facts: EngineFact[] = [];
-		const physical = counters.every((counter) => (counter.influences?.length ?? 0) === 0)
+		const physical = counters.every(
+			(counter) => !counter.min?.influences?.length && !counter.max?.influences?.length,
+		)
 			? undefined
 			: yield* readItemPhysicalContextFx({
 					item,
 					runtime,
 				});
+		const context = {
+			definitions: item.item,
+			subjectItemId: item.id,
+			subject: item,
+			origin: physical?.origin,
+			unitsPerValue: 100,
+		};
 		for (const counter of counters) {
 			const previous = item.counters?.[counter.uid];
 			if (previous === undefined)
@@ -49,22 +58,29 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (
 					counterUid: counter.uid,
 					reason: "missing-counter",
 				});
-			const influences = yield* Effect.forEach(counter.influences ?? [], (influence) =>
-				evaluateInfluenceFx({
-					influence,
-					definitions: item.item,
-					subjectItemId: item.id,
-					subject: item,
-					origin: physical?.origin,
-				}),
-			);
-			const bounds = resolveCounterBoundsFn(counter, influences);
-			if (bounds === undefined)
+			const min = counter.min?.influences?.length
+				? yield* resolveModValueFx({
+						...context,
+						value: counter.min,
+					})
+				: counter.min?.base;
+			const max = counter.max?.influences?.length
+				? yield* resolveModValueFx({
+						...context,
+						value: counter.max,
+					})
+				: counter.max?.base;
+			const parsed = CounterBoundsSchema.safeParse({
+				min,
+				max,
+			});
+			if (!parsed.success)
 				return yield* new CounterEvaluationError({
 					itemId: item.id,
 					counterUid: counter.uid,
 					reason: "invalid-bounds",
 				});
+			const bounds = parsed.data;
 			const state = {
 				...bounds,
 				value: clampCounterFn(previous.value, bounds),

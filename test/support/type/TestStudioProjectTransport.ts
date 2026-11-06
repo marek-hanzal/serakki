@@ -45,7 +45,7 @@ export namespace TestStudioProjectTransport {
 	export interface Resource {
 		readonly title: string;
 		readonly uid: string;
-		readonly type: "artwork" | "image" | "music" | "sfx";
+		readonly type: "artwork" | "image" | "music" | "sfx" | "material";
 		readonly size: number;
 		readonly version: string;
 	}

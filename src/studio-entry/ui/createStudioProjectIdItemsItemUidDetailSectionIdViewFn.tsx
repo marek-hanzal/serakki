@@ -1,7 +1,5 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
-import { CountersDetail } from "~/item-authoring/ui/CountersDetail";
 import { ReactionsDetail } from "~/item-authoring/ui/ReactionsDetail";
-import { LinesDetail } from "~/item-authoring/ui/LinesDetail";
 import { ItemDiagnostics } from "~/item-authoring/ui/ItemDiagnostics";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -82,11 +80,19 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 				return match(section)
 					.with("diagnostics", () => <ItemDiagnostics itemUid={item.uid} />)
 					.with("identity", () => {
-						return <IdentityDetail item={item} />;
+						return (
+							<IdentityDetail
+								item={item}
+								counterUid={search.counterUid}
+							/>
+						);
 					})
 					.with("artwork", () => {
 						return (
-							<StudioRootCard dataUi="StudioItemArtworkDetailCard">
+							<StudioRootCard
+								className="min-h-0"
+								dataUi="StudioItemArtworkDetailCard"
+							>
 								<ArtworkDetail
 									item={item}
 									layout="detail"
@@ -111,13 +117,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						<ItemLogicDetail
 							item={item}
 							selectedUid={search.conditionUid}
-						/>
-					))
-					.with("lines", () => <LinesDetail item={item} />)
-					.with("counters", () => (
-						<CountersDetail
-							item={item}
-							selectedUid={search.counterUid}
 						/>
 					))
 					.with("reactions", () => (

@@ -47,7 +47,6 @@ const ProductionLines = ({
 				<ItemLines
 					lines={detail.lines}
 					ownerItemUid={detail.itemUid}
-					detachedJobs={detail.detachedJobs}
 					allowDefaultSelection={detail.ui === "production"}
 					disabledLineUids={detail.disabledLineUids}
 					lineRuntimeMs={detail.lineRuntimeMs}

@@ -166,6 +166,7 @@ it("shares hero and input pixels while retaining full Material and media revisio
 		expect(state.renderFx).toHaveBeenCalledTimes(1);
 		expect(state.renderFx.mock.calls[0]?.[0].items[0]?.material).toEqual({
 			definition: material,
+			normal: undefined,
 			albedo: "base@1",
 			emissive: "emission@1",
 			glow: "glow@1",

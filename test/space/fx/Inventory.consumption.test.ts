@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -19,74 +16,72 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 
 it("consuming a container destroys its interior producer and detached job reservations without output or returns", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "consume-container",
-			title: "Consume",
-			description: "Consume",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-					quantity: 1,
-				},
-				{
-					type: "materials",
-					mode: "reserve",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "upgrade",
-						},
-					},
-					quantity: 1,
-				},
-			],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									subject: "item" as const,
-									type: "item",
-									itemUid: "token",
-									placement: "drop",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
-		}),
-	];
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		defaultLineUid: "consume-container",
 		lines: [
 			{
+				...LineSchema.parse({
+					uid: "consume-container:production:consume-container",
+					title: "Consume",
+					description: "Consume",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "warehouse",
+								},
+							},
+							quantity: 1,
+						},
+						{
+							type: "materials",
+							mode: "reserve",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "upgrade",
+								},
+							},
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "token",
+												placement: "drop",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				}),
 				uid: "consume-container",
-				lineUid: "consume-container",
-				runtimeMs: 100,
-				default: true,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
@@ -110,7 +105,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 		{
 			id: "work",
 			ownerItemId: "producer",
-			lineUid: "consume-container",
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "consume-container",
@@ -221,36 +215,32 @@ it("consuming a container destroys its interior producer and detached job reserv
 
 it("removing a container releases its passive input but destroys the room after the owner was temporarily detached", () => {
 	const config = inventoryTestConfigFn();
-	config.items.warehouse!.lines.push(
-		LineSchema.parse({
-			...constantLineConditions,
-			uid: "storage",
-			title: "Storage",
-			description: "Storage",
-			input: [
-				{
-					type: "materials",
-					mode: "consume",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "token",
-						},
-					},
-					quantity: 1,
-				},
-			],
-		}),
-	);
-	config.items.warehouse!.production!.lines.push({
+	const storage = LineSchema.parse({
 		uid: "storage",
-		lineUid: "storage",
-		runtimeMs: 0,
-		default: false,
+		title: "Storage",
+		description: "Storage",
+		input: [
+			{
+				type: "materials",
+				mode: "consume",
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "token",
+					},
+				},
+				quantity: 1,
+			},
+		],
+	});
+	config.items.warehouse!.production!.lines.push({
+		...storage,
+		uid: "storage",
+		runtimeMs: {
+			base: 0,
+		},
 		ui: "default",
-		show: "condition:always",
-		hide: "condition:never",
 	});
 	config.items.upgrade!.interactions = [
 		{
@@ -262,72 +252,60 @@ it("removing a container releases its passive input but destroys the room after 
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+					uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "interaction-line:06388f2c16350ac2ea534baf:target",
+					uid: "interaction-line:06388f2c16350ac2ea534baf:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.upgrade!.lines.push(
-		{
-			uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-		{
-			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
-			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	);
 	const state = inventoryStateFn([
 		{
 			id: "first",

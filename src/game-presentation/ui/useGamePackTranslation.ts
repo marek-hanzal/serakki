@@ -7,7 +7,7 @@ const sourceLookup: PackTranslationLookup = {
 	translateGameFn: (_field, source) => source,
 	translateItemFn: (_itemUid, _field, source) => source,
 	translateLineFn: (_lineUid, _field, source) => source,
-	translateHintFn: (_ownerItemUid, _ruleSetUid, source) => source,
+	translateHintFn: (_ownerItemUid, _conditionUid, source) => source,
 	translateCounterFn: (_ownerItemUid, _counterUid, source) => source,
 };
 

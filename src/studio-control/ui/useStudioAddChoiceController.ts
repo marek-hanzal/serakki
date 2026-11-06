@@ -22,6 +22,7 @@ export namespace useStudioAddChoiceController {
 		readonly dialog:
 			| {
 					readonly chooseFn: (option: ActionMenuOption) => void;
+					readonly options: readonly ActionMenuOption[];
 					readonly closeFn: () => void;
 					readonly restoreFocusFn: () => void;
 			  }
@@ -68,6 +69,7 @@ export const useStudioAddChoiceController = ({
 	const chooseFn = useCallback(
 		(option: ActionMenuOption) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Choosing requires the exact committed callback and option plus live owner, route and overlay admission.
 				committedChooseRef.current !== chooseFn ||
 				!owner.active ||
 				opening === null ||
@@ -124,6 +126,7 @@ export const useStudioAddChoiceController = ({
 		disabled,
 		openFn: () => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Opening requires the original route and a live owner with navigation permission and no competing overlay.
 				disabled ||
 				!owner.active ||
 				router.state.location !== source ||
@@ -140,6 +143,7 @@ export const useStudioAddChoiceController = ({
 				? undefined
 				: {
 						chooseFn,
+						options,
 						closeFn,
 						restoreFocusFn,
 					},

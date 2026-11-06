@@ -9,12 +9,14 @@ import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisua
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 export namespace useAtmospherePreviewController {
 	export interface Props {
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly time: number;
-		readonly items: readonly ItemSchema.Type[];
+		readonly items?: readonly ItemSchema.Type[];
+		readonly space?: Pick<SpaceSchema.Type, "width" | "height" | "mask" | "board">;
 		readonly config: GameConfig;
 		readonly resources: ReadonlyMap<string, MediaUrl>;
 		readonly camera?: {
@@ -34,6 +36,7 @@ export const useAtmospherePreviewController = ({
 	lighting,
 	time,
 	items,
+	space,
 	config,
 	resources,
 	camera,
@@ -92,19 +95,45 @@ export const useAtmospherePreviewController = ({
 		setFailedFn(false);
 		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				const visuals = yield* Effect.forEach(items, (item) =>
+				const entries =
+					space === undefined
+						? (items ?? []).map((item) => ({
+								item,
+								position: undefined,
+							}))
+						: space.board.flatMap(({ itemUid, x, y }) => {
+								const item = config.itemById.get(itemUid);
+								return item === undefined
+									? []
+									: [
+											{
+												item,
+												position: {
+													x,
+													y,
+												},
+											},
+										];
+							});
+				const visuals = yield* Effect.forEach(entries, ({ item, position }) =>
 					readTileActorVisualFx({
 						item,
 						game: {
 							config,
 							getResourceUrlFn,
 						},
-					}),
+					}).pipe(
+						Effect.map((visual) => ({
+							...visual,
+							position,
+						})),
+					),
 				);
 				yield* runtime.updateFx({
 					lighting,
 					time,
 					items: visuals,
+					space,
 					backgroundMaterials: yield* Effect.forEach(
 						[
 							...new Set(
@@ -142,6 +171,7 @@ export const useAtmospherePreviewController = ({
 		lighting,
 		time,
 		items,
+		space,
 		config,
 		resources,
 	]);

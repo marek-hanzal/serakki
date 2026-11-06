@@ -244,6 +244,7 @@ export const createPurchaseContractsFx = Effect.fn("createPurchaseContractsFx")(
 					const existingHtml = yield* readFx(`${root}contract.html`);
 					if (existingHtml !== undefined && existingHtml !== html)
 						return yield* Effect.fail(unavailable);
+					// biome-ignore lint/plugin/review-if-heavy-block: Independent receipt, storage and content guards precede publication. The missing HTML body is repaired before its receipt becomes visible.
 					if (existingHtml === undefined)
 						yield* writeFx(`${root}contract.html`, html, true);
 					const sha256 = createHash("sha256").update(html).digest("hex");

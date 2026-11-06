@@ -1,10 +1,6 @@
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -16,7 +12,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -40,30 +37,20 @@ export const itemOutcome = {
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 } as const;
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomeSequenceSchema.parse({
+		type: "sequence",
+		outcome,
+	});
 export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type => ({
 	type: "space",
 	space,
-	...constantOutcomeConditions,
 });
 const definitionFn = (id: string) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -71,73 +58,72 @@ const definitionFn = (id: string) => ({
 		scale: 1,
 		materialUid: id,
 	},
-	lines: [],
 });
 const definitions = {
 	uid: "owner",
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "condition:reward",
 			title: "Reward nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:reward",
-					title: "Reward nearby",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "reward",
-								},
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:reward",
+				title: "Reward nearby",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "reward",
 							},
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const localLogic = {
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "condition:reward",
 			title: "Reward nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:reward",
-					title: "Reward nearby",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "reward",
-								},
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:reward",
+				title: "Reward nearby",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "reward",
 							},
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const configFn = (
-	outcome: OutcomeTableSchema.Type,
+	outcome: OutcomePlanSchema.Type,
 	width = 3,
 	counters?: readonly CounterSchema.Type[],
 ) =>
@@ -164,7 +150,7 @@ export const configFn = (
 		meta: {
 			id: "outcome-settlement",
 			title: "Outcomes",
-			board: {
+			defaultSpaceSize: {
 				width,
 				height: 1,
 			},
@@ -192,30 +178,23 @@ export const configFn = (
 		items: {
 			owner: {
 				counters,
-				...constantConditions,
+				...timeConditions,
 				...definitionFn("owner"),
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "run",
-						title: "Run",
-						description: "Run",
-						enable: "condition:always",
-						input: [],
-						outcome,
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "run",
 					lines: [
 						{
 							uid: "run",
-							lineUid: "run",
-							runtimeMs: 0,
-							default: true,
+							title: "Run",
+							description: "Run",
+							input: [],
+							outcome,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -223,7 +202,7 @@ export const configFn = (
 				...localLogic,
 			},
 			reward: {
-				...constantConditions,
+				...timeConditions,
 				...definitionFn("reward"),
 
 				...localLogic,
@@ -303,7 +282,7 @@ export const spawnOwnerFx = () =>
 		location: origin,
 	});
 
-export const settleFx = (outcome: OutcomeTableSchema.Type) =>
+export const settleFx = (outcome: OutcomePlanSchema.Type) =>
 	Effect.gen(function* () {
 		const current = yield* readRuntimeFx();
 		if (!Object.hasOwn(current.spaceUidByInstance, current.currentSpace)) yield* startFx();

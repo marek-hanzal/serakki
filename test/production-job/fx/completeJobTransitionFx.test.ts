@@ -156,7 +156,6 @@ describe("job completion transition", () => {
 		const baseJob = {
 			id: "job:completion-random:first",
 			ownerItemId: "runtime:owner",
-			lineUid: "line:owner:run",
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:owner:run",
@@ -172,6 +171,7 @@ describe("job completion transition", () => {
 			Effect.runSync(
 				makeJobSettlementRandomFx({
 					job,
+					lineUid: "line:owner:run",
 					program: Effect.all([
 						Random.next,
 						Random.next,

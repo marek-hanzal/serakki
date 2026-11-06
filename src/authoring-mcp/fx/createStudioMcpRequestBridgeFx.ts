@@ -1,5 +1,6 @@
 import { Effect } from "effect";
-import { randomUUID } from "node:crypto";
+import { isMatching, match, P } from "ts-pattern";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import type { BackendClient } from "~/application-backend/type/BackendClient";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
@@ -136,47 +137,61 @@ export const createStudioMcpRequestBridgeFx = Effect.fn("createStudioMcpRequestB
 					);
 				}
 			};
+			const readResponseDiagnosticFn = (result: StudioMcpResultSchema.Type) =>
+				match(result)
+					.with(
+						{
+							failure: P.select(),
+						},
+						({ executionStatus, cancellation }) => ({
+							executionStatus,
+							cancellation,
+						}),
+					)
+					.otherwise(({ status }) => ({
+						executionStatus: status,
+						cancellation: "not_requested",
+					}));
 			const onResponseFn = (sender: BackendClient, candidate: unknown) => {
 				if (
-					typeof candidate !== "object" ||
-					candidate === null ||
-					!("id" in candidate) ||
-					typeof candidate.id !== "string"
+					!isMatching(
+						{
+							id: P.string,
+						},
+						candidate,
+					)
 				)
 					return;
 				const request = pending.get(candidate.id);
 				const result = StudioMcpResultSchema.safeParse(
-					"result" in candidate ? candidate.result : undefined,
+					match<unknown>(candidate)
+						.with(
+							{
+								result: P.select(),
+							},
+							(result) => result,
+						)
+						.otherwise(() => undefined),
 				);
 				if (request === undefined) {
 					// A late response is evidence, never a second settlement or cancellation confirmation for the caller.
 					if (owner?.sender === sender && result.success)
-						recordFn("mcp-request-late-response", candidate.id, {
-							executionStatus:
-								"failure" in result.data
-									? result.data.failure.executionStatus
-									: result.data.status,
-							cancellation:
-								"failure" in result.data
-									? result.data.failure.cancellation
-									: "not_requested",
-						});
+						recordFn(
+							"mcp-request-late-response",
+							candidate.id,
+							readResponseDiagnosticFn(result.data),
+						);
 					return;
 				}
 				if (request.sender !== sender) return;
 				pending.delete(candidate.id);
 				request.cleanupFn();
 				if (result.success) {
-					recordFn("mcp-request-settled", candidate.id, {
-						executionStatus:
-							"failure" in result.data
-								? result.data.failure.executionStatus
-								: result.data.status,
-						cancellation:
-							"failure" in result.data
-								? result.data.failure.cancellation
-								: "not_requested",
-					});
+					recordFn(
+						"mcp-request-settled",
+						candidate.id,
+						readResponseDiagnosticFn(result.data),
+					);
 					request.resolveFn(result.data);
 				} else {
 					recordFn("mcp-request-failed", candidate.id, {
@@ -213,85 +228,88 @@ export const createStudioMcpRequestBridgeFx = Effect.fn("createStudioMcpRequestB
 							readonly kind: "refresh";
 					  },
 			) =>
-				Effect.tryPromise({
-					try: (signal) =>
-						new Promise<StudioMcpResultSchema.Type>((resolveFn) => {
-							const id = randomUUID();
-							recordFn("mcp-request-started", id, {
-								kind: request.kind,
-								commandCount:
-									request.kind === "board" ? request.commands.length : 0,
-								timeoutMs: 120_000,
-							});
-							const target = owner;
-							if (
-								target === undefined ||
-								target.projectId !== projectId ||
-								clients.readFn(target.sender.id) !== target.sender
-							) {
-								recordFn("mcp-request-failed", id, {
-									code: "admission",
-									executionStatus: "not_started",
-									kind: request.kind,
-								});
-								resolveFn(
-									failureFn({
-										code: "admission",
-										executionStatus: "not_started",
-										cancellation: "not_requested",
-										requestId: id,
-										message:
-											"Open this project in the Studio before requesting Board execution or Refresh.",
-									}),
-								);
-								return;
-							}
-							const timeout = setTimeout(
-								() =>
-									rejectPendingFn(
-										id,
-										"timeout",
-										"Studio MCP request timed out. Renderer settlement is unknown; reread source and runtime state before retrying.",
-									),
-								120_000,
-							);
-							const onAbortFn = () =>
-								rejectPendingFn(
-									id,
-									"cancelled",
-									"Studio MCP cancellation was requested; renderer settlement is unknown.",
-								);
-							signal.addEventListener("abort", onAbortFn, {
-								once: true,
-							});
-							pending.set(id, {
-								sender: target.sender,
-								projectId,
-								resolveFn,
-								cleanupFn: () => {
-									clearTimeout(timeout);
-									signal.removeEventListener("abort", onAbortFn);
-								},
-							});
-							try {
-								target.sender.sendFn({
-									type: "mcp-request",
-									request: {
-										...request,
-										id,
+				Effect.flatMap(RuntimeIdentityFx, (identityFx) =>
+					Effect.flatMap(identityFx, (id) =>
+						Effect.tryPromise({
+							try: (signal) =>
+								new Promise<StudioMcpResultSchema.Type>((resolveFn) => {
+									recordFn("mcp-request-started", id, {
+										kind: request.kind,
+										commandCount:
+											request.kind === "board" ? request.commands.length : 0,
+										timeoutMs: 120_000,
+									});
+									const target = owner;
+									if (
+										target === undefined ||
+										target.projectId !== projectId ||
+										clients.readFn(target.sender.id) !== target.sender
+									) {
+										recordFn("mcp-request-failed", id, {
+											code: "admission",
+											executionStatus: "not_started",
+											kind: request.kind,
+										});
+										resolveFn(
+											failureFn({
+												code: "admission",
+												executionStatus: "not_started",
+												cancellation: "not_requested",
+												requestId: id,
+												message:
+													"Open this project in the Studio before requesting Board execution or Refresh.",
+											}),
+										);
+										return;
+									}
+									const timeout = setTimeout(
+										() =>
+											rejectPendingFn(
+												id,
+												"timeout",
+												"Studio MCP request timed out. Renderer settlement is unknown; reread source and runtime state before retrying.",
+											),
+										120_000,
+									);
+									const onAbortFn = () =>
+										rejectPendingFn(
+											id,
+											"cancelled",
+											"Studio MCP cancellation was requested; renderer settlement is unknown.",
+										);
+									signal.addEventListener("abort", onAbortFn, {
+										once: true,
+									});
+									pending.set(id, {
+										sender: target.sender,
 										projectId,
-									},
-								});
-							} catch (cause) {
-								rejectPendingFn(
-									id,
-									"transport",
-									cause instanceof Error ? cause.message : String(cause),
-								);
-							}
+										resolveFn,
+										cleanupFn: () => {
+											clearTimeout(timeout);
+											signal.removeEventListener("abort", onAbortFn);
+										},
+									});
+									try {
+										target.sender.sendFn({
+											type: "mcp-request",
+											request: {
+												...request,
+												id,
+												projectId,
+											},
+										});
+									} catch (cause) {
+										rejectPendingFn(
+											id,
+											"transport",
+											cause instanceof Error ? cause.message : String(cause),
+										);
+									}
+								}),
+							catch: (cause) => cause,
 						}),
-					catch: (cause) => cause,
-				});
+					),
+				);
 			return {
 				setOwnerFn: (sender, projectId) => {
 					if (
@@ -323,15 +341,23 @@ export const createStudioMcpRequestBridgeFx = Effect.fn("createStudioMcpRequestB
 						kind: "refresh",
 					}).pipe(
 						Effect.flatMap((result) =>
-							result.status === "refreshed" && result.projectId === projectId
-								? Effect.succeed(result)
-								: Effect.fail(
-										new Error(
-											result.status === "failed"
-												? result.text
-												: "Invalid Studio Refresh response.",
-										),
-									),
+							match(result)
+								.with(
+									{
+										status: "refreshed",
+										projectId,
+									},
+									(result) => Effect.succeed(result),
+								)
+								.with(
+									{
+										status: "failed",
+									},
+									({ text }) => Effect.fail(new Error(text)),
+								)
+								.otherwise(() =>
+									Effect.fail(new Error("Invalid Studio Refresh response.")),
+								),
 						),
 					),
 				respondFn: onResponseFn,

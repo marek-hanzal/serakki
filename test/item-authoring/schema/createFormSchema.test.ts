@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
+import { readReferencedCounterUidsFn } from "~/item-authoring/fn/readReferencedCounterUidsFn";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {
 	createProducerItem,
@@ -19,7 +21,7 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 });
 
 describe("createFormSchema", () => {
-	it("admits a material recipe shared by Production and immediate timers at Save", () => {
+	it("admits independent material recipes for Production and immediate timers at Save", () => {
 		const material = createSimpleItem("timber");
 		const producer = createProducerItem({
 			id: "sawmill",
@@ -49,6 +51,13 @@ describe("createFormSchema", () => {
 		};
 		const schema = createFormSchema(project, producer.uid);
 		const values = readFormValues(producer);
+		const { title, description, input, outcome } = producer.production!.lines[0];
+		const timerLine = {
+			title,
+			description,
+			input,
+			outcome,
+		};
 		expect(schema.safeParse(values).success).toBe(true);
 
 		const result = schema.safeParse({
@@ -57,7 +66,8 @@ describe("createFormSchema", () => {
 				intervalMs: 1000,
 				lines: [
 					{
-						lineUid: "line:test",
+						...timerLine,
+						uid: "line:interval",
 						weight: 1,
 					},
 				],
@@ -66,12 +76,120 @@ describe("createFormSchema", () => {
 				durationMs: 1000,
 				lines: [
 					{
-						lineUid: "line:test",
+						...timerLine,
+						uid: "line:lifetime",
 						weight: 1,
 					},
 				],
 			},
 		});
 		expect(result.success).toBe(true);
+	});
+	it.each([
+		"timer",
+		"condition",
+	] as const)("blocks removal of a Counter used by a Space %s", (use) => {
+		const water = {
+			...studioTestConfig.items.water,
+			counters: [
+				{
+					uid: "stock",
+					title: "Stock",
+					initial: 1,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 1,
+					},
+				},
+			],
+		};
+		const target = {
+			type: "query",
+			itemUid: water.uid,
+			distance: "any",
+		} as const;
+		const config = prepareGameConfigFn({
+			...studioTestConfig,
+			items: {
+				...studioTestConfig.items,
+				water,
+			},
+			spaces: studioTestConfig.spaces.map((space, index) =>
+				index === 0
+					? {
+							...space,
+							...(use === "timer"
+								? {
+										interval: {
+											intervalMs: 100,
+											lines: [
+												{
+													weight: 1,
+													uid: "space:stock",
+													title: "Spend stock",
+													input: [
+														{
+															type: "counter",
+															target,
+															counterUid: "stock",
+															cost: 1,
+														},
+													],
+												},
+											],
+										},
+									}
+								: {
+										conditions: [
+											{
+												uid: "space:stock",
+												title: "Has stock",
+												root: {
+													type: "group" as const,
+													operator: "and" as const,
+													uid: "space:stock:rules",
+													title: "Stock rule",
+													not: false,
+													children: [
+														{
+															type: "counter",
+															target,
+															counterUid: "stock",
+															min: 1,
+															minInclusive: true,
+															maxInclusive: true,
+															not: false,
+														},
+													],
+												},
+											},
+										],
+									}),
+						}
+					: space,
+			),
+		});
+		const validate = createItemAuthoringValidatorFn(config);
+		expect([
+			...readReferencedCounterUidsFn(config, readFormValues(water)),
+		]).toEqual([
+			"stock",
+		]);
+		expect(validate(water)).toEqual([]);
+		expect(
+			validate({
+				...water,
+				counters: [],
+			}),
+		).toEqual([
+			expect.objectContaining({
+				path: [
+					"counters",
+				],
+				message: expect.stringContaining("stock"),
+			}),
+		]);
 	});
 });

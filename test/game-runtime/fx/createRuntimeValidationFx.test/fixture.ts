@@ -2,25 +2,23 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
 
 export const space = readSpaceInstanceIdFn({
 	spaceUid: "start",
 });
-const interval = {
-	intervalMs: 100,
-	lines: [
-		{
-			lineUid: "repeat",
-			weight: 1,
-		},
-	],
-};
 const line = {
 	uid: "repeat",
 	title: "Repeat",
 	input: [],
-	...constantLineConditions,
+};
+const interval = {
+	intervalMs: 100,
+	lines: [
+		{
+			...line,
+			weight: 1,
+		},
+	],
 };
 export const loaded = prepareGameConfigFn({
 	...startTestConfig,
@@ -29,24 +27,32 @@ export const loaded = prepareGameConfigFn({
 		tree: {
 			...startTestConfig.items.tree,
 			interval,
-			lines: [
-				line,
-			],
+
 			counters: [
 				{
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: 0,
-					max: 10,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 10,
+					},
 				},
 			],
 			reactions: [
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
-					lines: interval.lines,
+					conditionUid: "condition:daytime",
+					lines: [
+						{
+							...line,
+							uid: "reaction:repeat",
+							weight: 1,
+						},
+					],
 				},
 			],
 		},
@@ -56,10 +62,16 @@ export const loaded = prepareGameConfigFn({
 			? {
 					...definition,
 					conditions: startTestConfig.items.tree.conditions,
-					interval,
-					lines: [
-						line,
-					],
+					interval: {
+						...interval,
+						lines: [
+							{
+								...line,
+								uid: "space:repeat",
+								weight: 1,
+							},
+						],
+					},
 				}
 			: definition,
 	),

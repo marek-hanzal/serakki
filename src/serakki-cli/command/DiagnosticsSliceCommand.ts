@@ -1,4 +1,4 @@
-import { Argument, CliError, Command, Flag } from "effect/cli";
+import { CliError, Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 
@@ -69,7 +69,9 @@ const runDiagnosticsSliceFx = Effect.fn("runDiagnosticsSliceFx")(function* ({
 export const DiagnosticsSliceCommand = Command.make(
 	"slice",
 	{
-		input: Argument.Path("input"),
+		input: Flag.Path("input").pipe(
+			Flag.withDescription("Fixed incident directory or diagnostic JSONL file."),
+		),
 		sessionId: Flag.optional(
 			Flag.String("session-id").pipe(
 				Flag.withDescription(

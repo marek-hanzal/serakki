@@ -2,7 +2,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -10,7 +10,7 @@ import { queryFx } from "~/item-query/fx/queryFx";
 
 export namespace resolveCounterTargetsFx {
 	export interface Props {
-		readonly target: CounterTargetSchema.Type;
+		readonly target: ExactItemTargetSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
@@ -57,7 +57,7 @@ export const resolveCounterTargetsFx = Effect.fnUntraced(function* ({
 			{
 				type: "query",
 			},
-			({ query }) =>
+			({ itemUid, distance }) =>
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new CounterEvaluationError({
@@ -67,7 +67,13 @@ export const resolveCounterTargetsFx = Effect.fnUntraced(function* ({
 					return yield* queryFx({
 						candidates: "physical",
 						origin,
-						query,
+						query: {
+							selector: {
+								type: "item",
+								itemUid,
+							},
+							distance,
+						},
 					}).pipe(
 						Effect.provideService(RuntimeFx, {
 							read: Effect.succeed(runtime),

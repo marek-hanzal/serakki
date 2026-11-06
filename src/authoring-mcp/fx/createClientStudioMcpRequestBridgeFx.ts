@@ -205,6 +205,7 @@ export const createClientStudioMcpRequestBridgeFx = Effect.fn(
 									const currentBoard = yield* SubscriptionRef.get(owner.state);
 									yield* assertCurrentProjectFx(request.projectId);
 									if (
+										// biome-ignore lint/plugin/review-long-condition: Board publication requires the captured route visit, replacement epoch and ready Board to still own the open project together.
 										router.state.matches !== routeVisit ||
 										registry.get(replacementAtom) !== replacementEpoch ||
 										(board.type === "ready" && currentBoard !== board) ||

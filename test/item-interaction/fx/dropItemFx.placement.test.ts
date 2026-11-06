@@ -242,7 +242,7 @@ it("rejects outside and masked destinations in preview and commit without changi
 					{
 						...emptyLocation,
 						position: {
-							x: config.meta.board.width,
+							x: config.meta.defaultSpaceSize.width,
 							y: 0,
 						},
 					},

@@ -219,40 +219,35 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
+					uid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	requireConfigItem(changed.config, "B").lines.push({
-		uid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	const replacement = await Effect.runPromise(graph.publishFx(changed));
 	expect(replacement.revision).toBe(original.revision);
 	expect(replacement.snapshotId).not.toBe(original.snapshotId);

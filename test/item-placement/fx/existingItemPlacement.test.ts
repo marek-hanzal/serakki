@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -32,7 +29,6 @@ const boardFn = (
 	},
 });
 const materialLineFn = (uid: string, itemUid: string, quantity: number) => ({
-	...constantLineConditions,
 	uid,
 	title: uid,
 	input: [
@@ -55,7 +51,7 @@ const config = prepareGameConfigFn(
 		...placementTestConfig,
 		meta: {
 			...placementTestConfig.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},
@@ -63,43 +59,37 @@ const config = prepareGameConfigFn(
 		items: {
 			...placementTestConfig.items,
 			origin: {
-				...constantConditions,
+				...timeConditions,
 				...placementTestConfig.items.origin,
-				lines: [
-					materialLineFn("line:owner", "log", 2),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...materialLineFn("line:owner", "log", 2),
 							uid: "line:owner",
-							lineUid: "line:owner",
-							runtimeMs: 1000,
-							default: false,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			log: {
-				...constantConditions,
+				...timeConditions,
 				...placementTestConfig.items.log,
-				lines: [
-					materialLineFn("line:passive", "permit", 1),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...materialLineFn("line:passive", "permit", 1),
 							uid: "line:passive",
-							lineUid: "line:passive",
-							runtimeMs: 1000,
-							default: false,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -284,7 +274,9 @@ it("rejects a full enabled-cell destination for buffered returns without allocat
 	const runtime = fixtureFn("input");
 	for (let y = 0; y < 3; y++)
 		for (let x = 0; x < 3; x++) {
-			if ((x === 1 && (y === 0 || y === 1)) || (x === 2 && y === 2)) continue;
+			const openCorridor = x === 1 && (y === 0 || y === 1);
+			const openDestination = x === 2 && y === 2;
+			if (openCorridor || openDestination) continue;
 			runtime.items.push({
 				id: `blocker:${x}:${y}`,
 				item: config.itemById.get("blocker")!,

@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanupMcpHarnesses } from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
 import {
 	setupFn,
 	counter,
@@ -19,19 +20,91 @@ afterEach(async () => {
 });
 
 it("edits exact local Counter identities and order without losing peers, fields or autosaved values", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
-	const read = await client.callTool({
-		name: "item_section_read",
+	const overview = await client.callTool({
+		name: "item_read",
 		arguments: {
 			itemUid: "forge",
-			section: "counters",
-			uid: "energy",
+			format: "text",
 		},
 	});
+	expect(overview.isError, textFn(overview)).not.toBe(true);
+	const structured = overview.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: P.union("item_section_read", "item_read"),
+					arguments: P.record(P.string, P.unknown),
+				}),
+			},
+			structured,
+		)
+	)
+		throw new Error("Missing structured Item section calls.");
+	expect(structured.reads).toEqual(
+		[
+			...textFn(overview).matchAll(/^- .* — (item_section_read|item_read)\((.+)\)$/gm),
+		].map(([, name, args]) => ({
+			name,
+			arguments: JSON.parse(args),
+		})),
+	);
+	const indexCall = structured.reads.find(
+		({ name, arguments: args }) => name === "item_section_read" && args.section === "counters",
+	);
+	if (indexCall === undefined) throw new Error("Missing structured Counter index call.");
+	const discovery = await client.callTool(indexCall);
+	expect(discovery.isError, textFn(discovery)).not.toBe(true);
+	const indexDocument = documentFn(discovery);
+	if (
+		!isMatching(
+			{
+				view: "index",
+				value: P.array({
+					uid: P.string,
+					title: P.string,
+				}),
+			},
+			indexDocument,
+		)
+	)
+		throw new Error("Expected a Counter index.");
+	expect(indexDocument.value).toEqual([
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+		{
+			uid: "peer",
+			title: "Peer",
+		},
+	]);
+	const navigation = discovery.structuredContent;
+	if (
+		!isMatching(
+			{
+				reads: P.array({
+					name: "item_section_read",
+					arguments: {
+						itemUid: "forge",
+						section: "counters",
+						uid: P.string,
+					},
+				}),
+			},
+			navigation,
+		)
+	)
+		throw new Error("Missing Counter definition calls.");
+	expect(navigation.reads.map(({ arguments: args }) => args.uid)).toEqual(
+		indexDocument.value.map(({ uid }) => uid),
+	);
+	const read = await client.callTool(navigation.reads[0]);
 	expect(documentFn(read)).toEqual({
 		itemUid: "forge",
-		revision: before.revision,
+		token: beforeToken,
 		section: "counters",
 		uid: "energy",
 		value: counter,
@@ -67,11 +140,11 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			],
 		},
 	]);
-	expect(response.isError).not.toBe(true);
+	expect(response.isError, textFn(response)).not.toBe(true);
 	const receipt = receiptFn(response);
 	expect(receipt).toEqual({
 		status: "success",
-		revision: expect.any(Number),
+		token: expect.any(String),
 		itemUids: [
 			"forge",
 		],
@@ -104,7 +177,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
-	expect(receipt.revision).toBe(after.revision);
+	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.revision).toBeGreaterThan(before.revision);
 	expect(after.config.itemById.get("forge")).toEqual({
 		...original,
@@ -116,6 +189,35 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	});
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(after.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
+	const index = await client.callTool({
+		name: "item_section_read",
+		arguments: {
+			itemUid: "forge",
+			section: "counters",
+			view: "index",
+		},
+	});
+	expect(index.isError, textFn(index)).not.toBe(true);
+	expect(documentFn(index)).toEqual({
+		itemUid: "forge",
+		section: "counters",
+		view: "index",
+		token: receipt.token,
+		value: [
+			{
+				uid: "new",
+				title: "Energy",
+			},
+			{
+				uid: "peer",
+				title: "Peer",
+			},
+			{
+				uid: "energy",
+				title: "Changed Energy",
+			},
+		],
+	});
 	await Effect.runPromise(repository.awaitIdleFx);
 	const root = await Effect.runPromise(repository.readProjectRootFx(before.projectId));
 	if (root === null) throw new Error("Missing source root.");
@@ -134,7 +236,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 });
 
 it("admits forward local references and removes bindings plus definitions in one final-candidate commit", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
 	if (production === undefined) throw new Error("Missing Production.");
@@ -143,26 +245,24 @@ it("admits forward local references and removes bindings plus definitions in one
 		title: "Speed",
 		conditionUid: "ready",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: 0.5,
 		},
 	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
-			operation: "bind-line",
-			lineUid: "line:forge:run",
-			enable: "ready",
-		},
-		{
 			operation: "replace",
 			section: "production.lines",
 			value: {
 				...production,
-				default: true,
-				influences: [
-					speed,
-				],
+				available: "ready",
+				runtimeMs: {
+					...production.runtimeMs,
+					influences: [
+						speed,
+					],
+				},
 			},
 		},
 		{
@@ -174,7 +274,9 @@ it("admits forward local references and removes bindings plus definitions in one
 				conditionUid: "ready",
 				lines: [
 					{
-						lineUid: "pulse",
+						uid: "pulse",
+						title: "Pulse",
+						input: [],
 						weight: 2,
 					},
 				],
@@ -199,7 +301,8 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "replace",
 			section: "interval.lines",
 			value: {
-				lineUid: "pulse",
+				...original!.interval!.lines[0],
+				uid: "pulse:interval",
 				weight: 3,
 			},
 		},
@@ -212,26 +315,31 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "create",
 			section: "lifetime.lines",
 			value: {
-				lineUid: "pulse",
+				...original!.interval!.lines[0],
+				uid: "pulse:lifetime",
 				weight: 4,
 			},
 		},
 	]);
-	expect(response.isError).not.toBe(true);
+	expect(response.isError, textFn(response)).not.toBe(true);
 	const receipt = receiptFn(response);
 	const after = await readFn();
 	expect(after.revision).toBeGreaterThan(before.revision);
-	expect(after.revision).toBe(receipt.revision);
+	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.config.itemById.get("forge")).toMatchObject({
 		production: {
 			maxQueueSize: 8,
+			defaultLineUid: production.uid,
 			lines: [
 				{
 					...production,
-					default: true,
-					influences: [
-						speed,
-					],
+					available: "ready",
+					runtimeMs: {
+						...production.runtimeMs,
+						influences: [
+							speed,
+						],
+					},
 				},
 			],
 		},
@@ -239,7 +347,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			intervalMs: 2000,
 			lines: [
 				{
-					lineUid: "pulse",
+					uid: "pulse:interval",
 					weight: 3,
 				},
 			],
@@ -248,16 +356,13 @@ it("admits forward local references and removes bindings plus definitions in one
 			durationMs: 4000,
 			lines: [
 				{
-					lineUid: "pulse",
+					uid: "pulse:lifetime",
 					weight: 4,
 				},
 			],
 		},
 	});
-	expect(after.config.itemById.get("forge")?.lines[0]).toEqual({
-		...original?.lines[0],
-		enable: "ready",
-	});
+	expect(after.config.itemById.get("forge")?.reactions?.[0].lines[0].uid).toBe("pulse");
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
@@ -271,15 +376,18 @@ it("admits forward local references and removes bindings plus definitions in one
 	});
 	expect(documentFn(definition)).toEqual({
 		itemUid: "forge",
-		revision: receipt.revision,
+		token: receipt.token,
 		section: "production.lines",
 		uid: production.uid,
 		value: {
 			...production,
-			default: true,
-			influences: [
-				speed,
-			],
+			available: "ready",
+			runtimeMs: {
+				...production.runtimeMs,
+				influences: [
+					speed,
+				],
+			},
 		},
 	});
 	const removal = await callFn(
@@ -295,11 +403,6 @@ it("admits forward local references and removes bindings plus definitions in one
 				uid: "reaction",
 			},
 			{
-				operation: "bind-line",
-				lineUid: "line:forge:run",
-				enable: "condition:always",
-			},
-			{
 				operation: "replace",
 				section: "production.lines",
 				value: production,
@@ -307,14 +410,14 @@ it("admits forward local references and removes bindings plus definitions in one
 			{
 				operation: "delete",
 				section: "interval.lines",
-				uid: "pulse",
+				uid: "pulse:interval",
 			},
 			{
 				operation: "clear",
 				section: "lifetime",
 			},
 		],
-		receipt.revision,
+		receipt.token,
 	);
 	expect(removal.isError).not.toBe(true);
 	const removed = await readFn();
@@ -345,27 +448,71 @@ it("admits forward local references and removes bindings plus definitions in one
 	).toBe(true);
 	expect(await readFn()).toEqual(removed);
 	expect(writeSpy).toHaveBeenCalledTimes(2);
+
+	const deleteDefault = await callFn(
+		[
+			{
+				operation: "delete",
+				section: "production.lines",
+				uid: production.uid,
+			},
+		],
+		receiptFn(removal).token,
+	);
+	expect(deleteDefault.isError, textFn(deleteDefault)).not.toBe(true);
+	const withoutDefault = await readFn();
+	expect(withoutDefault.revision).toBeGreaterThan(removed.revision);
+	expect(withoutDefault.config.itemById.get("forge")?.production).toStrictEqual({
+		maxQueueSize: 8,
+		lines: [],
+	});
+	expect(writeSpy).toHaveBeenCalledTimes(3);
 });
 
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
-	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const bounds = {
 		uid: "bounds",
 		title: "Bounds",
-		conditionUid: "condition:always",
+		conditionUid: "condition:daytime",
 		modifier: {
-			type: "counter-adjustment",
-			bound: "max",
-			adjust: 1,
+			type: "adjustment",
+			adjust: 0.25,
 		},
 	};
+	const production = before.config.itemById.get("forge")?.production?.lines[0];
+	if (production === undefined) throw new Error("Missing Production.");
 	const invalidBatches = [
 		[
 			{
-				operation: "bind-line",
-				lineUid: "line:forge:run",
-				enable: "ready",
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					max: {
+						base: 10,
+						influences: [
+							{
+								...bounds,
+								modifier: {
+									type: "multiplier",
+									multiplier: 0,
+								},
+							},
+						],
+					},
+				},
+			},
+		],
+		[
+			{
+				operation: "replace",
+				section: "production.lines",
+				value: {
+					...before.config.itemById.get("forge")?.production?.lines[0],
+					available: "ready",
+				},
 			},
 		], // Exists only on water.
 		[
@@ -374,33 +521,39 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "conditions",
 				value: {
 					...condition,
-					ruleSets: [
-						{
-							...ruleSet,
-							rules: [
-								{
-									type: "range",
-									min: 1,
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "missing-rule-item",
-										},
-										distance: "any",
+					root: {
+						...ruleSet,
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "missing-rule-item",
 									},
+									distance: "any",
 								},
-							],
-						},
-					],
+							},
+						],
+					},
 				},
 			},
 		], // Embedded Rule references still require real target definitions.
 		[
 			{
+				operation: "replace",
+				section: "production.lines",
+				value: {
+					...before.config.itemById.get("forge")?.production?.lines[0],
+					available: "condition:daytime",
+				},
+			},
+			{
 				operation: "delete",
 				section: "conditions",
-				uid: "condition:always",
+				uid: "condition:daytime",
 			},
 		],
 		[
@@ -465,19 +618,25 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "counters",
 				value: {
 					...counter,
-					influences: [
-						bounds,
-					],
+					max: {
+						base: 10,
+						influences: [
+							bounds,
+						],
+					},
 				},
 			},
 			{
 				operation: "replace",
 				section: "production.lines",
 				value: {
-					...before.config.itemById.get("forge")?.production?.lines[0],
-					influences: [
-						bounds,
-					],
+					...production,
+					runtimeMs: {
+						...production.runtimeMs,
+						influences: [
+							bounds,
+						],
+					},
 				},
 			},
 		],
@@ -492,7 +651,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			...operations,
 		]);
 		expect(response.isError, textFn(response)).toBe(true);
-		expect(response.structuredContent).toBeUndefined();
+		expect(response.structuredContent ?? {}).not.toHaveProperty("token");
 		expect(textFn(response)).toContain("forge");
 		expect(await readFn()).toEqual(before);
 	}
@@ -508,6 +667,24 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	]);
 	expect(textFn(invalidCounter)).toContain("counters energy");
 	expect(textFn(invalidCounter)).toContain("initial");
+	expect(invalidCounter).toMatchObject({
+		isError: true,
+		structuredContent: {
+			code: "INVALID_TOOL_INPUT",
+			issues: [
+				expect.objectContaining({
+					path: [
+						"operations",
+						0,
+						"value",
+						"initial",
+					],
+				}),
+			],
+			omittedIssues: 0,
+		},
+	});
+	expect(await readMcpProjectTokenFn(client)).toBe(beforeToken);
 	const missing = await client.callTool({
 		name: "item_section_read",
 		arguments: {

@@ -27,7 +27,7 @@ const pack = {
 		meta: {
 			id: "fixture",
 			title: "Fixture",
-			board: {
+			defaultSpaceSize: {
 				width: 1,
 				height: 1,
 			},

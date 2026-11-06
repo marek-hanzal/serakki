@@ -2,8 +2,10 @@ import { Effect, Queue, Semaphore } from "effect";
 import { type BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import { type BackendClient } from "~/application-backend/type/BackendClient";
 import { type BackendClients } from "~/application-backend/service/BackendClients";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 /** One app identity owns data operations; SSE generations only reconnect its notification transport. */
 export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(function* () {
+	const identityFx = yield* RuntimeIdentityFx;
 	const operations = yield* Semaphore.make(1);
 	let activeId: string | undefined;
 	const clients = new Map<string, BackendClient>();
@@ -119,7 +121,7 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 			const events = Effect.runSync(Queue.unbounded<BackendEventSchema.Type>());
 			const client: BackendClient = {
 				id,
-				generation: crypto.randomUUID(),
+				generation: Effect.runSync(identityFx),
 				events,
 				sendFn: (event) => {
 					if (clients.get(id) !== client) return false;

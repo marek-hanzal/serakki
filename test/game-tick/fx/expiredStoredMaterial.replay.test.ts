@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -22,7 +22,7 @@ it("keeps blocked expiry and delivery ownership identical across elapsed batchin
 		items: {
 			...config.items,
 			food: {
-				...constantConditions,
+				...timeConditions,
 				...config.items.food,
 				lifetime: {
 					...config.items.food.lifetime,

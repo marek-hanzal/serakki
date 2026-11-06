@@ -5,6 +5,7 @@ import { Command, Flag } from "effect/cli";
 
 import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
 import { StudioImportCommand } from "~/serakki-cli/command/StudioImportCommand";
+import { StudioReplaceCommand } from "~/serakki-cli/command/StudioReplaceCommand";
 import { BuildCommand } from "~/serakki-cli/command/BuildCommand";
 import { ProjectCommand } from "~/serakki-cli/command/ProjectCommand";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
@@ -33,6 +34,7 @@ const StudioCommand = Command.make("studio")
 	.pipe(
 		Command.withSubcommands([
 			StudioImportCommand,
+			StudioReplaceCommand,
 		]),
 	)
 	.pipe(Command.withDescription("Studio project commands."));

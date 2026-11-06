@@ -318,6 +318,7 @@ export const useItemDetailController = ({
 				// Read the applied cache after readiness: a successor may have arrived before this continuation.
 				const detail = game.getViewFn().view.detail;
 				if (
+					// biome-ignore lint/plugin/review-long-condition: The first detail can publish only to the same request generation and watch, while the overlay can still open.
 					!canOpenFn() ||
 					generation !== owner.requestGeneration ||
 					owner.watch !== watch ||

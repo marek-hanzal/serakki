@@ -13,47 +13,28 @@ export interface ApplicationState {
 	}>;
 }
 
-export const createPixiMockFn = (state: ApplicationState) => {
-	class Application {
-		readonly canvas = document.createElement("canvas");
-		readonly renderer = {
-			gl: {
-				getExtension: () => ({}),
-			},
-			context: {
-				webGLVersion: 2,
-			},
-			events: {
-				mapPositionToPoint: vi.fn(),
-			},
-			resize: vi.fn(),
-		};
-		readonly screen = {
-			height: 1,
-			width: 1,
-		};
-		readonly stage = {};
-		readonly ticker = {
-			stop: vi.fn(),
-		};
+export const createRendererMockFn = (state: ApplicationState) => {
+	class WebGPURenderer {
+		readonly domElement = document.createElement("canvas");
+		readonly coordinateSystem = 2001;
+		readonly setSize = vi.fn();
+		readonly setPixelRatio = vi.fn();
+		readonly setClearColor = vi.fn();
 		private resolveInit: () => void = () => undefined;
 		private rejectInit: (cause: unknown) => void = () => undefined;
 		private initialized = false;
-		readonly destroy = vi.fn(() => {
-			if (!this.initialized) throw new Error("Pixi has no initialized renderer.");
-			this.canvas.remove();
+		readonly dispose = vi.fn(async () => {
+			if (!this.initialized) throw new Error("The native renderer has not initialized.");
 		});
-
 		constructor() {
 			state.instances.push({
-				canvas: this.canvas,
-				destroy: this.destroy,
-				resize: this.renderer.resize,
+				canvas: this.domElement,
+				destroy: this.dispose,
+				resize: this.setSize,
 				resolveInit: () => this.resolveInit(),
 				rejectInit: (cause) => this.rejectInit(cause),
 			});
 		}
-
 		init() {
 			return new Promise<void>((resolve, reject) => {
 				this.resolveInit = () => {
@@ -63,18 +44,9 @@ export const createPixiMockFn = (state: ApplicationState) => {
 				this.rejectInit = reject;
 			});
 		}
-
-		render() {}
 	}
-
 	return {
-		Application,
-		Ticker: {
-			system: {
-				autoStart: true,
-				stop: vi.fn(),
-			},
-		},
+		WebGPURenderer,
 	};
 };
 

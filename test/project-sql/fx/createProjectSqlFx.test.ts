@@ -8,10 +8,7 @@ import {
 	lineFn,
 	outputFn,
 } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
-import {
-	constantConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
 	const config = prepareGameConfigFn(
@@ -21,14 +18,80 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					{
 						uid: "edge",
 						title: "Warm up",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "shared",
+								...lineFn("shared", {
+									input: [
+										{
+											type: "counter",
+											target: {
+												type: "self",
+											},
+											counterUid: "energy",
+											cost: 0.1,
+										},
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												itemUid: "B",
+												distance: "close",
+											},
+											counterUid: "energy",
+											cost: 0.25,
+										},
+									],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "item",
+																itemUid: "B",
+																quantity: {
+																	min: 1,
+																	max: 1,
+																},
+																target: {
+																	type: "position",
+																	spaceUid: "T",
+																	x: 2,
+																	y: 0,
+																},
+															},
+															{
+																type: "counter",
+																target: {
+																	type: "query",
+																	itemUid: "B",
+																	distance: "close",
+																},
+																counterUid: "energy",
+																delta: -0.25,
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
+								available: "condition:daytime",
 								weight: 3,
 							},
 							{
-								lineUid: "unused",
+								...lineFn("unused", {
+									outcome: outputFn("B"),
+								}),
+								available: "condition:daytime",
 								weight: 5,
 							},
 						],
@@ -39,126 +102,152 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy A",
 						initial: 2,
-						min: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "wind",
-								title: "Wind",
-								conditionUid: "condition:always",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "max",
-									adjust: 1,
-								},
-							},
-						],
-					},
-				],
-				conditions: constantConditions.conditions.map((condition) => ({
-					...condition,
-					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:always"
-							? {
-									...set,
-									rules: [
-										...set.rules,
-										{
-											type: "counter",
-											target: {
-												type: "query",
-												query: {
-													selector: {
-														type: "item",
-														itemUid: "B",
-													},
-													distance: "any",
-												},
-											},
-											counterUid: "energy",
-											min: 1,
-											minInclusive: false,
-											maxInclusive: true,
-											not: false,
-										},
-									],
-								}
-							: set,
-					),
-				})),
-				lines: [
-					lineFn("shared", {
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 0.1,
-							},
-							{
-								type: "counter",
-								target: {
-									type: "query",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "B",
-										},
-										distance: "close",
-									},
-								},
-								counterUid: "energy",
-								cost: 0.25,
-							},
-						],
-						outcome: outputFn("B"),
-					}),
-					lineFn("unused", {
-						outcome: outputFn("B"),
-					}),
-				],
-				production: {
-					lines: [
-						{
-							...constantProductionConditions,
-							uid: "energy",
+						min: {
+							base: 0,
 							influences: [
 								{
 									uid: "wind",
-									title: "Wind duration",
-									conditionUid: "condition:always",
+									title: "Wind minimum",
+									conditionUid: "condition:daytime",
 									modifier: {
-										type: "duration-multiplier",
-										multiplier: 0.5,
+										type: "adjustment",
+										adjust: 1,
 									},
 								},
 							],
-							lineUid: "shared",
-							runtimeMs: 100,
+						},
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "wind",
+									title: "Wind",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
+								},
+							],
+						},
+					},
+				],
+				conditions: timeConditions.conditions.map((condition) => ({
+					...condition,
+					root:
+						condition.root.type === "group"
+							? ((set: typeof condition.root) =>
+									set.uid === "ruleset:daytime"
+										? {
+												...set,
+												children: [
+													...set.children,
+													{
+														type: "counter",
+														target: {
+															type: "query",
+															itemUid: "B",
+															distance: "any",
+														},
+														counterUid: "energy",
+														min: 1,
+														minInclusive: false,
+														maxInclusive: true,
+														not: false,
+													},
+												],
+											}
+										: set)(condition.root)
+							: condition.root,
+				})),
+
+				production: {
+					defaultLineUid: "energy",
+					lines: [
+						{
+							...lineFn("shared:production:energy", {
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										cost: 0.1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											itemUid: "B",
+											distance: "close",
+										},
+										counterUid: "energy",
+										cost: 0.25,
+									},
+								],
+								outcome: outputFn("B"),
+							}),
+							uid: "energy",
+							available: "condition:daytime",
+							runtimeMs: {
+								base: 100,
+								influences: [
+									{
+										uid: "wind",
+										title: "Wind duration",
+										conditionUid: "condition:daytime",
+										modifier: {
+											type: "multiplier",
+											multiplier: 0.5,
+										},
+									},
+								],
+							},
 						},
 						{
-							...constantProductionConditions,
+							...lineFn("shared:production:second", {
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "energy",
+										cost: 0.1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											itemUid: "B",
+											distance: "close",
+										},
+										counterUid: "energy",
+										cost: 0.25,
+									},
+								],
+								outcome: outputFn("B"),
+							}),
 							uid: "second",
-							lineUid: "shared",
-							runtimeMs: 200,
+							available: "condition:daytime",
+							runtimeMs: {
+								base: 200,
+							},
 						},
 					],
 				},
 			}),
 			B: itemFn("B", {
-				lines: [
-					lineFn("b-reaction"),
-				],
 				reactions: [
 					{
 						uid: "edge",
 						title: "Cool down",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "b-reaction",
+								...lineFn("b-reaction", {}),
+								available: "condition:daytime",
 								weight: 1,
 							},
 						],
@@ -169,25 +258,30 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy B",
 						initial: -1,
-						max: 5,
+						max: {
+							base: 5,
+						},
 					},
 				],
-				conditions: constantConditions.conditions.map((condition) => ({
+				conditions: timeConditions.conditions.map((condition) => ({
 					...condition,
-					ruleSets: condition.ruleSets.map((set) =>
-						set.uid === "ruleset:always"
-							? {
-									...set,
-									rules: [
-										{
-											type: "constant",
-											value: false,
-											not: false,
-										},
-									],
-								}
-							: set,
-					),
+					root:
+						condition.root.type === "group"
+							? ((set: typeof condition.root) =>
+									set.uid === "ruleset:daytime"
+										? {
+												...set,
+												children: [
+													{
+														type: "time",
+														min: 600,
+														max: 900,
+														not: true,
+													},
+												],
+											}
+										: set)(condition.root)
+							: condition.root,
 				})),
 			}),
 		}),
@@ -225,21 +319,27 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM line_uses u JOIN lines l ON l.uid=u.line_uid WHERE l.item_uid=i.uid) AS uses,
 			(SELECT count(*) FROM outcomes) AS leaves,
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
+			(SELECT drop_target_space_uid || ':' || drop_target_x || ',' || drop_target_y FROM outcomes WHERE drop_target_type='position') AS drop_position,
+			(SELECT counter_delta FROM outcomes WHERE counter_owner_item_uid='B' AND counter_distance='close') AS delta,
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
-			(SELECT count(*) FROM lines l JOIN conditions c ON c.owner_item_uid=l.item_uid AND c.uid=l.enable_condition_uid) AS qualified_gates,
+			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
+			(SELECT line_uid FROM line_uses WHERE owner_item_uid=i.uid AND is_default=1) AS authored_default,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
 		expect(JSON.parse(rows)).toMatchObject({
 			uid: "A",
-			definitions: 2,
+			definitions: 4,
 			uses: 4,
-			leaves: 4,
+			leaves: 5,
 			minimum: 4,
+			drop_position: "T:2,0",
+			delta: -0.25,
 			conditions: 4,
 			condition_uids: 2,
-			qualified_gates: 3,
+			qualified_gates: 5,
+			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const raw = await Effect.runPromise(
@@ -253,39 +353,39 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				],
 			}),
 		);
-		expect(JSON.parse(JSON.parse(raw).json).outcome[0].roll[0].outcome[0].itemUid).toBe("B");
+		expect(JSON.parse(JSON.parse(raw).json).outcome.sets[0].roll[0].outcome[0].itemUid).toBe(
+			"B",
+		);
 		const scoped = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 5,
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT owner_item_uid,json_extract(json,'$.rules[0].value') AS value,source_json FROM rule_sets WHERE uid='ruleset:always' ORDER BY owner_item_uid",
+				query: "SELECT owner_item_uid,json_extract(json,'$.children[0].not') AS negated,source_json FROM rule_sets WHERE uid='ruleset:daytime' ORDER BY owner_item_uid",
 			}),
 		);
 		expect(scoped.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
 				owner_item_uid: "A",
-				value: 1,
+				negated: 0,
 				source_json: JSON.stringify([
 					"items",
 					"A",
 					"conditions",
 					0,
-					"ruleSets",
-					0,
+					"root",
 				]),
 			},
 			{
 				owner_item_uid: "B",
-				value: 0,
+				negated: 1,
 				source_json: JSON.stringify([
 					"items",
 					"B",
 					"conditions",
 					0,
-					"ruleSets",
-					0,
+					"root",
 				]),
 			},
 		]);
@@ -296,7 +396,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
-				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid ORDER BY i.input_index`,
+				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid WHERE i.line_uid='shared' ORDER BY i.input_index`,
 			}),
 		);
 		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([
@@ -334,8 +434,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				query: `SELECT r.owner_item_uid,r.counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
 			(SELECT count(*) FROM counters ci JOIN influences i ON i.consumer_type='counter' AND i.owner_item_uid=ci.owner_item_uid AND i.consumer_uid=ci.uid) AS bound_influences,
 			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind') AS bound_source,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind') AS duration_source
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='min') AS minimum_source,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='max') AS maximum_source,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source
 			FROM counter_rules r JOIN counters c ON c.owner_item_uid=r.counter_owner_item_uid AND c.uid=r.counter_uid`,
 			}),
 		);
@@ -347,13 +448,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum: null,
 			maximum: 5,
 			minimum_inclusive: 0,
-			bound_influences: 1,
-			inline_occurrences: 2,
-			bound_source: JSON.stringify([
+			bound_influences: 2,
+			inline_occurrences: 3,
+			minimum_source: JSON.stringify([
 				"items",
 				"A",
 				"counters",
 				0,
+				"min",
+				"influences",
+				0,
+			]),
+			maximum_source: JSON.stringify([
+				"items",
+				"A",
+				"counters",
+				0,
+				"max",
 				"influences",
 				0,
 			]),
@@ -363,6 +474,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				"production",
 				"lines",
 				0,
+				"runtimeMs",
 				"influences",
 				0,
 			]),
@@ -385,7 +497,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				uid: "edge",
 				title: "Warm up",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "shared",
 				source_uid: "edge",
 				runtime_ms: null,
@@ -405,7 +517,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				uid: "edge",
 				title: "Warm up",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "unused",
 				source_uid: "edge",
 				runtime_ms: null,
@@ -425,7 +537,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "B",
 				uid: "edge",
 				title: "Cool down",
-				condition_title: "Always",
+				condition_title: "Daytime",
 				line_uid: "b-reaction",
 				source_uid: "edge",
 				runtime_ms: null,

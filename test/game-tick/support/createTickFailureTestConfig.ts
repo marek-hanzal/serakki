@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -10,7 +6,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 export const createTickFailureTestConfig = () => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -18,56 +14,51 @@ export const createTickFailureTestConfig = () => {
 		items: {
 			...base.items,
 			completionOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "completionOutput",
 				title: "Tick failure outcome",
 				description: "Removed after start by the test.",
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...constantLineConditions,
-						...line,
-						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							...line,
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "completionOutput",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												...constantOutcomeConditions,
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "completionOutput",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+														placement: "drop",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
 							uid: line.uid,
-							lineUid: line.uid,
-							runtimeMs: 200,
-							default: false,
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

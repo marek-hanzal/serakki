@@ -8,7 +8,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
-import type { LockOutcomeSchema } from "~/outcome/schema/LockOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { LineSelection } from "~/production-line/type/LineSelection";
 
@@ -22,7 +22,12 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 	subject,
 	contextRuntime,
 }: {
-	readonly outcome: LockOutcomeSchema.Type;
+	readonly outcome: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "lock";
+		}
+	>;
 	readonly selection?: LineSelection;
 	readonly definitions: ConditionDefinitions;
 	readonly origin: BoardLocationSchema.Type;
@@ -35,20 +40,22 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 			reason: "missing-line-selection",
 		});
 	const runtime = yield* readRuntimeFx();
+
 	if (
+		outcome.available !== undefined &&
 		!(yield* evaluateConditionGateFx({
+			explain: false,
 			definitions,
 			origin,
 			subjectItemId,
 			subject,
 			contextRuntime,
 			runtime,
-			allow: outcome.enable,
-			veto: outcome.disable,
+			conditionUid: outcome.available,
 		})).active
 	)
 		return undefined;
-	// Permission/veto still execute first. A retained Lock proves only this exact Unlock read.
+	// Availability still executes first. A retained Lock proves only this exact Unlock read.
 	const { unlockEvaluation } = selection;
 	const alreadyEvaluated =
 		unlockEvaluation !== undefined &&
@@ -62,8 +69,10 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		unlockEvaluation.config ===
 			Option.getOrUndefined(yield* Effect.serviceOption(GameConfigFx));
 	if (
+		outcome.unlock !== undefined &&
 		!alreadyEvaluated &&
 		(yield* evaluateConditionFx({
+			explain: false,
 			definitions,
 			origin,
 			subjectItemId,

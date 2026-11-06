@@ -89,7 +89,6 @@ describe("Game fatal-state diagnostics", () => {
 					{
 						id: "job:last",
 						ownerItemId,
-						lineUid: "line:finite:work",
 						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:finite:work",

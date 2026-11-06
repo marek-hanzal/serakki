@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -18,7 +15,7 @@ export const freeCompletionOwnerId = "runtime:free-forge";
 export const createBlockedCompletionTestConfig = () => {
 	const base = createJobTestConfig(2);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -29,21 +26,21 @@ export const createBlockedCompletionTestConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Occupies board delivery capacity.",
 			},
 			ingot: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "ingot",
 				title: "Ingot",
 				description: "Blocked forge outcome.",
 			},
 			blockedForge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "blockedForge",
 				title: "Blocked forge",
@@ -53,62 +50,53 @@ export const createBlockedCompletionTestConfig = () => {
 					lines: [
 						{
 							...forge.production!.lines[0],
-							uid: "line:blocked-forge:run",
-							lineUid: "line:blocked-forge:run",
-						},
-					],
-				},
-				lines: [
-					{
-						...line,
-						uid: "line:blocked-forge:run",
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
+							...line,
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										roll: [
 											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "ingot",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												...constantOutcomeConditions,
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item" as const,
+														itemUid: "ingot",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+														placement: "drop",
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
+							uid: "line:blocked-forge:run",
+						},
+					],
+				},
 			},
 			freeForge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
 				uid: "freeForge",
 				title: "Free forge",
 				description: "Completes without delivery placement.",
-				lines: [
-					{
-						...line,
-						uid: "line:free-forge:run",
-						input: [],
-						outcome: undefined,
-					},
-				],
+
 				production: {
 					...forge.production,
 					lines: [
 						{
 							...forge.production!.lines[0],
+							...line,
+							input: [],
+							outcome: undefined,
 							uid: "line:free-forge:run",
-							lineUid: "line:free-forge:run",
 						},
 					],
 				},

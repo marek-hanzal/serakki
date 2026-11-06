@@ -6,46 +6,23 @@ export const ConditionHelp = {
 		title: "Building a Condition",
 		content: (
 			<Markdown>{`
-## Offer alternative ways to pass
+## Build a Condition
 
-Conditions belong to this Item. Open **Logic → Conditions** to create and edit them. A Condition contains its own named rule groups. Add and edit each group's Rules directly here; the Item or Space has no separate RuleSets section.
+Open the field where the Rule applies, such as a Production's **Available**, and choose a Rule type in the Rules panel. One Rule is enough.
 
-A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
+## Combine checks
 
-For example, **Enough light** could offer **Lit reading lamp nearby** OR **Burning campfire nearby**. Either source is enough; the player does not need both.
+Rules appear in order. Select the **AND** or **OR** between two members to change how their group combines. AND requires every member. OR requires at least one.
 
-Each RuleSet still requires all its own Rules. A more detailed Condition could accept:
+Use the right square to indent a row into a group. Indent the next adjacent row to join it. The left square takes a row back out one level. The editor offers two levels of indentation.
 
-- **Camp cooking:** a campfire AND two potatoes.
-- **Kitchen cooking:** an oven AND two potatoes.
+**NOT** before a Rule reverses that Rule. **NOT** on a group reverses its combined result. For example, **NOT (warm AND dry)** passes when it is cold, wet, or both.
 
-One complete alternative must pass. You cannot combine the fire from one alternative with the oven requirement from another. There are no extra operators or nested Conditions to configure.
+## Explain a blocked check
 
-A **Pattern** Rule is one requirement within its group. Every configured neighbor must match; ignored cells add no requirement. NOT on that Rule reverses the complete pattern, while NOT on the selected RuleSet reverses the entire group as usual.
+Add a **Hint** to a Rule to explain why it blocks progress. A passing Condition shows no hint. The first applicable blocking hint follows the authored order.
 
-The sentence below the name follows your edits, including every NOT and the Rules inside each named alternative. Long sentences stay on one line and end with an ellipsis.
-
-## Choose and arrange rule groups
-
-Use **+** to add a group, name it, and add its Rules directly below. Use the arrows to arrange groups. Duplicate copies the complete group, including Rules, hints and its NOT setting. Keep at least one group before saving the Item or Space.
-
-Each group belongs to this Condition. Editing it changes this Condition and every behavior that selects it. Other Conditions keep their own independent groups.
-
-## Require the opposite of a group
-
-Suppose **Warm and dry** requires warmth AND dry ground. **Must be met** requires both. **Must not be met** accepts a place that is **too cold or too wet**. This does not require both checks to fail. The generated sentence marks the reversed group as **NOT**.
-
-**This group…** applies after all Rules combine: **NOT (warmth AND dry ground)** means **cold OR wet**. It does not require every Rule to fail. Each Rule’s own negation applies first; the same choice on one Rule reverses only that check.
-
-## Hints come from the Rules
-
-Write hints on the individual Rules, where you can explain exactly what was found or what is missing. A Condition uses the first passing alternative's explanation. If every alternative fails, it uses the first alternative's explanation. An ordinary failed group explains its first failing Rule. A negated alternative can fail because all its checks passed; it keeps the first Rule's explanation instead. Empty hints stay empty.
-
-Put the most helpful alternative first. For example, offer the nearby reading lamp before a harder-to-find campfire if you want the first blocked hint to suggest the lamp.
-
-NOT changes the answer but keeps the explanation of what actually happened. You do not need a second copy of every hint for a negated group.
-
-The Item’s **Save** keeps this named Condition together with changes in every section; **Discard** restores the saved Item. A Line chooses **Enable** and **Disable** Conditions. Its Production bindings independently choose **Show** and **Hide** Conditions. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a Condition updates every use within this Item. Removing a Condition still in use must be resolved before Save. Influences also select Conditions; an assigned Influence changes a Production binding's duration when its Condition passes at job start.
+Conditions belong to the Item or Space. Editing an existing shared Condition updates each field that uses it. Save or discard the Condition together with the rest of the draft.
 `}</Markdown>
 		),
 	},

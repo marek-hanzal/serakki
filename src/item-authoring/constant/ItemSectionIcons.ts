@@ -1,7 +1,6 @@
 import {
 	ClipboardCheck,
 	Factory,
-	Gauge,
 	GitBranch,
 	Hourglass,
 	Image,
@@ -17,7 +16,6 @@ import {
 	StickyNote,
 	Tags,
 	Trash2,
-	Workflow,
 	type LucideIcon,
 } from "lucide-react";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -29,8 +27,6 @@ export const ItemSectionIcons = {
 	artwork: Image,
 	lighting: Lightbulb,
 	conditions: GitBranch,
-	counters: Gauge,
-	lines: Workflow,
 	apply: Send,
 	receive: Inbox,
 	production: Factory,

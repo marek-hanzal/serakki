@@ -1,59 +1,62 @@
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { Star, StarOff } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionControl";
-import { LineReferenceControl } from "~/production-authoring/ui/LineReferenceControl";
+import { LineFields } from "~/production-authoring/ui/LineFields";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-const defaultProduction: ProductionSchema.Type = {
+const defaultProduction: ProductionDraft.Production = {
 	uid: "",
-	lineUid: "",
-	runtimeMs: 0,
-	default: false,
+	title: "",
+	description: "",
+	input: [],
+	runtimeMs: {
+		base: 0,
+	},
 	ui: "default",
-	show: "",
-	hide: "",
+	available: undefined,
+	visible: undefined,
 };
 const defaultProps: {
-	readonly lines: readonly ProductionDraft.Line[];
+	readonly line: ProductionDraft.Line;
+	readonly isDefault: boolean;
+	readonly onLineChangeFn: (change: LineFields.Change) => void;
 	readonly onDefaultChangeFn: (value: boolean) => void;
 } = {
-	lines: [],
+	line: defaultProduction,
+	isDefault: false,
+	onLineChangeFn: () => {
+		throw new Error("Production Line handler is missing.");
+	},
 	onDefaultChangeFn: () => {
 		throw new Error("Production Default handler is missing.");
 	},
 };
 
-/** Authors one manual use of a local Line; the definition remains in the Lines tab. */
+/** Edits the timed Line and its Production settings in the same draft. */
 export const ProductionFields = StudioForm.withFieldGroup({
 	defaultValues: defaultProduction,
 	props: defaultProps,
-	render: ({ group, lines, onDefaultChangeFn }) => (
+	render: ({ group, line, isDefault, onLineChangeFn, onDefaultChangeFn }) => (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
 		>
+			<LineFields
+				value={line}
+				label={null}
+				name="production"
+				onChangeFn={onLineChangeFn}
+			/>
 			<StudioFormCard>
-				<StudioFormSectionDivider title="Production" />
-				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="lineUid">
-						{(field) => (
-							<LineReferenceControl
-								value={field.state.value}
-								lines={lines}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
+				<StudioFormSectionDivider title="Production Line" />
+				<div className="grid gap-4">
 					<group.AppField name="artwork">
 						{(field) => (
 							<ResourceReferenceControl
@@ -71,21 +74,27 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					</group.AppField>
 				</div>
 				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="runtimeMs">
-						{(field) => (
-							<field.DurationField
-								label="Duration (mm:ss)"
-								step={100}
-								description={
-									<Markdown>
-										{
-											"The base time for one job before active Influences apply. The resulting time is captured when the job starts."
-										}
-									</Markdown>
-								}
-							/>
-						)}
-					</group.AppField>
+					<div className="grid min-w-0 gap-2">
+						<group.AppField name="runtimeMs.base">
+							{(field) => (
+								<field.DurationField
+									label="Duration (mm:ss)"
+									step={100}
+									description="Active multipliers scale the base time before fixed time adjustments. The resulting time is captured when the job starts."
+								/>
+							)}
+						</group.AppField>
+						<group.AppField name="runtimeMs.influences">
+							{(field) => (
+								<InfluenceCollectionControl
+									ownerUid={line.uid}
+									target="duration"
+									value={field.state.value}
+									onChangeFn={field.handleChange}
+								/>
+							)}
+						</group.AppField>
+					</div>
 					<group.AppField name="ui">
 						{(field) => (
 							<field.ChoiceField
@@ -111,88 +120,51 @@ export const ProductionFields = StudioForm.withFieldGroup({
 						)}
 					</group.AppField>
 				</div>
-				<group.Subscribe selector={(state) => state.values.default}>
-					{(isDefault) => (
-						<StudioChoiceControl
-							label="Default"
-							description="Only one Production binding on this Item can be Default."
-							value={isDefault ? "yes" : "no"}
-							onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
-							options={[
-								{
-									value: "yes",
-									label: "Yes",
-									icon: Star,
-									description: "Use this as the Item's main Production.",
-								},
-								{
-									value: "no",
-									label: "No",
-									icon: StarOff,
-									description:
-										"Keep this Production available without making it the default.",
-								},
-							]}
-						/>
-					)}
-				</group.Subscribe>
+				<StudioChoiceControl
+					label="Default"
+					description="Select the authored Default for this Item. Players can override it on a live Item."
+					value={isDefault ? "yes" : "no"}
+					onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
+					options={[
+						{
+							value: "yes",
+							label: "Yes",
+							icon: Star,
+							description: "Use this as the Item's authored Default Line.",
+						},
+						{
+							value: "no",
+							label: "No",
+							icon: StarOff,
+							description: "Leave this Line outside the authored Default selection.",
+						},
+					]}
+				/>
 			</StudioFormCard>
 			<StudioFormCard>
-				<StudioFormSectionDivider
-					title="Visibility"
-					description={
-						<Markdown>
-							{
-								"**Show** must pass and **Hide** must fail for this Production to be visible. The Line's Enable and Disable Conditions independently control whether it can run."
-							}
-						</Markdown>
-					}
-				/>
-				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="show">
-						{(field) => (
-							<ConditionControl
-								label="Show"
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-					<group.AppField name="hide">
-						{(field) => (
-							<ConditionControl
-								label="Hide"
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-				</div>
-			</StudioFormCard>
-			<StudioFormCard>
-				<StudioFormSectionDivider
-					title="Influences"
-					description={
-						<Markdown>
-							{
-								"Use **+** to add a duration change to this Production. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
-							}
-						</Markdown>
-					}
-				/>
-				<group.AppField name="influences">
+				<group.AppField name="available">
 					{(field) => (
-						<InfluenceCollectionControl
-							consumer={{
-								type: "duration",
-							}}
+						<ConditionControl
+							label="Available"
+							optional
 							value={field.state.value}
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
+							description="Admit and continue work on this Line when the selected Condition passes. Without a Condition it is always available."
+						/>
+					)}
+				</group.AppField>
+				<group.AppField name="visible">
+					{(field) => (
+						<ConditionControl
+							label="Visible"
+							optional
+							value={field.state.value}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
 						/>
 					)}
 				</group.AppField>

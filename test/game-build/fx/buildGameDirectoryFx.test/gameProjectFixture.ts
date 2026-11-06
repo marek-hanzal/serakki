@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, FileSystem, Path } from "effect";
 import { createTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
@@ -58,7 +58,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		meta: {
 			id: "project-game",
 			title: "Project game",
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 2,
 			},
@@ -105,7 +105,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			water: {
 				ui: "simple-production",
 				trigger: "open",
-				...constantConditions,
+				...timeConditions,
 				uid: "water",
 				progress: "default",
 				title: "Water",
@@ -114,7 +114,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 					materialUid: "item-water",
 					scale: 0.65,
 				},
-				lines: [],
 			},
 		},
 	});

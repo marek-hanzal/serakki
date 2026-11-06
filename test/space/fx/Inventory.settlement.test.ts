@@ -1,9 +1,6 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -20,50 +17,49 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 describe("Inventory settlement", () => {
 	it("discards active interior work without settling its output on later ticks", () => {
 		const config = inventoryTestConfigFn();
-		config.items.token!.lines = [
-			LineSchema.parse({
-				...constantLineConditions,
-				...config.items.warehouse!.lines[0]!,
-				uid: "work",
-				title: "Work",
-				description: "Work",
-				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "token",
-										placement: "drop",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		];
+
 		config.items.token!.production = {
 			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+			defaultLineUid: "work",
 			lines: [
 				{
+					...ProductionLineSchema.parse({
+						...config.items.warehouse!.production!.lines[0]!,
+						uid: "work",
+						title: "Work",
+						description: "Work",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "token",
+													placement: "drop",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					uid: "work",
-					lineUid: "work",
-					runtimeMs: 1000,
-					default: true,
+					runtimeMs: {
+						base: 1000,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		};
@@ -119,43 +115,40 @@ describe("Inventory settlement", () => {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "expiry:warehouse",
+					...LineSchema.parse({
+						uid: "expiry:warehouse",
+						title: "Close the warehouse",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+												{
+													type: "space",
+													space: {
+														type: "inventory",
+														spaceUid: "room",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					weight: 1,
 				},
 			],
 		};
-		config.items.warehouse!.lines.push(
-			LineSchema.parse({
-				...constantLineConditions,
-				uid: "expiry:warehouse",
-				title: "Close the warehouse",
-				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-									{
-										type: "space",
-										space: {
-											type: "inventory",
-											spaceUid: "room",
-										},
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		);
 		const state = inventoryStateFn([
 			{
 				id: "first",

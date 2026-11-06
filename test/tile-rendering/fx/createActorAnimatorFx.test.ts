@@ -62,6 +62,7 @@ const createFrames = () => {
 		frames: {
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 			closeFx: Effect.void,
+			prepareFx: Effect.void,
 			flushFx: Effect.void,
 			invalidateFx: Effect.sync(invalidate),
 			scheduleAfterRenderFx: (work) =>
@@ -82,8 +83,8 @@ const createFrames = () => {
 
 const createActor = (id = "runtime:actor", instanceId = `instance:${id}`) => {
 	const actor = createDragActor(createItem(id, 0));
-	actor.container.alpha = 0.82;
-	actor.container.scale.set(0.75);
+	actor.opacity = 0.82;
+	actor.container.scale.setScalar(0.75);
 	return {
 		...actor,
 		instanceId,
@@ -118,7 +119,7 @@ describe("actor animator", () => {
 			}),
 		);
 		tweens[0]?.update(0.4);
-		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.8);
+		expect(actor.assistanceOpacity).toBeCloseTo(0.8);
 		Effect.runSync(
 			animator.animateFx({
 				actor,
@@ -128,7 +129,7 @@ describe("actor animator", () => {
 			}),
 		);
 		tweens[1]?.update(0.5);
-		expect(actor.container.alpha).toBeCloseTo(0.41);
+		expect(actor.opacity).toBeCloseTo(0.41);
 		Effect.runSync(
 			animator.animateFx({
 				actor,
@@ -140,12 +141,12 @@ describe("actor animator", () => {
 		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
 		expect(tweens[1]?.stop).not.toHaveBeenCalled();
 		tweens[2]?.update(0);
-		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.8);
+		expect(actor.assistanceOpacity).toBeCloseTo(0.8);
 		tweens[2]?.update(0.5);
-		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.9);
+		expect(actor.assistanceOpacity).toBeCloseTo(0.9);
 		tweens[2]?.update(1);
-		expect(actor.lifecycleLayer.alpha).toBe(1);
-		expect(actor.container.alpha).toBeCloseTo(0.41);
+		expect(actor.assistanceOpacity).toBe(1);
+		expect(actor.opacity).toBeCloseTo(0.41);
 	});
 
 	it("settles cancellation separately from natural completion", () => {
@@ -209,7 +210,7 @@ describe("actor animator", () => {
 
 		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
 		expect(tweens[1]?.stop).not.toHaveBeenCalled();
-		expect(actor.container.alpha).toBe(0.25);
+		expect(actor.opacity).toBe(0.25);
 	});
 
 	it("cancelActorFx stops every channel owned by the exact actor only", () => {
@@ -298,7 +299,7 @@ describe("actor animator", () => {
 				channel: "pose",
 				durationMs: 300,
 				onCancelFn: () => {
-					actor.container.destroyed = true;
+					actor.closed = true;
 					Object.defineProperty(actor.container, "x", {
 						get: () => {
 							throw new Error("destroyed transform was read");

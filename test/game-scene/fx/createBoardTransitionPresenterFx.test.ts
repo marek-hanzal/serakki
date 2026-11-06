@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,154 +10,181 @@ import {
 
 afterEach(() => {
 	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
-	Reflect.deleteProperty(document, "startViewTransition");
 	Reflect.deleteProperty(document, "activeViewTransition");
 });
 
-describe("native Board transition ownership", () => {
-	it("coalesces destinations at native capture and waits for rendered update plus animation before admission", async () => {
-		const scene = harness();
-		const render = deferred();
-		scene.renderFn.mockReturnValue(render.promise);
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		scene.presentFn(
-			transition(
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			),
-		);
-		expect(scene.applied).toEqual([]);
-		expect(scene.requests).toHaveLength(1);
-		expect(scene.blocked).toEqual([
-			true,
-		]);
-		const update = scene.requests[0]!.updateFn();
-		expect(scene.applied).toEqual([
-			`2:${readSpaceInstanceIdFn({
-				spaceUid: "room-2",
-			})}:board-arrive`,
-		]);
-		scene.requests[0]!.finishFn();
+describe("Board fade and readiness ownership", () => {
+	it("keeps initial admission paused and retargets artwork arriving during the first reveal", async () => {
+		const scene = harness({
+			reveal: true,
+		});
+		const incoming = deferred();
+		scene.renderFn.mockReturnValueOnce(incoming.promise);
 		await drainFn();
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.requests).toHaveLength(0);
 		expect(scene.settledFn()).toBe(false);
-		render.resolve();
-		await update;
+		incoming.resolve();
+		await drainFn();
+		expect(scene.requests).toHaveLength(1);
+		const lateArtwork = deferred();
+		scene.renderFn.mockReturnValueOnce(lateArtwork.promise);
+		scene.presentFn({
+			...scene.readLatestFn(),
+			publicationId: 1,
+			throughSequence: 1,
+		});
+		await drainFn();
+		expect(scene.requests[0]!.cancelFn).toHaveBeenCalledOnce();
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.loading).not.toContain(false);
+		expect(scene.requests).toHaveLength(1);
+		lateArtwork.resolve();
+		await drainFn();
+		expect(scene.requests).toHaveLength(2);
+		scene.requests[1]!.finishFn();
 		await drainFn();
 		expect(scene.settledFn()).toBe(true);
+		expect(scene.loading.at(-1)).toBe(false);
 		expect(scene.blocked).toEqual([
 			true,
 			false,
 		]);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
-	it("replaces the same instance again when a reset arrives during native animation", async () => {
+	it("fades before cold work, coalesces hidden destinations and reveals only rendered artwork", async () => {
 		const scene = harness();
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				true,
-			),
-		);
-		await scene.requests[0]!.updateFn();
-		scene.presentFn(
-			transition(
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				true,
-			),
-		);
-		scene.presentFn(
-			transition(
-				3,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-			),
-		);
-		expect(scene.applied).toEqual([
-			`1:${readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})}:board-arrive`,
-		]);
-		scene.requests[0]!.finishFn();
+		const obsolete = deferred();
+		const incoming = deferred();
+		scene.renderFn.mockReturnValueOnce(obsolete.promise).mockReturnValueOnce(incoming.promise);
+		scene.presentFn(transition(1, "remote"));
+		expect(scene.host.dataset.uiBoardTransition).toBe("true");
 		await drainFn();
-		expect(scene.requests).toHaveLength(2);
+		scene.presentFn(transition(2, "room-2"));
+		expect(scene.applied).toEqual([]);
+		expect(scene.renderFn).not.toHaveBeenCalled();
+		expect(scene.requests).toHaveLength(1);
 		expect(scene.blocked).toEqual([
 			true,
 		]);
-		await scene.requests[1]!.updateFn();
-		scene.requests[1]!.finishFn();
-		await drainFn();
-		expect(scene.applied).toEqual([
-			`1:${readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})}:board-arrive`,
-			`3:${readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})}:board-arrive`,
-		]);
-		expect(scene.settledFn()).toBe(true);
-	});
-
-	it("hydrates hidden same-epoch changes and rebases a reset without replaying hints", async () => {
-		const scene = harness();
-		const space = readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		});
-		scene.presentFn(transition(1, space));
-		await scene.requests[0]!.updateFn();
-		scene.presentFn(transition(2, space));
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		expect(scene.applied).toEqual([
-			`1:${space}:board-arrive`,
-			`2:${space}:hydrate`,
+			"2:room-2:board-arrive",
 		]);
-		scene.presentFn({
-			...transition(3, space),
-			presentation: "reset",
-		});
-		expect(scene.applied.at(-1)).toBe(`3:${space}:hydrate`);
-		expect(scene.requests).toHaveLength(1);
-		scene.presentFn(transition(4, space, true));
-		expect(scene.requests).toHaveLength(2);
-		await scene.requests[1]!.updateFn();
-		expect(scene.applied.at(-1)).toBe(`4:${space}:board-arrive`);
-	});
-
-	it("a router skip still runs the pending update and cannot release an external menu block", async () => {
-		const scene = harness();
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		Effect.runSync(scene.presenter.setInteractionBlockedFx(true));
-		scene.requests[0]!.skipFn();
-		await drainFn();
+		expect(scene.host.style.opacity).toBe("0");
 		expect(scene.settledFn()).toBe(false);
-		expect(scene.applied).toEqual([]);
-		await scene.requests[0]!.updateFn();
+		scene.presentFn(transition(3, "room-3"));
+		await drainFn();
+		expect(scene.applied).toEqual([
+			"2:room-2:board-arrive",
+			"3:room-3:board-arrive",
+		]);
+		obsolete.reject(new Error("retired artwork"));
+		await drainFn();
+		expect(scene.failureFn).not.toHaveBeenCalled();
+		expect(scene.requests).toHaveLength(1);
+		incoming.resolve();
+		await drainFn();
+		expect(scene.requests).toHaveLength(2);
+		expect(scene.settledFn()).toBe(false);
+		expect(scene.host.dataset.uiBoardTransition).toBe("true");
+		scene.requests[1]!.finishFn();
 		await drainFn();
 		expect(scene.settledFn()).toBe(true);
+		expect(scene.host.style.opacity).toBe("");
+		expect(scene.host.dataset.uiBoardTransition).toBeUndefined();
+		expect(scene.blocked).toEqual([
+			true,
+			false,
+		]);
+		await Effect.runPromise(scene.presenter.closeFx);
+	});
+
+	it("replaces the same instance again when a reset arrives during fade-in", async () => {
+		const scene = harness();
+		scene.presentFn(transition(1, "home", true));
+		await drainFn();
+		scene.requests[0]!.finishFn();
+		await drainFn();
+		scene.presentFn(transition(2, "home", true));
+		scene.presentFn(transition(3, "home"));
+		expect(scene.applied).toEqual([
+			"1:home:board-arrive",
+		]);
+		scene.requests[1]!.finishFn();
+		await drainFn();
+		expect(scene.requests).toHaveLength(3);
+		expect(scene.blocked).toEqual([
+			true,
+		]);
+		scene.requests[2]!.finishFn();
+		await drainFn();
+		expect(scene.applied).toEqual([
+			"1:home:board-arrive",
+			"3:home:board-arrive",
+		]);
+		expect(scene.settledFn()).toBe(true);
+		await Effect.runPromise(scene.presenter.closeFx);
+	});
+
+	it("rechecks artwork after hidden same-epoch hydration and never replays its hints", async () => {
+		const scene = harness();
+		const incoming = deferred();
+		const hydrated = deferred();
+		scene.renderFn.mockReturnValueOnce(incoming.promise).mockReturnValueOnce(hydrated.promise);
+		scene.presentFn(transition(1, "remote"));
+		await drainFn();
+		scene.requests[0]!.finishFn();
+		await drainFn();
+		scene.presentFn(transition(2, "remote"));
+		incoming.resolve();
+		await drainFn();
+		expect(scene.applied).toEqual([
+			"1:remote:board-arrive",
+			"2:remote:hydrate",
+		]);
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.requests).toHaveLength(1);
+		hydrated.resolve();
+		await drainFn();
+		const lateArtwork = deferred();
+		scene.renderFn.mockReturnValueOnce(lateArtwork.promise);
+		scene.presentFn(transition(3, "remote"));
+		await drainFn();
+		expect(scene.applied.at(-1)).toBe("3:remote:hydrate");
+		expect(scene.requests[1]!.cancelFn).toHaveBeenCalledOnce();
+		expect(scene.host.style.opacity).toBe("0");
+		expect(scene.requests).toHaveLength(2);
+		expect(scene.loading).not.toContain(false);
+		lateArtwork.resolve();
+		await drainFn();
+		scene.requests[2]!.finishFn();
+		await drainFn();
+		expect(scene.settledFn()).toBe(true);
+		expect(scene.loading.at(-1)).toBe(false);
+		await Effect.runPromise(scene.presenter.closeFx);
+		await drainFn();
+	});
+
+	it("finishes a hidden fade without releasing an external menu block or waiting for frames", async () => {
+		const scene = harness();
+		const incoming = deferred();
+		scene.renderFn.mockReturnValue(incoming.promise);
+		scene.presentFn(transition(1, "remote"));
+		await drainFn();
+		Effect.runSync(scene.presenter.setInteractionBlockedFx(true));
+		scene.hideFn();
+		await drainFn();
+		expect(scene.settledFn()).toBe(false);
+		expect(scene.applied).toEqual([
+			"1:remote:board-arrive",
+		]);
+		incoming.resolve();
+		await drainFn();
+		expect(scene.settledFn()).toBe(true);
+		expect(scene.requests).toHaveLength(1);
 		expect(scene.blocked).toEqual([
 			true,
 		]);
@@ -168,123 +194,101 @@ describe("native Board transition ownership", () => {
 			false,
 		]);
 		expect(scene.failureFn).not.toHaveBeenCalled();
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
-	it("retires a pending callback on close without waiting for native capture", async () => {
+	it("retires pending fades and readiness on close without allowing late reveal", async () => {
 		const scene = harness();
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		Effect.runSync(scene.presenter.closeFx);
-		Effect.runSync(scene.presenter.closeFx);
-		await scene.requests[0]!.updateFn();
+		scene.presentFn(transition(1, "remote"));
 		await drainFn();
-		scene.presentFn(
-			transition(
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			),
-		);
+		await Effect.runPromise(scene.presenter.closeFx);
+		await Effect.runPromise(scene.presenter.closeFx);
+		await drainFn();
+		scene.presentFn(transition(2, "room-2"));
 		Effect.runSync(scene.presenter.setInteractionBlockedFx(false));
+		expect(scene.requests[0]!.cancelFn).toHaveBeenCalledOnce();
 		expect(scene.applied).toEqual([]);
 		expect(scene.renderFn).not.toHaveBeenCalled();
 		expect(scene.blocked).toEqual([
 			true,
 		]);
 		expect(scene.settledFn()).toBe(false);
+		expect(scene.host.style.opacity).toBe("");
+		const preparing = harness();
+		const incoming = deferred();
+		preparing.renderFn.mockReturnValue(incoming.promise);
+		preparing.presentFn(transition(1, "remote"));
+		await drainFn();
+		preparing.requests[0]!.finishFn();
+		await drainFn();
+		expect(preparing.host.style.opacity).toBe("0");
+		await Effect.runPromise(preparing.presenter.closeFx);
+		incoming.resolve();
+		await drainFn();
+		expect(preparing.requests).toHaveLength(1);
+		expect(preparing.host.style.opacity).toBe("");
+		expect(preparing.host.dataset.uiBoardTransition).toBeUndefined();
+		expect(preparing.failureFn).not.toHaveBeenCalled();
 	});
 
-	it("keeps failed native rendering blocked and reports its exact failure", async () => {
+	it("keeps failed current artwork dark and blocked and reports its exact failure", async () => {
 		const scene = harness();
 		const cause = new Error("render failed");
 		scene.renderFn.mockRejectedValue(cause);
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		await scene.requests[0]!.updateFn();
+		scene.presentFn(transition(1, "remote"));
+		await drainFn();
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		expect(scene.failureFn).toHaveBeenCalledExactlyOnceWith(cause);
+		expect(scene.host.style.opacity).toBe("0");
 		expect(scene.settledFn()).toBe(false);
+		expect(scene.host.dataset.uiBoardTransition).toBeUndefined();
 		expect(scene.blocked).toEqual([
 			true,
 		]);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
-	it("reports a failed coalesced hydrate at native settlement without reopening admission", async () => {
+	it("reports a failed coalesced hydrate at fade settlement without reopening admission", async () => {
 		const scene = harness();
 		const cause = new Error("coalesced projection failed");
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		await scene.requests[0]!.updateFn();
-		scene.presentFn(
-			transition(
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
+		scene.presentFn(transition(1, "remote"));
+		await drainFn();
+		scene.requests[0]!.finishFn();
+		await drainFn();
+		scene.presentFn(transition(2, "remote"));
 		scene.applyFn.mockImplementation(() => {
 			throw cause;
 		});
-		scene.requests[0]!.finishFn();
+		scene.requests[1]!.finishFn();
 		await drainFn();
 		expect(scene.failureFn).toHaveBeenCalledExactlyOnceWith(cause);
 		expect(scene.settledFn()).toBe(false);
 		expect(scene.blocked).toEqual([
 			true,
 		]);
+		await Effect.runPromise(scene.presenter.closeFx);
 	});
 
-	it.each([
-		"routed",
-	] as const)(
-		"settles the Board when native animation is %s without superseding a routed transition",
-		async (_mode) => {
-			const scene = harness();
-			Object.defineProperty(document, "activeViewTransition", {
-				configurable: true,
-				value: {},
-			});
-			scene.presentFn(
-				transition(
-					1,
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				),
-			);
-			await drainFn();
-			expect(scene.requests).toEqual([]);
-			expect(scene.applied).toEqual([
-				`1:${readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				})}:board-arrive`,
-			]);
-			expect(scene.renderFn).toHaveBeenCalledOnce();
-			expect(scene.blocked).toEqual([
-				true,
-				false,
-			]);
-		},
-	);
+	it("prepares the Board without superseding an active routed transition", async () => {
+		const scene = harness();
+		Object.defineProperty(document, "activeViewTransition", {
+			configurable: true,
+			value: {},
+		});
+		scene.presentFn(transition(1, "remote"));
+		await drainFn();
+		await drainFn();
+		expect(scene.requests).toEqual([]);
+		expect(scene.applied).toEqual([
+			"1:remote:board-arrive",
+		]);
+		expect(scene.renderFn).toHaveBeenCalledOnce();
+		expect(scene.blocked).toEqual([
+			true,
+			false,
+		]);
+		expect(scene.host.style.opacity).toBe("");
+		await Effect.runPromise(scene.presenter.closeFx);
+	});
 });

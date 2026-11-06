@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
+import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 
 /** A true Condition waits for one eligible weighted Line to settle successfully. */
 export const ReactionSchema = z
@@ -11,8 +11,8 @@ export const ReactionSchema = z
 		conditionUid: IdSchema.describe(
 			"This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
 		),
-		lines: LineReferencesSchema.min(1, "Choose at least one Line.").describe(
-			"Weighted local Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
+		lines: WeightedLinesSchema.min(1, "Choose at least one Line.").describe(
+			"Owned weighted Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
 		),
 	})
 	.strict()

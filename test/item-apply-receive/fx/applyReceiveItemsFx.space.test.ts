@@ -1,6 +1,7 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -25,76 +26,41 @@ const makeConfig = (
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:9df6d262deba3c104b91096e:dragged",
+					uid: "interaction-line:9df6d262deba3c104b91096e:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "interaction-line:9df6d262deba3c104b91096e:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: {
-											type: "space",
-											spaceUid: "room-7",
-										},
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 	},
 ) => {
 	const config = createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:8b7094a5340c2ff01d84ffc2:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 		rule: {
 			uid: "interaction:8b7094a5340c2ff01d84ffc2",
 			on: "apply" as const,
@@ -104,7 +70,28 @@ const makeConfig = (
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:8b7094a5340c2ff01d84ffc2:dragged",
+					uid: "interaction-line:8b7094a5340c2ff01d84ffc2:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
@@ -114,7 +101,6 @@ const makeConfig = (
 	config.items.target.interactions = [
 		binding.rule,
 	];
-	config.items.target.lines.push(...binding.lines);
 	return config;
 };
 
@@ -221,11 +207,11 @@ describe("receiver-owned Space interaction", () => {
 		"drops from the actual destination center despite a portal-like Item (%s), independently of the viewed Space",
 		(returnSpace) => {
 			const config = makeConfig();
-			config.meta.board = {
+			config.meta.defaultSpaceSize = {
 				width: 8,
 				height: 4,
 			};
-			for (const space of config.spaces) Object.assign(space, config.meta.board);
+			for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
 			config.items.blocker.interactions = [
 				{
 					uid: "interaction:865fd0c32d64feffe9c7e251",
@@ -235,41 +221,36 @@ describe("receiver-owned Space interaction", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:865fd0c32d64feffe9c7e251:dragged",
+							uid: "interaction-line:865fd0c32d64feffe9c7e251:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: returnSpace,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 				},
 			];
-			config.items.blocker.lines.push({
-				uid: "interaction-line:865fd0c32d64feffe9c7e251:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: returnSpace,
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			});
 			config.items.output.interactions = [
 				{
 					uid: "interaction:8d4a328ab12b0a2034747e84",
@@ -279,41 +260,36 @@ describe("receiver-owned Space interaction", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:8d4a328ab12b0a2034747e84:dragged",
+							uid: "interaction-line:8d4a328ab12b0a2034747e84:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: "previous",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 				},
 			];
-			config.items.output.lines.push({
-				uid: "interaction-line:8d4a328ab12b0a2034747e84:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										destination: "previous",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			});
 			const state = makeState();
 			state.currentSpace = readSpaceInstanceIdFn({
 				spaceUid: "room-9",
@@ -384,74 +360,61 @@ describe("receiver-owned Space interaction", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:329baa2d2d75fa929bc6c954:dragged",
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									lineUid: "interaction-line:329baa2d2d75fa929bc6c954:target",
-									weight: 1,
-								},
-							],
-						},
-						lines: [
-							{
-								uid: "interaction-line:329baa2d2d75fa929bc6c954:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
+									uid: "interaction-line:329baa2d2d75fa929bc6c954:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
 											{
-												type: "guaranteed",
-												outcome: [
+												type: "roll",
+												weight: 1,
+												roll: [
 													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: "previous",
-														enable: "condition:always",
-														disable: "condition:never",
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: "previous",
+															},
+														],
 													},
 												],
 											},
 										],
 									},
-								],
-							},
-							{
-								uid: "interaction-line:329baa2d2d75fa929bc6c954:target",
-								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: OutcomeTableSchema.parse(
-									guaranteedInteractionOutput().map((set) => ({
-										...set,
-										roll: [
-											{
-												type: "guaranteed" as const,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "result",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-											...set.roll,
-										],
-									})),
-								),
-							},
-						],
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									uid: "interaction-line:329baa2d2d75fa929bc6c954:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: guaranteedInteractionOutput().sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1 as const,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "result",
+														},
+													],
+												},
+												...readOutcomeRollsFn(set),
+											],
+										})),
+									}),
+									weight: 1,
+								},
+							],
+						},
 					}),
 					state: makeState(),
 				}),
@@ -483,48 +446,41 @@ describe("receiver-owned Space interaction", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:eb88d67dde2a6fa5959d0904:dragged",
-						weight: 1,
-					},
-				],
-			},
-			lines: [
-				{
-					uid: "interaction-line:eb88d67dde2a6fa5959d0904:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
+						uid: "interaction-line:eb88d67dde2a6fa5959d0904:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: space,
-											enable: "condition:always",
-											disable: "condition:never",
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: space,
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-			],
+						weight: 1,
+					},
+				],
+			},
 		});
-		config.meta.board = {
+		config.meta.defaultSpaceSize = {
 			width: 8,
 			height: 4,
 		};
-		for (const space of config.spaces) Object.assign(space, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
 		config.items.source.lifetime = {
 			durationMs: 100_000,
 			lines: [],
@@ -592,77 +548,64 @@ describe("receiver-owned Space interaction", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:fa6ba5c300e80f5710443b93:dragged",
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						lineUid: "interaction-line:fa6ba5c300e80f5710443b93:target",
-						weight: 1,
-					},
-				],
-			},
-			lines: [
-				{
-					uid: "interaction-line:fa6ba5c300e80f5710443b93:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
+						uid: "interaction-line:fa6ba5c300e80f5710443b93:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-7",
-											},
-											enable: "condition:always",
-											disable: "condition:never",
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-7",
+													},
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-				{
-					uid: "interaction-line:fa6ba5c300e80f5710443b93:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: OutcomeTableSchema.parse(
-						guaranteedInteractionOutput().map((set) => ({
-							...set,
-							roll: [
-								{
-									type: "guaranteed" as const,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-								...set.roll,
-							],
-						})),
-					),
-				},
-			],
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						uid: "interaction-line:fa6ba5c300e80f5710443b93:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
+						weight: 1,
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(
@@ -718,76 +661,63 @@ describe("receiver-owned Space interaction", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:965c3f1d98158adfc7502ee3:dragged",
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						lineUid: "interaction-line:965c3f1d98158adfc7502ee3:target",
-						weight: 1,
-					},
-				],
-			},
-			lines: [
-				{
-					uid: "interaction-line:965c3f1d98158adfc7502ee3:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
+						uid: "interaction-line:965c3f1d98158adfc7502ee3:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												type: "space",
-												spaceUid: "room-7",
-											},
-											enable: "condition:always",
-											disable: "condition:never",
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-7",
+													},
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				},
-				{
-					uid: "interaction-line:965c3f1d98158adfc7502ee3:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: OutcomeTableSchema.parse(
-						guaranteedInteractionOutput().map((set) => ({
-							...set,
-							roll: [
-								{
-									type: "guaranteed" as const,
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-								...set.roll,
-							],
-						})),
-					),
-				},
-			],
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						uid: "interaction-line:965c3f1d98158adfc7502ee3:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
+						weight: 1,
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(
@@ -813,41 +743,32 @@ describe("receiver-owned Space interaction", () => {
 
 	it("preserves buffered material ownership and queued production when its owner travels", () => {
 		const config = makeConfig();
-		config.items.source.lines = [
-			{
-				...constantLineConditions,
-				uid: "line",
-				title: "line",
-				description: "line",
-				enable: "condition:always",
 
-				input: [
-					{
-						type: "materials",
-						query: {
-							distance: "close",
-							selector: {
-								type: "item",
-								itemUid: "blocker",
-							},
-						},
-						quantity: 1,
-						mode: "reserve",
-					},
-				],
-			},
-		];
 		config.items.source.production = {
 			maxQueueSize: config.items.source.production?.maxQueueSize ?? 1,
 			lines: [
 				{
 					uid: "line",
-					lineUid: "line",
-					runtimeMs: 1_000,
-					default: false,
+					title: "line",
+					description: "line",
+					input: [
+						{
+							type: "materials",
+							query: {
+								distance: "close",
+								selector: {
+									type: "item",
+									itemUid: "blocker",
+								},
+							},
+							quantity: 1,
+							mode: "reserve",
+						},
+					],
+					runtimeMs: {
+						base: 1_000,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		};
@@ -909,76 +830,63 @@ describe("receiver-owned Space interaction", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:57132342adc0ed50fac6e74a:dragged",
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							lineUid: "interaction-line:57132342adc0ed50fac6e74a:target",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "interaction-line:57132342adc0ed50fac6e74a:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
+							uid: "interaction-line:57132342adc0ed50fac6e74a:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-												enable: "condition:always",
-												disable: "condition:never",
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: space,
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-					{
-						uid: "interaction-line:57132342adc0ed50fac6e74a:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput({
-								quantity: 9,
-							}).map((set) => ({
-								...set,
-								roll: [
-									{
-										type: "guaranteed" as const,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-									...set.roll,
-								],
-							})),
-						),
-					},
-				],
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							uid: "interaction-line:57132342adc0ed50fac6e74a:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: guaranteedInteractionOutput({
+									quantity: 9,
+								}).sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+												},
+											],
+										},
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
+							weight: 1,
+						},
+					],
+				},
 			});
 			const result = Effect.runSync(
 				attemptFx().pipe(
@@ -1012,74 +920,61 @@ describe("receiver-owned Space interaction", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:a6e4aa7593c8351af0a63fbe:dragged",
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							lineUid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
-							weight: 1,
-						},
-					],
-				},
-				lines: [
-					{
-						uid: "interaction-line:a6e4aa7593c8351af0a63fbe:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
+							uid: "interaction-line:a6e4aa7593c8351af0a63fbe:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-												enable: "condition:always",
-												disable: "condition:never",
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: space,
+													},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-					{
-						uid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: OutcomeTableSchema.parse(
-							guaranteedInteractionOutput().map((set) => ({
-								...set,
-								roll: [
-									{
-										type: "guaranteed" as const,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "result",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-									...set.roll,
-								],
-							})),
-						),
-					},
-				],
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							uid: "interaction-line:a6e4aa7593c8351af0a63fbe:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: guaranteedInteractionOutput().sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1 as const,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+												},
+											],
+										},
+										...readOutcomeRollsFn(set),
+									],
+								})),
+							}),
+							weight: 1,
+						},
+					],
+				},
 			});
 			const state = {
 				...makeState(),
@@ -1125,38 +1020,33 @@ describe("receiver-owned Space interaction", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:870f74f02a90cccd8c370097:dragged",
+						uid: "interaction-line:870f74f02a90cccd8c370097:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.source.lines.push({
-			uid: "interaction-line:870f74f02a90cccd8c370097:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		});
 		const result = Effect.runSync(
 			attemptFx(true).pipe(
 				useGameFx({
@@ -1181,41 +1071,35 @@ describe("receiver-owned Space interaction", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:d5b8da35c6400ddea70ab460:dragged",
+						uid: "interaction-line:d5b8da35c6400ddea70ab460:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: guaranteedInteractionOutput({
+								quantity: 100,
+							}).sets.map((set) => ({
+								...set,
+								roll: [
+									...readOutcomeRollsFn(set),
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.source.lines.push({
-			uid: "interaction-line:d5b8da35c6400ddea70ab460:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: OutcomeTableSchema.parse(
-				guaranteedInteractionOutput({
-					quantity: 100,
-				}).map((set) => ({
-					...set,
-					roll: [
-						...set.roll,
-						{
-							type: "guaranteed" as const,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				})),
-			),
-		});
 		const state = makeState();
 		const result = Effect.runSync(
 			attemptFx(true).pipe(

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -46,7 +43,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			meta: {
 				id: "game:reserve",
 				title: "Reserve",
-				board: {
+				defaultSpaceSize: {
 					width: 64,
 					height: 64,
 				},
@@ -60,74 +57,59 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			},
 			items: {
 				owner: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("owner"),
-					lines: [
-						{
-							...constantLineConditions,
-							uid: "line:reserve",
-							title: "Reserve",
-							input: [
-								{
-									type: "materials",
-									mode: "reserve",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "material",
-										},
-									},
-									quantity: quantity,
-								},
-							],
-						},
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "line:reserve",
-								lineUid: "line:reserve",
-								runtimeMs: 1000,
-								default: false,
+								title: "Reserve",
+								input: [
+									{
+										type: "materials",
+										mode: "reserve",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "material",
+											},
+										},
+										quantity: quantity,
+									},
+								],
+								runtimeMs: {
+									base: 1000,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				material: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("material"),
-					lines: [
-						{
-							...constantLineConditions,
-							uid: "line:material",
-							title: "Passive",
-							input: [],
-						},
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "line:material",
-								lineUid: "line:material",
-								runtimeMs: 0,
-								default: false,
+								title: "Passive",
+								input: [],
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},
 				},
 				filler: {
-					...constantConditions,
+					...timeConditions,
 					...baseFn("filler"),
-					lines: [],
 				},
 			},
 			spaces: [
@@ -225,7 +207,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	const job = {
 		id: "job",
 		ownerItemId: owner.id,
-		lineUid: "line:reserve",
 		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:reserve",

@@ -1,9 +1,10 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
-import { createId } from "@paralleldrive/cuid2";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 
@@ -35,7 +36,7 @@ export namespace mutateSpaceFx {
 				readonly type: "delete";
 				readonly input: {
 					readonly spaceUid: string;
-					readonly revision: number;
+					readonly token: string;
 				};
 		  };
 }
@@ -149,7 +150,7 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 	return board;
 });
 
-/** Plans one space candidate, validates it, then uses the Studio's revision-guarded commit. */
+/** Plans one space candidate, validates it, then uses the Studio's guarded commit. */
 export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	change,
 	project,
@@ -161,15 +162,8 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
-	const { revision } = change.input;
-	if (revision !== project.revision)
-		return yield* Effect.fail(
-			new Error(
-				`Revision ${revision} is stale; the open project is at revision ${project.revision}. Read space_read (format text) or space_read (format json) again before editing.`,
-			),
-		);
 	const spaces = project.config.spaces ?? [];
-	const uid = change.type === "create" ? createId() : change.input.spaceUid;
+	const uid = change.type === "create" ? yield* yield* RuntimeIdentityFx : change.input.spaceUid;
 	const previous = spaces.find((space) => space.uid === uid);
 	if (change.type === "create" && previous !== undefined)
 		return yield* Effect.fail(new Error(`Space UID ${uid} already exists; retry creation.`));
@@ -187,13 +181,12 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					uid,
 					title: input.title,
 					atmosphereUid: input.atmosphereUid,
-					width: input.width ?? project.config.meta.board.width,
-					height: input.height ?? project.config.meta.board.height,
+					width: input.width ?? project.config.meta.defaultSpaceSize.width,
+					height: input.height ?? project.config.meta.defaultSpaceSize.height,
 					board: input.board,
 					mask: input.mask,
 					origin: input.origin,
 					conditions: input.conditions,
-					lines: input.lines,
 					reactions: input.reactions,
 					interval: input.interval,
 					lifetime: input.lifetime,
@@ -257,7 +250,8 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 								[
 									`Space ${uid} is referenced. Update these references before deleting:`,
 									...blockers.map(
-										(entry) => `- ${entry.path.join(".")}: ${entry.message}`,
+										(entry) =>
+											`- ${formatDiagnosticPathFn(entry.path)}: ${entry.message}`,
 									),
 								].join("\n"),
 							),
@@ -271,7 +265,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		if (!parsed.success)
 			return yield* Effect.fail(
 				new Error(
-					`Invalid space ${uid}: ${parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`,
+					`Invalid space ${uid}: ${parsed.error.issues.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`).join("; ")}`,
 				),
 			);
 		next = parsed.data;
@@ -343,29 +337,42 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		if (issues.length > 0)
 			return yield* Effect.fail(
 				new Error(
-					issues.map((issue) => `${issue.path?.join(".")}: ${issue.message}`).join("; "),
+					issues
+						.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`)
+						.join("; "),
 				),
 			);
 	}
-	const commit = yield* commitProjectConfigFx({
+	yield* commitProjectConfigFx({
 		config,
 		project,
 		repository,
-		revision,
+
 		notifyProjectChangedFn,
 	});
-	return [
+	const text = [
 		match(change.type)
 			.with("delete", () => "Deleted space.")
 			.with("create", () => "Created space.")
 			.with("edit", "cells", () => "Edited space.")
 			.exhaustive(),
 		`UID: ${uid}`,
-		`Revision: ${commit.revision}`,
 		...(candidate === undefined
 			? []
 			: [
 					`Board: ${candidate.width} × ${candidate.height}; usable: ${candidate.width * candidate.height - candidate.mask.length}; items: ${candidate.board.length}`,
 				]),
 	].join("\n");
+	if (change.type !== "create") return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+		structuredContent: {
+			spaceUid: uid,
+		},
+	};
 });

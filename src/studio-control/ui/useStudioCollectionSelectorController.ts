@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
@@ -24,14 +25,18 @@ export namespace useStudioCollectionSelectorController {
 		readonly onRemoveEmptyFn?: () => void;
 		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly onSelectedIndexChangeFn?: (index: number) => void;
-		readonly removeDisabled?: boolean;
+		readonly removeDisabledFn?: (index: number) => boolean;
 		readonly focusRequest?: FocusRequest;
 	}
 
 	export interface Output {
 		readonly activeIndex: number | undefined;
 		readonly selectionKey: number;
+		readonly rowKeys: readonly number[];
 		readonly moveFn: (direction: -1 | 1) => void;
+		readonly moveIndexFn: (from: number, to: number) => void;
+		readonly duplicateIndexFn: (index: number) => void;
+		readonly removeIndexFn: (index: number) => void;
 		readonly navigationRef: RefObject<HTMLElement | null>;
 		readonly searchOptions: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
@@ -59,13 +64,48 @@ export const useStudioCollectionSelectorController = ({
 	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
-	removeDisabled = false,
+	removeDisabledFn,
 	focusRequest,
 }: useStudioCollectionSelectorController.Props): useStudioCollectionSelectorController.Output => {
 	const [selection, setSelectionFn] = useState({
 		index: selectedIndex ?? initialSelectedIndex,
 		key: 0,
 	});
+	// These keys identify rendered rows across indexed edits, never authored objects.
+	const [rows, setRowsFn] = useState(() => ({
+		keys: Array.from(
+			{
+				length: count,
+			},
+			(_, index) => index,
+		),
+		nextKey: count,
+	}));
+	if (rows.keys.length !== count) {
+		const added = Math.max(0, count - rows.keys.length);
+		setRowsFn({
+			keys: [
+				...rows.keys.slice(0, count),
+				...Array.from(
+					{
+						length: added,
+					},
+					(_, index) => rows.nextKey + index,
+				),
+			],
+			nextKey: rows.nextKey + added,
+		});
+	}
+	const appendRowFn = (index: number) => {
+		setRowsFn((current) => ({
+			keys: [
+				...current.keys.slice(0, index),
+				current.nextKey,
+				...current.keys.slice(index),
+			],
+			nextKey: current.nextKey + 1,
+		}));
+	};
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const controlled = selectedIndex !== undefined;
 	const navigationRef = useRef<HTMLElement | null>(null);
@@ -104,16 +144,29 @@ export const useStudioCollectionSelectorController = ({
 			index: activeIndex ?? 0,
 			key: selection.key + 1,
 		});
-	const moveFn = (direction: -1 | 1) => {
-		if (onMoveFn === undefined || activeIndex === undefined) return;
-		const to = activeIndex + direction;
-		if (to < 0 || to >= count) return;
-		onMoveFn(activeIndex, to);
+	const moveIndexFn = (from: number, to: number) => {
+		if (onMoveFn === undefined || activeIndex === undefined || to < 0 || to >= count) return;
+		setRowsFn((current) => ({
+			...current,
+			keys: editStudioCollectionFn(current.keys, {
+				type: "move",
+				from,
+				to,
+			}),
+		}));
+		onMoveFn(from, to);
+		let next = activeIndex;
+		if (activeIndex === from) next = to;
+		else if (from < activeIndex && to >= activeIndex) next = activeIndex - 1;
+		else if (from > activeIndex && to <= activeIndex) next = activeIndex + 1;
 		setSelectionFn((current) => ({
-			index: to,
+			index: next,
 			key: current.key,
 		}));
-		onSelectedIndexChangeFn?.(to);
+		onSelectedIndexChangeFn?.(next);
+	};
+	const moveFn = (direction: -1 | 1) => {
+		if (activeIndex !== undefined) moveIndexFn(activeIndex, activeIndex + direction);
 	};
 	const searchOptions = Array.from(
 		{
@@ -143,26 +196,56 @@ export const useStudioCollectionSelectorController = ({
 			};
 		},
 	);
-	const appendOptions = addOptions?.map((option) => ({
+	const appendOptionFn = (option: ActionMenuOption): ActionMenuOption => ({
 		...option,
 		onSelectFn: () => {
+			appendRowFn(count);
 			option.onSelectFn();
 			selectIndexFn(count);
 		},
-	}));
+	});
+	const appendOptions = addOptions?.map(appendOptionFn);
 	const addFn = () => {
 		if (onAddFn === undefined) return;
+		appendRowFn(count);
 		onAddFn();
 		selectIndexFn(count);
 	};
+	const duplicateIndexFn = (index: number) => {
+		if (onDuplicateFn === undefined) return;
+		appendRowFn(index + 1);
+		onDuplicateFn(index);
+		setSelectionFn((current) => ({
+			index: index + 1,
+			key: current.key + 1,
+		}));
+		onSelectedIndexChangeFn?.(index + 1);
+	};
 	const duplicateFn = () => {
-		if (onDuplicateFn === undefined || activeIndex === undefined) return;
-		onDuplicateFn(activeIndex);
-		selectIndexFn(activeIndex + 1);
+		if (activeIndex !== undefined) duplicateIndexFn(activeIndex);
+	};
+	const removeIndexFn = (index: number) => {
+		if (onRemoveFn === undefined || activeIndex === undefined || removeDisabledFn?.(index))
+			return;
+		setRowsFn((current) => ({
+			...current,
+			keys: editStudioCollectionFn(current.keys, {
+				type: "remove",
+				index,
+			}),
+		}));
+		onRemoveFn(index);
+		const next = index <= activeIndex ? Math.max(0, activeIndex - 1) : activeIndex;
+		setSelectionFn((current) => ({
+			index: next,
+			key: current.key + (index === activeIndex ? 1 : 0),
+		}));
+		onSelectedIndexChangeFn?.(next);
 	};
 	const removeAvailable =
-		!removeDisabled &&
-		(activeIndex === undefined ? onRemoveEmptyFn !== undefined : onRemoveFn !== undefined);
+		activeIndex === undefined
+			? onRemoveEmptyFn !== undefined
+			: onRemoveFn !== undefined && removeDisabledFn?.(activeIndex) !== true;
 	const removeFn = () => {
 		if (!removeAvailable) return;
 		// The trash can become disabled with the last row; move focus before retiring it.
@@ -181,13 +264,16 @@ export const useStudioCollectionSelectorController = ({
 			onRemoveEmptyFn?.();
 			return;
 		}
-		onRemoveFn?.(activeIndex);
-		selectIndexFn(Math.max(0, activeIndex - 1));
+		removeIndexFn(activeIndex);
 	};
 	return {
 		activeIndex,
 		selectionKey: selection.key,
+		rowKeys: rows.keys,
 		moveFn,
+		moveIndexFn,
+		duplicateIndexFn,
+		removeIndexFn,
 		navigationRef,
 		searchOptions,
 		appendOptions,

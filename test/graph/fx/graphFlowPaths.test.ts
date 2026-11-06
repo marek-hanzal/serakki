@@ -29,61 +29,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 	const result = await readFn(
 		{
 			A: itemFn("A", {
-				lines: [
-					{
-						uid: "interaction-line:f96006943641dcb92b3ca990:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "C",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
-								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
 				interactions: [
 					{
 						uid: "interaction:f96006943641dcb92b3ca990",
@@ -94,13 +39,56 @@ it("reports authored paths even when a later operation names an earlier consumed
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+								uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "interaction-line:f96006943641dcb92b3ca990:target",
+								uid: "interaction-line:f96006943641dcb92b3ca990:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "C",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
 							},
 						],
@@ -109,19 +97,29 @@ it("reports authored paths even when a later operation names an earlier consumed
 			}),
 			B: itemFn("B"),
 			C: itemFn("C", {
-				lines: [
-					lineFn("reuse", {
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								query: queryFn("A"),
-								quantity: 1,
-							},
-						],
-						outcome: outputFn("D"),
-					}),
-				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						lineFn("reuse", {
+							input: [
+								{
+									type: "materials",
+									mode: "consume",
+									query: queryFn("A"),
+									quantity: 1,
+								},
+							],
+							outcome: outputFn("D"),
+						}),
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: {
+							base: 0,
+						},
+						ui: "default",
+					})),
+				},
 			}),
 			D: itemFn("D"),
 		},
@@ -142,27 +140,47 @@ it("reports authored paths even when a later operation names an earlier consumed
 it("returns shortest paths first, preserves parallel operations and never revisits a path node", async () => {
 	const items = {
 		A: itemFn("A", {
-			lines: [
-				lineFn("ab", {
-					outcome: outputFn("B"),
-				}),
-				lineFn("ad", {
-					outcome: outputFn("D"),
-				}),
-				lineFn("ad2", {
-					outcome: outputFn("D"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ab", {
+						outcome: outputFn("B"),
+					}),
+					lineFn("ad", {
+						outcome: outputFn("D"),
+					}),
+					lineFn("ad2", {
+						outcome: outputFn("D"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B", {
-			lines: [
-				lineFn("ba", {
-					outcome: outputFn("A"),
-				}),
-				lineFn("bd", {
-					outcome: outputFn("D"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ba", {
+						outcome: outputFn("A"),
+					}),
+					lineFn("bd", {
+						outcome: outputFn("D"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		D: itemFn("D"),
 		absent: itemFn("absent"),
@@ -170,14 +188,38 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 	const all = await readFn(items, "A", "D");
 	expect(all.flows.map((flow) => flow.steps.map((step) => step.operationId))).toEqual([
 		[
-			'["line","ad"]',
+			JSON.stringify([
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"ad2",
+				]),
+			]),
 		],
 		[
-			'["line","ad2"]',
+			JSON.stringify([
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"ad",
+				]),
+			]),
 		],
 		[
-			'["line","ab"]',
-			'["line","bd"]',
+			JSON.stringify([
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"ab",
+				]),
+			]),
+			JSON.stringify([
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"bd",
+				]),
+			]),
 		],
 	]);
 	expect(all.truncated).toBe(false);
@@ -201,21 +243,41 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 it("marks a result limit only when further candidates remain", async () => {
 	const items = {
 		A: itemFn("A", {
-			lines: [
-				lineFn("ab", {
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ab", {
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		B: itemFn("B", {
-			lines: [
-				lineFn("ba", {
-					outcome: outputFn("A"),
-				}),
-				lineFn("bc", {
-					outcome: outputFn("C"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ba", {
+						outcome: outputFn("A"),
+					}),
+					lineFn("bc", {
+						outcome: outputFn("C"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 		C: itemFn("C"),
 	};
@@ -231,14 +293,24 @@ it("marks a result limit only when further candidates remain", async () => {
 	const parallel = {
 		...items,
 		A: itemFn("A", {
-			lines: [
-				lineFn("ab", {
-					outcome: outputFn("B"),
-				}),
-				lineFn("ab2", {
-					outcome: outputFn("B"),
-				}),
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					lineFn("ab", {
+						outcome: outputFn("B"),
+					}),
+					lineFn("ab2", {
+						outcome: outputFn("B"),
+					}),
+				].map((line) => ({
+					...line,
+					uid: line.uid,
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				})),
+			},
 		}),
 	};
 	const partial = await readFn(parallel, "A", "C", {

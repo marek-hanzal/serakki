@@ -1,30 +1,62 @@
 import { match } from "ts-pattern";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+
+type OwnedLine<Entry, Outcome> = Omit<Entry, "outcome"> & {
+	readonly outcome?: Outcome;
+};
+
+type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
 
 export namespace readItemLineUsesFn {
-	export interface Props {
-		readonly item: ItemSchema.Type;
+	export interface Definition<Outcome> {
+		readonly production?: {
+			readonly defaultLineUid?: ProductionLineSchema.Type["uid"];
+			readonly lines: readonly OwnedLine<ProductionLineSchema.Type, Outcome>[];
+		};
+		readonly interval?: {
+			readonly lines: readonly Candidate<Outcome>[];
+		};
+		readonly lifetime?: {
+			readonly lines: readonly Candidate<Outcome>[];
+		};
+		readonly reactions?: readonly (Pick<
+			ReactionSchema.Type,
+			"uid" | "title" | "conditionUid"
+		> & {
+			readonly lines: readonly Candidate<Outcome>[];
+		})[];
+		readonly interactions?: readonly (Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
+			readonly dragged?: readonly Candidate<Outcome>[];
+			readonly receiver?: readonly Candidate<Outcome>[];
+		})[];
 	}
 }
 
-/** Resolves each consumer's immutable recipe reference without sharing its runtime bucket. */
-export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
-	const executions: ItemLineUse[] = [];
-	for (const production of item.production?.lines ?? []) {
-		const line = item.lines.find((line) => line.uid === production.lineUid);
-		if (line === undefined) continue;
+/** Projects each consumer's owned recipe without sharing its runtime bucket. */
+export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
+	item,
+}: {
+	readonly item: readItemLineUsesFn.Definition<Outcome>;
+}) => {
+	const executions: ItemLineUse<Outcome>[] = [];
+	const production = item.production;
+	for (const line of production?.lines ?? []) {
 		executions.push({
 			...line,
-			...production,
+			default: line.uid === production?.defaultLineUid,
 			uid: readItemLineUseUidFn({
 				type: "production",
-				uid: production.uid,
+				uid: line.uid,
 			}),
 			lineUid: line.uid,
 			type: "production",
-			sourceUid: production.uid,
+			sourceUid: line.uid,
 			trigger: "manual",
 		});
 	}
@@ -32,9 +64,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		"interval",
 		"lifetime",
 	] as const) {
-		for (const { lineUid, weight } of item[type]?.lines ?? []) {
-			const line = item.lines.find((line) => line.uid === lineUid);
-			if (line === undefined) continue;
+		for (const line of item[type]?.lines ?? []) {
 			const context = match(type)
 				.with(
 					"interval",
@@ -63,7 +93,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 				.exhaustive();
 			executions.push({
 				...line,
-				weight,
+				available: line.available,
 				uid: readItemLineUseUidFn({
 					type,
 					uid: line.uid,
@@ -71,16 +101,15 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 				lineUid: line.uid,
 				...context,
 				sourceUid: line.uid,
-				runtimeMs: 0,
-				default: false,
+				runtimeMs: 0 as const,
+				default: false as const,
 				ui: "simple",
 			});
 		}
 	}
 	for (const reaction of item.reactions ?? []) {
-		for (const { lineUid, weight } of reaction.lines) {
-			const line = item.lines.find(({ uid }) => uid === lineUid);
-			if (line === undefined) continue;
+		for (const line of reaction.lines) {
+			const lineUid = line.uid;
 			executions.push({
 				...line,
 				uid: readItemLineUseUidFn({
@@ -89,7 +118,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 					lineUid,
 				}),
 				lineUid,
-				weight,
+				available: line.available,
 				type: "reaction",
 				sourceUid: reaction.uid,
 				trigger: "condition",
@@ -103,11 +132,10 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			"dragged",
 			"target",
 		] as const) {
-			for (const { lineUid, weight } of (branch === "dragged"
+			for (const line of (branch === "dragged"
 				? interaction.dragged
 				: interaction.receiver) ?? []) {
-				const line = item.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined) continue;
+				const lineUid = line.uid;
 				executions.push({
 					...line,
 					uid: readItemLineUseUidFn({
@@ -117,7 +145,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 						lineUid,
 					}),
 					lineUid,
-					weight,
+					available: line.available,
 					type: "interaction",
 					sourceUid: interaction.uid,
 					trigger: "interaction",

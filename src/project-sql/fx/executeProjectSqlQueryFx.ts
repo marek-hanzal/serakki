@@ -1,3 +1,4 @@
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import type { Database, Sqlite3Static, SqlValue } from "@sqlite.org/sqlite-wasm";
 import { Clock, Effect } from "effect";
 import { ProjectSqlError } from "~/project-sql/error/ProjectSqlError";
@@ -48,6 +49,7 @@ export const executeProjectSqlQueryFx = (
 			);
 			const statement = yield* prepareProjectSqlStatementFx(sqlite, db, command);
 			return yield* Effect.try({
+				// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The deadline and row limit guard statement execution. The byte checks bound both copying from WASM and the final encoded output, which can grow during escaping.
 				try: () => {
 					const encoder = new TextEncoder();
 					const columns = Array.from(
@@ -62,8 +64,8 @@ export const executeProjectSqlQueryFx = (
 						command.format === "jsonl"
 							? []
 							: [
-									`Project: ${JSON.stringify(source.projectId)} | Revision: ${source.revision}`,
-									`| ${columns.map((column) => JSON.stringify(column).replaceAll("|", "\\|")).join(" | ")} |`,
+									`Project: ${escapeJsonLineSeparatorsFn(JSON.stringify(source.projectId))} | Revision: ${source.revision}`,
+									`| ${columns.map((column) => escapeJsonLineSeparatorsFn(JSON.stringify(column)).replaceAll("|", "\\|")).join(" | ")} |`,
 									`| ${columns.map(() => "---").join(" | ")} |`,
 								];
 					let bytes = encoder.encode(output.join("\n")).byteLength;
@@ -121,7 +123,7 @@ export const executeProjectSqlQueryFx = (
 											]),
 										),
 									)
-								: `| ${values.map((value) => JSON.stringify(value).replaceAll("|", "\\|")).join(" | ")} |`;
+								: `| ${values.map((value) => escapeJsonLineSeparatorsFn(JSON.stringify(value)).replaceAll("|", "\\|")).join(" | ")} |`;
 						bytes += encoder.encode(row).byteLength + 1;
 						if (bytes > 262_100)
 							throw new Error(

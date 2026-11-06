@@ -2,7 +2,7 @@ import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
-import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
+import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import { Canvas } from "~/ui/ui/Canvas";
 import { useNativeBoardController } from "~/board-demo/ui/useNativeBoardController";
 
@@ -34,7 +34,7 @@ export function NativeBoard(props: useNativeBoardController.Props) {
 				<GameEngineProvider game={session.game}>
 					<Canvas>
 						<PlayableGameShell routePresentation="embedded">
-							<PixiBoardSurface />
+							<BoardSurface />
 						</PlayableGameShell>
 					</Canvas>
 				</GameEngineProvider>

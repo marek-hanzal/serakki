@@ -1,3 +1,4 @@
+import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -12,8 +13,8 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
-import { createConstantConditionDefinitionsFn } from "~/condition/fn/createConstantConditionDefinitionsFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -49,6 +50,31 @@ export namespace useSpaceFormController {
 	}
 }
 
+const readSpaceSaveValueFn = (value: SpaceDraft) => {
+	return {
+		...value,
+		board: readSpaceSaveBoardFn(value),
+		reactions: value.reactions?.map((reaction) => ({
+			...reaction,
+			lines: reaction.lines.map(normalizeLineDraftFn),
+		})),
+		interval:
+			value.interval === undefined
+				? undefined
+				: {
+						...value.interval,
+						lines: value.interval.lines.map(normalizeLineDraftFn),
+					},
+		lifetime:
+			value.lifetime === undefined
+				? undefined
+				: {
+						...value.lifetime,
+						lines: value.lifetime.lines.map(normalizeLineDraftFn),
+					},
+	};
+};
+
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({
 	space,
@@ -65,11 +91,10 @@ export const useSpaceFormController = ({
 			),
 			title: "",
 			atmosphereUid: "",
-			...project.config.meta.board,
+			...project.config.meta.defaultSpaceSize,
 			board: [],
 			mask: [],
-			lines: [],
-			conditions: createConstantConditionDefinitionsFn().conditions,
+			conditions: [],
 		},
 	}));
 	const { canActFn } = useStudioFormNavigation({
@@ -137,7 +162,7 @@ export const useSpaceFormController = ({
 		missing,
 	});
 	const renderCurrentFn = session.captureFn();
-	const validation = SpaceSchema.safeParse(value);
+	const validation = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 	const validationIssues = validation.success
 		? readSpaceAuthoringIssuesFn(validation.data, project.config)
 		: validation.error.issues;
@@ -174,12 +199,13 @@ export const useSpaceFormController = ({
 	const saveDraftFn = useCallback(
 		async (canAdmitFn?: () => boolean) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Save admission checks the current render before invoking the caller, then checks whether that invocation left an action in flight.
 				!renderCurrentFn() ||
 				(canAdmitFn !== undefined && !canAdmitFn()) ||
 				readActiveFn() !== null
 			)
 				return false;
-			const parsed = SpaceSchema.safeParse(value);
+			const parsed = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
 				setErrorFn(parsed.error.issues[0]?.message);

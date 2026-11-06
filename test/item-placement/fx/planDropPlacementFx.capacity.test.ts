@@ -137,7 +137,7 @@ it("places one random spawn on enabled cells beyond occupants and leases with ex
 			...placementTestConfig,
 			meta: {
 				...placementTestConfig.meta,
-				board: {
+				defaultSpaceSize: {
 					width: 3,
 					height: 3,
 				},

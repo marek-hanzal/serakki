@@ -4,9 +4,9 @@ Let the player move a workbench, but allow its crafting action only in a **Works
 
 ## Set it up
 
-1. Create **Workshop** and **Clearing** Spaces. Give a **Workbench** Item a working [crafting Line and Production binding](../inputs.md#cook-fish-with-a-reusable-pan).
-2. On Workbench, open **Logic → Conditions**. Create **In the workshop**, add a **Rule groups** entry, and name it **Workshop**. Add an **In Space** Rule and select **Workshop**. Add a false hint such as **Move this workbench into the workshop.**
-3. On the crafting **Line**, set **Enable → In the workshop** and leave **Disable → Never**. Save.
+1. Create **Workshop** and **Clearing** Spaces. Give a **Workbench** Item a working [crafting Production](../inputs.md#cook-fish-with-a-reusable-pan).
+2. On Workbench’s crafting **Production**, open **Available → Set up rules → In Space** and select **Workshop**. Add a Hint such as **Move this workbench into the workshop.**
+3. Save the Workbench. The crafting Production now uses that Rule.
 
 ## Try it
 
@@ -14,7 +14,7 @@ Put a workbench and its required ingredients in each Space. In Workshop, the act
 
 The Rule checks **where this action runs**, not which room the player is viewing. Any instance made from the Workshop design matches, including an Inventory using that Space.
 
-> **Use Enable for permission.** Production **Show / Hide** controls whether the action is visible. Keeping it visible but unavailable lets the player discover the requirement.
+> **Use Available for permission.** Production **Visible** controls whether the action is visible. Keeping it visible but unavailable lets the player discover the requirement.
 
 Swap the selected Space for other mechanics: a furnace that works only in a forge, a plant harvested only in a greenhouse, or a machine that runs inside a particular Inventory layout.
 

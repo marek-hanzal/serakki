@@ -14,7 +14,6 @@ const config = createJobTestConfig();
 const job = {
 	id: "job:outer",
 	ownerItemId: "runtime:owner",
-	lineUid: "line:forge:run",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:forge:run",
@@ -308,7 +307,6 @@ describe("fromStateFx job material invariants", () => {
 		const childJob = {
 			id: "job:nested",
 			ownerItemId: "runtime:nested-owner",
-			lineUid: "line:forge:run",
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:forge:run",
@@ -398,7 +396,7 @@ describe("fromStateFx job material invariants", () => {
 it("hydrates one stateful reserved instance with its passive owned subtree intact", () => {
 	const spentConfig = createJobTestConfig();
 	const worker = spentConfig.items.forge;
-	const reservedInput = worker.lines[0].input[1];
+	const reservedInput = worker.production!.lines[0].input[1];
 	if (reservedInput.type !== "materials") throw new Error("Expected material fixture.");
 	reservedInput.query.selector = {
 		type: "item",

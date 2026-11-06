@@ -13,7 +13,9 @@ import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioFormGuide } from "~/studio-control/ui/StudioFormGuide";
+import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
+import { Image, ArrowRight } from "lucide-react";
+import { Button } from "~/ui/ui/Button";
 import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
@@ -26,6 +28,7 @@ import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackB
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
+import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 
 interface FormSessionProps extends PropsWithChildren, FormSelection {
 	readonly defaultTitle?: string;
@@ -56,6 +59,7 @@ export const FormSession = ({
 	ruleSetUid,
 	conditionUid,
 	counterUid,
+	counterBound,
 	reactionUid,
 	influenceUid,
 	productionUid,
@@ -86,6 +90,7 @@ export const FormSession = ({
 		ruleSetUid,
 		conditionUid,
 		counterUid,
+		counterBound,
 		reactionUid,
 		influenceUid,
 		productionUid,
@@ -124,6 +129,7 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
+			counterBound,
 			reactionUid,
 			influenceUid,
 			productionUid,
@@ -143,6 +149,7 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
+			counterBound,
 			reactionUid,
 			influenceUid,
 			productionUid,
@@ -150,14 +157,23 @@ export const FormSession = ({
 	);
 	const sections = readSectionsFn("form");
 	const section = sections.find(({ id }) => id === sectionId);
-	const sectionTitle =
-		sectionId === "identity" ? "Item detail" : (section?.label ?? "Item detail");
+	const sectionTitle = match(sectionId)
+		.with("identity", () => "Item detail")
+		.with("conditions", () => "Condition")
+		.otherwise(() => section?.label ?? "Item detail");
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,
 		itemUid: initialItem.uid,
 	};
 	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
+	const rootList = sectionId === "apply" || sectionId === "receive" || sectionId === "reactions";
+	const sectionHeading = (
+		<StudioFormSectionDivider
+			title={sectionTitle}
+			icon={ItemSectionIcons[sectionId]}
+		/>
+	);
 	return (
 		<FormProvider value={context}>
 			<section
@@ -167,20 +183,9 @@ export const FormSession = ({
 				ref={controller.rootRef}
 			>
 				<StudioFormSectionPage
+					layout="workspace"
+					contentMode="viewport"
 					confirmation={controller.confirmation}
-					detail={match(sectionId)
-						.with("identity", () => (
-							<StudioFormGuide
-								icon={ItemSectionIcons.identity}
-								title="Item detail"
-							>
-								Set this Item's name, description and player controls. Choose its
-								music, how progress appears on the Board, and keywords to help you
-								find it in Studio.
-							</StudioFormGuide>
-						))
-						.with("artwork", () => <ArtworkFormPreview />)
-						.otherwise(() => undefined)}
 					discardFn={discardChangesFn}
 					error={controller.error}
 					notice={
@@ -188,7 +193,7 @@ export const FormSession = ({
 							<StudioDraftUnavailableNotice dataUi="StudioItemDeletedNotice" />
 						) : undefined
 					}
-					rootCard={sectionId === "identity"}
+					rootCard={false}
 					saveEnabled={!controller.missing && (isNew || controller.isDirty)}
 					saveFn={controller.saveFn}
 					saving={controller.isSaving}
@@ -263,11 +268,35 @@ export const FormSession = ({
 						</StudioSectionBar>
 					}
 				>
-					<StudioFormSectionDivider
+					<StudioFormPanels
+						key={sectionId}
 						title={sectionTitle}
-						icon={ItemSectionIcons[sectionId]}
-					/>
-					{children}
+						rootList={rootList}
+					>
+						{rootList ? null : sectionHeading}
+						{children}
+						{sectionId === "artwork" ? (
+							<StudioFormDetailPanel
+								title="Artwork preview"
+								fill
+								icon={Image}
+								selectionKey="artwork-preview"
+								triggerFn={(openFn) => (
+									<Button
+										data-action="open artwork preview"
+										onClick={openFn}
+										className="w-full justify-start gap-3"
+									>
+										<Image className="size-4 text-accent" />
+										View artwork
+										<ArrowRight className="ml-auto size-4 text-accent" />
+									</Button>
+								)}
+							>
+								{() => <ArtworkFormPreview />}
+							</StudioFormDetailPanel>
+						) : null}
+					</StudioFormPanels>
 				</StudioFormSectionPage>
 			</section>
 		</FormProvider>

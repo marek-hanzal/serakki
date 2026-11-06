@@ -2,10 +2,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -26,58 +23,28 @@ const configFn = () => {
 					{
 						uid: "charge",
 						title: "Charge",
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 						initial: 0,
 					},
 				],
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "make",
-						title: "Make",
-						input: [],
-					},
-					{
-						...constantLineConditions,
-						uid: "charge",
-						title: "Charge",
-						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												...constantOutcomeConditions,
-												type: "counter",
-												target: {
-													type: "self",
-												},
-												counterUid: "charge",
-												operation: "add",
-												amount: 1,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize: 2,
+					defaultLineUid: "make",
 					lines: [
 						{
 							uid: "make",
-							lineUid: "make",
-							runtimeMs: 0,
-							default: true,
+							title: "Make",
+							input: [],
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -85,7 +52,32 @@ const configFn = () => {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "charge",
+							uid: "charge",
+							title: "Charge",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														target: {
+															type: "self",
+														},
+														counterUid: "charge",
+														delta: 1,
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],

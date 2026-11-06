@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -7,106 +6,166 @@ import { configFn, itemFn, lineFn, outputFn } from "../fn/compileGraphFactsFn.te
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
 it("counts command-only Lines as behavior without inventing producers", async () => {
-	const move = [
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "move",
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	];
+	const move = {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "move",
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	const project = {
 		...projectFn([]),
 		config: prepareGameConfigFn(
 			configFn({
 				dj: itemFn("dj", {
-					lines: [
-						lineFn("switch-music", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("switch-music", {
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											roll: [
 												{
-													type: "playlist",
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "playlist",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				mover: itemFn("mover", {
 					interval: {
 						intervalMs: 1000,
 					},
-					lines: [
-						lineFn("wander", {
-							outcome: move,
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("wander", {
+								outcome: move,
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				mixed: itemFn("mixed", {
-					lines: [
-						lineFn("wander-and-create", {
-							outcome: [
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("wander-and-create", {
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
-												...move[0]!.roll[0]!.outcome,
-												...outputFn("product")[0]!.roll[0]!.outcome,
-											],
-										},
-									],
-								},
-							],
-						}),
-					],
-				}),
-				passive: itemFn("passive", {
-					lines: [
-						lineFn("empty"),
-					],
-				}),
-				remover: itemFn("remover", {
-					lines: [
-						lineFn("clear", {
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "remove",
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														...move.sets[0]!.roll[0]!.outcome,
+														...outputFn("product").sets[0]!.roll[0]!
+															.outcome,
+													],
 												},
 											],
 										},
 									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
+				}),
+				passive: itemFn("passive", {
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("empty"),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
+				}),
+				remover: itemFn("remover", {
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("clear", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				product: itemFn("product"),
 			}),

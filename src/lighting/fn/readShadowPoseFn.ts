@@ -1,6 +1,6 @@
 import type { ShadowOffsetSchema } from "~/lighting/schema/ShadowOffsetSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
-/** Bounded Board-cell displacement of an upright image shadow, with continuous overhead alignment. */
+/** Bounded Board-cell displacement of a cast shadow, with continuous overhead alignment. */
 export const readShadowPoseFn = ({
 	x,
 	y,

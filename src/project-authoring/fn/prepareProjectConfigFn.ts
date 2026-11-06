@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
@@ -33,9 +34,10 @@ const readStartupIssuesFn = (
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	const spaceUids = new Set(config.spaces.map(({ uid }) => uid));
 	const previousSpaceUids = new Set(previous.spaces.map(({ uid }) => uid));
+	const mustResolveSpaceFn = (uid: string) =>
+		checkAll || startChanged || previousSpaceUids.has(uid);
 	for (const [index, uid] of config.start.initialSpaceUids.entries()) {
-		if (spaceUids.has(uid)) continue;
-		if (!checkAll && !startChanged && !previousSpaceUids.has(uid)) continue;
+		if (spaceUids.has(uid) || !mustResolveSpaceFn(uid)) continue;
 		issues.push({
 			path: [
 				"start",
@@ -46,7 +48,7 @@ const readStartupIssuesFn = (
 		});
 	}
 	const current = config.start.currentSpaceUid;
-	if (!spaceUids.has(current) && (checkAll || startChanged || previousSpaceUids.has(current)))
+	if (!spaceUids.has(current) && mustResolveSpaceFn(current))
 		issues.push({
 			path: [
 				"start",
@@ -89,13 +91,13 @@ export const prepareProjectConfigFn = ({
 			: candidate;
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	if (checkAll || metaChanged) {
-		const board = SizeSchema.safeParse(config.meta.board);
-		if (!board.success)
-			for (const issue of board.error.issues)
+		const defaultSpaceSize = SizeSchema.safeParse(config.meta.defaultSpaceSize);
+		if (!defaultSpaceSize.success)
+			for (const issue of defaultSpaceSize.error.issues)
 				issues.push({
 					path: [
 						"meta",
-						"board",
+						"defaultSpaceSize",
 						...issue.path,
 					],
 					message: issue.message,
@@ -207,7 +209,7 @@ export const prepareProjectConfigFn = ({
 		issues,
 		issueSummary: issues
 			.slice(0, 3)
-			.map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+			.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`)
 			.join("; "),
 	};
 };

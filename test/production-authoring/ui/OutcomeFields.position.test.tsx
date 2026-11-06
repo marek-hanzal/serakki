@@ -3,8 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
@@ -27,28 +26,32 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 	ConditionControl: () => null,
 }));
 
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("retains partial origin edits until both coordinates validate and removes the origin with its target space", async () => {
-	const initial: ItemOutcomeSchema.Type = {
+it("authors a positioned Drop in Target and restores the chosen Space for ordinary placement", async () => {
+	const spaceUid = "room-4";
+	const initial: Extract<
+		OutcomeSchema.Type,
+		{
+			type: "item";
+		}
+	> = {
 		subject: "item" as const,
 		type: "item",
 		itemUid: "ore",
 		placement: "drop",
 		destination: {
 			type: "space",
-			spaceUid: "room-4",
+			spaceUid,
 		},
 		quantity: {
 			min: 1,
 			max: 1,
 		},
-		enable: "condition:always",
-		disable: "condition:never",
 	};
 	let current: OutcomeSchema.Type = initial;
 	const container = document.createElement("div");
@@ -61,7 +64,7 @@ it("retains partial origin edits until both coordinates validate and removes the
 					value={{
 						definitions: {
 							uid: "author",
-							conditions: constantConditions.conditions,
+							conditions: timeConditions.conditions,
 						},
 						values: current,
 						validationIssues: [],
@@ -100,48 +103,55 @@ it("retains partial origin edits until both coordinates validate and removes the
 		});
 		await renderFn();
 	};
+	const chooseTargetFn = async (target: "position" | "none") => {
+		const trigger = container.querySelector<HTMLButtonElement>('[data-action="choose target"]');
+		if (trigger === null) throw new Error("Missing Target choice.");
+		await act(async () => trigger.click());
+		const option = document.querySelector<HTMLButtonElement>(
+			`[data-action="select target ${target}"]`,
+		);
+		if (option === null) throw new Error(`Missing ${target} Target option.`);
+		await act(async () => option.click());
+		await renderFn();
+	};
 	try {
 		await renderFn();
+		await chooseTargetFn("position");
+		const { destination: _destination, ...spawn } = initial;
+		expect(current).toEqual({
+			...spawn,
+			target: {
+				type: "position",
+				spaceUid,
+				x: 0,
+				y: 0,
+			},
+		});
+
+		await changeFn("Drop origin Y", "");
 		await changeFn("Drop origin X", "2");
 		expect(current).toMatchObject({
-			position: {
+			target: {
 				x: 2,
 				y: Number.NaN,
 			},
 		});
+		expect(OutcomeSchema.safeParse(current).success).toBe(false);
+
 		await changeFn("Drop origin Y", "3");
 		expect(current).toEqual({
-			...initial,
-			position: {
+			...spawn,
+			target: {
+				type: "position",
+				spaceUid,
 				x: 2,
 				y: 3,
 			},
 		});
+		expect(OutcomeSchema.safeParse(current).success).toBe(true);
 
-		await changeFn("Drop origin X", "");
-		expect(current).toMatchObject({
-			position: {
-				x: Number.NaN,
-				y: 3,
-			},
-		});
-		await changeFn("Drop origin Y", "");
+		await chooseTargetFn("none");
 		expect(current).toEqual(initial);
-
-		await changeFn("Drop origin X", "0");
-		await changeFn("Drop origin Y", "0");
-		const destination = container.querySelector<HTMLButtonElement>(
-			'[data-action="choose destination"]',
-		);
-		if (destination === null) throw new Error("Missing Destination choice.");
-		await act(async () => destination.click());
-		const anchor = document.querySelector<HTMLButtonElement>(
-			'[data-action="select destination origin"]',
-		);
-		if (anchor === null) throw new Error("Missing Placement anchor choice.");
-		await act(async () => anchor.click());
-		const { destination: _space, ...withoutTarget } = initial;
-		expect(current).toEqual(withoutTarget);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

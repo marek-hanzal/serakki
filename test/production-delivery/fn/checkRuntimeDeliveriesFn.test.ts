@@ -22,10 +22,11 @@ describe("delivery invariant snapshot indexes", () => {
 				{
 					uid: "reaction:line",
 					title: "React",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "line",
+							...owner.item.production!.lines[0],
+							uid: "reaction-line",
 							weight: 1,
 						},
 					],
@@ -43,7 +44,7 @@ describe("delivery invariant snapshot indexes", () => {
 			executionUid: readItemLineUseUidFn({
 				type: "reaction",
 				uid: "reaction:line",
-				lineUid: "line",
+				lineUid: "reaction-line",
 			}),
 		});
 		const slot = deliveryFn("slot-invalid", targetFn(owner.id, "line", 9));
@@ -83,7 +84,6 @@ describe("delivery invariant snapshot indexes", () => {
 			{
 				id: "job",
 				ownerItemId: closed.id,
-				lineUid: "line",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
@@ -160,20 +160,10 @@ describe("delivery invariant snapshot indexes", () => {
 		const slot = targetFn("a|b", "c", 1);
 		const other = targetFn("a|b", "other");
 		const owner = ownerFn(a.ownerItemId, "c");
-		owner.item = {
-			...owner.item,
-			lines: [
-				...owner.item.lines,
-				{
-					...owner.item.lines[0]!,
-					uid: "other",
-				},
-			],
-		};
 		owner.item.production!.lines.push({
 			...owner.item.production!.lines[0]!,
+			...owner.item.production!.lines[0]!,
 			uid: "other",
-			lineUid: "other",
 		});
 		const storedStone = {
 			...storedFn("stored:a", a),
@@ -186,7 +176,6 @@ describe("delivery invariant snapshot indexes", () => {
 				...owner,
 				item: {
 					...owner.item,
-					lines: [],
 				},
 			},
 			deliveryFn("a:first", a),

@@ -1,37 +1,48 @@
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
-import { Container, Graphics, RenderLayer } from "pixi.js";
+import { match, P } from "ts-pattern";
+import {
+	BufferAttribute,
+	BufferGeometry,
+	Group,
+	LineBasicMaterial,
+	LineSegments,
+	Mesh,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	Raycaster,
+	ReplaceStencilOp,
+	Vector2,
+	type Intersection,
+} from "three/webgpu";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
+import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
+import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
-interface PixiSceneDropTarget {
-	readonly kind: "slot";
-	readonly layout: SurfaceLayout;
-	readonly x: number;
-	readonly y: number;
-}
-
 interface CreateMainSurfaceProps {
-	readonly application: PixiApplicationOwner;
+	readonly application: SceneApplication;
 	readonly dropFeedback: DropFeedback;
 	readonly game: Pick<GameEngine, "config">;
 	readonly initialBoard: GameViewSchema.Board;
-	readonly palette: PixiScenePalette;
+	readonly palette: ScenePalette;
 	readonly showGridLines?: boolean;
 }
 
@@ -63,74 +74,55 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			});
 			let drawnGeometry: SpaceGeometry | undefined;
 
-			const boardPresentationLayer = new Container({
-				eventMode: "passive",
-				label: "BoardPresentationLayer",
-			});
-			const gridLayer = new Container({
-				eventMode: "none",
-				label: "GridLayer",
-			});
-			const bloomContainer = new Container({
-				eventMode: "passive",
-				label: "AtmosphereBloomWorld",
-			});
-			const boardActorLayer = new Container({
-				eventMode: "passive",
-				label: "BoardActorLayer",
-			});
-			const transientActorLayer = new Container({
-				eventMode: "passive",
-				label: "TransientActorLayer",
-			});
-			const boardGrid = new Graphics({
-				eventMode: "none",
-				label: "BoardGrid",
-			});
-			const boardMask = new Graphics({
-				eventMode: "none",
-				label: "BoardMask",
-			});
-			const lightingContainer = new Container({
-				eventMode: "none",
-				label: "BoardIllumination",
-			});
-			const foregroundLayer = new RenderLayer();
-			const glowLayer = new RenderLayer();
-			const glowContainer = new Container({
-				eventMode: "none",
-				label: "MaterialGlowWorld",
-			});
-			glowContainer.addChild(glowLayer);
-			glowContainer.mask = boardMask;
-			const occlusionLayer = new RenderLayer();
-			const occlusionContainer = new Container({
-				eventMode: "none",
-				label: "BoardContactShadows",
-			});
-			occlusionContainer.addChild(occlusionLayer);
-			occlusionContainer.mask = boardMask;
-
-			gridLayer.addChild(lightingContainer, boardGrid);
-			boardGrid.mask = boardMask;
-			lightingContainer.mask = boardMask;
-			boardActorLayer.mask = boardMask;
-			bloomContainer.addChild(
-				gridLayer,
+			const boardPresentationLayer = new Group();
+			boardPresentationLayer.name = "BoardPresentation";
+			const boardActorLayer = new Group();
+			boardActorLayer.name = "BoardActors";
+			const transientActorLayer = new Group();
+			transientActorLayer.name = "TransientActors";
+			const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
+			ground.name = "BoardFloor";
+			ground.visible = false;
+			const topMask = new Mesh(
+				new BufferGeometry(),
+				new MeshBasicMaterial({
+					colorWrite: false,
+					depthTest: false,
+					depthWrite: false,
+					fog: false,
+					stencilWrite: true,
+					stencilWriteMask: boardStencil.top,
+					stencilRef: boardStencil.top,
+					stencilZPass: ReplaceStencilOp,
+				}),
+			);
+			topMask.name = "BoardTopMask";
+			// The world bitmap and optical Glow read this silhouette in their respective targets.
+			topMask.layers.enable(1);
+			topMask.visible = false;
+			const grid = new LineSegments(
+				new BufferGeometry(),
+				new LineBasicMaterial({
+					color: palette.line,
+					transparent: true,
+					opacity: 0.55,
+					depthWrite: false,
+				}),
+			);
+			grid.visible = showGridLines === true;
+			boardPresentationLayer.add(
+				ground,
+				topMask,
+				grid,
 				dropFeedback.container,
-				boardMask,
-				occlusionContainer,
 				boardActorLayer,
 				transientActorLayer,
 			);
-			boardPresentationLayer.addChild(bloomContainer, glowContainer, foregroundLayer);
-			application.stage.addChild(boardPresentationLayer);
-			application.stage.eventMode = "static";
+			application.stage.add(boardPresentationLayer);
 			let closed = false;
 
-			const readLocationPoseFn = (location: TileActorItem["location"]) => {
+			const readLocationPoseFn = (location: BoardLocationSchema.Type) => {
 				if (
-					location.scope === LocationScopeEnumSchema.enum.Board &&
 					location.space === board.space &&
 					isSpaceCellFn({
 						geometry,
@@ -148,8 +140,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			};
 
 			const readTargetLocationFn = (
-				target: PixiSceneDropTarget,
-			): TileActorItem["location"] => ({
+				target: MainInteractionSurface.DropTarget,
+			): BoardLocationSchema.Type => ({
 				scope: LocationScopeEnumSchema.enum.Board,
 				space: board.space,
 				position: {
@@ -159,7 +151,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			});
 
 			const readTargetFactsFromTargetFx = (
-				target: PixiSceneDropTarget | null,
+				target: MainInteractionSurface.DropTarget | null,
 			): Effect.Effect<MainInteractionSurface.TargetFacts, never, never> =>
 				Effect.gen(function* () {
 					if (target === null) {
@@ -191,9 +183,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						stableKey: JSON.stringify([
 							layoutRevision,
 							location.scope,
-							location.scope === LocationScopeEnumSchema.enum.Board
-								? location.space
-								: null,
+							location.space,
 							location.position.x,
 							location.position.y,
 							occupant?.id ?? null,
@@ -203,7 +193,10 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					};
 				});
 
-			const readDropTargetFn = (x: number, y: number): PixiSceneDropTarget | null => {
+			const readDropTargetFn = (
+				x: number,
+				y: number,
+			): MainInteractionSurface.DropTarget | null => {
 				const boardSlot = readSlotFn({
 					surface: layout,
 					x,
@@ -222,31 +215,98 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						};
 			};
 
-			return {
-				lightingContainer,
-				bloomContainer,
-				occlusionLayer,
-				readLayoutFn: () => layout,
-				readGeometryFn: () => geometry,
-				foregroundLayer,
-				glowLayer,
-				transientActorLayer,
-				closeFx: Effect.void.pipe(
+			const raycaster = new Raycaster(),
+				pointerNdc = new Vector2();
+			const hits: Intersection[] = [];
+			const readHitDistanceFn = (visual: ActorVisual) => {
+				hits.length = 0;
+				raycaster.intersectObject(visual.primary, false, hits);
+				const bounds = visual.alphaBounds;
+				for (const { distance, uv } of hits) {
+					if (bounds === undefined || uv === undefined) return distance;
+					const y = 1 - uv.y;
+					if (
+						uv.x >= bounds.left &&
+						uv.x <= bounds.right &&
+						y >= bounds.top &&
+						y <= bounds.bottom
+					)
+						return distance;
+				}
+				return Infinity;
+			};
+			const readHitActorFx = (pointer: { readonly x: number; readonly y: number }) =>
+				Effect.sync(() => {
+					if (closed) return null;
+					pointerNdc.set(
+						(pointer.x / application.screen.width) * 2 - 1,
+						1 - (pointer.y / application.screen.height) * 2,
+					);
+					application.scene.updateMatrixWorld(true);
+					raycaster.setFromCamera(pointerNdc, application.camera);
+					const originZ = raycaster.ray.origin.z;
+					let nearestActor: TileActor | null = null;
+					let nearestDistance = Infinity;
+					for (const actor of actorStore.actors.values()) {
+						if (
+							// biome-ignore lint/plugin/review-long-condition: A pick must belong to a live, visible actor outside the drag layer.
+							actor.closed ||
+							actor.dragging ||
+							!actor.interactive ||
+							actor.opacity <= 0 ||
+							!actor.container.visible
+						)
+							continue;
+						// Keep the hit silhouette at its ground pose while the artwork dodges the pointer.
+						raycaster.ray.origin.z = originZ + actor.container.position.z;
+						for (const visual of actor.visuals) {
+							if (
+								visual.textureState !== "ready" ||
+								visual.opacity <= 0 ||
+								!visual.container.visible ||
+								!visual.primary.visible
+							)
+								continue;
+							const distance = readHitDistanceFn(visual);
+							if (distance < nearestDistance) {
+								nearestActor = actor;
+								nearestDistance = distance;
+							}
+						}
+					}
+					return nearestActor;
+				});
+
+			const closeExitFx = yield* Effect.cached(
+				Effect.sync(() => {
+					closed = true;
+				}).pipe(
 					Effect.ensuring(
 						Effect.sync(() => {
-							if (closed) return;
-							closed = true;
-							// Drop feedback owns its own cleanup after the surface closes.
-							if (dropFeedback.container.parent === bloomContainer) {
-								bloomContainer.removeChild(dropFeedback.container);
-							}
-							if (!boardPresentationLayer.destroyed) {
-								boardPresentationLayer.destroy({
-									children: true,
-								});
-							}
+							if (dropFeedback.container.parent === boardPresentationLayer)
+								dropFeedback.container.removeFromParent();
 						}),
 					),
+					Effect.ensuring(Effect.sync(() => boardPresentationLayer.removeFromParent())),
+					Effect.ensuring(Effect.sync(() => boardPresentationLayer.clear())),
+					Effect.ensuring(Effect.sync(() => ground.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => topMask.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => topMask.material.dispose())),
+					Effect.ensuring(Effect.sync(() => grid.geometry.dispose())),
+					Effect.ensuring(Effect.sync(() => grid.material.dispose())),
+					Effect.exit,
+					Effect.uninterruptible,
+				),
+			);
+			return {
+				ground,
+				readHitActorFx,
+				readLayoutFn: () => layout,
+				readGeometryFn: () => geometry,
+				transientActorLayer,
+				closeFx: closeExitFx.pipe(
+					Effect.flatMap((exit) => exit),
+					Effect.uninterruptible,
 				),
 				readActorPoseFx: Effect.fn("MainSurface.readActorPoseFx")((item) =>
 					Effect.sync(() => readLocationPoseFn(item.location)),
@@ -255,7 +315,31 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					Effect.sync(() => readLocationPoseFn(location)),
 				),
 				readTargetFactsFx: Effect.fn("MainSurface.readTargetFactsFx")((x, y) =>
-					readTargetFactsFromTargetFx(readDropTargetFn(x, y)),
+					Effect.gen(function* () {
+						const hit = yield* readHitActorFx(
+							application.projectFn({
+								x,
+								y,
+							}),
+						);
+						const location = hit?.item.location;
+						const target = match(location)
+							.returnType<MainInteractionSurface.DropTarget | null>()
+							.with(
+								{
+									space: board.space,
+									position: P.select(),
+								},
+								(position) => ({
+									kind: "slot",
+									layout,
+									x: position.x,
+									y: position.y,
+								}),
+							)
+							.otherwise(() => readDropTargetFn(x, y));
+						return yield* readTargetFactsFromTargetFx(target);
+					}),
 				),
 				redrawFx: Effect.gen(function* () {
 					layoutRevision += 1;
@@ -265,50 +349,101 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						boardWidth: geometry.width,
 					});
 
-					boardGrid.clear();
-					if (showGridLines === true) {
-						for (let y = 0; y <= layout.rows; y += 1) {
-							boardGrid
-								.moveTo(layout.x, layout.y + y * layout.cellSize)
-								.lineTo(layout.x + layout.width, layout.y + y * layout.cellSize);
-						}
-						for (let x = 0; x <= layout.columns; x += 1) {
-							boardGrid
-								.moveTo(layout.x + x * layout.cellSize, layout.y)
-								.lineTo(layout.x + x * layout.cellSize, layout.y + layout.height);
-						}
-						boardGrid.stroke({
-							color: palette.line,
-							alpha: 0.55,
-							width: 1,
-						});
-					}
 					if (
 						drawnGeometry?.width !== geometry.width ||
 						drawnGeometry.height !== geometry.height ||
 						drawnGeometry.mask !== geometry.mask
 					) {
 						yield* drawMaskFx({
-							graphics: boardMask,
+							mesh: ground,
+							topMask,
 							surface: layout,
 							geometry,
 						});
+						ground.visible = true;
+						topMask.visible = true;
+						if (showGridLines === true) {
+							const segments = new Map<string, readonly number[]>();
+							for (const cell of readSpaceCellsFn({
+								geometry,
+							})) {
+								for (const [x0, y0, x1, y1] of [
+									[
+										cell.x,
+										cell.y,
+										cell.x + 1,
+										cell.y,
+									],
+									[
+										cell.x,
+										cell.y + 1,
+										cell.x + 1,
+										cell.y + 1,
+									],
+									[
+										cell.x,
+										cell.y,
+										cell.x,
+										cell.y + 1,
+									],
+									[
+										cell.x + 1,
+										cell.y,
+										cell.x + 1,
+										cell.y + 1,
+									],
+								] as const) {
+									segments.set(`${x0},${y0}:${x1},${y1}`, [
+										x0 * layout.cellSize,
+										y0 * layout.cellSize,
+										0.5,
+										x1 * layout.cellSize,
+										y1 * layout.cellSize,
+										0.5,
+									]);
+								}
+							}
+							grid.geometry.dispose();
+							grid.geometry = new BufferGeometry();
+							grid.geometry.setAttribute(
+								"position",
+								new BufferAttribute(
+									new Float32Array(
+										[
+											...segments.values(),
+										].flat(),
+									),
+									3,
+								),
+							);
+						}
 						drawnGeometry = geometry;
 					}
 					yield* application.frames.invalidateFx;
 				}),
+				renderHoverFeedbackFx: Effect.fn("MainSurface.renderHoverFeedbackFx")((target) =>
+					dropFeedback.renderFx({
+						color: palette.accent,
+						slot: target,
+						surface: target?.layout ?? null,
+					}),
+				),
 				renderDropFeedbackFx: Effect.fn("MainSurface.renderDropFeedbackFx")(
 					(
-						target: PixiSceneDropTarget | null,
+						target: MainInteractionSurface.DropTarget | null,
 						kind: GameViewSchema.InteractionPreview["kind"] | null,
 					) =>
 						Effect.gen(function* () {
-							const accepted =
-								kind !== null &&
-								kind !== DropItemResultKind.Reject &&
-								kind !== DropItemResultKind.Ignored;
+							const color = match(kind)
+								.with(
+									null,
+									DropItemResultKind.Reject,
+									DropItemResultKind.Ignored,
+									() => palette.danger,
+								)
+								.otherwise(() => palette.accent);
 							yield* dropFeedback.renderFx({
-								color: accepted ? palette.accent : palette.danger,
+								color,
 								slot: target,
 								surface: target?.layout ?? null,
 							});
@@ -318,6 +453,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				setPaletteFx: Effect.fn("MainSurface.setPaletteFx")((nextPalette) =>
 					Effect.sync(() => {
 						palette = nextPalette;
+						grid.material.color.setHex(palette.line);
 					}),
 				),
 				setBoardFx: Effect.fn("MainSurface.setBoardFx")((nextBoard) =>

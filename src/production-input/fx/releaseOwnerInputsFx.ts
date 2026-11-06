@@ -6,9 +6,9 @@ import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
-import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 export namespace releaseOwnerInputsFx {
 	export interface Props {
@@ -32,11 +32,19 @@ export const releaseOwnerInputsFx = Effect.fnUntraced(function* ({
 	origin,
 	runtime,
 }: releaseOwnerInputsFx.Props) {
-	const bufferedItems = runtime.items.filter(
-		(item): item is InputRuntimeItemSchema.Type =>
+	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const held = index?.peekDeliveryPopulationFn(runtime.items)?.held;
+	const length = held?.length ?? runtime.items.length;
+	const bufferedItems: RuntimeItemSchema.Type[] = [];
+	// Held membership includes Job/Reserved roots; scope and owner remain current value reads.
+	for (let ordinal = 0; ordinal < length; ordinal += 1) {
+		const item = runtime.items[held === undefined ? ordinal : held[ordinal]];
+		if (
 			item.location.scope === LocationScopeEnumSchema.enum.Input &&
-			item.location.ownerItemId === owner.id,
-	);
+			item.location.ownerItemId === owner.id
+		)
+			bufferedItems.push(item);
+	}
 	if (bufferedItems.length === 0) {
 		return {
 			events: [],

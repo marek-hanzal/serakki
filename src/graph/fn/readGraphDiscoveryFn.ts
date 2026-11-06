@@ -68,7 +68,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ input }) => input.target.query.distance,
+			({ input }) => input.target.distance,
 		)
 		.with(
 			{
@@ -93,7 +93,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ outcome }) => outcome.target.query.distance,
+			({ outcome }) => outcome.target.distance,
 		)
 		.with(
 			{
@@ -105,7 +105,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 				},
 			},
-			({ outcome }) => outcome.target.query.distance,
+			({ outcome }) => outcome.target.distance,
 		)
 		.with(
 			{
@@ -119,7 +119,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					{
 						type: "query",
 					},
-					({ query }) => query.distance,
+					({ distance }) => distance,
 				)
 				.otherwise(() => annotations.condition?.query.distance),
 		);
@@ -199,9 +199,15 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					({ target }) => ({
 						dropTarget: target.type,
-						...(target.type === "space"
+						...(target.type !== "query"
 							? {
 									targetSpaceUid: target.spaceUid,
+								}
+							: {}),
+						...(target.type === "position"
+							? {
+									x: target.x,
+									y: target.y,
 								}
 							: {}),
 					}),
@@ -220,8 +226,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						type: "counter",
 					},
 					(outcome) => ({
-						counterOperation: outcome.operation,
-						counterAmount: outcome.amount,
+						counterDelta: outcome.delta,
 					}),
 				)
 				.otherwise(() => ({})),
@@ -272,6 +277,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						distance,
 					}),
 			...quantityMetadata,
+			...(annotations.outcomeForm === undefined
+				? {}
+				: {
+						outcomeForm: annotations.outcomeForm,
+					}),
 			...(annotations.alternative === undefined
 				? {}
 				: {
@@ -353,6 +363,14 @@ export const readGraphDiscoveryFn = (
 	}
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
+		if (operation.kind === "interaction" && operation.availableConditionUid !== undefined)
+			nodeIds.add(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: operation.owner.slice("item:".length),
+					uid: operation.availableConditionUid,
+				}),
+			);
 		if (operation.kind === "line") {
 			const logicOwner = operation.owner.startsWith("space:")
 				? {
@@ -370,36 +388,19 @@ export const readGraphDiscoveryFn = (
 						uid: operation.reactionConditionUid,
 					}),
 				);
-			if (operation.showConditionUid !== undefined)
-				nodeIds.add(
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: operation.showConditionUid,
-					}),
-				);
-			if (operation.hideConditionUid !== undefined)
-				nodeIds.add(
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: operation.hideConditionUid,
-					}),
-				);
-			nodeIds.add(
-				readGraphLogicIdFn({
-					kind: "condition",
-					...logicOwner,
-					uid: operation.enableConditionUid,
-				}),
-			);
-			nodeIds.add(
-				readGraphLogicIdFn({
-					kind: "condition",
-					...logicOwner,
-					uid: operation.disableConditionUid,
-				}),
-			);
+			for (const uid of [
+				operation.visibleConditionUid,
+				operation.interactionAvailableConditionUid,
+				operation.availableConditionUid,
+			])
+				if (uid !== undefined)
+					nodeIds.add(
+						readGraphLogicIdFn({
+							kind: "condition",
+							...logicOwner,
+							uid,
+						}),
+					);
 		}
 		if (operation.kind === "interaction") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);

@@ -5,7 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 
 /**
- * Core metadata that defines the game and the layouts available to the player.
+ * Game metadata and the default dimensions used when authoring a new Space definition.
  */
 export const MetaSchema = z
 	.object({
@@ -24,16 +24,16 @@ export const MetaSchema = z
 				"Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
 			),
 		/**
-		 * Size of the board on which board items are placed.
+		 * Default dimensions for newly created Space definitions.
 		 */
-		board: SizeSchema.describe(
-			"Authoring defaults for the dimensions of a newly created Space definition.",
+		defaultSpaceSize: SizeSchema.describe(
+			"Initial dimensions for a newly created Space definition. Existing Spaces keep their own dimensions.",
 		),
 	})
 	.strict()
 	.meta({
 		id: "MetaSchema",
-		description: "Core metadata and player-available layouts for a game.",
+		description: "Core game metadata and default dimensions for newly created Spaces.",
 	});
 
 export type MetaSchema = typeof MetaSchema;

@@ -1,3 +1,4 @@
+import { OptimizeItems } from "~/item-authoring/ui/OptimizeItems";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -173,6 +174,7 @@ export const List = ({
 			}
 			secondaryNavigation={
 				<StudioSectionBar
+					actions={<OptimizeItems project={project} />}
 					help={
 						<StudioPageHelp
 							title="Items"

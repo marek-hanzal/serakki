@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...queuedInputTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...queuedInputTestConfig.items.workshop,
 			production: {
 				...queuedInputTestConfig.items.workshop.production,
@@ -38,18 +38,11 @@ const config = GameConfigSchema.parse({
 					...queuedInputTestConfig.items.workshop.production!.lines,
 					{
 						...queuedInputTestConfig.items.workshop.production!.lines[0],
+						...queuedInputTestConfig.items.workshop.production!.lines[0],
 						uid: otherLineUid,
-						lineUid: otherLineUid,
 					},
 				],
 			},
-			lines: [
-				...queuedInputTestConfig.items.workshop.lines,
-				{
-					...queuedInputTestConfig.items.workshop.lines[0],
-					uid: otherLineUid,
-				},
-			],
 		},
 	},
 });
@@ -130,7 +123,16 @@ describe("line input withdrawal queue contract", () => {
 					item.location.scope === "input" && item.location.ownerItemId === ownerItemId,
 			),
 		).toHaveLength(2);
-		expect(result.settled.jobs.filter((job) => job.lineUid === lineUid)).toEqual([]);
+		expect(
+			result.settled.jobs.filter(
+				(job) =>
+					job.executionUid ===
+					readItemLineUseUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
+			),
+		).toEqual([]);
 		expect(
 			result.settled.items.filter(
 				(item) =>

@@ -1,73 +1,71 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
 export type OutputPath = "expiry" | "line";
 
-const outcome = (itemId: string, conditional = false) => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = (itemId: string, conditional = false) => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							available: conditional ? "condition:blocker" : "condition:daytime",
 						},
-						placement: "drop",
-						...constantOutcomeConditions,
-						enable: conditional
-							? "condition:blocker"
-							: constantOutcomeConditions.enable,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
 	const producer = base.items.producer;
-	const line = producer.lines[0];
+	const line = producer.production!.lines[0];
 	const localLogic = {
 		conditions: [
-			...constantConditions.conditions,
+			...timeConditions.conditions,
 			{
 				uid: "condition:blocker",
 				title: "Blocker present",
-				ruleSets: [
-					{
-						uid: "ruleset:blocker",
-						title: "Blocker present",
-						rules: [
-							{
-								type: "range",
-								min: 1,
-								not: false,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "blocker",
-									},
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "ruleset:blocker",
+					title: "Blocker present",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							not: false,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "blocker",
 								},
 							},
-						],
-						not: false,
-					},
-				],
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	} satisfies Pick<ItemSchema.Type, "conditions">;
@@ -80,7 +78,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				atmosphereUid: "atmosphere:default",
 				uid: "home",
 				title: "Start",
-				...base.meta.board,
+				...base.meta.defaultSpaceSize,
 				board: [],
 			},
 		],
@@ -94,23 +92,18 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		items: {
 			...base.items,
 			temporaryPlain: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.temporaryPlain,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "expiry:temporaryPlain",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: outcome("blocker"),
-					},
-				],
+
 				lifetime: {
 					durationMs: markerDuration,
 					lines: [
 						{
-							lineUid: "expiry:temporaryPlain",
+							uid: "expiry:temporaryPlain",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: outcome("blocker"),
 							weight: 1,
 						},
 					],
@@ -119,23 +112,18 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...localLogic,
 			},
 			temporaryOutput: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.temporaryOutput,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "expiry:temporaryOutput",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: outcome("result", true),
-					},
-				],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [
 						{
-							lineUid: "expiry:temporaryOutput",
+							uid: "expiry:temporaryOutput",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: outcome("result", true),
 							weight: 1,
 						},
 					],
@@ -144,40 +132,40 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...localLogic,
 			},
 			producer: {
-				...constantConditions,
+				...timeConditions,
 				...producer,
 				production: {
 					...producer.production!,
 					lines: [
 						{
 							...producer.production!.lines[0],
-							runtimeMs: 600,
+							...line,
+							input: [],
+							outcome: path === "line" ? outcome("result", true) : undefined,
+							uid: producer.production!.lines[0].uid,
+							runtimeMs: {
+								base: 600,
+							},
 						},
 					],
 				},
-				lines: [
-					{
-						...constantLineConditions,
-						...line,
-						input: [],
-						outcome: path === "line" ? outcome("result", true) : undefined,
-					},
-				],
 
 				...localLogic,
 			},
 		},
 	});
 	const endingLines = [
-		config.items.temporaryPlain.lines[0],
-		config.items.temporaryOutput.lines[0],
+		config.items.temporaryPlain.lifetime!.lines[0],
+		config.items.temporaryOutput.lifetime!.lines[0],
 	];
 	for (const ending of endingLines)
-		for (const set of ending.outcome ?? [])
-			for (const roll of set.roll)
+		for (const set of readOutcomeSetsFn(ending.outcome) ?? {
+			type: "roll-set",
+			sets: [],
+		})
+			for (const roll of readOutcomeRollsFn(set))
 				roll.outcome.unshift({
 					type: "remove",
-					...constantOutcomeConditions,
 				});
 	return config;
 };

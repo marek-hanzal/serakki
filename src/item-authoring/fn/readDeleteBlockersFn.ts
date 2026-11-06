@@ -64,7 +64,7 @@ export const readDeleteBlockersFn = ({
 					reference: reference.reference,
 					path: reference.path,
 					spacePath,
-					counterTarget: reference.path.slice(-4),
+					queryDropTarget: reference.path.slice(-4),
 					dropTarget: reference.path.slice(-3),
 				})
 					.with(
@@ -100,12 +100,12 @@ export const readDeleteBlockersFn = ({
 								P.string,
 								"conditions",
 								P.number,
-								"ruleSets",
+								"root",
 								...P.array(),
 							],
 						},
 						{
-							counterTarget: [
+							queryDropTarget: [
 								"target",
 								"query",
 								"selector",

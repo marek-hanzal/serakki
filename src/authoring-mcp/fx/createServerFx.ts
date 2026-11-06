@@ -1,3 +1,9 @@
+import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
 import { isMatching, match, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -19,7 +25,7 @@ import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutatio
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~/authoring-mcp/schema/ItemMutationReceiptSchema";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Context, Effect, Semaphore } from "effect";
+import { Context, Effect, Order, Result, Semaphore } from "effect";
 import { z } from "zod";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
@@ -30,8 +36,6 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
 import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
@@ -45,24 +49,22 @@ import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
-import { EditItemLinesInputSchema } from "~/authoring-mcp/schema/EditItemLinesInputSchema";
-import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
+import { searchFn } from "~/item-authoring/fn/searchFn";
 import { EditItemsInputSchema } from "~/authoring-mcp/schema/EditItemsInputSchema";
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
-import { CreateItemLineInputSchema } from "~/authoring-mcp/schema/CreateItemLineInputSchema";
-import { DeleteItemLineInputSchema } from "~/authoring-mcp/schema/DeleteItemLineInputSchema";
-import { ReplaceItemLineInputSchema } from "~/authoring-mcp/schema/ReplaceItemLineInputSchema";
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
+import type { ItemCollectionSectionSchema } from "~/authoring-mcp/schema/ItemCollectionSectionSchema";
+import type { ItemSectionReadInputSchema } from "~/authoring-mcp/schema/ItemSectionReadInputSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
-import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
-import { ItemLineOrderInputSchema } from "~/authoring-mcp/schema/ItemLineOrderInputSchema";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
-import { mutateItemLineFx } from "~/authoring-mcp/fx/mutateItemLineFx";
-import { readArtworkCollectionTextFn } from "~/authoring-mcp/fn/readArtworkCollectionTextFn";
-import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
+import { readArtworkCollectionResultFn } from "~/authoring-mcp/fn/readArtworkCollectionResultFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
+import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectionResultFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
@@ -72,6 +74,8 @@ import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphere
 import { registerItemSectionToolsFx } from "~/authoring-mcp/fx/registerItemSectionToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import { McpJsonInputError } from "~/authoring-mcp/error/McpJsonInputError";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
 const ProjectInputSchema = z.object({}).strict().meta({
@@ -82,6 +86,7 @@ const ProjectInputSchema = z.object({}).strict().meta({
 
 const ArtworkPreviewInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 	})
 	.strict()
@@ -94,13 +99,13 @@ const ArtworkPreviewInputSchema = z
 const DeleteResourceInputSchema = z
 	.object({
 		resourceUid: IdSchema.describe("Exact Artwork, Image, Music or SFX resource UID."),
-		revision: NonNegativeIntegerSchema.describe("Current project revision from discovery."),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-resource-input",
 		title: "Delete resource input",
-		description: "Delete one discovered resource at the exact authoring revision.",
+		description: "Delete one discovered resource at the exact authoring publication.",
 	});
 
 const RefreshProjectInputSchema = z.object({}).strict().meta({
@@ -113,15 +118,13 @@ const RenameArtworkInputSchema = z
 	.object({
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 		title: ResourceMetadataSchema.shape.title,
-		revision: NonNegativeIntegerSchema.describe(
-			"The exact project revision returned by project or artwork_collection.",
-		),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:rename-artwork-input",
 		title: "Rename Artwork tool input",
-		description: "An Artwork title change guarded by the current project revision.",
+		description: "An Artwork title change guarded by the current project token.",
 	});
 
 const BoardSnapshotInputSchema = z
@@ -162,6 +165,7 @@ const LineStatusInputSchema = z
 
 const ItemReadInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
 		format: z.enum([
 			"text",
@@ -173,72 +177,6 @@ const ItemReadInputSchema = z
 		$id: "urn:serakki:schema:mcp:item-read-input",
 		title: "Item read tool input",
 		description: "Read an Item overview or its complete canonical configuration.",
-	});
-
-const ItemLineJsonInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
-		lineUid: IdSchema.describe(
-			"The exact line UID returned by item_lines or item_read (format json).",
-		),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-line-json-input",
-		title: "Item line configuration tool input",
-		description: "The item and production-line identities whose canonical config is requested.",
-	});
-
-const ItemLinesInputSchema = z
-	.object({
-		itemUid: IdSchema,
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-lines-input",
-		title: "Item line summaries tool input",
-		description: "Read authored line identities and behavior in their existing order.",
-	});
-
-interface ItemLineReference {
-	readonly itemUid: string;
-	readonly lineUid: string;
-}
-
-const lineReferenceKeyFn = ({ itemUid, lineUid }: ItemLineReference) =>
-	JSON.stringify([
-		itemUid,
-		lineUid,
-	]);
-
-const readAppliedLineUidFn = (operation: editLinesFx.AppliedOperation) =>
-	match(operation)
-		.with(
-			{
-				operation: "create",
-			},
-			({ line }) => line.uid,
-		)
-		.otherwise(({ lineUid }) => lineUid);
-
-const ItemLinesJsonInputSchema = z
-	.object({
-		lines: z
-			.array(z.object(ItemLineJsonInputSchema.shape).strict())
-			.min(1)
-			.refine(
-				(lines) => new Set(lines.map(lineReferenceKeyFn)).size <= 50,
-				"Request at most 50 unique item and line pairs.",
-			)
-			.describe(
-				"Up to 50 unique item and line pairs; duplicates are read once in request order.",
-			),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-lines-json-input",
-		title: "Item line configurations tool input",
-		description: "Read canonical line configurations from one project snapshot and revision.",
 	});
 
 const ItemsJsonInputSchema = z
@@ -258,7 +196,7 @@ const ItemsJsonInputSchema = z
 	.meta({
 		$id: "urn:serakki:schema:mcp:items-json-input",
 		title: "Item configurations tool input",
-		description: "Read canonical item configurations from one project snapshot and revision.",
+		description: "Read canonical item configurations from one accepted project publication.",
 	});
 
 const SchemaReadInputSchema = z
@@ -302,23 +240,66 @@ const errorTextFn = (cause: unknown) => {
 	return String(cause);
 };
 
-const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => {
+const readToolFailureResultFn = (cause: unknown): CallToolResult => {
+	const details = match(cause)
+		.with(P.instanceOf(McpReadSuggestionError), ({ message, reads }) => ({
+			text: `Studio operation failed: ${message}`,
+			structuredContent: {
+				reads,
+			},
+		}))
+		.with(P.instanceOf(McpJsonInputError), ({ message, details }) => ({
+			text: message,
+			structuredContent: details,
+		}))
+		.with(
+			P.instanceOf(ProjectRepositoryError).and({
+				reason: "snapshot-conflict",
+			}),
+			({ message }) => ({
+				text: message,
+				structuredContent: {
+					code: "STALE_PROJECT_SNAPSHOT",
+				},
+			}),
+		)
+		.otherwise((cause) => ({
+			text: `Studio operation failed: ${errorTextFn(cause)}`,
+			structuredContent: undefined,
+		}));
+	return {
+		isError: true,
+		content: [
+			{
+				type: "text",
+				text: details.text,
+			},
+		],
+		...(details.structuredContent === undefined
+			? {}
+			: {
+					structuredContent: details.structuredContent,
+				}),
+	};
+};
+
+const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, token: string) => {
 	const avatarResourceUids = Object.entries(project.config.resources)
 		.filter(([role]) => role.startsWith("avatar-"))
 		.map(([, resourceUid]) => resourceUid);
 	return [
-		`Title: ${project.title}`,
-		`Project ID: ${project.projectId}`,
-		`Source root: ${root}`,
-		`Game ID: ${project.config.meta.id}`,
+		`Title: ${readSingleLineValueFn(project.title)}`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
+		`Source root: ${readSingleLineValueFn(root)}`,
+		`Token: ${token}`,
+		`Game ID: ${readSingleLineValueFn(project.config.meta.id)}`,
 		`Game version: ${formatVersionFn(project.version)}`,
-		`Revision: ${project.revision}`,
-		`Board: ${project.config.meta.board.width} × ${project.config.meta.board.height}`,
-		`Hero artwork: ${project.config.resources.hero}`,
+		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
+		`Hero image: ${readSingleLineValueFn(project.config.resources.hero)}`,
 		...(avatarResourceUids.length === 0
 			? []
 			: [
-					`About avatars: ${avatarResourceUids.join(", ")}`,
+					`About avatars: ${avatarResourceUids.map(readSingleLineValueFn).join(", ")}`,
 				]),
 		`Items: ${project.config.itemById.size}`,
 		`Resources: ${project.resources.length}`,
@@ -329,141 +310,204 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => 
 
 /** Admit exact stored identities before any single-item projection. */
 const readItemFx = Effect.fn("readMcpItemFx")(function* (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	itemUid: string,
+	format: "text" | "json",
 ) {
 	const item = project.config.itemById.get(itemUid);
-	if (item === undefined)
-		return yield* Effect.fail(new Error(`Item ${itemUid} does not exist in the open project.`));
-	return item;
+	if (item !== undefined) return item;
+	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
+		Order.String(left.title, right.title),
+	);
+	const suggestions = searchFn(items, itemUid)
+		.slice(0, 3)
+		.map(({ title, uid }) => ({
+			title,
+			read: {
+				name: "item_read",
+				arguments: {
+					itemUid: uid,
+					format,
+					token: project.token,
+				},
+			},
+		}));
+	const message = `Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.`;
+	if (suggestions.length === 0) return yield* Effect.fail(new Error(message));
+	const hint = suggestions.map(
+		({ title, read }) =>
+			`- ${escapeJsonLineSeparatorsFn(JSON.stringify(title))} — ${formatMcpToolCallFn(read)}`,
+	);
+	return yield* Effect.fail(
+		new McpReadSuggestionError({
+			message: `${message}\nDid you mean:\n${hint.join("\n")}`,
+			reads: suggestions.map(({ read }) => read),
+		}),
+	);
 });
 
-const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
+	const sections: Array<{
+		label: string;
+		summary: string | number;
+		read:
+			| {
+					name: "item_section_read";
+					arguments: ItemSectionReadInputSchema.Type;
+			  }
+			| {
+					name: "item_read";
+					arguments: z.output<typeof ItemReadInputSchema>;
+			  };
+	}> = [];
+	const addCollectionFn = (
+		label: string,
+		section: ItemCollectionSectionSchema.Type,
+		summary: string | number | undefined,
+	) => {
+		if (summary === undefined) return;
+		sections.push({
+			label,
+			summary,
+			read: {
+				name: "item_section_read",
+				arguments: {
+					itemUid: item.uid,
+					token,
+					section,
+					view: "index",
+				},
+			},
+		});
+	};
+	const formatCountFn = (count: number, noun: string) =>
+		`${count} ${noun}${count === 1 ? "" : "s"}`;
+	const formatLineCountFn = (count: number | undefined) =>
+		count === undefined ? undefined : formatCountFn(count, "Line");
+
+	addCollectionFn("Counters", "counters", item.counters?.length || undefined);
+	addCollectionFn("Conditions", "conditions", item.conditions.length || undefined);
+	addCollectionFn(
+		"Production",
+		"production.lines",
+		formatLineCountFn(item.production?.lines.length),
+	);
+	addCollectionFn("Interval", "interval.lines", formatLineCountFn(item.interval?.lines.length));
+	addCollectionFn("Lifetime", "lifetime.lines", formatLineCountFn(item.lifetime?.lines.length));
+
+	if (item.reactions?.length) {
+		const lineCount = item.reactions.reduce(
+			(count, reaction) => count + reaction.lines.length,
+			0,
+		);
+		addCollectionFn(
+			"Reactions",
+			"reactions",
+			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(lineCount, "Line")}`,
+		);
+	}
+	if (item.interactions !== undefined) {
+		const lineCount = item.interactions.reduce(
+			(count, interaction) =>
+				count + (interaction.dragged?.length ?? 0) + (interaction.receiver?.length ?? 0),
+			0,
+		);
+		sections.push({
+			label: "Apply/Receive",
+			summary: `${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(lineCount, "Line")}`,
+			read: {
+				name: "item_read",
+				arguments: {
+					itemUid: item.uid,
+					token,
+					format: "json",
+				},
+			},
+		});
+	}
+	return sections;
+};
+
+const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
+	(
+		project: ProjectPayloadSchema.Type & {
+			readonly token: string;
+		},
+		itemUid: string,
+	) =>
 		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			return [
-				`Item: ${item.title}`,
-				`Revision: ${project.revision}`,
-				`UID: ${item.uid}`,
+			const item = yield* readItemFx(project, itemUid, "text");
+			const sections = readItemSectionsFn(item, project.token);
+			const text = [
+				`Item: ${readSingleLineValueFn(item.title)}`,
+				`Token: ${project.token}`,
+				`UID: ${readSingleLineValueFn(item.uid)}`,
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
-				`Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ") || "none"}`,
+				`Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ") || "none"}`,
+				...(sections.length === 0
+					? [
+							"Authored sections: none",
+						]
+					: [
+							"Authored sections:",
+							...sections.map(
+								({ label, summary, read }) =>
+									`- ${label}: ${summary} — ${read.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(read.arguments))})`,
+							),
+						]),
 				...(item.description === undefined
 					? []
 					: [
 							"Description:",
-							...item.description.split("\n").map((line) => `  ${line}`),
+							...item.description
+								.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u)
+								.map((line) => `  ${line}`),
 						]),
 			].join("\n");
+			return {
+				content: [
+					{
+						type: "text" as const,
+						text,
+					},
+				],
+				structuredContent: {
+					reads: sections.map(({ read }) => read),
+				},
+			};
 		}),
 );
 
 const readItemJsonFx = Effect.fn("readItemJsonFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+	(
+		project: ProjectPayloadSchema.Type & {
+			readonly token: string;
+		},
+		itemUid: string,
+	) =>
 		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
+			const item = yield* readItemFx(project, itemUid, "json");
 			return JSON.stringify({
-				revision: project.revision,
+				token: project.token,
 				item,
 			});
 		}),
 );
 
-const readItemLineJsonFx = Effect.fn("readItemLineJsonFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string, lineUid: string) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			const line = item.lines.find(({ uid }) => uid === lineUid);
-			if (line === undefined)
-				return yield* Effect.fail(
-					new Error(`Line ${lineUid} does not exist on item ${itemUid}.`),
-				);
-			return JSON.stringify({
-				revision: project.revision,
-				itemUid,
-				line,
-			});
-		}),
-);
-
-const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
-	(project: ProjectPayloadSchema.Type, itemUid: string) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			return [
-				`Project ID: ${project.projectId}`,
-				`Revision: ${project.revision}`,
-				`Item: ${JSON.stringify(item.title)} [item:${JSON.stringify(item.uid)}]`,
-				...(item.lines.length === 0
-					? [
-							"No authored lines.",
-						]
-					: [
-							`Lines (${item.lines.length}, authored order):`,
-							...item.lines.map((line) =>
-								[
-									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-									`  Conditions: enable=${JSON.stringify(line.enable)}; disable=${JSON.stringify(line.disable)}`,
-								].join("\n"),
-							),
-						]),
-			].join("\n");
-		}),
-);
-
-const readItemLinesJsonFn = (
-	project: ProjectPayloadSchema.Type,
-	references: ReadonlyArray<ItemLineReference>,
+const readItemsJsonFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
+	itemUids: ReadonlyArray<string>,
 ) => {
-	const seen = new Set<string>();
-	const lines: Array<{
-		itemUid: string;
-		line: LineSchema.Type;
-	}> = [];
-	const issues: Array<
-		ItemLineReference & {
-			reason: "item-not-found" | "line-not-found";
-		}
-	> = [];
-	for (const reference of references) {
-		const key = lineReferenceKeyFn(reference);
-		if (seen.has(key)) continue;
-		seen.add(key);
-		const item = project.config.itemById.get(reference.itemUid);
-		if (item === undefined) {
-			issues.push({
-				...reference,
-				reason: "item-not-found",
-			});
-			continue;
-		}
-		const line = item.lines.find(({ uid }) => uid === reference.lineUid);
-		if (line === undefined) {
-			issues.push({
-				...reference,
-				reason: "line-not-found",
-			});
-			continue;
-		}
-		lines.push({
-			itemUid: reference.itemUid,
-			line,
-		});
-	}
-	return JSON.stringify({
-		revision: project.revision,
-		lines,
-		issues,
-	});
-};
-
-const readItemsJsonFn = (project: ProjectPayloadSchema.Type, itemUids: ReadonlyArray<string>) => {
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];
 	return JSON.stringify({
-		revision: project.revision,
+		token: project.token,
 		items: uniqueItemUids.flatMap((itemUid) => {
 			const item = project.config.itemById.get(itemUid);
 			return item === undefined
@@ -487,18 +531,6 @@ const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) 
 			return current;
 		},
 		catch: (cause) => cause,
-	});
-
-const readCurrentProjectFx = (readProjectContextFn: () => string | undefined) =>
-	Effect.gen(function* () {
-		const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
-		const repository = yield* ProjectRepository;
-		const project = yield* repository.readProjectFx(projectId);
-		if (project === null)
-			return yield* Effect.fail(
-				new Error(`The open Studio project ${projectId} no longer exists.`),
-			);
-		return project;
 	});
 
 /** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
@@ -639,7 +671,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 						);
 						if (next === null)
 							return yield* Effect.fail(
-								new Error(`The open Studio project ${projectId} no longer exists.`),
+								new Error(
+									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+								),
 							);
 						if (next.status === "unchanged") {
 							if (previous !== undefined && previous.token === next.token)
@@ -681,7 +715,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 						);
 						if (next === null)
 							return yield* Effect.fail(
-								new Error(`The open Studio project ${projectId} no longer exists.`),
+								new Error(
+									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+								),
 							);
 						if (next.status === "unchanged") {
 							if (previous !== undefined && next.token === previous.token)
@@ -712,6 +748,82 @@ export const createServerFx = Effect.fn("createServerFx")(
 				if (result.status === "failed") return Effect.fail(new Error(result.text));
 				return Effect.succeed(result);
 			};
+			const publishBoardCommandResultFx = (
+				projectId: string,
+				result: BoardCommandBatchResultSchema.Type,
+				requestOrigin: string | undefined,
+			) =>
+				Effect.sync((): CallToolResult => {
+					const screenshots: CallToolResult["content"] = [];
+					const screenshotPublicationErrors: Array<{
+						id: string;
+						error: string;
+					}> = [];
+					for (const screenshot of result.screenshots) {
+						try {
+							const stored = storeBoardScreenshotFn(projectId, screenshot.dataUrl);
+							const url =
+								requestOrigin === undefined
+									? undefined
+									: new URL(
+											`/api/board/screenshots/${stored.token}.png`,
+											requestOrigin,
+										).href;
+							screenshots.push({
+								type: "text",
+								text: `Screenshot for command ID ${escapeJsonLineSeparatorsFn(JSON.stringify(screenshot.id))} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+							});
+							screenshots.push({
+								type: "image",
+								data: stored.bytes.toString("base64"),
+								mimeType: "image/png",
+							});
+						} catch (cause) {
+							const error = errorTextFn(cause);
+							screenshotPublicationErrors.push({
+								id: screenshot.id,
+								error,
+							});
+							screenshots.push({
+								type: "text",
+								text: `Screenshot for command ID ${escapeJsonLineSeparatorsFn(JSON.stringify(screenshot.id))} could not be published: ${error}. Earlier successful commands remain committed.`,
+							});
+						}
+					}
+					const isError =
+						result.status === "failed" || screenshotPublicationErrors.length > 0;
+					const status = isError ? "failed" : "success";
+					const failure = isMatching(
+						{
+							failure: P._,
+						},
+						result,
+					)
+						? result.failure
+						: undefined;
+					const executionStatus = failure?.executionStatus ?? result.status;
+					return {
+						content: [
+							{
+								type: "text",
+								text: `Result status: ${status}\n\nBoard execution status: ${executionStatus}\n\n${result.text}`,
+							},
+							...screenshots,
+						],
+						isError,
+						structuredContent: {
+							status,
+							executionStatus,
+							...(failure === undefined
+								? {}
+								: {
+										failure,
+									}),
+							steps: result.steps,
+							screenshotPublicationErrors,
+						},
+					};
+				});
 			// New schema Effects stay inside the original synchronous registration segments.
 			// Restore only at the existing child-owner boundaries; tool execution is independent.
 			const createRequestServerFx = Effect.fn("createRequestServerFx")(
@@ -741,15 +853,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										: result;
 								} catch (cause) {
 									if (signal?.aborted) throw cause;
-									return {
-										isError: true,
-										content: [
-											{
-												type: "text" as const,
-												text: `Studio operation failed: ${errorTextFn(cause)}`,
-											},
-										],
-									};
+									return readToolFailureResultFn(cause);
 								}
 							};
 							const server = new McpServer(
@@ -760,10 +864,85 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
+										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Copy the token from the preceding read or successful write for authoring. Large write tools accept serialized JSON in input.",
 								},
 							);
-							const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
+							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
+								Effect.gen(function* () {
+									const projectId =
+										yield* readCurrentProjectIdFx(readProjectContextFn);
+									const snapshot =
+										yield* repository.readProjectSnapshotFx(projectId);
+									if (snapshot?.status !== "changed")
+										return yield* Effect.fail(
+											new Error(
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+											),
+										);
+									return {
+										...snapshot.project,
+										token: snapshot.authoringToken,
+									};
+								});
+							const readNotesFx: StudioMcpConfigTools["readNotesFx"] = () =>
+								Effect.gen(function* () {
+									const projectId =
+										yield* readCurrentProjectIdFx(readProjectContextFn);
+									const snapshot = yield* repository.readProjectSnapshotFx(
+										projectId,
+										undefined,
+										true,
+									);
+									if (
+										snapshot?.status !== "changed" ||
+										snapshot.notes === undefined
+									)
+										return yield* Effect.fail(
+											new Error(
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+											),
+										);
+									return {
+										project: snapshot.project,
+										notes: snapshot.notes,
+										token: snapshot.authoringToken,
+									};
+								});
+							const writeProjectFx: StudioMcpConfigTools["writeProjectFx"] = (
+								token,
+								writeFx,
+							) =>
+								repository
+									.writeProjectSnapshotFx({
+										token,
+										readProjectIdFn: readProjectContextFn,
+										writeFx: (project) => writeFx(project, repository),
+									})
+									.pipe(
+										Effect.map(({ value, token }) => {
+											const result =
+												typeof value === "string"
+													? {
+															content: [
+																{
+																	type: "text" as const,
+																	text: value,
+																},
+															],
+														}
+													: value;
+											return {
+												...result,
+												structuredContent: {
+													status: "success",
+													...(typeof result.structuredContent === "object"
+														? result.structuredContent
+														: undefined),
+													token,
+												},
+											};
+										}),
+									);
 							const readArtworkProjectIdFx = () =>
 								Effect.gen(function* () {
 									const projectId =
@@ -773,10 +952,80 @@ export const createServerFx = Effect.fn("createServerFx")(
 									if (root === null)
 										return yield* Effect.fail(
 											new Error(
-												`The open Studio project ${projectId} no longer exists.`,
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 											),
 										);
 									return projectId;
+								});
+							const prepareArtworkForToolFx = <Value, Failure>(
+								token: string | undefined,
+								readFx: (projectId: string) => Effect.Effect<Value, Failure>,
+								query?: string,
+							) =>
+								Effect.gen(function* () {
+									if (token === undefined) {
+										const value = yield* readFx(
+											yield* readArtworkProjectIdFx(),
+										);
+										return () => ({
+											kind: "image" as const,
+											value,
+										});
+									}
+									const restart = {
+										name: "artwork_collection",
+										arguments:
+											query === undefined
+												? {}
+												: {
+														query,
+													},
+									};
+									const before = yield* readProjectFx();
+									const stale = readStaleProjectReadResultFn(
+										token,
+										before.token,
+										restart,
+									);
+									if (stale !== undefined)
+										return () => ({
+											kind: "stale" as const,
+											result: stale,
+										});
+									const rendered = yield* Effect.result(readFx(before.projectId));
+									const after = yield* repository.readProjectSnapshotFx(
+										before.projectId,
+									);
+									const publicationToken = isMatching(
+										{
+											status: "changed",
+										},
+										after,
+									)
+										? after.authoringToken
+										: undefined;
+									// The route can change while the snapshot read or callback runner settles.
+									return () => {
+										const changed = readStaleProjectReadResultFn(
+											token,
+											readProjectContextFn() === before.projectId
+												? publicationToken
+												: undefined,
+											restart,
+										);
+										if (changed !== undefined)
+											return {
+												kind: "stale" as const,
+												result: changed,
+											};
+										return {
+											kind: "image" as const,
+											value: Result.getOrThrowWith(
+												rendered,
+												(failure) => failure,
+											),
+										};
+									};
 								});
 							server.registerTool(
 								"board_command",
@@ -805,93 +1054,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 											}),
 											context.mcpReq.signal,
 										);
-										const content: Array<
-											| {
-													type: "text";
-													text: string;
-											  }
-											| {
-													type: "image";
-													data: string;
-													mimeType: "image/png";
-											  }
-										> = [
-											{
-												type: "text",
-												text: result.text,
-											},
-										];
-										const screenshotPublicationErrors: Array<{
-											id: string;
-											error: string;
-										}> = [];
-										for (const screenshot of result.screenshots) {
-											try {
-												const stored = storeBoardScreenshotFn(
-													projectId,
-													screenshot.dataUrl,
-												);
-												const url =
-													requestOrigin === undefined
-														? undefined
-														: new URL(
-																`/api/board/screenshots/${stored.token}.png`,
-																requestOrigin,
-															).href;
-												content.push({
-													type: "text",
-													text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
-												});
-												content.push({
-													type: "image",
-													data: stored.bytes.toString("base64"),
-													mimeType: "image/png",
-												});
-											} catch (cause) {
-												screenshotPublicationErrors.push({
-													id: screenshot.id,
-													error: errorTextFn(cause),
-												});
-												content.push({
-													type: "text",
-													text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${errorTextFn(cause)}. Earlier successful commands remain committed.`,
-												});
-											}
-										}
-										const status =
-											result.status === "failed" ||
-											screenshotPublicationErrors.length > 0
-												? "failed"
-												: "success";
-										const failure = isMatching(
-											{
-												failure: P._,
-											},
-											result,
-										)
-											? result.failure
-											: undefined;
-										const executionStatus =
-											failure?.executionStatus ?? result.status;
-										content[0] = {
-											type: "text",
-											text: `Result status: ${status}\n\nBoard execution status: ${executionStatus}\n\n${result.text}`,
-										};
-										return {
-											content,
-											isError: status === "failed",
-											structuredContent: {
-												status,
-												executionStatus,
-												...(failure === undefined
-													? {}
-													: {
-															failure,
-														}),
-												steps: result.steps,
-												screenshotPublicationErrors,
-											},
-										};
+										// Publication runs after the cancellable Board dispatch has settled.
+										return Effect.runSync(
+											publishBoardCommandResultFx(
+												projectId,
+												result,
+												requestOrigin,
+											),
+										);
 									} catch (cause) {
 										if (context.mcpReq.signal.aborted) throw cause;
 										const failure = {
@@ -995,9 +1165,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 														const heading =
 															input.itemId === undefined
 																? "Complete runtime snapshot (all canonical fields):"
-																: `Runtime details for live item instance ${JSON.stringify(input.itemId)}:`;
+																: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(input.itemId))}:`;
 														return Effect.succeed(
-															`${heading}\n${JSON.stringify(step.result)}`,
+															`${heading}\n${escapeJsonLineSeparatorsFn(JSON.stringify(step.result))}`,
 														);
 													}),
 												),
@@ -1124,23 +1294,57 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes and knowledge_search return topic read calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls in text and structuredContent.reads. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 								},
-								async (input) => runToolFn(knowledge.readFx(input)),
+								async (input) =>
+									runToolFn(
+										knowledge.readFx(input).pipe(
+											Effect.map(({ text, reads }) =>
+												reads.length === 0
+													? text
+													: {
+															content: [
+																{
+																	type: "text" as const,
+																	text,
+																},
+															],
+															structuredContent: {
+																reads,
+															},
+														},
+											),
+										),
+									),
 							);
 							server.registerTool(
 								"knowledge_search",
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Returns direct topic read calls, heading paths, exact line bounds and previews. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
+										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Use Read or structuredContent.reads for exact excerpts in result order. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										KnowledgeSearchInputSchema,
 									),
 								},
-								async (input) => runToolFn(knowledge.searchFx(input)),
+								async (input) =>
+									runToolFn(
+										knowledge.searchFx(input).pipe(
+											Effect.map(({ text, reads }) => ({
+												content: [
+													{
+														type: "text" as const,
+														text,
+													},
+												],
+												structuredContent: {
+													reads,
+												},
+											})),
+										),
+									),
 							);
 							server.registerTool(
 								"schema",
@@ -1169,7 +1373,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"create_item",
 									{
 										annotations: StudioToolAnnotations.create,
-										description: `Create a saved Item with generated Item UID and Studio defaults. Supplied Line definitions retain their explicit UIDs for local Production and timer references; duplicate identities, multiple Default Productions or invalid references reject. Input schema: ${JSON.stringify(schemaId)}.`,
+										description: `Create a saved Item with generated Item UID and Studio defaults. Supply an explicit UID for every owned Line. The optional production.defaultLineUid must select one Line in that Production. Input schema: ${JSON.stringify(schemaId)}.`,
 										inputSchema:
 											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 									},
@@ -1177,14 +1381,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 										runToolFn(
 											parseToolInputJsonFx(input, CreateItemInputSchema).pipe(
 												Effect.flatMap((decodedInput) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															createItemFx({
-																input: decodedInput,
-																notifyProjectChangedFn,
-																project,
-															}),
-														),
+													writeProjectFx(decodedInput.token, (project) =>
+														createItemFx({
+															input: decodedInput,
+															notifyProjectChangedFn,
+															project,
+														}),
 													),
 												),
 											),
@@ -1205,14 +1407,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 										runToolFn(
 											parseToolInputJsonFx(input, EditItemInputSchema).pipe(
 												Effect.flatMap((decodedInput) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															editItemFx({
-																input: decodedInput,
-																notifyProjectChangedFn,
-																project,
-															}),
-														),
+													writeProjectFx(decodedInput.token, (project) =>
+														editItemFx({
+															input: decodedInput,
+															notifyProjectChangedFn,
+															project,
+														}),
 													),
 												),
 											),
@@ -1223,7 +1423,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"edit_items",
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Patch 1–20 distinct Items with one revision, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
+									description: `Patch 1–20 distinct Items with one token, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 								},
@@ -1234,194 +1434,32 @@ export const createServerFx = Effect.fn("createServerFx")(
 												input,
 												EditItemsInputSchema,
 											);
-											const project = yield* readProjectFx();
-											const commit = yield* patchItemsFx({
-												...decoded,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: decoded.items.map(
-													({ itemUid }) => itemUid,
-												),
-												text: [
-													`Edited ${decoded.items.length} items.`,
-													`Revision: ${commit.revision}`,
-													...decoded.items.map(
-														({ itemUid, patch }, index) =>
-															`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
-													),
-												].join("\n"),
-											});
-										}),
-									),
-							);
-
-							const lineTools = [
-								{
-									name: "create_item_line",
-									annotations: StudioToolAnnotations.guardedCreate,
-									schema: CreateItemLineInputSchema,
-									description:
-										"Append a complete standalone Line from the current project revision. Omit uid; a fresh UID is generated. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "create" as const,
-											})),
-										),
-								},
-								{
-									name: "replace_item_line",
-									annotations: StudioToolAnnotations.guardedReplace,
-									schema: ReplaceItemLineInputSchema,
-									description:
-										"Replace one complete standalone Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(
-											input,
-											ReplaceItemLineInputSchema,
-										).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "replace" as const,
-											})),
-										),
-								},
-								{
-									name: "delete_item_line",
-									annotations: StudioToolAnnotations.guardedReplace,
-									schema: DeleteItemLineInputSchema,
-									description:
-										"Delete one exact Line using item_line_json revision; a missing UID rejects. Other values/order stay.",
-									decodeFx: (input: string) =>
-										parseToolInputJsonFx(input, DeleteItemLineInputSchema).pipe(
-											Effect.map((decoded) => ({
-												...decoded,
-												operation: "delete" as const,
-											})),
-										),
-								},
-							];
-							for (const {
-								name,
-								schema,
-								description,
-								annotations,
-								decodeFx,
-							} of lineTools) {
-								server.registerTool(
-									name,
-									{
-										annotations,
-										description: `${description} Input schema ${JSON.stringify(yield* resolveSchemaIdFx(schema))}.`,
-										inputSchema:
-											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
-									},
-									async ({ input }) => {
-										const commandFx: Effect.Effect<
-											mutateItemLineFx.Command,
-											unknown
-										> = decodeFx(input);
-										return runToolFn(
-											commandFx.pipe(
-												Effect.flatMap((command) =>
-													readProjectFx().pipe(
-														Effect.flatMap((project) =>
-															mutateItemLineFx({
-																input: command,
-																notifyProjectChangedFn,
-																project,
-															}),
+											return yield* writeProjectFx(decoded.token, (project) =>
+												Effect.gen(function* () {
+													yield* patchItemsFx({
+														items: decoded.items,
+														revision: project.revision,
+														project,
+													});
+													yield* notifyProjectChangedFx(
+														notifyProjectChangedFn,
+														project.projectId,
+													);
+													return createItemMutationResultFn({
+														itemUids: decoded.items.map(
+															({ itemUid }) => itemUid,
 														),
-													),
-												),
-											),
-										);
-									},
-								);
-							}
+														text: [
+															`Edited ${decoded.items.length} items.`,
 
-							server.registerTool(
-								"edit_item_lines",
-								{
-									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Apply 1–20 complete standalone Line edits with one revision, commit and Board reset. Omit config uid. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
-									inputSchema:
-										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
-								},
-								async ({ input }) =>
-									runToolFn(
-										Effect.gen(function* () {
-											const decoded = yield* parseToolInputJsonFx(
-												input,
-												EditItemLinesInputSchema,
+															...decoded.items.map(
+																({ itemUid, patch }, index) =>
+																	`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
+															),
+														].join("\n"),
+													});
+												}),
 											);
-											const project = yield* readProjectFx();
-											const { commit, operations } = yield* editLinesFx({
-												...decoded,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: operations.map(({ itemUid }) => itemUid),
-												lineUids: operations.map(readAppliedLineUidFn),
-												text: [
-													`Edited ${decoded.operations.length} item lines.`,
-													`Revision: ${commit.revision}`,
-													...operations.map(
-														(operation, index) =>
-															`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${readAppliedLineUidFn(operation)}`,
-													),
-												].join("\n"),
-											});
-										}),
-									),
-							);
-
-							server.registerTool(
-								"item_line_order",
-								{
-									annotations: StudioToolAnnotations.guardedReplace,
-									description:
-										"Reorder existing Lines using every line UID exactly once and the current project revision from item_lines or another saved-config read. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLineOrderInputSchema),
-								},
-								async (input) =>
-									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const { commit } = yield* orderLinesFx({
-												...input,
-												project,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return createItemMutationResultFn({
-												revision: commit.revision,
-												itemUids: [
-													input.itemUid,
-												],
-												lineUids: input.lineUids,
-												text: [
-													"Reordered item lines.",
-													`Item UID: ${input.itemUid}`,
-													`Line UIDs: ${input.lineUids.join(", ")}`,
-													`Revision: ${commit.revision}`,
-												].join("\n"),
-											});
 										}),
 									),
 							);
@@ -1430,6 +1468,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerGameplayDesignToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1439,6 +1479,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1448,6 +1490,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerSpaceToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1457,6 +1501,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerAtmosphereToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									server,
@@ -1467,7 +1513,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the open project identity, canonical local source root, revision, version, Board dimensions and collection sizes from one accepted native snapshot. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
+										"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. Copy structuredContent.token directly into an authoring write. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ProjectInputSchema),
 								},
@@ -1488,13 +1534,25 @@ export const createServerFx = Effect.fn("createServerFx")(
 											)
 												return yield* Effect.fail(
 													new Error(
-														`The open Studio project ${projectId} no longer exists.`,
+														`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 													),
 												);
-											return readProjectTextFn(
-												snapshot.project,
-												snapshot.root,
-											);
+											return {
+												content: [
+													{
+														type: "text" as const,
+														text: readProjectTextFn(
+															snapshot.project,
+															snapshot.root,
+															snapshot.authoringToken,
+														),
+													},
+												],
+												structuredContent: {
+													projectId: snapshot.project.projectId,
+													token: snapshot.authoringToken,
+												},
+											};
 										}),
 									),
 							);
@@ -1503,7 +1561,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.replace,
 									description:
-										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities/revision afterward.",
+										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities and token afterward.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											RefreshProjectInputSchema,
@@ -1523,11 +1581,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 											const result = yield* refreshProjectFx(projectId);
 											return [
 												"Refreshed project from disk.",
-												`Project ID: ${result.projectId}`,
+												`Project ID: ${readSingleLineValueFn(result.projectId)}`,
 												`Revision: ${result.revision}`,
 												`Items: ${result.itemCount}`,
 												`Resources: ${result.resourceCount}`,
-												"Unsaved drafts discarded; Board runtime reset. Read fresh identities and revision before continuing.",
+												"Unsaved drafts discarded; Board runtime reset. Read fresh identities and token before continuing.",
 											].join("\n");
 										}),
 										context.mcpReq.signal,
@@ -1538,42 +1596,83 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current revision.",
+										"Delete an exact resource and sidecar. Artwork/Image usages block deletion with structuredContent {code: RESOURCE_IN_USE, paths, omittedPaths}. Music/SFX assignments and Note links are cleaned automatically. Requires current token.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											DeleteResourceInputSchema,
 										),
 								},
-								async ({ resourceUid, revision }) =>
+								async ({ resourceUid, token }) =>
 									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const resource = project.resources.find(
-												({ uid }) => uid === resourceUid,
-											);
-											if (resource === undefined)
-												return yield* Effect.fail(
-													new ProjectRepositoryError({
-														operation: "delete-resource",
-														message: `Resource ${resourceUid} does not exist in the open project.`,
-													}),
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												const resource = project.resources.find(
+													({ uid }) => uid === resourceUid,
 												);
-											const saved = yield* repository.deleteResourceFx({
-												projectId: project.projectId,
-												expectedRevision: revision,
-												resourceUid,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return [
-												"Deleted resource.",
-												`Resource UID: ${resourceUid}`,
-												`Type: ${resource.type}`,
-												`Revision: ${saved.revision}`,
-											].join("\n");
-										}),
+												if (resource === undefined)
+													return yield* Effect.fail(
+														new ProjectRepositoryError({
+															operation: "delete-resource",
+															message: `Resource ${resourceUid} does not exist in the open project.`,
+														}),
+													);
+												yield* repository.deleteResourceFx({
+													projectId: project.projectId,
+													expectedRevision: project.revision,
+													resourceUid,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return [
+													"Deleted resource.",
+													`Resource UID: ${resourceUid}`,
+													`Type: ${resource.type}`,
+												].join("\n");
+											}),
+										).pipe(
+											Effect.catch((cause) => {
+												if (
+													!(cause instanceof ProjectRepositoryError) ||
+													cause.resourceUsagePaths === undefined
+												)
+													return Effect.fail(cause);
+												const paths = cause.resourceUsagePaths.slice(0, 20);
+												const preview = paths.slice(0, 3);
+												const hidden =
+													cause.resourceUsagePaths.length -
+													preview.length;
+												const text = [
+													`Studio operation failed: ${cause.message}`,
+													...preview.map(
+														(path) =>
+															`- ${formatDiagnosticPathFn(path)}`,
+													),
+													...(hidden > 0
+														? [
+																`${hidden} more reference path(s).`,
+															]
+														: []),
+												].join("\n");
+												return Effect.succeed({
+													isError: true,
+													structuredContent: {
+														code: "RESOURCE_IN_USE",
+														paths,
+														omittedPaths:
+															cause.resourceUsagePaths.length -
+															paths.length,
+													},
+													content: [
+														{
+															type: "text" as const,
+															text,
+														},
+													],
+												});
+											}),
+										),
 									),
 							);
 							server.registerTool(
@@ -1581,7 +1680,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Item identities/titles/descriptions with the Studio's fuzzy search.",
+										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Use structuredContent.reads for details, or previous/continue for adjacent result pages. Studio fuzzy search uses complete descriptions.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											ItemCollectionInputSchema,
@@ -1591,7 +1690,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.map((project) =>
-												readItemCollectionTextFn(project, input),
+												readItemCollectionResultFn(project, input),
 											),
 										),
 									),
@@ -1601,7 +1700,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters.",
+										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas, and structuredContent.previous/continue to change pages with the same filters.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										ArtworkCollectionInputSchema,
 									),
@@ -1610,7 +1709,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.map((project) =>
-												readArtworkCollectionTextFn(project, input),
+												readArtworkCollectionResultFn(project, input),
 											),
 										),
 									),
@@ -1620,40 +1719,40 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Rename Artwork metadata at current revision; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
+										"Rename Artwork metadata with the current token; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(RenameArtworkInputSchema),
 								},
-								async ({ artworkId, title, revision }) =>
+								async ({ artworkId, title, token }) =>
 									runToolFn(
-										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const artwork = project.resources.find(
-												({ uid }) => uid === artworkId,
-											);
-											if (artwork?.type !== "artwork")
-												return yield* Effect.fail(
-													new Error(
-														`Artwork ${artworkId} does not exist in the open project.`,
-													),
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												const artwork = project.resources.find(
+													({ uid }) => uid === artworkId,
 												);
-											const saved = yield* repository.saveResourceMetadataFx({
-												projectId: project.projectId,
-												resourceUid: artworkId,
-												title,
-												expectedRevision: revision,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
-											);
-											return [
-												"Renamed Artwork.",
-												`Artwork UID: ${artworkId}`,
-												`Title: ${JSON.stringify(title)}`,
-												`Revision: ${saved.revision}`,
-											].join("\n");
-										}),
+												if (artwork?.type !== "artwork")
+													return yield* Effect.fail(
+														new Error(
+															`Artwork ${artworkId} does not exist in the open project.`,
+														),
+													);
+												yield* repository.saveResourceMetadataFx({
+													projectId: project.projectId,
+													resourceUid: artworkId,
+													title,
+													expectedRevision: project.revision,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return [
+													"Renamed Artwork.",
+													`Artwork UID: ${artworkId}`,
+													`Title: ${JSON.stringify(title)}`,
+												].join("\n");
+											}),
+										),
 									),
 							);
 							server.registerTool(
@@ -1664,7 +1763,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										openWorldHint: true,
 									},
 									description:
-										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
+										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Success returns structuredContent.artworkId and structuredContent.token for preview or rename. Does not assign it to an Item.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkImportInputSchema),
 									_meta: {
@@ -1676,24 +1775,53 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										Effect.gen(function* () {
-											const project = yield* readProjectFx();
-											const imported = yield* importStudioRemoteArtworkFx({
-												input,
-												downloadBytesFx: (url) =>
-													downloadStudioArtworkFileFx(
-														url,
-														writeDownloadDiagnosticFx,
-													),
-												isProjectCurrentFn: () =>
-													readProjectContextFn() === project.projectId,
-												projectId: project.projectId,
-												repository,
-											});
-											yield* notifyProjectChangedFx(
-												notifyProjectChangedFn,
-												project.projectId,
+											const publication = yield* readProjectFx();
+											if (publication.token !== input.token)
+												return yield* Effect.fail(
+													new ProjectRepositoryError({
+														operation: "upsert-resource",
+														reason: "snapshot-conflict",
+														message:
+															"The open project no longer matches this token. Repeat the authoring read before importing.",
+													}),
+												);
+											const bytes = yield* downloadStudioArtworkFileFx(
+												input.file.download_url,
+												writeDownloadDiagnosticFx,
 											);
-											return `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Project revision: ${imported.project.revision}. Source file ID: ${input.file.file_id}.`;
+											return yield* writeProjectFx(input.token, (project) =>
+												Effect.gen(function* () {
+													const imported =
+														yield* importStudioRemoteArtworkFx({
+															input: {
+																file: input.file,
+																revision: project.revision,
+															},
+															downloadBytesFx: () =>
+																Effect.succeed(bytes),
+															isProjectCurrentFn: () =>
+																readProjectContextFn() ===
+																project.projectId,
+															projectId: project.projectId,
+															repository,
+														});
+													yield* notifyProjectChangedFx(
+														notifyProjectChangedFn,
+														project.projectId,
+													);
+													return {
+														content: [
+															{
+																type: "text" as const,
+																text: `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Source file ID: ${input.file.file_id}.`,
+															},
+														],
+														structuredContent: {
+															artworkId: imported.resource.uid,
+														},
+													};
+												}),
+											);
 										}),
 									),
 							);
@@ -1708,26 +1836,43 @@ export const createServerFx = Effect.fn("createServerFx")(
 											ArtworkPreviewInputSchema,
 										),
 								},
-								async ({ artworkId }) => {
+								async ({ artworkId, token }) => {
 									try {
-										const preview = await runPromiseFn(
-											Effect.gen(function* () {
-												const projectId = yield* readArtworkProjectIdFx();
-												return yield* readPreviewFx(projectId, artworkId);
-											}),
+										const admitArtworkFn = await runPromiseFn(
+											prepareArtworkForToolFx(
+												token,
+												(projectId) => readPreviewFx(projectId, artworkId),
+												artworkId,
+											),
 										);
+										const result = admitArtworkFn();
+										if (
+											isMatching(
+												{
+													kind: "stale",
+												},
+												result,
+											)
+										)
+											return result.result;
+										const preview = result.value;
 										const url =
 											requestOrigin === undefined
 												? undefined
 												: new URL(
 														`/api/artworks/${encodeURIComponent(artworkId)}/preview`,
 														requestOrigin,
-													).href;
+													);
+										if (token !== undefined)
+											url?.searchParams.set(
+												"pin",
+												readArtworkDownloadPinFn(token),
+											);
 										return {
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork ${artworkId} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+													text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url.href}`}`,
 												},
 												{
 													type: "image" as const,
@@ -1758,24 +1903,39 @@ export const createServerFx = Effect.fn("createServerFx")(
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 								},
-								async ({ artworks }) => {
+								async ({ artworks, token }) => {
 									try {
-										const atlas = await runPromiseFn(
-											Effect.gen(function* () {
-												const projectId = yield* readArtworkProjectIdFx();
-												return yield* readAtlasFx(projectId, artworks);
-											}),
+										const admitArtworkFn = await runPromiseFn(
+											prepareArtworkForToolFx(token, (projectId) =>
+												readAtlasFx(projectId, artworks),
+											),
 										);
+										const result = admitArtworkFn();
+										if (
+											isMatching(
+												{
+													kind: "stale",
+												},
+												result,
+											)
+										)
+											return result.result;
+										const atlas = result.value;
 										const url =
 											requestOrigin === undefined
 												? undefined
 												: new URL("/api/artworks/atlas", requestOrigin);
 										url?.searchParams.set("artworks", JSON.stringify(artworks));
+										if (token !== undefined)
+											url?.searchParams.set(
+												"pin",
+												readArtworkDownloadPinFn(token),
+											);
 										return {
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${artwork.artworkId}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
+													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
 												},
 												{
 													type: "image" as const,
@@ -1800,8 +1960,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 							yield* restoreFx(
 								registerNoteToolsFx({
 									notifyProjectChangedFn,
-									readProjectFx,
-									repository,
+									readNotesFx,
+									writeProjectFx,
+
 									runToolFn,
 									server,
 								}),
@@ -1810,6 +1971,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerItemSectionToolsFx({
 									server,
 									readProjectFx,
+									readNotesFx,
+									writeProjectFx,
 									repository,
 									runToolFn,
 									notifyProjectChangedFn,
@@ -1820,17 +1983,36 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and revision: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section/definition or item_line_json for one Line.",
+										"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration. An unknown UID fails and can suggest up to three exact item_read calls.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
-								async ({ itemUid, format }) =>
+								async ({ itemUid, format, token }) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												format === "json"
-													? readItemJsonFx(project, itemUid)
-													: readItemDetailTextFx(project, itemUid),
+											Effect.flatMap(
+												(
+													project,
+												): Effect.Effect<
+													string | CallToolResult,
+													Error
+												> => {
+													const stale = readStaleProjectReadResultFn(
+														token,
+														project.token,
+														{
+															name: "item_collection",
+															arguments: {
+																query: itemUid,
+															},
+														},
+													);
+													if (stale !== undefined)
+														return Effect.succeed(stale);
+													return format === "json"
+														? readItemJsonFx(project, itemUid)
+														: readItemDetailResultFx(project, itemUid);
+												},
 											),
 										),
 									),
@@ -1839,7 +2021,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"items_json",
 								{
 									description:
-										"Read selected complete Items from one revision: {revision,items,missingItemUids}. Deduplicates IDs in first-request order; use returned revision for writes.",
+										"Read selected complete Items from one publication: {token,items,missingItemUids}. Deduplicates IDs in first-request order; use the token for writes.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemsJsonInputSchema),
 									annotations: StudioToolAnnotations.readOnly,
@@ -1849,60 +2031,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 										readProjectFx().pipe(
 											Effect.map((project) =>
 												readItemsJsonFn(project, itemUids),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_lines",
-								{
-									description:
-										"Read compact authored Line identities/behavior in stored order with project revision. Values are authored, not evaluated runtime availability. Use item_lines_json for complete configs.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLinesInputSchema),
-									annotations: StudioToolAnnotations.readOnly,
-								},
-								async ({ itemUid }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												readItemLinesTextFx(project, itemUid),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_lines_json",
-								{
-									description:
-										"Read selected complete Lines from one revision: {revision,lines,issues}. Deduplicates Item/Line pairs in first-request order; issues distinguish missing Item/Line. Use returned revision for writes.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLinesJsonInputSchema),
-									annotations: StudioToolAnnotations.readOnly,
-								},
-								async ({ lines }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.map((project) =>
-												readItemLinesJsonFn(project, lines),
-											),
-										),
-									),
-							);
-							server.registerTool(
-								"item_line_json",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read one complete saved Line and project revision before replacement. Preserve unchanged authoring values and omit immutable uid from the replacement config.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ItemLineJsonInputSchema),
-								},
-								async ({ itemUid, lineUid }) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												readItemLineJsonFx(project, itemUid, lineUid),
 											),
 										),
 									),

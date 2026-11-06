@@ -8,9 +8,11 @@ import { configFn, itemFn } from "./compileGraphFactsFn.test/fixtures";
 // Repeated calendar references must preserve exact Rule and owner identity without inventing executable operations.
 it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exact source", () => {
 	const ruleSet = {
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "calendar",
 		title: "Calendar",
-		rules: [
+		children: [
 			{
 				type: "time-fact",
 				atmosphereUid: "atmosphere:default",
@@ -31,9 +33,7 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 				{
 					uid: "condition:check",
 					title: "Check",
-					ruleSets: [
-						ruleSet,
-					],
+					root: ruleSet,
 				},
 			],
 		}),
@@ -47,9 +47,7 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 					{
 						uid: "condition:check",
 						title: "Check",
-						ruleSets: [
-							ruleSet,
-						],
+						root: ruleSet,
 					},
 				],
 			}),
@@ -62,9 +60,7 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 						{
 							uid: "condition:check",
 							title: "Check",
-							ruleSets: [
-								ruleSet,
-							],
+							root: ruleSet,
 						},
 					],
 				},
@@ -94,7 +90,7 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 			],
 		],
 	] as const) {
-		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+		for (const [ruleIndex, rule] of ruleSet.children.entries()) {
 			expect(references).toContainEqual(
 				expect.objectContaining({
 					from: readGraphLogicIdFn({
@@ -108,9 +104,8 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 						...prefix,
 						"conditions",
 						0,
-						"ruleSets",
-						0,
-						"rules",
+						"root",
+						"children",
 						ruleIndex,
 						"atmosphereUid",
 					],

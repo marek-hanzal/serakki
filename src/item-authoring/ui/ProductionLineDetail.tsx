@@ -6,11 +6,6 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { FactList } from "~/ui/ui/FactList";
-import { Fact } from "~/ui/ui/Fact";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
@@ -22,13 +17,14 @@ export const ProductionLineDetail = ({
 	item,
 	line,
 	executionUid,
+	target,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
 	readonly executionUid?: string;
+	readonly target: LineEditLink.Target;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const subjects = readItemLineSubjectsFn({
 		item,
 		lineUid: line.uid,
@@ -51,7 +47,7 @@ export const ProductionLineDetail = ({
 								dataUi="StudioProductionLineDetailEditLink"
 								itemUid={item.uid}
 								lineUid={line.uid}
-								sectionId="lines"
+								{...target}
 							>
 								{line.title}
 								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
@@ -106,42 +102,6 @@ export const ProductionLineDetail = ({
 					outcome={line.outcome}
 				/>
 			</div>
-			<section data-ui="StudioLineConditionsDetail">
-				<FactList>
-					{LineConditionFields.map((field) => {
-						const conditionUid = line[field];
-						const condition = item.conditions.find(({ uid }) => uid === conditionUid);
-						return (
-							<Fact
-								key={field}
-								label={field[0].toUpperCase() + field.slice(1)}
-								value={
-									condition === undefined ? (
-										"Condition not found."
-									) : (
-										<ButtonLink
-											data-action={`open condition ${conditionUid}`}
-											from={studioEntry}
-											to="./items/$itemUid/detail/$sectionId"
-											params={{
-												projectId: project.projectId,
-												itemUid: item.uid,
-												sectionId: "conditions",
-											}}
-											search={{
-												conditionUid,
-											}}
-											className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
-										>
-											{condition.title}
-										</ButtonLink>
-									)
-								}
-							/>
-						);
-					})}
-				</FactList>
-			</section>
 		</StudioRootCard>
 	);
 };

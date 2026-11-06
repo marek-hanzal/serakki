@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -11,7 +8,6 @@ import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const line = LineSchema.parse({
-	...constantLineConditions,
 	uid: "line",
 	title: "Work",
 	input: [],
@@ -19,7 +15,7 @@ export const line = LineSchema.parse({
 export const definition = ItemSchema.parse({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
+	...timeConditions,
 	uid: "owner",
 	progress: "default",
 	title: "Owner",
@@ -27,20 +23,18 @@ export const definition = ItemSchema.parse({
 		scale: 1,
 		materialUid: "art",
 	},
-	lines: [
-		line,
-	],
+
 	production: {
 		maxQueueSize: 3,
+		defaultLineUid: "line",
 		lines: [
 			{
+				...line,
 				uid: "line",
-				lineUid: "line",
-				runtimeMs: 0,
-				default: true,
+				runtimeMs: {
+					base: 0,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -124,33 +118,26 @@ export const identityRuntimeFn = () => {
 	};
 	const first = itemFn("owner", board, {
 		...definition,
-		lines: [
-			firstLine,
-			{
-				...line,
-				title: "Second configured line",
-			},
-		],
+
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "line",
 			lines: [
 				{
+					...firstLine,
 					uid: "line",
-					lineUid: "line",
-					runtimeMs: 0,
-					default: true,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 				{
+					...firstLine,
 					uid: "line",
-					lineUid: "line",
-					runtimeMs: 0,
-					default: true,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

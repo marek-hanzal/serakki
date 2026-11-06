@@ -1,6 +1,6 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -38,40 +38,70 @@ const sourceExistsWhen = {
 const definitions = {
 	uid: "source",
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
+		...[
+			{
+				uid: "condition:source-without-permit",
+				excluded: missingPermitWhen,
+			},
+			{
+				uid: "condition:source-without-source",
+				excluded: sourceExistsWhen,
+			},
+		].map(({ uid, excluded }) => ({
+			uid,
+			title: uid,
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: `group:${uid}`,
+				title: uid,
+				not: false,
+				children: [
+					{
+						...sourceExistsWhen,
+						not: false,
+					},
+					{
+						...excluded,
+						not: true,
+					},
+				],
+			},
+		})),
 		{
 			uid: "condition:permit",
 			title: "Permit nearby",
-			ruleSets: [
-				{
-					uid: "ruleset:permit",
-					title: "Permit nearby",
-					rules: [
-						{
-							...missingPermitWhen,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:permit",
+				title: "Permit nearby",
+				children: [
+					{
+						...missingPermitWhen,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:source",
 			title: "Source present",
-			ruleSets: [
-				{
-					uid: "ruleset:source",
-					title: "Source present",
-					rules: [
-						{
-							...sourceExistsWhen,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:source",
+				title: "Source present",
+				children: [
+					{
+						...sourceExistsWhen,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
@@ -98,7 +128,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:outcome-test",
 		title: "Drop test",
-		board: {
+		defaultSpaceSize: {
 			width: 10,
 			height: 10,
 		},
@@ -114,7 +144,7 @@ const config = GameConfigSchema.parse({
 		permit: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "permit",
 			title: "Permit",
 			progress: "default",
@@ -122,12 +152,11 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 		source: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -136,7 +165,6 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
-			lines: [],
 		},
 	},
 	spaces: [
@@ -169,7 +197,7 @@ const createOriginFx = () => {
 };
 
 describe("resolveItemOutcomeFx", () => {
-	it("composes every enable gate with every disable veto", () => {
+	it("resolves positive and negated facts inside one availability Condition", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
@@ -184,8 +212,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						enable: "condition:source",
-						disable: "condition:permit",
+						available: "condition:source-without-permit",
 					},
 					origin: {
 						scope: "board",
@@ -206,8 +233,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						enable: "condition:source",
-						disable: "condition:source",
+						available: "condition:source-without-source",
 					},
 					origin: {
 						scope: "board",
@@ -255,8 +281,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						enable: "condition:permit",
-						disable: "condition:never",
+						available: "condition:permit",
 					},
 					origin: {
 						scope: "board",
@@ -277,7 +302,6 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						...constantOutcomeConditions,
 					},
 					origin: {
 						scope: "board",

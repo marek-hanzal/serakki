@@ -8,13 +8,21 @@ import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLighting
 it("retimes independent ground and Item light across custom dawn and midnight", () => {
 	const reference = {
 		...DefaultAtmosphereLighting,
+		dawn: {
+			...DefaultAtmosphereLighting.dawn,
+			fog: {
+				ambientColor: "#D9E4EC",
+				density: 0.65,
+				height: 0.7,
+			},
+		},
 		day: {
 			boardOcclusionColor: "#AA7733",
 			maxBrightness: 0.9,
 			bloom: 0,
 			saturation: 1,
 			body: {
-				angle: 270,
+				angle: 225,
 				strength: 0.28,
 			},
 			board: {
@@ -32,7 +40,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			bloom: 0,
 			saturation: 0.5,
 			body: {
-				angle: 270,
+				angle: 225,
 				strength: 0.18,
 			},
 			board: {
@@ -88,6 +96,31 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 		readAtmosphereLightingFn(reference, 1125),
 	);
 	expect(readAtmosphereLightingFn(lighting, 15)).toEqual(readAtmosphereLightingFn(reference, 75));
+	const mist = readAtmosphereLightingFn(lighting, 570);
+	expect(day.bodies[0]?.angle).toBe(225);
+	expect(mist.bodies.map((body) => body.angle)).toEqual([
+		180,
+		270,
+	]);
+	const evening = readAtmosphereLightingFn(lighting, 1230);
+	expect(evening.bodies.map((body) => body.angle)).toEqual([
+		270,
+		180,
+	]);
+	expect(evening.bodies[0]?.strength).toBeCloseTo(0.14);
+	expect(evening.bodies[1]?.strength).toBeCloseTo(0.09);
+	expect(mist.fog).toEqual({
+		ambientColor: 0xd9e4ec,
+		density: 0.65,
+		height: 0.7,
+	});
+	const fading = blendAtmosphereLightingFn(mist, day, 0.5);
+	expect(fading.fog).toEqual({
+		ambientColor: 0xd9e4ec,
+		density: 0.325,
+		height: 0.7,
+	});
+	expect(blendAtmosphereLightingFn(mist, day, 1).fog).toBeUndefined();
 	expect(
 		AtmosphereLightingSchema.safeParse({
 			...authored,

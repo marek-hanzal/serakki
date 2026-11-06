@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -20,7 +16,7 @@ const stableJobId = "job:completion-random-test";
 export const createRandomCompletionConfig = () => {
 	const base = createJobTestConfig(1);
 	const forge = base.items.forge;
-	const line = forge.lines[0];
+	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
@@ -32,7 +28,7 @@ export const createRandomCompletionConfig = () => {
 		})),
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 2,
 			},
@@ -40,83 +36,85 @@ export const createRandomCompletionConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Fills completion capacity.",
 			},
 			outputA: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "outputA",
 				title: "Output A",
 				description: "First deterministic completion alternative.",
 			},
 			outputB: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.tool,
 				uid: "outputB",
 				title: "Output B",
 				description: "Second deterministic completion alternative.",
 			},
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...forge,
-				lines: [
-					{
-						...constantLineConditions,
+				production: {
+					...forge.production!,
+					lines: forge.production!.lines.map((production) => ({
+						...production,
 						...line,
 						input: [],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "outputA",
-												placement: "random",
-												quantity: {
-													min: 1,
-													max: 3,
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputA",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
+													},
 												},
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item" as const,
-												itemUid: "outputB",
-												placement: "random",
-												quantity: {
-													min: 1,
-													max: 3,
+											],
+										},
+									],
+								},
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item" as const,
+													itemUid: "outputB",
+													placement: "random",
+													quantity: {
+														min: 1,
+														max: 3,
+													},
 												},
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
-				production: forge.production,
+											],
+										},
+									],
+								},
+							],
+						},
+						uid: production.uid,
+					})),
+				},
 			},
 		},
 	});

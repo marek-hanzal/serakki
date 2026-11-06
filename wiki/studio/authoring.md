@@ -6,7 +6,7 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 
 1. Open **Items**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → Artwork**.
-3. Use **Logic** for requirements, values, and reusable Lines.
+3. Use **Logic** for requirements and values.
 4. Use **Behavior** for Apply / Receive rules, Production, timers, and Reactions.
 5. **Save** before testing.
 
@@ -34,7 +34,11 @@ The Space Board’s tools share one layout:
 | **Erase Items** | Clear starting placements. |
 | **Disable cells / Enable cells** | Draw the playable outline and holes. |
 
-Disabling a cell keeps its Item visible as a dim guide. Move or erase that placement before Save. Shrinking dimensions does not silently discard misplaced starting Items.
+Disabling a cell keeps its Item visible as a dim guide until Save, which removes placements on disabled cells. Enable the cell again before saving to keep its Item. Shrinking dimensions does not silently discard misplaced starting Items.
+
+The grid fits the available width and height; its tools scroll separately. If the grid moves or changes size while you paint or move an Item, start a new drag to continue. Cells you already painted stay as they are.
+
+In **General**, a preview shows your Space at noon with its chosen Atmosphere and starting Items. While editing, it follows your draft without running the game. Items use their base appearance; guides on disabled cells stay in the Board editor.
 
 > **A picture is not a rule.** A pipe drawn with an inlet on its left still needs a Pattern that checks the Left cell. Rotating the artwork does not rotate that Pattern.
 

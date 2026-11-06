@@ -6,10 +6,9 @@ Create **Rabbit** and **Beacon** Items, a roomy **Meadow** Space, and a visibly 
 
 ## Spawn up to three rabbits
 
-1. Open **Conditions**. Create **Room for rabbits**, add and name a rule group, then add **Item count range**: **Item → Rabbit**, **Search area → Any**, **Minimum count → 0**, **Maximum count → 2**.
-2. In **Lines**, add **Spawn rabbit**. Set **Enable → Room for rabbits**, **Disable → Never**, and leave Inputs empty.
-3. Add **Outcomes → outcome set → Guaranteed → Drop - Random**. Set **Place → Item**, choose **Rabbit**, set **Minimum / Maximum → 1**, and keep **Destination → Placement anchor**.
-4. Open **Interval**, click **Enable**, set **Duration (seconds) → 5**, and add Line **Spawn rabbit**, Weight **1**. Save.
+1. Open **Interval**, click **Enable**, and set **Duration (mm:ss) → 5**. Choose **View lines → Create Line** and name it **Spawn rabbit**.
+2. On that Line, choose **Available → Set up rules → Item count range**. Select **Rabbit**, **Search area → Any**, and **Maximum count → 2**.
+3. Add **Outcomes → Direct outcomes → Drop - Random**. Set **Place → Item**, choose **Rabbit**, set **Minimum / Maximum → 1**, and keep **Destination → Placement anchor**. Save.
 
 **Try it:** open Studio’s Board on Meadow with **Default** timing. One rabbit appears every five seconds until there are three. If the population drops below three, later pulses replenish it.
 
@@ -17,10 +16,9 @@ Create **Rabbit** and **Beacon** Items, a roomy **Meadow** Space, and a visibly 
 
 ## Let a beacon bring a storm
 
-1. In Meadow’s **Conditions**, create **Beacon present**, add and name a rule group, then add **Item exists → Beacon**, **Search area → Any**.
-2. In **Lines**, add **Bring storm**, leaving Inputs empty and the default Always / Never gates. Add a Guaranteed **Atmosphere** Outcome and select **Storm**.
-3. In **Reactions**, add **Beacon brings storm**, select Condition **Beacon present**, and add Line **Bring storm**, Weight **1**. Save.
-4. In the Space’s **Board** editor, paint a Beacon and Save. Open the live Board: Meadow blends into Storm over one game minute.
+1. In Meadow’s **Reactions**, choose **Create reaction** and name it **Beacon brings storm**. Open **Condition → Set up rules → Item exists**, then select **Beacon** and **Search area → Any**.
+2. Choose **View lines → Create Line**, name it **Bring storm**, and add **Direct outcomes → Atmosphere**. Select **Storm** and save.
+3. In the Space’s **Board** editor, paint a Beacon and Save. Open the live Board: Meadow blends into Storm over one game minute.
 
 Removing the Beacon does not undo the change. To restore the original atmosphere, add an opposite Condition using **Must not be met** and a second Reaction selecting that Atmosphere.
 

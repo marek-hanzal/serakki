@@ -3,16 +3,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -41,7 +38,7 @@ const openProjectFn = async () => {
 	config.spaces = [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [
 				{
@@ -100,56 +97,53 @@ it("rejects invalid Space creation before publication", async () => {
 			x: 0,
 			y: 0,
 		},
-		conditions: constantConditions.conditions,
-		lines: [
-			{
-				...constantLineConditions,
-				uid: "mcp-space-line",
-				title: "Rain",
-				input: [
-					{
-						type: "materials",
-						mode: "consume",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "water",
+		conditions: timeConditions.conditions,
+
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					uid: "mcp-space-line:interval",
+					title: "Rain",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+								distance: "any",
 							},
-							distance: "any",
+							quantity: 1,
 						},
-						quantity: 1,
-					},
-				],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						weight: 1,
-						roll: [
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
 							{
-								type: "guaranteed",
-								outcome: [
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										...constantOutcomeConditions,
-										type: "item",
-										subject: "item",
-										itemUid: "water",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "item",
+												itemUid: "water",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
 									},
 								],
 							},
 						],
 					},
-				],
-			},
-		],
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					lineUid: "mcp-space-line",
 					weight: 1,
 				},
 			],
@@ -158,7 +152,47 @@ it("rejects invalid Space creation before publication", async () => {
 			durationMs: 500,
 			lines: [
 				{
-					lineUid: "mcp-space-line",
+					uid: "mcp-space-line:lifetime:2",
+					title: "Rain",
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+								distance: "any",
+							},
+							quantity: 1,
+						},
+					],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "item",
+												itemUid: "water",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 2,
 				},
 			],
@@ -167,10 +201,50 @@ it("rejects invalid Space creation before publication", async () => {
 			{
 				uid: "rain",
 				title: "Rain",
-				conditionUid: "condition:always",
+				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: "mcp-space-line",
+						uid: "mcp-space-line",
+						title: "Rain",
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "any",
+								},
+								quantity: 1,
+							},
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "water",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 3,
 					},
 				],
@@ -210,7 +284,7 @@ it("rejects invalid Space creation before publication", async () => {
 				board: [
 					{
 						...water,
-						x: (await readFn()).config.meta.board.width,
+						x: (await readFn()).config.meta.defaultSpaceSize.width,
 					},
 				],
 			},
@@ -243,27 +317,28 @@ it("rejects invalid Space creation before publication", async () => {
 				...behavior,
 				lines: [
 					{
-						...constantLineConditions,
 						uid: "invalid-self",
 						title: "Invalid",
 						input: [],
-						outcome: [
-							{
-								...constantOutcomeConditions,
-								weight: 1,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												...constantOutcomeConditions,
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},
@@ -271,12 +346,15 @@ it("rejects invalid Space creation before publication", async () => {
 		{
 			fields: {
 				...behavior,
-				lines: [],
+
 				interval: {
 					intervalMs: 100,
 					lines: [
 						{
-							lineUid: "missing-line",
+							uid: "timer",
+							title: "Timer",
+							input: [],
+							available: "missing-condition",
 							weight: 1,
 						},
 					],
@@ -290,7 +368,7 @@ it("rejects invalid Space creation before publication", async () => {
 	for (const [index, scenario] of cases.entries()) {
 		const before = await readFn();
 		const input = {
-			revision: before.revision,
+			token: await readMcpProjectTokenFn(client),
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			title: `Created ${index}`,
@@ -308,8 +386,8 @@ it("rejects invalid Space creation before publication", async () => {
 			expect(
 				after.config.spaces!.find((template) => template.title === input.title),
 			).toMatchObject({
-				width: scenario.fields.width ?? before.config.meta.board.width,
-				height: scenario.fields.height ?? before.config.meta.board.height,
+				width: scenario.fields.width ?? before.config.meta.defaultSpaceSize.width,
+				height: scenario.fields.height ?? before.config.meta.defaultSpaceSize.height,
 				board: scenario.fields.board ?? [],
 				mask: scenario.fields.mask ?? [],
 			});
@@ -363,7 +441,7 @@ it("validates omitted dimensions and retained cells in the complete Space edit c
 	for (const scenario of cases) {
 		const before = await readFn();
 		const input = {
-			revision: before.revision,
+			token: await readMcpProjectTokenFn(client),
 			spaceUid: "initial",
 			patch: scenario.patch,
 		};

@@ -1,8 +1,5 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -17,11 +14,9 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 export const move = {
 	type: "move",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 	const branch = LineSchema.parse({
-		...constantLineConditions,
 		uid: "cascade-dragged",
 		title: "Dragged cascade",
 		input: renewTarget
@@ -52,7 +47,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 								max: 1,
 							},
 							placement: "drop",
-							...constantOutcomeConditions,
 						} satisfies OutcomeSchema.Type,
 					]
 				: []),
@@ -68,7 +62,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 					type: "space",
 					spaceUid: "room-7",
 				},
-				...constantOutcomeConditions,
 			},
 		]),
 	});
@@ -86,46 +79,37 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			},
 			dragged: [
 				{
-					lineUid: branch.uid,
+					...branch,
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			branch,
-		],
 	});
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
 			source: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
-					LineSchema.parse({
-						...constantLineConditions,
-						uid: "wander",
-						title: "Wander",
-						input: [],
-						outcome: tableFn([
-							move,
-							move,
-						]),
-					}),
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...LineSchema.parse({
+								uid: "wander",
+								title: "Wander",
+								input: [],
+								outcome: tableFn([
+									move,
+									move,
+								]),
+							}),
 							uid: "wander",
-							lineUid: "wander",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -171,7 +155,7 @@ export const applyFx = (
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "moving",
-					...constantConditions,
+					...timeConditions,
 				},
 				ownerItemId: "moving",
 				origin: {

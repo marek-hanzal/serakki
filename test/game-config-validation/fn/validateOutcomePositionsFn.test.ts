@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -6,7 +5,7 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import {
 	createLine,
 	createRootSource,
@@ -14,36 +13,26 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
-	const outcome = OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "producer",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							destination: {
-								type: "space",
-								spaceUid: "target",
-							},
-							position: {
-								x: 2,
-								y: 1,
-							},
-							...constantOutcomeConditions,
-						},
-					],
+	const outcome = OutcomePlanSchema.parse({
+		type: "sequence",
+		outcome: [
+			{
+				subject: "item",
+				type: "item",
+				itemUid: "producer",
+				quantity: {
+					min: 1,
+					max: 1,
 				},
-			],
-		},
-	]);
+				target: {
+					type: "position",
+					spaceUid: "target",
+					x: 2,
+					y: 1,
+				},
+			},
+		],
+	});
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
 		interactions: [
@@ -56,28 +45,39 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				},
 				dragged: [
 					{
-						lineUid: "line:test",
+						...createLine({
+							uid: "line:test:interaction",
+							outcome,
+						}),
 						weight: 1,
 					},
 				],
 			},
 		],
-		lines: [
-			createLine({
-				outcome,
-			}),
-		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				createLine({
+					outcome,
+				}),
+			].map((line) => ({
+				...line,
+				weight: 1,
+			})),
+		},
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "line:test:production",
+						outcome,
+					}),
 					uid: "line:test",
-					lineUid: "line:test",
-					runtimeMs: 0,
-					default: false,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -91,7 +91,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				spaces: [
 					{
 						conditions: [],
-						lines: [],
+
 						atmosphereUid: "atmosphere:default",
 						mask: [],
 						uid: "target",
@@ -119,42 +119,44 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			path,
 			source,
 		})),
-	).toEqual([
-		{
-			path: [
-				"items",
-				"producer",
+	).toEqual(
+		[
+			[
+				"production",
 				"lines",
 				0,
-				"outcome",
+			],
+			[
+				"interactions",
 				0,
-				"roll",
+				"dragged",
 				0,
-				"outcome",
+			],
+			[
+				"interval",
+				"lines",
 				0,
-				"position",
+			],
+		].flatMap((prefix) =>
+			[
 				"x",
-			],
-			source: "/game/project.json",
-		},
-		{
-			path: [
-				"items",
-				"producer",
-				"lines",
-				0,
-				"outcome",
-				0,
-				"roll",
-				0,
-				"outcome",
-				0,
-				"position",
 				"y",
-			],
-			source: "/game/project.json",
-		},
-	]);
+			].map((axis) => ({
+				path: [
+					"items",
+					"producer",
+					...prefix,
+					"outcome",
+					"outcome",
+					0,
+					"target",
+					axis,
+				],
+				source: "/game/project.json",
+			})),
+		),
+	);
+
 	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
 	if (compilation.config === undefined)
 		throw new Error("Expected structurally admitted configuration.");
@@ -172,51 +174,58 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 it("rejects a missing named destination instead of applying the project dimension preset", async () => {
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
-		lines: [
-			createLine({
-				outcome: OutcomeTableSchema.parse([
-					{
-						...constantOutcomeConditions,
-						roll: [
+		interval: {
+			intervalMs: 100,
+			lines: [
+				createLine({
+					outcome: OutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: [
 							{
-								type: "guaranteed",
-								outcome: [
+								type: "roll",
+								roll: [
 									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "producer",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										destination: {
-											type: "space",
-											spaceUid: "target",
-										},
-										position: {
-											x: 2,
-											y: 2,
-										},
-										...constantOutcomeConditions,
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "producer",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												target: {
+													type: "position",
+													spaceUid: "target",
+													x: 2,
+													y: 2,
+												},
+											},
+										],
 									},
 								],
 							},
 						],
-					},
-				]),
-			}),
-		],
+					}),
+				}),
+			].map((line) => ({
+				...line,
+				weight: 1,
+			})),
+		},
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "line:test:production",
+					}),
 					uid: "line:test",
-					lineUid: "line:test",
-					runtimeMs: 0,
-					default: false,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},

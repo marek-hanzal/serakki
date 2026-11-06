@@ -21,7 +21,11 @@ export const assertProjectNoteLinksFx = (
 				message: `Linked item UIDs do not exist in the open project: ${missingItemUids.join(", ")}.`,
 			}),
 		);
-	const existingResourceUids = new Set(project.resources.map((resource) => resource.uid));
+	const existingResourceUids = new Set(
+		project.resources
+			.filter((resource) => resource.type !== "material")
+			.map((resource) => resource.uid),
+	);
 	const missingResourceUids = resourceUids.filter((id) => !existingResourceUids.has(id));
 	return missingResourceUids.length === 0
 		? Effect.void

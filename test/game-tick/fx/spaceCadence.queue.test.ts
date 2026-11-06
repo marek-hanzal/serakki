@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -6,10 +7,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import {
 	configFn,
 	dropFn,
@@ -23,37 +21,34 @@ import { useGameFx } from "~test/support/useGameFx";
 it("leaves a request queued when a preceding placement interaction moves its owner into a sleeping room", () => {
 	const base = configFn({
 		...replaceRule,
-		lines: replaceRule.lines.map((line) =>
-			line.uid !== replaceRule.rule.receiver?.[0].lineUid
-				? line
-				: {
-						...line,
-						outcome: tableFn([
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "room-2",
-								},
-								...constantOutcomeConditions,
-							},
-						]),
+		rule: {
+			...replaceRule.rule,
+			receiver: replaceRule.rule.receiver.map((candidate) => ({
+				...candidate,
+				outcome: tableFn([
+					{
+						type: "item",
+						subject: "self",
+						placement: "drop",
+						destination: {
+							type: "space",
+							spaceUid: "room-2",
+						},
 					},
-		),
+				]),
+			})),
+		},
 	});
-	const productionFn = (uid: string, runtimeMs: number) => ({
+	const productionFn = (line: LineSchema.Type, runtimeMs: number) => ({
 		maxQueueSize: 1,
 		lines: [
 			{
-				uid,
-				lineUid: uid,
-				runtimeMs,
-				default: false,
+				...line,
+				uid: line.uid,
+				runtimeMs: {
+					base: runtimeMs,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	});
@@ -63,31 +58,29 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			...base.items,
 			source: {
 				...base.items.source,
-				lines: [
-					...base.items.source.lines,
+				production: productionFn(
 					{
 						uid: "send",
 						title: "Send",
-						...constantLineConditions,
 						input: [],
 						outcome: tableFn([
 							dropFn(),
 						]),
 					},
-				],
-				production: productionFn("send", 0),
+					0,
+				),
 			},
 			target: {
 				...base.items.target,
-				lines: [
+
+				production: productionFn(
 					{
 						uid: "work",
 						title: "Work",
-						...constantLineConditions,
 						input: [],
 					},
-				],
-				production: productionFn("work", 100),
+					100,
+				),
 			},
 		},
 	});

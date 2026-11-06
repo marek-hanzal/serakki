@@ -1,5 +1,5 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -76,8 +76,9 @@ const factsFn = (count: number) =>
 			configFn({
 				A: itemFn("A", {
 					title: "Puppy",
-					lines: [
-						...[
+					production: {
+						maxQueueSize: 1,
+						lines: [
 							lineFn("line", {
 								description: "large authored prose ".repeat(count),
 								input: [
@@ -88,82 +89,25 @@ const factsFn = (count: number) =>
 										quantity: 2,
 									},
 								],
-								outcome: [
-									{
-										...outputFn("D")[0],
-										enable: "unselected-guard",
-									},
-								],
-							}),
-						],
-						{
-							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
-							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: OutcomeTableSchema.parse(
-								[
-									{
-										...constantOutcomeConditions,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: Array.from(
-													{
-														length: count,
-													},
-													() => outputFn("D")[0].roll[0].outcome[0],
-												),
-											},
-										],
-									},
-								].map((set) => ({
-									...set,
-									roll: [
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "C",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-										...set.roll,
-									],
-								})),
-							),
-						},
-						{
-							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
+											...outputFn("D").sets[0],
+											available: "unselected-guard",
 										},
 									],
 								},
-							],
-						},
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 					interactions: [
 						{
 							uid: "interaction:412b3e33699ab0e2d1dcaba2",
@@ -174,13 +118,74 @@ const factsFn = (count: number) =>
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
+									uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
+									uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													roll: [
+														{
+															chance: 1,
+															outcome: Array.from(
+																{
+																	length: count,
+																},
+																() =>
+																	outputFn("D").sets[0].roll[0]
+																		.outcome[0],
+															),
+														},
+													],
+												},
+											],
+										}.sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: "C",
+														},
+													],
+												},
+												...set.roll,
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -211,67 +216,6 @@ describe("compact graph discovery", () => {
 			prepareGameConfigFn(
 				configFn({
 					A: itemFn("A", {
-						lines: [
-							{
-								uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
-								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "missing",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-							{
-								uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-9",
-														},
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						],
 						title: "Portal",
 						interactions: [
 							{
@@ -282,14 +226,62 @@ describe("compact graph discovery", () => {
 								},
 								dragged: [
 									{
-										lineUid:
-											"interaction-line:4b195fca8c3d96a94d01b49f:dragged",
+										uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
+										title: "dragged Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "item",
+																	subject: "self",
+																	placement: "drop",
+																	destination: {
+																		type: "space",
+																		spaceUid: "room-9",
+																	},
+																},
+															],
+														},
+													],
+												},
+											],
+										},
 										weight: 1,
 									},
 								],
 								receiver: [
 									{
-										lineUid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
+										uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
+										title: "target Apply/Receive",
+										input: [],
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "replace",
+																	itemUid: "missing",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
 										weight: 1,
 									},
 								],
@@ -343,6 +335,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 		facts,
 	);
 	expect(compact.edges[0].metadata).toEqual({
+		outcomeForm: "roll-set",
 		quantityMin: 2,
 		quantityMax: 4,
 		alternative: true,
@@ -467,11 +460,11 @@ it("does not leak enclosing outcome quantities into guard references", () => {
 		(edge) =>
 			edge.kind === "outcome-condition" &&
 			edge.annotations.outcomeIndex === 0 &&
-			edge.annotations.outcomeConditionField === "enable",
+			edge.annotations.outcomeConditionField === "available",
 	)!;
 	expect(outcomeGuard).toBeDefined();
 	const guard = result.edges.find((edge) => edge.id === outcomeGuard.id)!;
-	expect(guard.metadata.outcomeConditionField).toBe("enable");
+	expect(guard.metadata.outcomeConditionField).toBe("available");
 	expect(guard.metadata).not.toHaveProperty("distance");
 	expect(guard.metadata).not.toHaveProperty("boardLocal");
 	expect(guard.metadata).not.toHaveProperty("quantityMin");

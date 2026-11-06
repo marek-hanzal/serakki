@@ -34,7 +34,7 @@ const readCursorSlotFn = (
 
 const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
 	match(detail)
-		.with("move", "ignored", () => "drag" as const)
+		.with("drag", "move", "ignored", () => "drag" as const)
 		.with("interaction", () => "drag-apply-receive" as const)
 		.with("swap", () => "drag-swap" as const)
 		.with("reject", () => "blocked" as const)
@@ -141,6 +141,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			// Only the backdrop itself closes; its descendants retain their own interaction.
 			if (target.getAttribute("data-ui-cursor") === "back") return "back";
 			if (target.closest('[data-ui-cursor-scope="wait"]')) return "wait";
+			// biome-ignore lint/plugin/review-if-heavy-block: Cursor admission has ordered overrides. The pending drop wait applies to the exact canvas before generic control discovery.
 			if (target instanceof HTMLCanvasElement && pendingDropCanvas === target) return "wait";
 			const control = target.closest("button, a[href], [data-ui-cursor]");
 			if (control === null || !host.contains(control))
@@ -177,7 +178,9 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			anchor.style.transform = `translate3d(${x}, ${y}, 0)`;
 			root.style.setProperty("--ak-board-cursor-x", x);
 			root.style.setProperty("--ak-board-cursor-y", y);
-			anchor.hidden = selected.image.naturalWidth === 0;
+			anchor.hidden =
+				selected.image.naturalWidth === 0 ||
+				host.querySelector('[data-ui-board-transition="true"]') !== null;
 			root.style.setProperty("--ak-board-cursor-visible", anchor.hidden ? "0" : "1");
 			root.setAttribute("data-game-cursor", "");
 		};
@@ -193,6 +196,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			if (closed) return;
 			const bounds = host.getBoundingClientRect();
 			if (
+				// biome-ignore lint/plugin/review-long-condition: The custom cursor follows only a mouse inside the host’s half-open client rectangle.
 				event.pointerType !== "mouse" ||
 				event.clientX < bounds.left ||
 				event.clientX >= bounds.right ||
@@ -274,6 +278,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				"data-ui-disabled",
 				"data-ui-cursor",
 				"data-ui-cursor-scope",
+				"data-ui-board-transition",
 				"inert",
 				"href",
 				"hidden",

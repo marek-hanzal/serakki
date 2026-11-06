@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { CounterBoundsSchema } from "./CounterBoundsSchema";
-import { CounterTargetSchema } from "./CounterTargetSchema";
+import { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
 export const CounterRuleSchema = CounterBoundsSchema.safeExtend({
 	type: z.literal("counter"),
-	target: CounterTargetSchema,
+	target: ExactItemTargetSchema,
 	counterUid: IdSchema,
 	minInclusive: z.boolean().default(true),
 	maxInclusive: z.boolean().default(true),

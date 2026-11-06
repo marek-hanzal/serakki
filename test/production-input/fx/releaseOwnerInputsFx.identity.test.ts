@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -12,6 +9,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -69,7 +67,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:release-owner-inputs",
 		title: "Release owner inputs",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -83,92 +81,75 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		outer: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "outer",
 			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:outer",
-					title: "Outer",
-					description: "Outer",
-					input: [
-						materialInput("worker"),
-						materialInput("worker"),
-						{
-							...materialInput("material"),
-							quantity: 3,
-						},
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:outer",
-						lineUid: "line:outer",
-						runtimeMs: 1_000,
-						default: false,
+						title: "Outer",
+						description: "Outer",
+						input: [
+							materialInput("worker"),
+							materialInput("worker"),
+							{
+								...materialInput("material"),
+								quantity: 3,
+							},
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		worker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "worker",
 			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:worker",
-					title: "Worker",
-					description: "Worker",
-					input: [
-						materialInput("payload"),
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker",
-						lineUid: "line:worker",
-						runtimeMs: 1_000,
-						default: false,
+						title: "Worker",
+						description: "Worker",
+						input: [
+							materialInput("payload"),
+						],
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		payload: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "payload",
 			}),
-			lines: [],
 		},
 		material: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "material",
 			}),
-			lines: [],
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...baseItem({
 				id: "blocker",
 			}),
-			lines: [],
 		},
 	},
 	spaces: [
@@ -233,6 +214,8 @@ const inputItem = ({
 const runRemoveFx = (state: StateSchema.Type) =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
+		const index = yield* RuntimeItemIndexFx;
+		index.readPopulationFn(before.items);
 		const owner = before.items.find((item) => item.id === boardOwner.id);
 		if (owner === undefined) {
 			return yield* Effect.die(new Error("Expected outer owner."));

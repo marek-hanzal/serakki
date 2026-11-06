@@ -1,5 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	configFn,
 	expiryLineFn,
@@ -12,24 +12,24 @@ import { projectFn } from "../createProjectGraphFx.test/fixtures";
 
 const referenceCatalog = {
 	conditions: [
-		...constantConditions.conditions,
+		...timeConditions.conditions,
 		{
 			uid: "reference-guard",
 			title: "Reference guard",
-			ruleSets: [
-				{
-					uid: "reference-guard",
-					title: "Reference guard",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							query: queryFn("reference"),
-						},
-					],
-					not: false,
-				},
-			],
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "reference-guard",
+				title: "Reference guard",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						query: queryFn("reference"),
+					},
+				],
+				not: false,
+			},
 		},
 	],
 };
@@ -41,39 +41,72 @@ export const auditProjectFn = () => ({
 			{
 				root: itemFn("root", {
 					...referenceCatalog,
-					lines: [
-						lineFn("grow", {
-							outcome: [
-								{
-									...outputFn("middle")[0],
-									disable: "reference-guard",
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("grow", {
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("middle").sets[0],
+											available: "reference-guard",
+										},
+									],
 								},
-							],
-						}),
-					],
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				middle: itemFn("middle", {
-					lines: [
-						lineFn("finish", {
-							outcome: outputFn("finished"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("finish", {
+								outcome: outputFn("finished"),
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				finished: itemFn("finished"),
 				factory: itemFn("factory", {
-					lines: [
-						lineFn("build", {
-							input: [
-								{
-									type: "materials",
-									mode: "consume",
-									query: queryFn("material"),
-									quantity: 1,
-								},
-							],
-							outcome: outputFn("product"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("build", {
+								input: [
+									{
+										type: "materials",
+										mode: "consume",
+										query: queryFn("material"),
+										quantity: 1,
+									},
+								],
+								outcome: outputFn("product"),
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				material: itemFn("material"),
 				product: itemFn("product"),
@@ -83,7 +116,7 @@ export const auditProjectFn = () => ({
 						materialUid: "art",
 						alternatives: [
 							{
-								conditionUid: "condition:always",
+								conditionUid: "condition:daytime",
 								materialUid: "art",
 							},
 						],
@@ -93,18 +126,38 @@ export const auditProjectFn = () => ({
 				forgottenOther: itemFn("forgottenOther"),
 				templateOnly: itemFn("templateOnly"),
 				cycleA: itemFn("cycleA", {
-					lines: [
-						lineFn("cycle-a", {
-							outcome: outputFn("cycleB"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("cycle-a", {
+								outcome: outputFn("cycleB"),
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				cycleB: itemFn("cycleB", {
-					lines: [
-						lineFn("cycle-b", {
-							outcome: outputFn("cycleA"),
-						}),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("cycle-b", {
+								outcome: outputFn("cycleA"),
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 			},
 			{
@@ -166,14 +219,34 @@ export const factualAuditProjectFn = () => ({
 					},
 				}),
 				emptyLine: itemFn("emptyLine", {
-					lines: [
-						lineFn("empty"),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							lineFn("empty"),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 				}),
 				activeClock: itemFn("activeClock", {
-					lines: [
-						expiryLineFn("activeClock-expiry", outputFn("product")),
-					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							expiryLineFn("activeClock-expiry", outputFn("product")),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 					lifetime: {
 						durationMs: 100,
 					},
@@ -186,42 +259,52 @@ export const factualAuditProjectFn = () => ({
 				}),
 				factory: itemFn("factory", {
 					...referenceCatalog,
-					lines: Array.from(
-						{
-							length: 4,
-						},
-						(_, index) => {
-							const outcome = outputFn("battery");
-							return lineFn(`build-${index}`, {
-								enable: "condition:never",
-								input: [
-									{
-										type: "materials",
-										query: queryFn("missing"),
-										quantity: 1,
-									},
-								],
-								outcome: [
-									{
-										...outcome[0],
-										disable: "reference-guard",
-										weight: 1,
-										roll: [
+					production: {
+						lines: Array.from(
+							{
+								length: 4,
+							},
+							(_, index) => {
+								const outcome = outputFn("battery");
+								return lineFn(`build-${index}`, {
+									input: [
+										{
+											type: "materials",
+											query: queryFn("missing"),
+											quantity: 1,
+										},
+									],
+									outcome: {
+										type: "roll-set",
+										sets: [
 											{
-												...outcome[0].roll[0],
-												type: "chance",
-												chance: 0,
-												outcome: [
-													...outcome[0].roll[0].outcome,
-													...outcome[0].roll[0].outcome,
+												...outcome.sets[0],
+												available: "reference-guard",
+												weight: 1,
+												roll: [
+													{
+														...outcome.sets[0].roll[0],
+														chance: 0,
+														outcome: [
+															...outcome.sets[0].roll[0].outcome,
+															...outcome.sets[0].roll[0].outcome,
+														],
+													},
 												],
 											},
 										],
 									},
-								],
-							});
-						},
-					),
+								});
+							},
+						).map((line, index) => ({
+							...line,
+							uid: `build-use-${index}`,
+							runtimeMs: {
+								base: 0,
+							},
+							available: "condition:nighttime",
+						})),
+					},
 				}),
 				reference: itemFn("reference", {
 					interval: {
@@ -230,36 +313,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				templateOnly: itemFn("templateOnly"),
 				interactionSource: itemFn("interactionSource", {
-					lines: [
-						{
-							uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					],
 					interactions: [
 						{
 							uid: "interaction:6f94c3f46e9cf1747a900628",
@@ -270,7 +323,30 @@ export const factualAuditProjectFn = () => ({
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
+									uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -279,40 +355,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				interactionTarget: itemFn("interactionTarget"),
 				receiver: itemFn("receiver", {
-					lines: [
-						{
-							uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "remote",
-													},
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					],
 					interactions: [
 						{
 							uid: "interaction:d4255aaced5772b59784e2ce",
@@ -323,7 +365,34 @@ export const factualAuditProjectFn = () => ({
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
+									uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "remote",
+																},
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],

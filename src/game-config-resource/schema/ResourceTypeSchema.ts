@@ -6,6 +6,7 @@ export const ResourceTypeSchema = z.enum([
 	"image",
 	"music",
 	"sfx",
+	"material",
 ]);
 
 export type ResourceTypeSchema = typeof ResourceTypeSchema;

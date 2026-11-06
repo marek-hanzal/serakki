@@ -31,6 +31,7 @@ export const AtmosphereLightingSchema = z
 				backgroundPeriod,
 				boardOcclusionColor: AtmosphereLightingFrameSchema.shape.boardOcclusionColor,
 				background: AtmosphereBackgroundSchema.optional(),
+				fog: AtmosphereLightingFrameSchema.shape.fog,
 				maxBrightness: AtmosphereLightingFrameSchema.shape.maxBrightness,
 				shadowCapacity: capacity,
 			})

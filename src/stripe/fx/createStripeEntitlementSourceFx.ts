@@ -329,6 +329,7 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 					try: () => chargeSchema.parse(chargeValue),
 					catch: () => source,
 				});
+				// biome-ignore lint/plugin/review-if-heavy-block: Payment and charge checks establish separate provider identities before paid or captured status can affect entitlement.
 				if (
 					charge.id !== readReferenceFn(payment.latest_charge) ||
 					readReferenceFn(charge.customer) !== customer

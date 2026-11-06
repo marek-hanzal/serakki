@@ -1,3 +1,5 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
 import { readPackTranslationSlotsFn } from "~/pack-translation/fn/readPackTranslationSlotsFn";
@@ -10,38 +12,21 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const ConditionUid = {
-	always: "tutorial:condition:always",
-	never: "tutorial:condition:never",
-} as const;
-
-const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
+const toolReturnLineFn = (uid: string): LineSchema.Type => ({
 	uid,
 	title: "Dragged interaction",
-	enable: ConditionUid.always,
-	disable: ConditionUid.never,
+
 	input: [],
-	outcome: [
-		{
-			weight: 1,
-			enable: ConditionUid.always,
-			disable: ConditionUid.never,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item",
-							subject: "self",
-							placement: "drop",
-							enable: ConditionUid.always,
-							disable: ConditionUid.never,
-						},
-					],
-				},
-			],
-		},
-	],
+	outcome: {
+		type: "sequence",
+		outcome: [
+			{
+				type: "item",
+				subject: "self",
+				placement: "drop",
+			},
+		],
+	},
 });
 
 const ItemUid = {
@@ -62,44 +47,7 @@ const ItemUid = {
 	fawn: "fawn",
 } as const;
 const logic = {
-	conditions: [
-		{
-			uid: ConditionUid.always,
-			title: "Always",
-			ruleSets: [
-				{
-					uid: "tutorial:ruleset:always",
-					title: "Always",
-					rules: [
-						{
-							type: "constant",
-							value: true,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
-		},
-		{
-			uid: ConditionUid.never,
-			title: "Never",
-			ruleSets: [
-				{
-					uid: "tutorial:ruleset:never",
-					title: "Never",
-					rules: [
-						{
-							type: "constant",
-							value: false,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
-		},
-	],
+	conditions: [],
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 const items = {
@@ -115,37 +63,7 @@ const items = {
 			scale: 1,
 			materialUid: "axe-art",
 		},
-		lines: [
-			...[],
-			{
-				uid: "interaction-line:cb70162a8ae3194597d9d417:target",
-				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.wood,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
-		],
+
 		interactions: [
 			{
 				uid: "interaction:cb70162a8ae3194597d9d417",
@@ -156,13 +74,24 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:cb70162a8ae3194597d9d417:dragged",
+						...toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:cb70162a8ae3194597d9d417:target",
+						uid: "interaction-line:cb70162a8ae3194597d9d417:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.wood,
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -181,7 +110,6 @@ const items = {
 			scale: 1,
 			materialUid: "log-art",
 		},
-		lines: [],
 	},
 	[ItemUid.wood]: {
 		...logic,
@@ -195,7 +123,6 @@ const items = {
 			scale: 1,
 			materialUid: "wood-art",
 		},
-		lines: [],
 	},
 	[ItemUid.flint]: {
 		...logic,
@@ -209,37 +136,7 @@ const items = {
 			scale: 1,
 			materialUid: "flint-art",
 		},
-		lines: [
-			...[],
-			{
-				uid: "interaction-line:11f39633032b9647763d383b:target",
-				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.fire,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
-		],
+
 		interactions: [
 			{
 				uid: "interaction:11f39633032b9647763d383b",
@@ -250,13 +147,24 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:11f39633032b9647763d383b:dragged",
+						...toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:11f39633032b9647763d383b:target",
+						uid: "interaction-line:11f39633032b9647763d383b:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.fire,
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -275,7 +183,6 @@ const items = {
 			scale: 1,
 			materialUid: "camp-art",
 		},
-		lines: [],
 	},
 	[ItemUid.fire]: {
 		...logic,
@@ -289,7 +196,6 @@ const items = {
 			scale: 1,
 			materialUid: "fire-art",
 		},
-		lines: [],
 	},
 	[ItemUid.puppy]: {
 		...logic,
@@ -307,40 +213,21 @@ const items = {
 			intervalMs: 2800,
 			lines: [
 				{
-					lineUid: "puppy-wander",
+					uid: "puppy-wander",
+					title: "Explore the surroundings",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "move",
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "puppy-wander",
-				title: "Explore the surroundings",
-
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 	},
 	[ItemUid.pillow]: {
 		...logic,
@@ -354,62 +241,7 @@ const items = {
 			scale: 1,
 			materialUid: "pillow-art",
 		},
-		lines: [
-			...[],
-			{
-				uid: "interaction-line:c03080739c523d3eaea168ba:target",
-				title: "Target interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: ItemUid.playfulPuppy,
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
-				title: "Dragged interaction",
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
+
 		interactions: [
 			{
 				uid: "interaction:c03080739c523d3eaea168ba",
@@ -420,13 +252,34 @@ const items = {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+						uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+						title: "Dragged interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "remove",
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:c03080739c523d3eaea168ba:target",
+						uid: "interaction-line:c03080739c523d3eaea168ba:target",
+						title: "Target interaction",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.playfulPuppy,
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
@@ -449,59 +302,38 @@ const items = {
 			durationMs: 2000,
 			lines: [
 				{
-					lineUid: "puppy-finish-playing",
+					uid: "puppy-finish-playing",
+					title: "Finish the masterpiece",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.puppy,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
+							},
+							{
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.fluff,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
-		lines: [
-			{
-				uid: "puppy-finish-playing",
-				title: "Finish the masterpiece",
-
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.puppy,
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.fluff,
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 	},
 	[ItemUid.fluff]: {
 		...logic,
@@ -515,7 +347,6 @@ const items = {
 			scale: 1,
 			materialUid: "fluff-art",
 		},
-		lines: [],
 	},
 	[ItemUid.stone]: {
 		...logic,
@@ -529,7 +360,6 @@ const items = {
 			scale: 1,
 			materialUid: "stone-art",
 		},
-		lines: [],
 	},
 	[ItemUid.workshop]: {
 		...logic,
@@ -549,76 +379,55 @@ const items = {
 				{
 					uid: "production:prepare-campfire",
 					artwork: "fire-art",
-					lineUid: "prepare-campfire",
-					runtimeMs: 5000,
-					default: false,
-					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
-				},
-			],
-		},
-		lines: [
-			{
-				uid: "prepare-campfire",
-				title: "Make a campfire",
-
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [
-					{
-						type: "materials",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: ItemUid.wood,
+					title: "Make a campfire",
+					input: [
+						{
+							type: "materials",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: ItemUid.wood,
+								},
+								distance: "far",
 							},
-							distance: "far",
+							mode: "consume",
+							quantity: 1,
 						},
-						mode: "consume",
-						quantity: 1,
-					},
-					{
-						type: "materials",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: ItemUid.stone,
+						{
+							type: "materials",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: ItemUid.stone,
+								},
+								distance: "far",
 							},
-							distance: "far",
+							mode: "consume",
+							quantity: 1,
 						},
-						mode: "consume",
-						quantity: 1,
-					},
-				],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
+					],
+					outcome: {
+						type: "sequence",
+						outcome: [
 							{
-								type: "guaranteed",
-								outcome: [
-									{
-										subject: "item",
-										type: "item",
-										itemUid: ItemUid.fire,
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										placement: "drop",
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
+								subject: "item",
+								type: "item",
+								itemUid: ItemUid.fire,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
 							},
 						],
 					},
-				],
-			},
-		],
+					runtimeMs: {
+						base: 5000,
+					},
+					ui: "default",
+				},
+			],
+		},
 	},
 	[ItemUid.woodlandPortal]: {
 		...logic,
@@ -634,51 +443,31 @@ const items = {
 		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:visit-woodland",
 			lines: [
 				{
 					uid: "production:visit-woodland",
-					lineUid: "visit-woodland",
-					runtimeMs: 0,
-					default: true,
-					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
-				},
-			],
-		},
-		lines: [
-			{
-				uid: "visit-woodland",
-				title: "Go to the clearing",
-
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
+					title: "Go to the clearing",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
 							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: {
-											type: "space",
-											spaceUid: TutorialPortal.woodlandSpaceUid,
-										},
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
+								type: "space",
+								space: {
+									type: "space",
+									spaceUid: TutorialPortal.woodlandSpaceUid,
+								},
 							},
 						],
 					},
-				],
-			},
-		],
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				},
+			],
+		},
 	},
 	[ItemUid.returnPortal]: {
 		...logic,
@@ -694,51 +483,31 @@ const items = {
 		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:return-to-campfire",
 			lines: [
 				{
 					uid: "production:return-to-campfire",
-					lineUid: "return-to-campfire",
-					runtimeMs: 0,
-					default: true,
-					ui: "default",
-					show: ConditionUid.always,
-					hide: ConditionUid.never,
-				},
-			],
-		},
-		lines: [
-			{
-				uid: "return-to-campfire",
-				title: "Return to the campfire",
-
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: ConditionUid.always,
-						disable: ConditionUid.never,
-						roll: [
+					title: "Return to the campfire",
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [
 							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: {
-											type: "space",
-											spaceUid: TutorialPortal.campSpaceUid,
-										},
-										enable: ConditionUid.always,
-										disable: ConditionUid.never,
-									},
-								],
+								type: "space",
+								space: {
+									type: "space",
+									spaceUid: TutorialPortal.campSpaceUid,
+								},
 							},
 						],
 					},
-				],
-			},
-		],
+					runtimeMs: {
+						base: 0,
+					},
+					ui: "default",
+				},
+			],
+		},
 	},
 	[ItemUid.fawn]: {
 		...logic,
@@ -752,7 +521,6 @@ const items = {
 			scale: 1,
 			materialUid: "fawn-art",
 		},
-		lines: [],
 	},
 } satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;
 
@@ -760,7 +528,7 @@ const config = {
 	meta: {
 		id: "tutorial-sketch",
 		title: "First discoveries",
-		board: {
+		defaultSpaceSize: {
 			width: 7,
 			height: 5,
 		},
@@ -772,6 +540,7 @@ const config = {
 		uid: `${uid}-art`,
 		title: items[uid].title,
 		artworkUid: `${uid}-art`,
+		baked: TutorialMaterialBakes[`${uid}-art`],
 	})),
 	atmospheres: [
 		{
@@ -786,7 +555,7 @@ const config = {
 	spaces: [
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "axe-example" as const,
@@ -808,7 +577,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "fire-example" as const,
@@ -830,7 +599,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-example" as const,
@@ -847,7 +616,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-play-example" as const,
@@ -869,7 +638,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "production-example" as const,
@@ -896,7 +665,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.campSpaceUid,
@@ -918,7 +687,7 @@ const config = {
 		},
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.woodlandSpaceUid,

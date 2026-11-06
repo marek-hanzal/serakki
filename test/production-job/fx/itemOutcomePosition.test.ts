@@ -1,4 +1,6 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -19,12 +21,12 @@ it.each([
 			spaceUid,
 		});
 		const { config, state } = fixtureFn();
-		config.meta.board = {
+		config.meta.defaultSpaceSize = {
 			width: 9,
 			height: 5,
 		};
-		for (const space of config.spaces) Object.assign(space, config.meta.board);
-		Object.assign(config.spaces![0]!, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
+		Object.assign(config.spaces![0]!, config.meta.defaultSpaceSize);
 		config.items.warehouse!.interactions = [
 			{
 				uid: "interaction:7633afc1a10d59d458ec1123",
@@ -34,44 +36,39 @@ it.each([
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+						uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "home",
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		config.items.warehouse!.lines.push({
-			uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									destination: {
-										type: "space",
-										spaceUid: "home",
-									},
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		});
 		for (const item of state.items) {
 			if (item.id === "first") continue;
 			item.itemUid = item.id === "blocker:0" ? "warehouse" : "upgrade";
@@ -90,27 +87,32 @@ it.each([
 							},
 			};
 		}
-		const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+		const output = readOutcomeRollsFn(
+			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		)[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
 		if (positioned.type !== "item" || positioned.subject !== "item")
 			throw new Error("Expected Item outcome");
-		positioned.destination = {
-			type: "space",
-			spaceUid,
+		const { destination: _, ...spawn } = positioned;
+		output[0] = {
+			...spawn,
+			placement: "drop",
+			target: {
+				type: "position",
+				spaceUid,
+				x: 8,
+				y: 4,
+			},
+			available: "condition:warehouse-at-origin",
 		};
-		positioned.position = {
-			x: 8,
-			y: 4,
-		};
-		positioned.enable = "condition:warehouse-at-origin";
+
 		output.unshift({
 			type: "space",
 			space: {
 				type: "space",
 				spaceUid: "room-9",
 			},
-			...constantOutcomeConditions,
 		});
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
@@ -178,7 +180,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	];
 	config.spaces!.push({
 		conditions: [],
-		lines: [],
+
 		atmosphereUid: "atmosphere:default",
 		uid: "small",
 		mask: [],
@@ -188,24 +190,32 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		board: [],
 	});
 	state.items = state.items.filter(({ id }) => id === "first");
-	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+	const output = readOutcomeRollsFn(
+		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+	)[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;
 	if (positioned.type !== "item" || positioned.subject !== "item")
 		throw new Error("Expected Item outcome");
-	positioned.position = {
-		x: 8,
-		y: 4,
-	};
-	positioned.quantity = {
-		min: 1,
-		max: 1,
+	const { destination: _, ...spawn } = positioned;
+	output[0] = {
+		...spawn,
+		placement: "drop",
+		target: {
+			type: "position",
+			spaceUid: "room",
+			x: 8,
+			y: 4,
+		},
+		quantity: {
+			min: 1,
+			max: 1,
+		},
 	};
 	output.unshift({
 		type: "space-reset",
 		spaceUid: "small",
 		targetSpaceUid: "room",
-		...constantOutcomeConditions,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {

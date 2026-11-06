@@ -1,9 +1,6 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 const influencedItemFn = (
@@ -17,40 +14,46 @@ const influencedItemFn = (
 		{
 			uid: "energy",
 			title: "Energy",
-			min: 0,
-			max: 10,
-			initial,
-			influences: [
-				{
-					uid: "pressure",
-					title: "Pressure",
-					conditionUid: "pressure",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: maximum - 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+				influences: [
+					{
+						uid: "pressure",
+						title: "Pressure",
+						conditionUid: "pressure",
+						modifier: {
+							type: "adjustment",
+							adjust: maximum - 10,
+						},
 					},
-				},
-			],
+				],
+			},
+			initial,
 		},
 		{
 			uid: "capacity",
 			title: "Capacity",
-			min: 0,
-			max: 20,
-			initial: 20,
-			influences: [
-				{
-					uid: "pressure",
-					title: "Independent pressure",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: -1,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 20,
+				influences: [
+					{
+						uid: "pressure",
+						title: "Independent pressure",
+						conditionUid: "condition:daytime",
+						modifier: {
+							type: "adjustment",
+							adjust: -1,
+						},
 					},
-				},
-			],
+				],
+			},
+			initial: 20,
 		},
 	],
 	conditions: [
@@ -58,75 +61,40 @@ const influencedItemFn = (
 		{
 			uid: "pressure",
 			title: "Other Item has energy",
-			ruleSets: [
-				{
-					uid: "pressure",
-					title: "Other Item has energy after the clock advances",
-					rules: [
-						{
-							type: "counter",
-							counterUid: "energy",
-							not: false,
-							target: {
-								type: "query",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: otherUid,
-									},
-									distance: "far",
-								},
-							},
-							min: 5,
-							minInclusive: false,
-							maxInclusive: true,
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "pressure",
+				title: "Other Item has energy after the clock advances",
+				children: [
+					{
+						type: "counter",
+						counterUid: "energy",
+						not: false,
+						target: {
+							type: "query",
+							itemUid: otherUid,
+							distance: "far",
 						},
-						{
-							type: "time",
-							min: 720.0375,
-							max: 1439,
-							not: false,
-						},
-					],
-					not: false,
-				},
-			],
+						min: 5,
+						minInclusive: false,
+						maxInclusive: true,
+					},
+					{
+						type: "time",
+						min: 720.0375,
+						max: 1439,
+						not: false,
+					},
+				],
+				not: false,
+			},
 		},
 	],
 });
 
 export const createCounterSettlementConfigFn = () => {
 	const base = createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 		rule: {
 			uid: "interaction:143cd2ad8aa535dcbb4bd3fe",
 			on: "apply" as const,
@@ -136,7 +104,30 @@ export const createCounterSettlementConfigFn = () => {
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
@@ -148,55 +139,45 @@ export const createCounterSettlementConfigFn = () => {
 			...base.items,
 			source: {
 				...influencedItemFn(base.items.source, "target", 8, 3),
-				lines: [
-					{
-						uid: "charge",
-						title: "Charge the other Item",
-						input: [],
-						...constantLineConditions,
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
+
+				production: {
+					maxQueueSize: 1,
+					defaultLineUid: "charge",
+					lines: [
+						{
+							uid: "charge",
+							title: "Charge the other Item",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
 									{
-										type: "guaranteed",
-										outcome: [
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "counter",
-												counterUid: "energy",
-												operation: "add",
-												amount: 8,
-												...constantOutcomeConditions,
-												target: {
-													type: "query",
-													query: {
-														selector: {
-															type: "item",
+												chance: 1,
+												outcome: [
+													{
+														type: "counter",
+														counterUid: "energy",
+														delta: 8,
+														target: {
+															type: "query",
 															itemUid: "target",
+															distance: "far",
 														},
-														distance: "far",
 													},
-												},
+												],
 											},
 										],
 									},
 								],
 							},
-						],
-					},
-				],
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: "charge",
-							lineUid: "charge",
-							runtimeMs: 0,
-							default: true,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

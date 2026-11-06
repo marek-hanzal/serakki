@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
@@ -44,14 +45,10 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 					],
 				},
 				{
-					code: P.union(
-						DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-						DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-					),
+					code: P.union(DiagnosticCodeEnumSchema.enum.ConfigMissingReference),
 					reference: P.union(
 						DiagnosticRecordEntityEnumSchema.enum.Condition,
 						DiagnosticRecordEntityEnumSchema.enum.RuleSet,
-						DiagnosticRecordEntityEnumSchema.enum.Influence,
 						DiagnosticRecordEntityEnumSchema.enum.Line,
 						DiagnosticRecordEntityEnumSchema.enum.Production,
 						DiagnosticRecordEntityEnumSchema.enum.Counter,
@@ -92,7 +89,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 						P.string,
 						"conditions",
 						P.number,
-						"ruleSets",
+						"root",
 						...P.array(),
 					],
 				},
@@ -103,7 +100,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 						P.number,
 						"conditions",
 						P.number,
-						"ruleSets",
+						"root",
 						...P.array(),
 					],
 				},
@@ -116,7 +113,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 	return yield* Effect.fail(
 		new ProjectRepositoryError({
 			operation,
-			message: `${first.path.join(".")}: ${first.message}`,
+			message: `${formatDiagnosticPathFn(first.path)}: ${first.message}`,
 			diagnostics,
 		}),
 	);

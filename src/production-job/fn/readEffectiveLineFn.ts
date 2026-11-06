@@ -1,4 +1,3 @@
-import { match, P } from "ts-pattern";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
@@ -27,21 +26,16 @@ export const readEffectiveLineFn = ({
 	ownerItem,
 	runtime,
 }: readEffectiveLineFn.Props) => {
-	const lines = ownerItem.production?.lines ?? [];
 	const override = Object.hasOwn(runtime.defaultProductionByOwnerItemId, ownerItemId)
 		? runtime.defaultProductionByOwnerItemId[ownerItemId]
 		: undefined;
-	const production = match(override)
-		.with(undefined, () => lines.find((line) => line.default))
-		.with(null, () => undefined)
-		.with(P.string, (uid) => lines.find((line) => line.uid === uid))
-		.exhaustive();
-	if (production === undefined) return undefined;
+	const productionUid = override === undefined ? ownerItem.production?.defaultLineUid : override;
+	if (productionUid === undefined || productionUid === null) return undefined;
 	const execution = readItemLineUseFn({
 		item: ownerItem,
 		executionUid: readItemLineUseUidFn({
 			type: "production",
-			uid: production.uid,
+			uid: productionUid,
 		}),
 	});
 	return execution?.type === "production" ? execution : undefined;

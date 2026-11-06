@@ -166,6 +166,7 @@ export const useStudioVisualOverviewController = ({
 		optimizeError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		optimizeFn: () => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Optimization requires the originating route and live owner, a permitted navigation state and an idle operation before dispatch.
 				!owner.active ||
 				router.state.location !== location ||
 				!optimizeAvailable ||

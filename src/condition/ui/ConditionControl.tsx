@@ -1,97 +1,97 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { RuleSummary } from "~/rule/ui/RuleSummary";
-import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
-import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { GitBranch } from "lucide-react";
-import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
+import { ConditionFields } from "~/condition/ui/ConditionFields";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 
-interface ConditionControlProps {
+interface ConditionControlBaseProps {
 	readonly label: string;
 	readonly description?: ReactNode;
-	readonly value: IdSchema.Type;
 	readonly error?: string;
 	readonly onBlurFn?: () => void;
-	readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
+	readonly initialOpen?: boolean;
+	readonly triggerHidden?: boolean;
 }
 
-/** Selects from the current owner draft; its compiled tooltip describes requirements without editing them. */
-export const ConditionControl = ({
-	label,
-	description,
-	value,
-	error,
-	onBlurFn,
-	onChangeFn,
-}: ConditionControlProps) => {
+type ConditionControlProps = ConditionControlBaseProps &
+	(
+		| {
+				readonly optional?: false;
+				readonly value: IdSchema.Type;
+				readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
+		  }
+		| {
+				readonly optional: true;
+				readonly value: IdSchema.Type | undefined;
+				readonly onChangeFn: (conditionUid: IdSchema.Type | undefined) => void;
+		  }
+	);
+
+/** A consumer edits its one condition directly in the Rules panel. */
+export const ConditionControl = (props: ConditionControlProps) => {
 	const {
-		selfItem: ownerItem,
+		label,
+		description,
+		value,
+		error,
+		onBlurFn,
+		onChangeFn,
+		initialOpen,
+		triggerHidden = false,
+		optional = false,
+	} = props;
+	const {
 		definitions: { conditions },
+		selfItem,
+		onConditionChangeFn,
+		onConditionClearFn,
+		selection,
 	} = useLineAuthoring();
-	const options = useMemo(
-		() =>
-			conditions.map((condition) => ({
-				id: condition.uid,
-				label: condition.title,
-				terms: [
-					condition.uid,
-					condition.title,
-				],
-			})),
-		[
-			conditions,
-		],
-	);
-	const renderConditionHintFn = useCallback(
-		(option: StudioSearchOption) => {
-			const condition = conditions.find(({ uid }) => uid === option.id);
-			if (condition === undefined) return null;
-			return (
-				<div
-					className="grid gap-2"
-					data-ui="ConditionOptionPreview"
-				>
-					<p className="text-sm font-semibold text-foreground">{condition.title}</p>
-					<RuleSummary
-						ownerItem={ownerItem}
-						condition={condition}
-						wrap
-					/>
-				</div>
-			);
-		},
-		[
-			conditions,
-			ownerItem,
-		],
-	);
+	const condition = conditions.find(({ uid }) => uid === value);
+	const validationIssues = useFormValidationIssues(condition);
 	return (
-		<StudioSearchCombobox
-			label={label}
-			description={description}
-			value={value}
-			error={error}
-			options={options}
-			displaySelectedLabel
-			required
-			clearLabel="Clear"
-			emptyLabel="No Conditions yet"
-			emptyIcon={GitBranch}
-			emptyDescription="Create a Condition in the Conditions section, then return here to choose it."
-			emptyAction={
-				<ItemFormSectionLink
-					itemUid={ownerItem?.uid}
-					sectionId="conditions"
-				>
-					Open Conditions
-				</ItemFormSectionLink>
-			}
-			placeholder="Choose a Condition…"
-			renderPreviewFn={() => null}
-			renderOptionHintFn={renderConditionHintFn}
-			onBlurFn={onBlurFn}
-			onChangeFn={onChangeFn}
-		/>
+		<div
+			hidden={triggerHidden}
+			onBlur={onBlurFn}
+			data-ui="ConditionControl"
+		>
+			<StudioValueField
+				as="fieldset"
+				label={label}
+				description={description}
+				error={error}
+				required={!optional}
+			>
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="min-w-0 flex-1">
+						<ConditionFields
+							value={condition}
+							ownerItem={selfItem}
+							ruleSetUid={initialOpen ? selection.ruleSetUid : undefined}
+							validationIssues={validationIssues}
+							initialOpen={initialOpen}
+							openLabel={condition === undefined ? "Set up rules" : "View rules"}
+							openAction={`edit condition ${label.toLowerCase()}`}
+							onChangeFn={(next) => {
+								onConditionChangeFn?.(next);
+								if (next.uid !== value) onChangeFn(next.uid);
+							}}
+						/>
+					</div>
+					{optional && value !== undefined ? (
+						<StudioClearButton
+							data-action={`clear condition ${label.toLowerCase()}`}
+							onClick={() => {
+								if (!props.optional) return;
+								props.onChangeFn(undefined);
+								onConditionClearFn?.(value);
+							}}
+						/>
+					) : null}
+				</div>
+			</StudioValueField>
+		</div>
 	);
 };

@@ -1,3 +1,5 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
@@ -17,8 +19,9 @@ type NodeLabelFn = (id: string) => string;
 
 // Ordinary identities copy directly; unusual delimiters or controls use a lossless JSON string literal.
 const identityFn = (id: string): string =>
-	/^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : JSON.stringify(id);
-const titleFn = (title: string): string => JSON.stringify(title).slice(1, -1);
+	/^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : escapeJsonLineSeparatorsFn(JSON.stringify(id));
+const titleFn = (title: string): string =>
+	escapeJsonLineSeparatorsFn(JSON.stringify(title)).slice(1, -1);
 const nodeLabelFn = (nodes: ReadonlyMap<string, GraphDiscoveryNode>, id: string): string => {
 	const node = nodes.get(id);
 	return `${titleFn(node?.title ?? id)} [${identityFn(id)}]${node?.missing ? " (missing)" : ""}`;
@@ -126,27 +129,27 @@ const operationDetailsFn = (
 							`weight=${line.weight}`,
 						]
 					: []),
-				...(line.showConditionUid === undefined
+				...(line.visibleConditionUid === undefined
 					? []
 					: [
-							`show Condition=${labelFn(
-								readConditionIdFn(line.owner, line.showConditionUid),
-							)}`,
+							`visible Condition=${labelFn(readConditionIdFn(line.owner, line.visibleConditionUid))}`,
 						]),
-				...(line.hideConditionUid === undefined
+				...(line.availableConditionUid === undefined
 					? []
 					: [
-							`hide Condition=${labelFn(
-								readConditionIdFn(line.owner, line.hideConditionUid),
-							)}`,
+							`available Condition=${labelFn(readConditionIdFn(line.owner, line.availableConditionUid))}`,
 						]),
-				`enable Condition=${labelFn(
-					readConditionIdFn(line.owner, line.enableConditionUid),
-				)}`,
-				`disable Condition=${labelFn(
-					readConditionIdFn(line.owner, line.disableConditionUid),
-				)}`,
+				...(line.interactionAvailableConditionUid === undefined
+					? []
+					: [
+							`interaction available Condition=${labelFn(readConditionIdFn(line.owner, line.interactionAvailableConditionUid))}`,
+						]),
 				`outcomes=${line.hasOutcomes}`,
+				...(line.outcomeForm === undefined
+					? []
+					: [
+							`outcomeForm=${line.outcomeForm}`,
+						]),
 			],
 		)
 		.with(
@@ -155,6 +158,11 @@ const operationDetailsFn = (
 			},
 			(interaction) => [
 				`on=${interaction.on}`,
+				...(interaction.availableConditionUid === undefined
+					? []
+					: [
+							`available Condition=${labelFn(readConditionIdFn(interaction.owner, interaction.availableConditionUid))}`,
+						]),
 				`draggedLines=${interaction.draggedLineCount}`,
 				`targetLines=${interaction.targetLineCount}`,
 				`ownership=${interaction.ownership}`,
@@ -433,7 +441,9 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 											)
 											.exhaustive()}; operationId=${identityFn(step.evidence.scheduling.operationId)}`,
 									]),
-							...step.evidence.facts.map((fact) => `     ${fact}`),
+							...step.evidence.facts.map(
+								(fact) => `     ${readSingleLineValueFn(fact)}`,
+							),
 						]),
 					].join("\n"),
 				),
@@ -604,7 +614,7 @@ export const readGraphDiscoveryTextFn = (input: readGraphDiscoveryTextFn.Input):
 				: [
 						`Error: ${query.error.reason}\n${query.error.message
 							.split("\n")
-							.map((line) => `  ${line}`)
+							.map((line) => `  ${readSingleLineValueFn(line)}`)
 							.join("\n")}`,
 					]),
 			body,

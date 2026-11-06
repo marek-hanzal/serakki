@@ -19,7 +19,6 @@ import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
@@ -52,7 +51,6 @@ interface Activation {
 interface Owner {
 	readonly identity: Identity;
 	readonly definitions: ConditionDefinitions & {
-		readonly lines: readonly LineSchema.Type[];
 		readonly reactions?: readonly ReactionSchema.Type[];
 	};
 	readonly origin: BoardLocationSchema.Type;
@@ -329,6 +327,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 			let active = answers.get(reaction.conditionUid);
 			if (active === undefined) {
 				active = (yield* evaluateConditionFx({
+					explain: false,
 					conditionUid: reaction.conditionUid,
 					definitions: owner.definitions,
 					subjectItemId: owner.subjectItemId,
@@ -361,6 +360,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 				reactionUid: reaction.uid,
 				sequence: state.sequence,
 			};
+			// biome-ignore lint/plugin/review-if-heavy-block: Each preceding guard owns a distinct eligibility or state transition. The final check admits an activation only once per settlement.
 			if (!attempted.has(activationKeyFn(activation))) activations.push(activation);
 		}
 		if (states !== undefined)
@@ -577,48 +577,23 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 			const prepared = yield* prepareLineSelectionFx({
 				pool,
 				definitions: owner.definitions,
-				references: reaction?.lines ?? [],
+				candidates: reaction?.lines ?? [],
+				readLineUidFn: ({ uid }) => uid,
 				origin: owner.origin,
 				runtime: draft,
 				subject: owner.subject,
 				subjectItemId: owner.subject?.id,
 			});
-			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of prepared.references) {
-				const line = owner.definitions.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined)
-					return yield* new ReactionEvaluationError({
-						...match(activation.owner)
-							.with(
-								{
-									type: "item",
-								},
-								({ itemId }) => ({
-									itemId,
-								}),
-							)
-							.with(
-								{
-									type: "space",
-								},
-								({ space }) => ({
-									space,
-								}),
-							)
-							.exhaustive(),
-						reactionUid: activation.reactionUid,
-						reason: "missing-line",
-					});
-				candidates.push({
-					line,
-					weight,
-					executionUid: readItemLineUseUidFn({
-						type: "reaction",
-						uid: activation.reactionUid,
-						lineUid,
-					}),
-				});
-			}
+			const candidates = prepared.candidates.map((candidate) => ({
+				line: candidate,
+				weight: candidate.weight,
+				available: candidate.available,
+				executionUid: readItemLineUseUidFn({
+					type: "reaction",
+					uid: activation.reactionUid,
+					lineUid: candidate.uid,
+				}),
+			}));
 			const applied = yield* attemptImmediateLineFx({
 				definitions: owner.definitions,
 				...match(activation.owner)

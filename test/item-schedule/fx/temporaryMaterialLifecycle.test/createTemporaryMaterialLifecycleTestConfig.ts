@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -20,29 +16,31 @@ const baseItem = (id: string) => ({
 	},
 });
 
-const guaranteedOutput = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const guaranteedOutput = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
 	GameConfigSchema.parse({
@@ -71,7 +69,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		meta: {
 			id: "game:temporary-material-lifecycle",
 			title: "Temporary material lifecycle",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -85,95 +83,82 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		},
 		items: {
 			owner: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("owner"),
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:owner",
-						title: "Temporary material",
-						description: "Consumes the required temporary materials.",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "temporary",
-									},
-								},
-								quantity: quantity,
-								mode: "consume",
-							},
-						],
-						outcome: guaranteedOutput("product"),
-					},
-				],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "line:owner",
-							lineUid: "line:owner",
-							runtimeMs: runtimeMs,
-							default: false,
+							title: "Temporary material",
+							description: "Consumes the required temporary materials.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "temporary",
+										},
+									},
+									quantity: quantity,
+									mode: "consume",
+								},
+							],
+							outcome: guaranteedOutput("product"),
+							runtimeMs: {
+								base: runtimeMs,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			temporary: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("temporary"),
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "expiry:temporary",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: guaranteedOutput("residue").map((set) => ({
-							...set,
-							roll: set.roll.map((roll) => ({
-								...roll,
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-									...roll.outcome,
-								],
-							})),
-						})),
-					},
-				],
+
 				lifetime: {
 					durationMs: 600,
 					lines: [
 						{
-							lineUid: "expiry:temporary",
+							uid: "expiry:temporary",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: guaranteedOutput("residue").sets.map((set) => ({
+									...set,
+									roll: set.roll.map((roll) => ({
+										...roll,
+										outcome: [
+											{
+												type: "remove",
+											},
+											...roll.outcome,
+										],
+									})),
+								})),
+							},
 							weight: 1,
 						},
 					],
 				},
 			},
 			residue: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("residue"),
-				lines: [],
 			},
 			product: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("product"),
-				lines: [],
 			},
 			blocker: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem("blocker"),
-				lines: [],
 			},
 		},
 		spaces: [

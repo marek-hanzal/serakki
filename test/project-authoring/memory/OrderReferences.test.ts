@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -7,82 +9,69 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 it("guards exact Order Production ownership across Item, Receive Self and Space writes without publishing failed edits", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const target = {
 		type: "query",
-		query: {
-			selector: {
-				type: "item",
-				itemUid: "bakery",
-			},
-			distance: "near-close",
-		},
+		itemUid: "bakery",
+		distance: "near-close",
 	} as const;
 	const orderLine = LineSchema.parse({
 		uid: "order",
 		title: "Order",
 		input: [],
-		...constantLineConditions,
-		outcome: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "order",
-								target,
-								productionUid: "slow",
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		],
+		outcome: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "order",
+									target,
+									productionUid: "slow",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
 	});
 	const interactionLine = structuredClone(orderLine);
 	interactionLine.uid = "interaction-order";
-	interactionLine.outcome![0]!.roll[0]!.outcome[0] = {
+	readOutcomeRollsFn(readOutcomeSetsFn(interactionLine.outcome!)[0]!)[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
 		},
 		productionUid: "slow",
-		...constantOutcomeConditions,
 	};
 	const recipe = LineSchema.parse({
 		uid: "recipe",
 		title: "Bake",
 		input: [],
-		...constantLineConditions,
 	});
 	const config = GameConfigSchema.parse({
 		...source,
 		items: {
 			water: {
 				...source.items.water,
-				lines: [
-					orderLine,
-					interactionLine,
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...orderLine,
 							uid: "order",
-							lineUid: orderLine.uid,
-							runtimeMs: 0,
-							show: "condition:always",
-							hide: "condition:never",
+							runtimeMs: {
+								base: 0,
+							},
 						},
 					],
 				},
@@ -96,7 +85,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						},
 						dragged: [
 							{
-								lineUid: interactionLine.uid,
+								...interactionLine,
 								weight: 1,
 							},
 						],
@@ -107,20 +96,18 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				...source.items.water,
 				uid: "bakery",
 				title: "Bakery",
-				lines: [
-					recipe,
-				],
+
 				production: {
 					maxQueueSize: 2,
 					lines: [
 						100,
 						500,
 					].map((runtimeMs) => ({
+						...recipe,
 						uid: runtimeMs === 100 ? "fast" : "slow",
-						lineUid: recipe.uid,
-						runtimeMs,
-						show: "condition:always",
-						hide: "condition:never",
+						runtimeMs: {
+							base: runtimeMs,
+						},
 					})),
 				},
 			},
@@ -130,12 +117,18 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				? {
 						...space,
 						conditions: source.items.water.conditions,
-						lines: [
-							{
-								...orderLine,
-								uid: "space-order",
-							},
-						],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								{
+									...orderLine,
+									uid: "space-order",
+								},
+							].map((line) => ({
+								...line,
+								weight: 1,
+							})),
+						},
 					}
 				: space,
 		),
@@ -184,7 +177,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining("spaces.0.lines.0"),
+				message: expect.stringContaining('["spaces",0,"interval","lines",0,'),
 			}),
 		]),
 	);
@@ -209,17 +202,17 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"items",
 					"water",
+					"production",
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
 					"outcome",
 					0,
 					"target",
-					"query",
-					"selector",
 					"itemUid",
 				],
 			}),
@@ -236,13 +229,14 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		),
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
-	invalid.items.water.lines[1]!.outcome![0]!.roll[0]!.outcome[0] = {
+	readOutcomeRollsFn(
+		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged![0].outcome!)[0]!,
+	)[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
 		},
 		productionUid: "order",
-		...constantOutcomeConditions,
 	};
 	await expect(
 		Effect.runPromise(

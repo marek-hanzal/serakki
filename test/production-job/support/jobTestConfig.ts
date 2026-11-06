@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -68,7 +65,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		meta: {
 			id: `game:job:${maxQueueSize}`,
 			title: "Job test",
-			board: {
+			defaultSpaceSize: {
 				width: 5,
 				height: 2,
 			},
@@ -82,72 +79,63 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		},
 		items: {
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "forge",
 				}),
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:forge:run",
-						title: "Run",
-						description: "Run the forge.",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-								quantity: 3,
-								mode: "consume",
-							},
-							{
-								type: "materials",
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-								},
-								quantity: 1,
-								mode: "reserve",
-							},
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize,
 					lines: [
 						{
 							uid: "line:forge:run",
-							lineUid: "line:forge:run",
-							runtimeMs: runtimeMs,
-							default: false,
+							title: "Run",
+							description: "Run the forge.",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									quantity: 3,
+									mode: "consume",
+								},
+								{
+									type: "materials",
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+									},
+									quantity: 1,
+									mode: "reserve",
+								},
+							],
+							runtimeMs: {
+								base: runtimeMs,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "water",
 				}),
-				lines: [],
 			},
 			tool: {
-				...constantConditions,
+				...timeConditions,
 				...baseItem({
 					id: "tool",
 				}),
-				lines: [],
 			},
 		},
 		spaces: [

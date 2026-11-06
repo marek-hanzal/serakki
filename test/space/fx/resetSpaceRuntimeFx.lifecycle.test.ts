@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -41,41 +38,34 @@ it("replaces one space and its full ownership tree while retaining another space
 		items: {
 			...base.items,
 			water: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.water,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "water:buffer",
-						title: "Buffer",
-						description: "Buffer",
-						input: [
-							{
-								type: "materials",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-								},
-								quantity: 1,
-								mode: "consume",
-							},
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "water:buffer",
-							lineUid: "water:buffer",
-							runtimeMs: 1000,
-							default: false,
+							title: "Buffer",
+							description: "Buffer",
+							input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+									},
+									quantity: 1,
+									mode: "consume",
+								},
+							],
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -410,28 +400,21 @@ it("discards the owner and its active Job when replacing its Space", () => {
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:forge:run",
-						title: "Run",
-						description: "Wait for the scheduled reset.",
-						input: [],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:forge:run",
-							lineUid: "line:forge:run",
-							runtimeMs: 1000,
-							default: false,
+							title: "Run",
+							description: "Wait for the scheduled reset.",
+							input: [],
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

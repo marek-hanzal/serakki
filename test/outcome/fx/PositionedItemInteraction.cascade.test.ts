@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
@@ -9,6 +8,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import {
 	configFn,
 	dropFn,
+	untargetedDropFn,
 	applyFx,
 	spawnFx,
 	replaceRule,
@@ -24,71 +24,57 @@ const cascadeConfigFn = (moves = false) =>
 				selector: replaceRule.rule.selector,
 				dragged: [
 					{
-						lineUid: "interaction-line:8886305aeb84afdc45140888:dragged",
+						uid: "interaction-line:8886305aeb84afdc45140888:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+												...(moves
+													? [
+															{
+																type: "move",
+															} satisfies OutcomeSchema.Type,
+														]
+													: []),
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:8886305aeb84afdc45140888:target",
+						uid: "interaction-line:8886305aeb84afdc45140888:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: tableFn([
+							dropFn(),
+							{
+								type: "space",
+								space: {
+									type: "space",
+									spaceUid: "room-7",
+								},
+							},
+						]),
 						weight: 1,
 					},
 				],
 			},
-			lines: [
-				{
-					uid: "interaction-line:8886305aeb84afdc45140888:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-										...(moves
-											? [
-													{
-														type: "move",
-														...constantOutcomeConditions,
-													} satisfies OutcomeSchema.Type,
-												]
-											: []),
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:8886305aeb84afdc45140888:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: tableFn([
-						dropFn(),
-						{
-							type: "space",
-							space: {
-								type: "space",
-								spaceUid: "room-7",
-							},
-							...constantOutcomeConditions,
-						},
-					]),
-				},
-			],
 		},
 		3,
 	);
@@ -106,10 +92,7 @@ it.each([
 				const before = yield* store.read;
 				const rejected = yield* applyFx([
 					dropFn(),
-					{
-						...dropFn(9),
-						position: undefined,
-					},
+					untargetedDropFn(9),
 				]).pipe(Effect.result);
 				expect(rejected).toMatchObject({
 					_tag: "Failure",

@@ -4,6 +4,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 
 /** Projects the Studio's complete form values into one canonical project config. */
 export const createProjectConfigFn = (
@@ -29,7 +30,7 @@ export const createProjectConfigFn = (
 			...project.config.meta,
 			title: value.title,
 			introduction: value.introduction.trim().length > 0 ? value.introduction : undefined,
-			board: value.board,
+			defaultSpaceSize: value.defaultSpaceSize,
 		},
 		resources: {
 			...avatarResources,
@@ -41,6 +42,10 @@ export const createProjectConfigFn = (
 					}),
 		},
 		start: value.start,
-		spaces: value.spaces,
+		// Prune after the field delta has merged so an unchanged Board keeps concurrent placements.
+		spaces: value.spaces.map((space) => ({
+			...space,
+			board: readSpaceSaveBoardFn(space),
+		})),
 	};
 };

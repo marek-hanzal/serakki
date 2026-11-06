@@ -10,8 +10,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
@@ -22,7 +21,7 @@ interface Props {
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "requestFn">;
-	readonly onSettledDropFn: (actor: PixiTileActor) => void;
+	readonly onSettledDropFn: (actor: TileActor, swap?: boolean) => void;
 	readonly onRejectedDropFn?: () => void;
 	readonly surface: MainInteractionSurface;
 }
@@ -72,7 +71,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 			},
 		}).pipe(Effect.tapCause(reportRuntimeFailureFx));
 
-	const settleActorFn = (actor: PixiTileActor, onCompleteFn: () => void) => {
+	const settleActorFn = (actor: TileActor, onCompleteFn: () => void) => {
 		runSyncFn(
 			settleDraggedActorFx({
 				actor,
@@ -85,8 +84,10 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 
 	return {
 		isPendingActorFx: dropPresentation.isPendingActorFx,
+		isSwapPendingFx: (actor) =>
+			dropPresentation.readSwapFx(actor).pipe(Effect.map((swap) => swap !== undefined)),
 		submitFx: Effect.fn("DropSubmission.submitFx")(
-			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem }) =>
+			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem, swapTarget }) =>
 				Effect.sync(() => {
 					if (closed) {
 						void game
@@ -101,28 +102,63 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					}
 					runSyncFn(cursorGrab.finishFx(actor));
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
-					actor.container.cursor = readActorCursorFn({
-						phase: "pending",
-						item: sourceItem,
-					});
-					const generation = runSyncFn(dropPresentation.beginFx(sourceItem.id));
+					const generation = runSyncFn(
+						dropPresentation.beginFx(
+							sourceItem.id,
+							swapTarget === undefined
+								? undefined
+								: {
+										actor: swapTarget,
+										origin: swapTarget.item.location,
+										destination: sourceItem.location,
+									},
+						),
+					);
+
+					const settleSwapTargetFn = (
+						swap: DropPresentation.Swap | undefined,
+						result?: DropItemResult,
+					) => {
+						if (swap === undefined) return;
+						const target = swap.actor;
+						if (actorStore.actors.get(target.item.id) !== target) return;
+						const current = actorStore.canonicalItems.get(target.item.id);
+						if (current === undefined) return;
+						const swapped = match(result)
+							.with(
+								{
+									kind: DropItemResultKind.Swap,
+									source: {
+										itemId: sourceItem.id,
+									},
+									target: {
+										itemId: target.item.id,
+										previousLocation: P.select("previousLocation"),
+										location: P.select("location"),
+									},
+								},
+								({ location, previousLocation }) =>
+									isSameTileActorLocationFn(previousLocation, swap.origin) &&
+									isSameTileActorLocationFn(location, swap.destination) &&
+									isSameTileActorLocationFn(location, current.location),
+							)
+							.otherwise(() => false);
+						onSettledDropFn(target, swapped);
+					};
 
 					const finalizeResultFn = (result: DropItemResult) => {
 						if (closed) return;
 						try {
 							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn?.();
 							if (closed) return;
-							runSyncFn(dropPresentation.settleFx(generation));
+							const swap = runSyncFn(dropPresentation.settleFx(generation));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {
 								retainedSource.dragging = false;
-								retainedSource.container.zIndex = 0;
-								retainedSource.container.cursor = readActorCursorFn({
-									phase: "idle",
-									item: retainedSource.item,
-								});
+								retainedSource.container.renderOrder = 0;
 							}
+							settleSwapTargetFn(swap, result);
 							const returnsToSource = match(result)
 								.with(
 									{
@@ -167,7 +203,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					const retireFailedDropFn = () => {
 						if (closed) return;
 						try {
-							runSyncFn(dropPresentation.settleFx(generation));
+							settleSwapTargetFn(runSyncFn(dropPresentation.settleFx(generation)));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {

@@ -11,7 +11,6 @@ export const JobSchema = z
 		executionUid: IdSchema.describe(
 			"The source bucket that admitted this run and owns its input slots.",
 		),
-		lineUid: IdSchema.describe("The exact Line definition captured when this run started."),
 		durationMs: TimeSchema.describe("The duration captured when this job started."),
 		remainingMs: TimeSchema.describe("The real work time still required by this job."),
 	})

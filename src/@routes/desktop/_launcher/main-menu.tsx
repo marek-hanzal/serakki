@@ -235,6 +235,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								onClick={(event) => {
 									// Modified clicks do not enter the Router's navigation command.
 									if (
+										// biome-ignore lint/plugin/review-long-condition: Only an unmodified primary click belongs to Router navigation. Every modifier keeps native link behavior.
 										event.button !== 0 ||
 										event.metaKey ||
 										event.altKey ||

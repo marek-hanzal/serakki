@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile, readdir } from "node:fs/promises";
@@ -225,8 +226,7 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 					}),
 				);
 			for (const resource of pack.resources) {
-				const extension =
-					resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
+				const extension = readResourceExtensionFn(resource.type, resource.uid);
 				const resourceKey = `${prefix}assets/${resource.version}.${extension}`;
 				if (
 					files[scope][resourceKey]?.sha256 !== resource.version ||

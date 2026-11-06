@@ -1,8 +1,13 @@
+import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
 import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { FormValues } from "~/item-authoring/type/FormValues";
+
+const normalizeWeightedLinesFn = (branch: ProductionDraft.WeightedLine[] | undefined) =>
+	branch?.map(normalizeLineDraftFn);
 
 /**
  * Validates the local item-form representation and emits one canonical item.
@@ -19,17 +24,48 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 	} = candidate;
 	const canonical = {
 		...item,
-		...(item.lines === undefined
+		reactions: item.reactions.map((reaction) => ({
+			...reaction,
+			lines: normalizeWeightedLinesFn(reaction.lines),
+		})),
+		...(item.production === undefined
 			? {}
 			: {
-					lines: item.lines.map((line) => ({
-						...line,
-						...(line.description?.trim()
-							? {
-									description: line.description,
-								}
+					production: {
+						...item.production,
+						lines: item.production.lines.map(normalizeLineDraftFn),
+					},
+				}),
+		...(item.interval === undefined
+			? {}
+			: {
+					interval: {
+						...item.interval,
+						lines: normalizeWeightedLinesFn(item.interval.lines),
+					},
+				}),
+		...(item.lifetime === undefined
+			? {}
+			: {
+					lifetime: {
+						...item.lifetime,
+						lines: normalizeWeightedLinesFn(item.lifetime.lines),
+					},
+				}),
+		...(item.interactions === undefined
+			? {}
+			: {
+					interactions: item.interactions.map((interaction) => ({
+						...interaction,
+						...(interaction.dragged === undefined
+							? {}
 							: {
-									description: undefined,
+									dragged: normalizeWeightedLinesFn(interaction.dragged),
+								}),
+						...(interaction.receiver === undefined
+							? {}
+							: {
+									receiver: normalizeWeightedLinesFn(interaction.receiver),
 								}),
 					})),
 				}),

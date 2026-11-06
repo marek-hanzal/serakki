@@ -156,6 +156,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 					]),
 				)
 				.digest("hex");
+			// biome-ignore lint/plugin/review-if-heavy-block: Customer, offer and session guards admit the Checkout first. The optional billing country then updates only the mapped Customer before session creation.
 			if (country !== undefined) {
 				// Embedded Checkout takes its initial billing country from the mapped Customer.
 				// This is a prefill only; Radar still checks the final address inside Stripe.

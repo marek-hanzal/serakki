@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 /** Confirms committed Item authoring; identities name request targets, not force-delete cascades. */
 export const ItemMutationReceiptSchema = z
 	.strictObject({
 		status: z.literal("success"),
-		revision: NonNegativeIntegerSchema.describe(
-			"The completed repository commit revision. Concurrent writers can still overtake it.",
+		token: IdSchema.describe(
+			"Token for the exact accepted commit. Copy it into the next authoring write.",
 		),
 		itemUids: z
 			.array(IdSchema)
@@ -15,12 +14,7 @@ export const ItemMutationReceiptSchema = z
 			.describe(
 				"Distinct created or addressed Item UIDs in first occurrence order, including deleted targets.",
 			),
-		lineUids: z
-			.array(IdSchema)
-			.optional()
-			.describe(
-				"Distinct created or addressed Line UIDs. Single-Line writes return only the exact target without changing Production defaults; batches use operation order and Item creation uses authored order. Present for Line operations and newly created Items; omitted for whole-Item edits.",
-			),
+		lineUids: z.array(IdSchema).optional().describe("Owned Line UIDs on newly created Items."),
 	})
 	.meta({
 		id: "urn:serakki:schema:mcp:item-mutation-receipt",

@@ -19,36 +19,40 @@ import {
 
 it("rejects Lock in fixed Production even behind false gates and zero chance", () => {
 	const config = configFn();
-	config.items.source.lines[0].outcome = [
-		{
-			weight: 1,
-			enable: "condition:never",
-			disable: "condition:never",
-			roll: [
-				{
-					type: "chance",
-					chance: 0,
-					outcome: [
-						{
-							...lockFn(),
-							enable: "condition:never",
-						},
-					],
-				},
-			],
-		},
-	];
+	const candidate = config.items.source.reactions![0].lines[0];
+	candidate.outcome = {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				available: "condition:nighttime",
+				roll: [
+					{
+						chance: 0,
+						outcome: [
+							{
+								...lockFn(),
+								available: "condition:nighttime",
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	config.items.source.production = {
 		maxQueueSize: 1,
 		lines: [
 			{
 				uid: "production:a",
-				lineUid: "a",
-				runtimeMs: 100,
-				default: false,
+				title: candidate.title,
+				input: candidate.input,
+				outcome: candidate.outcome,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
@@ -63,7 +67,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 					"production",
 					"lines",
 					0,
-					"lineUid",
+					"outcome",
 				],
 				message: expect.stringContaining("weighted Line pool"),
 			}),
@@ -76,7 +80,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				definitions: owner.item,
 				ownerItemId: owner.id,
 				origin: locationFn(),
-				outcome: owner.item.lines[0].outcome!,
+				outcome: owner.item.reactions![0].lines[0].outcome!,
 			}).pipe(Effect.result);
 			expect(result._tag).toBe("Failure");
 			if (result._tag === "Failure")
@@ -96,39 +100,50 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 	const config = configFn();
 	const permit = config.items.source.conditions.find(({ uid }) => uid === "permit");
 	if (permit === undefined) throw new Error("Expected dynamic Unlock fixture.");
-	permit.ruleSets.push(
-		{
-			uid: "self-ready",
-			title: "Self ready",
-			not: false,
-			rules: [
-				{
-					type: "counter",
-					target: {
-						type: "self",
+	permit.root = {
+		type: "group",
+		uid: "permit:alternatives",
+		title: "",
+		operator: "or",
+		children: [
+			permit.root,
+			{
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "self-ready",
+				title: "Self ready",
+				not: false,
+				children: [
+					{
+						type: "counter",
+						target: {
+							type: "self",
+						},
+						counterUid: "count",
+						min: 1,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
 					},
-					counterUid: "count",
-					min: 1,
-					minInclusive: true,
-					maxInclusive: true,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "later",
-			title: "Later",
-			not: false,
-			rules: [
-				{
-					type: "time",
-					min: 800,
-					max: 900,
-					not: false,
-				},
-			],
-		},
-	);
+				],
+			},
+			{
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "later",
+				title: "Later",
+				not: false,
+				children: [
+					{
+						type: "time",
+						min: 800,
+						max: 900,
+						not: false,
+					},
+				],
+			},
+		],
+	};
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -158,8 +173,6 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 				outcome: {
 					type: "lock" as const,
 					unlock: "permit",
-					enable: "condition:always",
-					disable: "condition:never",
 				},
 				selection: {
 					pool: selected.pool,
@@ -187,7 +200,7 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 				...props,
 				outcome: {
 					...props.outcome,
-					disable: "condition:always",
+					available: "condition:nighttime",
 				},
 			}).pipe(
 				Effect.provideService(RuntimeFx, {

@@ -25,8 +25,7 @@ export namespace runVisualReadinessFx {
 		  }
 		| {
 				readonly kind: "when-ready";
-				readonly onCancelFn?: () => void;
-				readonly onReadyFn: () => void;
+				readonly listener: ActorVisual.ReadyListener;
 				readonly visual: ActorVisual;
 		  };
 }
@@ -119,21 +118,17 @@ export const runVisualReadinessFx = Effect.fnUntraced(function* (
 				{
 					kind: "when-ready",
 				},
-				(action) => {
-					if (visual.textureState === "ready") {
-						invokeListenerFn(visual, action.onReadyFn);
-						return;
-					}
-					if (visual.textureState === "destroyed" || visual.textureState === "failed") {
-						if (action.onCancelFn !== undefined)
-							invokeListenerFn(visual, action.onCancelFn);
-						return;
-					}
-					visual.readyListeners.add({
-						onCancelFn: action.onCancelFn,
-						onReadyFn: action.onReadyFn,
-					});
-				},
+				(action) =>
+					match(visual.textureState)
+						.with("ready", () => invokeListenerFn(visual, action.listener.onReadyFn))
+						.with("destroyed", "failed", () => {
+							if (action.listener.onCancelFn !== undefined)
+								invokeListenerFn(visual, action.listener.onCancelFn);
+						})
+						.with("loading", () => {
+							visual.readyListeners.add(action.listener);
+						})
+						.exhaustive(),
 			)
 			.exhaustive();
 	});

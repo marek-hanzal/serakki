@@ -8,6 +8,7 @@ import {
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
@@ -129,11 +130,11 @@ it("retains authoring commit and invalidation settlement after client disconnect
 			{
 				name: "edit_project",
 				arguments: jsonToolInputFn({
-					revision: project.revision,
+					token: await readMcpProjectTokenFn(client),
 					patch: {
 						meta: {
 							title: "Committed after disconnect",
-							board: project.config.meta.board,
+							defaultSpaceSize: project.config.meta.defaultSpaceSize,
 						},
 					},
 				}),
@@ -150,14 +151,14 @@ it("retains authoring commit and invalidation settlement after client disconnect
 		await Effect.runPromise(Deferred.await(committed));
 		abort.abort();
 		expect(await call).toBe("aborted");
-		const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-		expect(saved?.config.meta.title).toBe("Committed after disconnect");
-		expect(saved?.revision).toBeGreaterThan(project.revision);
 		expect(notifyFn).not.toHaveBeenCalled();
 	} finally {
 		Effect.runSync(Deferred.succeed(release, undefined));
 	}
 	expect(await Effect.runPromise(Deferred.await(published))).toBe(project.projectId);
+	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	expect(saved?.config.meta.title).toBe("Committed after disconnect");
+	expect(saved?.revision).toBeGreaterThan(project.revision);
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	expect(interrupted).toBe(false);
 	replace.mockRestore();

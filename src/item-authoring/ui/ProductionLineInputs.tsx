@@ -76,9 +76,15 @@ const CounterInput = ({
 						{
 							type: "query",
 						},
-						({ query }) => (
+						({ itemUid, distance }) => (
 							<QueryDetail
-								query={query}
+								query={{
+									selector: {
+										type: "item",
+										itemUid,
+									},
+									distance,
+								}}
 								heading="One payer"
 							/>
 						),

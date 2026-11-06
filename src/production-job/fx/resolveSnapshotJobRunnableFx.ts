@@ -1,11 +1,11 @@
 import { Effect, Option } from "effect";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
-import { readBoardJobLineFx } from "~/production-job/fx/readBoardJobLineFx";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 
 import type { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
-import { resolveLiveJobRulesFx } from "~/production-job/fx/resolveLiveJobRulesFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 const readSnapshotBoardItemLineFx = Effect.fnUntraced(function* ({
 	job,
@@ -18,19 +18,20 @@ const readSnapshotBoardItemLineFx = Effect.fnUntraced(function* ({
 	const owner =
 		item === undefined ? undefined : Option.getOrUndefined(narrowBoardRuntimeItemFn(item));
 	if (owner !== undefined) {
-		const line = readItemLineFn({
+		const line = readItemLineUseFn({
 			item: owner.item,
-			lineUid: job.lineUid,
+			executionUid: job.executionUid,
 		});
-		if (line !== undefined)
+		if (line?.type === "production")
 			return {
 				line,
 				owner,
 			} as const;
 	}
 	// The ordinary reader owns typed rejection and its owner → Board → line precedence.
-	return yield* readBoardJobLineFx({
-		job,
+	return yield* readBoardItemLineFx({
+		ownerItemId: job.ownerItemId,
+		executionUid: job.executionUid,
 		runtime: snapshot.runtime,
 	});
 });
@@ -42,16 +43,19 @@ export const resolveSnapshotJobRunnableFx = Effect.fnUntraced(function* ({
 	readonly job: JobSchema.Type;
 	readonly snapshot: readJobRunnableSnapshotFn.Result;
 }) {
-	const { line, owner } = yield* readSnapshotBoardItemLineFx({
+	const { owner, line } = yield* readSnapshotBoardItemLineFx({
 		job,
 		snapshot,
 	});
-	const blockers = yield* resolveLiveJobRulesFx({
+	if (line.available === undefined) return true;
+	const gate = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		line,
+		conditionUid: line.available,
+		explain: false,
 		origin: owner.location,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime: snapshot.runtime,
 	});
-	return blockers.length === 0;
+	return gate.active;
 });

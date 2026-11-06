@@ -1,22 +1,20 @@
 import { Effect } from "effect";
-
+import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three/webgpu";
+import { updateActorArtworkLayoutFx } from "~/tile-rendering/fx/updateActorArtworkLayoutFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 
 export namespace updateActorVisualFx {
 	export interface Props {
 		readonly item: TileActorItem;
-		readonly palette: PixiScenePalette;
+		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly visual: ActorVisual;
 	}
 }
 
-const formatTileBadgeLabelFn = (count: number) => `x${count > 99 ? "99+" : String(count)}`;
-
-/** Applies one complete logical face revision to one private visual slot. */
+/** Bitmap badges change only with count/palette/size; they are native camera-facing meshes. */
 export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	item,
 	palette,
@@ -25,70 +23,52 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 }: updateActorVisualFx.Props) {
 	visual.item = item;
 	visual.size = size;
-	const inset = (size * (1 - item.artworkScale)) / 2;
-	const faceSize = Math.max(1, size - inset * 2);
-	const artwork = visual.artworkLayout;
-	const artworkChanged =
-		artwork === undefined || artwork.inset !== inset || artwork.size !== faceSize;
-	if (artworkChanged) {
-		visual.primary.x = inset;
-		visual.primary.y = inset;
-		visual.primary.width = faceSize;
-		visual.primary.height = faceSize;
-		visual.artworkLayout = {
-			inset,
-			size: faceSize,
-		};
-	}
-	const occlusionColor = Number.parseInt(
-		(item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).slice(1),
-		16,
-	);
-	const occlusionChanged = visual.primaryOcclusion.tint !== occlusionColor;
-	visual.primaryOcclusion.tint = occlusionColor;
-	visual.primaryOcclusion.visible = occlusionColor !== 0xffffff;
-
-	const badge = visual.badgeLayout;
+	const previousArtwork = visual.artworkLayout;
+	const artwork = yield* updateActorArtworkLayoutFx(visual);
+	const artworkChanged = previousArtwork !== artwork;
+	const { inset, size: faceSize } = artwork;
 	if (item.badgeCount === undefined || item.badgeCount < 2) {
-		const badgeChanged = badge !== null;
-		if (badgeChanged) {
-			visual.badge.text = "";
-			visual.badge.visible = false;
-			visual.badgeBackground.visible = false;
-			visual.badgeLayout = null;
-		}
-		return artworkChanged || occlusionChanged || badgeChanged;
+		const changed = visual.badgeLayout !== null;
+		visual.badge.visible = false;
+		visual.badgeLayout = null;
+		return artworkChanged || changed;
 	}
-	const label = formatTileBadgeLabelFn(item.badgeCount);
-	const badgeChanged =
-		badge == null ||
-		badge.label !== label ||
-		badge.inset !== inset ||
-		badge.faceSize !== faceSize ||
-		badge.background !== palette.overlay ||
-		badge.foreground !== palette.overlayForeground;
-	if (!badgeChanged) return artworkChanged || occlusionChanged;
-
-	visual.badge.style.fontSize = Math.max(18, Math.min(36, faceSize * 0.28));
-	visual.badge.style.fill = palette.overlayForeground;
-	visual.badge.text = label;
+	const label = `x${item.badgeCount > 99 ? "99+" : item.badgeCount}`;
+	const previous = visual.badgeLayout;
+	if (
+		previous?.label === label &&
+		previous.faceSize === faceSize &&
+		previous.background === palette.overlay &&
+		previous.foreground === palette.overlayForeground
+	)
+		return artworkChanged;
+	const fontSize = Math.max(18, Math.min(36, faceSize * 0.28));
+	const canvas = document.createElement("canvas");
+	const context = canvas.getContext("2d");
+	if (context === null) return yield* Effect.die(new Error("Badge canvas is unavailable."));
+	context.font = `700 ${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`;
+	const padding = Math.max(4, faceSize * 0.055);
+	canvas.width = Math.ceil(context.measureText(label).width + padding * 2);
+	canvas.height = Math.ceil(fontSize * 1.3);
+	context.font = `700 ${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`;
+	context.fillStyle = `#${palette.overlay.toString(16).padStart(6, "0")}`;
+	context.globalAlpha = 0.86;
+	context.beginPath();
+	context.roundRect(0, 0, canvas.width, canvas.height, canvas.height / 2);
+	context.fill();
+	context.globalAlpha = 1;
+	context.fillStyle = `#${palette.overlayForeground.toString(16).padStart(6, "0")}`;
+	context.textBaseline = "middle";
+	context.fillText(label, padding, canvas.height / 2);
+	const texture = new CanvasTexture(canvas);
+	texture.colorSpace = SRGBColorSpace;
+	texture.generateMipmaps = false;
+	texture.minFilter = texture.magFilter = LinearFilter;
+	visual.badge.material.map?.dispose();
+	visual.badge.material.map = texture;
+	visual.badge.material.needsUpdate = true;
 	visual.badge.visible = true;
-	visual.badgeBackground.visible = true;
-	const badgePaddingX = Math.max(4, faceSize * 0.055);
-	const badgePaddingY = Math.max(2, faceSize * 0.02);
-	const badgeWidth = visual.badge.width + badgePaddingX * 2;
-	const badgeHeight = visual.badge.height + badgePaddingY * 2;
-	const badgeX = inset + faceSize - faceSize * 0.05 - badgeWidth;
-	const badgeY = inset + faceSize * 0.05;
-	visual.badge.x = badgeX + badgePaddingX;
-	visual.badge.y = badgeY + badgePaddingY;
-	visual.badgeBackground
-		.clear()
-		.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, badgeHeight / 2)
-		.fill({
-			alpha: 0.86,
-			color: palette.overlay,
-		});
+	visual.badge.scale.set(canvas.width, canvas.height, 1);
 	visual.badgeLayout = {
 		label,
 		inset,
@@ -96,5 +76,6 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 		background: palette.overlay,
 		foreground: palette.overlayForeground,
 	};
+	yield* updateActorArtworkLayoutFx(visual);
 	return true;
 });

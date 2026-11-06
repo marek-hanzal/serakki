@@ -5,10 +5,7 @@ import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeIt
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export const space = readSpaceInstanceIdFn({
@@ -32,13 +29,8 @@ export const createCounterPaymentConfigFn = () => {
 	const base = createJobTestConfig(3, 100);
 	const query = {
 		type: "query" as const,
-		query: {
-			selector: {
-				type: "item" as const,
-				itemUid: "water",
-			},
-			distance: "far" as const,
-		},
+		itemUid: "water",
+		distance: "far" as const,
 	};
 	const counterInput = {
 		type: "counter" as const,
@@ -50,7 +42,7 @@ export const createCounterPaymentConfigFn = () => {
 		...base,
 		meta: {
 			...base.meta,
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 1,
 			},
@@ -69,85 +61,82 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						min: 0,
-						max: 5,
-					},
-				],
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "self",
-						title: "Work",
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "tool",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					{
-						...constantLineConditions,
-						uid: "pair",
-						title: "Split payments",
-						input: [
-							counterInput,
-							counterInput,
-						],
-					},
-					{
-						...constantLineConditions,
-						uid: "whole",
-						title: "One whole payment",
-						input: [
-							{
-								...counterInput,
-								cost: 0.3,
-							},
-						],
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 5,
+						},
 					},
 				],
 				production: {
 					maxQueueSize: 3,
 					lines: [
-						"self",
-						"pair",
-						"whole",
-					].map((uid) => ({
-						uid,
-						lineUid: uid,
-						runtimeMs: 100,
-						default: false,
+						{
+							uid: "self",
+							title: "Work",
+							input: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
+							],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														subject: "item" as const,
+														type: "item",
+														itemUid: "tool",
+														quantity: {
+															min: 1,
+															max: 1,
+														},
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+						{
+							uid: "pair",
+							title: "Split payments",
+							input: [
+								counterInput,
+								counterInput,
+							],
+						},
+						{
+							uid: "whole",
+							title: "One whole payment",
+							input: [
+								{
+									...counterInput,
+									cost: 0.3,
+								},
+							],
+						},
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: {
+							base: 100,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					})),
 				},
 			},
@@ -158,20 +147,23 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "charge",
 						title: "Charge",
 						initial: 5.4,
-						min: 5,
-						max: 10,
-						influences: [
-							{
-								uid: "reserve",
-								title: "Protected reserve",
-								conditionUid: "condition:always",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 0.2,
+						min: {
+							base: 5,
+							influences: [
+								{
+									uid: "reserve",
+									title: "Protected reserve",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 0.2,
+									},
 								},
-							},
-						],
+							],
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 			},

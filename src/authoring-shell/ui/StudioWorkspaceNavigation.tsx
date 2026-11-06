@@ -88,6 +88,7 @@ export const StudioWorkspaceNavigation = ({
 	const changeOpenGroupFn = useCallback(
 		(groupId: StudioWorkspaceGroups.Id, open: boolean) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Opening a group needs enabled navigation in the captured visit. Closing the current group still works when navigation retires.
 				open &&
 				(!enabled || !canNavigateFn() || router.state.location.state.__TSR_key !== visitKey)
 			)

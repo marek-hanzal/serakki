@@ -1,6 +1,6 @@
 # Outcomes
 
-**An Outcome is one change made by an action.** Add it inside a Line’s **Outcomes → outcome set → Guaranteed → +**.
+**An Outcome is one change made by an action.** Choose **Direct outcomes** inside a Line’s **Outcomes**, then add the changes in order. In **Create outcome**, choose the operation directly. Its optional **Available** field selects a Condition that must pass. Choose **Rolls** for chance-based groups or **Weighted sets** for alternatives.
 
 ## Change Items
 
@@ -22,13 +22,13 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 
 | Outcome in Studio | What it does | Use it for |
 | --- | --- | --- |
-| **Counter** | Add or subtract Amount on Self or selected matching Items, clipping to the Counter’s limits. | Deal damage or restore energy. |
+| **Counter** | Apply a signed **Change** to Self or selected matching Items, clipping to the Counter’s limits. | Deal damage or restore energy. |
 | **Order** | Queue one exact Production use on Self or one selected Board Item. Acceptance is a request, not completed work. | Dispatch tickets to a machine. |
 | **Time** | Set the shared world clock. It does not finish work or advance timers. | A device that turns day into night. |
 | **Atmosphere** | Blend this room into a selected Atmosphere over one game minute. Other rooms keep their own setting. | A beacon brings a storm. |
 | **Playlist** | Select background music with a crossfade; Global playlist returns to the initial pool. | Change the mood on entering danger. |
 
-Create the value in **Logic → Counters** first. **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
+Open the **Counter** field to choose or create a Counter on this Item. **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
 
 An Atmosphere selection survives leaving and saving; **Reset Space** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
 
@@ -49,7 +49,7 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 
 ## Keep a Line selected
 
-**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. The Line’s own Conditions and Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
+**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The selected reference’s Available Condition and the Line’s Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
 
 Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
 
@@ -61,12 +61,18 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 
 ## Control the result
 
-- Start with **one outcome set** and **one Guaranteed roll**.
+- Choose **Direct outcomes** for ordinary results. Add the changes directly without creating a Roll.
 - Add Outcomes in the order they should run.
-- Use **Chance** for a group of results that share one chance check.
-- Add several sets with **Set weight** when only one alternative should be chosen.
-- Each set and result can have its own **Enable / Disable** Conditions; Disable wins.
+- Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
+- Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
+- Productions, weighted Line candidates, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, but returning unused ingredients and reserved tools still needs space.
 
 [Read how gates, ordered changes, rollback, and retries work.](outcome-flow.md)
+
+## Simplify existing Items
+
+Use **Optimize** above the Items grid to simplify outcomes throughout this project’s Item catalogue, including Items hidden by search. It preserves gameplay and identities while removing unnecessary guaranteed Rolls and selection wrappers. The result reports how many Items changed; repeating it leaves optimized Items alone.
+
+Build also applies these simplifications to its output, including Space Lines. Your authored project remains unchanged until you use Optimize.

@@ -1,3 +1,7 @@
+import { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
+import { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
+import { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
+import { LockOutcomeSchema } from "~/outcome/schema/LockOutcomeSchema";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 
@@ -40,14 +44,12 @@ export const readItemSchemaIssuesFn = (
 					type: "item",
 					subject: P.optional(P.select("subject")),
 					target: P.optional(P.select("target")),
-					position: P.optional(P.select("position")),
 				},
-				({ subject, target, position }) =>
+				({ subject, target }) =>
 					ItemOutcomeSchema.options.find(
 						(option) =>
 							option.shape.subject.value === subject &&
-							option.shape.target.isOptional() === (target === undefined) &&
-							option.shape.position.isOptional() === (position === undefined),
+							option.shape.target.isOptional() === (target === undefined),
 					),
 			)
 			.with(
@@ -91,6 +93,30 @@ export const readItemSchemaIssuesFn = (
 					type: "time",
 				},
 				() => TimeOutcomeSchema,
+			)
+			.with(
+				{
+					type: "lock",
+				},
+				() => LockOutcomeSchema,
+			)
+			.with(
+				{
+					type: "order",
+				},
+				() => OrderOutcomeSchema,
+			)
+			.with(
+				{
+					type: "playlist",
+				},
+				() => PlaylistOutcomeSchema,
+			)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				() => AtmosphereOutcomeSchema,
 			)
 			.otherwise(() => undefined);
 		const diagnosed = schema?.safeParse(value);

@@ -50,16 +50,34 @@ const createFixture = (failSpringAt: number | null = null) => {
 			Effect.sync(() => {
 				presentationWrites.push(write);
 				if (write.channel === "pose") {
-					write.actor.container.position.set(write.x, write.y);
-					if (write.scale !== undefined) write.actor.container.scale.set(write.scale);
+					write.actor.container.position.set(write.x, write.y, 0);
+					if (write.scale !== undefined)
+						write.actor.container.scale.setScalar(write.scale);
 				}
 				if (write.channel === "grab-offset") {
-					write.actor.container.pivot.set(write.pivotX, write.pivotY);
+					write.actor.grabOffset.set(write.pivotX, write.pivotY);
 				}
 			}),
 	} satisfies ActorAnimator;
+	const view = {
+		x: 120,
+		y: -80,
+		scale: 0.5,
+	};
 	const motion = Effect.runSync(
-		createCursorGrabMotionFx().pipe(
+		createCursorGrabMotionFx({
+			application: {
+				view,
+				unprojectFn: ({ x, y }) => {
+					const horizontal = (x - view.x) / view.scale;
+					const vertical = (y - view.y) / view.scale;
+					return {
+						x: horizontal * Math.SQRT1_2 + vertical * Math.SQRT2,
+						y: -horizontal * Math.SQRT1_2 + vertical * Math.SQRT2,
+					};
+				},
+			},
+		}).pipe(
 			Effect.provideService(AnimationDriver, animationDriver),
 			Effect.provideService(ActorAnimator, animator),
 		),
@@ -70,24 +88,43 @@ const createFixture = (failSpringAt: number | null = null) => {
 		motion,
 		presentationWrites,
 		springs,
+		view,
 	};
 };
 
 describe("cursor grab motion", () => {
-	it("restarts and closes its exact spring pair", () => {
-		const { actor, motion, springs } = createFixture();
+	it("centers visible artwork while restarting and closing its exact spring pair", () => {
+		const { actor, motion, springs, view } = createFixture();
+		actor.container.scale.setScalar(2);
+		actor.hoverLayer.scale.setScalar(1.08);
+		actor.currentVisual.artworkLayout = {
+			inset: 0,
+			size: 64,
+			x: -8,
+			y: -12,
+			visibleWidth: 40,
+			visibleHeight: 48,
+		};
 		Effect.runSync(
 			motion.startFx(actor, {
 				x: 20,
 				y: 30,
 			}),
 		);
+		const center = 80 * (2 / 3) - 24 * Math.SQRT2;
+		expect(springs[0]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 5);
+		expect(springs[1]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 5);
+		view.x = -250;
+		view.y = 315;
+		view.scale = 1.3;
 		Effect.runSync(
 			motion.startFx(actor, {
 				x: 30,
 				y: 40,
 			}),
 		);
+		expect(springs[2]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 10);
+		expect(springs[3]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 10);
 
 		expect(springs).toHaveLength(4);
 		expect(springs[0]?.close).toHaveBeenCalledOnce();

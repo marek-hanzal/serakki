@@ -61,7 +61,7 @@ export const useMaterialThumbnailController = ({
 	material,
 	rendererState,
 }: useMaterialThumbnailController.Props): useMaterialThumbnailController.Output => {
-	const resolved = usePreviewMaterial(material);
+	const { material: resolved } = usePreviewMaterial(material);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [result, setResultFn] = useState<{
 		readonly material: ArtworkMaterial;

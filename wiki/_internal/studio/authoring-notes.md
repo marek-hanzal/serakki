@@ -2,23 +2,24 @@
 
 ## Note discovery and freshness
 
-Hint: note_collection note_detail create_note edit_note delete_note expectedUpdatedAtMs updatedAtMs Markdown links resourceUids itemUids
+Hint: note_collection note_detail create_note edit_note delete_note token Markdown links resourceUids itemUids
 
-Notes live in the authoring snapshot and are excluded from compiled game directories; Note writes do not reset Board runtime. `note_collection` lists newest first without a query, or by canonical Fuse relevance when searching complete content, with bounded previews, exact IDs and freshness timestamps. Exact Item/resource relationship filters intersect with content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
+Notes live in the authoring snapshot and are excluded from compiled game directories. Note writes do not reset Board runtime. `note_collection` lists newest first without a query, or by canonical Fuse relevance when searching complete content, with bounded previews, exact IDs and update times. Exact Item/resource relationship filters intersect with content search before pagination. When another page exists, run the text `Continue` call or pass `structuredContent.continue` directly to `callTool`. Both carry the same `query`, `itemUid`, `resourceUid` and `limit`. Use `structuredContent.previous` to go back. Previous-page hints only point to existing result pages. Previews collapse line breaks and whitespace to one line. Linked Items show immutable UIDs and titles. Linked resources show IDs and semantic types. Text headers and links quote and escape multiline names and IDs so each value stays on one line. `note_detail` returns complete Markdown, all links and timestamps as formatted text. Both reads include the project token for the same publication as their Note data.
 
-Creation supplies Markdown and both complete unique lists of existing Item/resource UIDs; use `[]` for no links. Editing replaces content and both entire link lists, so a previously linked UID omitted from its list becomes unlinked. Editing/deletion require `expectedUpdatedAtMs` copied exactly from the preceding `note_detail` or `note_collection` read. Stale timestamps reject; reread before merging an update. Successful creation/edit reports identity and the new timestamp.
+All Note writes require a current project `token`. For a new Note, use the token from `project_json` or a recent authoring receipt. Supply Markdown and both complete unique lists of existing Item/resource UIDs. Use `[]` for no links. For edits and deletes, copy the token from the read used to prepare the change. Editing replaces content and both link lists, so omitting a previously linked UID unlinks it. A successful write returns the next token in `structuredContent.token`. On `STALE_PROJECT_SNAPSHOT`, reread the relevant Notes and apply the intended change to the current content.
 
 ## Replace a Note without losing links
 
-Input schema: `urn:serakki:schema:mcp:edit-note-input`, published directly as `edit_note.inputSchema` in `tools/list`. Read `note_detail({ noteId })`, copy its exact **Updated at ms** token into `expectedUpdatedAtMs`, and bind both complete linked UID lists as `existingItemUids` and `existingResourceUids`. This read returns formatted text.
+For a newly created Note, use `structuredContent.noteId` from `create_note` to read it with `note_detail`. The creation receipt also contains the token for a follow-up `edit_note`.
+
+Find the input schema at `urn:serakki:schema:mcp:edit-note-input` or in `edit_note.inputSchema` in `tools/list`. Read `note_detail({ noteId, format: "json" })` and decode its text block as `{ token, note }`. Use the returned token and both complete linked UID lists. The default read displays the same Note as formatted text.
 
 ```js
 await edit_note({
-  noteId, expectedUpdatedAtMs,
+  noteId: note.noteId,
+  token,
   content: replacementMarkdown,
-  itemUids: existingItemUids,
-  resourceUids: existingResourceUids
+  itemUids: note.itemUids,
+  resourceUids: note.resourceUids
 });
 ```
-
-**Pitfall:** Markdown and both link lists are complete replacements. A previous UID missing from its list is unlinked. A stale timestamp requires a fresh read before merging the intended update. Notes live in the authoring snapshot and are excluded from compiled game directories; editing a Note does not reset Board runtime.

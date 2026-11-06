@@ -1,3 +1,8 @@
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
+import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
+import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
+import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { match } from "ts-pattern";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -7,18 +12,25 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
+import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
+import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
+import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const AtmosphereCollectionInputSchema = z
 	.object({
+		token: CollectionPageTokenSchema,
 		query: z.string().optional(),
 		page: z.number().int().min(1).default(1),
 		limit: z.number().int().min(1).max(100).default(25),
@@ -29,6 +41,7 @@ const AtmosphereCollectionInputSchema = z
 	});
 const AtmosphereReadInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		atmosphereUid: IdSchema,
 		format: z.enum([
 			"text",
@@ -41,7 +54,7 @@ const AtmosphereReadInputSchema = z
 	});
 const CreateAtmosphereInputSchema = z
 	.object({
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 		title: AtmosphereSchema.shape.title,
 		lighting: AtmosphereLightingSchema.optional(),
 	})
@@ -51,7 +64,7 @@ const CreateAtmosphereInputSchema = z
 	});
 const EditAtmosphereInputSchema = z
 	.object({
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 		atmosphereUid: IdSchema,
 		title: AtmosphereSchema.shape.title.optional(),
 		lighting: AtmosphereLightingSchema.optional(),
@@ -66,7 +79,7 @@ const EditAtmosphereInputSchema = z
 	});
 const DeleteAtmosphereInputSchema = z
 	.object({
-		revision: NonNegativeIntegerSchema,
+		token: IdSchema,
 		atmosphereUid: IdSchema,
 	})
 	.strict()
@@ -82,27 +95,27 @@ const readAtmosphereFx = Effect.fn("readMcpAtmosphereFx")(function* (
 	if (atmosphere === undefined)
 		return yield* Effect.fail(
 			new Error(
-				`Atmosphere ${uid} does not exist. Read atmosphere_collection for available UIDs.`,
+				`Atmosphere ${readSingleLineValueFn(uid)} does not exist. Read atmosphere_collection for available UIDs.`,
 			),
 		);
 	return atmosphere;
 });
 
-/** Revision-guarded definition authoring; Space references remain repository-owned. */
+/** Token-guarded definition authoring; Space references remain repository-owned. */
 export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(function* ({
 	server,
 	readProjectFx,
-	repository,
+	writeProjectFx,
 	notifyProjectChangedFn,
 	runToolFn,
 }: StudioMcpConfigTools) {
 	const writeFx = Effect.fnUntraced(function* (
 		project: ProjectPayloadSchema.Type,
-		revision: number,
+		repository: ProjectRepository.Service,
 		atmospheres: AtmosphereSchema.Type[],
 		uid: string,
 	) {
-		const commit = yield* commitProjectConfigFx({
+		yield* commitProjectConfigFx({
 			config: {
 				...serializeGameConfigFn(project.config),
 				atmospheres,
@@ -110,22 +123,27 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 			notifyProjectChangedFn,
 			project,
 			repository,
-			revision,
 		});
-		return `Atmosphere UID: ${uid}\nRevision: ${commit.revision}`;
+		return `Atmosphere UID: ${uid}`;
 	});
 	server.registerTool(
 		"atmosphere_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names, lighting modes and the current revision. Spaces reference complete definitions through atmosphereUid.",
+				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Pass structuredContent.reads entries or previous/continue directly to callTool. Spaces reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
+						const stale = readStaleCollectionPageResultFn(
+							"atmosphere_collection",
+							input,
+							project.token,
+						);
+						if (stale !== undefined) return stale;
 						const matches = createFuzzySearchFn({
 							candidates: project.config.atmospheres.map((entry) => ({
 								terms: [
@@ -139,19 +157,37 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							(input.page - 1) * input.limit,
 							input.page * input.limit,
 						);
-						return [
-							`Revision: ${project.revision}`,
+						const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+							"atmosphere_collection",
+							input,
+							project.token,
+							Math.ceil(matches.length / input.limit),
+						);
+						const rows = entries.map((entry) => ({
+							entry,
+							read: {
+								name: "atmosphere_read",
+								arguments: {
+									token: project.token,
+									atmosphereUid: entry.uid,
+									format: "json",
+								},
+							},
+						}));
+						const text = [
+							`Token: ${project.token}`,
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-							...entries.map(
-								(entry) =>
-									`- ${entry.title} [${entry.uid}] · ${entry.lighting.type}`,
+							...rows.map(
+								({ entry, read }) =>
+									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.type}\n  Read: ${formatMcpToolCallFn(read)}`,
 							),
-							...(input.page * input.limit < matches.length
-								? [
-										`Next page: ${input.page + 1}`,
-									]
-								: []),
+							...pageLines,
 						].join("\n");
+						return readCollectionPageResultFn(
+							text,
+							navigation,
+							rows.map(({ read }) => read),
+						);
 					}),
 				),
 			),
@@ -161,17 +197,24 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and revision. Text lists Space assignments and time-fact Rules using it; json returns {revision,atmosphere}.",
+				"Read one Atmosphere and the project token. Text lists Space assignments and time-fact Rules using it; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
-		async ({ atmosphereUid, format }) =>
+		async ({ atmosphereUid, format, token }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
+					const stale = readStaleProjectReadResultFn(token, project.token, {
+						name: "atmosphere_collection",
+						arguments: {
+							query: atmosphereUid,
+						},
+					});
+					if (stale !== undefined) return stale;
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
 					if (format === "json")
 						return JSON.stringify({
-							revision: project.revision,
+							token: project.token,
 							atmosphere,
 						});
 					const spaces = (project.config.spaces ?? []).filter(
@@ -179,8 +222,8 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					);
 					const rules = readAtmosphereRuleReferencesFn(project.config, atmosphereUid);
 					return [
-						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
-						`Revision: ${project.revision}`,
+						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
+						`Token: ${project.token}`,
 						`Lighting: ${atmosphere.lighting.type}`,
 						...match(atmosphere.lighting)
 							.with(
@@ -222,14 +265,17 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
-								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${background?.materialUid ?? "none"}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
+								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
 						),
 						`Spaces using this atmosphere: ${spaces.length}`,
-						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),
+						...spaces.map(
+							(entry) =>
+								`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}]`,
+						),
 						`Time-fact Rules using this atmosphere: ${rules.length}`,
 						...rules.map(
 							(entry) =>
-								`- ${entry.ownerKind} ${entry.ownerTitle} [${entry.ownerUid}], RuleSet ${entry.ruleSetTitle} [${entry.ruleSetUid}], Rule ${entry.ruleIndex + 1}`,
+								`- ${entry.ownerKind} ${readSingleLineValueFn(entry.ownerTitle)} [${readSingleLineValueFn(entry.ownerUid)}], ${entry.ruleSetUid === undefined ? "Condition" : "Group"} ${readSingleLineValueFn(entry.ruleSetTitle)} [${readSingleLineValueFn(entry.ruleSetUid ?? entry.conditionUid)}], Rule ${entry.ruleIndex + 1}`,
 						),
 					].join("\n");
 				}),
@@ -239,59 +285,80 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"create_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description:
-				"Create a reusable Atmosphere with a generated immutable UID. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset.",
-			inputSchema: yield* createCatalogInputSchemaFx(CreateAtmosphereInputSchema),
+			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset. The success receipt includes atmosphereUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
-		async ({ revision, title, lighting }) =>
+		async ({ input }) =>
 			runToolFn(
-				Effect.gen(function* () {
-					const project = yield* readProjectFx();
-					const uid = yield* yield* RuntimeIdentityFx;
-					return yield* writeFx(
-						project,
-						revision,
-						[
-							...project.config.atmospheres,
-							{
-								uid,
-								title,
-								lighting: lighting ?? structuredClone(DefaultAtmosphereLighting),
-							},
-						],
-						uid,
-					);
-				}),
+				parseToolInputJsonFx(input, CreateAtmosphereInputSchema).pipe(
+					Effect.flatMap(({ token, title, lighting }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								const uid = yield* yield* RuntimeIdentityFx;
+								const text = yield* writeFx(
+									project,
+									repository,
+									[
+										...project.config.atmospheres,
+										{
+											uid,
+											title,
+											lighting:
+												lighting ??
+												structuredClone(DefaultAtmosphereLighting),
+										},
+									],
+									uid,
+								);
+								return {
+									content: [
+										{
+											type: "text" as const,
+											text,
+										},
+									],
+									structuredContent: {
+										atmosphereUid: uid,
+									},
+								};
+							}),
+						),
+					),
+				),
 			),
 	);
 	server.registerTool(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description:
-				"Edit an Atmosphere name and/or replace its complete lighting treatment at the current revision. Omitted fields are preserved; UID and Space assignments stay unchanged.",
-			inputSchema: yield* createCatalogInputSchemaFx(EditAtmosphereInputSchema),
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved; UID and Space assignments stay unchanged. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
-		async ({ revision, atmosphereUid, title, lighting }) =>
+		async ({ input }) =>
 			runToolFn(
-				Effect.gen(function* () {
-					const project = yield* readProjectFx();
-					yield* readAtmosphereFx(project, atmosphereUid);
-					return yield* writeFx(
-						project,
-						revision,
-						project.config.atmospheres.map((entry) =>
-							entry.uid === atmosphereUid
-								? {
-										...entry,
-										title: title ?? entry.title,
-										lighting: lighting ?? entry.lighting,
-									}
-								: entry,
+				parseToolInputJsonFx(input, EditAtmosphereInputSchema).pipe(
+					Effect.flatMap(({ token, atmosphereUid, title, lighting }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								yield* readAtmosphereFx(project, atmosphereUid);
+								return yield* writeFx(
+									project,
+									repository,
+									project.config.atmospheres.map((entry) =>
+										entry.uid === atmosphereUid
+											? {
+													...entry,
+													title: title ?? entry.title,
+													lighting: lighting ?? entry.lighting,
+												}
+											: entry,
+									),
+									atmosphereUid,
+								);
+							}),
 						),
-						atmosphereUid,
-					);
-				}),
+					),
+				),
 			),
 	);
 	server.registerTool(
@@ -299,21 +366,24 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere at the current revision. Space assignments and time-fact Rule references block deletion; no cascade or automatic reassignment.",
+				"Delete an unreferenced Atmosphere using the current project token. Space assignments and time-fact Rule references block deletion; no cascade or automatic reassignment.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
-		async ({ revision, atmosphereUid }) =>
+		async ({ token, atmosphereUid }) =>
 			runToolFn(
-				Effect.gen(function* () {
-					const project = yield* readProjectFx();
-					yield* readAtmosphereFx(project, atmosphereUid);
-					return yield* writeFx(
-						project,
-						revision,
-						project.config.atmospheres.filter((entry) => entry.uid !== atmosphereUid),
-						atmosphereUid,
-					);
-				}),
+				writeProjectFx(token, (project, repository) =>
+					Effect.gen(function* () {
+						yield* readAtmosphereFx(project, atmosphereUid);
+						return yield* writeFx(
+							project,
+							repository,
+							project.config.atmospheres.filter(
+								(entry) => entry.uid !== atmosphereUid,
+							),
+							atmosphereUid,
+						);
+					}),
+				),
 			),
 	);
 }, Effect.uninterruptible);

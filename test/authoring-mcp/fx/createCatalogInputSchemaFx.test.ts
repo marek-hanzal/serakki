@@ -63,7 +63,15 @@ it("keeps canonical admission and literal payloads when publishing compact input
 	expectTypeOf<StandardSchemaWithJSON.InferOutput<typeof catalog>>().toEqualTypeOf<
 		z.output<typeof canonical>
 	>();
-	expect(catalog["~standard"].validate).toBe(canonical["~standard"].validate);
+	expect(
+		catalog["~standard"].validate({
+			amount: 1,
+		}),
+	).toEqual(
+		canonical["~standard"].validate({
+			amount: 1,
+		}),
+	);
 	expect(catalog["~standard"].jsonSchema.output).toBe(canonical["~standard"].jsonSchema.output);
 
 	const server = new McpServer({
@@ -217,5 +225,13 @@ it("does not touch the canonical schema until catalog preparation executes", () 
 	expect(readStandardFn).not.toHaveBeenCalled();
 	const catalog = Effect.runSync(prepare);
 	expect(readStandardFn).toHaveBeenCalled();
-	expect(catalog["~standard"].validate).toBe(canonical["~standard"].validate);
+	expect(
+		catalog["~standard"].validate({
+			value: "example",
+		}),
+	).toEqual({
+		value: {
+			value: "example",
+		},
+	});
 });

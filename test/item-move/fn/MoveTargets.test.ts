@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { configFn, itemFn, lineFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -8,45 +8,40 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
 
 it("keeps direct Move targets distinct from actual counterparty Self through admission, deletion, Graph and SQL", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
-		OutcomeTableSchema.parse([
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "move",
-								target,
-								...constantOutcomeConditions,
-							},
-						],
-					},
-				],
-			},
-		]);
+		OutcomePlanSchema.parse({
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "move",
+									target,
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
 				groups: [
 					"Goals",
 				],
-				lines: [
-					lineFn("L", {
-						outcome: outcomesFn({
-							type: "item",
-							itemUid: "B",
-						}),
-					}),
-				],
+
 				interactions: [
 					{
 						uid: "apply",
@@ -57,7 +52,12 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 						},
 						receiver: [
 							{
-								lineUid: "L",
+								...lineFn("L", {
+									outcome: outcomesFn({
+										type: "item",
+										itemUid: "B",
+									}),
+								}),
 								weight: 1,
 							},
 						],
@@ -70,14 +70,20 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				],
 			}),
 			C: itemFn("C", {
-				lines: [
-					lineFn("U", {
-						outcome: outcomesFn({
-							type: "group",
-							group: "Goals",
+				interval: {
+					intervalMs: 100,
+					lines: [
+						lineFn("U", {
+							outcome: outcomesFn({
+								type: "group",
+								group: "Goals",
+							}),
 						}),
-					}),
-				],
+					].map((line) => ({
+						...line,
+						weight: 1,
+					})),
+				},
 			}),
 		}),
 	);
@@ -127,9 +133,12 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 	const targetPath = [
 		"items",
 		"A",
-		"lines",
+		"interactions",
+		0,
+		"receiver",
 		0,
 		"outcome",
+		"sets",
 		0,
 		"roll",
 		0,
@@ -190,7 +199,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id WHERE o.type='move' ORDER BY s.subject_item_uid",
+				query: "SELECT s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,l.source_json AS line_source,il.source_json AS candidate_source FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id JOIN graph_operations g ON g.id=o.operation_id JOIN lines l ON l.uid=g.line_uid LEFT JOIN interaction_lines il ON il.owner_item_uid=l.item_uid AND il.line_uid=l.uid WHERE o.type='move' ORDER BY s.subject_item_uid",
 			}),
 		);
 		expect(
@@ -204,12 +213,36 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				move_selector_type: "item",
 				move_item_uid: "B",
 				move_group_name: null,
+				line_source: JSON.stringify([
+					"items",
+					"A",
+					"interactions",
+					0,
+					"receiver",
+					0,
+				]),
+				candidate_source: JSON.stringify([
+					"items",
+					"A",
+					"interactions",
+					0,
+					"receiver",
+					0,
+				]),
 			},
 			{
 				subject_item_uid: "C",
 				move_selector_type: "group",
 				move_item_uid: null,
 				move_group_name: "Goals",
+				line_source: JSON.stringify([
+					"items",
+					"C",
+					"interval",
+					"lines",
+					0,
+				]),
+				candidate_source: null,
 			},
 		]);
 	} finally {

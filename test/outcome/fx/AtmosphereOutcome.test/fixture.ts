@@ -2,18 +2,14 @@ import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
 export const home = readSpaceInstanceIdFn({
 	spaceUid: "home",
@@ -24,28 +20,29 @@ export const room = readSpaceInstanceIdFn({
 export const selectionFn = (atmosphereUid: string): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,
-	...constantOutcomeConditions,
 });
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome,
-				},
-			],
-		},
-	]);
+	OutcomePlanSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1,
+						outcome,
+					},
+				],
+			},
+		],
+	});
 export const configFn = () => {
 	const base = createJobTestConfig();
 	const line = {
 		uid: "switch",
 		title: "Change Atmosphere",
 		input: [],
-		...constantLineConditions,
 		outcome: tableFn([
 			selectionFn("warm"),
 		]),
@@ -123,25 +120,23 @@ export const configFn = () => {
 			...base.items,
 			forge: {
 				...base.items.forge,
-				lines: [],
+
 				production: undefined,
 			},
 			tool: {
 				...base.items.tool,
-				lines: [
-					line,
-				],
+
 				production: {
 					maxQueueSize: 1,
+					defaultLineUid: "switch",
 					lines: [
 						{
+							...line,
 							uid: "switch",
-							lineUid: line.uid,
-							runtimeMs: 0,
-							default: true,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -171,7 +166,7 @@ export const settleFx = (
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
 					uid: "proof",
-					...constantConditions,
+					...timeConditions,
 				},
 				origin,
 				placementOrigin: {

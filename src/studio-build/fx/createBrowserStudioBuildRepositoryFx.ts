@@ -1,3 +1,4 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -13,6 +14,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import type { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 
@@ -87,7 +89,7 @@ export const createBrowserStudioBuildRepositoryFx = Effect.fn(
 				const descriptors = project.resources.map(({ uid, type }) => ({
 					uid,
 					type,
-					path: `${type}/${uid}.${type === "artwork" || type === "image" ? "avif" : "ogg"}`,
+					path: `${type}/${uid}.${readResourceExtensionFn(type, uid)}`,
 				}));
 				const compilation = yield* compileGameSourceFx(
 					{
@@ -101,10 +103,11 @@ export const createBrowserStudioBuildRepositoryFx = Effect.fn(
 					...readResourcePathDiagnosticsFn(descriptors),
 					...compilation.diagnostics,
 				];
-				const config = yield* assertGameConfigValidFx({
+				const sourceConfig = yield* assertGameConfigValidFx({
 					...compilation,
 					diagnostics,
 				});
+				const config = optimizeGameConfigFn(sourceConfig);
 				const music = new Set(
 					readGameResourceUsagesFn(prepareGameConfigFn(config))
 						.filter(({ resourceType }) => resourceType === "music")

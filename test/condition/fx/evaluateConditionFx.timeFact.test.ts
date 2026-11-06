@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
 import { GameTimePhaseEnumSchema } from "~/game-time/schema/GameTimePhaseEnumSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { evaluateFx, logicConfig, snapshot } from "./evaluateConditionFx.test/fixture";
 
 const facts = [
@@ -15,22 +15,21 @@ const definitions = {
 	conditions: facts.map((fact) => ({
 		uid: fact,
 		title: fact,
-		ruleSets: [
-			RuleSetSchema.parse({
-				uid: fact,
-				title: fact,
-				rules: [
-					{
-						type: "time-fact",
-						atmosphereUid: "calendar",
-						fact,
-						hintTrue: "Observed time",
-						hintFalse: "Other time",
-					},
-				],
-				not: false,
-			}),
-		],
+		root: ConditionSchema.shape.root.parse({
+			type: "group" as const,
+			operator: "and" as const,
+			uid: fact,
+			title: fact,
+			children: [
+				{
+					type: "time-fact",
+					atmosphereUid: "calendar",
+					fact,
+					hint: "Other time",
+				},
+			],
+			not: false,
+		}),
 	})),
 };
 const calendar = {
@@ -211,7 +210,7 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 					),
 				);
 				expect(result.active, `${fact} at ${sampleTime}`).toBe(observed);
-				expect(result.hint).toBe(observed ? "Observed time" : "Other time");
+				expect(result.hint).toBe(observed ? undefined : "Other time");
 			}
 		}
 	}
@@ -254,13 +253,16 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 		...definitions,
 		conditions: definitions.conditions.map((condition) => ({
 			...condition,
-			ruleSets: condition.ruleSets.map((set) => ({
-				...set,
-				rules: set.rules.map((rule) => ({
-					...rule,
-					not: true,
-				})),
-			})),
+			root:
+				condition.root.type === "group"
+					? ((set: typeof condition.root) => ({
+							...set,
+							children: set.children.map((rule) => ({
+								...rule,
+								not: true,
+							})),
+						}))(condition.root)
+					: condition.root,
 		})),
 	};
 	expect(
@@ -279,8 +281,6 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 		),
 	).toMatchObject({
 		active: true,
-		hint: "Other time",
-		hintField: "hintFalse",
 	});
 });
 
@@ -294,31 +294,42 @@ it("rejects a missing selected Atmosphere before a passing alternative can short
 						{
 							uid: "check",
 							title: "Check",
-							ruleSets: [
-								RuleSetSchema.parse({
-									uid: "pass",
-									title: "Pass",
-									rules: [
-										{
-											type: "constant",
-											value: true,
-										},
-									],
-									not: false,
-								}),
-								RuleSetSchema.parse({
-									uid: "missing",
-									title: "Missing",
-									rules: [
-										{
-											type: "time-fact",
-											atmosphereUid: "missing",
-											fact: "day",
-										},
-									],
-									not: false,
-								}),
-							],
+							root: {
+								type: "group",
+								uid: "check" + ":alternatives",
+								title: "",
+								operator: "or",
+								children: [
+									ConditionSchema.shape.root.parse({
+										type: "group" as const,
+										operator: "and" as const,
+										uid: "pass",
+										title: "Pass",
+										children: [
+											{
+												type: "time",
+												min: 0,
+												max: 360,
+											},
+										],
+										not: false,
+									}),
+									ConditionSchema.shape.root.parse({
+										type: "group" as const,
+										operator: "and" as const,
+										uid: "missing",
+										title: "Missing",
+										children: [
+											{
+												type: "time-fact",
+												atmosphereUid: "missing",
+												fact: "day",
+											},
+										],
+										not: false,
+									}),
+								],
+							},
 						},
 					],
 				},

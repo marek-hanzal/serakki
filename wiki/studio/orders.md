@@ -4,38 +4,38 @@
 
 ## Choose the action
 
-Add **Line → Outcomes → Guaranteed → Order**:
+In a recipe, add **Outcomes → Direct outcomes → Order**:
 
 | Field | Meaning |
 | --- | --- |
 | **Target → Self** | Request work on this branch’s actual Item. |
 | **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. Available on Space Lines too. |
-| **Production** | Select an exact bound Production use, independently of Default or its interface. |
+| **Production Line** | Select an exact timed Line independently of Default or its interface. |
 
-Two Production bindings using the same Line are still different choices. Groups cannot select a shared Production action, and held ingredients are not candidates.
+Each Production Line has its own recipe and UID, even when two Lines share a title. Groups cannot select a shared Production action, and held ingredients are not candidates.
 
 ## Dispatch tickets to a machine
 
-Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a normal Production binding named **Make plank** with its own inputs and results.
+Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a Production named **Make plank** with its own inputs and results.
 
-1. In **Workshop → Lines**, add **Dispatch ticket**.
+1. In **Workshop → Interval**, enable the timer and set its duration to one second. Choose **View lines → Create Line** and name it **Dispatch ticket**.
 2. Add **Materials — Consume → Ticket**, Quantity **1**, Search area **Any**.
 3. Add an **Order** Outcome: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
-4. In Workshop’s **Interval**, enable a one-second interval and add Dispatch ticket. Save and test with a Ticket and Machine on its Board.
+4. Save Workshop and test with a Ticket and Machine on its Board.
 
 Each successful pulse spends one ticket and queues one request. If every machine refuses, that pulse leaves the ticket intact. If inputs for Make plank are missing, its accepted request can wait for ordinary Production delivery.
 
 ## How a recipient is chosen
 
-Order tries captured candidates nearest first by horizontal plus vertical distance, then in stable Board order. A full queue, failed Line requirement, unavailable Counter payment, or unavailable effective duration makes it try another candidate. It stops at the first acceptance.
+Order tries captured candidates nearest first by horizontal plus vertical distance, then in stable Board order. A full queue, failed Production Available Condition, unavailable Counter payment, or unavailable effective duration makes it try another candidate. It stops at the first acceptance.
 
-Busy Items can accept when their **Queue capacity** has room; active work counts toward that capacity. **Show / Hide** is only presentation: an enabled hidden Production can receive an Order. Use the Line’s **Enable / Disable** to control permission.
+Busy Items can accept when their **Queue capacity** has room; active work counts toward that capacity. **Visible** is only presentation: an enabled hidden Production can receive an Order. Use the Production’s **Available** to control permission.
 
 Removed, stored, or changed-definition candidates are skipped. Newly spawned Items are not added midway through that attempt; a later attempt searches again.
 
 If an earlier Remove or Replace retired Self, **Order → Self** does nothing. A query still requires one of its captured candidates to accept; it does not switch to the replacement.
 
-Recipient Line requirements and duration Influence Conditions read the attempt’s starting facts. Queue capacity and Counter affordability read earlier Outcomes’ changes. Acceptance does not capture a job duration; actual start evaluates it again.
+Recipient Production Available and duration Influence Conditions read the attempt’s starting facts. Queue capacity and Counter affordability read earlier Outcomes’ changes. Acceptance does not capture a job duration; actual start evaluates it again.
 
 ## Acceptance is not completion
 

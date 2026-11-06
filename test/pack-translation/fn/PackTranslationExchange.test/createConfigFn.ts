@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import {
@@ -23,7 +23,7 @@ export const createConfigFn = () => {
 			id: "pack",
 			title: "Shared",
 			introduction: "# Welcome\n\nExact **Markdown**.\n",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 3,
 			},
@@ -33,96 +33,89 @@ export const createConfigFn = () => {
 			first: {
 				...createSimpleItem("first"),
 				title: "Shared",
-				lines: [
-					{
-						...createLine({
-							uid: "line:first",
-						}),
-						title: "Shared",
-						enable: "condition:first",
-					},
-					createLine({
-						uid: "line:second",
-					}),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...createLine({
+								uid: "line:first",
+							}),
+							title: "Shared",
 							uid: "line:first",
-							lineUid: "line:first",
-							runtimeMs: 0,
-							default: false,
+							available: "condition:first",
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 						{
+							...createLine({
+								uid: "line:second",
+							}),
 							uid: "line:second",
-							lineUid: "line:second",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "condition:first",
 						title: "First requirement",
-						ruleSets: [
-							{
-								uid: "ruleset:first",
-								title: "First requirements",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("first"),
-										not: false,
-										hintTrue: "Find water",
-										hintFalse: "Find water",
-									},
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("second"),
-										not: true,
-										hintFalse: "Find water",
-									},
-									{
-										type: "range",
-										min: 1,
-										query: createQueryFn("second"),
-										not: false,
-										hintFalse: "Find a tool",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:first",
+							title: "First requirements",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("first"),
+									not: false,
+									hint: "Find water",
+								},
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("second"),
+									not: true,
+									hint: "Find water",
+								},
+								{
+									type: "range",
+									min: 1,
+									query: createQueryFn("second"),
+									not: false,
+									hint: "Find a tool",
+								},
+							],
+							not: false,
+						},
 					},
 					{
-						uid: "condition:" + "ruleset:second",
+						uid: "condition:ruleset:second",
 						title: "Unused requirements",
-						ruleSets: [
-							{
-								uid: "ruleset:second",
-								title: "Unused requirements",
-								rules: [
-									{
-										type: "constant",
-										value: true,
-										not: false,
-										hintTrue: "Find water",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:second",
+							title: "Unused requirements",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+									hint: "Find water",
+								},
+							],
+							not: false,
+						},
 					},
 				],
 			},
@@ -130,25 +123,26 @@ export const createConfigFn = () => {
 				...createSimpleItem("second"),
 				title: "Shared",
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
-						uid: "condition:" + "ruleset:first",
+						uid: "condition:first",
 						title: "Second local requirements",
-						ruleSets: [
-							{
-								uid: "ruleset:first",
-								title: "Second local requirements",
-								rules: [
-									{
-										type: "constant",
-										value: true,
-										not: false,
-										hintTrue: "Find water",
-									},
-								],
-								not: false,
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:first",
+							title: "Second local requirements",
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+									hint: "Find water",
+								},
+							],
+							not: false,
+						},
 					},
 				],
 			},

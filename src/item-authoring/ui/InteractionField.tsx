@@ -1,45 +1,59 @@
-import { useLayoutEffect, useState } from "react";
-import { useStore } from "@tanstack/react-form";
-import { match } from "ts-pattern";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { useFormSession } from "./useFormSession";
-import { useFormValidationIssues } from "./useFormValidationIssues";
-import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
-import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
 
-/** Participant selection changes only presentation; removing its final Line disables that branch. */
+const BranchLines = ({
+	branch,
+	value,
+	error,
+	onChangeFn,
+}: {
+	readonly branch: "dragged" | "receiver";
+	readonly value?: ProductionDraft.WeightedLine[];
+	readonly error?: string;
+	readonly onChangeFn: (value: ProductionDraft.WeightedLine[] | undefined) => void;
+}) => {
+	const dragged = branch === "dragged";
+	return (
+		<StudioFormCard>
+			<StudioFormSectionDivider title={dragged ? "Dragged Item" : "Target Item"} />
+			<div className="grid min-w-0 grid-cols-[1fr_auto] items-start gap-2">
+				<WeightedLinesControl
+					label={dragged ? "Dragged Lines" : "Target Lines"}
+					name="interaction.line"
+					value={value}
+					error={error}
+					onChangeFn={(lines) => onChangeFn(lines.length === 0 ? undefined : lines)}
+				/>
+				{value?.length === 0 ? (
+					<StudioClearButton
+						data-action={
+							dragged ? "clear empty dragged lines" : "clear empty target lines"
+						}
+						title="Clear empty branch"
+						onClick={() => onChangeFn(undefined)}
+					/>
+				) : null}
+			</div>
+		</StudioFormCard>
+	);
+};
+
+/** Each participant branch owns its weighted recipes and evaluates them with its exact Self. */
 export const InteractionField = ({
-	direction,
 	interaction,
 	onChangeFn,
 }: {
-	readonly direction: ProductionDraft.Interaction["on"];
 	readonly interaction: ProductionDraft.Interaction;
 	readonly onChangeFn: (interaction: ProductionDraft.Interaction) => void;
 }) => {
-	const { form } = useFormSession();
-	const lines = useStore(form.store, ({ values }) => values.lines);
-	const { submissionAttempts } = useLineAuthoring();
-	const [participant, setParticipantFn] = useState<"dragged" | "receiver">("dragged");
 	const issues = useFormValidationIssues(interaction);
-	const invalidParticipant = match(issues[0]?.path[0])
-		.with("dragged", "receiver", (value) => value)
-		.otherwise(() => undefined);
-	useLayoutEffect(() => {
-		if (invalidParticipant !== undefined) setParticipantFn(invalidParticipant);
-	}, [
-		invalidParticipant,
-		submissionAttempts,
-	]);
-	const references = interaction[participant];
-	const removeParticipantFn = () => {
-		const { [participant]: _, ...next } = interaction;
-		onChangeFn(next);
-	};
 	return (
 		<div
 			className="grid gap-4"
@@ -47,7 +61,7 @@ export const InteractionField = ({
 		>
 			<StudioFormCard>
 				<SelectorControl
-					label={direction === "apply" ? "Apply to" : "Receive from"}
+					label={interaction.on === "apply" ? "Apply to" : "Receive from"}
 					value={interaction.selector}
 					error={readStudioFormValidationErrorFn(issues, "selector")}
 					onChangeFn={(selector) =>
@@ -57,41 +71,44 @@ export const InteractionField = ({
 						})
 					}
 				/>
-			</StudioFormCard>
-			<StudioFormCard>
-				<StudioChoiceControl
-					label="Lines"
-					value={participant}
-					options={[
-						{
-							value: "dragged",
-							label: "Dragged Item",
-						},
-						{
-							value: "receiver",
-							label: "Target Item",
-						},
-					]}
-					onChangeFn={setParticipantFn}
+				<ConditionControl
+					label="Available"
+					optional
+					value={interaction.available}
+					error={readStudioFormValidationErrorFn(issues, "available")}
+					description="Allow this entire interaction when the selected Condition passes with the rule's author as Self. A failed Condition rejects the selected interaction."
+					onChangeFn={(available) =>
+						onChangeFn({
+							...interaction,
+							available,
+						})
+					}
 				/>
 			</StudioFormCard>
-			<LineReferencesControl
-				key={participant}
-				value={references ?? []}
-				lines={lines ?? []}
-				error={readStudioFormValidationErrorFn(issues, participant)}
-				onRemoveEmptyFn={references?.length === 0 ? removeParticipantFn : undefined}
-				onChangeFn={(value) => {
-					if (value.length === 0) {
-						removeParticipantFn();
-						return;
-					}
-					onChangeFn({
-						...interaction,
-						[participant]: value,
-					});
-				}}
-			/>
+			{(
+				[
+					"dragged",
+					"receiver",
+				] as const
+			).map((branch) => (
+				<BranchLines
+					key={branch}
+					branch={branch}
+					value={interaction[branch]}
+					error={readStudioFormValidationErrorFn(issues, branch)}
+					onChangeFn={(value) => {
+						const { [branch]: _, ...rest } = interaction;
+						onChangeFn(
+							value === undefined
+								? rest
+								: {
+										...rest,
+										[branch]: value,
+									},
+						);
+					}}
+				/>
+			))}
 		</div>
 	);
 };

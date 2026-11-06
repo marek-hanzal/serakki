@@ -3,7 +3,6 @@ import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionCo
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
@@ -59,50 +58,73 @@ export const CounterFields = ({
 						"min",
 						"max",
 					] as const
-				).map((bound) => (
-					<StudioNumberControl
-						key={bound}
-						label={bound === "min" ? "Minimum" : "Maximum"}
-						name={`counter-${value.uid}-${bound}`}
-						value={value[bound] ?? Number.NaN}
-						step={0.01}
-						min={-1_000_000}
-						max={1_000_000}
-						required={false}
-						clearLabel="Clear"
-						description={
-							bound === "min"
-								? "Leave empty to allow negative values down to the technical limit. At least one bound is required."
-								: "Leave empty for no authored upper bound. Values still stay within the technical limit."
-						}
-						error={readStudioFormValidationErrorFn(validationIssues, bound)}
-						onChangeFn={(number) =>
-							onChangeFn({
-								...value,
-								[bound]: Number.isNaN(number) ? undefined : number,
-							})
-						}
-					/>
-				))}
+				).map((bound) => {
+					const limit = value[bound];
+					return (
+						<div
+							key={bound}
+							className="grid min-w-0 gap-2"
+						>
+							<StudioNumberControl
+								label={bound === "min" ? "Minimum" : "Maximum"}
+								name={`counter-${value.uid}-${bound}`}
+								value={limit?.base ?? Number.NaN}
+								step={0.01}
+								min={-1_000_000}
+								max={1_000_000}
+								required={false}
+								clearLabel="Clear"
+								description={
+									bound === "min"
+										? "Leave empty to allow negative values down to the technical limit. At least one bound is required. Clearing this bound also removes its Influences."
+										: "Leave empty to allow values up to the technical limit. Clearing this bound also removes its Influences."
+								}
+								error={
+									validationIssues.find(
+										({ path }) => path.length === 1 && path[0] === bound,
+									)?.message ??
+									readStudioFormValidationErrorFn(validationIssues, bound, "base")
+								}
+								onClearFn={
+									limit === undefined
+										? undefined
+										: () =>
+												onChangeFn({
+													...value,
+													[bound]: undefined,
+												})
+								}
+								onChangeFn={(base) => {
+									if (limit === undefined && Number.isNaN(base)) return;
+									onChangeFn({
+										...value,
+										[bound]: {
+											...limit,
+											base,
+										},
+									});
+								}}
+							/>
+							{limit === undefined ? null : (
+								<InfluenceCollectionControl
+									ownerUid={value.uid}
+									target={bound === "min" ? "minimum" : "maximum"}
+									value={limit.influences}
+									onChangeFn={(influences) =>
+										onChangeFn({
+											...value,
+											[bound]: {
+												...limit,
+												influences,
+											},
+										})
+									}
+								/>
+							)}
+						</div>
+					);
+				})}
 			</div>
-		</StudioFormCard>
-		<StudioFormCard>
-			<StudioFormSectionDivider title="Influences" />
-			<InfluenceCollectionControl
-				consumer={{
-					type: "counter",
-					min: value.min,
-					max: value.max,
-				}}
-				value={value.influences}
-				error={readStudioFormValidationErrorFn(validationIssues, "influences")}
-				onChangeFn={(influences) =>
-					onChangeFn({
-						...value,
-						influences,
-					})
-				}
-			/>
 		</StudioFormCard>
 	</div>
 );

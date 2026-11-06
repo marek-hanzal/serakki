@@ -8,7 +8,6 @@ export namespace LineRun {
 	export interface Plan {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
 		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Plan[];
 	}
@@ -16,8 +15,7 @@ export namespace LineRun {
 	export interface Resolution {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
-		readonly show: boolean;
-		readonly enable: boolean;
+		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
 		readonly runtimeMs: TimeSchema.Type | undefined;
 		readonly input: readonly InputRun.Resolution[];

@@ -292,3 +292,48 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 		expect(original.location.phase).toBe("outbound");
 	}
 });
+
+it("keeps sequential owner reads when an outbound identity aliases a Board owner", () => {
+	const aliased = deliveryFn(producer.id, 1);
+	aliased.location.target.executionUid = readItemLineUseUidFn({
+		type: "production",
+		uid: "line:missing",
+	});
+	const later = deliveryFn("later", 2);
+	const runtime = runtimeFn([
+		producer,
+		aliased,
+		later,
+	]);
+	let revision = 0;
+	const reconciled = Effect.runSync(
+		reconcileOutboundDeliveriesRuntimeFx({
+			runtime,
+		}).pipe(
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `return:${++revision}`),
+			),
+		),
+	);
+	// The first return rewrites both aliased occurrences. The later claim must
+	// observe that its Board owner has gone, rather than retain an earlier lookup.
+	expect(reconciled.items[0]).toBe(reconciled.items[1]);
+	expect(reconciled.items[0]).toMatchObject({
+		revision: "revision:return:1",
+		location: {
+			phase: "returning",
+		},
+	});
+	expect(reconciled.items[2]).toMatchObject({
+		id: later.id,
+		revision: "revision:return:2",
+		location: {
+			phase: "returning",
+			returnFrom: later.location.origin,
+		},
+	});
+	expect(producer.location.scope).toBe("board");
+	expect(aliased.location.phase).toBe("outbound");
+	expect(later.location.phase).toBe("outbound");
+});

@@ -9,25 +9,16 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { LightColorToleranceScale } from "~/rule/constant/LightColorToleranceScale";
 import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 
-type Props = (
-	| {
-			readonly ruleSet: RuleSetSchema.Type;
-			readonly condition?: never;
-	  }
-	| {
-			readonly condition: ConditionSchema.Type;
-			readonly ruleSet?: never;
-	  }
-) & {
+interface Props {
+	readonly condition: ConditionSchema.Type;
 	readonly wrap?: boolean;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
-};
+}
 
 interface SentenceFragment {
 	readonly text: string;
@@ -46,6 +37,7 @@ const timeTextFn = (value: number): string => {
 
 const rangeTextFn = (min?: number, max?: number): string => {
 	if (
+		// biome-ignore lint/plugin/review-long-condition: An absent interval and either nonfinite endpoint all render the same unavailable range placeholder.
 		(min === undefined && max === undefined) ||
 		(min !== undefined && !Number.isFinite(min)) ||
 		(max !== undefined && !Number.isFinite(max))
@@ -112,7 +104,7 @@ const ruleBodyFn = (
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const selectedItem = match(selectedItemUid)
@@ -186,15 +178,15 @@ const ruleBodyFn = (
 							{
 								type: "query",
 							},
-							({ query }) => [
+							({ itemUid, distance }) => [
 								{
 									text: "at least one ",
 								},
-								itemFn(query.selector.itemUid),
+								itemFn(itemUid),
 								{
 									text: " ",
 								},
-								valueFn(ConditionDistancePresentation[query.distance].phrase),
+								valueFn(ConditionDistancePresentation[distance].phrase),
 							],
 						)
 						.exhaustive(),
@@ -210,14 +202,6 @@ const ruleBodyFn = (
 						: comparison),
 				];
 			},
-		)
-		.with(
-			{
-				type: "constant",
-			},
-			({ value }) => [
-				valueFn(value ? "TRUE" : "FALSE"),
-			],
 		)
 		.with(
 			{
@@ -421,63 +405,29 @@ export const readRuleSentenceFn = (
 	};
 };
 
-const ruleSetBodyFn = (
-	ruleSet: RuleSetSchema.Type,
-	config: GameConfig,
-	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
-): ReactNode =>
-	ruleSet.rules.length === 0 ? (
-		<em>add a Rule</em>
-	) : (
-		ruleSet.rules.map((rule, index) => (
-			<Fragment key={index}>
-				{index === 0 ? null : <span className="font-medium text-foreground"> and </span>}
-				{readRuleSentenceFn(rule, config, ownerItem).content}
-			</Fragment>
-		))
-	);
-
 const conditionBodyFn = (
-	condition: ConditionSchema.Type,
+	node: ConditionSchema.Node,
 	config: GameConfig,
-	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
-): ReactNode =>
-	condition.ruleSets.map((ruleSet, index) => (
-		<Fragment key={ruleSet.uid}>
-			{index === 0 ? null : <span className="font-medium text-foreground"> or </span>}
-			{negateFn(
-				<>
-					<strong className="font-semibold text-foreground">“{ruleSet.title}”</strong>:{" "}
-					{ruleSetBodyFn(ruleSet, config, ownerItem)}
-				</>,
-				ruleSet.not,
+	ownerItem: Props["ownerItem"],
+	nested = false,
+): ReactNode => {
+	if (node.type !== "group") return readRuleSentenceFn(node, config, ownerItem).content;
+	if (node.children.length === 0) return undefined;
+	const body = node.children.map((child, index) => (
+		<Fragment key={child.type === "group" ? child.uid : index}>
+			{index === 0 ? null : (
+				<span className="font-medium text-foreground"> {node.operator} </span>
 			)}
+			{conditionBodyFn(child, config, ownerItem, true)}
 		</Fragment>
 	));
+	return negateFn(nested && !node.not ? <>({body})</> : body, node.not === true);
+};
 
 /** Prose describes the editable draft; Save owns validation feedback. */
-export const RuleSummary = (props: Props) => {
+export const RuleSummary = ({ condition, ownerItem, wrap }: Props) => {
 	const { config } = useStudioProject();
-	const body = match(props)
-		.with(
-			{
-				ruleSet: P.select(P.not(undefined)),
-			},
-			(ruleSet) =>
-				ruleSet.rules.length === 0
-					? undefined
-					: negateFn(ruleSetBodyFn(ruleSet, config, props.ownerItem), ruleSet.not),
-		)
-		.with(
-			{
-				condition: P.not(undefined),
-			},
-			({ condition }) =>
-				condition.ruleSets.length === 0
-					? undefined
-					: conditionBodyFn(condition, config, props.ownerItem),
-		)
-		.exhaustive();
+	const body = conditionBodyFn(condition.root, config, ownerItem);
 	const sentence =
 		body === undefined ? (
 			"—"
@@ -493,7 +443,7 @@ export const RuleSummary = (props: Props) => {
 			{...readDataUiFn({
 				dataUi: "RuleSummary",
 				state: {
-					wrap: props.wrap ?? false,
+					wrap: wrap ?? false,
 				},
 			})}
 		>

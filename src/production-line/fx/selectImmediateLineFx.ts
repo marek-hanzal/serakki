@@ -9,6 +9,7 @@ import { evaluateLineFx } from "./evaluateLineFx";
 export namespace selectImmediateLineFx {
 	export interface Candidate {
 		readonly line: LineSchema.Type;
+		readonly available?: string;
 		readonly weight: number;
 		readonly executionUid: string;
 	}
@@ -28,6 +29,8 @@ interface ReadyCandidate extends selectImmediateLineFx.Candidate {
 	readonly input: readonly InputRun.Plan[];
 }
 
+const emptyInput: readonly InputRun.Plan[] = [];
+
 /** Readiness filters the whole pool; one stable draw selects both the Line and its exact input plan. */
 export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 	subjectItemId,
@@ -42,9 +45,20 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 }: selectImmediateLineFx.Props) {
 	const pool: ReadyCandidate[] = [];
 	for (const candidate of candidates) {
+		if (candidate.available === undefined && candidate.line.input.length === 0) {
+			const ready = {
+				...candidate,
+				input: emptyInput,
+			};
+			if (candidates.length === 1) return ready;
+			pool.push(ready);
+			continue;
+		}
 		const evaluated = yield* evaluateLineFx({
 			definitions,
 			line: candidate.line,
+			available: candidate.available,
+			explain: false,
 			ownerItemId: subjectItemId,
 			executionUid: candidate.executionUid,
 			origin,

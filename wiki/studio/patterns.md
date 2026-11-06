@@ -8,11 +8,11 @@ Choose a result you want, then follow its short setup.
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
 | [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive, material Inputs, and a Target Item branch. |
 | [A Space comes alive](examples/living-space.md) | Space Interval spawns wildlife; a Space Reaction changes the lighting. |
-| [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Line is enabled. |
+| [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Production is available. |
 
 ## More ideas from the same pieces
 
-- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) enables an Interval Line.
+- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates a Line in an Interval.
 - **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
 - **A gate opens at night:** [Time fact](rules.md#time) supplies the Reaction’s Condition.
 - **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.

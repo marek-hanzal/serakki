@@ -1,8 +1,5 @@
-import { DropHelp } from "~/production-authoring/ui/DropHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
-import { CounterHelp } from "~/counter/ui/CounterHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
-import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -10,7 +7,7 @@ import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 const InteractionHelp = () => (
 	<Markdown>
 		{
-			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits only its own rules. Both selectors offer **Item**, **Group** or **Any**.\n\nThe first matching Apply wins before the first matching Receive, in authored order. **Apply Any shadows every Receive**. A selected rule owns the attempt: unavailable Lines, failed Conditions, inputs or capacity never try another rule or Swap.\n\nUnder **Lines**, choose **Dragged Item** or **Target Item** and use **+** to add a local Line reference. Its trash removes that reference, keeping the Line definition. Removing the last reference turns off that participant’s branch; it runs no Line and makes no change. The other participant’s Lines stay unchanged.\n\nBoth participants use this author’s local Lines, RuleSets and Conditions. **Self** is the exact participant, not the definition author. Each participant checks Conditions around its original cell; ordinary Drop Self uses the captured target cell. The rule owner claims inputs and applies Outcomes first: **Apply → Dragged Item**, **Receive → Target Item**. Both configured participants must succeed together; a blocked result never rerolls. Ordinary Outcomes determine every change.\n\n**Disable** removes only the current page’s rules. The other direction and local Line definitions stay unchanged. Changes start working after **Save**; **Discard** restores the saved configuration."
+			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits only its own rules. Both selectors offer **Item**, **Group** or **Any**.\n\nThe first matching Apply wins before the first matching Receive, in authored order. **Apply Any shadows every Receive**. A selected rule owns the attempt: unavailable Lines, failed Conditions, inputs or capacity never try another rule or Swap.\n\nUse optional **Available** to gate the whole selected interaction against the owning Item. Open **View dragged lines** or **View target lines** and choose **Create Line**. Each candidate owns its complete recipe, optional Available Condition and Weight. Removing the last Line turns off that participant’s branch.\n\nThe **Target Item** is the receiver in both directions. The dragged Item owns the Apply rule and the target Item owns the Receive rule. Both branches use Conditions from the rule’s author, with their own participant as **Self**. Each candidate checks its Available Condition at that participant's original cell. Ordinary Drop Self uses the captured target cell. The rule owner claims inputs and applies Outcomes first: **Apply → Dragged Item**, **Receive → Target Item**. Both configured participants must succeed together; a blocked result never rerolls. Ordinary Outcomes determine every change.\n\n**Disable** removes the current direction’s rules and their recipes. Changes start working after **Save**; **Discard** restores the saved configuration."
 		}
 	</Markdown>
 );
@@ -45,7 +42,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	conditions: ConditionHelp.alternatives,
-	counters: CounterHelp,
 	diagnostics: {
 		title: "Diagnostics",
 		content: (
@@ -57,26 +53,12 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	reactions: ReactionHelp,
-	lines: {
-		title: "Lines",
-		content: (
-			<>
-				<Markdown>
-					{
-						"Lines are reusable definitions owned by this Item. Each one defines a name, ingredients, Enable and Disable Conditions, and optional outcomes. A definition does not start by itself.\n\nFor example, **Cook fish** can consume Raw fish and create Cooked fish. **Enable** must pass and **Disable** must fail wherever this Line is used. Give it an always-true Enable and always-false Disable when it has no extra requirements.\n\nUse the definition from **Production** to offer a player-started job, or select it in **Interval** or **Lifetime**. Production bindings own duration, artwork, Default, visibility, interface and Influences. Timers own their countdown and reference the definition directly.\n\nSet **Weight** on each assignment in Interval or Lifetime. It controls that list's relative chance and does not belong to the shared Line definition or a player's direct Production choice.\n\nInputs can consume materials, reserve them for the action, or charge a Counter cost. Counter costs are checked when queued and paid once when work starts; cancelling work does not refund them. A query chooses one Item that can pay the full cost above its current minimum. Timers pay ready inputs immediately with Outcomes, without a Job or delivery. Consume spends Board materials; Reserve leaves them in place. A blocked attempt spends nothing. Outcomes can create Items or perform other actions. **Remove** removes the exact Item running the outcome, wherever it is at that moment. It has no target selector. Lifetime reaching zero does not remove an Item by itself. Each outcome set and individual result has its own Enable and Disable Conditions: sets qualify before weighted selection, while individual results qualify after their roll succeeds. A failed result Condition skips that result without a replacement roll. If an admitted Outcome cannot settle, the whole attempt rolls back.\n\nDuplicate creates a new definition with a fresh identity. Removing a definition still referenced by this Item must be resolved before Save. Disabling a capability never deletes its definitions."
-					}
-				</Markdown>
-				<DropHelp />
-				<OrderHelp />
-			</>
-		),
-	},
 	production: {
 		title: "Production",
 		content: (
 			<Markdown>
 				{
-					"Production offers local Lines as jobs the player can start. Create the recipe in **Lines**, then enable Production and use **+** to add a binding. Choose the Line in its selector. Each binding has its own duration, artwork, interface and visibility. Adding a definition alone does not offer it to the player.\n\nFor example, define **Cook fish** once with its ingredients and result, then bind it with a 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** selects the main binding used by the Item's Simple or Direct interface. Only one binding can be Default.\n- **Show** must pass and **Hide** must fail for the binding to be visible. The Line's Enable and Disable Conditions still decide whether it can run.\n- **Default** interface shows ingredients; **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Influences** change this binding's duration when their Conditions pass. Multipliers combine first, followed by fixed time changes. The resulting duration is captured when a job starts.\n\nRemoving a binding or disabling Production keeps its definition in **Lines**. Save keeps your changes; Discard restores the saved configuration."
+					"**Production** gives the Item a shared work queue. Enable it, then use **+** to create a **Production Line**. Each Line defines timed work with its own name, inputs, outcomes, availability, Artwork, interface and visibility.\n\nFor example, create **Cook fish** with its ingredients, result and a 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** sets the authored starting choice for **Simple Production** and the **Default Production** trigger. A player can override that choice for a live Item.\n- **Available** must pass for admission and continued work. **Visible** independently controls display and never pauses work. Leaving either Condition empty permits it.\n- The **Default** interface shows ingredients. **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Influences** change the Line's duration when their Conditions pass. Multipliers combine first, followed by fixed time changes. The resulting duration is captured when a job starts.\n\nDuplicating a Production Line gives the copy a fresh UID and keeps the authored Default on its original Line. Removing the selected Line clears the authored Default. Save keeps your changes. Discard restores the saved configuration."
 				}
 			</Markdown>
 		),
@@ -114,7 +96,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Lifetime gives each Item a countdown, such as a Campfire that burns for five minutes. Set its duration and use **+** to choose local Lines for the moment it ends. Create those definitions in **Lines** first.\n\nThe countdown continues in storage. When it reaches zero, the Item attempts one available Line from this list once. Each Line's Enable and Disable Conditions determine availability; this assignment's Weight determines the relative chance when several are available. Materials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing.\n\nFor example, a Campfire's Line could create Ash and use **Remove** to remove that exact Campfire. Lifetime alone leaves the Campfire in place; its Interval and Production can continue. An unavailable or blocked reaction is not retried. The timer owns the countdown; its reference adds no separate production duration, Default or interface.\n\nDisabling Lifetime removes the timer and its references, keeping the local Line definitions."
+					"Lifetime gives each Item a countdown, such as a Campfire that burns for five minutes. Set its duration and use **View lines → Create Line** to add a recipe for the moment it ends.\n\nThe countdown continues in storage. When it reaches zero, the Item attempts one available Line from this list once. Each assignment's optional Available Condition determines eligibility; its Weight determines the relative chance when several are available. Materials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing.\n\nFor example, a Campfire's Line could create Ash and use **Remove** to remove that exact Campfire. Lifetime alone leaves the Campfire in place; its Interval and Production can continue. An unavailable or blocked reaction is not retried. The timer owns the countdown and its weighted recipes.\n\nDisabling Lifetime removes the timer and its recipes."
 				}
 			</Markdown>
 		),
@@ -124,7 +106,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Interval lets an Item attempt an action repeatedly. Set the duration between attempts, then use **+** to choose local Lines. Create the definitions in **Lines** first.\n\nFor example, a Tree can attempt **Grow fruit** every 30 seconds. At each attempt, one available Line is chosen. Its Enable and Disable Conditions determine availability; this assignment's Weight sets the relative chance when several Lines are available.\n\nMaterials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing. Each attempt applies the Line’s outcomes without creating a job. An unavailable or blocked attempt is skipped; a later pulse is a new attempt. The timer reference has no separate production duration, Default or interface. Time away from the Board does not build up missed attempts.\n\nDisabling Interval removes the timer and its references, keeping the local Line definitions."
+					"Interval lets an Item attempt an action repeatedly. Set the duration between attempts, then use **View lines → Create Line** to add a recipe.\n\nFor example, a Tree can attempt **Grow fruit** every 30 seconds. At each attempt, one available Line is chosen. Each assignment's optional Available Condition determines eligibility; its Weight sets the relative chance when several Lines are available.\n\nMaterials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing. Each attempt applies the Line’s outcomes without creating a job. An unavailable or blocked attempt is skipped; a later pulse is a new attempt. Time away from the Board does not build up missed attempts.\n\nDisabling Interval removes the timer and its recipes."
 				}
 			</Markdown>
 		),
@@ -144,7 +126,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"**Appearance** sets the Item's usual look. Choose its **Material** here. This is also the look used in catalogue and reference previews.\n\n**Variants** give the same Item a different look when a Condition is met. Use **+** to add a Variant, then choose its **Condition** and **Material**. For example, a Charged Condition can make a crystal glow. Create or edit the Condition in **Logic → Conditions**.\n\nVariants are checked from top to bottom for each live Item. The first match supplies its Material; when none match, the Item uses its Appearance. Use **Move up / Move down** to change the order. This changes the look without replacing the Item or interrupting its work. Production keeps its own Conditions.\n\n**Scale** sizes the Artwork inside one Board tile and applies to Appearance and every Variant. 1 uses the full image canvas; 0.5 uses half. Transparent space around an image counts toward its size. Scaling changes how the Item looks, not how many cells it occupies.\n\nThe Material owns its Artwork, surface maps, **Emissive**, **Bloom** and **Glow**. An emissive map can make selected parts, such as eyes, remain visible in complete darkness without lighting their surroundings."
+					"**Appearance** sets the Item's usual look. Choose the visual **Material** for its Artwork here. This is also the look used in catalogue and reference previews.\n\n**Variants** give the same Item a different look when a Condition is met. Use **+** to add a Variant, then choose its **Condition** and **Material**. For example, a Charged Condition can make a crystal glow. Open the Variant’s **Condition** to choose, create or edit it.\n\nVariants are checked from top to bottom for each live Item. The first match supplies its Material; when none match, the Item uses its Appearance. Use **Move up / Move down** to change the order. This changes the look without replacing the Item or interrupting its work. Production keeps its own Conditions.\n\n**Scale** sizes the Artwork inside one Board tile and applies to Appearance and every Variant. 1 uses the full image canvas; 0.5 uses half. Transparent space around an image counts toward its size. Scaling changes how the Item looks, not how many cells it occupies.\n\nA visual Material uses an Artwork image for its base color and can add surface maps, **Emissive**, **Bloom** and **Glow**. An emissive map can make selected parts, such as eyes, remain visible in complete darkness without lighting their surroundings."
 				}
 			</Markdown>
 		),
@@ -154,7 +136,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Follow what can come from this Item: recipe results, interaction replacements and Spaces.\n\n- **Direct effects** starts with this Item. Later steps group the relationships by their source. Each source and recipe appears once, with its results beside it.\n- Amounts, alternative output sets, roll chances and conditions stay separate. A Guaranteed roll still needs its recipe and conditions to apply.\n- One step is one authored relationship, not a gameplay action or a duration. Choose how far to look, from one to twelve steps.\n- Open an Item to inspect it, or an outcome's source link to edit that exact occurrence.\n- A limit notice means the displayed subgraph is incomplete.\n\nThis view describes authored possibilities without evaluating gameplay. Use **Paths** for routes to the discovered destinations and **Connections** for direct relationships and requirements."
+					"Follow what can come from this Item: recipe results, interaction replacements and Spaces.\n\n- **Direct effects** starts with this Item. Later steps group the relationships by their source. Each source and recipe appears once, with its results beside it.\n- Amounts, alternative output sets, roll chances and conditions stay separate. A 100% roll still needs its recipe and conditions to apply.\n- One step is one authored relationship, not a gameplay action or a duration. Choose how far to look, from one to twelve steps.\n- Open an Item to inspect it, or an outcome's source link to edit that exact occurrence.\n- A limit notice means the displayed subgraph is incomplete.\n\nThis view describes authored possibilities without evaluating gameplay. Use **Paths** for routes to the discovered destinations and **Connections** for direct relationships and requirements."
 				}
 			</Markdown>
 		),

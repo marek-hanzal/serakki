@@ -51,8 +51,8 @@ vi.mock("~/game-menu/ui/useGameMenuControl", async (importOriginal) => {
 	};
 });
 let interaction: GameInteractionControl;
-vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
-	usePixiGameRuntime: () => ({
+vi.mock("~/game-scene/ui/useGameSceneRuntime", () => ({
+	useGameSceneRuntime: () => ({
 		interaction,
 	}),
 }));

@@ -8,7 +8,11 @@ import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
 it("uses canonical Studio relevance for each operation search scope and pins search continuations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	const lines = requireConfigItem(project.config, "A").lines!;
+	const item = requireConfigItem(project.config, "A");
+	const lines = [
+		...(item.interval?.lines ?? []).map((line) => line),
+		...(item.production?.lines ?? []).map((line) => line),
+	];
 	const searchFn = createFuzzySearchFn({
 		candidates: lines.map((line) => ({
 			terms: [
@@ -123,7 +127,7 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	);
 	expect(all.operations[0].title).toBe("Plague Exposure");
 	const refreshed = structuredClone(project);
-	requireConfigItem(refreshed.config, "A").lines![2].title = "Rest";
+	requireConfigItem(refreshed.config, "A").production!.lines[1].title = "Rest";
 	const changed = await Effect.runPromise(
 		graph.publishFx(refreshed).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -151,10 +155,8 @@ it("combines scalar filters without treating missing fields as false and applies
 					kind: "operations",
 					filter: {
 						trigger: "manual",
-						showConditionUid: "condition:never",
-						enableConditionUid: "condition:always",
-						hideConditionUid: "condition:never",
-						disableConditionUid: "condition:never",
+						visibleConditionUid: "condition:nighttime",
+						availableConditionUid: "condition:daytime",
 						runtimeSeconds: {
 							gte: 2,
 							lte: 2,
@@ -314,7 +316,7 @@ it("combines scalar filters without treating missing fields as false and applies
 								kind: "operations",
 								filter: {
 									trigger: "manual",
-									showConditionUid: "condition:never",
+									visibleConditionUid: "condition:nighttime",
 								},
 								cursor: page.nextCursor,
 							}),

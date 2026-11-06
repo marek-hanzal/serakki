@@ -16,7 +16,7 @@ import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTran
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
-import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
+import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import { Canvas } from "~/ui/ui/Canvas";
 import { PreviewStyle } from "~/ui/constant/PreviewStyle";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -34,7 +34,7 @@ function PracticeBoard({ spaceUid }: PracticeBoardProps) {
 	return (
 		<Canvas>
 			<PlayableGameShell routePresentation="embedded">
-				<PixiBoardSurface
+				<BoardSurface
 					edgePan={false}
 					onRuntimeReadyFn={onRuntimeReadyFn}
 				/>

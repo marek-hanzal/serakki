@@ -166,6 +166,7 @@ describe("resource import settlement", () => {
 			}).pipe(
 				Effect.provideService(ProjectWriteAdmission, admission),
 				Effect.provideService(ImageProcessing, {
+					bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 					processFx: () =>
 						Effect.gen(function* () {
 							processCalls += 1;

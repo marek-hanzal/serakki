@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -32,65 +29,51 @@ it("captures nested input ancestry before removal without requiring that identit
 		...base,
 		items: {
 			outer: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "outer",
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "outer-line",
-						title: "Outer",
-						input: [
-							materialFn("inner"),
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "outer-line",
-							lineUid: "outer-line",
-							runtimeMs: 100,
-							default: false,
+							title: "Outer",
+							input: [
+								materialFn("inner"),
+							],
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			inner: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "inner",
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "inner-line",
-						title: "Inner",
-						input: [
-							materialFn("payload"),
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "inner-line",
-							lineUid: "inner-line",
-							runtimeMs: 100,
-							default: false,
+							title: "Inner",
+							input: [
+								materialFn("payload"),
+							],
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
 			},
 			payload: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.reward,
 				uid: "payload",
 			},

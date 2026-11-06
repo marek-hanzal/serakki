@@ -1,9 +1,8 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { placeOutputForTestFx } from "~test/item-placement/support/placeOutputForTestFx";
 
 interface PlaceDropForTestProps {
@@ -20,20 +19,23 @@ export const placeDropForTestFx = Effect.fn("placeDropForTestFx")(function* ({
 }: PlaceDropForTestProps) {
 	const output = yield* placeOutputForTestFx({
 		originItemId,
-		output: [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [
-					{
-						outcome: [
-							drop,
-						],
-						type: "guaranteed",
-					},
-				],
-			},
-		] satisfies OutcomeTableSchema.Type,
+		output: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							outcome: [
+								drop,
+							],
+							chance: 1,
+						},
+					],
+				},
+			],
+		} satisfies OutcomePlanSchema.Type,
 	});
 	return output.effects.find((effect) => effect.type === "item");
 });

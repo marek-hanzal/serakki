@@ -15,29 +15,24 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
-		lines: [
-			{
-				...createLine({
-					uid: "a",
-					outcome: createOutput([
-						{
-							itemUid: "clock",
-						},
-					]),
-				}),
-			},
-		],
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "a",
 			lines: [
 				{
+					...createLine({
+						uid: "a",
+						outcome: createOutput([
+							{
+								itemUid: "clock",
+							},
+						]),
+					}),
 					uid: "a",
-					lineUid: "a",
-					runtimeMs: 100,
-					default: true,
+					runtimeMs: {
+						base: 100,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -70,29 +65,18 @@ it("does not age a Clock created by a job completion until the next simulation b
 
 it("runs a manually chosen line ahead of the next pulse without shifting cadence", () => {
 	const config = createClockConfig({
-		lines: [
-			{
-				...createLine({
-					uid: "automatic",
-				}),
-			},
-			{
-				...createLine({
-					uid: "manual",
-				}),
-			},
-		],
 		production: {
 			maxQueueSize: 2,
 			lines: [
 				{
+					...createLine({
+						uid: "manual",
+					}),
 					uid: "manual",
-					lineUid: "manual",
-					runtimeMs: 700,
-					default: false,
+					runtimeMs: {
+						base: 700,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -100,7 +84,9 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			intervalMs: 500,
 			lines: [
 				{
-					lineUid: "automatic",
+					...createLine({
+						uid: "automatic",
+					}),
 					weight: 1,
 				},
 			],
@@ -154,7 +140,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
-			lineUid: "manual",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "manual",
+			}),
 			remainingMs: 400,
 		},
 	]);
@@ -172,7 +161,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	});
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
-			lineUid: "manual",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "manual",
+			}),
 			remainingMs: 700,
 		},
 	]);

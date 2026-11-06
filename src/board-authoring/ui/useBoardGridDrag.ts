@@ -13,6 +13,7 @@ import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 
 import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
+import { equalBoardGridBoundsFn } from "~/board-authoring/fn/equalBoardGridBoundsFn";
 
 interface BoardGridSnapshot {
 	readonly mask?: SpaceMaskSchema.Type;
@@ -24,6 +25,7 @@ interface BoardGridSnapshot {
 }
 
 interface BoardGridDrag extends BoardGridSnapshot {
+	readonly bounds: DOMRect;
 	phase: "dragging" | "pressed" | "cancelled";
 	readonly pointerId: number;
 	readonly pressX: number;
@@ -69,15 +71,19 @@ export const useBoardGridDrag = ({
 	const dragRef = useRef<BoardGridDrag | undefined>(undefined);
 	const moveFn = useEffectEvent(onMoveFn);
 	const [dragVisual, setDragVisualFn] = useState<BoardGridDragVisual>();
-	const isCurrentSnapshotFn = useEffectEvent(
-		(snapshot: BoardGridSnapshot) =>
+	const isCurrentSnapshotFn = useEffectEvent((snapshot: BoardGridDrag) => {
+		const bounds = gridRef.current?.getBoundingClientRect();
+		return (
 			snapshot.cells === cells &&
 			snapshot.width === width &&
 			snapshot.height === height &&
 			snapshot.mask === mask &&
 			snapshot.sourceRevision === sourceRevision &&
-			enabled,
-	);
+			enabled &&
+			bounds !== undefined &&
+			equalBoardGridBoundsFn(bounds, snapshot.bounds)
+		);
+	});
 	useLayoutEffect(() => {
 		const drag = dragRef.current;
 		if (drag === undefined || isCurrentSnapshotFn(drag)) return;
@@ -118,7 +124,12 @@ export const useBoardGridDrag = ({
 				resetFn();
 				return;
 			}
-			if (drag.phase === "cancelled" || !isCurrentSnapshotFn(drag)) return;
+			if (drag.phase === "cancelled") return;
+			if (!isCurrentSnapshotFn(drag)) {
+				drag.phase = "cancelled";
+				setDragVisualFn(undefined);
+				return;
+			}
 			event.preventDefault();
 			if (
 				drag.phase === "pressed" &&
@@ -178,9 +189,12 @@ export const useBoardGridDrag = ({
 	const startDragFn = useCallback(
 		(event: ReactPointerEvent<HTMLButtonElement>, source: BoardGridCell) => {
 			if (event.button !== 0 || !enabled) return;
+			const bounds = gridRef.current?.getBoundingClientRect();
+			if (bounds === undefined) return;
 			event.preventDefault();
 			dragRef.current = {
 				phase: "pressed",
+				bounds,
 				mask,
 				sourceRevision,
 				cells,
@@ -195,6 +209,7 @@ export const useBoardGridDrag = ({
 		},
 		[
 			cells,
+			gridRef,
 			height,
 			width,
 			mask,

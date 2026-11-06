@@ -11,10 +11,7 @@ import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLin
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -56,7 +53,6 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 								uid: "time-contract",
 								title: "Time contract",
 								input: [],
-								...constantLineConditions,
 								outcome: tableFn(outcome),
 							},
 						},
@@ -170,7 +166,6 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 						max: 99,
 					},
 					placement: "drop",
-					...constantOutcomeConditions,
 				},
 			]);
 			expect(blocked.type).toBe("block");

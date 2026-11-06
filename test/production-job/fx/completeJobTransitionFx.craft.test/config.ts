@@ -1,16 +1,18 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-type OutputInput = z.input<typeof OutcomeTableSchema>;
+type OutputInput = {
+	readonly type: "roll-set";
+	readonly sets: readonly (z.input<OutcomeRollsSchema> & {
+		readonly weight?: number;
+	})[];
+};
 
 const fixedDrop = (itemUid: string, quantity = 1) => ({
 	subject: "item" as const,
@@ -21,37 +23,46 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 		max: quantity,
 		min: quantity,
 	},
-	...constantOutcomeConditions,
 });
 
-const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse([
+const guaranteedOutput = (
+	...itemUids: readonly [
+		string,
+		...string[],
+	]
+): OutputInput => ({
+	type: "roll-set",
+	sets: [
 		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
-					type: "guaranteed",
-				},
-			],
-		},
-	]);
-
-const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse(
-		itemUids.map((itemUid) => ({
-			...constantOutcomeConditions,
+			type: "roll",
 			roll: [
 				{
 					outcome: [
-						fixedDrop(itemUid, 2),
+						fixedDrop(itemUids[0]),
+						...itemUids.slice(1).map((itemUid) => fixedDrop(itemUid)),
 					],
-					type: "guaranteed" as const,
+					chance: 1,
 				},
 			],
-			weight: 1,
-		})),
-	);
+		},
+	],
+});
+
+const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput => ({
+	type: "roll-set",
+	sets: itemUids.map((itemUid) => ({
+		type: "roll",
+		roll: [
+			{
+				outcome: [
+					fixedDrop(itemUid, 2),
+				],
+				chance: 1 as const,
+			},
+		],
+		weight: 1,
+	})),
+});
 
 const craftItem = ({
 	id,
@@ -63,7 +74,7 @@ const craftItem = ({
 	readonly outcome?: OutputInput;
 }) =>
 	({
-		...constantConditions,
+		...timeConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -74,66 +85,59 @@ const craftItem = ({
 		progress: "default",
 		title: id,
 		uid: id,
-		lines: [
-			{
-				...constantLineConditions,
-				description: `line:${id}`,
-				uid: `line:${id}`,
-				input:
-					inputItemUid === undefined
-						? []
-						: [
-								{
-									mode: "reserve",
-									quantity: 1,
-									query: {
-										distance: "far" as const,
-										selector: {
-											itemUid: inputItemUid,
-											type: "item",
-										},
-									},
-									type: "materials",
-								},
-							],
-				outcome: OutcomeTableSchema.parse(
-					(
-						outcome ?? [
-							{
-								...constantOutcomeConditions,
-								roll: [],
-							},
-						]
-					).map((set) => ({
-						...set,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-							...set.roll,
-						],
-					})),
-				),
-				title: `line:${id}`,
-			},
-		],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: `line:${id}`,
-					lineUid: `line:${id}`,
-					runtimeMs: 200,
-					default: false,
+					description: `line:${id}`,
+					input:
+						inputItemUid === undefined
+							? []
+							: [
+									{
+										mode: "reserve",
+										quantity: 1,
+										query: {
+											distance: "far" as const,
+											selector: {
+												itemUid: inputItemUid,
+												type: "item",
+											},
+										},
+										type: "materials",
+									},
+								],
+					outcome: OutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: (
+							outcome?.sets ?? [
+								{
+									type: "roll",
+									roll: [],
+								},
+							]
+						).map((set) => ({
+							...set,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+								...set.roll,
+							],
+						})),
+					}),
+					title: `line:${id}`,
+					runtimeMs: {
+						base: 200,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -141,7 +145,7 @@ const craftItem = ({
 
 const simpleItem = (id: string) =>
 	({
-		...constantConditions,
+		...timeConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -152,7 +156,6 @@ const simpleItem = (id: string) =>
 		progress: "default",
 		title: id,
 		uid: id,
-		lines: [],
 	}) satisfies z.input<typeof ItemSchema>;
 
 /** One canonical parse owns every compact authored fixture builder above. */
@@ -209,7 +212,7 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 		"item:tool": simpleItem("item:tool"),
 	},
 	meta: {
-		board: {
+		defaultSpaceSize: {
 			height: 2,
 			width: 3,
 		},

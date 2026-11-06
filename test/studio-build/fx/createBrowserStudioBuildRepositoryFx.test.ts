@@ -1,9 +1,12 @@
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { createBuildFixtureFn } from "./createBrowserStudioBuildRepositoryFx.test/createBuildFixtureFn";
 
@@ -12,22 +15,19 @@ afterEach(() => vi.unstubAllGlobals());
 describe("browser Studio Build preparation", () => {
 	it("prepares native-equivalent config and selected source identities without fetching or resolving media", async () => {
 		const fixture = createBuildFixtureFn();
+		const authored = JSON.stringify(serializeProjectSnapshotFn(fixture.project, []));
 		const artifact = await Effect.runPromise(fixture.buildFx);
 		const native = await Effect.runPromise(
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				yield* fs.writeFileString(
-					path.join(root, "project.json"),
-					JSON.stringify(serializeProjectSnapshotFn(fixture.project, [])),
-				);
+				yield* fs.writeFileString(path.join(root, "project.json"), authored);
 				for (const resource of fixture.project.resources) {
 					yield* fs.makeDirectory(path.join(root, resource.type), {
 						recursive: true,
 					});
-					const extension =
-						resource.type === "artwork" || resource.type === "image" ? "avif" : "ogg";
+					const extension = readResourceExtensionFn(resource.type, resource.uid);
 					yield* fs.writeFile(
 						path.join(root, resource.type, `${resource.uid}.${extension}`),
 						new Uint8Array(resource.size),
@@ -47,11 +47,20 @@ describe("browser Studio Build preparation", () => {
 				return {
 					built,
 					pack,
+					source: yield* fs.readFileString(path.join(root, "project.json")),
 				};
 			}).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 		);
 		const { resources: nativeResources, ...nativePack } = native.pack;
 		expect(artifact.pack).toEqual(nativePack);
+		expect(artifact.pack.config.items.water.reactions![0].lines[0].outcome?.type).toBe(
+			"sequence",
+		);
+		expect(artifact.pack.config.spaces[0].reactions![0].lines[0].outcome?.type).toBe(
+			"sequence",
+		);
+		expect(JSON.stringify(serializeProjectSnapshotFn(fixture.project, []))).toBe(authored);
+		expect(native.source).toBe(authored);
 		expect(artifact.resources).toEqual([
 			{
 				uid: "hero",
@@ -109,15 +118,23 @@ describe("browser Studio Build preparation", () => {
 
 	it("rejects semantic and typed resource errors through the canonical compiler before preparing an artifact", async () => {
 		const fixture = createBuildFixtureFn();
+		const authoredConfig = serializeGameConfigFn(fixture.project.config);
+		const outcome = authoredConfig.items.water.reactions![0].lines[0].outcome;
+		if (outcome?.type !== "roll-set" || outcome.sets[0].type !== "roll")
+			throw new Error("Expected unoptimized source Rolls.");
+		const leaf = outcome.sets[0].roll[0].outcome[0];
+		Object.assign(leaf, {
+			available: "condition:missing",
+		});
 		fixture.state.current = {
 			...fixture.project,
-			config: {
-				...fixture.project.config,
+			config: prepareGameConfigFn({
+				...authoredConfig,
 				start: {
-					...fixture.project.config.start,
+					...authoredConfig.start,
 					currentSpaceUid: "room-9",
 				},
-			},
+			}),
 			resources: fixture.project.resources.map((resource) =>
 				resource.uid === "item-water"
 					? {
@@ -138,6 +155,26 @@ describe("browser Studio Build preparation", () => {
 					code: "resource:type-mismatch",
 					resourceUid: "item-water",
 					source: "project.json",
+				}),
+				expect.objectContaining({
+					referenceId: "condition:missing",
+					source: "project.json",
+					path: [
+						"items",
+						"water",
+						"reactions",
+						0,
+						"lines",
+						0,
+						"outcome",
+						"sets",
+						0,
+						"roll",
+						0,
+						"outcome",
+						0,
+						"available",
+					],
 				}),
 			]),
 		);

@@ -11,7 +11,7 @@ describe("applyProjectFormDraftFn", () => {
 		const baseline = readProjectFormValuesFn(boardSpaceProject);
 		const draft = structuredClone(baseline);
 		draft.title = "Local title";
-		draft.board.width = 7;
+		draft.defaultSpaceSize.width = 7;
 		draft.avatars["avatar-01"] = "local-avatar";
 		draft.start.currentSpaceUid = "second";
 		draft.start.time = 360;
@@ -36,6 +36,16 @@ describe("applyProjectFormDraftFn", () => {
 				: {
 						...template,
 						title: "Local template",
+						mask: [
+							{
+								x: 1,
+								y: 0,
+							},
+							{
+								x: 1,
+								y: 1,
+							},
+						],
 					},
 		);
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
@@ -44,7 +54,7 @@ describe("applyProjectFormDraftFn", () => {
 			id: "agent-id",
 			title: "Agent title",
 			introduction: "Agent introduction",
-			board: {
+			defaultSpaceSize: {
 				width: 8,
 				height: 9,
 			},
@@ -79,11 +89,20 @@ describe("applyProjectFormDraftFn", () => {
 						x: 0,
 						y: 1,
 					},
+					...(template.uid === "second"
+						? [
+								{
+									itemUid: "water",
+									x: 1,
+									y: 1,
+								},
+							]
+						: []),
 				],
 			})),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -112,7 +131,7 @@ describe("applyProjectFormDraftFn", () => {
 			id: "agent-id",
 			title: "Local title",
 			introduction: "Agent introduction",
-			board: {
+			defaultSpaceSize: {
 				width: 7,
 				height: 9,
 			},
@@ -127,7 +146,7 @@ describe("applyProjectFormDraftFn", () => {
 		expect(result.config.spaces).toEqual([
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
@@ -149,12 +168,16 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
 						x: 1,
 						y: 0,
+					},
+					{
+						x: 1,
+						y: 1,
 					},
 				],
 				uid: "second",
@@ -171,7 +194,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -200,7 +223,7 @@ describe("applyProjectFormDraftFn", () => {
 			...draft.spaces.filter(({ uid }) => uid !== "first"),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "local",
@@ -221,7 +244,7 @@ describe("applyProjectFormDraftFn", () => {
 			...(canonical.spaces ?? []),
 			{
 				conditions: [],
-				lines: [],
+
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "agent",

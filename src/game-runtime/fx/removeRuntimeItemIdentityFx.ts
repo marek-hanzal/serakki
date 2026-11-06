@@ -1,5 +1,5 @@
 import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
@@ -8,6 +8,7 @@ import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnu
 import { discardRuntimeItemIdentityStateFx } from "~/game-runtime/fx/discardRuntimeItemIdentityStateFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 interface RemoveRuntimeItemIdentityProps {
 	item: RuntimeItemSchema.Type;
@@ -21,7 +22,11 @@ export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 	runtime,
 	ownershipRuntime = runtime,
 }: RemoveRuntimeItemIdentityProps) {
-	const liveItem = runtime.items.find((candidate) => candidate.id === item.id) ?? item;
+	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const ordinal =
+		index?.findSlotFn(runtime.items, item.id) ??
+		runtime.items.findIndex((candidate) => candidate.id === item.id);
+	const liveItem = runtime.items[ordinal] ?? item;
 	const jobIds = runtime.jobs.filter((job) => job.ownerItemId === item.id).map((job) => job.id);
 	if (jobIds.length > 0) {
 		return yield* Effect.fail(
@@ -43,6 +48,11 @@ export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 		...withoutIdentityState,
 		items: withoutIdentityState.items.filter((candidate) => candidate.id !== item.id),
 	} satisfies RuntimeSchema.Type;
+	// Aliased IDs still remove every occurrence and keep ordinary fresh reconciliation.
+	if (removedRuntime.items.length === withoutIdentityState.items.length - 1)
+		index?.shareRemovalFn(withoutIdentityState.items, removedRuntime.items, ordinal);
+	else if (removedRuntime.items.length === withoutIdentityState.items.length)
+		index?.shareTopologyFn(withoutIdentityState.items, removedRuntime.items);
 	const returnFromByOwnerItemId =
 		item.location.scope === LocationScopeEnumSchema.enum.Board
 			? new Map([

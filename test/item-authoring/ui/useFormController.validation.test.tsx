@@ -1,6 +1,6 @@
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { useAtomValue } from "@effect/atom-react";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -30,19 +30,49 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("lines[0].outcome", [
-			{
-				weight: 1,
-				...constantOutcomeConditions,
-				roll: [],
-			},
-		]),
+		readFn().form.setFieldValue("reactions[0].lines[0].outcome", {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [],
+				},
+			],
+		}),
 	);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("lines[0].outcome", undefined));
+	await act(async () =>
+		readFn().form.setFieldValue("reactions[0].lines[0].outcome", {
+			type: "sequence",
+			outcome: [
+				{
+					type: "move",
+					available: "",
+				},
+			],
+		}),
+	);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(readFn().validationIssues).toContainEqual(
+		expect.objectContaining({
+			path: [
+				"reactions",
+				0,
+				"lines",
+				0,
+				"outcome",
+				"outcome",
+				0,
+				"available",
+			],
+		}),
+	);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () => readFn().form.setFieldValue("reactions[0].lines[0].outcome", undefined));
 	expect(readFn().form.state.isValid).toBe(true);
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
@@ -51,12 +81,12 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			lines: [
 				{
 					uid: "own-production",
-					lineUid: "missing-line",
-					runtimeMs: 100,
-					default: false,
+					title: "",
+					input: [],
+					runtimeMs: {
+						base: 100,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		}),
@@ -68,30 +98,21 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				"production",
 				"lines",
 				0,
-				"lineUid",
+				"title",
 			],
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("production.lines[0].lineUid", "own-line"));
+	await act(async () => readFn().form.setFieldValue("production.lines[0].title", "Owned recipe"));
 	expect(readFn().validationIssues).toEqual([]);
 	const appearanceCondition = {
 		uid: "condition:appearance-only",
 		title: "Appearance only",
-		ruleSets: [
-			RuleSetSchema.parse({
-				uid: "ruleset:appearance-only",
-				title: "Always",
-				not: false,
-				rules: [
-					{
-						type: "constant",
-						value: true,
-						not: false,
-					},
-				],
-			}),
-		],
+		root: RuleSchema.parse({
+			type: "time",
+			min: 600,
+			max: 900,
+		}),
 	};
 	await act(async () =>
 		readFn().form.setFieldValue("conditions", [
@@ -175,7 +196,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(request?.expectedRevision).toBe(1);
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
-	expect(saved.lines[0]?.uid).toBe("own-line");
+	expect(saved.reactions?.[0].lines[0].uid).toBe("own-line");
 	expect(saved.interactions).toEqual([
 		{
 			uid: "apply",
@@ -195,7 +216,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	]);
 	expect(saved.production?.lines[0]).toMatchObject({
 		uid: "own-production",
-		lineUid: "own-line",
+		title: "Owned recipe",
 	});
 	expect(saved.artwork.alternatives).toEqual([
 		{
@@ -214,15 +235,20 @@ it("revalidates line ownership on same-marker config publication without losing 
 	await fixture.changeTitleFn("");
 	await act(async () => readFn().saveFn());
 	await fixture.changeTitleFn("Unsaved local title");
-	await act(async () => readFn().form.setFieldValue("lines[0].uid", "local-line"));
+	await act(async () => readFn().form.setFieldValue("reactions[0].lines[0].uid", "local-line"));
 	expect(readFn().validationIssues).toEqual([]);
 	const other = ItemSchema.parse({
 		...fixture.item,
 		uid: "other",
-		lines: [
+		reactions: [
 			{
-				...fixture.item.lines[0],
-				uid: "local-line",
+				...fixture.item.reactions![0],
+				lines: [
+					{
+						...fixture.item.reactions![0].lines[0],
+						uid: "local-line",
+					},
+				],
 			},
 		],
 	});
@@ -241,6 +267,8 @@ it("revalidates line ownership on same-marker config publication without losing 
 	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues).toContainEqual({
 		path: [
+			"reactions",
+			0,
 			"lines",
 			0,
 			"uid",

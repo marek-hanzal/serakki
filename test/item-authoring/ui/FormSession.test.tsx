@@ -1,7 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -17,14 +14,14 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
-import { CountersSection } from "~/item-authoring/ui/CountersSection";
+import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
-import { LinesSection } from "~/item-authoring/ui/LinesSection";
+import { TimerSection } from "~/item-authoring/ui/TimerSection";
 import { InteractionsSection } from "~/item-authoring/ui/InteractionsSection";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -271,11 +268,10 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
-	...constantConditions,
+	...timeConditions,
 	ui: "production",
 	trigger: "open",
 	progress: "default",
-	lines: [],
 
 	uid: "item:water",
 
@@ -322,7 +318,7 @@ beforeEach(() => {
 			meta: {
 				id: "studio-test",
 				title: "Studio test",
-				board: {
+				defaultSpaceSize: {
 					width: 2,
 					height: 2,
 				},
@@ -343,7 +339,7 @@ beforeEach(() => {
 			spaces: [
 				{
 					conditions: [],
-					lines: [],
+
 					uid: "initial",
 					title: "initial",
 					width: 2,
@@ -453,17 +449,11 @@ describe("item section form session", () => {
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			lines: [
-				{
-					uid: "shared-line",
-					title: "Shared",
-					...constantLineConditions,
-					input: [],
-				},
-			],
+
 			interactions: [
 				{
 					uid: "apply-first",
+					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
@@ -471,8 +461,11 @@ describe("item section form session", () => {
 					dragged: [],
 					receiver: [
 						{
-							lineUid: "shared-line",
+							uid: "shared-line",
+							title: "Shared",
+							input: [],
 							weight: 5,
+							available: "condition:daytime",
 						},
 					],
 				},
@@ -484,13 +477,16 @@ describe("item section form session", () => {
 					},
 					receiver: [
 						{
-							lineUid: "shared-line",
+							uid: "shared-line:embedded:2",
+							title: "Shared",
+							input: [],
 							weight: 3,
 						},
 					],
 				},
 				{
 					uid: "apply-last",
+					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
@@ -515,9 +511,12 @@ describe("item section form session", () => {
 			if (button === null) throw new Error(`Missing interaction control: ${selector}`);
 			await act(async () => button.click());
 		};
-		const outer =
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"]';
-		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		const outer = '[data-ui="StudioCollectionPanel"][data-ui-title="Apply"]';
+		const rowFn = (index: number) =>
+			`${outer} [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="${index}"]`;
+		const apply = <Probe direction="apply" />;
+		await renderSection(apply, "apply");
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		expect(session?.form.state.values.interactions).toEqual([
 			configured.interactions![2],
 			configured.interactions![1],
@@ -527,11 +526,9 @@ describe("item section form session", () => {
 		expect(selectIndexFn).toHaveBeenLastCalledWith(2);
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		await renderSection(<Probe direction="apply" />, "apply", 0);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
-		);
-		await renderSection(<Probe direction="apply" />, "apply", 2);
+		await renderSection(apply, "apply", 0);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
+		await renderSection(apply, "apply", 2);
 		expect(session?.form.state.values.interactions?.[2].uid).toBe("apply-selected");
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
@@ -545,10 +542,8 @@ describe("item section form session", () => {
 			}),
 		);
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionAdd"]',
-		);
-		await renderSection(<Probe direction="apply" />, "apply", 4);
+		await clickFn(`${outer} [data-ui="StudioCollectionAdd"]`);
+		await renderSection(apply, "apply", 4);
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
@@ -557,48 +552,50 @@ describe("item section form session", () => {
 				}),
 			}),
 		);
-		await renderSection(<Probe direction="apply" />, "apply");
-		const participantRemove =
-			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]';
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(false);
-		await clickFn(participantRemove);
+		await renderSection(apply, "apply", 0);
+		await clickFn(`${rowFn(0)} [data-action^="edit "]`);
+		const clearEmpty = '[data-action="clear empty dragged lines"]';
+		await clickFn(clearEmpty);
 		const { dragged: _emptyDragged, ...unconfiguredFirst } = configured.interactions![0];
 		expect(session?.form.state.values.interactions?.[0]).toEqual(unconfiguredFirst);
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(true);
+		expect(container.querySelector(clearEmpty)).toBeNull();
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		expect(container.querySelector<HTMLButtonElement>(participantRemove)?.disabled).toBe(false);
-		await clickFn(participantRemove);
-		await clickFn('[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionAdd"]');
+		await clickFn(clearEmpty);
+		await clickFn('[data-action="open dragged lines"]');
+		const draggedList = '[data-ui="StudioCollectionPanel"][data-ui-title="Dragged Lines"]';
+		await clickFn(`${draggedList} [data-action="create collection entry"]`);
+		const title = container.querySelector<HTMLInputElement>(
+			'input[name="interaction.line.title"]',
+		);
+		if (title === null) throw new Error("Missing embedded Line editor");
+		await changeInput(title, "Dragged recipe");
 		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([
-			{
-				lineUid: "",
+			expect.objectContaining({
+				uid: expect.any(String),
+				title: "Dragged recipe",
+				input: [],
 				weight: 1,
-			},
+			}),
 		]);
 		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
 			configured.interactions?.slice(1),
 		);
-		await clickFn(
-			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]',
-		);
+		await clickFn(`${draggedList} [data-ui="StudioCollectionRemove"]`);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(
 			configured.interactions?.[0].receiver,
 		);
-		await clickFn(
-			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
-		);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(1));
 		expect(selectIndexFn).toHaveBeenLastCalledWith(1);
 		await renderSection(<Probe direction="receive" />, "receive");
 		await clickFn('[data-action="disable receive"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
-		await renderSection(<Probe direction="apply" />, "apply", 0);
-		await clickFn(participantRemove);
+		await renderSection(apply, "apply", 0);
+		await clickFn(clearEmpty);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		const { dragged: _, ...clearedInteraction } = configured.interactions![2];
 		const savedInteractions = [
 			configured.interactions![3],
@@ -610,41 +607,62 @@ describe("item section form session", () => {
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
 		expect(state.saveItem.mock.lastCall?.[0].item.interactions).toEqual(savedInteractions);
-		expect(state.saveItem.mock.lastCall?.[0].item.lines).toEqual(configured.lines);
+		expect(state.saveItem.mock.lastCall?.[0].item.interval).toEqual(configured.interval);
 	});
 
-	it("freezes an open input Add portal during Save and accepts its selection after a failed save", async () => {
+	it("freezes nested input creation during Save and commits one choice after a failed save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
-			return <LinesSection />;
+			return <TimerSection kind="interval" />;
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			lines: [
-				{
-					enable: constantLineConditions.enable,
-					disable: constantLineConditions.disable,
-					uid: "line",
-					title: "Existing",
-					input: [],
-				},
-			],
+			interval: {
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "line",
+						title: "Existing",
+						input: [],
+						weight: 1,
+					},
+				],
+			},
 		});
 		state.persisted = configured;
 		setFixtureItem(configured);
-		const { container } = await render(<Probe />);
-		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
+		const { container, renderSection } = await render(<Probe />);
+		await renderSection(<Probe />, "interval");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-action="open lines"]')!.click(),
+		);
+		await act(async () =>
+			container
+				.querySelector<HTMLButtonElement>(
+					'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit existing"]',
+				)!
+				.click(),
+		);
+		const title = container.querySelector<HTMLInputElement>('input[name="line.title"]')!;
 		await changeInput(title, "Changed before save");
+		const open = container.querySelector<HTMLButtonElement>(
+			'[data-action="open line inputs"]',
+		)!;
+		await act(async () => open.click());
+		const panel = container.querySelector(
+			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"]',
+		)!;
+		expect(panel).not.toBeNull();
 		const add = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioInputsCollection"] [data-ui="StudioCollectionAdd"]',
+			'[data-action="create collection entry"]',
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
 		)!;
 		expect(option).not.toBeNull();
-		expect(container.contains(option)).toBe(false);
+		expect(container.querySelector("fieldset")?.contains(option)).toBe(true);
 		let rejectSave!: (cause: Error) => void;
 		const pending = new Promise<ItemSchema.Type>((_resolve, reject) => {
 			rejectSave = reject;
@@ -664,30 +682,97 @@ describe("item section form session", () => {
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(1);
 		expect(container.querySelector("fieldset")?.disabled).toBe(true);
-		await act(async () => option.click());
-		expect(session!.form.state.values.lines![0]!.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.lines[0].input).toEqual([]);
+		const back = panel.querySelector<HTMLButtonElement>('[data-action="return to line"]')!;
+		await act(async () => back.click());
+		expect(panel.isConnected).toBe(true);
+		expect(container.querySelector('input[name="line.title"]')).toBe(title);
+		const entryPanel = container.querySelector(
+			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
+		);
+		await act(async () => {
+			option.click();
+			option.click();
+		});
+		expect(
+			container.querySelector(
+				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
+			),
+		).toBe(entryPanel);
+		expect(option.isConnected).toBe(true);
+		expect(session!.form.state.values.interval!.lines[0].input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
 		});
 		expect(container.querySelector("fieldset")?.disabled).toBe(false);
+		await act(async () => {
+			option.click();
+			option.click();
+		});
+		expect(
+			container.querySelector(
+				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
+			),
+		).toBe(entryPanel);
+		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
-		expect(session!.form.state.values.lines![0]!.input).toEqual([
+		expect(session!.form.state.values.interval!.lines[0].input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 				mode: "consume",
 			}),
 		]);
+		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
-			session!.form.setFieldValue("lines[0].input[0].query.selector.itemUid", item.uid);
+			session!.form.setFieldValue(
+				"interval.lines[0].input[0].query.selector.itemUid",
+				item.uid,
+			);
 		});
+		const cachedInputCreate = panel.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioCollectionAdd"]',
+		)!;
+		const openOutcomes = container.querySelector<HTMLButtonElement>(
+			'[data-action="open line outcomes"]',
+		)!;
+		await act(async () => {
+			openOutcomes.click();
+			cachedInputCreate.click();
+		});
+		const outcomesPanel = container.querySelector(
+			'[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]',
+		)!;
+		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
+		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
+		expect(session!.form.state.values.interval!.lines[0].input).toHaveLength(1);
+		await act(async () => open.click());
+		await act(async () =>
+			panel
+				.querySelector<HTMLButtonElement>(
+					'[data-ui="StudioCollectionPanelOption"][data-ui-present="true"] button[data-action^="edit "]',
+				)!
+				.click(),
+		);
+		const rootCrumb = container.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to lines"]',
+		)!;
+		await act(async () => rootCrumb.click());
+		expect(session!.form.state.values.interval?.lines[0].title).toBe("Changed before save");
+		expect(session!.form.state.values.interval?.lines[0].input).toHaveLength(1);
+		await act(async () =>
+			container
+				.querySelector<HTMLButtonElement>(
+					'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit changed before save"]',
+				)!
+				.click(),
+		);
 		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.lines[0].input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toHaveLength(1);
 	});
 
 	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
@@ -754,101 +839,261 @@ describe("item section form session", () => {
 it("keeps duplicated identities and unsaved local references together through Save", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
 	const Probe = ({
-		section = "lines",
+		section = "interval",
 	}: {
-		readonly section?: "lines" | "production" | "conditions" | "counters" | "reactions";
+		readonly section?: "interval" | "production" | "conditions" | "reactions";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
-		if (section === "counters") return <CountersSection />;
 		if (section === "reactions") return <ReactionsSection />;
-		return section === "production" ? <ProductionSection /> : <LinesSection />;
+		return section === "production" ? <ProductionSection /> : <TimerSection kind="interval" />;
 	};
 	const configured = ItemSchema.parse({
 		...item,
-		lines: [
-			{
-				uid: "line:original",
-				title: "Original",
-				enable: constantLineConditions.enable,
-				disable: constantLineConditions.disable,
-				input: [],
-			},
-		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					uid: "line:original",
+					title: "Original",
+					input: [],
+					weight: 1,
+				},
+			],
+		},
 		production: {
 			maxQueueSize: 1,
+			defaultLineUid: "production:original",
 			lines: [
 				{
 					uid: "production:original",
-					lineUid: "line:original",
-					runtimeMs: 1_000,
-					default: true,
-					show: "condition:always",
-					hide: "condition:never",
+					available: "condition:daytime",
+					title: "Original",
+					input: [],
+					runtimeMs: {
+						base: 1_000,
+					},
 				},
 			],
 		},
 	});
 	state.persisted = configured;
 	setFixtureItem(configured);
-	state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+	state.saveItem.mockImplementation(async ({ item: saved }) => {
+		state.persisted = saved;
+		setFixtureItem(saved);
+		return saved;
+	});
 	const { container, renderSection } = await render(<Probe />);
+	await renderSection(<Probe />, "interval");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open lines"]')!.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit original"]',
+			)!
+			.click(),
+	);
+	const openInputs = container.querySelector<HTMLButtonElement>(
+		'[data-action="open line inputs"]',
+	)!;
+	await act(async () => openInputs.click());
+	const retiredPanel = container.querySelector(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"]',
+	)!;
+	expect(retiredPanel).not.toBeNull();
+	await act(async () =>
+		retiredPanel
+			.querySelector<HTMLButtonElement>('[data-action="create collection entry"]')!
+			.click(),
+	);
+	const retiredChoice = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+	)!;
 	const duplicate = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioLinesCollection"] [data-ui="StudioCollectionDuplicate"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicate === null) throw new Error("Missing duplicate Line control.");
-	await act(async () => duplicate.click());
-	const duplicateUid = session?.form.state.values.lines?.[1].uid;
+	await act(async () => {
+		duplicate.click();
+		retiredChoice.click();
+	});
+	expect(retiredPanel.isConnected && !retiredPanel.querySelector("fieldset")?.disabled).toBe(
+		false,
+	);
+	expect(
+		container.querySelector(
+			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
+		),
+	).toBeNull();
+	const duplicateUid = session?.form.state.values.interval?.lines[1].uid;
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
-	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
-	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+		[],
+		[],
+	]);
+	// Removing the selected parent must retire its old child before another cached choice fires.
+	const tempCopy = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionDuplicate"]',
+	)!;
+	await act(async () => tempCopy.click());
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="open line inputs"]',
+			)!
+			.click(),
+	);
+	const tempList = container.querySelector(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
+	)!;
+	await act(async () =>
+		tempList
+			.querySelector<HTMLButtonElement>('[data-action="create collection entry"]')!
+			.click(),
+	);
+	const tempChoice = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+	)!;
+	const removeTemp = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="2"] [data-ui="StudioCollectionRemove"]',
+	)!;
+	await act(async () => {
+		removeTemp.click();
+		tempChoice.click();
+	});
+	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
+		"line:original",
+		duplicateUid,
+	]);
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+		[],
+		[],
+	]);
+	expect(
+		container.querySelector(
+			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
+		),
+	).toBeNull();
+	expect(container.querySelector('input[name="line.title"]')).not.toBeNull();
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="open line inputs"]',
+			)!
+			.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"] [data-action="create collection entry"]',
+			)!
+			.click(),
+	);
+	const movingChoice = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+	)!;
+	const moveParent = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionMoveUp"]',
+	)!;
+	await act(async () => {
+		moveParent.click();
+		movingChoice.click();
+	});
+	expect(session?.form.state.values.interval?.lines.map((line) => line.uid)).toEqual([
+		duplicateUid,
+		"line:original",
+	]);
+	expect(session?.form.state.values.interval?.lines.map((line) => line.input)).toEqual([
+		[],
+		[],
+	]);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-ui="StudioCollectionMoveDown"]',
+			)!
+			.click(),
+	);
 
-	await renderSection(<Probe section="conditions" />, "conditions");
-	const addCondition = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemConditionsCollection"] [data-ui="StudioCollectionAdd"]',
+	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
+	await act(async () => session?.form.setFieldValue("interval.lines[1].title", "Draft action"));
+
+	await renderSection(<Probe section="production" />, "production");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
 	);
-	if (addCondition === null) throw new Error("Missing Add Condition.");
-	await act(async () => addCondition.click());
-	const conditionName = container.querySelector<HTMLInputElement>(
-		'[data-ui="ConditionFields"] input',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-action^="edit "]',
+			)!
+			.click(),
 	);
-	if (conditionName === null) throw new Error("Missing Condition name.");
-	await changeInput(conditionName, "Draft permission");
-	const conditions = session?.form.state.values.conditions;
-	const conditionIndex = (conditions?.length ?? 0) - 1;
-	const conditionUid = conditions?.[conditionIndex]?.uid;
+	const openAvailable = container.querySelector<HTMLButtonElement>(
+		'[data-ui="ProductionFields"] [data-action="edit condition available"]',
+	);
+	if (openAvailable === null) throw new Error("Missing Production Available editor.");
+	const rulesPanel =
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Rules"] > fieldset[data-ui-present="true"]';
+	const chooseTimeRuleFn = async () => {
+		const choice = container.querySelector<HTMLButtonElement>(
+			`${rulesPanel} [data-action="choose time of day range"]`,
+		);
+		if (choice === null) throw new Error("Missing direct Rule creation.");
+		await act(async () => choice.click());
+	};
+	await act(async () => openAvailable.click());
+	expect(container.querySelector(`${rulesPanel} [data-ui="ConditionTree"]`)).not.toBeNull();
+	expect(container.querySelector('[data-ui-title="Conditions"]')).toBeNull();
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	expect(session?.form.state.values.production?.lines[0].available).toBe("condition:daytime");
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ProductionFields"] [data-action="clear condition available"]',
+			)!
+			.click(),
+	);
+	expect(session?.form.state.values.production?.lines[0].available).toBeUndefined();
+	await act(async () => openAvailable.click());
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	await chooseTimeRuleFn();
+	const firstDraftUid = session?.form.state.values.production?.lines[0].available;
+	expect(firstDraftUid).toBeTruthy();
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ProductionFields"] [data-action="clear condition available"]',
+			)!
+			.click(),
+	);
+	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
+		false,
+	);
+	await act(async () => openAvailable.click());
+	await chooseTimeRuleFn();
+	const conditionUid = session?.form.state.values.production?.lines[0].available;
 	if (session === undefined || conditionUid === undefined)
 		throw new Error("Missing draft Condition.");
 	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
+	expect(session.form.state.values.conditions.at(-1)).toMatchObject({
+		uid: conditionUid,
+		root: {
+			type: "time",
+		},
+	});
+	expect(container.querySelector('[data-ui="RuleFields"]')).not.toBeNull();
+	expect(state.saveItem).not.toHaveBeenCalled();
+	await renderSection(<ItemCountersControl />, "identity");
 	await act(async () =>
-		session?.form.setFieldValue(`conditions[${conditionIndex}].ruleSets`, [
-			{
-				...structuredClone(configured.conditions[0].ruleSets[0]),
-				uid: "draft-permission-group",
-				not: false,
-			},
-		]),
+		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
 	);
-	expect(state.saveItem).not.toHaveBeenCalled();
-	await renderSection(<Probe />, "lines");
-	const enable = container.querySelector<HTMLInputElement>(
-		'[data-ui="LineFields"] input[placeholder="Choose a Condition…"]',
-	);
-	if (enable === null) throw new Error("Missing Line Enable picker.");
-	await act(async () => enable.focus());
-	const option = document.querySelector<HTMLButtonElement>(
-		'[data-action="select draft permission"]',
-	);
-	if (option === null) throw new Error("Missing unsaved local Condition option.");
-	await act(async () => option.click());
-	expect(session?.form.state.values.lines?.[0].enable).toBe(conditionUid);
-	expect(enable.value).toBe("Draft permission");
-	expect(state.saveItem).not.toHaveBeenCalled();
-
-	await renderSection(<Probe section="counters" />, "counters");
 	const addCounter = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionAdd"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="create collection entry"]',
 	);
 	if (addCounter === null) throw new Error("Missing Add Counter.");
 	await act(async () => addCounter.click());
@@ -883,42 +1128,93 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	}
 	expect((configured.counters ?? []).some(({ uid }) => uid === counterUid)).toBe(false);
 	await act(async () =>
-		session?.form.setFieldValue("conditions[0].ruleSets[0].rules", [
-			{
-				type: "counter",
-				target: {
-					type: "self",
-				},
-				counterUid: "",
-				min: 1,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
+		session?.form.setFieldValue("conditions[0].root", {
+			type: "counter",
+			target: {
+				type: "self",
 			},
-		]),
+			counterUid: "",
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+			not: false,
+		}),
 	);
 	await renderSection(<Probe section="conditions" />, "conditions");
-	const counterPicker = container.querySelector<HTMLInputElement>(
-		'[data-ui="CounterTargetControl"] input[placeholder="Choose a Counter…"]',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ConditionTree"] [data-action^="edit counter"]',
+			)!
+			.click(),
 	);
-	if (counterPicker === null) throw new Error("Missing Counter picker.");
-	await act(async () => counterPicker.focus());
-	const counterOption = document.querySelector<HTMLButtonElement>(
-		'[data-action="select energy"]',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>('[data-action="open counter selection"]')!
+			.click(),
 	);
+	const counterOption = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="edit energy"]',
+	);
+	// biome-ignore lint/plugin/review-if-heavy-block: Each lookup asserts that a different control exists at its own stage of the draft interaction.
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
-	expect(session.form.state.values.conditions[0].ruleSets[0].rules[0]).toMatchObject({
+	expect(session.form.state.values.conditions[0].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
+	const counterEditor = container.querySelector<HTMLInputElement>(
+		`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
+	);
+	expect(counterEditor?.value).toBe("Energy");
+	const [energy] = session.form.state.values.counters;
+	await act(async () =>
+		session?.form.setFieldValue("counters", [
+			{
+				...energy,
+				uid: "other",
+				title: "Other",
+			},
+			energy,
+		]),
+	);
+	expect(
+		container.querySelector(
+			`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
+		),
+	).toBe(counterEditor);
+	await act(async () =>
+		session?.form.setFieldValue("counters", [
+			energy,
+		]),
+	);
+
+	await renderSection(<ItemCountersControl />, "identity");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
+	);
+	const trash = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-ui="StudioCollectionRemove"]',
+	);
+	if (trash === null) throw new Error("Missing Counter trash.");
+	expect(trash.disabled).toBe(true);
+	await act(async () => trash.click());
+	expect(session.form.state.values.counters[0]?.uid).toBe(counterUid);
+	const counterRule = session.form.state.values.conditions[0].root;
+	await act(async () =>
+		session?.form.setFieldValue("conditions[0].root", configured.conditions[0].root),
+	);
+	expect(trash.disabled).toBe(false);
+	await act(async () => session?.form.setFieldValue("conditions[0].root", counterRule));
+	expect(trash.disabled).toBe(true);
+
 	await renderSection(<Probe section="reactions" />, "reactions");
 	const addReaction = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemReactionsCollection"] [data-ui="StudioCollectionAdd"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Reactions"] [data-action="create collection entry"]',
 	);
-	if (addReaction === null) throw new Error("Missing Add Reaction.");
+	if (addReaction === null) throw new Error("Missing Create reaction action.");
 	await act(async () => addReaction.click());
 	const reactionUid = session.form.state.values.reactions[0]?.uid;
 	if (reactionUid === undefined) throw new Error("Missing draft Reaction.");
@@ -930,39 +1226,61 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (reactionName === null) throw new Error("Missing Reaction name.");
 	await changeInput(reactionName, "Respond to permission");
-	const addReactionLine = container.querySelector<HTMLButtonElement>(
-		'[data-ui="ReactionFields"] [data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionAdd"]',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ReactionFields"] [data-action="edit condition condition"]',
+			)!
+			.click(),
 	);
-	if (addReactionLine === null) throw new Error("Missing Add Reaction Line.");
-	await act(async () => addReactionLine.click());
-	for (const [placeholder, action] of [
-		[
-			"Choose a Condition…",
-			"select draft permission",
-		],
-		[
-			"Choose a Line…",
-			"select draft action",
-		],
-	]) {
-		const picker = container.querySelector<HTMLInputElement>(
-			`[data-ui="ReactionFields"] input[placeholder="${placeholder}"]`,
-		);
-		if (picker === null) throw new Error(`Missing Reaction picker ${placeholder}.`);
-		await act(async () => picker.focus());
-		const option = document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
-		if (option === null) throw new Error(`Missing unsaved Reaction option ${action}.`);
-		await act(async () => option.click());
-	}
+	await chooseTimeRuleFn();
+	const reactionConditionUid = session.form.state.values.reactions[0].conditionUid;
+	expect(reactionConditionUid).not.toBe(conditionUid);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ReactionFields"] [data-action="open lines"]',
+			)!
+			.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="create collection entry"]',
+			)!
+			.click(),
+	);
+	const reactionLineTitle = container.querySelector<HTMLInputElement>(
+		'input[name="line.title"]',
+	)!;
+	await changeInput(reactionLineTitle, "Draft action");
+	const reactionLine = session.form.state.values.reactions[0].lines[0];
+	expect(reactionLine.uid).not.toBe(duplicateUid);
+	const weight = container.querySelector<HTMLInputElement>(
+		'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] input[type="number"]',
+	);
+	if (weight === null) throw new Error("Missing Reaction candidate weight.");
+	await changeInput(weight, "4");
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] [data-action="edit condition available"]',
+			)!
+			.click(),
+	);
+	await chooseTimeRuleFn();
+	const reactionLineConditionUid = session.form.state.values.reactions[0].lines[0].available;
+	expect(reactionLineConditionUid).not.toBe(reactionConditionUid);
 	expect(session.form.state.values.reactions).toEqual([
 		{
 			uid: reactionUid,
 			title: "Respond to permission",
-			conditionUid,
+			conditionUid: reactionConditionUid,
 			lines: [
 				{
-					lineUid: duplicateUid,
-					weight: 1,
+					...reactionLine,
+					weight: 4,
+					available: reactionLineConditionUid,
 				},
 			],
 		},
@@ -970,8 +1288,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(state.saveItem).not.toHaveBeenCalled();
 
 	await renderSection(<Probe section="production" />, "production");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicateProduction === null) throw new Error("Missing duplicate Production control.");
 	await act(async () => duplicateProduction.click());
@@ -980,9 +1301,13 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(productionUid).not.toBe("production:original");
 	expect(productionUid).not.toBe(duplicateUid);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
-		lineUid: "line:original",
-		default: false,
+		title: "Original",
 	});
+	expect(session?.form.state.values.production?.defaultLineUid).toBe("production:original");
+	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
+	if (recipeTitle === null) throw new Error("Missing Production Line editor.");
+	await changeInput(recipeTitle, "Copied recipe");
+	expect(session?.form.state.values.production?.lines[0].title).toBe("Original");
 	const setDefault = container.querySelector<HTMLButtonElement>(
 		'button[data-action="choose default"]',
 	);
@@ -993,38 +1318,39 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (defaultYes === null) throw new Error("Missing Default Yes option.");
 	await act(async () => defaultYes.click());
-	expect(
-		session?.form.state.values.production?.lines.map(({ default: selected }) => selected),
-	).toEqual([
-		false,
-		true,
-	]);
+	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.lines[1].uid).toBe(duplicateUid);
-	expect(saved.lines[0].enable).toBe(conditionUid);
+	expect(saved.interval.lines[1].uid).toBe(duplicateUid);
+	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
-	).toBe("Draft permission");
+	).toBe("Time of day range");
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
-		lineUid: "line:original",
-		default: true,
-		runtimeMs: 1_000,
+		available: conditionUid,
+		title: "Copied recipe",
+		runtimeMs: {
+			base: 1_000,
+		},
 	});
-	expect(saved.production.lines[0].default).toBe(false);
+	expect(saved.production.defaultLineUid).toBe(productionUid);
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
 			title: "Energy",
 			initial: 4.25,
-			min: 0,
-			max: 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+			},
 		}),
 	]);
-	expect(saved.conditions[0].ruleSets[0].rules[0]).toMatchObject({
+	expect(saved.conditions[0].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
@@ -1032,15 +1358,36 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		{
 			uid: reactionUid,
 			title: "Respond to permission",
-			conditionUid,
+			conditionUid: reactionConditionUid,
 			lines: [
 				{
-					lineUid: duplicateUid,
-					weight: 1,
+					...reactionLine,
+					description: undefined,
+					weight: 4,
+					available: reactionLineConditionUid,
 				},
 			],
 		},
 	]);
+
+	await renderSection(<Probe section="production" />, "production");
+	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
+	);
+	const removeProduction = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionPanelOption"][data-ui-index="1"] [data-ui="StudioCollectionRemove"]',
+	);
+	if (removeProduction === null) throw new Error("Missing remove Production control.");
+	await act(async () => removeProduction.click());
+	expect(session?.form.state.values.production?.lines.map(({ uid }) => uid)).toEqual([
+		"production:original",
+	]);
+	expect(session?.form.state.values.production?.defaultLineUid).toBeUndefined();
+	await act(async () => {
+		expect(await session?.saveFn()).toBe(true);
+	});
+	expect(state.saveItem.mock.lastCall?.[0].item.production.defaultLineUid).toBeUndefined();
 });
 
 beforeAll(() => {

@@ -1,51 +1,35 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
-import { Application, CanvasSource, Sprite, Texture } from "pixi.js";
+import { Group, Mesh, MeshBasicNodeMaterial, Scene } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-
-const masks = vi.hoisted(
-	(): {
-		inputs: Texture[];
-		outputs: {
-			shadow: Texture;
-			occlusion: Texture;
-		}[];
-		fail: boolean;
-	} => ({
-		inputs: [],
-		outputs: [],
-		fail: false,
-	}),
-);
-vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
-	createArtworkShadowTextureFx: (source: Texture) =>
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
+import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
+import {
+	createTestTexture,
+	createTestShadowMask,
+	isTestTextureDisposed,
+} from "~test/tile-rendering/support/createTestTexture";
+const masks = vi.hoisted(() => ({
+	inputs: Array<HTMLCanvasElement>(),
+	outputs: Array<ArtworkShadowMask>(),
+	fail: false,
+}));
+vi.mock("~/game-scene/fx/createBoardOcclusionMaskFx", () => ({
+	createBoardOcclusionMaskFx: (source: HTMLCanvasElement) =>
 		Effect.gen(function* () {
 			masks.inputs.push(source);
 			if (masks.fail) return yield* Effect.fail(new Error("AO bake failed"));
-			const textureFn = () =>
-				new Texture({
-					source: new CanvasSource({
-						resource: document.createElement("canvas"),
-					}),
-				});
-			const output = {
-				shadow: textureFn(),
-				occlusion: textureFn(),
-			};
+			const output = createTestShadowMask(createTestTexture());
 			masks.outputs.push(output);
 			return output;
 		}),
 }));
 
-// Protects the geometry-only bake and GPU ownership boundary; convolution pixels use a native proof.
-it("reuses Item AO for the real mask, retains one bake through color/camera frames and safely retires replaced or failed masks", () => {
+it("owns the Board AO mask through color and camera frames, failed replacement and retirement", () => {
 	const context = {
-		scale: vi.fn(),
-		translate: vi.fn(),
 		beginPath: vi.fn(),
 		roundRect: vi.fn(),
 		fill: vi.fn(),
@@ -53,31 +37,24 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	};
 	const getContext = vi
 		.spyOn(HTMLCanvasElement.prototype, "getContext")
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This owner requests only 2D; the DOM overload also permits GPU contexts. Native convolution is verified separately.
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This geometry/ownership proof injects only canvas drawing; mask convolution has native execution evidence.
 		.mockImplementation((() => context) as unknown as HTMLCanvasElement["getContext"]);
-	const app = new Application();
-	let prepareFn: () => void = () => undefined;
+	let prepareFn = () => {};
 	const removeFn = vi.fn();
-	const application: PixiApplicationOwner = {
-		app,
-		stage: app.stage,
-		readCanvasPointFn: () => null,
-		addResizeListenerFx: () => Effect.succeed(() => undefined),
-		closeFx: Effect.void,
+	const stage = new Group(),
+		backgroundScene = new Scene();
+	const application = {
+		stage,
+		backgroundScene,
 		frames: {
-			closeFx: Effect.void,
-			flushFx: Effect.void,
-			invalidateFx: Effect.void,
-			reportCriticalFailureFn: () => undefined,
-			scheduleFx: () => Effect.succeed(() => undefined),
-			scheduleAfterRenderFx: () => Effect.succeed(() => undefined),
-			addBeforeRenderListenerFx: (listenerFn) =>
+			addBeforeRenderListenerFx: (listenerFn: () => void) =>
 				Effect.sync(() => {
 					prepareFn = listenerFn;
 					return removeFn;
 				}),
 		},
-	};
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Exterior AO borrows only a background scene and the demand-frame listener.
+	} as unknown as SceneApplication;
 	let geometry: SpaceGeometry = {
 		width: 3,
 		height: 2,
@@ -105,37 +82,41 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	color = 0x241b30;
 	prepareFn();
 	expect(masks.inputs).toHaveLength(1);
+	expect(masks.inputs[0]).toBe(getContext.mock.contexts[0]);
+	const ratio = 512 / layout.width;
 	expect(context.roundRect.mock.calls).toEqual([
 		[
 			0,
 			0,
-			512,
-			512,
+			layout.cellSize * ratio,
+			layout.cellSize * ratio,
 			0,
 		],
 		[
-			1024,
+			2 * layout.cellSize * ratio,
 			0,
-			512,
-			512,
+			layout.cellSize * ratio,
+			layout.cellSize * ratio,
 			0,
 		],
 		[
 			0,
-			512,
-			1536,
-			512,
+			layout.cellSize * ratio,
+			3 * layout.cellSize * ratio,
+			layout.cellSize * ratio,
 			0,
 		],
 	]);
-	const sprite = app.stage.children.find((child): child is Sprite => child instanceof Sprite)!;
-	expect(sprite.texture).toBe(masks.outputs[0]!.occlusion);
+	const mesh = backgroundScene.children[0];
+	if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshBasicNodeMaterial))
+		throw new Error("Missing native Board contact.");
+	expect(mesh.material.map).toBe(masks.outputs[0]?.texture);
 	color = 0x765432;
-	app.stage.position.set(60, 80);
-	app.stage.scale.set(0.4);
+	stage.position.set(60, 80, 0);
+	stage.scale.setScalar(0.4);
 	for (let index = 0; index < 30; index++) prepareFn();
 	expect(masks.inputs).toHaveLength(1);
-	expect(sprite.tint).toBe(color);
+	expect(mesh.material.color.r).toBeCloseTo(0x76 / 255);
 	geometry = {
 		width: 4,
 		height: 2,
@@ -147,8 +128,9 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 	});
 	prepareFn();
 	expect(masks.inputs).toHaveLength(2);
-	expect(masks.outputs[0]!.occlusion.destroyed).toBe(true);
-	expect(sprite.texture).toBe(masks.outputs[1]!.occlusion);
+	expect(isTestTextureDisposed(masks.outputs[0]!.texture)).toBe(true);
+	const mask = masks.outputs[1]!.texture;
+	expect(mesh.material.map).toBe(mask);
 	masks.fail = true;
 	geometry = {
 		...geometry,
@@ -160,23 +142,24 @@ it("reuses Item AO for the real mask, retains one bake through color/camera fram
 		],
 	};
 	expect(() => prepareFn()).toThrow("AO bake failed");
-	expect(masks.inputs[2]!.destroyed).toBe(true);
-	expect(sprite.texture).toBe(masks.outputs[1]!.occlusion);
-	expect(sprite.texture.destroyed).toBe(false);
-	const retiredWhileSpriteAlive: boolean[] = [];
-	const originalDestroyFn = masks.outputs[1]!.occlusion.destroy.bind(masks.outputs[1]!.occlusion);
-	vi.spyOn(masks.outputs[1]!.occlusion, "destroy").mockImplementation((destroySource) => {
-		retiredWhileSpriteAlive.push(!sprite.destroyed);
-		originalDestroyFn(destroySource);
+	expect(masks.inputs).toHaveLength(3);
+	expect(masks.outputs).toHaveLength(2);
+	expect(mesh.material.map).toBe(mask);
+	expect(isTestTextureDisposed(mask)).toBe(false);
+	const retiredWhileAttached: boolean[] = [];
+	const disposeFn = mask.dispose.bind(mask);
+	vi.spyOn(mask, "dispose").mockImplementation(() => {
+		retiredWhileAttached.push(mesh.parent !== null);
+		disposeFn();
 		throw new Error("Mask retirement failed");
 	});
 	expect(() => Effect.runSync(owner.closeFx)).toThrow("Mask retirement failed");
 	expect(() => Effect.runSync(owner.closeFx)).toThrow("Mask retirement failed");
 	prepareFn();
-	expect(retiredWhileSpriteAlive).toEqual([
+	expect(retiredWhileAttached).toEqual([
 		false,
 	]);
 	expect(removeFn).toHaveBeenCalledOnce();
-	expect(masks.outputs[1]!.occlusion.destroyed).toBe(true);
+	expect(isTestTextureDisposed(mask)).toBe(true);
 	getContext.mockRestore();
 });

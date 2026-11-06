@@ -1,3 +1,5 @@
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
@@ -6,6 +8,7 @@ import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInpu
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { editItemSectionsFx } from "~/authoring-mcp/fx/editItemSectionsFx";
+import { createMcpInputValidationErrorFn } from "~/authoring-mcp/fn/createMcpInputValidationErrorFn";
 import { readItemSectionFn } from "~/authoring-mcp/fn/readItemSectionFn";
 import { EditItemSectionsInputSchema } from "~/authoring-mcp/schema/EditItemSectionsInputSchema";
 import { ItemSectionReadInputSchema } from "~/authoring-mcp/schema/ItemSectionReadInputSchema";
@@ -35,24 +38,9 @@ const readAddressFn = (operation: unknown): string =>
 		.with(
 			{
 				section: P.string,
-				value: {
-					lineUid: P.string,
-				},
-			},
-			(op) => `${op.section} ${op.value.lineUid}`,
-		)
-		.with(
-			{
-				section: P.string,
 				uid: P.string,
 			},
 			(op) => `${op.section} ${op.uid}`,
-		)
-		.with(
-			{
-				lineUid: P.string,
-			},
-			(op) => `lines ${op.lineUid}`,
 		)
 		.with(
 			{
@@ -66,22 +54,21 @@ const decodeFx = Effect.fn("decodeItemSectionEditsFx")(function* (input: string)
 	const decoded = yield* parseToolInputJsonFx(input, envelope);
 	const parsed = EditItemSectionsInputSchema.safeParse(decoded);
 	if (parsed.success) return parsed.data;
-	const details = parsed.error.issues.slice(0, 3).map((issue) => {
-		const index = typeof issue.path[1] === "number" ? issue.path[1] : undefined;
-		return `${index === undefined ? "input" : `operation ${index + 1} (${readAddressFn(decoded.operations[index])})`}; ${issue.path.join(".")}: ${issue.message}`;
+	return yield* createMcpInputValidationErrorFn(parsed.error, (path) => {
+		const index = typeof path[1] === "number" ? path[1] : undefined;
+		const address =
+			index === undefined
+				? "input"
+				: `operation ${index + 1} (${readAddressFn(decoded.operations[index])})`;
+		return `Item ${decoded.itemUid}: ${address}`;
 	});
-	return yield* Effect.fail(
-		new ProjectOperationError({
-			reason: "invalid-item",
-			message: `Item ${decoded.itemUid}: ${details.join("; ")}${parsed.error.issues.length > 3 ? `; ${parsed.error.issues.length - 3} more issue(s)` : ""}`,
-		}),
-	);
 });
 
 /** Small saved-authoring reads and one bounded local transaction, sharing repository settlement. */
 export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx")(function* ({
 	server,
 	readProjectFx,
+	writeProjectFx,
 	runToolFn,
 	notifyProjectChangedFn,
 }: StudioMcpConfigTools) {
@@ -90,49 +77,80 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or one exact local definition as compact JSON {itemUid,revision,section,uid?,value}. No unrelated fields or peer definitions for a UID read. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null; an unknown UID fails. Use item_line_json for standalone Lines, edit_item_sections for focused edits.",
+				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Pass structuredContent.reads entries to callTool to open exact definitions. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
+					const stale = readStaleProjectReadResultFn(input.token, project.token, {
+						name: "item_collection",
+						arguments: {
+							query: input.itemUid,
+						},
+					});
+					if (stale !== undefined) return stale;
 					const item = project.config.itemById.get(input.itemUid);
 					const failFx = (message: string) =>
 						Effect.fail(
 							new ProjectOperationError({
 								reason: "invalid-item",
-								message: `Item ${input.itemUid}, ${input.section}${input.uid === undefined ? "" : ` ${input.uid}`}: ${message}`,
+								message: `Item ${readSingleLineValueFn(input.itemUid)}, ${input.section}${input.uid === undefined ? "" : ` ${readSingleLineValueFn(input.uid)}`}: ${message}`,
 							}),
 						);
 					if (item === undefined) return yield* failFx("Item does not exist.");
 					const value = readItemSectionFn(item, input.section);
+					if (input.view === "index") {
+						const index = Array.isArray(value)
+							? value.map(({ uid, title }) => ({
+									uid,
+									title,
+								}))
+							: [];
+						const text = JSON.stringify({
+							...input,
+							token: project.token,
+							value: index,
+						});
+						if (index.length === 0) return text;
+						return {
+							content: [
+								{
+									type: "text" as const,
+									text,
+								},
+							],
+							structuredContent: {
+								reads: index.map(({ uid }) => ({
+									name: "item_section_read",
+									arguments: {
+										token: project.token,
+										itemUid: input.itemUid,
+										section: input.section,
+										uid,
+									},
+								})),
+							},
+						};
+					}
 					if (input.uid !== undefined) {
 						if (!Array.isArray(value))
 							return yield* failFx(
 								"Select a collection section containing this UID.",
 							);
-						const definition = value.find((entry) =>
-							match(entry)
-								.with(
-									{
-										uid: P.string,
-									},
-									(entry) => entry.uid === input.uid,
-								)
-								.otherwise((entry) => entry.lineUid === input.uid),
-						);
+						const definition = value.find((entry) => entry.uid === input.uid);
 						if (definition === undefined)
 							return yield* failFx("Definition does not exist in this Item section.");
 						return JSON.stringify({
 							...input,
-							revision: project.revision,
+							token: project.token,
 							value: definition,
 						});
 					}
 					return JSON.stringify({
 						...input,
-						revision: project.revision,
+						token: project.token,
 						value: value ?? null,
 					});
 				}),
@@ -142,19 +160,20 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item at one revision. Create/replace a complete definition, delete, order, configure a capability scalar, clear a capability, or bind-line enable/disable. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Standalone Line edits use existing Line tools. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, configure a capability scalar, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const decoded = yield* decodeFx(input);
-					const project = yield* readProjectFx();
-					return yield* editItemSectionsFx({
-						input: decoded,
-						project,
-						notifyProjectChangedFn,
-					});
+					return yield* writeProjectFx(decoded.token, (project) =>
+						editItemSectionsFx({
+							input: decoded,
+							project,
+							notifyProjectChangedFn,
+						}),
+					);
 				}),
 			),
 	);

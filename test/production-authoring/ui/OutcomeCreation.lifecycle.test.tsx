@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { act, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
+import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
+import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
+		config: {
+			itemById: new Map(),
+			spaces: [],
+			atmospheres: [],
+		},
+	}),
+}));
+vi.mock("~/authoring-form/ui/useStudioItemOptionLabel", () => ({
+	useStudioItemOptionLabel: () => (_uid: string, fallback: string) => fallback,
+}));
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
+}));
+vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
+	StudioItemSearchThumbnail: () => null,
+}));
+vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
+	StudioItemReferenceControl: () => null,
+}));
+vi.mock("~/condition/ui/ConditionControl", () => ({
+	ConditionControl: ({ onChangeFn }: { onChangeFn: (value: string | undefined) => void }) => (
+		<>
+			<button
+				data-action="assign availability"
+				onClick={() => onChangeFn("condition:daytime")}
+			>
+				Assign
+			</button>
+			<button
+				data-action="clear availability"
+				onClick={() => onChangeFn(undefined)}
+			>
+				Clear
+			</button>
+		</>
+	),
+}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+it("retires abandoned creation and preserves optional availability through operation edits", async () => {
+	let current: OutcomeSchema.Type[] = [];
+	const changes = vi.fn();
+	const Fixture = () => {
+		const [value, setValueFn] = useState(current);
+		return (
+			<LineAuthoringContext
+				value={{
+					definitions: {
+						uid: "author",
+						conditions: timeConditions.conditions,
+					},
+					values: {
+						outcome: value,
+					},
+					validationIssues: [],
+					submissionAttempts: 0,
+					selection: {},
+				}}
+			>
+				<StudioFormPanels title="Line">
+					<OutcomeList
+						inline
+						value={value}
+						onChangeFn={(next) => {
+							current = next;
+							changes(next);
+							setValueFn(next);
+						}}
+					/>
+				</StudioFormPanels>
+			</LineAuthoringContext>
+		);
+	};
+	const router = createRouter({
+		routeTree: createRootRoute({
+			component: Fixture,
+		}),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/",
+			],
+		}),
+	});
+	await router.load();
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	const buttonFn = (selector: string) => {
+		const button = document.querySelector<HTMLButtonElement>(selector);
+		if (button === null) throw new Error(`Missing ${selector}`);
+		return button;
+	};
+	const clickFn = async (selector: string) => act(async () => buttonFn(selector).click());
+	const createFn = async () =>
+		clickFn(
+			'[data-action="open collection add options"], [data-action="create collection entry"]',
+		);
+	const chooseFn = async (id: string) =>
+		clickFn(`[data-ui="StudioAddChoiceOption"][data-ui-id="${id}"]`);
+	try {
+		await act(async () =>
+			root.render(
+				<StudioShellNavigationContext
+					value={{
+						enabled: true,
+						canNavigateFn: () => true,
+					}}
+				>
+					<RouterProvider router={router} />
+				</StudioShellNavigationContext>,
+			),
+		);
+		await createFn();
+		expect(changes).not.toHaveBeenCalled();
+		const abandoned = buttonFn('[data-ui-id="drop-local"]');
+		await act(async () => {
+			buttonFn('[data-action="return to line"]').click();
+			abandoned.click();
+		});
+		expect(changes).not.toHaveBeenCalled();
+		await createFn();
+		await chooseFn("drop-local");
+		expect(current).toHaveLength(1);
+		expect(current[0].available).toBeUndefined();
+		await clickFn('[data-action="assign availability"]');
+		await clickFn('[data-action="choose destination"]');
+		await clickFn('[data-action="select destination previous"]');
+		expect(current[0]).toMatchObject({
+			destination: "previous",
+			available: "condition:daytime",
+		});
+		await clickFn('[data-action="clear availability"]');
+		await clickFn('[data-action="choose destination"]');
+		await clickFn('[data-action="select destination origin"]');
+		expect(current[0]).toHaveProperty("destination", undefined);
+		expect(current[0].available).toBeUndefined();
+	} finally {
+		await act(async () => root.unmount());
+		host.remove();
+	}
+});

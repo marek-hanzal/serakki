@@ -28,7 +28,6 @@ const owner = {
 const job = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> = {}) => ({
 	id,
 	ownerItemId: owner.id,
-	lineUid: "line:forge:run",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:forge:run",
@@ -42,7 +41,7 @@ const job = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> 
 describe("checkRuntimeJobsFn", () => {
 	it("rejects timer buckets in Production work even when their Line definition exists", () => {
 		const terminalLine = {
-			...config.items.forge!.lines[0]!,
+			...config.items.forge!.production!.lines[0]!,
 			uid: "line:forge:terminal",
 		};
 		const terminalOwner = {
@@ -53,14 +52,11 @@ describe("checkRuntimeJobsFn", () => {
 					durationMs: 100,
 					lines: [
 						{
-							lineUid: terminalLine.uid,
+							...terminalLine,
 							weight: 1,
 						},
 					],
 				},
-				lines: [
-					terminalLine,
-				],
 			},
 		} satisfies RuntimeItemSchema.Type;
 		const runtime = {
@@ -198,7 +194,10 @@ describe("checkRuntimeJobsFn", () => {
 					ownerItemId: "runtime:missing",
 				}),
 				job("job:missing-line", {
-					lineUid: "line:missing",
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:missing",
+					}),
 				}),
 				job("job:invalid-time", {
 					durationMs: 1_000,

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -17,56 +17,81 @@ import {
 
 const localLogic = {
 	conditions: [
-		...constantConditions.conditions,
+		{
+			uid: "condition:clock:not-self",
+			title: "No Self",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:not-self",
+				title: "No Self",
+				not: false,
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: true,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "clock",
+							},
+							distance: "self",
+						},
+					},
+				],
+			},
+		},
+		...timeConditions.conditions,
 		{
 			uid: "condition:clock:permit",
 			title: "Permit exists",
-			ruleSets: [
-				{
-					uid: "ruleset:clock:permit",
-					title: "Permit exists",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "permit",
-								},
-								distance: "far",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:permit",
+				title: "Permit exists",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "permit",
 							},
+							distance: "far",
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 		{
 			uid: "condition:clock:self",
 			title: "Clock is present",
-			ruleSets: [
-				{
-					uid: "ruleset:clock:self",
-					title: "Clock is present",
-					rules: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "clock",
-								},
-								distance: "self",
+			root: {
+				type: "group" as const,
+				operator: "and" as const,
+				uid: "ruleset:clock:self",
+				title: "Clock is present",
+				children: [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "clock",
 							},
+							distance: "self",
 						},
-					],
-					not: false,
-				},
-			],
+					},
+				],
+				not: false,
+			},
 		},
 	],
 } satisfies Pick<ItemSchema.Type, "conditions">;
@@ -102,7 +127,7 @@ export const createClockConfig = (
 		meta: {
 			id: "game:clock",
 			title: "Clock",
-			board: {
+			defaultSpaceSize: {
 				width: 6,
 				height: 2,
 			},
@@ -116,38 +141,28 @@ export const createClockConfig = (
 		},
 		items: {
 			clock: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("clock"),
 				ui: "production",
-				lines: [
-					createLine({
-						uid: "a",
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-					createLine({
-						uid: "b",
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-				],
+
 				production: {
 					maxQueueSize: 3,
+					defaultLineUid: "b",
 					lines: [
 						{
+							...createLine({
+								uid: "b",
+								outcome: createOutput([
+									{
+										itemUid: "result",
+									},
+								]),
+							}),
 							uid: "b",
-							lineUid: "b",
-							runtimeMs: 100,
-							default: true,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -159,7 +174,14 @@ export const createClockConfig = (
 								intervalMs: 250,
 								lines: [
 									{
-										lineUid: "a",
+										...createLine({
+											uid: "a",
+											outcome: createOutput([
+												{
+													itemUid: "result",
+												},
+											]),
+										}),
 										weight: 1,
 									},
 								],
@@ -169,19 +191,19 @@ export const createClockConfig = (
 				...localLogic,
 			},
 			permit: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("permit"),
 
 				...localLogic,
 			},
 			result: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("result"),
 
 				...localLogic,
 			},
 			expired: {
-				...constantConditions,
+				...timeConditions,
 				...createSimpleItem("expired"),
 
 				...localLogic,

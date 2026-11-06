@@ -38,7 +38,7 @@ describe("Line selection lock lifecycle", () => {
 					readLineSelectionPoolUidFn({
 						type: "interval",
 					})
-				].unlockConditionUid = "condition:always";
+				].unlockConditionUid = "condition:daytime";
 				const hydrated = yield* fromStateFx({
 					state,
 				});
@@ -174,16 +174,13 @@ describe("Line selection lock lifecycle", () => {
 		const config = configFn();
 		const home = config.spaces.find(({ uid }) => uid === "home")!;
 		home.conditions = config.items.target.conditions;
-		home.lines = [
-			lineFn("space:lock", [
-				lockFn("condition:never"),
-			]),
-		];
 		home.interval = {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "space:lock",
+					...lineFn("space:lock", [
+						lockFn("condition:nighttime"),
+					]),
 					weight: 1,
 				},
 			],
@@ -192,7 +189,9 @@ describe("Line selection lock lifecycle", () => {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "space:lock",
+					...lineFn("space:lock:lifetime:2", [
+						lockFn("condition:nighttime"),
+					]),
 					weight: 1,
 				},
 			],
@@ -245,7 +244,7 @@ describe("Line selection lock lifecycle", () => {
 								},
 							},
 							lineUid: "space:lock",
-							unlockConditionUid: "condition:never",
+							unlockConditionUid: "condition:nighttime",
 						},
 					}),
 				).toBe(reset.runtime);

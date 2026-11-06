@@ -1,26 +1,29 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Ephemeral consumer context, never another authored definition or persisted execution. */
-export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
+export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
+	LineSchema.Type,
+	"uid" | "outcome"
+> & {
+	readonly outcome?: Outcome;
 	readonly uid: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
 	readonly sourceUid: IdSchema.Type;
-	readonly influences?: ProductionSchema.Type["influences"];
+	readonly available?: IdSchema.Type;
 } & (
 		| {
 				readonly type: "production";
-				readonly runtimeMs: ProductionSchema.Type["runtimeMs"];
+				readonly runtimeMs: ProductionLineSchema.Type["runtimeMs"];
 				readonly default: boolean;
-				readonly ui: ProductionSchema.Type["ui"];
+				readonly ui: ProductionLineSchema.Type["ui"];
 				readonly weight?: never;
 				readonly trigger: "manual";
-				readonly artwork?: ProductionSchema.Type["artwork"];
-				readonly show: IdSchema.Type;
-				readonly hide: IdSchema.Type;
+				readonly artwork?: ProductionLineSchema.Type["artwork"];
+				readonly visible?: IdSchema.Type;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -28,11 +31,10 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs: 0;
 				readonly default: false;
 				readonly ui: "simple";
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly trigger: "clock-interval";
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -40,12 +42,11 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs: 0;
 				readonly default: false;
 				readonly ui: "simple";
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly trigger: "item-termination";
 				readonly terminationCause: "expired";
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 		  }
 		| {
 				readonly type: "interaction";
@@ -55,10 +56,9 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs?: never;
 				readonly default?: never;
 				readonly ui?: never;
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 		| {
@@ -69,10 +69,9 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly runtimeMs?: never;
 				readonly default?: never;
 				readonly ui?: never;
-				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
-				readonly show?: never;
-				readonly hide?: never;
+				readonly visible?: never;
 				readonly terminationCause?: never;
 		  }
 	);

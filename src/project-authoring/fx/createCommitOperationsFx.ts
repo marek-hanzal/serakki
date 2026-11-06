@@ -1,6 +1,6 @@
 import { optimizeImportedVisualsFx } from "~/resource-authoring/fx/optimizeImportedVisualsFx";
-import { Effect, Fiber, FileSystem, Path, type Semaphore } from "effect";
-import { match } from "ts-pattern";
+import { Effect, Fiber, FileSystem, Path } from "effect";
+import { isMatching, match, P } from "ts-pattern";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -21,7 +21,9 @@ type Operations = Pick<
 
 export namespace createCommitOperationsFx {
 	export interface Props {
-		readonly operations: Semaphore.Semaphore;
+		readonly withPermitFx: <Value, Failure, Requirements>(
+			effect: Effect.Effect<Value, Failure, Requirements>,
+		) => Effect.Effect<Value, Failure, Requirements>;
 		readonly readStateFx: (
 			projectId: string,
 		) => Effect.Effect<LoadedProjectState, ProjectRepositoryError>;
@@ -32,7 +34,7 @@ export namespace createCommitOperationsFx {
 
 /** Native media preparation only. Shared memory operations own validation, revisions and publication. */
 export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(function* ({
-	operations,
+	withPermitFx,
 	readStateFx,
 	core,
 	stagingRoot,
@@ -46,13 +48,20 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
 		);
+	const removeStageFx = (directory: string) =>
+		fileSystem.remove(directory, {
+			recursive: true,
+			force: true,
+		});
 	const stageFx = (source: string) =>
 		Effect.gen(function* () {
 			const directory = yield* fileSystem.makeTempDirectory({
 				directory: stagingRoot,
 			});
 			const target = path.join(directory, path.basename(source));
-			yield* fileSystem.copyFile(source, target);
+			yield* fileSystem
+				.copyFile(source, target)
+				.pipe(Effect.onError(() => removeStageFx(directory).pipe(Effect.ignore)));
 			return target;
 		});
 	const optimizeFx: NonNullable<ProjectRepository.Service["optimizeResourceFx"]> = (props) =>
@@ -63,18 +72,40 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				({ identity }) => identity.resourceUid === props.resourceUid,
 			)?.source;
 			if (
-				resource === undefined ||
 				source === undefined ||
-				resource.version !== props.expectedVersion ||
-				(resource.type !== "artwork" && resource.type !== "image")
+				!isMatching(
+					{
+						version: props.expectedVersion,
+						type: P.union("artwork", "image"),
+					},
+					resource,
+				)
 			)
 				return yield* Effect.fail(
 					new Error("The visual resource changed before optimization."),
 				);
-			if ("url" in source)
-				return yield* Effect.fail(new Error("Native image source is unavailable."));
-			const bytes =
-				"path" in source ? yield* fileSystem.readFile(source.path) : source.resource.bytes;
+			const bytes = yield* match(source)
+				.with(
+					{
+						url: P._,
+					},
+					() => Effect.fail(new Error("Native image source is unavailable.")),
+				)
+				.with(
+					{
+						path: P.select(),
+					},
+					(sourcePath) => fileSystem.readFile(sourcePath),
+				)
+				.with(
+					{
+						resource: {
+							bytes: P.select(),
+						},
+					},
+					(sourceBytes) => Effect.succeed(sourceBytes),
+				)
+				.exhaustive();
 			const pack = yield* optimizeVisualResourceFx({
 				bytes,
 				type: resource.type,
@@ -140,7 +171,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		admitWriteFn,
 		resources,
 	}) =>
-		operations.withPermits(1)(
+		withPermitFx(
 			Effect.gen(function* () {
 				const state = yield* readStateFx(projectId);
 				yield* assertRevisionFx(state, expectedRevision, "upsert-resource");
@@ -196,15 +227,31 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			}).pipe(Effect.mapError((cause) => errorFn("upsert-resource", cause))),
 		);
 	const replaceResourceFx: Operations["replaceResourceFx"] = (props) =>
-		operations.withPermits(1)(
+		withPermitFx(
 			providePlatformFx(
 				Effect.scoped(
 					Effect.gen(function* () {
+						const readRejectionFn = () =>
+							props.admitWriteFn === undefined || props.admitWriteFn()
+								? undefined
+								: new ProjectRepositoryError({
+										operation: "replace-resource",
+										reason: "snapshot-conflict",
+										message:
+											"The open Studio project changed before Artwork replacement could commit.",
+									});
+						const assertAdmittedFx = Effect.suspend(() => {
+							const rejection = readRejectionFn();
+							return rejection === undefined ? Effect.void : Effect.fail(rejection);
+						});
 						const resource = yield* Effect.try(() =>
 							ProjectResourceReplacementSchema.parse(props.resource),
 						);
 						const file = ProjectResourceFileReplacementSchema.safeParse(resource);
-						if (!file.success) return yield* core.replaceResourceFx(props);
+						if (!file.success)
+							return yield* assertAdmittedFx.pipe(
+								Effect.andThen(core.replaceResourceFx(props)),
+							);
 						const state = yield* readStateFx(props.projectId);
 						yield* assertRevisionFx(state, props.expectedRevision, "replace-resource");
 						const previous = state.project.resources.find(
@@ -238,11 +285,32 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 									})),
 								),
 							)
+							.with("material", () =>
+								Effect.fail(
+									new Error(
+										"Prepared Material resources are owned by Material Save.",
+									),
+								),
+							)
 							.exhaustive();
-						const source = yield* stageFx(prepared.path);
+						let published = false;
+						const source = yield* Effect.acquireRelease(
+							stageFx(prepared.path),
+							(target) =>
+								published
+									? Effect.void
+									: removeStageFx(path.dirname(target)).pipe(Effect.orDie),
+						);
+						yield* assertAdmittedFx;
 						const saved = yield* core.upsertResourceSourcesFx({
 							projectId: props.projectId,
 							expectedRevision: props.expectedRevision,
+							admitPublicationFn: () => {
+								const rejection = readRejectionFn();
+								// Once published, the repository owns this staged source through Optimize.
+								published = rejection === undefined;
+								return rejection;
+							},
 							resources: [
 								{
 									resource: {
@@ -271,6 +339,6 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	return {
 		upsertResourceFilesFx,
 		replaceResourceFx,
-		optimizeResourceFx: (props) => operations.withPermits(1)(optimizeFx(props)),
+		optimizeResourceFx: (props) => withPermitFx(optimizeFx(props)),
 	} satisfies Operations;
 });

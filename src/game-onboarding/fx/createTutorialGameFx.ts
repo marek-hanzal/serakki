@@ -1,4 +1,5 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
 import { TutorialMedia } from "~/game-onboarding/constant/TutorialMedia";
@@ -32,7 +33,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 		start,
 	});
 	const session = yield* createGameWorkerClientFx({
-		sessionId: crypto.randomUUID(),
+		sessionId: yield* yield* RuntimeIdentityFx,
 		open: {
 			contentKey: `tutorial:${spaceUid}`,
 			config: serializeGameConfigFn(config),
@@ -54,20 +55,25 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	const disposeFx = retireHostFx.pipe(
 		Effect.andThen(Effect.tryPromise(() => session.closeFn("discard"))),
 	);
-	const media: Readonly<Record<string, string>> = TutorialMedia;
+	const media = new Map(
+		TutorialMedia.map(({ uid, url }) => [
+			uid,
+			url,
+		]),
+	);
 	const playable = {
 		...session,
 		disposeFx,
 		disposeWithoutSaveFx: disposeFx,
 		flushSaveFx: Effect.void,
 		config,
-		resources: Object.keys(media).map((uid) => ({
+		resources: TutorialMedia.map(({ uid, type }) => ({
 			uid,
-			type: "artwork" as const,
+			type,
 		})),
 		getResourceUrlFn: (uid: string) => {
-			const url = media[uid];
-			if (url === undefined) throw new Error(`Tutorial artwork ${uid} is unavailable.`);
+			const url = media.get(uid);
+			if (url === undefined) throw new Error(`Tutorial resource ${uid} is unavailable.`);
 			return url;
 		},
 	} satisfies PlayableGame;

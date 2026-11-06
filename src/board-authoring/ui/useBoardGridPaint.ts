@@ -7,6 +7,7 @@ import {
 	type RefObject,
 } from "react";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
+import { equalBoardGridBoundsFn } from "~/board-authoring/fn/equalBoardGridBoundsFn";
 
 export namespace useBoardGridPaint {
 	export interface Props {
@@ -54,6 +55,7 @@ export const useBoardGridPaint = ({
 	const strokeRef = useRef<
 		| {
 				readonly pointerId: number;
+				readonly bounds: DOMRect;
 				last: BoardGridPosition;
 				readonly visited: Set<string>;
 		  }
@@ -70,7 +72,12 @@ export const useBoardGridPaint = ({
 		const grid = gridRef.current;
 		if (grid === null) return;
 		const bounds = grid.getBoundingClientRect();
-		if (bounds.width <= 0 || bounds.height <= 0) {
+		// A reflow must not turn a release into painting a different cell.
+		if (
+			bounds.width <= 0 ||
+			bounds.height <= 0 ||
+			!equalBoardGridBoundsFn(bounds, stroke.bounds)
+		) {
 			strokeRef.current = undefined;
 			return;
 		}
@@ -90,6 +97,7 @@ export const useBoardGridPaint = ({
 			return true;
 		});
 		stroke.last = point;
+		// biome-ignore lint/plugin/review-if-heavy-block: Pointer ownership, button state, grid bounds and cell admission are separate checks before writing newly visited cells.
 		if (positions.length > 0) {
 			try {
 				applyFn(positions);
@@ -143,9 +151,12 @@ export const useBoardGridPaint = ({
 		position: BoardGridPosition,
 	) => {
 		if (!enabled || event.button !== 0) return;
+		const bounds = gridRef.current?.getBoundingClientRect();
+		if (bounds === undefined) return;
 		event.preventDefault();
 		strokeRef.current = {
 			pointerId: event.pointerId,
+			bounds,
 			last: position,
 			visited: new Set([
 				`${position.x}:${position.y}`,

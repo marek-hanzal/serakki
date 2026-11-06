@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -12,20 +13,19 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	} as const;
 	const queryFn = (itemUid: string, distance: "close" | "near" | "near-close") => ({
 		type: "query" as const,
-		query: {
-			selector: {
-				type: "item" as const,
-				itemUid,
-			},
-			distance,
-		},
+		itemUid,
+		distance,
 	});
 	const counter = {
 		uid: "energy",
 		title: "Energy",
 		initial: 1,
-		min: 0,
-		max: 10,
+		min: {
+			base: 0,
+		},
+		max: {
+			base: 10,
+		},
 	};
 	const ruleSetFn = (
 		uid: string,
@@ -33,10 +33,12 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		maximum = false,
 		not = false,
 	) => ({
+		type: "group" as const,
+		operator: "and" as const,
 		uid,
 		title: uid,
 		not: false,
-		rules: [
+		children: [
 			{
 				type: "counter",
 				target,
@@ -56,59 +58,63 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	const rows = [
 		{
 			uid: "paid",
-			enable: "balance",
-			disable: "condition:never",
+			available: "balance",
 			payer: self,
 		},
 		{
 			uid: "visibility",
-			enable: "condition:always",
-			disable: "condition:never",
 			payer: self,
 		},
 		{
 			uid: "unrelated",
-			enable: "other",
-			disable: "condition:never",
+			available: "other",
 			payer: self,
 		},
 		{
 			uid: "query",
-			enable: "other",
-			disable: "condition:never",
+			available: "other",
 			payer: queryFn("water", "close"),
 		},
 		{
 			uid: "disjoint",
-			enable: "distant",
-			disable: "condition:never",
+			available: "distant",
 			payer: queryFn("water", "close"),
 		},
 		{
 			uid: "not",
-			enable: "not-empty",
-			disable: "condition:never",
+			available: "not-empty",
 			payer: self,
 		},
 		{
 			uid: "veto",
-			enable: "condition:always",
-			disable: "empty",
+			available: "not-empty",
 			payer: self,
 		},
 		{
 			uid: "double-not",
-			enable: "double-not",
-			disable: "condition:never",
+			available: "double-not",
 			payer: self,
 		},
 		{
 			uid: "harmless-decrease",
-			enable: "empty",
-			disable: "condition:never",
+			available: "empty",
 			payer: self,
 		},
 	];
+	const lines = rows.map(
+		(row): LineSchema.Type => ({
+			uid: row.uid,
+			title: row.uid,
+			input: [
+				{
+					type: "counter",
+					counterUid: "energy",
+					target: row.payer,
+					cost: 1,
+				},
+			],
+		}),
+	);
 	const item = ItemSchema.parse({
 		...base.items.forge,
 		counters: [
@@ -119,95 +125,84 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			{
 				uid: "balance",
 				title: "Balance or alternate",
-				ruleSets: [
-					ruleSetFn("positive", self),
-					ruleSetFn("positive:second", self),
-					{
-						uid: "balance:otherwise",
-						title: "Never",
-						not: true,
-						rules: [
-							{
-								type: "constant",
-								value: false,
-								not: false,
-							},
-						],
-					},
-				],
+				root: {
+					type: "group",
+					uid: "balance" + ":alternatives",
+					title: "",
+					operator: "or",
+					children: [
+						ruleSetFn("positive", self),
+						ruleSetFn("positive:second", self),
+						{
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "balance:otherwise",
+							title: "Never",
+							not: true,
+							children: [
+								{
+									type: "time",
+									min: 600,
+									max: 900,
+									not: false,
+								},
+							],
+						},
+					],
+				},
 			},
 			{
 				uid: "other",
 				title: "Other Item balance",
-				ruleSets: [
-					ruleSetFn("other", queryFn("water", "near-close")),
-				],
+				root: ruleSetFn("other", queryFn("water", "near-close")),
 			},
 			{
 				uid: "distant",
 				title: "Distant balance",
-				ruleSets: [
-					ruleSetFn("distant", queryFn("water", "near")),
-				],
+				root: ruleSetFn("distant", queryFn("water", "near")),
 			},
 			{
 				uid: "empty",
 				title: "Empty",
-				ruleSets: [
-					ruleSetFn("empty", self, true),
-				],
+				root: ruleSetFn("empty", self, true),
 			},
 			{
 				uid: "not-empty",
 				title: "Not empty",
-				ruleSets: [
-					{
-						...ruleSetFn("not-empty", self, true),
-						not: true,
-					},
-				],
+				root: {
+					...ruleSetFn("not-empty", self, true),
+					not: true,
+				},
 			},
 			{
 				uid: "double-not",
 				title: "Double NOT",
-				ruleSets: [
-					{
-						...ruleSetFn("negative", self, false, true),
-						not: true,
-					},
-				],
+				root: {
+					...ruleSetFn("negative", self, false, true),
+					not: true,
+				},
 			},
 		],
-		lines: rows.map((row) => ({
-			uid: row.uid,
-			title: row.uid,
-			enable: row.enable,
-			disable: row.disable,
-			input: [
-				{
-					type: "counter",
-					counterUid: "energy",
-					target: row.payer,
-					cost: 1,
-				},
-			],
-		})),
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
-				...rows.map((row) => ({
+				...rows.map((row, index) => ({
+					...lines[index],
 					uid: `use:${row.uid}`,
-					lineUid: row.uid,
-					runtimeMs: 1000,
-					show: "balance",
-					hide: "condition:never",
+					available: row.available,
+					runtimeMs: {
+						base: 1000,
+					},
+					visible: "balance",
 				})),
 				{
+					...lines[0],
 					uid: "second-use",
-					lineUid: "paid",
-					runtimeMs: 2000,
-					show: "condition:always",
-					hide: "condition:never",
+					available: "balance",
+					runtimeMs: {
+						base: 2000,
+					},
 				},
 			],
 		},
@@ -235,19 +230,35 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		itemUid: item.uid,
 	});
 	expect(report?.findings.map(({ id }) => id)).toEqual([
-		"production:payment-live-gate/forge/second-use/0/enable",
-		"production:payment-live-gate/forge/use:double-not/0/enable",
-		"production:payment-live-gate/forge/use:not/0/enable",
-		"production:payment-live-gate/forge/use:paid/0/enable",
-		"production:payment-live-gate/forge/use:query/0/enable",
-		"production:payment-live-gate/forge/use:veto/0/disable",
+		"production:payment-live-gate/forge/second-use/0/available",
+		"production:payment-live-gate/forge/use:double-not/0/available",
+		"production:payment-live-gate/forge/use:not/0/available",
+		"production:payment-live-gate/forge/use:paid/0/available",
+		"production:payment-live-gate/forge/use:query/0/available",
+		"production:payment-live-gate/forge/use:veto/0/available",
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
-	expect(paid?.sources.map(({ path }) => path)).toContain("/items/forge/lines/0/input/0");
-	expect(paid?.sources.map(({ path }) => path)).toContain(
-		"/items/forge/conditions/2/ruleSets/0/rules/0",
-	);
+	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
+		"items",
+		"forge",
+		"production",
+		"lines",
+		0,
+		"input",
+		0,
+	]);
+	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
+		"items",
+		"forge",
+		"conditions",
+		2,
+		"root",
+		"children",
+		0,
+		"children",
+		0,
+	]);
 	expect(paid?.evidence).toContain("Exact self dependency");
 	expect(paid?.evidence).toContain("does not prove");
 	expect(report?.findings.find(({ id }) => id.includes("/use:query/"))?.evidence).toContain(
@@ -281,7 +292,8 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 						conditionUid: "balance",
 						lines: [
 							{
-								lineUid: "paid",
+								...lines[0],
+								available: "balance",
 								weight: 1,
 							},
 						],
@@ -302,26 +314,33 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 
 it("uses canonical bounds for linked-Condition and combined witnesses without claiming activation reachability or warning on valid bound changes", () => {
 	const base = createJobTestConfig();
-	const counterFn = (uid: string, influences: InfluenceSchema.Type[]) => ({
+	const counterFn = (
+		uid: string,
+		minimumInfluences: InfluenceSchema.Type[],
+		maximumInfluences?: InfluenceSchema.Type[],
+	) => ({
 		uid,
 		title: uid,
 		initial: 0,
-		min: 0,
-		max: 10,
-		influences,
+		min: {
+			base: 0,
+			influences: minimumInfluences,
+		},
+		max: {
+			base: 10,
+			influences: maximumInfluences,
+		},
 	});
 	const influenceFn = (
 		uid: string,
 		conditionUid: string,
-		bound: "min" | "max",
 		adjust: number,
 	): InfluenceSchema.Type => ({
 		uid,
 		title: uid,
 		conditionUid,
 		modifier: {
-			type: "counter-adjustment",
-			bound,
+			type: "adjustment",
 			adjust,
 		},
 	});
@@ -332,55 +351,60 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 			{
 				uid: "night",
 				title: "Night",
-				ruleSets: [
-					{
-						uid: "night",
-						title: "Night",
-						rules: [
-							{
-								type: "time",
-								min: 0,
-								max: 100,
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "night",
+					title: "Night",
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 100,
+						},
+					],
+					not: false,
+				},
 			},
 			{
 				uid: "day",
 				title: "Not Night",
-				ruleSets: [
-					{
-						uid: "night:2:0",
-						title: "Night",
-						rules: [
-							{
-								type: "time",
-								min: 0,
-								max: 100,
-							},
-						],
-						not: true,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "night:2:0",
+					title: "Night",
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 100,
+						},
+					],
+					not: true,
+				},
 			},
 		],
 		counters: [
 			counterFn("hazard", [
-				influenceFn("bad", "night", "min", 11),
+				influenceFn("bad", "night", 11),
 			]),
 			counterFn("control", [
-				influenceFn("safe", "night", "min", 2),
+				influenceFn("safe", "night", 2),
 			]),
 			counterFn("combined", [
-				influenceFn("first", "night", "min", 6),
-				influenceFn("second", "day", "min", 6),
+				influenceFn("first", "night", 6),
+				influenceFn("second", "day", 6),
 			]),
-			counterFn("linked", [
-				influenceFn("bad", "night", "min", 11),
-				influenceFn("protect", "night", "max", 11),
-			]),
+			counterFn(
+				"linked",
+				[
+					influenceFn("bad", "night", 11),
+				],
+				[
+					influenceFn("protect", "night", 11),
+				],
+			),
 		],
 	});
 	const config = prepareGameConfigFn({
@@ -403,18 +427,32 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 	expect(
 		report?.findings.every(({ evidence }) => evidence.includes("assignment impossible")),
 	).toBe(true);
-	expect(
-		report?.findings[0]?.sources.filter(({ path }) => path.includes("/influences/")),
-	).toEqual([
+	expect(report?.findings[0]?.sources.filter(({ path }) => path.includes("influences"))).toEqual([
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/influences/0",
+			path: [
+				"items",
+				"forge",
+				"counters",
+				2,
+				"min",
+				"influences",
+				0,
+			],
 		}),
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/influences/1",
+			path: [
+				"items",
+				"forge",
+				"counters",
+				2,
+				"min",
+				"influences",
+				1,
+			],
 		}),
 	]);
 	expect(report?.coverage.join(" ")).toContain("Other activation combinations");

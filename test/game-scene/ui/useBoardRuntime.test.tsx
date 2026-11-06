@@ -146,6 +146,7 @@ it.each([
 		const reportedCause: unknown = reportFn.mock.calls[0]?.[1];
 		expect(successor.failStopFn).toHaveBeenCalledWith("presentation", reportedCause);
 		expect(Cause.isCause(reportedCause)).toBe(true);
+		// biome-ignore lint/plugin/review-if-heavy-block: The checks narrow distinct observed states as the test advances from failed presentation to retirement.
 		if (Cause.isCause(reportedCause)) {
 			expect(
 				reportedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),

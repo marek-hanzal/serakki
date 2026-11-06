@@ -104,6 +104,7 @@ export const useProjectImagesSectionController = ({
 		const target = grid.querySelector<HTMLButtonElement>(
 			`[data-ui="StudioProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
 		);
+		// biome-ignore lint/plugin/review-if-heavy-block: Avatar focus may run only after the current slot has a visible, enabled element outside hidden or inert containers.
 		if (
 			target === null ||
 			target.matches(":disabled") ||

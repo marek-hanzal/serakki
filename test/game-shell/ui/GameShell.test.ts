@@ -17,8 +17,8 @@ import { GameEngineContext } from "~/game-presentation/context/GameEngineContext
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
-vi.mock("~/game-scene/ui/PixiGameProvider", () => ({
-	PixiGameProvider: ({ children }: { readonly children?: ReactNode }) => children,
+vi.mock("~/game-scene/ui/GameSceneProvider", () => ({
+	GameSceneProvider: ({ children }: { readonly children?: ReactNode }) => children,
 }));
 
 vi.mock("~/item-detail/ui/ItemDetailModal", () => ({

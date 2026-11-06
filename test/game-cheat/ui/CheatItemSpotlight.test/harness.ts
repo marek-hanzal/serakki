@@ -122,13 +122,11 @@ export const createGame = async (): Promise<GameEngine> => {
 				...base.items.water,
 				uid: "item:alpha",
 				title: "Alpha",
-				lines: [],
 			},
 			"item:beta": {
 				...base.items.water,
 				uid: "item:beta",
 				title: "Beta",
-				lines: [],
 			},
 		},
 		translations: {

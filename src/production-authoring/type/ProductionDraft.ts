@@ -1,27 +1,63 @@
+import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
+import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
+import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
-	export type Roll<Value extends RollSchema.Type = RollSchema.Type> =
-		Value extends RollSchema.Type
-			? Omit<Value, "outcome"> & {
-					readonly outcome: OutcomeSchema.Type[];
-				}
-			: never;
+	export type Roll = Omit<OutcomeRollSchema.Type, "outcome"> & {
+		readonly outcome: OutcomeSchema.Type[];
+	};
 
-	export type RollSet = Omit<RollSetSchema.Type, "roll"> & {
+	export type OutcomeSequence = Omit<OutcomeSequenceSchema.Type, "outcome"> & {
+		readonly outcome: OutcomeSchema.Type[];
+	};
+
+	export type OutcomeRoll = Omit<OutcomeRollsSchema.Type, "roll"> & {
 		readonly roll: Roll[];
 	};
 
-	export type OutcomeTable = RollSet[];
+	export type OutcomeSet = (OutcomeSequence | OutcomeRoll) &
+		Pick<WeightedOutcomeSchema.Type, "weight" | "available">;
+
+	export type OutcomeTable =
+		| OutcomeSequence
+		| OutcomeRoll
+		| (Omit<WeightedOutcomesSchema.Type, "sets"> & {
+				readonly sets: OutcomeSet[];
+		  });
 
 	export type Line = Omit<LineSchema.Type, "outcome"> & {
 		readonly outcome?: OutcomeTable;
 	};
 
-	export type Interaction = InteractionSchema.Type;
+	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;
+
+	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "outcome"> & Line;
+
+	export type Reaction = Omit<ReactionSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
+	};
+
+	export type Interval = Omit<IntervalSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
+	};
+
+	export type Lifetime = Omit<LifetimeSchema.Type, "lines"> & {
+		readonly lines: WeightedLine[];
+	};
+
+	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
+		readonly dragged?: WeightedLine[];
+		readonly receiver?: WeightedLine[];
+	};
 }

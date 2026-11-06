@@ -17,11 +17,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	addRuntimeItemFx,
 	conditionFn,
@@ -34,38 +30,32 @@ import {
 
 // Later Outcomes must see earlier acknowledgements, including the terminal removal snapshot.
 it("acknowledges a no-op before the next Reaction removes its owner", () => {
+	const lines = [
+		{
+			uid: "ack",
+			title: "Acknowledge",
+			input: [],
+		},
+		{
+			uid: "retire",
+			title: "Retire",
+			input: [],
+			outcome: outcomeTableFn([
+				{
+					type: "remove",
+				},
+			]),
+		},
+	];
 	const config = createReactionConfigFn({
 		source: {
-			lines: [
-				{
-					uid: "ack",
-					title: "Acknowledge",
-					...constantLineConditions,
-					input: [],
-				},
-				{
-					uid: "retire",
-					title: "Retire",
-					...constantLineConditions,
-					input: [],
-					outcome: outcomeTableFn([
-						{
-							type: "remove",
-							...constantOutcomeConditions,
-						},
-					]),
-				},
-			],
-			reactions: [
-				"ack",
-				"retire",
-			].map((uid) => ({
-				uid,
-				title: uid,
-				conditionUid: "condition:always",
+			reactions: lines.map((line) => ({
+				uid: line.uid,
+				title: line.title,
+				conditionUid: "condition:daytime",
 				lines: [
 					{
-						lineUid: uid,
+						...line,
 						weight: 1,
 					},
 				],
@@ -137,7 +127,7 @@ it("observes directional Pattern changes per instance, rearms on false and never
 	const config = createReactionConfigFn({
 		source: {
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				sensor.condition,
 			],
 		},
@@ -398,10 +388,10 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 				{
 					uid: "watch",
 					title: "Watch",
-					conditionUid: "condition:always",
+					conditionUid: "condition:daytime",
 					lines: [
 						{
-							lineUid: "react",
+							...createReactionConfigFn().items.source.reactions![0].lines[0],
 							weight: 1,
 						},
 					],

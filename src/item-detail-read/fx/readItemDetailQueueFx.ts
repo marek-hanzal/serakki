@@ -72,9 +72,9 @@ const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 		const visible =
 			line.type !== "production" ||
 			(yield* evaluateConditionGateFx({
+				explain: false,
 				definitions: owner.item,
-				allow: line.show,
-				veto: line.hide,
+				conditionUid: line.visible,
 				origin,
 				subjectItemId: owner.id,
 				runtime,
@@ -139,25 +139,22 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 		]),
 	});
 	const active = yield* Effect.forEach(
-		allActive.filter(
-			(job) =>
-				visibleWorkLineUids.has(job.executionUid) ||
-				!boundLines.some(
-					(line) => line.uid === job.executionUid && line.lineUid === job.lineUid,
-				),
-		),
+		allActive.filter((job) => visibleWorkLineUids.has(job.executionUid)),
 		(job) =>
-			resolveActiveJobStatusFx({
-				job,
-				runtime,
-			}).pipe(
-				Effect.map((status) => ({
+			Effect.gen(function* () {
+				const line = boundLines.find((line) => line.uid === job.executionUid);
+				if (line === undefined)
+					return yield* Effect.die(new Error(`Job ${job.id} Production is missing.`));
+				return {
 					jobId: job.id,
 					executionUid: job.executionUid,
-					lineUid: job.lineUid,
-					status,
-				})),
-			),
+					lineUid: line.lineUid,
+					status: yield* resolveActiveJobStatusFx({
+						job,
+						runtime,
+					}),
+				};
+			}),
 	);
 	const requests = allRequests.flatMap((request) => {
 		const line = boundLines.find((line) => line.uid === request.executionUid);
@@ -181,11 +178,9 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 					executionUid: request.executionUid,
 					runtime,
 				});
-				if (!start.run.enable) return "blocked-condition" as const;
+				if (!start.run.available) return "blocked-condition" as const;
 				const hardConditions = yield* Effect.result(
-					assertLineEnqueueConditionsFx({
-						resolution: start,
-					}),
+					assertLineEnqueueConditionsFx(start.run),
 				);
 				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;
 				return yield* readQueuedLineSupplyStatusFx({

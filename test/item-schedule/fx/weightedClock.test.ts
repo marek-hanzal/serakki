@@ -1,3 +1,5 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -36,6 +38,22 @@ const weightedLines = [
 	}),
 ];
 
+const chanceLines = weightedLines.map((line) =>
+	LineSchema.parse({
+		...line,
+		outcome: {
+			type: "roll-set",
+			sets: readOutcomeSetsFn(line.outcome).map((set) => ({
+				...set,
+				roll: readOutcomeRollsFn(set).map((roll) => ({
+					...roll,
+					chance: 0.5,
+				})),
+			})),
+		},
+	}),
+);
+
 describe("weighted Clock admission", () => {
 	it("evaluates the selected Item timer Line's gates once while settling its output", () => {
 		let evaluations = 0;
@@ -44,7 +62,7 @@ describe("weighted Clock admission", () => {
 			evaluateFx(props).pipe(
 				Effect.tap(() =>
 					Effect.sync(() => {
-						if (props.allow === "condition:clock:self") evaluations++;
+						if (props.conditionUid === "condition:clock:self") evaluations++;
 					}),
 				),
 			),
@@ -72,17 +90,12 @@ describe("weighted Clock admission", () => {
 								intervalMs: 100,
 								lines: [
 									{
-										lineUid: "light",
+										...weightedLines[0],
+										available: "condition:clock:self",
 										weight: 1,
 									},
 								],
 							},
-							lines: [
-								{
-									...weightedLines[0],
-									enable: "condition:clock:self",
-								},
-							],
 						}),
 					}),
 				),
@@ -91,7 +104,7 @@ describe("weighted Clock admission", () => {
 			spy.mockRestore();
 		}
 	});
-	it("excludes failed gates and disable vetoes before selecting a timer Line", () => {
+	it("excludes failed positive and negated gates before selecting a timer Line", () => {
 		const selected = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
@@ -111,37 +124,25 @@ describe("weighted Clock admission", () => {
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "gated",
+									...weightedLines[0],
+									uid: "gated",
+									available: "condition:clock:permit",
 									weight: 999,
 								},
 								{
-									lineUid: "vetoed",
+									...weightedLines[0],
+									uid: "vetoed",
+									available: "condition:clock:not-self",
 									weight: 999,
 								},
 								{
-									lineUid: "hidden",
+									...weightedLines[0],
+									uid: "hidden",
+									available: "condition:clock:self",
 									weight: 1,
 								},
 							],
 						},
-						lines: [
-							{
-								...weightedLines[0],
-								uid: "gated",
-								enable: "condition:clock:permit",
-							},
-							{
-								...weightedLines[0],
-								uid: "vetoed",
-								disable: "condition:clock:self",
-							},
-							{
-								...weightedLines[0],
-								uid: "hidden",
-
-								enable: "condition:clock:self",
-							},
-						],
 					}),
 				}),
 			),
@@ -231,37 +232,27 @@ describe("weighted Clock admission", () => {
 							durationMs: 10_000,
 							lines: [
 								{
-									lineUid: "light",
+									...chanceLines[0],
+									uid: "lifetime:light",
 									weight: 9,
 								},
 								{
-									lineUid: "heavy",
+									...chanceLines[1],
+									uid: "lifetime:heavy",
 									weight: 1,
 								},
 							],
 						},
-						lines: weightedLines.map((line) =>
-							LineSchema.parse({
-								...line,
-								outcome: line.outcome?.map((set) => ({
-									...set,
-									roll: set.roll.map((roll) => ({
-										...roll,
-										type: "chance",
-										chance: 0.5,
-									})),
-								})),
-							}),
-						),
+
 						interval: {
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "light",
+									...chanceLines[0],
 									weight: 1,
 								},
 								{
-									lineUid: "heavy",
+									...chanceLines[1],
 									weight: 9,
 								},
 							],
@@ -273,8 +264,10 @@ describe("weighted Clock admission", () => {
 		// Fixed owner/cursor seeds make this a repeatable distribution regression, not a probabilistic test.
 		expect(result.draws.filter((id) => id === "heavy").length).toBeGreaterThan(240);
 		expect(result.draws).toContain("light");
-		expect(result.lifetimeDraws.filter((id) => id === "light").length).toBeGreaterThan(240);
-		expect(result.lifetimeDraws).toContain("heavy");
+		expect(result.lifetimeDraws.filter((id) => id === "lifetime:light").length).toBeGreaterThan(
+			240,
+		);
+		expect(result.lifetimeDraws).toContain("lifetime:heavy");
 		// The first Outcome chance must not reuse the draw that selected its Line.
 		for (const { uid } of weightedLines) {
 			const selected = result.outcomeDraws.filter(({ lineUid }) => lineUid === uid);
@@ -320,23 +313,27 @@ describe("weighted Clock admission", () => {
 							...owner,
 							item: {
 								...owner.item,
-								lines: owner.item.lines.map((line) =>
-									line.uid === selectedLine.uid
-										? {
-												...line,
-												outcome: createOutput(
-													Array.from(
-														{
-															length: 13,
-														},
-														() => ({
-															itemUid: "result",
-														}),
+								interval: {
+									...owner.item.interval!,
+									lines: owner.item.interval!.lines.map((candidate) =>
+										candidate.uid === selectedLine.uid
+											? {
+													...candidate,
+													...candidate,
+													outcome: createOutput(
+														Array.from(
+															{
+																length: 13,
+															},
+															() => ({
+																itemUid: "result",
+															}),
+														),
 													),
-												),
-											}
-										: line,
-								),
+												}
+											: candidate,
+									),
+								},
 							},
 						},
 					],
@@ -352,10 +349,13 @@ describe("weighted Clock admission", () => {
 							...owner,
 							item: {
 								...owner.item,
-								lines: owner.item.lines.map((line) => ({
-									...line,
-									enable: "condition:never",
-								})),
+								interval: {
+									...owner.item.interval!,
+									lines: owner.item.interval!.lines.map((reference) => ({
+										...reference,
+										available: "condition:nighttime",
+									})),
+								},
 							},
 						},
 					],
@@ -372,16 +372,16 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: weightedLines,
+
 						interval: {
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "light",
+									...weightedLines[0],
 									weight: 1,
 								},
 								{
-									lineUid: "heavy",
+									...weightedLines[1],
 									weight: 9,
 								},
 							],

@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -7,7 +7,6 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { configFn, initializeFx, globalRoom, tableFn } from "./SpaceExecution.test/fixture";
@@ -23,50 +22,47 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			const invalid = {
 				...original,
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "invalid",
 						title: "Invalid",
-						ruleSets: [
-							{
-								uid: "invalid",
-								title: "Invalid",
-								not: false,
-								rules: [
-									{
-										type: "in-space" as const,
-										spaceUid: "room",
-										not: false,
-									},
-								],
-							},
-						],
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "invalid",
+							title: "Invalid",
+							not: false,
+							children: [
+								{
+									type: "in-space" as const,
+									spaceUid: "room",
+									not: false,
+								},
+							],
+						},
 					},
 				],
-				lines: original.lines.map((line, index) =>
-					index === 1
-						? LineSchema.parse({
-								...line,
-								input: [
-									{
-										type: "counter",
-										target: {
-											type: "self",
-										},
-										counterUid: "energy",
-										cost: 1,
-									},
-								],
-								outcome: tableFn([
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								]),
-							})
-						: line,
-				),
+				interval: {
+					...original.interval!,
+					lines: original.interval!.lines.map((candidate) => ({
+						...candidate,
+						input: [
+							{
+								type: "counter" as const,
+								target: {
+									type: "self" as const,
+								},
+								counterUid: "energy",
+								cost: 1,
+							},
+						],
+						outcome: tableFn([
+							{
+								type: "remove",
+							},
+						]),
+					})),
+				},
 			};
 			const injected = {
 				...config,
@@ -96,17 +92,17 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								definitionPath: [
 									"conditions",
 									original.conditions.length,
-									"ruleSets",
-									0,
-									"rules",
+									"root",
+									"children",
 									0,
 								],
 							}),
 							expect.objectContaining({
 								reason: "unsupported-input",
 								definitionPath: [
+									"interval",
 									"lines",
-									1,
+									0,
 									"input",
 									0,
 									"target",
@@ -115,9 +111,11 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 							expect.objectContaining({
 								reason: "unsupported-outcome",
 								definitionPath: [
+									"interval",
 									"lines",
-									1,
+									0,
 									"outcome",
+									"sets",
 									0,
 									"roll",
 									0,
@@ -143,10 +141,11 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			yield* checkFx(
 				attemptImmediateLineFx({
 					definitions: invalid,
-					candidates: invalid.lines.slice(1, 2).map((line) => ({
-						line,
-						weight: 1,
-						executionUid: line.uid,
+					candidates: invalid.interval.lines.map((candidate) => ({
+						line: candidate,
+						available: candidate.available,
+						weight: candidate.weight,
+						executionUid: candidate.uid,
 					})),
 					origin: readSpaceExecutionOriginFn({
 						definition: invalid,

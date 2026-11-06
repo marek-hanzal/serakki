@@ -3,7 +3,7 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
@@ -39,9 +39,51 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 	if (item === undefined) return null;
 	const suffix = path.slice(2);
 	const sectionId = readSectionForPathFn(suffix, item);
+	const production =
+		suffix[0] === "production" && suffix[1] === "lines" && typeof suffix[2] === "number"
+			? item.production?.lines[suffix[2]]
+			: undefined;
 	const line =
-		suffix[0] === "lines" && typeof suffix[1] === "number" ? item.lines[suffix[1]] : undefined;
-	const outcomeSet = suffix[suffix.indexOf("outcome") + 1];
+		production ??
+		match(suffix)
+			.with(
+				[
+					"reactions",
+					P.number,
+					"lines",
+					P.number,
+					...P.array(),
+				],
+				([, reactionIndex, , index]) => item.reactions?.[reactionIndex]?.lines[index],
+			)
+			.with(
+				[
+					P.union("interval", "lifetime"),
+					"lines",
+					P.number,
+					...P.array(),
+				],
+				([kind, , index]) => item[kind]?.lines[index],
+			)
+			.with(
+				[
+					"interactions",
+					P.number,
+					P.union("dragged", "receiver"),
+					P.number,
+					...P.array(),
+				],
+				([, interactionIndex, branch, index]) =>
+					item.interactions?.[interactionIndex]?.[branch]?.[index],
+			)
+			.otherwise(() => undefined);
+	const tablePosition = suffix.indexOf("outcome");
+	const outcomeSet =
+		tablePosition < 0
+			? undefined
+			: match(suffix[tablePosition + 1])
+					.with("sets", () => suffix[tablePosition + 2])
+					.otherwise(() => 0);
 	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
 	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
 	return (
@@ -57,6 +99,11 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			}}
 			search={{
 				lineUid: line?.uid,
+				productionUid: production?.uid,
+				reactionUid:
+					suffix[0] === "reactions" && typeof suffix[1] === "number"
+						? item.reactions?.[suffix[1]]?.uid
+						: undefined,
 				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
 				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
 				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,

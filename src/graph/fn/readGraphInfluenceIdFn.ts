@@ -1,6 +1,6 @@
 import type { GraphNode } from "~/graph/type/GraphNode";
 
-/** A change belongs to one exact consumer; equal local UIDs in sibling consumers are independent. */
+/** A change belongs to one exact value; equal local UIDs on sibling values are independent. */
 export const readGraphInfluenceIdFn = ({
 	ownerItemUid,
 	consumer,
@@ -14,5 +14,6 @@ export const readGraphInfluenceIdFn = ({
 		ownerItemUid,
 		consumer.type,
 		consumer.uid,
+		consumer.type === "counter" ? consumer.bound : "runtimeMs",
 		uid,
 	])}`;

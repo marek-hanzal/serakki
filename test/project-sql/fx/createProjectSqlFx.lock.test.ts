@@ -1,3 +1,4 @@
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -6,12 +7,7 @@ import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIn
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
-import {
-	configFn,
-	lineFn,
-	lockFn,
-	spawnFn,
-} from "~test/production-line/fx/LineSelectionLock.test/fixture";
+import { configFn, lineFn, spawnFn } from "~test/production-line/fx/LineSelectionLock.test/fixture";
 
 it("retains Lock unlock as an exact local reference without making it an output or an eligibility gate", async () => {
 	const source = configFn();
@@ -19,20 +15,58 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	delete owner.interactions;
 	delete owner.lifetime;
 	delete owner.reactions;
-	owner.lines = [
-		lineFn("a", [
-			lockFn(),
-			spawnFn("output:a"),
-		]),
+	const lines = [
+		{
+			...lineFn("a"),
+			outcome: {
+				type: "sequence",
+				available: "blocked",
+				outcome: [
+					{
+						type: "lock",
+						unlock: "permit",
+					},
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "output:a",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "random",
+					},
+					{
+						type: "lock",
+					},
+				],
+			},
+		},
+		{
+			...lineFn("b"),
+			outcome: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "sequence",
+						weight: 3,
+						outcome: [
+							{
+								...spawnFn("output:b"),
+								available: "permit",
+							},
+						],
+					},
+				],
+			},
+		},
 	];
 	owner.interval = {
 		intervalMs: 100,
-		lines: [
-			{
-				lineUid: "a",
-				weight: 1,
-			},
-		],
+		lines: lines.map((line) => ({
+			...LineSchema.parse(line),
+			weight: 1,
+		})),
 	};
 	const config = prepareGameConfigFn(source);
 	const facts = compileGraphFactsFn(config);
@@ -49,15 +83,55 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	expect(unlock.source).toEqual([
 		"items",
 		"source",
+		"interval",
 		"lines",
 		0,
 		"outcome",
-		0,
-		"roll",
-		0,
 		"outcome",
 		0,
 		"unlock",
+	]);
+	expect(unlock.annotations.setId).toBeUndefined();
+	expect(unlock.annotations.rollId).toBeUndefined();
+	const weighted = facts.edges.find(
+		({ kind, to }) => kind === "line-item-outcome" && to === "item:output:b",
+	);
+	expect(weighted?.source).toEqual([
+		"items",
+		"source",
+		"interval",
+		"lines",
+		1,
+		"outcome",
+		"sets",
+		0,
+		"outcome",
+		0,
+		"itemUid",
+	]);
+	expect(weighted?.annotations).toMatchObject({
+		setIndex: 0,
+		setWeight: 3,
+		outcomeIndex: 0,
+	});
+	expect(weighted?.annotations.rollId).toBeUndefined();
+	expect(weighted?.annotations.rollIndex).toBeUndefined();
+	const gates = facts.edges.filter(({ kind }) => kind === "outcome-condition");
+	expect(gates).toHaveLength(1);
+	expect(gates.map(({ source }) => source)).toEqual([
+		[
+			"items",
+			"source",
+			"interval",
+			"lines",
+			1,
+			"outcome",
+			"sets",
+			0,
+			"outcome",
+			0,
+			"available",
+		],
 	]);
 	const index = compileGraphOperationIndexFn(facts);
 	expect(
@@ -69,6 +143,17 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	const operation = facts.operations.find(({ id }) => id === output.operationId)!;
 	const evidence = readGraphFlowEvidenceFn(operation, output, "owner", [], index.nodes);
 	expect(evidence.facts.join("\n")).not.toContain("permit");
+	expect(evidence.facts.join("\n")).toContain("Outcome plan available Condition: blocked");
+	expect(evidence.facts.join("\n")).not.toContain("weighted selection");
+	const rootGate = facts.edges.find(
+		({ kind, operationId }) => kind === "outcome-set-condition" && operationId === operation.id,
+	);
+	expect(rootGate?.source).toEqual([
+		...operation.source,
+		"outcome",
+		"available",
+	]);
+	expect(rootGate?.annotations.setIndex).toBeUndefined();
 	const sql = await Effect.runPromise(createProjectSqlFx());
 	try {
 		await Effect.runPromise(
@@ -98,6 +183,41 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			item_uid: null,
 			quantity_min: null,
 		});
+		const hierarchy = await Effect.runPromise(
+			sql.handleFx({
+				kind: "query",
+				requestId: 3,
+				format: "jsonl",
+				params: [],
+				query: "SELECT (SELECT count(*) FROM outcome_sets) AS sets,(SELECT count(*) FROM outcome_rolls) AS rolls,(SELECT count(*) FROM outcomes WHERE outcome_form='sequence' AND set_index IS NULL AND roll_index IS NULL) AS direct_leaves,(SELECT count(*) FROM outcomes WHERE outcome_form='roll-set' AND set_index=0 AND roll_index IS NULL) AS weighted_leaves,(SELECT outcome_available_condition_uid FROM lines WHERE outcome_form='sequence') AS direct_gate",
+			}),
+		);
+		expect(JSON.parse(hierarchy)).toEqual({
+			sets: 1,
+			rolls: 0,
+			direct_leaves: 3,
+			weighted_leaves: 1,
+			direct_gate: "blocked",
+		});
+		const conditions = await Effect.runPromise(
+			sql.handleFx({
+				kind: "query",
+				requestId: 4,
+				format: "jsonl",
+				params: [],
+				query: "SELECT item_uid,available_condition_uid FROM outcomes WHERE item_uid IS NOT NULL ORDER BY item_uid",
+			}),
+		);
+		expect(conditions.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				item_uid: "output:a",
+				available_condition_uid: null,
+			},
+			{
+				item_uid: "output:b",
+				available_condition_uid: "permit",
+			},
+		]);
 	} finally {
 		await Effect.runPromise(sql.closeFx);
 	}

@@ -13,11 +13,11 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
@@ -32,8 +32,7 @@ const readRuleHintFn = (value: evaluateConditionFx.Result): GameViewSchema.RuleH
 		? undefined
 		: {
 				hint: value.hint,
-				ruleSetUid: value.ruleSetUid,
-				hintField: value.hintField,
+				conditionUid: value.conditionUid,
 			};
 
 const readBlockingHintFn = ({
@@ -43,7 +42,7 @@ const readBlockingHintFn = ({
 	readonly gate: evaluateConditionGateFx.Result;
 	readonly visible: boolean;
 }): GameViewSchema.RuleHint | undefined =>
-	!visible || gate.active ? undefined : readRuleHintFn(gate.veto.active ? gate.veto : gate.allow);
+	!visible || gate.active ? undefined : readRuleHintFn(gate);
 
 const projectInputFn = (
 	input: readItemLineInputsFx.Input,
@@ -160,7 +159,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	if (owner === undefined)
 		return {
 			line,
-			runtimeMs: line.runtimeMs,
+			runtimeMs: line.runtimeMs.base,
 			visible: true,
 			enabled: false,
 			blockingHint: undefined,
@@ -174,9 +173,10 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	});
 	const visibility = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+		explain: false,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
 	});
@@ -184,7 +184,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	if (owner.location.scope !== "board")
 		return {
 			line,
-			runtimeMs: line.runtimeMs,
+			runtimeMs: line.runtimeMs.base,
 			visible,
 			enabled: false,
 			blockingHint: undefined,
@@ -194,18 +194,18 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		};
 	const availability = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		allow: line.enable,
-		veto: line.disable,
+		conditionUid: line.available,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
 	});
-	const runtimeMs = yield* resolveInfluencedDurationFx({
+	const runtimeMs = yield* resolveProductionDurationFx({
 		definitions: owner.item,
-		durationMs: line.runtimeMs,
-		influences: line.influences ?? [],
+		value: line.runtimeMs,
 		runtime,
 		origin,
+		subject: owner,
 		subjectItemId: owner.id,
 	});
 	const enabled = availability.active;
@@ -232,16 +232,27 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	let playReady = false;
 	const productionAdmissionOpen = visible && enabled && isItemProductionAdmissionOpenFn(owner);
 	if (productionAdmissionOpen) {
-		const start = yield* resolveLineStartFx({
+		const input = yield* resolveLineInputsFx({
+			inputs: line.input,
 			ownerItemId: owner.id,
 			executionUid: line.uid,
+			origin,
+			subject: owner,
 			runtime,
 		});
-		if (start.queue.available) {
+		const queue = yield* resolveJobQueueFx({
+			owner,
+			runtime,
+		});
+		if (queue.available) {
 			queueReady = Result.isSuccess(
 				yield* Effect.result(
 					assertLineEnqueueConditionsFx({
-						resolution: start,
+						ownerItemId: owner.id,
+						executionUid: line.uid,
+						available: enabled,
+						runtimeMs,
+						input,
 					}),
 				),
 			);
@@ -300,10 +311,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;
-		const status = statuses.find(
-			(candidate) =>
-				candidate.executionUid === line.uid && candidate.lineUid === line.lineUid,
-		);
+		const status = statuses.find((candidate) => candidate.executionUid === line.uid);
 		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
 		const requests =
 			live === undefined
@@ -351,70 +359,6 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	return lines;
 });
 
-/** A detached accepted Job keeps its captured input buckets after its authored Production use disappears. */
-const readDetachedJobsFx = Effect.fnUntraced(function* ({
-	live,
-	item,
-	runtime,
-	statuses,
-	activeJobs,
-	productionLines,
-}: {
-	readonly live?: RuntimeItemSchema.Type;
-	readonly item: ItemSchema.Type;
-	readonly runtime: RuntimeSchema.Type;
-	readonly statuses: readonly readItemLineStatusesFn.Status[];
-	readonly activeJobs: readonly JobSchema.Type[];
-	readonly productionLines: readonly ItemLineUse[];
-}) {
-	const detachedJobs: GameViewSchema.DetachedJob[] = [];
-	if (live !== undefined && item.ui === "production") {
-		for (const job of activeJobs) {
-			if (
-				productionLines.some(
-					(line) => line.uid === job.executionUid && line.lineUid === job.lineUid,
-				)
-			)
-				continue;
-			const line = item.lines.find(({ uid }) => uid === job.lineUid);
-			if (line === undefined) continue;
-			const enabled =
-				live.location.scope === "board" &&
-				(yield* evaluateConditionGateFx({
-					definitions: item,
-					allow: line.enable,
-					veto: line.disable,
-					origin: live.location,
-					subjectItemId: live.id,
-					runtime,
-				})).active;
-			const inputs = yield* readItemLineInputsFx({
-				ownerItemId: live.id,
-				ownerItemUid: item.uid,
-				line: {
-					uid: job.executionUid,
-					lineUid: job.lineUid,
-					input: line.input,
-				},
-				runtime,
-			});
-			detachedJobs.push({
-				jobId: job.id,
-				executionUid: job.executionUid,
-				lineUid: job.lineUid,
-				durationMs: job.durationMs,
-				remainingMs: job.remainingMs,
-				status: statuses.find((status) => status.jobId === job.id)?.state ?? "paused",
-				ruleDisabled: !enabled,
-				canCancel: enabled,
-				inputs: inputs.map((input) => projectInputFn(input, false)),
-			});
-		}
-	}
-	return detachedJobs;
-});
-
-/** The publication boundary evaluates one complete Detail from one pinned canonical snapshot. */
 export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 	runtime,
 	watchId,
@@ -445,7 +389,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				defaultLine: null,
 				canMake: false,
 				lines: [],
-				detachedJobs: [],
 				reactions: [],
 			} satisfies GameViewSchema.Detail;
 		const target: GameViewSchema.DetailTarget = match(subject)
@@ -534,14 +477,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			activeJobs,
 			defaultExecutionUid: defaultLine?.uid,
 		});
-		const detachedJobs = yield* readDetachedJobsFx({
-			live,
-			item,
-			runtime,
-			statuses,
-			activeJobs,
-			productionLines,
-		});
+
 		const canMake =
 			live?.location.scope === "board" && displayed.length > 0
 				? (yield* resolveJobQueueFx({
@@ -576,8 +512,8 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 					retained === undefined
 						? {
 								value: counter.initial,
-								min: counter.min,
-								max: counter.max,
+								min: counter.min?.base,
+								max: counter.max?.base,
 							}
 						: retained.counters?.[counter.uid];
 				return state === undefined
@@ -621,7 +557,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			lines: displayed.flatMap((state) =>
 				lines.filter((line) => line.executionUid === state.line.uid),
 			),
-			detachedJobs,
 			reactions: reactions.map(projectReactionFn),
 		} satisfies GameViewSchema.Detail;
 	}).pipe(

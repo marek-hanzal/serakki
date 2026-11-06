@@ -1,5 +1,5 @@
+import type { Client } from "@modelcontextprotocol/client";
 import Ajv2020 from "ajv/dist/2020";
-import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,11 +13,31 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
+const expectCompilableToolInputs = async (client: Client) => {
+	let page = await client.listTools();
+	expect(page.tools.length).toBeGreaterThan(0);
+	for (;;) {
+		for (const { name, inputSchema } of page.tools) {
+			// Tool inputs are standalone documents and may reuse the same schema ID.
+			const ajv = new Ajv2020({
+				strict: false,
+				validateFormats: false,
+			});
+			expect(() => ajv.compile(inputSchema), name).not.toThrow();
+		}
+		if (page.nextCursor === undefined) break;
+		page = await client.listTools({
+			cursor: page.nextCursor,
+		});
+	}
+};
+
 describe("Studio MCP authoring schema registry", () => {
-	it("serves the complete authoring schema graph by exact registry ID", async () => {
+	it("publishes compilable tool inputs and serves the authoring schema graph by exact ID", async () => {
 		const { ownership, port } = await createMcpHarness();
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
+		await expectCompilableToolInputs(client);
 		const schemasById = new Map<string, Record<string, unknown>>();
 		const readSchemaDetail = async (id: string) => {
 			const cached = schemasById.get(id);
@@ -39,15 +59,15 @@ describe("Studio MCP authoring schema registry", () => {
 
 		const roots = [
 			"ItemSchema",
+			"urn:serakki:schema:mcp:create-atmosphere-input",
+			"urn:serakki:schema:mcp:edit-atmosphere-input",
+			"urn:serakki:schema:mcp:edit-material-input",
 			"urn:serakki:schema:mcp:create-space-input",
 			"urn:serakki:schema:mcp:edit-space-input",
 			"urn:serakki:schema:mcp:edit-space-cells-input",
 			"urn:serakki:schema:mcp:create-item-input",
 			"urn:serakki:schema:mcp:edit-item-input",
-			"urn:serakki:schema:mcp:create-item-line-input",
-			"urn:serakki:schema:mcp:replace-item-line-input",
-			"urn:serakki:schema:mcp:delete-item-line-input",
-			"urn:serakki:schema:mcp:edit-item-lines-input",
+			"urn:serakki:schema:mcp:edit-item-sections-input",
 			"urn:serakki:schema:mcp:edit-project-input",
 		];
 		const pending = [
@@ -73,6 +93,7 @@ describe("Studio MCP authoring schema registry", () => {
 				for (const [key, child] of entries) {
 					// `not: {}` is the explicit never schema, not an opaque conversion hole.
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Only an empty object under not denotes the explicit never schema; other values still need inspection.
 						key === "not" &&
 						typeof child === "object" &&
 						child !== null &&
@@ -107,13 +128,19 @@ describe("Studio MCP authoring schema registry", () => {
 		const validateCreate = ajv.getSchema(schemaUri("urn:serakki:schema:mcp:create-item-input"));
 		if (validateCreate === undefined) throw new Error("Missing create Item schema.");
 		const input = {
+			token: "test-token",
 			title: "Portal",
-			lines: [
-				{
-					...readLineAuthoringFn(createLine({})),
-					uid: "line:new-portal",
-				},
-			],
+			interval: {
+				intervalMs: 100,
+				lines: [
+					{
+						weight: 1,
+						...createLine({
+							uid: "line:new-portal",
+						}),
+					},
+				],
+			},
 		};
 		expect(validateCreate(input), JSON.stringify(validateCreate.errors)).toBe(true);
 		expect(

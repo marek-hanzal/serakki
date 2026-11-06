@@ -54,7 +54,11 @@ const Sfx = () => {
 	});
 	return null;
 };
-export const pathFn = (type: ResourceTypeSchema.Type, projectId = "visual-a", uid = "first") =>
+export const pathFn = (
+	type: Exclude<ResourceTypeSchema.Type, "material">,
+	projectId = "visual-a",
+	uid = "first",
+) =>
 	`/desktop/studio/${projectId}/${type === "image" ? "images" : type}/${uid}/${type === "artwork" || type === "image" ? "detail/delete" : "delete"}`;
 export const projectFn = (id = "visual-a") => {
 	const project = RendererAtomRegistry.get(StudioProjectAtom(id));
@@ -62,7 +66,7 @@ export const projectFn = (id = "visual-a") => {
 	return project;
 };
 export const mountFn = async (
-	type: ResourceTypeSchema.Type = "image",
+	type: Exclude<ResourceTypeSchema.Type, "material"> = "image",
 	projectLoaderFn?: (projectId: string) => Promise<void> | undefined,
 ) => {
 	const View = {

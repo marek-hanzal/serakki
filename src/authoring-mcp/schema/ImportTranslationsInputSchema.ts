@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
 
 export const ImportTranslationsInputSchema = z
 	.strictObject({
-		revision: z.number().int().nonnegative(),
+		token: IdSchema,
 		document: PackTranslationExchangeSchema,
 	})
 	.meta({
@@ -11,7 +12,7 @@ export const ImportTranslationsInputSchema = z
 		$id: "urn:serakki:schema:mcp:import-translations-input",
 		title: "Import translations tool input",
 		description:
-			"A complete translation document replacing one language at an exact project revision.",
+			"A complete translation document replacing one language with the current project token.",
 	});
 export type ImportTranslationsInputSchema = typeof ImportTranslationsInputSchema;
 export namespace ImportTranslationsInputSchema {

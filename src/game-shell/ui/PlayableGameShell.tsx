@@ -7,7 +7,7 @@ import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
-import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
+import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameCursor } from "~/game-scene/ui/useGameCursor";
 import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
@@ -94,7 +94,7 @@ const GameShellLayers = ({
 		>
 			<div
 				ref={stillRef}
-				className="pointer-events-none absolute inset-0 z-10"
+				className="pointer-events-none absolute inset-0 z-20 bg-[var(--ak-game-shell-background)]"
 				data-ui="RetiredBoardStill"
 				hidden={!showStill}
 			/>
@@ -103,13 +103,13 @@ const GameShellLayers = ({
 					game={game}
 					gameMenu={gameMenu}
 				>
-					<PixiGameProvider>
+					<GameSceneProvider>
 						<GameTileScene routePresentation={routePresentation}>
 							{children}
 						</GameTileScene>
 						<ItemDetailModal />
 						<SpaceTransitionNotice />
-					</PixiGameProvider>
+					</GameSceneProvider>
 				</ItemDetailProvider>
 			)}
 			{menu}
@@ -127,8 +127,8 @@ const GameShellLayers = ({
  * interaction owner and the shell dismisses Detail before both overlays can
  * compete for focus.
  *
- * Gameplay remains outside this shell. Pixi surfaces present canonical game
- * projections and issue commands; neither React nor Pixi may infer committed
+ * Gameplay remains outside this shell. Three.js surfaces present canonical game
+ * projections and issue commands; neither React nor Three.js may infer committed
  * move/swap outcomes. Tile input also stays immediate: each surface selects
  * primary actions or Item Detail from its click mapping without introducing
  * delayed or double-click arbitration here.

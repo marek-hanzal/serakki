@@ -1,13 +1,10 @@
 import { z } from "zod";
 import { MissingDefaultProductionDiagnosticSchema } from "./MissingDefaultProductionDiagnosticSchema";
-import { InfluenceCompatibilityDiagnosticSchema } from "./InfluenceCompatibilityDiagnosticSchema";
 
 import { ConfigSchemaDiagnosticSchema } from "./ConfigSchemaDiagnosticSchema";
-import { DuplicateProductionUidDiagnosticSchema } from "./DuplicateProductionUidDiagnosticSchema";
 import { DuplicateLineUidDiagnosticSchema } from "./DuplicateLineUidDiagnosticSchema";
 import { UnusedResourceDiagnosticSchema } from "./UnusedResourceDiagnosticSchema";
 import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSchema";
-import { MultipleProductionSelectionsDiagnosticSchema } from "./MultipleProductionSelectionsDiagnosticSchema";
 import { DuplicateResourceDiagnosticSchema } from "./DuplicateResourceDiagnosticSchema";
 import { InvalidOutcomePositionDiagnosticSchema } from "./InvalidOutcomePositionDiagnosticSchema";
 import { KeyUidMismatchDiagnosticSchema } from "./KeyUidMismatchDiagnosticSchema";
@@ -20,7 +17,6 @@ import { ResourceTypeMismatchDiagnosticSchema } from "./ResourceTypeMismatchDiag
 export const GameDiagnosticSchema = z
 	.discriminatedUnion("code", [
 		MissingDefaultProductionDiagnosticSchema,
-		InfluenceCompatibilityDiagnosticSchema,
 		DuplicateResourceDiagnosticSchema,
 		MissingResourceDiagnosticSchema,
 		ResourceTypeMismatchDiagnosticSchema,
@@ -33,8 +29,6 @@ export const GameDiagnosticSchema = z
 		SourceJsonDiagnosticSchema,
 		SourceSchemaDiagnosticSchema,
 		DuplicateLineUidDiagnosticSchema,
-		DuplicateProductionUidDiagnosticSchema,
-		MultipleProductionSelectionsDiagnosticSchema,
 	])
 	.meta({
 		id: "GameDiagnosticSchema",

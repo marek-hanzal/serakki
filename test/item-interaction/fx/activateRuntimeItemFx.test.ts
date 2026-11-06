@@ -1,7 +1,9 @@
 import { Effect, Result } from "effect";
+import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
@@ -25,10 +27,7 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 				trigger: "default-production",
 				production: {
 					...forge.production,
-					lines: forge.production?.lines.map((line) => ({
-						...line,
-						default: true,
-					})),
+					defaultLineUid: forge.production?.lines[0]?.uid,
 				},
 				...patch,
 			},
@@ -159,56 +158,73 @@ describe("activateRuntimeItemFx", () => {
 	});
 
 	it("opens the authored UI on absent, hidden, disabled or full Default without changing canonical state", () => {
-		const base = configFn();
-		for (const [patch, fill] of [
+		const production = configFn().items.forge.production;
+		if (production?.defaultLineUid === undefined)
+			throw new Error("Expected an authored Default Production fixture.");
+		const executionUid = readItemLineUseUidFn({
+			type: "production",
+			uid: production.defaultLineUid,
+		});
+		for (const [scenario, patch] of [
 			[
+				"absent",
 				{
 					production: undefined,
 				},
-				false,
 			],
 			[
+				"hidden",
 				{
 					production: {
-						maxQueueSize: 1,
-						lines:
-							base.items.forge.production?.lines.map((line) => ({
-								...line,
-								hide: "condition:always",
-							})) ?? [],
+						...production,
+						lines: production.lines.map((line) => ({
+							...line,
+							visible: "condition:nighttime",
+						})),
 					},
 				},
-				false,
 			],
 			[
+				"disabled",
 				{
-					lines: base.items.forge.lines.map((line) => ({
-						...line,
-						disable: "condition:always",
-					})),
+					production: {
+						...production,
+						lines: production.lines.map((line) => ({
+							...line,
+							available: "condition:nighttime",
+						})),
+					},
 				},
-				false,
 			],
 			[
+				"full",
 				{},
-				true,
 			],
 		] as const) {
+			const fill = scenario === "full";
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const owner = yield* spawnOwnerFx;
-					if (fill)
-						yield* activateRuntimeItemFx({
-							item: referenceFn(owner),
+					const reference = referenceFn(owner);
+					if (fill) {
+						const seed = yield* activateRuntimeItemFx({
+							item: reference,
 							kind: "enqueue",
 						});
+						expect(seed).toBe("accepted");
+					}
 					const before = yield* readRuntimeFx();
+					const projection = yield* readRuntimeItemPrimaryActionFx({
+						item: owner,
+						runtime: before,
+					});
 					const action = yield* activateRuntimeItemFx({
-						item: referenceFn(owner),
+						item: reference,
 						kind: fill ? "fill" : "enqueue",
 					});
 					return {
 						action,
+						projection,
 						before,
 						after: yield* readRuntimeFx(),
 					};
@@ -218,8 +234,19 @@ describe("activateRuntimeItemFx", () => {
 					}),
 				),
 			);
-			expect(result.action).toBe("open");
-			expect(result.after).toBe(result.before);
+			expect(result.projection, scenario).toMatchObject(
+				scenario === "absent"
+					? {
+							kind: "none",
+						}
+					: {
+							kind: "enqueue-default-line",
+							executionUid,
+							canEnqueue: false,
+						},
+			);
+			expect(result.action, scenario).toBe("open");
+			expect(result.after, scenario).toBe(result.before);
 		}
 	});
 
@@ -251,25 +278,40 @@ describe("activateRuntimeItemFx", () => {
 			}).pipe(
 				useGameFx({
 					config: configFn({
+						production: {
+							...invalid.items.forge.production!,
+							lines: invalid.items.forge.production!.lines.map((production) => ({
+								...production,
+								available: "condition:daytime",
+							})),
+						},
 						conditions: invalid.items.forge.conditions.map((condition) => ({
 							...condition,
-							ruleSets: condition.ruleSets.map((ruleSet) => ({
-								...ruleSet,
-								rules: [
+							root: match(condition.root)
+								.returnType<typeof condition.root>()
+								.with(
 									{
-										type: "range",
-										min: 1,
-										not: false,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "missing-definition",
-											},
-											distance: "any",
-										},
+										type: "group",
 									},
-								],
-							})),
+									(root) => ({
+										...root,
+										children: [
+											{
+												type: "range",
+												min: 1,
+												not: false,
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "missing-definition",
+													},
+													distance: "any",
+												},
+											},
+										],
+									}),
+								)
+								.otherwise((root) => root),
 						})),
 					}),
 				}),

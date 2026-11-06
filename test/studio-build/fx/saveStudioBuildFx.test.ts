@@ -16,6 +16,42 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 it("saves opaque cloud plans and known native builds as the same hashed game in one media pass", async () => {
+	const source = structuredClone(studioTestConfig);
+	source.items.water.reactions = [
+		{
+			uid: "react",
+			title: "React",
+			conditionUid: "condition:daytime",
+			lines: [
+				{
+					uid: "line:time",
+					title: "Set time",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "time",
+												time: 60,
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					weight: 1,
+				},
+			],
+		},
+	];
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "studio-test",
 		title: "Studio test",
@@ -26,7 +62,7 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 		},
 		createdAtMs: 1,
 		updatedAtMs: 1,
-		config: prepareGameConfigFn(studioTestConfig),
+		config: prepareGameConfigFn(source),
 		resources: [
 			{
 				uid: "hero",
@@ -59,9 +95,10 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 			},
 		],
 	};
+	let current = project;
 	const repository = {
 		...UnusedStudioProjectRepository,
-		readProjectFx: () => Effect.succeed(project),
+		readProjectFx: () => Effect.succeed(current),
 		awaitIdleFx: Effect.void,
 		saveBuildVersionFx: ({
 			version,
@@ -153,6 +190,10 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
+	expect(pack.config.items.water.reactions![0].lines[0].outcome?.type).toBe("sequence");
+	expect(project.config.itemById.get("water")?.reactions![0].lines[0].outcome?.type).toBe(
+		"roll-set",
+	);
 	const expectedBodies = new Map([
 		[
 			"hero.avif",
@@ -266,4 +307,15 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 			recursive: true,
 		},
 	);
+	const changedSource = structuredClone(source);
+	changedSource.items.water.title = "Changed after Build";
+	current = {
+		...project,
+		config: prepareGameConfigFn(changedSource),
+	};
+	const stale = createDirectoryHarnessFn();
+	fetchFn.mockClear();
+	await expect(saveFn(nativeArtifact, stale.directory)).rejects.toThrow("The project changed");
+	expect(fetchFn).not.toHaveBeenCalled();
+	expect(stale.files.has("pack.json")).toBe(false);
 });

@@ -10,21 +10,12 @@ export const useItemLinesStatus = (
 ): readonly readItemLineStatusesFn.Status[] => {
 	const detail = useContext(ItemDetailProjectionContext);
 	if (detail?.target.kind !== "live" || detail.target.itemId !== ownerItemId) return [];
-	return [
-		...detail.lines.map((line) => ({
-			executionUid: line.executionUid,
-			lineUid: line.lineUid,
-			state: line.work.status,
-			queued: line.work.queuedCount,
-			jobId: line.work.jobId,
-			requestId: line.work.firstQueueRequestId,
-		})),
-		...detail.detachedJobs.map((job) => ({
-			executionUid: job.executionUid,
-			lineUid: job.lineUid,
-			state: job.status,
-			queued: 0,
-			jobId: job.jobId,
-		})),
-	];
+	return detail.lines.map((line) => ({
+		executionUid: line.executionUid,
+		lineUid: line.lineUid,
+		state: line.work.status,
+		queued: line.work.queuedCount,
+		jobId: line.work.jobId,
+		requestId: line.work.firstQueueRequestId,
+	}));
 };

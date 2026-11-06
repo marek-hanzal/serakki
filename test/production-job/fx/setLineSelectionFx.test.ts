@@ -1,9 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -21,7 +18,6 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import { DefaultLineIssueReasonEnumSchema } from "~/production-job/schema/DefaultLineIssueReasonEnumSchema";
 
 const line = (id: string, title: string) => ({
-	...constantLineConditions,
 	uid: id,
 	title,
 	description: `${title} description.`,
@@ -50,7 +46,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:default-line",
 		title: "Default line",
-		board: {
+		defaultSpaceSize: {
 			width: 1,
 			height: 1,
 		},
@@ -81,7 +77,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
-			...constantConditions,
+			...timeConditions,
 			uid: "producer",
 
 			title: "Producer",
@@ -96,31 +92,26 @@ const config = GameConfigSchema.parse({
 
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:first",
 				lines: [
 					{
+						...line("line:first", "First"),
 						uid: "line:first",
-						lineUid: "line:first",
-						runtimeMs: 1000,
-						default: true,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
+						...line("line:second", "Second"),
 						uid: "line:second",
-						lineUid: "line:second",
-						runtimeMs: 1000,
-						default: false,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
-			lines: [
-				line("line:first", "First"),
-				line("line:second", "Second"),
-			],
 		},
 	},
 });

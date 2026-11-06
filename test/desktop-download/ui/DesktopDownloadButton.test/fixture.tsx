@@ -84,14 +84,14 @@ export const createFixtureFn = async () => {
 		file: DesktopDownloadSchema.Type;
 		auth: BrowserAuth;
 		disabled: boolean;
-		show: boolean;
+		visible: boolean;
 		variant: "card" | "link";
 		registry: AtomRegistry.AtomRegistry;
 	} = {
 		file: "serakki-mini-arm64.dmg",
 		auth: account,
 		disabled: false,
-		show: true,
+		visible: true,
 		variant: "link",
 		registry,
 	};
@@ -106,7 +106,7 @@ export const createFixtureFn = async () => {
 				<RouterContextProvider router={router}>
 					<RegistryContext value={props.registry}>
 						<MyAuthContext value={props.auth}>
-							{props.show && (
+							{props.visible && (
 								<DesktopDownloadButton
 									file={props.file}
 									disabled={props.disabled}

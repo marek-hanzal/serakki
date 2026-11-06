@@ -4,7 +4,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
-import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import type { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import type { LineSelectionStateIssueSchema } from "~/production-line/schema/LineSelectionStateIssueSchema";
 
@@ -25,12 +24,12 @@ export const checkLineSelectionStatesFn = ({
 		owner: LineSelectionStateIssueSchema.Type["owner"],
 		definition: Pick<
 			ItemSchema.Type,
-			"lines" | "conditions" | "interval" | "lifetime" | "reactions" | "interactions"
+			"conditions" | "interval" | "lifetime" | "reactions" | "interactions"
 		>,
 		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
 	) => {
 		if (locks === undefined) return;
-		const pools = new Map<string, readonly LineReferenceSchema.Type[]>();
+		const pools = new Map<string, readonly IdSchema.Type[]>();
 		for (const type of [
 			"interval",
 			"lifetime",
@@ -41,7 +40,7 @@ export const checkLineSelectionStatesFn = ({
 					readLineSelectionPoolUidFn({
 						type,
 					}),
-					timer.lines,
+					timer.lines.map(({ uid }) => uid),
 				);
 		}
 		for (const reaction of definition.reactions ?? [])
@@ -50,7 +49,7 @@ export const checkLineSelectionStatesFn = ({
 					type: "reaction",
 					uid: reaction.uid,
 				}),
-				reaction.lines,
+				reaction.lines.map(({ uid }) => uid),
 			);
 		for (const interaction of definition.interactions ?? []) {
 			if (interaction.dragged !== undefined)
@@ -60,7 +59,7 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "dragged",
 					}),
-					interaction.dragged,
+					interaction.dragged.map(({ uid }) => uid),
 				);
 			if (interaction.receiver !== undefined)
 				pools.set(
@@ -69,19 +68,18 @@ export const checkLineSelectionStatesFn = ({
 						uid: interaction.uid,
 						branch: "target",
 					}),
-					interaction.receiver,
+					interaction.receiver.map(({ uid }) => uid),
 				);
 		}
 		for (const [poolUid, lock] of Object.entries(locks)) {
 			const pool = pools.get(poolUid);
 			let reason: LineSelectionStateIssueSchema.Type["reason"] | undefined;
 			if (pool === undefined) reason = "missing-pool";
+			else if (!pool.includes(lock.lineUid)) reason = "missing-line";
 			else if (
-				!pool.some(({ lineUid }) => lineUid === lock.lineUid) ||
-				!definition.lines.some(({ uid }) => uid === lock.lineUid)
+				lock.unlockConditionUid !== undefined &&
+				!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid)
 			)
-				reason = "missing-line";
-			else if (!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid))
 				reason = "missing-condition";
 			if (reason !== undefined)
 				issues.push({

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
@@ -18,7 +15,6 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const materialLineFn = (uid: string, itemUid: string) =>
 	LineSchema.parse({
-		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
@@ -40,70 +36,62 @@ const materialLineFn = (uid: string, itemUid: string) =>
 
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.lines = [
-		materialLineFn("work", "upgrade"),
-	];
+
 	config.items.token!.production = {
 		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
+				...materialLineFn("work", "upgrade"),
 				uid: "work",
-				lineUid: "work",
-				runtimeMs: 1000,
-				default: false,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
-	config.items.upgrade!.lines = [
-		materialLineFn("hold", "token"),
-	];
+
 	config.items.upgrade!.production = {
 		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
 		lines: [
 			{
+				...materialLineFn("hold", "token"),
 				uid: "hold",
-				lineUid: "hold",
-				runtimeMs: 1000,
-				default: false,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	};
 	if (expires) {
-		config.items.warehouse!.lines.push(
-			LineSchema.parse({
-				...constantLineConditions,
-				uid: "remove",
-				title: "Remove",
-				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		);
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "remove",
+					...LineSchema.parse({
+						uid: "remove",
+						title: "Remove",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					weight: 1,
 				},
 			],

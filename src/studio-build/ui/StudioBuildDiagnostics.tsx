@@ -48,9 +48,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 			{
 				code: "line:duplicate-uid",
 			},
-			{
-				code: "production:multiple-selections",
-			},
 			(diagnostic) => {
 				return diagnostic.ownerItemUid === undefined
 					? []
@@ -81,12 +78,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionId | undefined => {
 	return match(diagnostic.code)
 		.returnType<SectionId | undefined>()
-		.with("line:duplicate-uid", () => {
-			return "lines";
-		})
-		.with("production:multiple-selections", () => {
-			return "production";
-		})
 		.with("resource:missing", () => {
 			return "artwork";
 		})
@@ -308,6 +299,25 @@ const StudioDiagnosticLink = ({
 					</ButtonLink>
 				);
 			},
+		)
+		.with(
+			{
+				kind: "resource",
+				resourceType: "material",
+			},
+			() => (
+				<ButtonLink
+					data-action="open materials"
+					from={studioEntry}
+					className="mt-3 w-fit shadow-none"
+					to="./materials"
+					params={{
+						projectId,
+					}}
+				>
+					Open materials
+				</ButtonLink>
+			),
 		)
 		.exhaustive();
 };

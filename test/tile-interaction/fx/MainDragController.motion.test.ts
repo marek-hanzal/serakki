@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
+import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 import {
@@ -16,20 +17,20 @@ describe("main drag controller: motion", () => {
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
-		const initialX = mounted.actor.container.x;
-		const initialY = mounted.actor.container.y;
+		const initialX = mounted.actor.container.position.x;
+		const initialY = mounted.actor.container.position.y;
 
 		// This queued sample belongs to the old camera and must not overwrite the refresh.
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
-		mounted.stage.container.position.set(-80, -40);
+		mounted.stage.container.position.set(-80, -40, 0);
 		Effect.runSync(
 			mounted.controller.refreshPointerFx({
 				x: 30,
 				y: 20,
 			}),
 		);
-		expect(mounted.actor.container.x).toBe(initialX + 80);
-		expect(mounted.actor.container.y).toBe(initialY + 40);
+		expect(mounted.actor.container.position.x).toBe(initialX + 80);
+		expect(mounted.actor.container.position.y).toBe(initialY + 40);
 		expect(mounted.dropTargetReads.at(-1)).toEqual({
 			x: 110,
 			y: 60,
@@ -37,7 +38,7 @@ describe("main drag controller: motion", () => {
 		const readsAfterRefresh = mounted.dropTargetReads.length;
 		mounted.flushFrame();
 		expect(mounted.dropTargetReads).toHaveLength(readsAfterRefresh);
-		expect(mounted.actor.container.x).toBe(initialX + 80);
+		expect(mounted.actor.container.position.x).toBe(initialX + 80);
 
 		mounted.stage.emit("pointerup", pointer(30, 20));
 		await flushMicrotasks();
@@ -52,7 +53,7 @@ describe("main drag controller: motion", () => {
 	it("does not promote a press or refresh another pointer when the camera moves", () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		mounted.stage.container.position.set(-80, -40);
+		mounted.stage.container.position.set(-80, -40, 0);
 		Effect.runSync(
 			mounted.controller.refreshPointerFx({
 				pointerId: 1,
@@ -155,6 +156,43 @@ describe("main drag controller: motion", () => {
 		},
 	);
 
+	it.each([
+		"queued activation",
+		"drag admission",
+	] as const)("retires a retained press before %s when the Item transforms", async (boundary) => {
+		const mounted = mountController();
+		mounted.setOccupant(item);
+		mounted.stage.emit("globalpointermove", pointer(10, 20));
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		if (boundary === "queued activation") mounted.stage.emit("pointerup", pointer(10, 20));
+		const transformed = {
+			...item,
+			itemUid: "definition:transformed",
+			shortcutAvailable: true,
+		} satisfies TileActorItem;
+		mounted.canonicalItems.set(item.id, transformed);
+		mounted.setItem(transformed);
+		if (boundary === "drag admission") {
+			mounted.setOccupant(transformed);
+			mounted.stage.emit("globalpointermove", pointer(30, 20));
+			mounted.flushFrame();
+			expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					type: ItemHoverEvent,
+					detail: "action",
+				}),
+			);
+		}
+
+		await flushMicrotasks();
+
+		expect(mounted.onActivate).not.toHaveBeenCalled();
+		expect(mounted.requests).toHaveLength(0);
+		expect(mounted.startCursorGrab).not.toHaveBeenCalled();
+		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
+		Effect.runSync(mounted.controller.closeFx);
+	});
+
 	it("activates the latest projected item and immediately admits another click", async () => {
 		const mounted = mountController();
 		let resolveFirstActivation: (() => void) | undefined;
@@ -175,7 +213,7 @@ describe("main drag controller: motion", () => {
 			shiftKey: true,
 		});
 		mounted.stage.emit("pointerup", pointer(10, 20, 0));
-		mounted.setItem(completedInstantRun);
+		mounted.canonicalItems.set(item.id, completedInstantRun);
 		await flushMicrotasks();
 
 		expect(mounted.onActivate).toHaveBeenCalledWith(
@@ -184,6 +222,7 @@ describe("main drag controller: motion", () => {
 			expect.anything(),
 		);
 
+		mounted.setItem(completedInstantRun);
 		mounted.actorEvents.emit("pointerdown", {
 			...pointer(10, 20, 0),
 			shiftKey: true,

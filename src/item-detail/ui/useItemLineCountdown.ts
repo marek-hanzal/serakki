@@ -10,7 +10,6 @@ export const useItemLineCountdown = (jobId?: IdSchema.Type) => {
 	const remainingMs =
 		jobId === undefined
 			? undefined
-			: (detail?.lines.find((line) => line.work.jobId === jobId)?.work.remainingMs ??
-				detail?.detachedJobs.find((job) => job.jobId === jobId)?.remainingMs);
+			: detail?.lines.find((line) => line.work.jobId === jobId)?.work.remainingMs;
 	return formatDurationFn(remainingMs ?? 0, "countdown");
 };

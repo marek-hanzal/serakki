@@ -6,6 +6,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
+	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(async () => {
@@ -30,17 +31,19 @@ const setupFn = async () => {
 	ownership.setProjectContextFn(before.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const callFn = (items: readonly unknown[], revision = before.revision) =>
+	const beforeToken = await readMcpProjectTokenFn(client);
+	const callFn = (items: readonly unknown[], token = beforeToken) =>
 		client.callTool({
 			name: "edit_items",
 			arguments: jsonToolInputFn({
-				revision,
+				token,
 				items,
 			}),
 		});
 	const readFn = () => Effect.runPromise(repository.readProjectFx(before.projectId));
 	return {
 		before,
+		client,
 		config,
 		repository,
 		notifyFn,
@@ -49,53 +52,54 @@ const setupFn = async () => {
 	};
 };
 
-it("transfers a Line between Items against the final candidate with one commit, revision and invalidation", async () => {
-	const { before, config, repository, notifyFn, callFn, readFn } = await setupFn();
+it("transfers a Line between Items against the final candidate with one commit, token and invalidation", async () => {
+	const { before, client, config, repository, notifyFn, callFn, readFn } = await setupFn();
 	const localLogic = {
 		conditions: [
 			...config.items.forge.conditions,
 			{
 				uid: "local-ready",
 				title: "Local ready",
-				ruleSets: [
-					{
-						uid: "local-ready",
-						title: "Local ready",
-						rules: [
-							{
-								type: "constant",
-								value: true,
-								not: false,
-								hintTrue: "Ready.",
-							},
-						],
-						not: false,
-					},
-				],
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: "local-ready",
+					title: "Local ready",
+					children: [
+						{
+							type: "time",
+							min: 600,
+							max: 900,
+							not: false,
+							hint: "Ready.",
+						},
+					],
+					not: false,
+				},
 			},
 		],
 	};
-	const lines = config.items.forge.lines.map((line) => ({
-		...line,
-		enable: "local-ready",
-	}));
 	const originalProduction = config.items.forge.production;
 	if (originalProduction === undefined) throw new Error("Missing Production fixture.");
 	const production = {
 		...originalProduction,
 		lines: originalProduction.lines.map((line) => ({
 			...line,
-			influences: [
-				{
-					uid: "local-speed",
-					title: "Local speed",
-					conditionUid: "local-ready",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 0.5,
+			available: "local-ready",
+			runtimeMs: {
+				...line.runtimeMs,
+				influences: [
+					{
+						uid: "local-speed",
+						title: "Local speed",
+						conditionUid: "local-ready",
+						modifier: {
+							type: "multiplier",
+							multiplier: 0.5,
+						},
 					},
-				},
-			],
+				],
+			},
 		})),
 	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
@@ -106,14 +110,12 @@ it("transfers a Line between Items against the final candidate with one commit, 
 				title: "Changed water",
 				description: null,
 				...localLogic,
-				lines,
 				production,
 			},
 		},
 		{
 			itemUid: "forge",
 			patch: {
-				lines: [],
 				production: null,
 			},
 		},
@@ -124,18 +126,17 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
 	expect(after?.revision).toBeGreaterThan(before.revision);
-	expect(after?.config.itemById.get("forge")?.lines).toEqual([]);
+	expect(after?.config.itemById.get("forge")?.production).toBeUndefined();
 	expect(after?.config.itemById.get("water")).toEqual({
 		...before.config.itemById.get("water"),
 		title: "Changed water",
 		description: undefined,
 		...localLogic,
-		lines,
 		production,
 	});
 	expect(after?.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
-	expect(response.content[0]).toMatchObject({
-		text: expect.stringContaining(`Revision: ${after?.revision}`),
+	expect(response.structuredContent).toMatchObject({
+		token: await readMcpProjectTokenFn(client),
 	});
 	expect(
 		(
@@ -154,21 +155,18 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	expect(await readFn()).toEqual(after);
 });
 
-it("rejects a batch overtaken by a concurrent save at repository admission", async () => {
+it("rejects a batch whose read was overtaken by a repository save", async () => {
 	const { before, repository, notifyFn, callFn, readFn } = await setupFn();
 	const tool = before.config.itemById.get("tool");
 	if (tool === undefined) throw new Error("Missing fixture Item.");
-	vi.spyOn(repository, "readProjectFx").mockImplementationOnce(() =>
-		Effect.gen(function* () {
-			yield* repository.upsertItemFx({
-				projectId: before.projectId,
-				expectedRevision: before.revision,
-				item: {
-					...tool,
-					title: "Concurrent",
-				},
-			});
-			return before;
+	await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: before.projectId,
+			expectedRevision: before.revision,
+			item: {
+				...tool,
+				title: "Concurrent",
+			},
 		}),
 	);
 	const response = await callFn([
@@ -186,7 +184,9 @@ it("rejects a batch overtaken by a concurrent save at repository admission", asy
 		},
 	]);
 	expect(response.isError).toBe(true);
-	expect(response.structuredContent).toBeUndefined();
+	expect(response.structuredContent).toEqual({
+		code: "STALE_PROJECT_SNAPSHOT",
+	});
 	expect(notifyFn).not.toHaveBeenCalled();
 	const after = await readFn();
 	expect(after?.config.itemById.get("tool")?.title).toBe("Concurrent");

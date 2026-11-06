@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import {
 	createAlternateTestAvifBytes,
 	createTestAvifBytes,
@@ -30,7 +30,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 	meta: {
 		id: "studio-test",
 		title: "Studio test",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 2,
 		},
@@ -109,7 +109,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 		water: {
 			ui: "simple-production",
 			trigger: "open",
-			...constantConditions,
+			...timeConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",
@@ -118,7 +118,6 @@ export const studioTestConfig = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "item-water",
 			},
-			lines: [],
 		},
 	},
 });
@@ -141,7 +140,7 @@ export const studioTestPayload = {
 	] satisfies ReadonlyArray<ResourceSchema.Type>,
 };
 
-/** Renderer/repository projection of the same fixture's disk-backed AVIF files. */
+/** Renderer/repository projection of the same fixture's prepared resource bodies. */
 export const studioTestResources = studioTestPayload.resources.map(({ uid, type, bytes }) => ({
 	uid,
 	title: uid,

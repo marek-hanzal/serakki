@@ -88,7 +88,7 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 	expect(fresh?.revision).toBe(project.revision);
 	expect(fresh?.resources).toHaveLength(2);
 	const item = toolJsonFn<{
-		revision: number;
+		token: string;
 		item: {
 			title: string;
 		};

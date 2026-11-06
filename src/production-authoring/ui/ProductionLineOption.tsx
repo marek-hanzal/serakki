@@ -1,34 +1,82 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { ArrowRight, Gauge, ListMusic, Map as MapIcon, Tags } from "lucide-react";
+import { ArrowRight, Asterisk, Gauge, ListMusic, Map as MapIcon, Tags } from "lucide-react";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
-import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-/** Keeps authored order and deduplicates references independently on each side. */
+/** Preview authored selectors without expanding Group or Any into catalogue members. */
+const readConditionSelectorsFn = (
+	conditionUids: readonly string[],
+	catalog: Pick<ItemSchema.Type, "conditions">,
+): readonly SelectorSchema.Type[] =>
+	[
+		...new Set(conditionUids),
+	].flatMap((conditionUid) => {
+		const condition = catalog.conditions.find(({ uid }) => uid === conditionUid);
+		if (condition === undefined) return [];
+		return readConditionNodesFn(condition.root).flatMap(({ node }) =>
+			match(node)
+				.returnType<readonly SelectorSchema.Type[]>()
+				.with(
+					{
+						query: P.select(),
+					},
+					({ selector }) => [
+						selector,
+					],
+				)
+				.with(
+					{
+						type: "pattern",
+					},
+					({ cells }) =>
+						cells.flatMap(({ expect }) =>
+							match(expect)
+								.with("empty", "occupied", () => [])
+								.otherwise((selector) => [
+									selector,
+								]),
+						),
+				)
+				.with(
+					{
+						type: "counter",
+						target: {
+							type: "query",
+						},
+					},
+					({ target }) => [
+						{
+							type: "item",
+							itemUid: target.itemUid,
+						},
+					],
+				)
+				.otherwise(() => []),
+		);
+	});
+
+/** Keeps each side's authored references without enumerating selector matches. */
 const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
 	ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">,
 	selfItemUid: string | null,
 ) => {
-	const definitions = [
-		...config.itemById.values(),
-	];
-	const inputs = new Set<string>();
-	const groups = new Set<string>();
+	const inputs: SelectorSchema.Type[] = [];
 	const costs: string[] = [];
-	const outputs = new Set<string>();
+	const outputs: SelectorSchema.Type[] = [];
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const resetDefinitions = new Set<string>();
 	const playlists = new Set<string | undefined>();
@@ -39,21 +87,7 @@ const readItemSidesFn = (
 				{
 					type: "materials",
 				},
-				({ query }) => {
-					match(query.selector)
-						.with(
-							{
-								type: "group",
-							},
-							({ group }) => groups.add(group),
-						)
-						.otherwise(() => undefined);
-					for (const item of selectItemsFn({
-						items: definitions,
-						selector: query.selector,
-					}))
-						inputs.add(item.uid);
-				},
+				({ query }) => inputs.push(query.selector),
 			)
 			.with(
 				{
@@ -70,16 +104,24 @@ const readItemSidesFn = (
 				},
 			)
 			.exhaustive();
-	for (const itemUid of readLineConditionItemUidsFn(line, ownerItem, definitions))
-		inputs.add(itemUid);
-	for (const set of line.outcome ?? []) {
-		for (const itemUid of readConditionItemUidsFn(
-			OutcomeConditionFields.map((field) => set[field]),
-			ownerItem,
-			definitions,
-		))
-			outputs.add(itemUid);
-		for (const roll of set.roll) {
+	for (const set of readOutcomeSetsFn(line.outcome)) {
+		outputs.push(
+			...match(set)
+				.with(
+					{
+						available: P.string,
+					},
+					({ available }) =>
+						readConditionSelectorsFn(
+							[
+								available,
+							],
+							ownerItem,
+						),
+				)
+				.otherwise(() => []),
+		);
+		for (const roll of readOutcomeRollsFn(set)) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
 					.with(
@@ -147,7 +189,10 @@ const readItemSidesFn = (
 							type: "replace",
 						},
 						({ itemUid }) => {
-							outputs.add(itemUid);
+							outputs.push({
+								type: "item",
+								itemUid,
+							});
 						},
 					)
 					.with(
@@ -191,19 +236,21 @@ const readItemSidesFn = (
 					)
 					.exhaustive();
 			}
-			for (const drop of roll.outcome)
-				for (const itemUid of readConditionItemUidsFn(
-					OutcomeConditionFields.map((field) => drop[field]),
-					ownerItem,
-					definitions,
-				))
-					outputs.add(itemUid);
+			for (const drop of roll.outcome) {
+				outputs.push(
+					...readConditionSelectorsFn(
+						drop.available === undefined
+							? []
+							: [
+									drop.available,
+								],
+						ownerItem,
+					),
+				);
+			}
 		}
 	}
 	return {
-		groups: [
-			...groups,
-		],
 		actions,
 		costs,
 		playlists: [
@@ -215,38 +262,105 @@ const readItemSidesFn = (
 		spaces: [
 			...spaces.values(),
 		],
-		inputs: [
-			...inputs,
-		],
-		outputs: [
-			...outputs,
-		],
+		inputs,
+		outputs,
 	};
 };
 
-const ItemImages = ({
-	ids,
+/** Only an exact Item selector has an artwork; broad selections remain compact labels. */
+const SelectorReferences = ({
+	selectors,
 	items,
 	emptyLabel,
 }: {
-	readonly ids: readonly string[];
+	readonly selectors: readonly SelectorSchema.Type[];
 	readonly items: GameConfig["itemById"];
 	readonly emptyLabel: string;
-}) =>
-	ids.length === 0 ? (
+}) => {
+	const references = new Map(
+		selectors.map(
+			(selector) =>
+				[
+					match(selector)
+						.with(
+							{
+								type: "item",
+							},
+							({ itemUid }) => `item:${itemUid}`,
+						)
+						.with(
+							{
+								type: "group",
+							},
+							({ group }) => `group:${group}`,
+						)
+						.with(
+							{
+								type: "any",
+							},
+							() => "any",
+						)
+						.exhaustive(),
+					selector,
+				] as const,
+		),
+	);
+	return references.size === 0 ? (
 		emptyLabel !== "" && <span className="text-xs text-subtle">({emptyLabel})</span>
 	) : (
-		<span className="flex min-w-0 flex-wrap items-center gap-1">
-			{ids.map((id) => (
-				<StudioItemThumbnail
-					key={id}
-					className="rounded-md"
-					size="md"
-					materialUid={items.get(id)?.artwork.materialUid ?? ""}
-				/>
-			))}
+		<span className="flex min-w-0 flex-wrap items-center gap-2">
+			{[
+				...references,
+			].map(([key, selector]) =>
+				match(selector)
+					.with(
+						{
+							type: "item",
+						},
+						({ itemUid }) => (
+							<StudioItemThumbnail
+								key={key}
+								className="rounded-md"
+								size="md"
+								materialUid={items.get(itemUid)?.artwork.materialUid ?? ""}
+							/>
+						),
+					)
+					.with(
+						{
+							type: "group",
+						},
+						({ group }) => (
+							<span
+								key={key}
+								className="flex min-w-0 items-center gap-1 text-xs text-muted"
+							>
+								<Tags className="size-4 shrink-0 text-accent" />
+								<span className="truncate">
+									[Group — {group || "Choose a Group"}]
+								</span>
+							</span>
+						),
+					)
+					.with(
+						{
+							type: "any",
+						},
+						() => (
+							<span
+								key={key}
+								className="flex items-center gap-1 text-xs text-muted"
+							>
+								<Asterisk className="size-4 shrink-0 text-accent" />
+								[Any]
+							</span>
+						),
+					)
+					.exhaustive(),
+			)}
 		</span>
 	);
+};
 
 /** Identifies a line and previews its authored input/rule and outcome references. */
 export const ProductionLineOption = ({
@@ -263,7 +377,7 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
-	const { inputs, groups, costs, outputs, spaces, resetDefinitions, playlists, actions } =
+	const { inputs, costs, outputs, spaces, resetDefinitions, playlists, actions } =
 		readItemSidesFn(line, project.config, ownerItem, selfItemUid);
 	return (
 		<StudioCollectionOption label={label}>
@@ -272,17 +386,8 @@ export const ProductionLineOption = ({
 				data-ui="ProductionLineOptionFlow"
 			>
 				<span className="flex min-w-0 flex-wrap items-center gap-2">
-					{groups.map((group) => (
-						<span
-							key={group}
-							className="flex min-w-0 items-center gap-1 text-xs text-subtle"
-						>
-							<Tags className="size-4 shrink-0 text-accent" />
-							<span className="min-w-0 truncate">Group: {group}</span>
-						</span>
-					))}
-					<ItemImages
-						ids={inputs}
+					<SelectorReferences
+						selectors={inputs}
 						items={items}
 						emptyLabel={costs.length === 0 ? "No inputs" : ""}
 					/>
@@ -331,8 +436,8 @@ export const ProductionLineOption = ({
 							{readSpaceDestinationLabelFn(space, project.config.spaces)}
 						</span>
 					))}
-					<ItemImages
-						ids={outputs}
+					<SelectorReferences
+						selectors={outputs}
 						items={items}
 						emptyLabel={
 							spaces.length === 0 &&

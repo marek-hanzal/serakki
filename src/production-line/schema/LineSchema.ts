@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { InputSchema } from "~/production-input/schema/InputSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -13,16 +13,10 @@ export const LineSchema = z
 		),
 		title: TitleSchema.describe("The human-readable name of this Line."),
 		description: DescriptionSchema.optional().describe("Optional explanation of this Line."),
-		enable: IdSchema.describe(
-			"The Condition required when the caller admits or continues this Line.",
-		),
-		disable: IdSchema.describe(
-			"The Condition that vetoes admission or continuation when it passes.",
-		),
 		input: z
 			.array(InputSchema)
 			.describe("The inputs the caller validates and commits before executing this Line."),
-		outcome: OutcomeTableSchema.optional().describe(
+		outcome: OutcomePlanSchema.optional().describe(
 			"The optional result. A Line may consume its inputs without producing an outcome.",
 		),
 	})
@@ -30,7 +24,7 @@ export const LineSchema = z
 	.meta({
 		id: "LineSchema",
 		description:
-			"An atemporal Line definition with inputs, availability Conditions and Outcomes.",
+			"An atemporal Line definition with inputs and Outcomes. Its consumer owns availability.",
 	});
 export type LineSchema = typeof LineSchema;
 export namespace LineSchema {

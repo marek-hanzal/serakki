@@ -13,8 +13,9 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 					lifetime: {
 						durationMs: 1000,
 					},
-					lines: [
-						...[
+					production: {
+						maxQueueSize: 1,
+						lines: [
 							lineFn("line", {
 								input: [
 									{
@@ -23,100 +24,25 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 										quantity: 1,
 									},
 								],
-								outcome: [
-									{
-										...outputFn("product")[0],
-										enable: "guard-condition",
-									},
-								],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											...outputFn("product").sets[0],
+											available: "guard-condition",
+										},
+									],
+								},
 							}),
-						],
-						{
-							uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
-							title: "target Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "replacement",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						{
-							uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						{
-							uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
-							title: "dragged Apply/Receive",
-							enable: "condition:always",
-							disable: "condition:never",
-							input: [],
-							outcome: [
-								{
-									weight: 1,
-									enable: "condition:always",
-									disable: "condition:never",
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-9",
-													},
-													enable: "condition:always",
-													disable: "condition:never",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					],
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: {
+								base: 0,
+							},
+							ui: "default",
+						})),
+					},
 					interactions: [
 						{
 							uid: "interaction:ea8a83bb65401990e94b62f9",
@@ -127,13 +53,56 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+									uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+									uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "replace",
+																itemUid: "replacement",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -146,7 +115,34 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+									uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+																destination: {
+																	type: "space",
+																	spaceUid: "room-9",
+																},
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -175,44 +171,17 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"line",
-				"line",
+				"line-execution",
+				JSON.stringify([
+					"production",
+					"line",
+				]),
 			]),
 		),
 	).toEqual([
 		"input:item:provider",
 		"output:item:product",
 		"owner:item:A",
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:always",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:always",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
-		"reference:" +
-			readGraphLogicIdFn({
-				kind: "condition",
-				ownerItemUid: "A",
-				uid: "condition:never",
-			}),
 		"reference:" +
 			readGraphLogicIdFn({
 				kind: "condition",
@@ -260,20 +229,36 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 			prepareGameConfigFn(
 				configFn({
 					owner: itemFn("owner", {
-						lines: [
-							lineFn("active", {
-								input: [
-									input,
-									input,
-								],
-								outcome: outputFn("product"),
-							}),
-							lineFn("disabled", {
-								enable: "condition:never",
-								outcome: outputFn("product"),
-							}),
-							lineFn("outputless"),
-						],
+						production: {
+							lines: [
+								{
+									...lineFn("disabled", {
+										outcome: outputFn("product"),
+									}),
+									uid: "use:disabled",
+									available: "condition:nighttime",
+									runtimeMs: {
+										base: 0,
+									},
+								},
+							],
+						},
+						interval: {
+							intervalMs: 100,
+							lines: [
+								lineFn("active", {
+									input: [
+										input,
+										input,
+									],
+									outcome: outputFn("product"),
+								}),
+								lineFn("outputless"),
+							].map((line) => ({
+								...line,
+								weight: 1,
+							})),
+						},
 					}),
 					provider: itemFn("provider"),
 					product: itemFn("product"),
@@ -285,7 +270,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		({ operation }) => operation.kind === "line" && operation.data.uid === "active",
 	)!;
 	const disabled = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "disabled",
+		({ operation }) => operation.kind === "line" && operation.data.uid === "use:disabled",
 	)!;
 	const outputless = index.operations.find(
 		({ operation }) => operation.kind === "line" && operation.data.uid === "outputless",
@@ -322,11 +307,6 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		"output",
 		"owner",
 		"reference",
-		"reference",
-		"reference",
-		"reference",
-		"reference",
-		"reference",
 	]);
 	expect(
 		index.participants
@@ -335,7 +315,5 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 			.sort(),
 	).toEqual([
 		"owner",
-		"reference",
-		"reference",
 	]);
 });

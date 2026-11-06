@@ -1,33 +1,38 @@
 import { Effect } from "effect";
 import { isMatching } from "ts-pattern";
-import type { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import type { LineRun } from "~/production-job/type/LineRun";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 
 export namespace assertLineEnqueueConditionsFx {
-	export interface Props {
-		readonly resolution: resolveLineStartFx.Result;
-	}
+	export type Props = Pick<
+		LineRun.Resolution,
+		"ownerItemId" | "executionUid" | "runtimeMs" | "available" | "input"
+	>;
 }
 
 /** Queue admission can wait for missing material, but never spends or reserves Counter payments. */
 export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
-	resolution,
+	ownerItemId,
+	executionUid,
+	runtimeMs,
+	available,
+	input,
 }: assertLineEnqueueConditionsFx.Props) {
 	const identity = {
-		ownerItemId: resolution.ownerItemId,
-		executionUid: resolution.executionUid,
+		ownerItemId,
+		executionUid,
 	};
-	if (resolution.run.runtimeMs === undefined)
+	if (runtimeMs === undefined)
 		return yield* new LineRunUnavailableError({
 			...identity,
 			reason: "invalid-runtime",
 		});
-	if (!resolution.run.enable)
+	if (!available)
 		return yield* new LineRunUnavailableError({
 			...identity,
 			reason: "disabled",
 		});
-	const inputIndex = resolution.run.input.findIndex(({ resolution }) =>
+	const inputIndex = input.findIndex(({ resolution }) =>
 		isMatching(
 			{
 				type: "counter",

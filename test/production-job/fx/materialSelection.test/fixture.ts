@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -25,39 +25,33 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			forge: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.forge,
-				lines: [
-					{
-						...base.items.forge.lines[0],
-						uid: "work",
-						input: [
-							{
-								type: "materials",
-								mode,
-								quantity,
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-							},
-						],
-					},
-				],
+
 				production: {
 					maxQueueSize,
 					lines: [
 						{
+							...base.items.forge.production!.lines[0],
+							input: [
+								{
+									type: "materials",
+									mode,
+									quantity,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+								},
+							],
 							uid: "work",
-							lineUid: "work",
-							runtimeMs: 2000,
-							default: false,
+							runtimeMs: {
+								base: 2000,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

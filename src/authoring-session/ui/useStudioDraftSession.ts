@@ -180,6 +180,7 @@ export const useStudioDraftSession = <Token>({
 			writeFn,
 		}: useStudioDraftSession.SaveProps<Token, Value, Result>): Promise<
 			useStudioDraftSession.SaveResult<Result>
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One Save owns the retry token, confirmation and compare-and-swap write through settlement. Recheck draft admission after each await before starting new work.
 		> => {
 			if (savePendingRef.current)
 				return {

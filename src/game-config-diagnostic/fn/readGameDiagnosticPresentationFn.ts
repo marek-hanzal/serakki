@@ -10,13 +10,10 @@ const diagnosticTitles = {
 	"start:invalid": "Invalid game start",
 	"resource:unused": "Unused resource",
 	"config:missing-reference": "Missing configuration reference",
-	"influence:incompatible": "Incompatible Influence",
 	"source:schema-invalid": "Invalid source value",
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
-	"production:duplicate-uid": "Duplicate Production UID",
-	"production:multiple-selections": "Multiple Default Productions",
 	"item:missing-default-production": "Missing Default Production",
 	"config:key-uid-mismatch": "Item key and UID differ",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
@@ -38,18 +35,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 		)
 		.with(
 			{
-				code: "production:duplicate-uid",
-			},
-			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUid}`,
-		)
-		.with(
-			{
-				code: "production:multiple-selections",
-			},
-			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUids.join(" / ")}`,
-		)
-		.with(
-			{
 				code: "resource:duplicate",
 			},
 			{
@@ -64,9 +49,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			(diagnostic) => diagnostic.resourceUid,
 		)
 		.with(
-			{
-				code: "influence:incompatible",
-			},
 			{
 				code: "config:missing-reference",
 			},

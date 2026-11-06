@@ -1,5 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -15,7 +15,7 @@ it("commits a production template reset without resurrecting captured reserved m
 		...config.spaces,
 		{
 			conditions: [],
-			lines: [],
+
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			mask: [],
@@ -25,24 +25,26 @@ it("commits a production template reset without resurrecting captured reserved m
 			board: [],
 		},
 	];
-	config.items.forge!.lines[0]!.outcome = [
-		{
-			weight: 1,
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space-reset",
-							spaceUid: "empty",
-							...constantOutcomeConditions,
-						},
-					],
-				},
-			],
-		},
-	];
+	config.items.forge!.production!.lines[0]!.outcome = {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "space-reset",
+								spaceUid: "empty",
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* prepareJobLineFx();

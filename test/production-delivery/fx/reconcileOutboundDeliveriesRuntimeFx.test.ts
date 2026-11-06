@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -21,7 +21,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshop,
 			production: {
 				...workshop.production,
@@ -30,25 +30,18 @@ const config = GameConfigSchema.parse({
 					"c",
 				].map((uid) => ({
 					...workshop.production!.lines[0],
+					...workshop.production!.lines[0]!,
+					input: workshop.production!.lines[0]!.input.map((input) =>
+						input.type === "materials"
+							? {
+									...input,
+									quantity: 1,
+								}
+							: input,
+					),
 					uid,
-					lineUid: uid,
 				})),
 			},
-			lines: [
-				"b:c",
-				"c",
-			].map((id) => ({
-				...workshop.lines[0],
-				uid: id,
-				input: workshop.lines[0].input.map((input) =>
-					input.type === "materials"
-						? {
-								...input,
-								quantity: 1,
-							}
-						: input,
-				),
-			})),
 		},
 	},
 });

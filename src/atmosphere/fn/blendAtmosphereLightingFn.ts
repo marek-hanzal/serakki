@@ -82,6 +82,26 @@ export const blendAtmosphereLightingFn = (
 	const scalarFn = (field: "bloom" | "maxBrightness" | "saturation" | "shadowCapacity") =>
 		samples.reduce((sum, sample) => sum + sample.lighting[field] * sample.weight, 0);
 	const directions = new Map<number, number>();
+	const density = samples.reduce(
+		(sum, { lighting, weight }) => sum + (lighting.fog?.density ?? 0) * weight,
+		0,
+	);
+	// An absent endpoint fades extinction, never pulls the visible mist toward black or zero height.
+	const fogChannelFn = (shift: number) =>
+		density <= 0
+			? 0
+			: Math.round(
+					(samples.reduce(
+						(sum, { lighting, weight }) =>
+							sum +
+							(((lighting.fog?.ambientColor ?? 0) >> shift) & 255) ** 2.2 *
+								(lighting.fog?.density ?? 0) *
+								weight,
+						0,
+					) /
+						density) **
+						(1 / 2.2),
+				);
 	const occlusionChannelFn = (shift: number) =>
 		Math.round(
 			samples.reduce(
@@ -99,6 +119,23 @@ export const blendAtmosphereLightingFn = (
 				(directions.get(body.angle % 360) ?? 0) + body.strength * weight,
 			);
 	return {
+		fog:
+			density <= 0
+				? undefined
+				: {
+						density,
+						ambientColor:
+							(fogChannelFn(16) << 16) | (fogChannelFn(8) << 8) | fogChannelFn(0),
+						height:
+							samples.reduce(
+								(sum, { lighting, weight }) =>
+									sum +
+									(lighting.fog?.height ?? 0) *
+										(lighting.fog?.density ?? 0) *
+										weight,
+								0,
+							) / density,
+					},
 		boardOcclusionColor:
 			(occlusionChannelFn(16) << 16) | (occlusionChannelFn(8) << 8) | occlusionChannelFn(0),
 		board: blendLightFn(samples, "board"),

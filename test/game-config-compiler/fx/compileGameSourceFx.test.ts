@@ -43,7 +43,7 @@ describe("compileGameSourceFx", () => {
 				spaces: [
 					{
 						conditions: [],
-						lines: [],
+
 						atmosphereUid: "atmosphere:missing",
 						mask: [],
 						uid: "template",
@@ -126,7 +126,7 @@ describe("compileGameSourceFx", () => {
 					{
 						uid: "template",
 						conditions: [],
-						lines: [],
+
 						title: "Space",
 						atmosphereUid: "atmosphere:default",
 						mask: [],

@@ -1,28 +1,21 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
 
 export namespace createInteractionTestConfig {
 	export interface Binding {
 		readonly rule: InteractionSchema.Type;
-		readonly lines: readonly LineSchema.Type[];
 	}
 }
 
 const simpleItem = ({
 	id,
 	interactions,
-	lines = [],
 }: {
 	id: string;
-	lines?: readonly LineSchema.Type[];
 	interactions?: readonly [
 		InteractionSchema.Type,
 		...InteractionSchema.Type[],
@@ -30,8 +23,7 @@ const simpleItem = ({
 }) => ({
 	ui: "simple-production",
 	trigger: "open",
-	...constantConditions,
-	lines,
+	...timeConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -49,9 +41,7 @@ export const createInteractionTestConfig = ({
 		height: 2,
 	},
 	rule,
-	lines = [],
 }: {
-	lines?: readonly LineSchema.Type[];
 	board?: {
 		width: number;
 		height: number;
@@ -91,7 +81,7 @@ export const createInteractionTestConfig = ({
 		meta: {
 			id: "game:interactions-test",
 			title: "Apply/Receive test",
-			board,
+			defaultSpaceSize: board,
 		},
 		start: {
 			time: 720,
@@ -103,7 +93,6 @@ export const createInteractionTestConfig = ({
 		items: {
 			source: simpleItem({
 				id: "source",
-				lines,
 
 				interactions: isMatching(
 					{
@@ -197,74 +186,77 @@ export const guaranteedInteractionOutput = ({
 	itemUid?: string;
 	placement?: "drop" | "random";
 	quantity?: number;
-} = {}): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid,
-						placement,
-						quantity: {
-							min: quantity,
-							max: quantity,
+} = {}): WeightedOutcomesSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid,
+							placement,
+							quantity: {
+								min: quantity,
+								max: quantity,
+							},
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
-export const weightedInteractionOutput = (): OutcomeTableSchema.Type => [
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "output:a",
-						placement: "drop",
-						quantity: {
-							min: 2,
-							max: 2,
+export const weightedInteractionOutput = (): WeightedOutcomesSchema.Type => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "output:a",
+							placement: "drop",
+							quantity: {
+								min: 2,
+								max: 2,
+							},
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-	{
-		weight: 1,
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed",
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "output:b",
-						placement: "drop",
-						quantity: {
-							min: 2,
-							max: 2,
+					],
+				},
+			],
+		},
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "output:b",
+							placement: "drop",
+							quantity: {
+								min: 2,
+								max: 2,
+							},
 						},
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});

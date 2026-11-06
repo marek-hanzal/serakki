@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** The explicit initial list preserves when global gameplay starts, independently of visibility. */
+/** Startup sets the clock, opens one Space and initializes the listed global Spaces. */
 export const StartSchema = z
 	.object({
 		time: GameTimeSchema,
@@ -20,7 +20,8 @@ export const StartSchema = z
 	.strict()
 	.meta({
 		id: "StartSchema",
-		description: "Initial game time, global Space instances and current Space.",
+		description:
+			"Initial game time, the home Space shown first and the list of global Spaces to initialize. The board field on each Space definition supplies its starting Items.",
 	});
 export type StartSchema = typeof StartSchema;
 export namespace StartSchema {

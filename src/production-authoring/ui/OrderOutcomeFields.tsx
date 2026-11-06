@@ -24,10 +24,7 @@ export const OrderOutcomeFields = ({
 	const issues = useFormValidationIssues(value);
 	const selfProductions = (selfSubjects[0]?.production?.lines ?? []).filter((production) =>
 		selfSubjects.every((subject) =>
-			subject.production?.lines.some(
-				({ uid, lineUid }) =>
-					uid === production.uid && subject.lines?.some((line) => line.uid === lineUid),
-			),
+			subject.production?.lines.some(({ uid }) => uid === production.uid),
 		),
 	);
 	const targetItem = match(value.target)
@@ -41,15 +38,11 @@ export const OrderOutcomeFields = ({
 			{
 				type: "query",
 			},
-			({ query }) => items.find(({ uid }) => uid === query.selector.itemUid),
+			({ itemUid }) => items.find(({ uid }) => uid === itemUid),
 		)
 		.exhaustive();
 	const productions =
-		value.target.type === "self"
-			? selfProductions
-			: (targetItem?.production?.lines ?? []).filter(({ lineUid }) =>
-					targetItem?.lines?.some(({ uid }) => uid === lineUid),
-				);
+		value.target.type === "self" ? selfProductions : (targetItem?.production?.lines ?? []);
 	return (
 		<div
 			className="grid min-w-0 gap-4"
@@ -90,13 +83,8 @@ export const OrderOutcomeFields = ({
 									}
 								: {
 										type: "query",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "",
-											},
-											distance: "any",
-										},
+										itemUid: "",
+										distance: "any",
 									},
 					})
 				}
@@ -123,22 +111,12 @@ export const OrderOutcomeFields = ({
 							<StudioItemReferenceControl
 								label="Item"
 								clearLabel="Clear"
-								value={target.query.selector.itemUid}
-								error={readStudioFormValidationErrorFn(
-									issues,
-									"target",
-									"query",
-									"selector",
-									"itemUid",
-								)}
-								emptyDescription="Bind a Line in the Item’s Behavior → Production section, then return here to choose that Item."
+								value={target.itemUid}
+								error={readStudioFormValidationErrorFn(issues, "target", "itemUid")}
+								emptyDescription="Create a recipe in the Item’s Behavior → Production section, then return here to choose that Item."
 								includeItemFn={(item) => {
 									const current = item.uid === selfItem?.uid ? selfItem : item;
-									return (
-										current.production?.lines.some(({ lineUid }) =>
-											current.lines?.some(({ uid }) => uid === lineUid),
-										) ?? false
-									);
+									return (current.production?.lines.length ?? 0) > 0;
 								}}
 								onChangeFn={(itemUid) =>
 									onChangeFn({
@@ -146,34 +124,24 @@ export const OrderOutcomeFields = ({
 										productionUid: "",
 										target: {
 											...target,
-											query: {
-												...target.query,
-												selector: {
-													type: "item",
-													itemUid,
-												},
-											},
+											itemUid,
 										},
 									})
 								}
 							/>
 							<QueryDistanceControl
-								value={target.query}
+								value={target.distance}
 								error={readStudioFormValidationErrorFn(
 									issues,
 									"target",
-									"query",
 									"distance",
 								)}
-								onChangeFn={({ distance }) =>
+								onChangeFn={(distance) =>
 									onChangeFn({
 										...value,
 										target: {
 											...target,
-											query: {
-												...target.query,
-												distance,
-											},
+											distance,
 										},
 									})
 								}
@@ -183,30 +151,26 @@ export const OrderOutcomeFields = ({
 				)
 				.exhaustive()}
 			<StudioSearchCombobox
-				label="Production"
+				label="Production Line"
 				clearLabel="Clear"
 				value={value.productionUid}
 				error={readStudioFormValidationErrorFn(issues, "productionUid")}
-				description="Choose one exact Production use. Several uses of the same Line keep separate durations and identities. Renaming the Line keeps this reference."
-				options={productions.map((production) => {
-					const line = targetItem?.lines?.find(({ uid }) => uid === production.lineUid);
-					return {
-						id: production.uid,
-						label: `${line?.title || production.lineUid} · ${formatDurationFn(production.runtimeMs)}`,
-						meta: `${production.uid} · ${production.ui}${production.default ? " · Default" : ""}`,
-						terms: [
-							production.uid,
-							production.lineUid,
-							line?.title ?? "",
-						],
-					};
-				})}
+				description="Choose one timed Line from the target's Production. Renaming the Line keeps this reference."
+				options={productions.map((production) => ({
+					id: production.uid,
+					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs.base)}`,
+					meta: `${production.uid} · ${production.ui}${targetItem?.production?.defaultLineUid === production.uid ? " · Default" : ""}`,
+					terms: [
+						production.uid,
+						production.title,
+					],
+				}))}
 				displaySelectedLabel
 				required
-				placeholder="Choose a Production…"
-				emptyLabel="No bound Productions on this target."
+				placeholder="Choose a Production Line…"
+				emptyLabel="No Production Lines on this target."
 				emptyIcon={ListOrdered}
-				emptyDescription="Choose an Item with a bound Production, or add one in that Item’s Behavior → Production section."
+				emptyDescription="Choose an Item with Production Lines, or add a Line under Behavior → Production."
 				renderPreviewFn={() => <ListOrdered className="size-4 shrink-0 text-accent" />}
 				onChangeFn={(productionUid) =>
 					onChangeFn({

@@ -26,25 +26,30 @@ const config = GameConfigSchema.parse({
 	items: {
 		workshop: {
 			...workshop,
-			lines: workshop.lines.map((line) => ({
-				...line,
-				input: [
-					"A",
-					"B",
-					"C",
-				].map((group) => ({
-					type: "materials",
-					mode: "consume",
-					quantity: 1,
-					query: {
-						distance: "any",
-						selector: {
-							type: "group",
-							group,
+			production: {
+				...workshop.production!,
+				lines: workshop.production!.lines.map((production) => ({
+					...production,
+					...production,
+					input: [
+						"A",
+						"B",
+						"C",
+					].map((group) => ({
+						type: "materials",
+						mode: "consume",
+						quantity: 1,
+						query: {
+							distance: "any",
+							selector: {
+								type: "group",
+								group,
+							},
 						},
-					},
+					})),
+					uid: production.uid,
 				})),
-			})),
+			},
 		},
 		a: {
 			...water,
@@ -74,7 +79,7 @@ const config = GameConfigSchema.parse({
 });
 const owner = config.items.workshop;
 if (owner === undefined) throw new Error("Missing material owner.");
-const inputs = owner.lines[0]?.input;
+const inputs = owner.production!.lines[0]?.input;
 if (inputs === undefined) throw new Error("Missing material inputs.");
 const anyInputs = inputs.map((input, index) =>
 	input.type === "materials"

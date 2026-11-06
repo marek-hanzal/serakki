@@ -43,6 +43,7 @@ export const readStoragePackSourceFx = ({
 		const base = yield* Effect.try(() => {
 			const location = new URL(url);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: The trusted CDN location must use an allowed scheme and carry no credentials, query or fragment before catalog reads.
 				![
 					"https:",
 					"http:",

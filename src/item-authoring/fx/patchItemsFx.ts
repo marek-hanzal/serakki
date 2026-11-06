@@ -1,3 +1,4 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -76,7 +77,11 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 					.slice(0, 3)
 					.map(
 						({ path, message }) =>
-							`${path.reduce<string>((text, segment) => (typeof segment === "number" ? `${text}[${segment}]` : `${text}${text === "" ? "" : "."}${String(segment)}`), "")}: ${message}`,
+							`${formatDiagnosticPathFn([
+								"items",
+								itemUid,
+								...path,
+							])}: ${message}`,
 					)
 					.join("; ")}`,
 			);

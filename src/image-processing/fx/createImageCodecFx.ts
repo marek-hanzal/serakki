@@ -34,6 +34,9 @@ function imageDataFn(
 	};
 }
 
+const isPixelDimensionFn = (dimension: number | undefined): dimension is number =>
+	dimension !== undefined && Number.isSafeInteger(dimension) && dimension > 0;
+
 const resizedDimensionsFn = (image: ImageData, request: ImageProcessingRequest) => {
 	const width =
 		request.width ??
@@ -178,12 +181,8 @@ export const createImageCodecFx = Effect.fn("createImageCodecFx")(function* (
 					const width = request.inputWidth;
 					const height = request.inputHeight;
 					if (
-						width === undefined ||
-						height === undefined ||
-						!Number.isSafeInteger(width) ||
-						!Number.isSafeInteger(height) ||
-						width < 1 ||
-						height < 1 ||
+						!isPixelDimensionFn(width) ||
+						!isPixelDimensionFn(height) ||
 						buffer.byteLength !== width * height * 4
 					)
 						throw new Error("Raw image dimensions do not match its RGBA bytes.");
@@ -193,12 +192,10 @@ export const createImageCodecFx = Effect.fn("createImageCodecFx")(function* (
 			.exhaustive();
 		if (image === null) return yield* Effect.fail(new Error("Image could not be decoded."));
 		if (request.width !== undefined || request.height !== undefined) {
-			if (
-				(request.width !== undefined &&
-					(!Number.isSafeInteger(request.width) || request.width < 1)) ||
-				(request.height !== undefined &&
-					(!Number.isSafeInteger(request.height) || request.height < 1))
-			)
+			const invalidWidth = request.width !== undefined && !isPixelDimensionFn(request.width);
+			const invalidHeight =
+				request.height !== undefined && !isPixelDimensionFn(request.height);
+			if (invalidWidth || invalidHeight)
 				return yield* Effect.fail(new Error("Image target dimensions are invalid."));
 			const dimensions = resizedDimensionsFn(image, request);
 			if (dimensions.width !== image.width || dimensions.height !== image.height) {

@@ -29,12 +29,7 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 			uid,
 			type,
 		});
-		if (bytes === input)
-			return {
-				path: source,
-				size: input.byteLength,
-			};
-		// Join the short filesystem write before its staging owner removes the directory.
+		// Stage the validated bytes even for Artwork AVIF. A CLI source can change after decoding.
 		yield* Effect.tryPromise(() => writeFile(target, bytes)).pipe(Effect.uninterruptible);
 		return {
 			path: target,

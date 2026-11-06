@@ -1,4 +1,5 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
@@ -9,13 +10,7 @@ const editProjectInputSchemaId = "urn:serakki:schema:mcp:edit-project-input";
 
 export const EditProjectInputSchema = z
 	.object({
-		revision: z
-			.number()
-			.int()
-			.nonnegative()
-			.describe(
-				"The project revision copied from project_json. A stale revision rejects the edit.",
-			),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
 		patch: z
 			.object({
 				meta: MetaSchema.omit({
@@ -26,7 +21,7 @@ export const EditProjectInputSchema = z
 						"Complete replacement metadata. The stable game ID cannot be changed.",
 					),
 				resources: RolesSchema.optional().describe(
-					"Complete replacement of every named non-item resource role.",
+					"Complete replacement of the Resource roles for Hero, project icon and About avatars. These fields assign UIDs from the project’s media inventory.",
 				),
 				cursors: GameConfigSchema.shape.cursors
 					.optional()
@@ -51,7 +46,7 @@ export const EditProjectInputSchema = z
 						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic, specular, emissive and glow map references an Artwork UID. Surface emission, independent Glow and bloom are visual Material properties independent of Item Lighting.",
 					),
 				start: StartSchema.optional().describe(
-					"Complete replacement of the initial board state.",
+					"Complete replacement of the initial game time, Home Space and list of global Spaces to initialize. Each Space definition supplies its own starting Board contents.",
 				),
 			})
 			.strict()
@@ -72,7 +67,7 @@ export const EditProjectInputSchema = z
 		$id: editProjectInputSchemaId,
 		title: "Edit project tool input",
 		description:
-			"A revision-guarded replacement patch for the editable non-item project configuration.",
+			"A token-guarded replacement patch for the editable non-item project configuration.",
 	});
 
 export type EditProjectInputSchema = typeof EditProjectInputSchema;

@@ -1,14 +1,16 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
-import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
+import { readAudioCollectionResultFn } from "~/authoring-mcp/fn/readAudioCollectionResultFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
@@ -19,26 +21,70 @@ import { editProjectLayoutFx } from "~/authoring-mcp/fx/editProjectLayoutFx";
 import { editProjectFx } from "~/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
-import { readProjectValidationTextFx } from "~/authoring-mcp/fx/readProjectValidationTextFx";
+import { readProjectValidationFx } from "~/authoring-mcp/fx/readProjectValidationFx";
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
 import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
 import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
+import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
+import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
 	id: "McpProjectRevisionSchema",
 	description: "The exact project revision returned by the preceding read tool.",
 });
 
-const ProjectConfigInputSchema = z.object({}).strict().meta({
-	$id: "urn:serakki:schema:mcp:project-json-input",
-	title: "Project configuration tool input",
-	description: "The project configuration read tool accepts no arguments.",
+const ProjectConfigInputSchema = z
+	.object({
+		section: EditProjectInputSchema.shape.patch
+			.keyof()
+			.optional()
+			.describe(
+				"Read one editable section. Omit to read the complete non-item configuration.",
+			),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:project-json-input",
+		title: "Project configuration tool input",
+		description: "Read all non-item configuration or one editable section.",
+	});
+
+const MaterialReadInputSchema = z
+	.strictObject({
+		materialUid: IdSchema.describe("The exact Material UID."),
+	})
+	.meta({
+		id: "urn:serakki:schema:mcp:material-read-input",
+		title: "Read one Material",
+		description: "Read one existing Material by its exact UID.",
+	});
+
+const readMaterialFx = Effect.fn("readMcpMaterialFx")(function* (
+	project: ProjectPayloadSchema.Type,
+	materialUid: string,
+) {
+	const material = project.config.materials.find(({ uid }) => uid === materialUid);
+	if (material === undefined)
+		return yield* Effect.fail(
+			new Error(`Material ${readSingleLineValueFn(materialUid)} does not exist.`),
+		);
+	return material;
 });
 
 const ValidateProjectInputSchema = z
 	.object({
+		format: z
+			.enum([
+				"text",
+				"json",
+			])
+			.default("text")
+			.describe(
+				"Readable text or a JSON report with canonical diagnostics and exact path segments.",
+			),
 		includeWarnings: z
 			.boolean()
 			.default(false)
@@ -58,13 +104,13 @@ const RenameItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The current exact item UID."),
 		title: TitleSchema,
-		revision: McpProjectRevisionSchema.optional(),
+		token: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:rename-item-input",
 		title: "Rename item tool input",
-		description: "An item title change with immutable UID and revision guard.",
+		description: "An item title change with immutable UID and token guard.",
 	});
 
 const ItemDeleteImpactInputSchema = z
@@ -95,10 +141,10 @@ const ItemDiagnosticsInputSchema = z
 		$id: "urn:serakki:schema:mcp:item-diagnostics-input",
 		title: "Item Diagnostics input",
 		description:
-			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot. Text only, with one-based pagination.",
+			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot, with one-based pagination.",
 	});
 
-const readItemDiagnosticsTextFx = Effect.fn("readItemDiagnosticsTextFx")(function* (
+const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(function* (
 	project: ProjectPayloadSchema.Type,
 	input: z.output<typeof ItemDiagnosticsInputSchema>,
 ) {
@@ -115,25 +161,55 @@ const readItemDiagnosticsTextFx = Effect.fn("readItemDiagnosticsTextFx")(functio
 		itemUid: input.itemUid,
 	});
 	if (report === undefined)
-		return yield* Effect.fail(new Error(`Item ${input.itemUid} does not exist.`));
+		return yield* Effect.fail(
+			new Error(`Item ${readSingleLineValueFn(input.itemUid)} does not exist.`),
+		);
 	if (input.snapshotId !== undefined && input.snapshotId !== report.snapshotId)
 		return yield* Effect.fail(
 			new Error("Diagnostics configuration snapshot changed. Reread page 1."),
 		);
-	const text = formatItemDiagnosticsTextFn(report, input);
+	const continuation =
+		input.page * input.limit < report.findings.length
+			? {
+					name: "item_diagnostics",
+					arguments: {
+						itemUid: report.itemUid,
+						revision: report.revision,
+						snapshotId: report.snapshotId,
+						page: input.page + 1,
+						limit: input.limit,
+					},
+				}
+			: undefined;
+	const reportText = formatItemDiagnosticsTextFn(report, input, "segments");
+	const text =
+		continuation === undefined
+			? reportText
+			: `${reportText}\nContinue: ${continuation.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(continuation.arguments))})\n`;
 	if (new TextEncoder().encode(text).byteLength > 32 * 1024)
 		return yield* Effect.fail(
 			new Error(
 				"Diagnostics page exceeds 32 KiB. Retry with a smaller limit, or export the full text from Studio Diagnostics if one finding is too large.",
 			),
 		);
-	return text;
+	if (continuation === undefined) return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+		structuredContent: {
+			continue: continuation,
+		},
+	};
 });
 
 const DeleteItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID inspected by item_delete_impact."),
-		revision: McpProjectRevisionSchema,
+		token: IdSchema,
 		force: z
 			.boolean()
 			.default(false)
@@ -143,25 +219,25 @@ const DeleteItemInputSchema = z
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-item-input",
 		title: "Delete item tool input",
-		description: "A revision-guarded safe or forced item deletion request.",
+		description: "A token-guarded safe or forced item deletion request.",
 	});
 
 const EditProjectLayoutInputSchema = z
 	.object({
-		revision: McpProjectRevisionSchema,
-		board: SizeSchema.describe("The complete replacement board size."),
+		token: IdSchema,
+		defaultSpaceSize: SizeSchema.describe("Default dimensions for newly created Spaces."),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:edit-project-layout-input",
 		minProperties: 2,
 		title: "Edit project layout tool input",
-		description: "A revision-pinned patch of the board size.",
+		description: "A token-pinned patch of the new-Space dimension preset.",
 	});
 
 const SetStartSpaceInputSchema = z
 	.object({
-		revision: McpProjectRevisionSchema,
+		token: IdSchema,
 		spaceUid: IdSchema,
 	})
 	.strict()
@@ -169,21 +245,26 @@ const SetStartSpaceInputSchema = z
 		$id: "urn:serakki:schema:mcp:set-start-space-input",
 		title: "Initialize Space at startup",
 		description:
-			"Initialize the named global Space at game startup at an exact project revision.",
+			"Initialize the named global Space at game startup with the current project token.",
 	});
 const RemoveStartSpaceInputSchema = z
 	.object({
-		revision: McpProjectRevisionSchema,
+		token: IdSchema,
 		spaceUid: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:remove-start-space-input",
 		title: "Remove Space startup initialization",
-		description: "Remove one initial space assignment at an exact project revision.",
+		description: "Remove one initial space assignment with the current project token.",
 	});
 
-const readProjectConfigTextFn = (project: ProjectPayloadSchema.Type) => {
+const readProjectConfigTextFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
+	section: z.output<typeof ProjectConfigInputSchema>["section"],
+) => {
 	const {
 		itemById: _items,
 		$schema: _schema,
@@ -192,46 +273,70 @@ const readProjectConfigTextFn = (project: ProjectPayloadSchema.Type) => {
 	} = project.config;
 	return JSON.stringify({
 		projectId: project.projectId,
-		revision: project.revision,
+		token: project.token,
 		version: formatVersionFn(project.version),
-		config,
+		config:
+			section === undefined
+				? config
+				: {
+						[section]: config[section],
+					},
 	});
 };
 
 const formatListFn = (values: ReadonlyArray<string>) =>
 	values.length === 0 ? "none" : values.join(", ");
 
-const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(function* (
-	project: ProjectPayloadSchema.Type,
+const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(function* (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	itemUid: string,
 ) {
 	const { blockers, impact, item } = yield* readItemDeleteImpactFx(project, itemUid);
 	const lines = [
 		"Item delete impact",
-		`UID: ${item.uid}`,
-		`Revision: ${project.revision}`,
+		`UID: ${readSingleLineValueFn(item.uid)}`,
+		`Token: ${project.token}`,
 		`References: ${blockers.length}`,
 		`Safe delete: ${blockers.length === 0 ? "yes" : "no"}`,
 	];
 	if (blockers.length > 0) {
 		lines.push("Reference paths:");
-		for (const blocker of blockers)
-			lines.push(`- ${blocker.path.join(".")}: ${blocker.message}`);
+		for (const blocker of blockers) {
+			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
+			const path = formatDiagnosticPathFn(blocker.path);
+			lines.push(`- [${label}] ${path}: ${readSingleLineValueFn(blocker.message)}`);
+		}
 	}
 	if (impact === null) {
-		lines.push("Force delete unavailable: remove this Item from its RuleSets first.");
-		return lines.join("\n");
+		const protectedCount = blockers.filter(({ forceDeletable }) => !forceDeletable).length;
+		const references = protectedCount === 1 ? "reference" : "references";
+		lines.push(
+			`Force delete unavailable. Resolve the ${protectedCount} ${references} marked [blocks force delete], then preview again.`,
+		);
+	} else {
+		lines.push(
+			"Force cleanup:",
+			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${readSingleLineValueFn(ownerItemUid)}/${readSingleLineValueFn(lineUid)}`))}`,
+			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}`))}`,
+			...impact.removedSpaceEntries.map(
+				(space) =>
+					`- Space ${readSingleLineValueFn(space.title)} (${readSingleLineValueFn(space.spaceUid)}): ${space.count} placements removed`,
+			),
+		);
 	}
-	lines.push(
-		"Force cleanup:",
-		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
-		`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
-		...impact.removedSpaceEntries.map(
-			(space) =>
-				`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,
-		),
-	);
-	return lines.join("\n");
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text: lines.join("\n"),
+			},
+		],
+		structuredContent: {
+			references: blockers,
+		},
+	};
 });
 
 /** Registers the project lifecycle and destructive gameplay-design tools as one coherent surface. */
@@ -239,35 +344,24 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readProjectFx,
-	repository,
+	writeProjectFx,
 	runToolFn,
 	server,
-}: {
-	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly readProjectFx: () => Effect.Effect<
-		ProjectPayloadSchema.Type,
-		unknown,
-		ProjectRepository
-	>;
-	readonly repository: ProjectRepository.Service;
-	readonly runToolFn: (
-		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
-	) => Promise<CallToolResult>;
-	readonly server: McpServer;
-}) {
+}: StudioMcpConfigTools) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
+	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
 	server.registerTool(
 		"item_diagnostics",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read actionable, non-blocking Item authoring advisories as text only, with exact sources, remedies and accepted revision. No Runtime or full Item dump. Paginated; optional revision guard. Coverage is limited and an empty report is not a gameplay safety proof.",
+				"Read non-blocking Item authoring advisories as text, with exact sources, remedies and accepted revision. If another page exists, use Continue or structuredContent.continue to read it from the same snapshot. No Runtime or full Item dump. An empty report is not a gameplay safety proof.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDiagnosticsInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemDiagnosticsTextFx(project, input)),
+					Effect.flatMap((project) => readItemDiagnosticsResultFx(project, input)),
 				),
 			),
 	);
@@ -276,13 +370,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx.",
+				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx. Pass structuredContent.previous or structuredContent.continue directly to callTool.",
 			inputSchema: yield* createCatalogInputSchemaFx(AudioCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.map((project) => readAudioCollectionTextFn(project, input)),
+					Effect.map((project) => readAudioCollectionResultFn(project, input)),
 				),
 			),
 	);
@@ -291,31 +385,108 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-item project config and revision as JSON, excluding translation dictionaries. Use export_translations for translated content, item_read (format json) or space_read (format json) for focused documents.",
+				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, material_read for one Material, or item_read and space_read (format json) for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
-		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
+		async ({ section }) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.map((project) => readProjectConfigTextFn(project, section)),
+				),
+			),
 	);
 	server.registerTool(
 		"edit_project",
 		{
 			annotations: StudioToolAnnotations.replace,
-			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
+			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read the section with project_json and preserve unchanged values within it. Required token; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				parseToolInputJsonFx(input, EditProjectInputSchema).pipe(
 					Effect.flatMap((decodedInput) =>
-						readProjectFx().pipe(
-							Effect.flatMap((project) =>
-								editProjectFx({
-									input: decodedInput,
+						writeProjectFx(decodedInput.token, (project, repository) =>
+							editProjectFx({
+								input: decodedInput,
+								notifyProjectChangedFn,
+								project,
+								repository,
+							}),
+						),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"material_read",
+		{
+			annotations: StudioToolAnnotations.readOnly,
+			description:
+				"Read one authored Material by exact UID. The {token,material} result can be edited and passed to edit_material. Generated bake data is omitted.",
+			inputSchema: yield* createCatalogInputSchemaFx(MaterialReadInputSchema),
+		},
+		async ({ materialUid }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					const { baked: _baked, ...material } = yield* readMaterialFx(
+						project,
+						materialUid,
+					);
+					const result = {
+						token: project.token,
+						material,
+					};
+					return {
+						content: [
+							{
+								type: "text",
+								text: JSON.stringify(result),
+							},
+						],
+						structuredContent: result,
+					};
+				}),
+			),
+	);
+	server.registerTool(
+		"edit_material",
+		{
+			annotations: StudioToolAnnotations.guardedReplace,
+			description: `Replace one existing Material using {token,material} from material_read. Omitted optional channels are disabled. Input schema: ${JSON.stringify(editMaterialInputSchemaId)}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
+		},
+		async ({ input }) =>
+			runToolFn(
+				parseToolInputJsonFx(input, EditMaterialInputSchema).pipe(
+					Effect.flatMap(({ token, material }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								const previous = yield* readMaterialFx(project, material.uid);
+								yield* commitProjectConfigFx({
+									config: {
+										...serializeGameConfigFn(project.config),
+										materials: project.config.materials.map((entry) =>
+											entry === previous ? material : entry,
+										),
+									},
 									notifyProjectChangedFn,
 									project,
 									repository,
-								}),
-							),
+								});
+								return {
+									content: [
+										{
+											type: "text",
+											text: `Edited Material ${readSingleLineValueFn(material.uid)}.`,
+										},
+									],
+									structuredContent: {
+										materialUid: material.uid,
+									},
+								};
+							}),
 						),
 					),
 				),
@@ -326,21 +497,18 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Change new-Space default dimensions at revision from project_json; existing Spaces retain their dimensions.",
+				"Change new-Space default dimensions with the token from project_json; existing Spaces retain their dimensions.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditProjectLayoutInputSchema),
 		},
-		async ({ board, revision }) =>
+		async ({ defaultSpaceSize, token }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						editProjectLayoutFx({
-							board,
-							notifyProjectChangedFn,
-							project,
-							repository,
-							revision,
-						}),
-					),
+				writeProjectFx(token, (project, repository) =>
+					editProjectLayoutFx({
+						defaultSpaceSize,
+						notifyProjectChangedFn,
+						project,
+						repository,
+					}),
 				),
 			),
 	);
@@ -349,24 +517,21 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Assign an existing Space to an initial Space at revision from space_collection or project_json.",
+				"Assign an existing Space to an initial Space with the token from space_collection or project_json.",
 			inputSchema: yield* createCatalogInputSchemaFx(SetStartSpaceInputSchema),
 		},
-		async ({ spaceUid, revision }) =>
+		async ({ spaceUid, token }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						updateStartSpaceFx({
-							change: {
-								type: "set",
-							},
-							spaceUid,
-							notifyProjectChangedFn,
-							project,
-							repository,
-							revision,
-						}),
-					),
+				writeProjectFx(token, (project, repository) =>
+					updateStartSpaceFx({
+						change: {
+							type: "set",
+						},
+						spaceUid,
+						notifyProjectChangedFn,
+						project,
+						repository,
+					}),
 				),
 			),
 	);
@@ -378,21 +543,18 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 				"Remove a named Space from eager startup initialization. It initializes on its first valid use; the starting Space cannot be removed.",
 			inputSchema: yield* createCatalogInputSchemaFx(RemoveStartSpaceInputSchema),
 		},
-		async ({ spaceUid, revision }) =>
+		async ({ spaceUid, token }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						updateStartSpaceFx({
-							change: {
-								type: "remove",
-							},
-							spaceUid,
-							notifyProjectChangedFn,
-							project,
-							repository,
-							revision,
-						}),
-					),
+				writeProjectFx(token, (project, repository) =>
+					updateStartSpaceFx({
+						change: {
+							type: "remove",
+						},
+						spaceUid,
+						notifyProjectChangedFn,
+						project,
+						repository,
+					}),
 				),
 			),
 	);
@@ -401,15 +563,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Defaults to includeWarnings:false: returns project/revision, error and warning counts, and all error details. Warnings are non-blocking advisories, not failed validation or a request to fix unrelated content. Set includeWarnings:true for a targeted warning review; lists every warning and can be large. Does not re-decode AVIF bytes.",
+				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and all error details. Text is the default; Both formats show exact path segment arrays; format:json returns the canonical diagnostics. Set includeWarnings:true to list all non-blocking advisories; output can be large. Does not re-decode AVIF bytes.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
-		async ({ includeWarnings }) =>
+		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						readProjectValidationTextFx(project, includeWarnings),
-					),
+					Effect.flatMap((project) => readProjectValidationFx(project, input)),
 				),
 			),
 	);
@@ -418,22 +578,19 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.replace,
 			description:
-				"Rename an Item title, preserving UID. Optional revision rejects a stale preceding read.",
+				"Rename an Item title, preserving UID. Requires the token from the preceding read.",
 			inputSchema: yield* createCatalogInputSchemaFx(RenameItemInputSchema),
 		},
-		async ({ itemUid, title, revision }) =>
+		async ({ itemUid, title, token }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						renameItemFx({
-							itemUid,
-							title,
-							notifyProjectChangedFn,
-							project,
-							repository,
-							revision,
-						}),
-					),
+				writeProjectFx(token, (project, repository) =>
+					renameItemFx({
+						itemUid,
+						title,
+						notifyProjectChangedFn,
+						project,
+						repository,
+					}),
 				),
 			),
 	);
@@ -442,13 +599,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Preview safe-deletion blockers and force cleanup. Read immediately before delete_item and copy its revision.",
+				"Preview safe-deletion blockers and force cleanup. Read exact reference paths and forceDeletable flags in structuredContent.references. Read immediately before delete_item and copy its token.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemDeleteImpactTextFx(project, itemUid)),
+					Effect.flatMap((project) => readItemDeleteImpactResultFx(project, itemUid)),
 				),
 			),
 	);
@@ -457,22 +614,19 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write.",
+				"Delete with the token from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteItemInputSchema),
 		},
-		async ({ force, itemUid, revision }) =>
+		async ({ force, itemUid, token }) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						deleteItemFx({
-							force,
-							itemUid,
-							notifyProjectChangedFn,
-							project,
-							repository,
-							revision,
-						}),
-					),
+				writeProjectFx(token, (project, repository) =>
+					deleteItemFx({
+						force,
+						itemUid,
+						notifyProjectChangedFn,
+						project,
+						repository,
+					}),
 				),
 			),
 	);

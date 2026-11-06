@@ -10,6 +10,7 @@ import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { StudioFormLayout } from "~/studio-control/ui/StudioFormLayout";
+import { StudioFormError } from "~/authoring-session/ui/StudioFormError";
 
 const lightingOptions = [
 	{
@@ -44,8 +45,9 @@ export const MaterialPreview = ({
 			material,
 		],
 	);
-	const resolved = usePreviewMaterial(
+	const { material: resolved, error } = usePreviewMaterial(
 		enabled && definition.success ? definition.data : undefined,
+		true,
 	);
 	const atmosphere = useMemo(
 		() =>
@@ -104,6 +106,8 @@ export const MaterialPreview = ({
 			validLighting,
 		],
 	);
+	const unavailable =
+		error === undefined ? <ImageOff className="size-12" /> : <StudioFormError error={error} />;
 	return (
 		<StudioFormLayout
 			fill
@@ -122,10 +126,10 @@ export const MaterialPreview = ({
 							/>
 						) : (
 							<div
-								className="grid size-full place-items-center text-subtle"
+								className="grid size-full place-items-center p-4 text-subtle"
 								title="Preview unavailable"
 							>
-								<ImageOff className="size-12" />
+								{unavailable}
 							</div>
 						)}
 					</div>

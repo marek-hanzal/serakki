@@ -1,8 +1,10 @@
-import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
+
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -42,16 +44,23 @@ export const dropFn = (quantity = 1) =>
 			max: quantity,
 		},
 		placement: "drop",
-		destination: {
-			type: "space",
+		target: {
+			type: "position",
 			spaceUid: "remote",
-		},
-		position: {
 			x: 1,
 			y: 0,
 		},
-		...constantOutcomeConditions,
 	}) satisfies ItemOutcomeSchema.Type;
+export const untargetedDropFn = (quantity = 1, spaceUid = "remote") => {
+	const { target: _, ...spawn } = dropFn(quantity);
+	return {
+		...spawn,
+		destination: {
+			type: "space",
+			spaceUid,
+		},
+	} satisfies ItemOutcomeSchema.Type;
+};
 export const replaceRule = {
 	rule: {
 		uid: "interaction:e209771915300fefa928c18f",
@@ -62,96 +71,85 @@ export const replaceRule = {
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:e209771915300fefa928c18f:dragged",
+				uid: "interaction-line:e209771915300fefa928c18f:dragged",
+				title: "dragged Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
 		receiver: [
 			{
-				lineUid: "interaction-line:e209771915300fefa928c18f:target",
+				uid: "interaction-line:e209771915300fefa928c18f:target",
+				title: "target Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "result",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
 	},
-	lines: [
-		{
-			uid: "interaction-line:e209771915300fefa928c18f:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-		{
-			uid: "interaction-line:e209771915300fefa928c18f:target",
-			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: "result",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	],
 } satisfies createInteractionTestConfig.Binding;
 export const targetOutcomeBindingFn = (
-	outcome: OutcomeTableSchema.Type,
+	outcome: OutcomeSequenceSchema.Type,
 ): createInteractionTestConfig.Binding => ({
 	...replaceRule,
-	lines: replaceRule.lines.map((line) =>
-		line.uid === replaceRule.rule.receiver?.[0].lineUid
-			? {
-					...line,
-					outcome: OutcomeTableSchema.parse(
-						outcome.map((set) => ({
-							...set,
-							roll: [
-								...(line.outcome?.[0].roll ?? []),
-								...set.roll,
-							],
-						})),
-					),
-				}
-			: line,
-	),
+	rule: {
+		...replaceRule.rule,
+		receiver: replaceRule.rule.receiver.map((candidate) => ({
+			...candidate,
+			outcome: OutcomePlanSchema.parse({
+				type: "roll-set",
+				sets: readOutcomeSetsFn(outcome).map((set) => ({
+					type: "roll",
+					weight: 1,
+					roll: [
+						...(candidate.outcome.sets[0].roll ?? []),
+						...readOutcomeRollsFn(set),
+					],
+				})),
+			}),
+		})),
+	},
 });
 export const draggedOutcomeBindingFn = (
-	outcome: OutcomeTableSchema.Type,
+	outcome: OutcomePlanSchema.Type,
 	target: SelectorSchema.Type,
 ): createInteractionTestConfig.Binding => ({
 	rule: {
@@ -160,22 +158,14 @@ export const draggedOutcomeBindingFn = (
 		selector: target,
 		dragged: [
 			{
-				lineUid: "custom-dragged",
+				uid: "custom-dragged",
+				title: "Dragged results",
+				input: [],
+				outcome,
 				weight: 1,
 			},
 		],
 	},
-	lines: [
-		...replaceRule.lines,
-		LineSchema.parse({
-			uid: "custom-dragged",
-			title: "Dragged results",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome,
-		}),
-	],
 });
 export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 	rule: {
@@ -188,28 +178,19 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 		},
 		receiver: [
 			{
-				lineUid: "second-replace",
+				uid: "second-replace",
+				title: "Second replacement",
+				input: [],
+				outcome: tableFn([
+					{
+						type: "replace",
+						itemUid: "output",
+					},
+				]),
 				weight: 1,
 			},
 		],
 	},
-	lines: [
-		...replaceRule.lines,
-		LineSchema.parse({
-			uid: "second-replace",
-			title: "Second replacement",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: tableFn([
-				{
-					type: "replace",
-					itemUid: "output",
-					...constantOutcomeConditions,
-				},
-			]),
-		}),
-	],
 };
 export const configFn = (
 	binding:
@@ -241,16 +222,6 @@ export const configFn = (
 			bindings[0].rule,
 			...bindings.slice(1).map(({ rule }) => rule),
 		],
-		lines: [
-			...new Map(
-				bindings
-					.flatMap(({ lines }) => lines)
-					.map((line) => [
-						line.uid,
-						line,
-					]),
-			).values(),
-		],
 	});
 };
 export const spawnFx = (
@@ -279,7 +250,7 @@ export const applyFx = (
 				const resolved = yield* resolveOutcomeTableFx({
 					definitions: {
 						uid: "owner",
-						...constantConditions,
+						...timeConditions,
 					},
 					ownerItemId: "owner",
 					origin: locationFn(

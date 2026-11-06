@@ -10,7 +10,6 @@ import {
 	producer,
 	config,
 	owner,
-	retiredExecutionUid,
 	runtime,
 	createInfluencedDetailFixtureFn,
 } from "./readGameDetailViewFx.test/fixture";
@@ -106,7 +105,7 @@ it("keeps the watch on a same-identity transformation and projects its new defin
 	expect(detail.counters).toEqual([]);
 });
 
-it("projects reusable bindings, a hidden Default and detached accepted material from one snapshot", () => {
+it("projects independently owned recipes, a hidden Default and paid material from one snapshot", () => {
 	const detail = Effect.runSync(
 		readGameDetailViewFx({
 			runtime,
@@ -126,17 +125,17 @@ it("projects reusable bindings, a hidden Default and detached accepted material 
 	).toEqual([
 		[
 			"first-use",
-			"material",
+			"first-use",
 			2000,
 		],
 		[
 			"second-use",
-			"material",
+			"second-use",
 			3000,
 		],
 	]);
 	expect(detail.lines[0]?.executionUid).not.toBe(detail.lines[1]?.executionUid);
-	expect(detail.lines[0]?.inputs[1]).toEqual({
+	expect(detail.lines[1]?.inputs[1]).toEqual({
 		type: "counter",
 		inputIndex: 1,
 		available: 3.25,
@@ -145,7 +144,7 @@ it("projects reusable bindings, a hidden Default and detached accepted material 
 	});
 	expect(detail.defaultLine).toMatchObject({
 		productionUid: "hidden-default",
-		lineUid: "material",
+		lineUid: "hidden-default",
 		enabled: false,
 		queueReady: false,
 		playReady: false,
@@ -156,30 +155,25 @@ it("projects reusable bindings, a hidden Default and detached accepted material 
 			canRemoveLast: false,
 		},
 	});
-	expect(detail.detachedJobs).toMatchObject([
+	expect(detail.lines[0]?.work).toMatchObject({
+		jobId: "accepted-job",
+		remainingMs: 1200,
+		durationMs: 2000,
+	});
+	expect(detail.lines[0]?.inputs).toMatchObject([
 		{
-			jobId: "accepted-job",
-			executionUid: retiredExecutionUid,
-			lineUid: "material",
-			remainingMs: 1200,
-			durationMs: 5000,
-			canCancel: true,
-			inputs: [
-				{
-					type: "materials",
-					inputIndex: 0,
-					filled: 1,
-					committed: true,
-					canWithdraw: false,
-					canAutofill: false,
-				},
-				{
-					type: "counter",
-					inputIndex: 1,
-					ready: true,
-					paid: true,
-				},
-			],
+			type: "materials",
+			inputIndex: 0,
+			filled: 1,
+			committed: true,
+			canWithdraw: false,
+			canAutofill: false,
+		},
+		{
+			type: "counter",
+			inputIndex: 1,
+			ready: true,
+			paid: true,
 		},
 	]);
 	expect(detail.counters).toEqual([
@@ -297,7 +291,6 @@ it("follows replacements between publications and keeps the exact terminal subje
 				!line.queueReady,
 		),
 	).toBe(true);
-	expect(detail.detachedJobs).toEqual([]);
 	expect(
 		followGameDetailSubjectFn({
 			subject: retained,

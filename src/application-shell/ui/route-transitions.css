@@ -422,43 +422,6 @@
 	animation: serakki-vt-fade-in 260ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Capture the composed Board, including its backdrop and overlays, with their native stacking. */
-:root:active-view-transition-type(serakki-board) [data-ui="GameShell"] {
-	view-transition-name: serakki-board-content;
-}
-
-:root:active-view-transition-type(serakki-board) [data-ui="GameShell"] * {
-	view-transition-name: none !important;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-group(*) {
-	animation: none;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-old(*) {
-	animation: none;
-	opacity: 0;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-new(*) {
-	animation: none;
-	opacity: 1;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-group(serakki-board-content) {
-	z-index: 22;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-old(serakki-board-content) {
-	animation: serakki-vt-fade-out 200ms ease-in-out both;
-	mix-blend-mode: plus-lighter;
-}
-
-:root:active-view-transition-type(serakki-board)::view-transition-new(serakki-board-content) {
-	animation: serakki-vt-fade-in 200ms ease-in-out both;
-	mix-blend-mode: plus-lighter;
-}
-
 ::view-transition-old(serakki-studio-shell) {
 	animation: serakki-vt-board-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
 }

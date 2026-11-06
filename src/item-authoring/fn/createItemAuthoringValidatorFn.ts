@@ -1,8 +1,10 @@
+import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -34,7 +36,10 @@ export const createItemAuthoringValidatorFn = (
 	);
 	const lineOwners = new Map<IdSchema.Type, Set<IdSchema.Type>>();
 	for (const owner of config.itemById.values())
-		for (const line of owner.lines) {
+		for (const { line } of readItemLineEntriesFn({
+			itemUid: owner.uid,
+			item: owner,
+		})) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
 			owners.add(
 				JSON.stringify([
@@ -45,7 +50,7 @@ export const createItemAuthoringValidatorFn = (
 			lineOwners.set(line.uid, owners);
 		}
 	for (const space of config.spaces)
-		for (const line of space.lines) {
+		for (const { line } of readSpaceLineEntriesFn(space)) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
 			owners.add(
 				JSON.stringify([
@@ -57,13 +62,21 @@ export const createItemAuthoringValidatorFn = (
 		}
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
-		issues.push(...readLineOutcomePositionIssuesFn(item.lines, config));
-		for (const conflict of readItemDefaultProductionConflictsFn(item.uid, item))
-			issues.push({
-				path: conflict.path.slice(2),
-				message: conflict.message,
-			});
-		for (const [index, line] of item.lines.entries()) {
+		const entries = readItemLineEntriesFn({
+			itemUid: item.uid,
+			item,
+		}).map(({ line, path }) => ({
+			line,
+			path: path.slice(2),
+		}));
+		for (const entry of entries)
+			issues.push(
+				...readLineOutcomePositionIssuesFn({
+					...entry,
+					config,
+				}),
+			);
+		for (const { line, path } of entries) {
 			const owners = lineOwners.get(line.uid);
 			if (
 				owners !== undefined &&
@@ -77,8 +90,7 @@ export const createItemAuthoringValidatorFn = (
 			)
 				issues.push({
 					path: [
-						"lines",
-						index,
+						...path,
 						"uid",
 					],
 					message: "Line UID is already owned by another Item or Space.",
@@ -103,7 +115,6 @@ export const createItemAuthoringValidatorFn = (
 							"conditions",
 							"counters",
 							"reactions",
-							"lines",
 							"production",
 							"interval",
 							"lifetime",
@@ -125,13 +136,38 @@ export const createItemAuthoringValidatorFn = (
 					issue.path,
 				) &&
 				!isMatching(
-					[
-						"spaces",
-						P.number,
-						"lines",
-						...P.array(),
-					],
+					P.union(
+						[
+							"spaces",
+							P.number,
+							"reactions",
+							P.number,
+							"lines",
+							P.number,
+							...P.array(),
+						],
+						[
+							"spaces",
+							P.number,
+							P.union("interval", "lifetime"),
+							"lines",
+							P.number,
+							...P.array(),
+						],
+					),
 					issue.path,
+				) &&
+				!isMatching(
+					{
+						reference: "counter",
+						path: [
+							"spaces",
+							P.number,
+							"conditions",
+							...P.array(),
+						],
+					},
+					issue,
 				)
 			)
 				continue;
@@ -167,7 +203,7 @@ export const createItemAuthoringValidatorFn = (
 							)
 							.otherwise(() => "counters"),
 					],
-					message: `${issue.path.join(".")}: ${issue.message}`,
+					message: `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`,
 				});
 			}
 		}

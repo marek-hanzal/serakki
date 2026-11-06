@@ -23,25 +23,20 @@ describe("Clock schedule boundaries", () => {
 				intervalMs: 250,
 				lines: [],
 			},
-			lines: [
-				{
-					...createLine({
-						uid: "b",
-					}),
-					enable: "condition:clock:permit",
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...createLine({
+							uid: "b",
+						}),
 						uid: "b",
-						lineUid: "b",
-						runtimeMs: 600,
-						default: false,
+						available: "condition:clock:permit",
+						runtimeMs: {
+							base: 600,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -109,24 +104,19 @@ describe("Clock schedule boundaries", () => {
 				intervalMs: 250,
 				lines: [
 					{
-						lineUid: "conditional",
+						...createLine({
+							uid: "conditional",
+							outcome: createOutput([
+								{
+									itemUid: "result",
+								},
+							]),
+						}),
+						available: "condition:clock:permit",
 						weight: 1,
 					},
 				],
 			},
-			lines: [
-				{
-					...createLine({
-						uid: "conditional",
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-					enable: "condition:clock:permit",
-				},
-			],
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {

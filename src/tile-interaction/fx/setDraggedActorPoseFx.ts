@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 
 /** Writes one pointer-owned actor pose through the canonical animator channel. */
@@ -11,7 +11,7 @@ export const setDraggedActorPoseFx = Effect.fn("setDraggedActorPoseFx")(
 		x,
 		y,
 	}: {
-		readonly actor: PixiTileActor;
+		readonly actor: TileActor;
 		readonly animator: ActorAnimator;
 		readonly x: number;
 		readonly y: number;

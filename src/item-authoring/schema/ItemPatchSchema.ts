@@ -26,7 +26,6 @@ export const ItemPatchSchema = z
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),
 		production: editableFields.production.nullable(),
-		lines: editableFields.lines.removeDefault().optional(),
 	} satisfies Record<keyof typeof editableFields, z.ZodType>)
 	.strict()
 	.refine((value) => Object.keys(value).length > 0, "Patch must replace at least one field.")

@@ -77,7 +77,6 @@ export const clearItemJobQueueState = {
 		{
 			id: "job:active",
 			ownerItemId: "runtime:forge:primary",
-			lineUid: "line:forge:run",
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:forge:run",

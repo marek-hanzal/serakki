@@ -8,6 +8,7 @@ export namespace createDemandFrameLoopFx {
 		readonly renderFn: () => void;
 		readonly requestFrameFn?: (callbackFn: FrameRequestCallback) => number;
 		readonly cancelFrameFn?: (handle: number) => void;
+		readonly isSuspendedFn?: () => boolean;
 	}
 }
 
@@ -18,6 +19,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 		renderFn,
 		requestFrameFn = window.requestAnimationFrame.bind(window),
 		cancelFrameFn = window.cancelAnimationFrame.bind(window),
+		isSuspendedFn = () => false,
 	}: createDemandFrameLoopFx.Props) =>
 		Effect.sync((): DemandFrameLoop => {
 			let closed = false;
@@ -36,20 +38,23 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 
 			const scheduleFn = () => {
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Scheduling requires a visible document and an active, idle frame owner with no outstanding request.
 					closed ||
+					isSuspendedFn() ||
 					failure !== undefined ||
 					running ||
 					document.hidden ||
 					queuedFrame !== null
 				)
 					return;
-				queuedFrame = requestFrameFn(runFrameFn);
+				queuedFrame = requestFrameFn(() => runFrameFn("automatic"));
 			};
 
 			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One frame owns the ordered work, preparation, render and settlement boundary; each close guard prevents callbacks from outliving that owner.
-			const runFrameFn = () => {
+			const runFrameFn = (mode: "automatic" | "prepare" | "flush") => {
 				if (closed || failure !== undefined) return;
 				queuedFrame = null;
+				if (mode === "automatic" && isSuspendedFn()) return;
 				running = true;
 				try {
 					const workIds = Array.from(scheduledWork.keys());
@@ -69,6 +74,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 							listenerFn();
 						}
 						if (closed) return;
+						if (mode === "prepare") return;
 						renderFn();
 					}
 					const afterRenderWorkIds = Array.from(afterRenderWork.keys());
@@ -93,6 +99,21 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 				}
 				if (dirty || scheduledWork.size > 0 || afterRenderWork.size > 0) scheduleFn();
 			};
+			const flushFn = (mode: "prepare" | "flush") => {
+				if (closed) throw new Error("Cannot render a closed scene.");
+				const previousFailure = failure;
+				if (previousFailure !== undefined) throw previousFailure.cause;
+				if (running) throw new Error("Cannot flush a scene during its owned frame.");
+				if (queuedFrame !== null) {
+					cancelFrameFn(queuedFrame);
+					queuedFrame = null;
+				}
+				dirty = true;
+				runFrameFn(mode);
+				if (failure !== undefined) throw failure.cause;
+				// biome-ignore lint/plugin/review-if-heavy-block: Preflight guards protect frame ownership, while the last two observe failure or closure caused by the frame itself.
+				if (closed) throw new Error("Scene closed before its render completed.");
+			};
 
 			const onVisibilityChangeFn = () => {
 				if (document.hidden) {
@@ -114,20 +135,8 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 					dirty = true;
 					scheduleFn();
 				}),
-				flushFx: Effect.sync(() => {
-					if (closed) throw new Error("Cannot render a closed scene.");
-					const previousFailure = failure;
-					if (previousFailure !== undefined) throw previousFailure.cause;
-					if (running) throw new Error("Cannot flush a scene during its owned frame.");
-					if (queuedFrame !== null) {
-						cancelFrameFn(queuedFrame);
-						queuedFrame = null;
-					}
-					dirty = true;
-					runFrameFn();
-					if (failure !== undefined) throw failure.cause;
-					if (closed) throw new Error("Scene closed before its render completed.");
-				}),
+				prepareFx: Effect.sync(() => flushFn("prepare")),
+				flushFx: Effect.sync(() => flushFn("flush")),
 				scheduleFx: (workFn) =>
 					Effect.sync(() => {
 						if (closed || failure !== undefined) return () => {};

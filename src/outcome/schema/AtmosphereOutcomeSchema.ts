@@ -1,17 +1,16 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 export const AtmosphereOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Atmosphere",
 		]),
 		atmosphereUid: IdSchema.describe(
 			"Existing Atmosphere selected for the captured physical-origin Space instance.",
 		),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

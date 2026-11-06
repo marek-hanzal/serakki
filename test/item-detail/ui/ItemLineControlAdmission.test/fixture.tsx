@@ -17,10 +17,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import {
-	constantLineConditions,
-	constantProductionConditions,
-} from "~test/condition/support/constantConditions";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];
@@ -113,12 +109,10 @@ export const board = (boardEpoch: number): GameViewSchema.Board => ({
 export const setup = async ({
 	ui = "production",
 	lineUi = "default",
-	retarget = false,
 	detail: initialDetail,
 }: {
 	readonly ui?: "simple-production" | "production";
 	readonly lineUi?: "default" | "simple";
-	readonly retarget?: boolean;
 	readonly detail?: GameViewSchema.Detail;
 } = {}) => {
 	const config = prepareGameConfigFn(
@@ -137,72 +131,64 @@ export const setup = async ({
 							uid: "charge",
 							title: "Charge",
 							initial: 20,
-							min: 0,
+							min: {
+								base: 0,
+							},
 						},
 					],
 					production: {
 						maxQueueSize: 5,
+						defaultLineUid: "production:main",
 						lines: [
 							{
-								...constantProductionConditions,
 								uid: "production:main",
-								lineUid: retarget ? "alternate" : "main",
+								title: "Main",
+								input: [
+									{
+										type: "materials",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+											distance: "any",
+										},
+										quantity: 1,
+									},
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "charge",
+										cost: 2,
+									},
+								],
 								ui: lineUi,
-								default: true,
-								runtimeMs: 1000,
+								runtimeMs: {
+									base: 1000,
+								},
 							},
 							{
-								...constantProductionConditions,
 								uid: "production:alternate",
-								lineUid: "alternate",
+								title: "Alternate",
+								input: [
+									{
+										type: "counter",
+										target: {
+											type: "self",
+										},
+										counterUid: "charge",
+										cost: 7,
+									},
+								],
 								ui: lineUi,
-								runtimeMs: 1000,
+								runtimeMs: {
+									base: 1000,
+								},
 							},
 						],
 					},
-					lines: [
-						{
-							...constantLineConditions,
-							uid: "main",
-							title: "Main",
-							input: [
-								{
-									type: "materials",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-										distance: "any",
-									},
-									quantity: 1,
-								},
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "charge",
-									cost: 2,
-								},
-							],
-						},
-						{
-							...constantLineConditions,
-							uid: "alternate",
-							title: "Alternate",
-							input: [
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "charge",
-									cost: 7,
-								},
-							],
-						},
-					],
 				},
 			},
 		}),

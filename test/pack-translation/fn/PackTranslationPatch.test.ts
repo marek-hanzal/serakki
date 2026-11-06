@@ -32,8 +32,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			{
 				target: {
 					ownerItemUid: "first",
-					type: "ruleset",
-					ruleSetUid: "ruleset:first",
+					type: "condition",
+					conditionUid: "condition:first",
 					field: "hint",
 				},
 				value: "Find water",
@@ -42,8 +42,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			{
 				target: {
 					ownerItemUid: "first",
-					type: "ruleset",
-					ruleSetUid: "ruleset:first",
+					type: "condition",
+					conditionUid: "condition:first",
 					field: "hint",
 				},
 				value: "Find a tool",
@@ -95,8 +95,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 					{
 						target: {
 							ownerItemUid: "first",
-							type: "ruleset",
-							ruleSetUid: "ruleset:first",
+							type: "condition",
+							conditionUid: "condition:first",
 						},
 						value: "Find water",
 					},
@@ -131,8 +131,10 @@ it("patches exact slots without discarding peer hints, old source records or ano
 	);
 	expect(index.cs.translateGameFn("title", "Shared")).toBe("Hra");
 	expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
-	expect(index.cs.translateHintFn("first", "ruleset:first", "Find water")).toBe("Najdi vodu");
-	expect(index.cs.translateHintFn("first", "ruleset:first", "Find a tool")).toBe("Najdi nástroj");
+	expect(index.cs.translateHintFn("first", "condition:first", "Find water")).toBe("Najdi vodu");
+	expect(index.cs.translateHintFn("first", "condition:first", "Find a tool")).toBe(
+		"Najdi nástroj",
+	);
 	expect(serializeGameConfigFn(config)).toEqual(before);
 	const title = exported.entries[0];
 	if (!title) throw new Error("Missing title slot.");

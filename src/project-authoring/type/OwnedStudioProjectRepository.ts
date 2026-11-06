@@ -15,10 +15,31 @@ export interface OwnedStudioProjectRepository
 	readonly readProjectSnapshotFx: (
 		projectId: string,
 		knownToken?: symbol,
+		includeNotes?: boolean,
 	) => Effect.Effect<ProjectSnapshotRead | null, ProjectRepositoryError>;
+	/** Checks the current open publication and returns the token of the accepted write. */
+	readonly writeProjectSnapshotFx: <Value, Failure, Requirements>(props: {
+		readonly token: string;
+		readonly readProjectIdFn: () => string | undefined;
+		readonly writeFx: (
+			project: ProjectPayloadSchema.Type,
+		) => Effect.Effect<Value, Failure, Requirements>;
+	}) => Effect.Effect<
+		{
+			readonly value: Value;
+			readonly token: string;
+		},
+		Failure | ProjectRepositoryError,
+		Requirements
+	>;
 	readonly dismissInvalidProjectFx: (
 		root: string,
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
+	readonly replaceResourceFx: (
+		props: ProjectRepository.ReplaceResourceProps & {
+			readonly admitWriteFn?: () => boolean;
+		},
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 	readonly upsertResourceFilesFx: (props: {
 		readonly expectedRevision?: number;
 		readonly admitWriteFn?: () => boolean;
@@ -41,6 +62,8 @@ export interface OwnedStudioProjectRepository
 			readonly path: string;
 			readonly type: ResourceTypeSchema.Type;
 			readonly version: string;
+			/** Expected stat fingerprint for a canonical disk body. Staged bodies are immutable. */
+			readonly fileVersion?: string;
 			readonly size: number;
 		} | null,
 		ProjectRepositoryError,

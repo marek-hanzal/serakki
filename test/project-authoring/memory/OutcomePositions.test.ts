@@ -1,10 +1,9 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
@@ -16,49 +15,59 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 	);
 	const positioned = ItemSchema.parse({
 		...studioTestPayload.config.items.water,
-		lines: [
-			createLine({
-				outcome: OutcomeTableSchema.parse([
-					{
-						...constantOutcomeConditions,
-						roll: [
+		interval: {
+			intervalMs: 100,
+			lines: [
+				createLine({
+					outcome: OutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: [
 							{
-								type: "guaranteed",
-								outcome: [
+								type: "roll",
+								roll: [
 									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "water",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										destination: {
-											type: "space",
-											spaceUid: "initial",
-										},
-										position: {
-											x: 1,
-											y: 1,
-										},
-										...constantOutcomeConditions,
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "water",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												target: {
+													type: "position",
+													spaceUid: "initial",
+													x: 1,
+													y: 1,
+												},
+											},
+										],
 									},
 								],
 							},
 						],
-					},
-				]),
-			}),
-		],
+					}),
+				}),
+			].map((line) => ({
+				...line,
+				weight: 1,
+			})),
+		},
 		production: undefined,
 	});
 	const unfinished = ItemSchema.parse({
 		...positioned,
 		uid: "unfinished",
-		lines: positioned.lines.map((line) => ({
-			...line,
-			uid: "unfinished:line",
-		})),
+		interval: {
+			...positioned.interval!,
+			lines: positioned.interval!.lines.map((candidate) => ({
+				...candidate,
+				...candidate,
+				uid: "unfinished:line",
+			})),
+		},
 	});
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -72,7 +81,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				items: {
 					water: {
 						...positioned,
-						lines: [],
+						interval: undefined,
 					},
 					unfinished,
 				},

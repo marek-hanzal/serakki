@@ -1,5 +1,7 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -158,24 +160,22 @@ describe("completed config reference validation", () => {
 				]),
 			}),
 		};
-		producer.lines[0]?.outcome?.[0]?.roll[0]?.outcome.push(
+		readOutcomeRollsFn(
+			readOutcomeSetsFn(producer.production?.lines[0]?.outcome)?.[0],
+		)[0]?.outcome.push(
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "playlist",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "replace",
 				itemUid: "item:missing-replacement",
-				...constantOutcomeConditions,
 			},
 			{
 				type: "remove",
-				...constantOutcomeConditions,
 			},
 		);
 		producer.interactions = [
@@ -188,73 +188,61 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+						uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:3185109c54ec656e48b6e923:target",
+						uid: "interaction-line:3185109c54ec656e48b6e923:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "item:missing-interaction-form",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 			},
 		];
-		producer.lines.push(
-			{
-				uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				uid: "interaction-line:3185109c54ec656e48b6e923:target",
-				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: "item:missing-interaction-form",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		);
 		const result = await compileItems(
 			{
 				[producer.uid]: producer,
@@ -281,9 +269,11 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
+						"production",
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -302,9 +292,11 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
+						"production",
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -319,9 +311,12 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
-						"lines",
-						2,
+						"interactions",
+						0,
+						"receiver",
+						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
@@ -345,46 +340,66 @@ describe("completed config reference validation", () => {
 	it("reports material selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
 			...createItemBase("item:portal"),
-			lines: [
-				createLine({
-					input: [
-						materialInput("item:missing-material"),
-					],
-					outcome: [
-						{
-							weight: 1,
-							...constantOutcomeConditions,
-							roll: [
+			interval: {
+				intervalMs: 100,
+				lines: [
+					createLine({
+						input: [
+							materialInput("item:missing-material"),
+						],
+						outcome: {
+							type: "roll-set",
+							sets: [
 								{
-									type: "guaranteed",
-									outcome: [
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "space",
-											space: {
-												type: "space",
-												spaceUid: "remote",
-											},
-											...constantOutcomeConditions,
-											enable: "condition:missing-leaf",
+											chance: 0,
+											outcome: [
+												{
+													type: "space",
+													space: {
+														type: "space",
+														spaceUid: "remote",
+													},
+													available: "condition:missing-leaf",
+												},
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "item:missing-output",
+													placement: "drop",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+												},
+											],
 										},
 									],
 								},
 							],
 						},
-					],
-				}),
-			],
+					}),
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
 			production: {
 				maxQueueSize: 1,
+				defaultLineUid: "line:test",
 				lines: [
 					{
+						...createLine({
+							uid: "line:test:production",
+						}),
 						uid: "line:test",
-						lineUid: "line:test",
-						runtimeMs: 0,
-						default: true,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -395,10 +410,36 @@ describe("completed config reference validation", () => {
 		const missing = result.diagnostics.filter(
 			({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 		);
+		expect(
+			missing.filter(
+				(diagnostic) =>
+					diagnostic.code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference &&
+					diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Condition,
+			),
+		).toHaveLength(1);
 		expect(missing).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					referenceId: "item:missing-material",
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: "item:missing-output",
+					path: [
+						"items",
+						portal.uid,
+						"interval",
+						"lines",
+						0,
+						"outcome",
+						"sets",
+						0,
+						"roll",
+						0,
+						"outcome",
+						1,
+						"itemUid",
+					],
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
@@ -406,15 +447,17 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						portal.uid,
+						"interval",
 						"lines",
 						0,
 						"outcome",
+						"sets",
 						0,
 						"roll",
 						0,
 						"outcome",
 						0,
-						"enable",
+						"available",
 					],
 				}),
 			]),
@@ -425,9 +468,6 @@ describe("completed config reference validation", () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
-				createLine({
-					uid: "line:first",
-				}),
 				{
 					...createLine({
 						uid: "line:second",
@@ -438,43 +478,45 @@ describe("completed config reference validation", () => {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...createLine({
+							uid: "line:first:production",
+						}),
 						uid: "line:first",
-						lineUid: "line:first",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
+						...createLine({
+							uid: "line:second:production",
+						}),
 						uid: "line:second",
-						lineUid: "line:second",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+							influences: [
+								{
+									uid: "influence:first",
+									title: "First",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
+								},
+								{
+									uid: "influence:second",
+									title: "Second",
+									conditionUid: "condition:second-missing",
+									modifier: {
+										type: "multiplier",
+										multiplier: 1,
+									},
+								},
+							],
+						},
 						ui: "default",
-						show: "condition:missing",
-						hide: "condition:never",
-						influences: [
-							{
-								uid: "influence:first",
-								title: "First",
-								conditionUid: "condition:always",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 1,
-								},
-							},
-							{
-								uid: "influence:second",
-								title: "Second",
-								conditionUid: "condition:second-missing",
-								modifier: {
-									type: "duration-multiplier",
-									multiplier: 1,
-								},
-							},
-						],
+						visible: "condition:missing",
 					},
 				],
 			},
@@ -482,14 +524,37 @@ describe("completed config reference validation", () => {
 		const result = await compileItems({
 			[producer.uid]: {
 				...producer,
+				counters: [
+					{
+						uid: "energy",
+						title: "Energy",
+						initial: 1,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "influence:capacity",
+									title: "Capacity",
+									conditionUid: "condition:capacity-missing",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
+								},
+							],
+						},
+					},
+				],
 				reactions: [
 					{
 						uid: "reaction:valid",
 						title: "Valid",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "line:first",
+								...createLine({
+									uid: "line:first",
+								}),
 								weight: 1,
 							},
 						],
@@ -500,11 +565,17 @@ describe("completed config reference validation", () => {
 						conditionUid: "condition:missing-reaction",
 						lines: [
 							{
-								lineUid: "line:first",
+								...createLine({
+									uid: "line:first",
+								}),
+								uid: "line:first:reaction:missing",
 								weight: 2,
 							},
 							{
-								lineUid: "line:missing-reaction",
+								...createLine({
+									uid: "line:reaction-second",
+								}),
+								available: "condition:missing-candidate",
 								weight: 3,
 							},
 						],
@@ -520,7 +591,7 @@ describe("completed config reference validation", () => {
 					"production",
 					"lines",
 					1,
-					"show",
+					"visible",
 				],
 				referenceId: "condition:missing",
 			}),
@@ -537,6 +608,7 @@ describe("completed config reference validation", () => {
 					"production",
 					"lines",
 					1,
+					"runtimeMs",
 					"influences",
 					1,
 					"conditionUid",
@@ -545,16 +617,18 @@ describe("completed config reference validation", () => {
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-				referenceId: "influence:first",
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+				referenceId: "condition:capacity-missing",
 				path: [
 					"items",
 					producer.uid,
-					"production",
-					"lines",
-					1,
+					"counters",
+					0,
+					"max",
 					"influences",
 					0,
+					"conditionUid",
 				],
 			}),
 		);
@@ -564,8 +638,8 @@ describe("completed config reference validation", () => {
 				"condition:missing-reaction",
 			],
 			[
-				"lineUid",
-				"line:missing-reaction",
+				"available",
+				"condition:missing-candidate",
 			],
 		] as const)
 			expect(result.diagnostics).toContainEqual(
@@ -577,7 +651,7 @@ describe("completed config reference validation", () => {
 						producer.uid,
 						"reactions",
 						1,
-						...(field === "lineUid"
+						...(field === "available"
 							? [
 									"lines",
 									1,
@@ -592,37 +666,39 @@ describe("completed config reference validation", () => {
 			);
 	});
 
-	it("preserves set and leaf Condition reference paths across standalone and Apply/Receive-bound Lines", async () => {
+	it("preserves set and leaf Condition reference paths across Production and Apply/Receive Lines", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
 				{
 					...createLine({}),
-					outcome: [
-						{
-							weight: 1,
-							...constantOutcomeConditions,
-							disable: "condition:missing-set",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "item:producer",
-											quantity: {
-												min: 1,
-												max: 1,
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								available: "condition:missing-set",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "item:producer",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												placement: "drop",
 											},
-											placement: "drop",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-							],
-						},
-					],
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		});
@@ -636,57 +712,54 @@ describe("completed config reference validation", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+						uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										available: "condition:missing-interaction-set",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+														available:
+															"condition:missing-interaction-leaf",
+													},
+												],
+											},
+										],
+									},
+								],
+							}.sets.map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+											},
+										],
+									},
+								],
+							})),
+						}),
 						weight: 1,
 					},
 				],
 			},
 		];
-		producer.lines.push({
-			uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: OutcomeTableSchema.parse(
-				[
-					{
-						...constantOutcomeConditions,
-						enable: "condition:missing-interaction-set",
-						weight: 1,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-										disable: "condition:missing-interaction-leaf",
-									},
-								],
-							},
-						],
-					},
-				].map((set) => ({
-					...set,
-					roll: [
-						...set.roll,
-						{
-							type: "guaranteed" as const,
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				})),
-			),
-		});
 		const result = await compileItems({
 			[producer.uid]: producer,
 		});
@@ -696,11 +769,13 @@ describe("completed config reference validation", () => {
 				path: [
 					"items",
 					producer.uid,
+					"production",
 					"lines",
 					0,
 					"outcome",
+					"sets",
 					0,
-					"disable",
+					"available",
 				],
 				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 				referenceId: "condition:missing-set",
@@ -712,11 +787,14 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"lines",
-					1,
-					"outcome",
+					"interactions",
 					0,
-					"enable",
+					"dragged",
+					0,
+					"outcome",
+					"sets",
+					0,
+					"available",
 				],
 			],
 			[
@@ -724,15 +802,18 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"lines",
-					1,
+					"interactions",
+					0,
+					"dragged",
+					0,
 					"outcome",
+					"sets",
 					0,
 					"roll",
 					0,
 					"outcome",
 					0,
-					"disable",
+					"available",
 				],
 			],
 		])

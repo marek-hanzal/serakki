@@ -11,7 +11,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
-import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
+import { PatternRuleHelp } from "~/rule/ui/PatternRuleHelp";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -88,7 +88,7 @@ export const PatternRuleFields = ({
 			as="div"
 			dataUi="PatternRuleFields"
 			label="Pattern"
-			description={RuleSetHelp.pattern.content}
+			description={PatternRuleHelp}
 			error={cellsError}
 			required
 		>

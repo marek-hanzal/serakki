@@ -1,4 +1,3 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -141,40 +140,39 @@ it("rejects global line collisions and changed broken Space references while all
 	const missingSpaceItem = ItemSchema.parse({
 		...creation.config.items.water,
 		uid: "unfinished",
-		lines: [
-			createLine({
-				uid: "unfinished-line",
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space-reset",
-										spaceUid: "not-authored",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		],
+
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "unfinished-line",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "space-reset",
+													spaceUid: "not-authored",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					}),
 					uid: "unfinished-line",
-					lineUid: "unfinished-line",
-					runtimeMs: 0,
-					default: false,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -233,45 +231,43 @@ it("rejects global line collisions and changed broken Space references while all
 			expectedRevision: project.revision,
 			item: {
 				...requireConfigItem(project.config, "water"),
-				lines: [
-					createLine({
-						uid: "shared",
-						outcome: [
-							{
-								weight: 1,
-								...constantOutcomeConditions,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space-reset",
-												spaceUid: "initial",
-												...constantOutcomeConditions,
-											},
-											{
-												type: "playlist",
-												playlistUid: "ambient",
-												...constantOutcomeConditions,
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...createLine({
+								uid: "shared",
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															spaceUid: "initial",
+														},
+														{
+															type: "playlist",
+															playlistUid: "ambient",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							}),
 							uid: "shared",
-							lineUid: "shared",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -338,40 +334,39 @@ it("rejects global line collisions and changed broken Space references while all
 				item: {
 					...requireConfigItem(first.config, "water"),
 					uid: "bad-playlist",
-					lines: [
-						createLine({
-							uid: "bad-playlist-line",
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									weight: 1,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "playlist",
-													playlistUid: "missing",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
-						}),
-					],
+
 					production: {
 						maxQueueSize: 1,
 						lines: [
 							{
+								...createLine({
+									uid: "bad-playlist-line",
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "playlist",
+																playlistUid: "missing",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
 								uid: "bad-playlist-line",
-								lineUid: "bad-playlist-line",
-								runtimeMs: 0,
-								default: false,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
-								show: "condition:always",
-								hide: "condition:never",
 							},
 						],
 					},

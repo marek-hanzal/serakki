@@ -11,13 +11,13 @@
 
 ## Create a Counter
 
-Open an Item’s **Logic → Counters**, use **+**, and set:
+Open **View counters** in the Item editor or open **Counter** from a Rule, Input or Outcome. Choose **Create counter** and set:
 
 - **Name:** the label shown in Studio and to players, such as **Health**. Pack translations use this same Name; renaming preserves references.
 - **Initial value:** the value of a new copy.
 - **Minimum / Maximum:** its limits. Set at least one; use Minimum **0** when negatives make no sense.
 
-To change a limit conditionally, use this Counter’s **Influences → +** and choose a change for its configured Minimum or Maximum. Set its Condition and values here; see [conditional Counter limits](influences.md#change-a-counters-capacity).
+To change a limit conditionally, use this Counter’s **View influences → Create influence** and choose a change for its configured Minimum or Maximum. Set its Condition and values here; see [conditional Counter limits](influences.md#change-a-counters-capacity).
 
 Save, then inspect an instance on the Board to see its value and limits.
 
@@ -25,14 +25,14 @@ Save, then inspect an instance on the Board to see its value and limits.
 
 | Need | Configure |
 | --- | --- |
-| Deal 3 damage | A Line’s **Counter** Outcome: **Whose Counter? → Self**, Health, **Change → Subtract**, **Amount → 3**. |
-| Heal 4 health | The same Outcome with **Add → 4**. |
+| Deal 3 damage | A Line’s **Counter** Outcome: **Whose Counter? → Self**, Health, **Change → −3**. |
+| Heal 4 health | The same Outcome with **Change → 4**. |
 | Regenerate | An input-free Line adding 1 Health, assigned to an Item **Interval** of five seconds. |
-| Spend durability | **Line → Inputs → + → Counter cost**, **Self**, Durability, **Cost → 1**. |
+| Spend durability | **View inputs → Create input → Counter cost**, **Self**, Durability, **Cost → 1**. |
 
 An Outcome clips at the limits: subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
 
-**Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Add → 3** restores it.
+**Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
 
 For the [hammer Apply / Receive](examples/hammer-house.md), create a separate **Wear hammer** Line with **Counter cost → Self → Durability → 1** and no Outcomes. Assign it to **Dragged Item**, keeping **Build house** in **Target Item**. This pays from Hammer; putting that cost on Build house would instead address Foundation.
 
@@ -59,6 +59,6 @@ With **Selected Items**, choose the exact Item and Search area:
 
 In an Apply / Receive’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
 
-**Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use Counter Add to heal or repair the existing Item without losing that state.
+**Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use a positive Counter change to heal or repair the existing Item and preserve its state.
 
 Next: [make fatigue slow work with an Influence](influences.md#make-fatigue-slow-work).

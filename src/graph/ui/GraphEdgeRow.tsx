@@ -1,8 +1,8 @@
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
@@ -15,9 +15,43 @@ import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+
+const ConditionFact = ({
+	field,
+	conditionUid,
+	owner,
+	nodes,
+}: {
+	readonly field: "available" | "visible" | "trigger";
+	readonly conditionUid?: string;
+	readonly owner: string;
+	readonly nodes: readonly GraphNode[];
+}) => {
+	if (conditionUid === undefined) return null;
+	const id = readGraphLogicIdFn({
+		kind: "condition",
+		...(owner.startsWith("space:")
+			? {
+					ownerSpaceUid: owner.slice("space:".length),
+				}
+			: {
+					ownerItemUid: owner.slice("item:".length),
+				}),
+		uid: conditionUid,
+	});
+	return (
+		<DetailFact
+			label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
+			value={
+				<GraphNodeReference
+					id={id}
+					node={nodes.find((node) => node.id === id)}
+				/>
+			}
+		/>
+	);
+};
 
 const GraphOperationDetails = ({
 	operation,
@@ -31,7 +65,7 @@ const GraphOperationDetails = ({
 			{
 				kind: "line",
 			},
-			({ data, execution }) => (
+			({ execution }) => (
 				<DetailFacts columns={3}>
 					{execution?.weight === undefined ? null : (
 						<DetailFact
@@ -58,34 +92,13 @@ const GraphOperationDetails = ({
 										label="Default"
 										value={production.default ? "Yes" : "No"}
 									/>
-									{ProductionConditionFields.map((field) => (
-										<DetailFact
-											key={field}
-											label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
-											value={
-												<GraphNodeReference
-													id={readGraphLogicIdFn({
-														kind: "condition",
-														ownerItemUid: operation.owner.slice(
-															"item:".length,
-														),
-														uid: production[field],
-													})}
-													node={nodes.find(
-														({ id }) =>
-															id ===
-															readGraphLogicIdFn({
-																kind: "condition",
-																ownerItemUid: operation.owner.slice(
-																	"item:".length,
-																),
-																uid: production[field],
-															}),
-													)}
-												/>
-											}
-										/>
-									))}
+									<ConditionFact
+										field="visible"
+										conditionUid={production.visible}
+										owner={operation.owner}
+										nodes={nodes}
+									/>
+
 									{(production.influences?.length ?? 0) === 0 ? null : (
 										<DetailFact
 											label="Influences"
@@ -155,30 +168,11 @@ const GraphOperationDetails = ({
 										label="When it runs"
 										value="When its Condition becomes true; waits until a Line settles"
 									/>
-									<DetailFact
-										label="Trigger Condition"
-										value={
-											<GraphNodeReference
-												id={readGraphLogicIdFn({
-													kind: "condition",
-													ownerItemUid: operation.owner.slice(
-														"item:".length,
-													),
-													uid: reaction.conditionUid,
-												})}
-												node={nodes.find(
-													(node) =>
-														node.id ===
-														readGraphLogicIdFn({
-															kind: "condition",
-															ownerItemUid: operation.owner.slice(
-																"item:".length,
-															),
-															uid: reaction.conditionUid,
-														}),
-												)}
-											/>
-										}
+									<ConditionFact
+										field="trigger"
+										conditionUid={reaction.conditionUid}
+										owner={operation.owner}
+										nodes={nodes}
 									/>
 								</>
 							),
@@ -194,37 +188,13 @@ const GraphOperationDetails = ({
 								/>
 							),
 						)
-						.with(P.nullish, () => (
-							<DetailFact
-								label="Use"
-								value="Unbound Line definition"
-							/>
-						))
 						.exhaustive()}
-					{LineConditionFields.map((field) => (
-						<DetailFact
-							key={field}
-							label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
-							value={
-								<GraphNodeReference
-									id={readGraphLogicIdFn({
-										kind: "condition",
-										ownerItemUid: operation.owner.slice("item:".length),
-										uid: data[field],
-									})}
-									node={nodes.find(
-										({ id }) =>
-											id ===
-											readGraphLogicIdFn({
-												kind: "condition",
-												ownerItemUid: operation.owner.slice("item:".length),
-												uid: data[field],
-											}),
-									)}
-								/>
-							}
-						/>
-					))}
+					<ConditionFact
+						field="available"
+						conditionUid={execution?.available}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
 				</DetailFacts>
 			),
 		)
@@ -244,6 +214,12 @@ const GraphOperationDetails = ({
 							value={<SelectorDetail selector={data.selector} />}
 						/>
 					}
+					<ConditionFact
+						field="available"
+						conditionUid={data.available}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
 					<DetailFact
 						label="Dragged Lines"
 						value={data.dragged?.length ?? 0}
@@ -303,14 +279,42 @@ export const GraphEdgeRow = ({
 			({ data }) => data.outcome,
 		)
 		.otherwise(() => undefined);
-	const set = annotations.setIndex === undefined ? undefined : table?.[annotations.setIndex];
-	const selectedOutcome = match(annotations)
+	const set = readOutcomeSetsFn(table)[annotations.setIndex ?? 0];
+	const selectedOutcome = match({
+		set,
+		annotations,
+	})
 		.with(
 			{
-				rollIndex: P.number,
-				outcomeIndex: P.number,
+				set: {
+					type: "sequence",
+				},
+				annotations: {
+					outcomeIndex: P.number,
+				},
 			},
-			({ rollIndex, outcomeIndex }) => set?.roll[rollIndex]?.outcome[outcomeIndex],
+			({ set, annotations: { outcomeIndex } }) => set.outcome[outcomeIndex],
+		)
+		.with(
+			{
+				set: {
+					type: "roll",
+				},
+				annotations: {
+					rollIndex: P.number,
+					outcomeIndex: P.number,
+				},
+			},
+			({ set, annotations: { rollIndex, outcomeIndex } }) =>
+				set.roll[rollIndex]?.outcome[outcomeIndex],
+		)
+		.otherwise(() => undefined);
+	const setConditionUid = match(set)
+		.with(
+			{
+				available: P.string,
+			},
+			({ available }) => available,
 		)
 		.otherwise(() => undefined);
 	const quantity = match(annotations)
@@ -400,8 +404,8 @@ export const GraphEdgeRow = ({
 						},
 						(outcome) => (
 							<span className="font-semibold tabular-nums text-accent">
-								{outcome.operation === "add" ? "+" : "−"}
-								{outcome.amount}
+								{outcome.delta > 0 ? "+" : ""}
+								{outcome.delta}
 							</span>
 						),
 					)
@@ -430,9 +434,9 @@ export const GraphEdgeRow = ({
 				{annotations.rollIndex === undefined ? null : (
 					<span>
 						Roll {annotations.rollIndex + 1} ·{" "}
-						{annotations.rollType === "chance"
-							? `Chance ${(annotations.chance ?? 0) * 100}%`
-							: "Guaranteed"}
+						{annotations.chance === undefined
+							? null
+							: `${annotations.chance * 100}% chance`}
 					</span>
 				)}
 				{annotations.position === undefined ? null : (
@@ -466,7 +470,17 @@ export const GraphEdgeRow = ({
 										type: "query",
 									},
 								},
-								({ target }) => <QueryDetail query={target.query} />,
+								({ target }) => (
+									<QueryDetail
+										query={{
+											selector: {
+												type: "item",
+												itemUid: target.itemUid,
+											},
+											distance: target.distance,
+										}}
+									/>
+								),
 							)
 							.with(
 								{
@@ -494,10 +508,10 @@ export const GraphEdgeRow = ({
 										)}
 									/>
 								)}
-								{annotations.outcome.position === undefined ? null : (
+								{annotations.outcome.target?.type !== "position" ? null : (
 									<DetailFact
 										label="Drop origin"
-										value={`(${annotations.outcome.position.x}, ${annotations.outcome.position.y})`}
+										value={`${annotations.outcome.target.spaceUid} (${annotations.outcome.target.x}, ${annotations.outcome.target.y})`}
 									/>
 								)}
 								<DetailFact
@@ -512,47 +526,28 @@ export const GraphEdgeRow = ({
 						) : null}
 						{[
 							{
-								label: "Output set",
-								gates: set,
+								label:
+									operation?.kind === "line" &&
+									operation.data.outcome?.type === "roll-set"
+										? "Output set"
+										: "Outcome plan",
+								conditionUid: setConditionUid,
 							},
 							{
 								label: "Outcome",
-								gates: selectedOutcome,
+								conditionUid: selectedOutcome?.available,
 							},
-						].map(({ label, gates }) =>
-							gates === undefined || operation === undefined ? null : (
+						].map(({ label, conditionUid }) =>
+							conditionUid === undefined || operation === undefined ? null : (
 								<div key={label}>
 									<p className="mb-1 font-semibold">{label}</p>
 									<DetailFacts>
-										{OutcomeConditionFields.map((field) => (
-											<DetailFact
-												key={field}
-												label={`${field[0]?.toUpperCase()}${field.slice(1)} Condition`}
-												value={
-													<GraphNodeReference
-														id={readGraphLogicIdFn({
-															kind: "condition",
-															ownerItemUid: operation.owner.slice(
-																"item:".length,
-															),
-															uid: gates[field],
-														})}
-														node={nodes.find(
-															(node) =>
-																node.id ===
-																readGraphLogicIdFn({
-																	kind: "condition",
-																	ownerItemUid:
-																		operation.owner.slice(
-																			"item:".length,
-																		),
-																	uid: gates[field],
-																}),
-														)}
-													/>
-												}
-											/>
-										))}
+										<ConditionFact
+											field="available"
+											conditionUid={conditionUid}
+											owner={operation.owner}
+											nodes={nodes}
+										/>
 									</DetailFacts>
 								</div>
 							),

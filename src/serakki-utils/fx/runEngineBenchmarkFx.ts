@@ -217,20 +217,19 @@ export const runEngineBenchmarkFx = Effect.fn("runEngineBenchmarkFx")(
 						caseInputs,
 					}),
 				);
+				const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
 				const report = renderEngineBenchmarkReportFn({
 					results,
-					head,
-					sourceHash,
-					bundleHash,
 					totals,
-					power,
-					recordedAt: new Date().toISOString(),
-					machine: `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`,
+					machine,
 				});
 				await writeFile(
 					resolve(output, "manifest.json"),
 					JSON.stringify(
 						{
+							recordedAt: new Date().toISOString(),
+							machine,
+							power,
 							head,
 							sourceHash,
 							bundleHash,

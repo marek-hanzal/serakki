@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -19,33 +16,26 @@ export const config = GameConfigSchema.parse({
 	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
-		board: {
+		defaultSpaceSize: {
 			width: 15,
 			height: 10,
 		},
 	},
 	items: {
 		workshop: {
-			...constantConditions,
+			...timeConditions,
 			...workshop,
-			lines: [
-				{
-					...constantLineConditions,
-					...workshop.lines[0]!,
-					input: [],
-				},
-			],
 			production: {
 				maxQueueSize: 2,
 				lines: [
 					{
-						uid: workshop.lines[0]!.uid,
-						lineUid: workshop.lines[0]!.uid,
-						runtimeMs: 500000,
-						default: false,
+						...workshop.production!.lines[0]!,
+						input: [],
+						uid: workshop.production!.lines[0]!.uid,
+						runtimeMs: {
+							base: 500000,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -56,7 +46,6 @@ export const config = GameConfigSchema.parse({
 export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 	id: `job:${index}`,
 	ownerItemId: `owner:${index}`,
-	lineUid: "line:workshop:build",
 	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:workshop:build",

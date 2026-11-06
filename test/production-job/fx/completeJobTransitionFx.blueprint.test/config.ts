@@ -1,19 +1,15 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) =>
 	ItemSchema.parse({
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -24,7 +20,6 @@ const simpleItem = ({ id }: { id: string }) =>
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [],
 	});
 
 const blueprintItem = ({
@@ -35,11 +30,11 @@ const blueprintItem = ({
 }: {
 	id: string;
 	lineUid: string;
-	outcome?: z.input<typeof OutcomeTableSchema>;
+	outcome?: z.input<typeof OutcomePlanSchema>;
 	reserveTool?: boolean;
 }) =>
 	ItemSchema.parse({
-		...constantConditions,
+		...timeConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -50,43 +45,36 @@ const blueprintItem = ({
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
-		lines: [
-			{
-				...constantLineConditions,
-				uid: lineUid,
-				title: lineUid,
-				description: lineUid,
-				input: reserveTool
-					? [
-							{
-								type: "materials" as const,
 
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item" as const,
-										itemUid: "item:tool",
-									},
-								},
-								mode: "reserve" as const,
-								quantity: 1,
-							},
-						]
-					: [],
-				outcome,
-			},
-		],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
 					uid: lineUid,
-					lineUid: lineUid,
-					runtimeMs: 200,
-					default: false,
+					title: lineUid,
+					description: lineUid,
+					input: reserveTool
+						? [
+								{
+									type: "materials" as const,
+
+									query: {
+										distance: "far" as const,
+										selector: {
+											type: "item" as const,
+											itemUid: "item:tool",
+										},
+									},
+									mode: "reserve" as const,
+									quantity: 1,
+								},
+							]
+						: [],
+					outcome,
+					runtimeMs: {
+						base: 200,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -99,24 +87,26 @@ const guaranteedOutput = (
 		placement?: "drop";
 	}>,
 ) =>
-	OutcomeTableSchema.parse([
-		{
-			...constantOutcomeConditions,
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
-						type: "item" as const,
-						subject: "item" as const,
-						itemUid: itemId,
-						quantity,
-						placement,
-						...constantOutcomeConditions,
-					})),
-				},
-			],
-		},
-	]);
+	OutcomePlanSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				roll: [
+					{
+						chance: 1 as const,
+						outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
+							type: "item" as const,
+							subject: "item" as const,
+							itemUid: itemId,
+							quantity,
+							placement,
+						})),
+					},
+				],
+			},
+		],
+	});
 
 const blueprintOutput = (
 	primaryItemId: string,
@@ -164,7 +154,7 @@ export const blueprintConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:blueprint-completion",
 		title: "Blueprint completion",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 2,
 		},

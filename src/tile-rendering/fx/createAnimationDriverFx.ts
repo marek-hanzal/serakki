@@ -6,6 +6,7 @@ import {
 	motionValue,
 	springValue,
 } from "motion";
+import { match } from "ts-pattern";
 
 import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -18,9 +19,9 @@ export namespace createAnimationDriverFx {
 }
 
 /**
- * Owns Motion controls and springs without exposing Motion or React to Pixi domains.
+ * Owns Motion controls and springs without exposing Motion or React to Three.js domains.
  *
- * Motion is only the interpolation clock. Every update invalidates Pixi's demand renderer, and
+ * Motion is only the interpolation clock. Every update invalidates Three.js's demand renderer, and
  * closing the driver stops all deferred callbacks before its scene destroys display objects.
  */
 export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
@@ -69,7 +70,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 										[
 											() => target.destroy(),
 										],
-										"Pixi spring acquisition cleanup failed.",
+										"Three.js spring acquisition cleanup failed.",
 									);
 									throw cause;
 								}
@@ -92,7 +93,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => value.destroy(),
 											() => target.destroy(),
 										],
-										"Pixi spring subscription cleanup failed.",
+										"Three.js spring subscription cleanup failed.",
 									);
 									throw cause;
 								}
@@ -109,7 +110,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => value.destroy(),
 											() => target.destroy(),
 										],
-										"Pixi spring cleanup failed.",
+										"Three.js spring cleanup failed.",
 									);
 								};
 								activeClosers.add(closeFn);
@@ -126,7 +127,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 						({
 							curve = {
 								kind: "ease-in-out",
-							},
+							} satisfies AnimationDriver.Curve,
 							delayMs = 0,
 							durationMs,
 							from,
@@ -162,22 +163,40 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 								};
 								activeClosers.add(stopFn);
 								try {
-									const timing =
-										curve.kind === "spring"
-											? {
-													bounce: curve.bounce,
-													type: "spring" as const,
-													visualDuration: durationMs / 1000,
-												}
-											: {
-													duration: durationMs / 1000,
-													ease:
-														curve.kind === "linear"
-															? ("linear" as const)
-															: ("easeInOut" as const),
-													repeat,
-													type: "keyframes" as const,
-												};
+									const timing = match(curve)
+										.with(
+											{
+												kind: "spring",
+											},
+											(curve) => ({
+												bounce: curve.bounce,
+												type: "spring" as const,
+												visualDuration: durationMs / 1000,
+											}),
+										)
+										.with(
+											{
+												kind: "linear",
+											},
+											() => ({
+												duration: durationMs / 1000,
+												ease: "linear" as const,
+												repeat,
+												type: "keyframes" as const,
+											}),
+										)
+										.with(
+											{
+												kind: "ease-in-out",
+											},
+											() => ({
+												duration: durationMs / 1000,
+												ease: "easeInOut" as const,
+												repeat,
+												type: "keyframes" as const,
+											}),
+										)
+										.exhaustive();
 									controls = animate(from, to, {
 										delay: delayMs / 1000,
 										...timing,
@@ -227,7 +246,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 								[
 									...activeClosers,
 								],
-								"Pixi animation cleanup failed.",
+								"Three.js animation cleanup failed.",
 							);
 						} finally {
 							activeClosers.clear();

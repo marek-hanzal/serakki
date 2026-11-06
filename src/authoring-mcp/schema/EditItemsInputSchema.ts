@@ -2,10 +2,12 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
 
-/** A single revision pins all replacements; each item is addressed once. */
+/** A single token pins all replacements; each item is addressed once. */
 export const EditItemsInputSchema = z
 	.strictObject({
-		revision: z.number().int().nonnegative(),
+		token: IdSchema.describe(
+			"The token from a current project read or successful authoring receipt.",
+		),
 		items: z
 			.array(
 				z.strictObject({
@@ -20,7 +22,8 @@ export const EditItemsInputSchema = z
 		id: "urn:serakki:schema:mcp:edit-items-input",
 		$id: "urn:serakki:schema:mcp:edit-items-input",
 		title: "Edit items tool input",
-		description: "Top-level patches for 1–20 distinct existing items at one project revision.",
+		description:
+			"Top-level patches for 1–20 distinct existing items against one project snapshot.",
 		"x-serakki-canonical-validation": [
 			"unique-item-uids",
 		],

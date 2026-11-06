@@ -1,7 +1,3 @@
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -26,56 +22,43 @@ describe("player movement hold", () => {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "wander",
-					weight: 1,
-				},
-			],
-		};
-		config.items.source.lines = [
-			{
-				...constantLineConditions,
-				uid: "wander",
-				title: "Wander",
-
-				enable: "condition:always",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
+					uid: "wander",
+					title: "Wander",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
 							{
-								type: "guaranteed",
-								outcome: [
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "move",
-										...constantOutcomeConditions,
-									},
-									{
-										subject: "item" as const,
-										type: "item",
-										itemUid: "output",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										placement: "drop",
-										...constantOutcomeConditions,
+										chance: 1,
+										outcome: [
+											{
+												type: "move",
+											},
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "output",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												placement: "drop",
+											},
+										],
 									},
 								],
 							},
 						],
 					},
-				],
-			},
-		];
+					weight: 1,
+				},
+			],
+		};
 		config.items.source.production = undefined;
-		config.items.source.interval!.lines = [
-			{
-				lineUid: "wander",
-				weight: 1,
-			},
-		];
 		Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -108,11 +91,11 @@ describe("player movement hold", () => {
 
 	it("retires a held target through Replace and gives its successor no gesture hold", () => {
 		const config = configFn();
-		config.meta.board = {
+		config.meta.defaultSpaceSize = {
 			width: 2,
 			height: 1,
 		};
-		for (const space of config.spaces) Object.assign(space, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -183,60 +166,6 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:a651187b1dc52798f0747d50:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			board: {
 				width: 2,
 				height: 1,
@@ -250,13 +179,55 @@ describe("player movement hold", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+						uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "interaction-line:a651187b1dc52798f0747d50:target",
+						uid: "interaction-line:a651187b1dc52798f0747d50:target",
+						title: "target Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],

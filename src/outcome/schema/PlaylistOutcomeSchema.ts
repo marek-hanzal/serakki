@@ -1,17 +1,16 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 export const PlaylistOutcomeSchema = z
 	.object({
+		available: IdSchema.optional(),
 		type: OutcomeEnumSchema.extract([
 			"Playlist",
 		]),
 		playlistUid: IdSchema.optional().describe(
-			"The named playlist selected for the whole Game; omission restores the global Music playlist.",
+			"UID of the named background playlist for the whole game. Omit it to select the global playlist.",
 		),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

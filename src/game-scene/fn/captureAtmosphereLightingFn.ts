@@ -1,13 +1,25 @@
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 
+export namespace captureAtmosphereLightingFn {
+	export type CelestialLight = readonly [
+		number,
+		number,
+		number,
+	];
+	export interface Sample {
+		readonly lighting: AtmosphereLighting;
+		readonly celestialLight: CelestialLight;
+	}
+}
+
 // A separate activation retains only values; builder callbacks cannot keep the previous sampler alive.
 const readCaptureFn = (
-	grid: readonly AtmosphereLighting[],
-	exact: ReadonlyMap<string, AtmosphereLighting>,
+	grid: readonly captureAtmosphereLightingFn.Sample[],
+	exact: ReadonlyMap<string, captureAtmosphereLightingFn.Sample>,
 ) => {
 	const size = 33;
-	return (x: number, y: number): AtmosphereLighting => {
+	return (x: number, y: number): captureAtmosphereLightingFn.Sample => {
 		const cached = exact.get(`${x}:${y}`);
 		if (cached !== undefined) return cached;
 		const column = Math.max(0, Math.min(size - 1, x * (size - 1)));
@@ -16,39 +28,65 @@ const readCaptureFn = (
 		const top = Math.min(size - 2, Math.floor(row));
 		const dx = column - left,
 			dy = row - top;
-		return blendAtmosphereLightingFn([
+		const samples = [
 			{
-				lighting: grid[top * size + left]!,
+				sample: grid[top * size + left]!,
 				weight: (1 - dx) * (1 - dy),
 			},
 			{
-				lighting: grid[top * size + left + 1]!,
+				sample: grid[top * size + left + 1]!,
 				weight: dx * (1 - dy),
 			},
 			{
-				lighting: grid[(top + 1) * size + left]!,
+				sample: grid[(top + 1) * size + left]!,
 				weight: (1 - dx) * dy,
 			},
 			{
-				lighting: grid[(top + 1) * size + left + 1]!,
+				sample: grid[(top + 1) * size + left + 1]!,
 				weight: dx * dy,
 			},
-		]);
+		];
+		return {
+			lighting: blendAtmosphereLightingFn(
+				samples.map(({ sample, weight }) => ({
+					lighting: sample.lighting,
+					weight,
+				})),
+			),
+			get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
+				const channelFn = (channel: 0 | 1 | 2) =>
+					samples.reduce(
+						(sum, { sample, weight }) => sum + sample.celestialLight[channel] * weight,
+						0,
+					);
+				return [
+					channelFn(0),
+					channelFn(1),
+					channelFn(2),
+				];
+			},
+		};
 	};
 };
 
 /** Copies values, never a previous sampler: repeated retargets retain one grid and current face points. */
 export const captureAtmosphereLightingFn = (
-	sampleFn: (x: number, y: number) => AtmosphereLighting,
+	sampleFn: (x: number, y: number) => captureAtmosphereLightingFn.Sample,
 	points: readonly {
 		readonly x: number;
 		readonly y: number;
 	}[],
 ) => {
-	const readFn = (x: number, y: number) => ({
-		...sampleFn(x, y),
-		bodies: [],
-	});
+	const readFn = (x: number, y: number) => {
+		const { lighting, celestialLight } = sampleFn(x, y);
+		return {
+			lighting: {
+				...lighting,
+				bodies: [],
+			},
+			celestialLight,
+		};
+	};
 	const size = 33;
 	const grid = Array.from(
 		{

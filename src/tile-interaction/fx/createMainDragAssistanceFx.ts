@@ -1,6 +1,7 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
@@ -15,27 +16,37 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 }) {
 	const actors = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
-	const targetAlphaByActor = new WeakMap<PixiTileActor, number>();
+	const targetAlphaByActor = new WeakMap<TileActor, number>();
 	const readHintFx = Effect.sync((): ReadonlySet<string> | null => {
 		const interactionId = readInteractionIdFn();
 		const interaction = game.getViewFn().view.interaction;
-		return interactionId !== null &&
-			interaction?.interactionId === interactionId &&
-			interaction.state === "active" &&
-			interaction.assistance.enabled
-			? new Set([
-					interaction.sourceItemId,
-					...interaction.assistance.candidateItemIds,
-				])
-			: null;
+		if (interactionId === null) return null;
+		return match(interaction)
+			.with(
+				{
+					interactionId,
+					state: "active",
+					assistance: {
+						enabled: true,
+						candidateItemIds: P.select("candidateItemIds"),
+					},
+					sourceItemId: P.select("sourceItemId"),
+				},
+				({ candidateItemIds, sourceItemId }) =>
+					new Set([
+						sourceItemId,
+						...candidateItemIds,
+					]),
+			)
+			.otherwise(() => null);
 	});
-	const applyFx = (actor: PixiTileActor, hint: ReadonlySet<string> | null, animated: boolean) =>
+	const applyFx = (actor: TileActor, hint: ReadonlySet<string> | null, animated: boolean) =>
 		Effect.gen(function* () {
-			if (actor.container.destroyed) return;
+			if (actor.closed) return;
 			const alpha = hint === null || hint.has(actor.item.id) ? 1 : dragAssistanceDimAlpha;
 			// Canonical refreshes must not restart a transition already headed to this target.
 			if (targetAlphaByActor.get(actor) === alpha) return;
-			if (!animated || actor.lifecycleLayer.alpha === alpha) {
+			if (!animated || actor.assistanceOpacity === alpha) {
 				yield* animator.setFx({
 					actor,
 					channel: "assistance-opacity",
@@ -60,7 +71,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 			for (const actor of actors.exitingActors) yield* applyFx(actor, hint, true);
 		}),
 		/** Reconciliation calls this before publishing a newborn actor to either scene layer. */
-		prepareActorFx: (actor: PixiTileActor) =>
+		prepareActorFx: (actor: TileActor) =>
 			Effect.gen(function* () {
 				yield* applyFx(actor, yield* readHintFx, false);
 			}),

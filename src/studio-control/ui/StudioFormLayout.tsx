@@ -2,22 +2,25 @@ import type { PropsWithChildren, ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Scrollable } from "~/ui/ui/Scrollable";
 
-/** Editor forms fill the left half; an existing preview or related view may fill the right. */
+/** Forms use a half-width pane, either centered or paired with a right-hand detail. */
 export const StudioFormLayout = ({
+	alignment = "left",
 	children,
 	detail,
 	fill = false,
 	scrollPanes = false,
 }: PropsWithChildren<{
+	readonly alignment?: "left" | "center";
 	readonly detail?: ReactNode;
 	readonly fill?: boolean;
 	readonly scrollPanes?: boolean;
 }>) => (
 	<div
-		className="grid w-full min-w-0 grid-cols-2 gap-6 py-6 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:flex-1 data-[ui-scroll-panes=true]:gap-0 data-[ui-scroll-panes=true]:py-0"
+		className="grid w-full min-w-0 grid-cols-2 gap-6 py-6 data-[ui-alignment=center]:mx-auto data-[ui-alignment=center]:w-1/2 data-[ui-alignment=center]:grid-cols-1 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:flex-1 data-[ui-scroll-panes=true]:gap-0 data-[ui-scroll-panes=true]:py-0"
 		{...readDataUiFn({
 			dataUi: "StudioFormLayout",
 			state: {
+				alignment,
 				fill,
 				scrollPanes,
 			},

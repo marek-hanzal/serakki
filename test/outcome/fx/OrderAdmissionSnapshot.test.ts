@@ -9,7 +9,7 @@ import { resolveOrderOutcomeFx } from "~/outcome/fx/resolveOrderOutcomeFx";
 import { applyOrderOutcomeFx } from "~/outcome/fx/applyOrderOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+
 import {
 	configFn,
 	prepareFx,
@@ -25,28 +25,28 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	config.items.forge.conditions.push({
 		uid: "condition:coins",
 		title: "Can receive",
-		ruleSets: [
-			{
-				uid: "gate:coins",
-				title: "Start balance",
-				rules: [
-					{
-						type: "counter",
-						counterUid: "coins",
-						target: {
-							type: "self",
-						},
-						min: 5,
-						minInclusive: true,
-						maxInclusive: true,
-						not: false,
+		root: {
+			type: "group" as const,
+			operator: "and" as const,
+			uid: "gate:coins",
+			title: "Start balance",
+			children: [
+				{
+					type: "counter",
+					counterUid: "coins",
+					target: {
+						type: "self",
 					},
-				],
-				not: false,
-			},
-		],
+					min: 5,
+					minInclusive: true,
+					maxInclusive: true,
+					not: false,
+				},
+			],
+			not: false,
+		},
 	});
-	config.items.forge.lines[0]!.enable = "condition:coins";
+	config.items.forge.production!.lines[0]!.available = "condition:coins";
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();
@@ -55,9 +55,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 				type: "counter",
 				counterUid: "coins",
 				target: order.target,
-				operation: "subtract",
-				amount: 2,
-				...constantOutcomeConditions,
+				delta: -2,
 			} as const;
 			const accepted = yield* attemptFx(config, before, [
 				reduction,
@@ -66,7 +64,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			const refused = yield* attemptFx(config, before, [
 				{
 					...reduction,
-					amount: 3,
+					delta: -3,
 				},
 				order,
 			]);
@@ -102,14 +100,15 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	expect(result.canonical).toBe(result.before);
 
 	const nestedConfig = structuredClone(config);
-	nestedConfig.items.forge.conditions
-		.flatMap(({ ruleSets }) => ruleSets)
-		.find(({ uid }) => uid === "gate:coins")!
-		.rules.push({
-			type: "in-space",
-			spaceUid: "remote",
-			not: false,
-		});
+	const balance = nestedConfig.items.forge.conditions.find(
+		({ uid }) => uid === "condition:coins",
+	)?.root;
+	if (balance?.type !== "group") throw new Error("Expected balance group.");
+	balance.children.push({
+		type: "in-space",
+		spaceUid: "remote",
+		not: false,
+	});
 	const nested = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({

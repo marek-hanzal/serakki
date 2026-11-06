@@ -1,5 +1,6 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -154,51 +155,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: OutcomeTableSchema.parse(
-									[
-										{
-											weight: 1,
-											...constantOutcomeConditions,
-											roll: [
-												{
-													type: "guaranteed",
-													outcome: [
-														{
-															type: "move",
-															...constantOutcomeConditions,
-														},
-													],
-												},
-											],
-										},
-									].map((set) => ({
-										...set,
-										roll: [
-											...set.roll,
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									})),
-								),
-							},
-						],
 						board: {
 							width: 3,
 							height: 3,
@@ -212,7 +168,46 @@ describe("applyReceiveItemsFx", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
+									uid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "move",
+																},
+															],
+														},
+													],
+												},
+											],
+										}.sets.map((set) => ({
+											...set,
+											roll: [
+												...set.roll,
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "item",
+															subject: "self",
+															placement: "drop",
+														},
+													],
+												},
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -268,36 +263,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						],
 						board: {
 							width: 2,
 							height: 1,
@@ -311,7 +276,30 @@ describe("applyReceiveItemsFx", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
+									uid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
@@ -340,59 +328,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						lines: [
-							{
-								uid: "interaction-line:2613b79e1b72d04c76f61410:target",
-								title: "target Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: OutcomeTableSchema.parse(
-									guaranteedInteractionOutput().map((set) => ({
-										...set,
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-											...set.roll,
-										],
-									})),
-								),
-							},
-							{
-								uid: "interaction-line:2613b79e1b72d04c76f61410:dragged",
-								title: "dragged Apply/Receive",
-								enable: "condition:always",
-								disable: "condition:never",
-								input: [],
-								outcome: [
-									{
-										weight: 1,
-										enable: "condition:always",
-										disable: "condition:never",
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "remove",
-														enable: "condition:always",
-														disable: "condition:never",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						],
 						rule: {
 							uid: "interaction:2613b79e1b72d04c76f61410",
 							on: "apply" as const,
@@ -402,13 +337,53 @@ describe("applyReceiveItemsFx", () => {
 							},
 							dragged: [
 								{
-									lineUid: "interaction-line:2613b79e1b72d04c76f61410:dragged",
+									uid: "interaction-line:2613b79e1b72d04c76f61410:dragged",
+									title: "dragged Apply/Receive",
+									input: [],
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+														],
+													},
+												],
+											},
+										],
+									},
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "interaction-line:2613b79e1b72d04c76f61410:target",
+									uid: "interaction-line:2613b79e1b72d04c76f61410:target",
+									title: "target Apply/Receive",
+									input: [],
+									outcome: OutcomePlanSchema.parse({
+										type: "roll-set",
+										sets: guaranteedInteractionOutput().sets.map((set) => ({
+											...set,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
+												},
+												...readOutcomeRollsFn(set),
+											],
+										})),
+									}),
 									weight: 1,
 								},
 							],
@@ -433,91 +408,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:f76292976ab463d098d32fb4:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "result",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-				{
-					uid: "interaction-line:f76292976ab463d098d32fb4:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			rule: [
 				{
 					uid: "interaction:f6b0b7ee3ce8cfa29a1987f3",
@@ -527,7 +417,30 @@ describe("applyReceiveItemsFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
+							uid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -541,13 +454,58 @@ describe("applyReceiveItemsFx", () => {
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:f76292976ab463d098d32fb4:dragged",
+							uid: "interaction-line:f76292976ab463d098d32fb4:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "interaction-line:f76292976ab463d098d32fb4:target",
+							uid: "interaction-line:f76292976ab463d098d32fb4:target",
+							title: "target Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 							weight: 1,
 						},
 					],
@@ -612,34 +570,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("rejects same identity and stale source or target revisions without changing runtime", () => {
 		const config = createInteractionTestConfig({
-			lines: [
-				{
-					uid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
 			rule: {
 				uid: "interaction:51335f50d0255b2bc1c7294f",
 				on: "apply" as const,
@@ -649,7 +579,28 @@ describe("applyReceiveItemsFx", () => {
 				},
 				dragged: [
 					{
-						lineUid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",
+						uid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",
+						title: "dragged Apply/Receive",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 						weight: 1,
 					},
 				],

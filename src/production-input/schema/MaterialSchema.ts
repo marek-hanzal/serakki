@@ -7,7 +7,7 @@ import { TypeSchema } from "./TypeSchema";
 import { ModeSchema } from "./ModeSchema";
 
 /**
- * A directly delivered material item required by a product line.
+ * A material Line Input that requires matching Item instances.
  *
  * The matching items are committed to the active job. `consume` destroys passive
  * owned state at start and discards the committed root at completion; `reserve`
@@ -19,16 +19,16 @@ import { ModeSchema } from "./ModeSchema";
 export const MaterialSchema = z
 	.object({
 		/**
-		 * Identifies this input as a directly delivered material item.
+		 * Identifies a Line Input that consumes or reserves matching Item instances.
 		 */
 		type: TypeSchema.extract([
 			"Materials",
-		]).describe("Identifies this input as a directly delivered material item."),
+		]).describe("Identifies a Line Input that consumes or reserves matching Item instances."),
 		/**
 		 * Canonical item accepted by this input.
 		 */
 		query: QuerySchema.describe(
-			"The required item and search scope. Production uses it for automatic delivery; Reaction selects available Board items immediately. Manual Production delivery uses only the selector.",
+			"The Item selector and search area. Production uses both for automatic delivery and only the selector for manual delivery. Immediate Lines select available Board Items directly.",
 		),
 		/**
 		 * Whether this input is consumed or temporarily reserved by the line.
@@ -39,7 +39,7 @@ export const MaterialSchema = z
 		 * the job completes. Removing committed material aborts its active job.
 		 */
 		mode: ModeSchema.default(ModeSchema.enum.Consume).describe(
-			"Consume spends the selected items. Production reserves retain and return them after work; an immediate Reaction reserve checks presence and leaves them in place. Defaults to consume.",
+			"Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
 		),
 		/**
 		 * Exact positive total amount required by this input.
@@ -53,7 +53,7 @@ export const MaterialSchema = z
 	.strict()
 	.meta({
 		id: "input.MaterialSchema",
-		description: "A directly delivered material item required by a product line.",
+		description: "A material Line Input that requires matching Item instances.",
 	});
 
 export type MaterialSchema = typeof MaterialSchema;

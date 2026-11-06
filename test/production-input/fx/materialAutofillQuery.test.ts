@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -38,31 +38,25 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 		items: {
 			...inputRuntimeTestConfig.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...inputRuntimeTestConfig.items.workshop,
-				lines: [
-					{
-						...inputRuntimeTestConfig.items.workshop.lines[0],
-						uid: "build",
-						input: queries.map((query) => ({
-							type: "materials",
-							mode: "consume",
-							quantity: 1,
-							query,
-						})),
-					},
-				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...inputRuntimeTestConfig.items.workshop.production!.lines[0],
+							input: queries.map((query) => ({
+								type: "materials",
+								mode: "consume",
+								quantity: 1,
+								query,
+							})),
 							uid: "build",
-							lineUid: "build",
-							runtimeMs: 0,
-							default: false,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -221,38 +215,38 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 		items: {
 			...base.items,
 			workshop: {
-				...constantConditions,
+				...timeConditions,
 				...base.items.workshop,
-				lines: [
-					{
-						...base.items.workshop.lines[0],
-
-						enable: "condition:fixture:materialAutofillQuery:0:enable",
-					},
-				],
+				production: {
+					...base.items.workshop.production!,
+					lines: base.items.workshop.production!.lines.map((production) => ({
+						...production,
+						available: "condition:fixture:materialAutofillQuery:0:enable",
+					})),
+				},
 				conditions: [
-					...constantConditions.conditions,
+					...timeConditions.conditions,
 					{
 						uid: "condition:fixture:materialAutofillQuery:0:enable",
 						title: "enable gate",
-						ruleSets: [
-							{
-								uid: "ruleset:fixture:materialAutofillQuery:0:enable",
-								title: "enable gate",
-								rules: [
-									{
-										type: "range",
-										min: 1,
-										query: {
-											distance: "spaces",
-											selector,
-										},
-										not: false,
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "ruleset:fixture:materialAutofillQuery:0:enable",
+							title: "enable gate",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										distance: "spaces",
+										selector,
 									},
-								],
-								not: false,
-							},
-						],
+									not: false,
+								},
+							],
+							not: false,
+						},
 					},
 				],
 			},
@@ -279,7 +273,7 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 				...target,
 				runtime: yield* readRuntimeFx(),
 			});
-			expect(run.availability.allow.active).toBe(true);
+			expect(run.availability.active).toBe(true);
 			expect(run.ready).toBe(false);
 			expect(
 				yield* autofillLineInputFx({
@@ -327,7 +321,7 @@ it.each([
 		query,
 	]);
 	// Large capacity exposes every selected source, not just the first match.
-	const line = config.items.workshop.lines[0]!;
+	const line = config.items.workshop.production!.lines[0]!;
 	const input = line.input[0]!;
 	if (input.type !== "materials") throw new Error("Expected material");
 	input.quantity = 20;

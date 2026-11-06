@@ -1,8 +1,10 @@
+import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
+import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Group } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
@@ -11,7 +13,7 @@ import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import {
 	createDragActor,
 	createItem,
@@ -25,6 +27,7 @@ const harness = () => {
 	}> = [];
 	const frames = {
 		invalidateFx: Effect.void,
+		prepareFx: Effect.void,
 		flushFx: Effect.void,
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		scheduleFx: () => Effect.succeed(() => {}),
@@ -70,9 +73,9 @@ const harness = () => {
 	const presentation = Effect.runSync(
 		createPresentationRuntimeFx().pipe(Effect.provideService(ActorAnimator, animator)),
 	);
-	const createActor = (id: string, ready = true): PixiTileActor => {
+	const createActor = (id: string, ready = true): TileActor => {
 		const actor = createDragActor(createItem(id, 0));
-		actor.container.position.set(0, 0);
+		actor.container.position.set(0, 0, 0);
 		actor.size = 100;
 		actor.currentVisual.textureState = ready ? "ready" : "loading";
 		return actor;
@@ -95,7 +98,7 @@ describe("scene presentation requests", () => {
 				actor,
 			}),
 		);
-		expect(actor.container.eventMode).toBe("none");
+		expect(actor.interactive).toBe(false);
 		expect(scene.tweens).toHaveLength(0);
 		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 
@@ -125,10 +128,10 @@ describe("scene presentation requests", () => {
 		);
 		expect(scene.tweens).toHaveLength(2);
 		scene.tweens[0]?.completeFn();
-		expect(actor.container.eventMode).toBe("none");
+		expect(actor.interactive).toBe(false);
 		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 		scene.tweens[1]?.completeFn();
-		expect(actor.container.eventMode).toBe("static");
+		expect(actor.interactive).toBe(true);
 		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 	});
 
@@ -139,9 +142,9 @@ describe("scene presentation requests", () => {
 		const replaceFn = () => {
 			const incoming = {
 				...first,
-				container: new Container(),
+				container: new Group(),
 			} satisfies ActorVisual;
-			incoming.container.alpha = 0;
+			incoming.opacity = 0;
 			actor.visuals.add(incoming);
 			actor.currentVisual = incoming;
 			const outgoing = [
@@ -150,9 +153,9 @@ describe("scene presentation requests", () => {
 			const completed = vi.fn(() => {
 				for (const visual of outgoing) {
 					actor.visuals.delete(visual);
-					visual.container.destroy();
+					Effect.runSync(destroyActorVisualFx(visual));
 				}
-				incoming.container.alpha = 1;
+				incoming.opacity = 1;
 			});
 			Effect.runSync(
 				scene.presentation.crossfadeArtworkFx({
@@ -174,40 +177,46 @@ describe("scene presentation requests", () => {
 		scene.tweens[1]?.updateFn(0.5);
 		const pending = {
 			...first,
-			container: new Container(),
+			container: new Group(),
 		} satisfies ActorVisual;
 		actor.pendingVisual = pending;
 		actor.visuals.add(pending);
 		Effect.runSync(scene.presentation.cancelAllFx);
 		expect(third.completed).toHaveBeenCalledOnce();
-		expect(first.container.destroyed).toBe(true);
-		expect(second.incoming.container.destroyed).toBe(true);
-		expect(third.incoming.container.alpha).toBe(1);
+		expect(first.closed).toBe(true);
+		expect(second.incoming.closed).toBe(true);
+		expect(third.incoming.opacity).toBe(1);
 		expect(actor.visuals.has(pending)).toBe(true);
-		expect(pending.container.destroyed).toBe(false);
+		expect(pending.closed).toBe(false);
 		scene.tweens[1]?.completeFn();
 		expect(third.completed).toHaveBeenCalledOnce();
 	});
 
-	it("ignores late artwork readiness after an appearance is canceled", () => {
+	it("detaches superseded and canceled appearances before late artwork readiness", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:canceled", false);
-		Effect.runSync(
-			scene.presentation.appearFx({
-				actor,
-			}),
-		);
+		const visual = actor.currentVisual;
+		const appearFx = scene.presentation.appearFx({
+			actor,
+		});
+		Effect.runSync(appearFx);
+		expect(visual.readyListeners.size).toBe(1);
+		const firstListener = visual.readyListeners.values().next().value;
+		Effect.runSync(appearFx);
+		expect(visual.readyListeners.size).toBe(1);
+		expect(visual.readyListeners.values().next().value).not.toBe(firstListener);
 		Effect.runSync(scene.presentation.cancelActorFx(actor));
+		expect(visual.readyListeners.size).toBe(0);
 		Effect.runSync(
 			runVisualReadinessFx({
 				kind: "complete",
 				generation: 0,
-				visual: actor.currentVisual,
+				visual,
 			}),
 		);
 		expect(scene.tweens).toHaveLength(0);
-		expect(actor.container.eventMode).toBe("static");
-		expect(actor.container.alpha).toBe(1);
+		expect(actor.interactive).toBe(true);
+		expect(actor.opacity).toBe(1);
 		expect(actor.lifecycleLayer.scale.x).toBe(1);
 	});
 
@@ -215,7 +224,7 @@ describe("scene presentation requests", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:autofill");
 		const outgoing = scene.createActor("runtime:outgoing");
-		const completed = vi.fn(() => outgoing.container.destroy());
+		const completed = vi.fn(() => Effect.runSync(destroyTileActorFx(outgoing)));
 		Effect.runSync(
 			scene.presentation.crossfadeFx({
 				incoming: actor,
@@ -230,7 +239,7 @@ describe("scene presentation requests", () => {
 				actor: outgoing,
 			}),
 		);
-		expect(outgoing.container.destroyed).toBe(true);
+		expect(outgoing.closed).toBe(true);
 		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 		const target = {
 			x: 100,
@@ -244,16 +253,16 @@ describe("scene presentation requests", () => {
 				readTargetFn: () => target,
 			}),
 		);
-		expect(actor.container.alpha).toBe(1);
+		expect(actor.opacity).toBe(1);
 		expect(actor.lifecycleLayer.scale.x).toBe(1);
 		scene.tweens[2]?.updateFn(0.5);
-		expect(actor.container.x).toBe(50);
+		expect(actor.container.position.x).toBe(50);
 		scene.tweens[0]?.completeFn();
 		scene.tweens[1]?.completeFn();
 		expect(completed).toHaveBeenCalledOnce();
 	});
 
-	it("pops while flying directly from origin and settles at the live target", () => {
+	it("lifts from the captured origin and lands on the retargeted cell at ground height", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:origin-output", false);
 		let target = {
@@ -291,6 +300,8 @@ describe("scene presentation requests", () => {
 		scene.tweens[0]?.updateFn(0.5);
 		scene.tweens[1]?.updateFn(0.5);
 		scene.tweens[2]?.updateFn(0.5);
+		expect(actor.container.position.z).toBeGreaterThan(0);
+		const airborne = actor.container.position.clone();
 		scene.tweens[0]?.updateFn(1);
 		scene.tweens[1]?.updateFn(1);
 		scene.tweens[0]?.completeFn();
@@ -302,21 +313,29 @@ describe("scene presentation requests", () => {
 			size: 100,
 		};
 		scene.tweens[2]?.updateFn(0.5);
+		expect(actor.container.position).toEqual(airborne);
 		scene.tweens[2]?.updateFn(1);
 		scene.tweens[2]?.completeFn();
-		expect(actor.container.x).toBe(140);
+		expect(actor.container.position).toMatchObject({
+			x: 140,
+			y: 50,
+			z: 0,
+		});
 		expect(scene.tweens).toHaveLength(4);
-		expect(actor.container.eventMode).toBe("none");
+		expect(actor.interactive).toBe(false);
 		scene.tweens[3]?.updateFn(1);
 		scene.tweens[3]?.completeFn();
 		scene.tweens[4]?.updateFn(1);
 		scene.tweens[4]?.completeFn();
 		expect(actor.lifecycleLayer.scale.x).toBe(1);
-		expect(actor.container.eventMode).toBe("static");
+		expect(actor.interactive).toBe(true);
 		expect(completed).toHaveBeenCalledOnce();
 	});
 
-	it("cancels an originated flight without publishing a late landing", () => {
+	it.each([
+		false,
+		true,
+	])("hands airborne height to a successor pose after explicit release %s", (release) => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:cancelled-output");
 		const completed = vi.fn();
@@ -343,9 +362,35 @@ describe("scene presentation requests", () => {
 		);
 		for (const tween of scene.tweens.slice(0, 2)) tween.completeFn();
 		scene.tweens[2]?.updateFn(0.5);
+		const airborne = actor.container.position.clone();
+		expect(airborne.z).toBeGreaterThan(0);
+		const target = {
+			x: 140,
+			y: 30,
+			size: 100,
+		};
+		const travelCompleted = vi.fn();
+		if (release) {
+			Effect.runSync(scene.presentation.cancelActorFx(actor, true));
+			expect(actor.container.position).toEqual(airborne);
+		}
+		Effect.runSync(
+			scene.presentation.travelFx({
+				actor,
+				target,
+				readTargetFn: () => target,
+				onCompleteFn: travelCompleted,
+			}),
+		);
+		expect(actor.container.position).toEqual(airborne);
+		scene.tweens[3]?.updateFn(0.5);
+		expect(actor.container.position.z).toBeCloseTo(airborne.z / 2);
 		Effect.runSync(scene.presentation.cancelActorFx(actor));
+		expect(actor.container.position.z).toBe(0);
 		scene.tweens[2]?.completeFn();
-		expect(scene.tweens).toHaveLength(3);
+		scene.tweens[3]?.completeFn();
+		expect(scene.tweens).toHaveLength(4);
 		expect(completed).not.toHaveBeenCalled();
+		expect(travelCompleted).not.toHaveBeenCalled();
 	});
 });

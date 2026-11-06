@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -62,7 +59,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "live-rules",
 		title: "Live rules",
-		board: {
+		defaultSpaceSize: {
 			width: 2,
 			height: 1,
 		},
@@ -96,53 +93,47 @@ const config = GameConfigSchema.parse({
 				scale: 1,
 				materialUid: "owner-art",
 			},
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "work",
-					title: "Work",
-					input: [],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
-						lineUid: "work",
-						runtimeMs: 5000,
-						default: false,
-						ui: "default",
-						show: "condition:visibility",
-						hide: "condition:never",
-						influences: [
-							{
-								uid: "influence:duration",
-								title: "Conditional duration",
-								conditionUid: "condition:visibility",
-								modifier: {
-									type: "duration-multiplier",
-									multiplier: 0.5,
+						title: "Work",
+						input: [],
+						runtimeMs: {
+							base: 5000,
+							influences: [
+								{
+									uid: "influence:duration",
+									title: "Conditional duration",
+									conditionUid: "condition:visibility",
+									modifier: {
+										type: "multiplier",
+										multiplier: 0.5,
+									},
 								},
-							},
-						],
+							],
+						},
+						ui: "default",
+						visible: "condition:visibility",
 					},
 				],
 			},
-			...constantConditions,
+			...timeConditions,
 			conditions: [
-				...constantConditions.conditions,
+				...timeConditions.conditions,
 				{
 					uid: "condition:visibility",
 					title: "Visibility",
-					ruleSets: [
-						{
-							uid: "ruleset:visibility",
-							title: "Visibility",
-							rules: facts,
-							not: false,
-						},
-					],
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: "ruleset:visibility",
+						title: "Visibility",
+						children: facts,
+						not: false,
+					},
 				},
 			],
 		},
@@ -187,7 +178,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 			});
 			const selected = yield* selectImmediateLineFx({
 				definitions: config.items.owner,
-				candidates: runtime.items[0].item.lines.map((line) => ({
+				candidates: runtime.items[0].item.production!.lines.map((line) => ({
 					line,
 					weight: 1,
 					executionUid: line.uid,

@@ -41,61 +41,6 @@ export const moveFx = (itemId: string) =>
 	);
 export const configFn = () =>
 	createInteractionTestConfig({
-		lines: [
-			{
-				uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
-				title: "target Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "replace",
-										itemUid: "result",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
-				title: "dragged Apply/Receive",
-				enable: "condition:always",
-				disable: "condition:never",
-				input: [],
-				outcome: [
-					{
-						weight: 1,
-						enable: "condition:always",
-						disable: "condition:never",
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										enable: "condition:always",
-										disable: "condition:never",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-		],
 		board: {
 			width: 4,
 			height: 1,
@@ -109,13 +54,56 @@ export const configFn = () =>
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
+					uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "interaction-line:64cfe5d0e36554fe9044258f:target",
+					uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
+					title: "target Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],

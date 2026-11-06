@@ -1,10 +1,6 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -17,7 +13,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const simpleItem = (id: string) => ({
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -28,32 +24,33 @@ const simpleItem = (id: string) => ({
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
 	},
-	lines: [],
 });
 
-const outcome = (itemId: string) => [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = (itemId: string) => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: itemId,
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+});
 
 const materialInput = (itemId: string) => ({
 	type: "materials" as const,
@@ -77,7 +74,7 @@ const producer = ({
 	input: ReturnType<typeof materialInput> | null;
 	outputItemId: string;
 }) => ({
-	...constantConditions,
+	...timeConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -88,32 +85,25 @@ const producer = ({
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
 	},
-	lines: [
-		{
-			...constantLineConditions,
-			uid: `line:${id}:run`,
-			title: "Run",
-			description: "Run",
-			input:
-				input === null
-					? []
-					: [
-							input,
-						],
-			outcome: outcome(outputItemId),
-		},
-	],
+
 	production: {
 		maxQueueSize: 4,
 		lines: [
 			{
 				uid: `line:${id}:run`,
-				lineUid: `line:${id}:run`,
-				runtimeMs: 100,
-				default: false,
+				title: "Run",
+				description: "Run",
+				input:
+					input === null
+						? []
+						: [
+								input,
+							],
+				outcome: outcome(outputItemId),
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -146,7 +136,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:queued-producer-chain",
 		title: "Queued producer chain",
-		board: {
+		defaultSpaceSize: {
 			width: 8,
 			height: 3,
 		},

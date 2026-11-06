@@ -1,4 +1,5 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
 import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,8 @@ import { studioTestPayload } from "~test/project-authoring/support/studioTestPay
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	readMcpProjectTokenFn,
+	readMcpReceiptTokenFn,
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
@@ -14,13 +17,97 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 describe("Studio MCP project configuration", () => {
+	it("writes only the selected Material and rejects a replayed token", async () => {
+		const { ownership, port, repository } = await createMcpHarness();
+		const base = studioTestPayload.config.materials[0]!;
+		const other = {
+			...base,
+			uid: "other-material",
+			title: "Other Material",
+		};
+		const projectId = "material-edit";
+		await Effect.runPromise(
+			repository.createProjectFx({
+				version: {
+					major: 1,
+					minor: 0,
+				},
+				config: {
+					...studioTestPayload.config,
+					meta: {
+						...studioTestPayload.config.meta,
+						id: projectId,
+					},
+					materials: [
+						other,
+						base,
+					],
+				},
+				resources: studioTestPayload.resources,
+			}),
+		);
+		ownership.setProjectContextFn(projectId);
+		await Effect.runPromise(ownership.startLocalFx);
+		const client = await connectMcpClient(port);
+		const read = await client.callTool({
+			name: "material_read",
+			arguments: {
+				materialUid: base.uid,
+			},
+		});
+		const input = EditMaterialInputSchema.parse(read.structuredContent);
+		expect(input.material).toEqual(base);
+		const material = {
+			...input.material,
+			title: "Water surface",
+			normal: {
+				artworkUid: "item-water",
+				strength: 1,
+				influence: 1,
+			},
+		};
+		const request = {
+			name: "edit_material",
+			arguments: jsonToolInputFn({
+				token: input.token,
+				material,
+			}),
+		};
+		const result = await client.callTool(request);
+		const token = readMcpReceiptTokenFn(result);
+		expect(token).not.toBe(input.token);
+		expect(result.structuredContent).toMatchObject({
+			materialUid: material.uid,
+		});
+		const after = await Effect.runPromise(repository.readProjectFx(projectId));
+		expect(after?.config.materials).toMatchObject([
+			other,
+			material,
+		]);
+		expect(after?.config.materials).toHaveLength(2);
+		expect(after?.config.materials[0]).toEqual(other);
+		expect((await client.callTool(request)).isError).toBe(true);
+		const unknown = await client.callTool({
+			name: "edit_material",
+			arguments: jsonToolInputFn({
+				token,
+				material: {
+					...material,
+					uid: "missing-material",
+				},
+			}),
+		});
+		expect(unknown.isError).toBe(true);
+		expect(await readMcpProjectTokenFn(client)).toBe(token);
+	});
+
 	it("replaces only supplied Project sections while preserving identity and unrelated unfinished authoring", async () => {
 		const notifyProjectChanged = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(
 			Effect.runPromise,
 			notifyProjectChanged,
 		);
-		const created = await Effect.runPromise(
+		await Effect.runPromise(
 			repository.createProjectFx({
 				version: {
 					major: 1,
@@ -42,13 +129,15 @@ describe("Studio MCP project configuration", () => {
 
 		const read = await client.callTool({
 			name: "project_json",
-			arguments: {},
+			arguments: {
+				section: "meta",
+			},
 		});
 		const content = read.content[0];
 		if (content?.type !== "text") throw new Error("Missing project_json text.");
 		const config = z
 			.object({
-				revision: z.number(),
+				token: z.string(),
 				config: z
 					.object({
 						meta: z
@@ -61,6 +150,12 @@ describe("Studio MCP project configuration", () => {
 			})
 			.passthrough()
 			.parse(JSON.parse(content.text));
+		expect(config.config).toEqual({
+			meta: {
+				...studioTestPayload.config.meta,
+				id: "project-json",
+			},
+		});
 		const materials = studioTestPayload.config.materials.map((material) => ({
 			...material,
 			title: "Water surface",
@@ -73,7 +168,7 @@ describe("Studio MCP project configuration", () => {
 		const edited = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: config.revision,
+				token: config.token,
 				patch: {
 					materials,
 					atmospheres: [
@@ -106,7 +201,7 @@ describe("Studio MCP project configuration", () => {
 					},
 					meta: {
 						title: "Renamed game",
-						board: {
+						defaultSpaceSize: {
 							width: 3,
 							height: 2,
 						},
@@ -121,13 +216,13 @@ describe("Studio MCP project configuration", () => {
 			...studioTestPayload.config.meta,
 			id: "project-json",
 			title: "Renamed game",
-			board: {
+			defaultSpaceSize: {
 				width: 3,
 				height: 2,
 			},
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
-		expect(project.config.materials).toEqual(materials);
+		expect(project.config.materials).toMatchObject(materials);
 
 		expect(project.config.cursors).toEqual({
 			back: {
@@ -154,7 +249,7 @@ describe("Studio MCP project configuration", () => {
 		const stale = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: created.revision,
+				token: config.token,
 				patch: {
 					resources: studioTestPayload.config.resources,
 				},
@@ -163,7 +258,7 @@ describe("Studio MCP project configuration", () => {
 		expect(stale.isError).toBe(true);
 		expect(notifyProjectChanged).toHaveBeenCalledOnce();
 
-		const unfinished = await Effect.runPromise(
+		await Effect.runPromise(
 			repository.createProjectFx({
 				version: project.version,
 				resources: studioTestPayload.resources,
@@ -186,7 +281,7 @@ describe("Studio MCP project configuration", () => {
 		const unrelatedEdit = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: unfinished.revision,
+				token: await readMcpProjectTokenFn(client),
 				patch: {
 					atmospheres: [
 						{
@@ -202,7 +297,7 @@ describe("Studio MCP project configuration", () => {
 					cursors: {},
 					meta: {
 						title: "Keep working",
-						board: project.config.meta.board,
+						defaultSpaceSize: project.config.meta.defaultSpaceSize,
 					},
 				},
 			}),
@@ -215,7 +310,7 @@ describe("Studio MCP project configuration", () => {
 		const emptyPatch = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
-				revision: afterUnrelated?.revision,
+				token: readMcpReceiptTokenFn(unrelatedEdit),
 				patch: {},
 			}),
 		});

@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -70,7 +67,7 @@ const config = GameConfigSchema.parse({
 	meta: {
 		id: "game:reserved-material-lifecycle",
 		title: "Reserved material lifecycle",
-		board: {
+		defaultSpaceSize: {
 			width: 4,
 			height: 2,
 		},
@@ -84,76 +81,60 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:employer": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:employer"),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:employer:run",
-					title: "Run",
-					description: "Reserve one worker.",
-					input: [
-						reserveInput("producer:worker"),
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:employer:run",
-						lineUid: "line:employer:run",
-						runtimeMs: 200,
-						default: false,
+						title: "Run",
+						description: "Reserve one worker.",
+						input: [
+							reserveInput("producer:worker"),
+						],
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"producer:worker": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:worker"),
 			lifetime: {
 				durationMs: 10000,
 				lines: [],
 			},
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:worker:reserve",
-					title: "Reserve",
-					description: "Reserve one payload.",
-					input: [
-						reserveInput("item:payload"),
-					],
-				},
-			],
+
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker:reserve",
-						lineUid: "line:worker:reserve",
-						runtimeMs: 200,
-						default: false,
+						title: "Reserve",
+						description: "Reserve one payload.",
+						input: [
+							reserveInput("item:payload"),
+						],
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"item:payload": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:payload"),
-			lines: [],
 		},
 		"item:blocker": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:blocker"),
-			lines: [],
 		},
 	},
 	spaces: [

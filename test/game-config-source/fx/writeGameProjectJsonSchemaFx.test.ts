@@ -57,7 +57,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					meta: {
 						id: "schema-test",
 						title: "Schema test",
-						board: {
+						defaultSpaceSize: {
 							width: 64,
 							height: 64,
 						},
@@ -97,9 +97,9 @@ describe("writeGameProjectJsonSchemaFx", () => {
 			game.config.start.initialSpaceUids.pop();
 			expect(ProjectSchema.safeParse(game).success).toBe(true);
 			expect(validate(game)).toBe(true);
-			game.config.meta.board.width = 65;
+			game.config.meta.defaultSpaceSize.width = 65;
 			expect(validate(game)).toBe(false);
-			game.config.meta.board.width = 64;
+			game.config.meta.defaultSpaceSize.width = 64;
 			space.height = 65;
 			expect(validate(game)).toBe(false);
 		}).pipe(Effect.provide(NodeServices.layer)),

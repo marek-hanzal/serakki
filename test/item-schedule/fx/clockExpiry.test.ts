@@ -16,33 +16,18 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it("fires Lifetime once while its surviving owner keeps producing and pulsing through save/load", () => {
 	const config = createClockConfig({
-		lines: [
-			createLine({
-				uid: "work",
-			}),
-			createLine({
-				uid: "pulse",
-			}),
-			createLine({
-				uid: "expiry",
-				outcome: createOutput([
-					{
-						itemUid: "expired",
-					},
-				]),
-			}),
-		],
 		production: {
 			maxQueueSize: 1,
 			lines: [
 				{
+					...createLine({
+						uid: "work",
+					}),
 					uid: "work",
-					lineUid: "work",
-					runtimeMs: 300,
-					default: false,
+					runtimeMs: {
+						base: 300,
+					},
 					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
 				},
 			],
 		},
@@ -50,7 +35,9 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "pulse",
+					...createLine({
+						uid: "pulse",
+					}),
 					weight: 1,
 				},
 			],
@@ -59,7 +46,14 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "expiry",
+					...createLine({
+						uid: "expiry",
+						outcome: createOutput([
+							{
+								itemUid: "expired",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
@@ -108,14 +102,20 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	);
 	expect(result.fired.jobs).toMatchObject([
 		{
-			lineUid: "work",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "work",
+			}),
 			remainingMs: 300,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
-			lineUid: "work",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "work",
+			}),
 			remainingMs: 300,
 		},
 	]);
@@ -137,22 +137,19 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 	const config = createClockConfig({
 		production: undefined,
 
-		lines: [
-			createLine({
-				uid: "attempt",
-				input: [],
-				outcome: createOutput([
-					{
-						itemUid: "result",
-					},
-				]),
-			}),
-		],
 		interval: {
 			intervalMs: 100,
 			lines: [
 				{
-					lineUid: "attempt",
+					...createLine({
+						uid: "attempt",
+						input: [],
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],
@@ -161,7 +158,15 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 			durationMs: 100,
 			lines: [
 				{
-					lineUid: "attempt",
+					...createLine({
+						uid: "attempt:lifetime:2",
+						input: [],
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
 					weight: 1,
 				},
 			],

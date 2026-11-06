@@ -1,9 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -15,46 +11,50 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-const outcome = [
-	{
-		...constantOutcomeConditions,
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						subject: "item" as const,
-						type: "item" as const,
-						itemUid: "item:gift",
-						quantity: {
-							min: 1,
-							max: 1,
+const outcome = {
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							subject: "item" as const,
+							type: "item" as const,
+							itemUid: "item:gift",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop" as const,
 						},
-						placement: "drop" as const,
-						...constantOutcomeConditions,
-					},
-				],
-			},
-		],
-	},
-];
-const removingOutcome = [
-	{
-		...outcome[0],
-		roll: [
-			{
-				type: "guaranteed" as const,
-				outcome: [
-					{
-						type: "remove" as const,
-						...constantOutcomeConditions,
-					},
-					...outcome[0].roll[0].outcome,
-				],
-			},
-		],
-	},
-];
+					],
+				},
+			],
+		},
+	],
+};
+const removingOutcome = {
+	type: "roll-set",
+	sets: [
+		{
+			...outcome.sets[0],
+			roll: [
+				{
+					chance: 1 as const,
+					outcome: [
+						{
+							type: "remove" as const,
+						},
+						...outcome.sets[0].roll[0].outcome,
+					],
+				},
+			],
+		},
+	],
+};
 
 const base = (id: string) => ({
 	uid: id,
@@ -94,7 +94,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 	meta: {
 		id: "game:completion-lifecycle",
 		title: "Completion lifecycle",
-		board: {
+		defaultSpaceSize: {
 			width: 3,
 			height: 1,
 		},
@@ -108,83 +108,68 @@ const lifecycleConfig = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:trader": {
-			...constantConditions,
+			...timeConditions,
 			...base("producer:trader"),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:trader:trade",
-					title: "Trade",
-					description: "Trade once.",
-					input: [
-						{
-							type: "materials",
 
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: "item:material",
-								},
-							},
-							quantity: 1,
-						},
-					],
-					outcome: removingOutcome,
-				},
-				{
-					...constantLineConditions,
-					uid: "line:trader:stored",
-					title: "Stored material",
-					description: "Hold material for another trade.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far" as const,
-								selector: {
-									type: "item",
-									itemUid: "item:material",
-								},
-							},
-							quantity: 1,
-						},
-					],
-				},
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:trader:trade",
-						lineUid: "line:trader:trade",
-						runtimeMs: 200,
-						default: false,
+						title: "Trade",
+						description: "Trade once.",
+						input: [
+							{
+								type: "materials",
+
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "item:material",
+									},
+								},
+								quantity: 1,
+							},
+						],
+						outcome: removingOutcome,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 					{
 						uid: "line:trader:stored",
-						lineUid: "line:trader:stored",
-						runtimeMs: 200,
-						default: false,
+						title: "Stored material",
+						description: "Hold material for another trade.",
+						input: [
+							{
+								type: "materials",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "item:material",
+									},
+								},
+								quantity: 1,
+							},
+						],
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		"item:material": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:material"),
-			lines: [],
 		},
 		"item:gift": {
-			...constantConditions,
+			...timeConditions,
 			...base("item:gift"),
-			lines: [],
 		},
 	},
 	spaces: [
@@ -260,7 +245,6 @@ describe("job completion removal", () => {
 				{
 					id: "job:trader",
 					ownerItemId: "runtime:trader",
-					lineUid: "line:trader:trade",
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:trader:trade",

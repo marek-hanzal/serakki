@@ -12,7 +12,6 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
-import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 const counterSearchLabels = {
@@ -28,8 +27,10 @@ export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
 		readonly selfItemUid?: string | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production"> & {
-			readonly lines?: readonly Pick<LineSchema.Type, "uid" | "title">[];
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
+			readonly production?: {
+				readonly lines: readonly Pick<LineSchema.Type, "uid" | "title">[];
+			};
 		};
 		readonly items?: GameConfig["itemById"];
 		readonly conditions: readonly ConditionSchema.Type[];
@@ -75,7 +76,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const item = match(selectedItemUid)
@@ -84,7 +85,6 @@ export const readOutcomePresentationFn = ({
 				const production = item?.production?.lines.find(
 					({ uid }) => uid === value.productionUid,
 				);
-				const line = item?.lines?.find(({ uid }) => uid === production?.lineUid);
 				const target = match(value.target)
 					.with(
 						{
@@ -96,8 +96,8 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) =>
-							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+						({ itemUid, distance }) =>
+							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
 					)
 					.exhaustive();
 				return {
@@ -107,10 +107,9 @@ export const readOutcomePresentationFn = ({
 						target,
 						selectedItemUid ?? "",
 						value.productionUid,
-						line?.uid ?? "",
-						line?.title ?? "",
+						production?.title ?? "",
 					],
-					summary: `${target} · ${line?.title || value.productionUid || "Choose a Production"} · One request`,
+					summary: `${target} · ${production?.title || value.productionUid || "Choose a Production"} · One request`,
 				};
 			},
 		)
@@ -162,7 +161,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ itemUid }) => itemUid,
 					)
 					.exhaustive();
 				const selectedItem = match(selectedItemUid)
@@ -180,11 +179,13 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "query",
 						},
-						({ query }) =>
-							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+						({ itemUid, distance }) =>
+							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
 					)
 					.exhaustive();
-				const amount = Number.isFinite(value.amount) ? String(value.amount) : "—";
+				const delta = Number.isFinite(value.delta)
+					? `${value.delta > 0 ? "+" : ""}${value.delta}`
+					: "—";
 				const counterLabel = match({
 					counter,
 					selectedItem,
@@ -209,13 +210,13 @@ export const readOutcomePresentationFn = ({
 						() => "Unresolved Counter",
 					)
 					.otherwise(() => "Missing Counter");
-				const label = `${counterLabel} ${value.operation === "add" ? "+" : "−"}${amount}`;
+				const label = `${counterLabel} ${delta}`;
 				return {
 					label,
 					searchTerms: [
 						value.counterUid,
 						counter?.title ?? "",
-						value.operation,
+						delta,
 						target,
 					],
 					summary: target,
@@ -275,9 +276,12 @@ export const readOutcomePresentationFn = ({
 				label: "Lock",
 				searchTerms: [
 					"lock",
-					value.unlock,
+					value.unlock ?? "",
 				],
-				summary: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
+				summary:
+					value.unlock === undefined
+						? "Keep this Line permanently"
+						: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
 			}),
 		)
 		.with(
@@ -326,17 +330,13 @@ export const readOutcomePresentationFn = ({
 				const { min, max } = value.quantity;
 				const quantity = min === max ? `×${min}` : `×${min}–${max}`;
 				const placement = value.placement === "drop" ? "Local drop" : "Random";
-				const position =
-					value.position === undefined
-						? ""
-						: ` · (${Number.isNaN(value.position.x) ? "?" : value.position.x}, ${Number.isNaN(value.position.y) ? "?" : value.position.y})`;
 				return {
 					label: readItemLabelFn(value.itemUid, "No item selected"),
 					searchTerms: [
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}${
+					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${
 						value.target === undefined
 							? ""
 							: ` · Target: ${readDropTargetLabelFn({
@@ -398,12 +398,15 @@ export const readOutcomePresentationFn = ({
 	return {
 		outcome,
 		...presentation,
+
 		searchTerms: [
 			...presentation.searchTerms,
-			...OutcomeConditionFields.flatMap((field) => [
-				outcome[field],
-				conditions.find(({ uid }) => uid === outcome[field])?.title ?? "",
-			]),
+			...(outcome.available === undefined
+				? []
+				: [
+						outcome.available,
+						conditions.find(({ uid }) => uid === outcome.available)?.title ?? "",
+					]),
 		],
 	};
 };

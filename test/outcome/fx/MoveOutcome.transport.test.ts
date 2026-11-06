@@ -32,44 +32,39 @@ it("autonomous transport uses the actual destination center independently of the
 			},
 			dragged: [
 				{
-					lineUid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
+					uid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
+					title: "dragged Apply/Receive",
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "initial",
+												},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 					weight: 1,
 				},
 			],
 		},
 	];
-	config.items.reward.lines.push({
-		uid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
-		title: "dragged Apply/Receive",
-		enable: "condition:always",
-		disable: "condition:never",
-		input: [],
-		outcome: [
-			{
-				weight: 1,
-				enable: "condition:always",
-				disable: "condition:never",
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-								destination: {
-									type: "space",
-									spaceUid: "initial",
-								},
-								enable: "condition:always",
-								disable: "condition:never",
-							},
-						],
-					},
-				],
-			},
-		],
-	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("moving", "owner", 0);

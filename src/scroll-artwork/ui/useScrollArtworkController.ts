@@ -138,6 +138,7 @@ export function useScrollArtworkController({
 	]);
 
 	useEffect(() => {
+		// biome-ignore lint/plugin/review-long-condition: Loading requires an admitted artwork near the viewport in a visible document, without replacing a visible image or retrying a failed one.
 		if (!state.seen || state.failed || visible || !nearViewport || !documentVisible) return;
 		const controller = new AbortController();
 		let cancelled = false;

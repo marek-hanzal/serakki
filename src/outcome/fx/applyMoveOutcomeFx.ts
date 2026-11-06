@@ -27,7 +27,6 @@ import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -70,7 +69,6 @@ type MoveOutcomeError =
 	| ItemStatefulError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
-	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputContextError
@@ -156,6 +154,7 @@ export const applyMoveOutcomeFx: (props: {
 	// A standalone Move needs only its Space's direct roots.
 	// Held material is neither a route obstacle nor a contact target.
 	let population: Readonly<RuntimeSchema.Type["items"]>;
+	// biome-ignore lint/plugin/review-if-heavy-block: Reuse requires the exact runtime snapshot. Indexed and scan fallbacks must still supply the same Space roots.
 	if (shared?.runtime === draft) {
 		population = yield* shared.readFx(source.location.space);
 	} else if (runtimeItemIndex === undefined) {

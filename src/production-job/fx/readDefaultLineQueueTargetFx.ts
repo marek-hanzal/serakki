@@ -67,9 +67,10 @@ export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	// Off-Board owners retain the ordinary command admission and its rejection precedence.
 	if (owner.location.scope !== "board") return line;
 	const gate = yield* evaluateConditionGateFx({
+		explain: false,
 		definitions: owner.item,
-		allow: line.show,
-		veto: line.hide,
+		conditionUid: line.visible,
+
 		origin: owner.location,
 		subjectItemId: owner.id,
 		runtime,

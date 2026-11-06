@@ -1,4 +1,4 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
@@ -12,24 +12,34 @@ const config = prepareGameConfigFn({
 	...studioTestConfig,
 	items: {
 		water: {
-			...constantConditions,
+			...timeConditions,
 			...item,
-			lines: [
-				createLine({
-					uid: "line:expired",
-				}),
+			reactions: [
+				{
+					uid: "react",
+					title: "React",
+					conditionUid: "condition:daytime",
+					lines: [
+						createLine({
+							uid: "line:expired",
+						}),
+					].map((line) => ({
+						...line,
+						weight: 1,
+					})),
+				},
 			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:expired",
-						lineUid: "line:expired",
-						runtimeMs: 0,
-						default: false,
+						...createLine({
+							uid: "line:production-expired",
+						}),
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
@@ -40,6 +50,7 @@ const config = prepareGameConfigFn({
 it.each([
 	{
 		uid: "outcome",
+		production: true,
 		suffix: [
 			"space",
 			"spaceUid",
@@ -47,6 +58,7 @@ it.each([
 	},
 	{
 		uid: "roll",
+		production: false,
 		suffix: [
 			"space",
 			"spaceUid",
@@ -54,7 +66,7 @@ it.each([
 	},
 ])(
 	"keeps exact line/outcome identity when Item UID $uid matches a path token",
-	({ uid, suffix }) => {
+	({ uid, suffix, production }) => {
 		const source = config.itemById.get("water");
 		if (source === undefined) throw new Error("Missing fixture Item.");
 		const current = {
@@ -74,9 +86,20 @@ it.each([
 			path: [
 				"items",
 				uid,
-				"lines",
-				0,
+				...(production
+					? [
+							"production",
+							"lines",
+							0,
+						]
+					: [
+							"reactions",
+							0,
+							"lines",
+							0,
+						]),
 				"outcome",
+				"sets",
 				2,
 				"roll",
 				3,
@@ -87,9 +110,11 @@ it.each([
 		});
 		expect(target).toMatchObject({
 			kind: "item",
-			sectionId: "lines",
+			sectionId: production ? "production" : "reactions",
 			search: {
-				lineUid: "line:expired",
+				lineUid: production ? "line:production-expired" : "line:expired",
+				productionUid: production ? "line:production-expired" : undefined,
+				reactionUid: production ? undefined : "react",
 				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,
@@ -103,9 +128,11 @@ it.each([
 
 it("opens the exact RuleSet containing a Space deletion blocker", () => {
 	const ruleSet = {
+		type: "group" as const,
+		operator: "and" as const,
 		uid: "workshop",
 		title: "Workshop requirement",
-		rules: [
+		children: [
 			{
 				type: "in-space" as const,
 				spaceUid: "initial",
@@ -121,16 +148,14 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 				{
 					...item,
 					conditions: [
-						...constantConditions.conditions,
+						...timeConditions.conditions,
 						{
 							uid: "condition:workshop",
 							title: "Workshop",
-							ruleSets: [
-								{
-									...ruleSet,
-									not: false,
-								},
-							],
+							root: {
+								...ruleSet,
+								not: false,
+							},
 						},
 					],
 				},
@@ -145,9 +170,8 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 				"water",
 				"conditions",
 				item.conditions.length,
-				"ruleSets",
-				0,
-				"rules",
+				"root",
+				"children",
 				0,
 				"spaceUid",
 			],
@@ -207,6 +231,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 				"lines",
 				0,
 				"outcome",
+				"sets",
 				0,
 			],
 		}),

@@ -26,12 +26,9 @@ import {
 	ownedRoomFn,
 	tableFn,
 	spawnFn,
+	transform,
 } from "./SpaceExecution.test/fixture";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
 
 const countsFn = (runtime: RuntimeSchema.Type, space: string) =>
 	Object.fromEntries(
@@ -254,7 +251,7 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 							intervalMs: 100,
 							lines: [
 								{
-									lineUid: "space:transform",
+									...transform,
 									weight: 1,
 								},
 							],
@@ -333,29 +330,22 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 						intervalMs: 100,
 						lines: [
 							{
-								lineUid: "space:reset",
+								uid: "space:reset",
+								title: "Reset",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "space-reset",
+										spaceUid: "alternate",
+									},
+									spawnFn("spark"),
+								]),
 								weight: 1,
 							},
 						],
 					},
 					lifetime: undefined,
 					reactions: [],
-					lines: [
-						{
-							uid: "space:reset",
-							title: "Reset",
-							...constantLineConditions,
-							input: [],
-							outcome: tableFn([
-								{
-									type: "space-reset",
-									spaceUid: "alternate",
-									...constantOutcomeConditions,
-								},
-								spawnFn("spark"),
-							]),
-						},
-					],
 				}),
 			}),
 		),
@@ -367,15 +357,22 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 		board: [],
 		interval: undefined,
 		lifetime: undefined,
-		lines: [
+		reactions: [
 			{
-				uid: "space:fog",
-				title: "Spawn actor",
-				...constantLineConditions,
-				input: [],
-				outcome: tableFn([
-					spawnFn("producer"),
-				]),
+				uid: "weather",
+				title: "Weather",
+				conditionUid: "condition:daytime",
+				lines: [
+					{
+						uid: "space:fog",
+						title: "Spawn actor",
+						input: [],
+						outcome: tableFn([
+							spawnFn("producer"),
+						]),
+						weight: 1,
+					},
+				],
 			},
 		],
 	});
@@ -386,29 +383,23 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 			producer: {
 				...base.items.producer,
 				production: undefined,
-				lines: [
-					{
-						uid: "producer:reset",
-						title: "Reset",
-						...constantLineConditions,
-						input: [],
-						outcome: tableFn([
-							{
-								type: "space-reset",
-								spaceUid: "room",
-								...constantOutcomeConditions,
-							},
-						]),
-					},
-				],
+
 				reactions: [
 					{
 						uid: "reset",
 						title: "Reset",
-						conditionUid: "condition:always",
+						conditionUid: "condition:daytime",
 						lines: [
 							{
-								lineUid: "producer:reset",
+								uid: "producer:reset",
+								title: "Reset",
+								input: [],
+								outcome: tableFn([
+									{
+										type: "space-reset",
+										spaceUid: "room",
+									},
+								]),
 								weight: 1,
 							},
 						],
@@ -453,40 +444,32 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 		interval: {
 			intervalMs: 100,
 			lines: [
-				{
-					lineUid: "space:fog",
-					weight: 2,
-				},
-				{
-					lineUid: "space:spark",
-					weight: 5,
-				},
-			],
-		},
-		lines: [
-			"fog",
-			"spark",
-		].map((uid) => ({
-			uid: `space:${uid}`,
-			title: uid,
-			...constantLineConditions,
-			input: [],
-			outcome: [
-				{
-					...constantOutcomeConditions,
-					weight: 1,
-					roll: [
+				"fog",
+				"spark",
+			].map((uid) => ({
+				weight: uid === "fog" ? 2 : 5,
+				uid: `space:${uid}`,
+				title: uid,
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
 						{
-							type: "chance",
-							chance: 0.65,
-							outcome: [
-								spawnFn(uid),
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 0.65,
+									outcome: [
+										spawnFn(uid),
+									],
+								},
 							],
 						},
 					],
 				},
-			],
-		})),
+			})),
+		},
 	});
 	let ordinal = 0;
 	Effect.runSync(

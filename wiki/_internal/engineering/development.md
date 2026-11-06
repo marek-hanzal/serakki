@@ -21,23 +21,11 @@ are not installed. These repairs stay local to the packager's dependency tree.
 The small `global-agent` patch retains native Node HTTPS TLS options while its
 upstream 4.1.3 guard only recognizes `secureEndpoint`.
 
-The Pixi 8.22 patch gives each WebGPU batch adaptor and each renderer’s Graphics
-context system its own texture bind-group cache, evicts groups when their resources are destroyed, and releases remaining
-groups with that renderer. Ordinary texture unload keeps its normal rebind path.
-The filter system also releases its global bind group before pooled textures are
-pruned. After each encoded draw it returns borrowed batch uniforms and replaces
-the pooled input texture and sampler bindings with the persistent empty texture,
-so screen resize can prune the pool without leaving resource listeners behind.
-Keep the ESM/CJS outputs and affected declarations together on upgrade;
-native Board close/reopen must remain quiet with another renderer still alive.
-Standalone non-batchable Graphics use the same renderer-owned lifetime; verify both
-Graphics callers, ordinary texture unload, terminal replacement and sibling renderers.
-The same patch aligns WebGPU additive alpha with WebGL's ONE + ONE blend. The
-lighting field uses HDR alpha for its energy-weighted saturation sum, so RGB and
-alpha must accumulate together regardless of source order. Check mixed-source
-ground color on both backends when upgrading Pixi.
-WebGL caches dirty IDs only for static uniform groups; dynamic Material and filter
-groups always synchronize without retaining every retired face's identity.
+The Board renderer uses pinned Three.js WebGPU through its public node-material and render-pipeline
+APIs. It requires a WebGPU adapter and verifies the selected backend. On upgrade, exercise real
+Electron Board close/reopen, sibling canvases, cold map retirement, drag capture, native mask
+blending and output composition. Cache leases own shared textures; each scene owns its private
+materials, geometries and targets. There is no renderer-internals patch or backend fallback.
 
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider
@@ -375,7 +363,7 @@ Steam-client library path.
 for staged PR footage and media. Open its directory in Studio, use the curated
 named Space definitions and directing Notes, and record the actual Game or Studio window with
 QuickRecorder. This captures the application-owned cursors as well as gameplay;
-recording only the Pixi canvas omits the cursor layer. A Space definition stores a layout,
+recording only the Board canvas omits the cursor layer. A Space definition stores a layout,
 not pointer gestures, camera movement or a recording.
 
 In Studio Board, unmodified **F** expands the Board across
@@ -511,7 +499,7 @@ visible; there is no overhead subtraction. Seven warmup and fourteen measured
 complete background rotations cover two measured renewal cycles of the longest
 repeating Lifetime. The runner uses the
 production MessageChannel scheduler, but executes in Node without Worker/client
-transport, UI or Pixi: its absolute timings start a new comparison series.
+transport, UI or the renderer: its absolute timings start a new comparison series.
 Run on AC with other CPU work stopped. Compare matching workload hashes and
 hardware/toolchain conditions, not numbers from different hosts or the older
 browser probes. Per-block population and per-renewal-cycle activity checks reject
@@ -540,7 +528,7 @@ The public build commands name their output:
 
 `build-desktop --skip-game` compiles only the application, without games or installers.
 It does not reuse previous staged games. `build-game` does not stage a distribution.
-After `argc build-cli`, `argc preview-cli -- game build <directory>` builds a
+After `argc build-cli`, `argc preview-cli -- game build --project <directory>` builds a
 playable pack.json plus flat media at `<directory>/build/`; the authoring
 project.json remains unchanged. Build copies required visual `.pack.avif` siblings
 and audio without conversion. Import/replacement initializes pack siblings from

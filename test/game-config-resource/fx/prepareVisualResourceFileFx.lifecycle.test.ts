@@ -70,6 +70,7 @@ it("joins an open upload read before cancellation removes its source and never s
 			}),
 	).pipe(
 		Effect.provideService(ImageProcessing, {
+			bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 			processFx,
 		}),
 	);

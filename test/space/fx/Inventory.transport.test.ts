@@ -1,6 +1,7 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
-import { isMatching } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -54,17 +55,11 @@ describe("Inventory transport", () => {
 			uid: "hidden-room",
 		});
 		const interaction = config.items.warehouse!.interactions![0]!;
-		const line = config.items.warehouse!.lines.find(
-			({ uid }) => uid === interaction.dragged?.[0].lineUid,
-		);
-		const drop = line?.outcome?.[0].roll[0].outcome[0];
+		const line = interaction.dragged?.[0];
+		const drop = readOutcomeRollsFn(readOutcomeSetsFn(line?.outcome)?.[0])[0].outcome[0];
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
 		const destination = drop.destination;
-		if (
-			!isMatching({
-				type: "inventory",
-			})(destination)
-		)
+		if (typeof destination !== "object" || destination.type !== "inventory")
 			throw new Error("Expected an Inventory interaction destination");
 		destination.spaceUid = "hidden-room";
 		const result = Effect.runSync(

@@ -9,54 +9,56 @@ import {
 	runtimeItemFn,
 } from "~test/game-view/fx/readGameBoardActorsFx.queue.test/fixture";
 
+const material = queueConfig.itemById
+	.get("producer")!
+	.production!.lines.find(({ uid }) => uid === "material")!;
+const materialLineFn = (uid: string) => ({
+	...material,
+	uid,
+	input: [
+		...material.input,
+		{
+			type: "counter" as const,
+			target: {
+				type: "self" as const,
+			},
+			counterUid: "energy",
+			cost: 2.5,
+		},
+	],
+});
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
-	lines: queueConfig.itemById.get("producer")?.lines.map((line) =>
-		line.uid === "material"
-			? {
-					...line,
-					input: [
-						...line.input,
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 2.5,
-						},
-					],
-				}
-			: line,
-	),
+
 	production: {
 		maxQueueSize: 4,
+		defaultLineUid: "hidden-default",
 		lines: [
 			{
+				...materialLineFn("material:hidden-default"),
 				uid: "hidden-default",
-				lineUid: "material",
-				runtimeMs: 1000,
-				default: true,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "simple",
-				show: "condition:never",
-				hide: "condition:never",
+				visible: "condition:nighttime",
 			},
 			{
+				...materialLineFn("material:first-use"),
 				uid: "first-use",
-				lineUid: "material",
-				runtimeMs: 2000,
+				runtimeMs: {
+					base: 2000,
+				},
 				ui: "default",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 			{
+				...materialLineFn("material:second-use"),
 				uid: "second-use",
-				lineUid: "material",
-				runtimeMs: 3000,
+				runtimeMs: {
+					base: 3000,
+				},
 				ui: "simple",
-				show: "condition:always",
-				hide: "condition:never",
 			},
 		],
 	},
@@ -65,8 +67,12 @@ export const producer = ItemSchema.parse({
 			uid: "energy",
 			title: "Energy",
 			initial: 10,
-			min: 0,
-			max: 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+			},
 		},
 	],
 	lifetime: {
@@ -96,9 +102,9 @@ export const owner = RuntimeItemSchema.parse({
 		remainingDurationMs: 900,
 	},
 });
-export const retiredExecutionUid = readItemLineUseUidFn({
+export const activeExecutionUid = readItemLineUseUidFn({
 	type: "production",
-	uid: "retired-use",
+	uid: "first-use",
 });
 export const runtime = RuntimeSchema.parse({
 	...queueRuntimeFn(),
@@ -117,9 +123,8 @@ export const runtime = RuntimeSchema.parse({
 		{
 			id: "accepted-job",
 			ownerItemId: owner.id,
-			executionUid: retiredExecutionUid,
-			lineUid: "material",
-			durationMs: 5000,
+			executionUid: activeExecutionUid,
+			durationMs: 2000,
 			remainingMs: 1200,
 		},
 	],
@@ -132,17 +137,20 @@ export const createInfluencedDetailFixtureFn = () => {
 			...producer.production,
 			lines: producer.production?.lines.map((line) => ({
 				...line,
-				influences: [
-					{
-						uid: "overflow",
-						title: "Flag duration",
-						conditionUid: "condition:fixture:fixture:0:disable",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: Number.MAX_VALUE,
+				runtimeMs: {
+					...line.runtimeMs,
+					influences: [
+						{
+							uid: "overflow",
+							title: "Flag duration",
+							conditionUid: "condition:fixture:fixture:0:disable",
+							modifier: {
+								type: "multiplier",
+								multiplier: Number.MAX_VALUE,
+							},
 						},
-					},
-				],
+					],
+				},
 			})),
 		},
 	});
@@ -162,6 +170,7 @@ export const createInfluencedDetailFixtureFn = () => {
 		),
 		jobs: runtime.jobs.map((job) => ({
 			...job,
+			durationMs: 5000,
 			executionUid,
 		})),
 		jobQueue: [

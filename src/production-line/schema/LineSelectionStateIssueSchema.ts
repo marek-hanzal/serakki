@@ -17,7 +17,7 @@ export const LineSelectionStateIssueSchema = z
 		]),
 		poolUid: IdSchema,
 		lineUid: IdSchema,
-		unlockConditionUid: IdSchema,
+		unlockConditionUid: IdSchema.optional(),
 		reason: z.enum([
 			"missing-pool",
 			"missing-line",

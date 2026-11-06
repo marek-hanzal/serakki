@@ -42,7 +42,8 @@ export const NoteResourceLinks = ({
 			<div className="flex flex-wrap gap-2">
 				{resourceUids.map((resourceUid) => {
 					const resource = project.resources.find(
-						(candidate) => candidate.uid === resourceUid,
+						(candidate) =>
+							candidate.uid === resourceUid && candidate.type !== "material",
 					);
 					return (
 						<div
@@ -122,14 +123,19 @@ export const NoteResourceLinks = ({
 										</ButtonLink>
 									),
 								)
-								.with(undefined, () => (
-									<span
-										className="px-2 text-sm text-muted"
-										data-ui="StudioNoteMissingResource"
-									>
-										Unavailable resource · {resourceUid}
-									</span>
-								))
+								.with(
+									P.union(undefined, {
+										type: "material",
+									}),
+									() => (
+										<span
+											className="px-2 text-sm text-muted"
+											data-ui="StudioNoteMissingResource"
+										>
+											Unavailable resource · {resourceUid}
+										</span>
+									),
+								)
 								.exhaustive()}
 
 							<Button

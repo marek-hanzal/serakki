@@ -163,17 +163,8 @@ describe("Order Outcome transaction", () => {
 							...order,
 							target: {
 								type: "query",
-								query: {
-									...(order.target.type === "query"
-										? order.target.query
-										: {
-												selector: {
-													type: "item",
-													itemUid: "forge",
-												},
-											}),
-									distance: "close",
-								},
+								itemUid: "forge",
+								distance: "close",
 							},
 						},
 					],
@@ -320,7 +311,6 @@ describe("Order Outcome transaction", () => {
 			expect.objectContaining({
 				ownerItemId: "near",
 				executionUid,
-				lineUid: "line:forge:run",
 				durationMs: 500,
 				remainingMs: 500,
 			}),

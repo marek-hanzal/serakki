@@ -1,9 +1,7 @@
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -15,7 +13,6 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const move = {
 	type: "move",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const output = {
 	subject: "item" as const,
@@ -26,72 +23,8 @@ export const output = {
 		max: 1,
 	},
 	placement: "drop",
-	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 const base = createInteractionTestConfig({
-	lines: [
-		{
-			uid: "interaction-line:51abcb9704d700cd711e5d49:target",
-			title: "target Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: [
-				{
-					weight: 1,
-					enable: "condition:always",
-					disable: "condition:never",
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "remove",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-		{
-			uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
-			title: "dragged Apply/Receive",
-			enable: "condition:always",
-			disable: "condition:never",
-			input: [],
-			outcome: OutcomeTableSchema.parse(
-				tableFn([
-					{
-						type: "space-reset",
-						spaceUid: "cleared",
-						targetSpaceUid: "cleared",
-						...constantOutcomeConditions,
-					},
-					output,
-				]).map((set) => ({
-					...set,
-					roll: [
-						...set.roll,
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									subject: "self",
-									placement: "drop",
-									enable: "condition:always",
-									disable: "condition:never",
-								},
-							],
-						},
-					],
-				})),
-			),
-		},
-	],
 	board: {
 		width: 2,
 		height: 1,
@@ -105,22 +38,73 @@ const base = createInteractionTestConfig({
 		},
 		dragged: [
 			{
-				lineUid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
+				uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
+				title: "dragged Apply/Receive",
+				input: [],
+				outcome: OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: readOutcomeSetsFn(
+						tableFn([
+							{
+								type: "space-reset",
+								spaceUid: "cleared",
+								targetSpaceUid: "cleared",
+							},
+							output,
+						]),
+					).map((set) => ({
+						type: "roll",
+						weight: 1,
+						roll: [
+							...readOutcomeRollsFn(set),
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+									},
+								],
+							},
+						],
+					})),
+				}),
 				weight: 1,
 			},
 		],
 		receiver: [
 			{
-				lineUid: "interaction-line:51abcb9704d700cd711e5d49:target",
+				uid: "interaction-line:51abcb9704d700cd711e5d49:target",
+				title: "target Apply/Receive",
+				input: [],
+				outcome: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 				weight: 1,
 			},
 		],
 	},
 });
 base.items.target.interactions = base.items.source.interactions;
-base.items.target.lines = base.items.source.lines;
 delete base.items.source.interactions;
-base.items.source.lines = [];
+
 export const config = GameConfigSchema.parse({
 	...base,
 	start: {
@@ -164,38 +148,32 @@ export const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		source: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.source,
-			lines: [
-				...base.items.source.lines,
-				LineSchema.parse({
-					...constantLineConditions,
-					uid: "walk",
-					title: "Walk",
-					input: [],
-					outcome: tableFn([
-						move,
-						move,
-					]),
-				}),
-			],
 			production: {
 				maxQueueSize: 1,
 				lines: [
 					{
+						...LineSchema.parse({
+							uid: "walk",
+							title: "Walk",
+							input: [],
+							outcome: tableFn([
+								move,
+								move,
+							]),
+						}),
 						uid: "walk",
-						lineUid: "walk",
-						runtimeMs: 0,
-						default: false,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},
 		},
 		blocker: {
-			...constantConditions,
+			...timeConditions,
 			...base.items.blocker,
 			interactions: [
 				{
@@ -206,45 +184,38 @@ export const config = GameConfigSchema.parse({
 					},
 					dragged: [
 						{
-							lineUid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
-							weight: 1,
-						},
-					],
-				},
-			],
-			lines: [
-				{
-					uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
-					title: "dragged Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: [
-						{
-							weight: 1,
-							enable: "condition:always",
-							disable: "condition:never",
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-											destination: {
-												...{
-													type: "inventory",
-													spaceUid: "room",
-												},
-												owner: "interaction-target",
+							uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
+							title: "dragged Apply/Receive",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															...{
+																type: "inventory",
+																spaceUid: "room",
+															},
+															owner: "interaction-target",
+														},
+													},
+												],
 											},
-											enable: "condition:always",
-											disable: "condition:never",
-										},
-									],
-								},
-							],
+										],
+									},
+								],
+							},
+							weight: 1,
 						},
 					],
 				},

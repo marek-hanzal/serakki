@@ -1,15 +1,15 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 /** Advance actual Self toward a selector or wander by one neighboring step/contact. */
 export const MoveOutcomeSchema = z
 	.object({
 		type: z.literal("move"),
+		available: IdSchema.optional(),
 		target: SelectorSchema.optional().describe(
 			"The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
 		),
-		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

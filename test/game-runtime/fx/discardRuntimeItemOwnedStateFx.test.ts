@@ -243,7 +243,6 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 				mode === "active"
 					? [
 							{
-								lineUid: "line:missing",
 								...busyEntry,
 								durationMs: 200,
 								remainingMs: 200,

@@ -1,8 +1,4 @@
-import {
-	constantConditions,
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -12,7 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -25,7 +21,7 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
 		ui: "simple-production",
 		trigger: "open",
-		...constantConditions,
+		...timeConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -36,50 +32,41 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 		...fields,
 	});
 
+export const removeLine = LineSchema.parse({
+	uid: "remove",
+	title: "Remove",
+	input: [],
+	outcome: {
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "remove",
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+});
+export const pulseLine = LineSchema.parse({
+	uid: "pulse",
+	title: "Pulse",
+	input: [],
+});
+
 export const createConfigFn = (
 	timer: Pick<ItemSchema.Type, "lifetime" | "interval">,
 	sameDefinition = false,
 ) => {
 	const replacement = itemFn(sameDefinition ? "old" : "new", {
 		...timer,
-		lines: [
-			...(timer.lifetime === undefined
-				? []
-				: [
-						LineSchema.parse({
-							...constantLineConditions,
-							uid: "remove",
-							title: "Remove",
-							input: [],
-							outcome: [
-								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-											],
-										},
-									],
-								},
-							],
-						}),
-					]),
-			...(timer.interval === undefined
-				? []
-				: [
-						LineSchema.parse({
-							...constantLineConditions,
-							uid: "pulse",
-							title: "Pulse",
-							input: [],
-						}),
-					]),
-		],
 	});
 	return GameConfigSchema.parse({
 		materials: [
@@ -109,7 +96,7 @@ export const createConfigFn = (
 		meta: {
 			id: "replacement-schedule",
 			title: "Replacement schedule",
-			board: {
+			defaultSpaceSize: {
 				width: 2,
 				height: 1,
 			},
@@ -151,109 +138,95 @@ export const createConfigFn = (
 						},
 						dragged: [
 							{
-								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:target",
-								weight: 1,
-							},
-						],
-					},
-				],
-				lines: [
-					...[
-						LineSchema.parse({
-							...constantLineConditions,
-							uid: "move",
-							title: "Move",
-							input: [],
-							outcome: OutcomeTableSchema.parse([
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [
+								uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
+								title: "dragged Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
 										{
-											type: "guaranteed",
-											outcome: [
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "move",
-													...constantOutcomeConditions,
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+														},
+													],
 												},
 											],
 										},
 									],
 								},
-							]),
-						}),
-					],
-					{
-						uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
-						title: "target Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
-							{
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "replace",
-												itemUid: replacement.uid,
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
-					},
-					{
-						uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
-						title: "dragged Apply/Receive",
-						enable: "condition:always",
-						disable: "condition:never",
-						input: [],
-						outcome: [
+						receiver: [
 							{
+								uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
+								title: "target Apply/Receive",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "replace",
+															itemUid: replacement.uid,
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 								weight: 1,
-								enable: "condition:always",
-								disable: "condition:never",
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "remove",
-												enable: "condition:always",
-												disable: "condition:never",
-											},
-										],
-									},
-								],
 							},
 						],
 					},
 				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
 						{
+							...LineSchema.parse({
+								uid: "move",
+								title: "Move",
+								input: [],
+								outcome: OutcomePlanSchema.parse({
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "move",
+														},
+													],
+												},
+											],
+										},
+									],
+								}),
+							}),
 							uid: "move",
-							lineUid: "move",
-							runtimeMs: 100,
-							default: false,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},

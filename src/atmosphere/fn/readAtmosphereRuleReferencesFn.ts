@@ -1,3 +1,4 @@
+import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { isMatching } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -21,8 +22,8 @@ export const readAtmosphereRuleReferencesFn = (
 	];
 	return owners.flatMap(({ ownerKind, owner }) =>
 		owner.conditions.flatMap((condition) =>
-			condition.ruleSets.flatMap((ruleSet) =>
-				ruleSet.rules.flatMap((rule, ruleIndex) =>
+			readConditionNodesFn(condition.root).flatMap(
+				({ node: rule, index: ruleIndex, parent }) =>
 					isMatching(
 						{
 							type: "time-fact",
@@ -36,13 +37,12 @@ export const readAtmosphereRuleReferencesFn = (
 									ownerUid: owner.uid,
 									ownerTitle: owner.title,
 									conditionUid: condition.uid,
-									ruleSetUid: ruleSet.uid,
-									ruleSetTitle: ruleSet.title,
+									ruleSetUid: parent?.uid,
+									ruleSetTitle: parent?.title || condition.title,
 									ruleIndex,
 								},
 							]
 						: [],
-				),
 			),
 		),
 	);

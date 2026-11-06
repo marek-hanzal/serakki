@@ -82,6 +82,7 @@ it("plays bundled directories in place and resolves the exact external override"
 	let cause = Cause.fail(failure);
 	const listFx = catalog.listFx.pipe(
 		Effect.provideService(ImageProcessing, {
+			bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
 			processFx: () => Effect.failCause(cause),
 		}),
 	);

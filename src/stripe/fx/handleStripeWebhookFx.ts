@@ -176,6 +176,7 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 	const charge = chargeEvents.has(type);
 	const dispute = disputeEvents.has(type);
 	const refund = refundEvents.has(type);
+	// biome-ignore lint/plugin/review-if-heavy-block: The four event families have distinct handling and are admitted before inspecting the provider payload.
 	if (!checkout && !charge && !dispute && !refund)
 		return Response.json(
 			{

@@ -28,7 +28,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 		content: (
 			<Markdown>
 				{
-					"Set the game's title, default Board size and **Initial time**. Enter **13** for 13:00 or **13:30** for half past one. This sets the clock for a new game; loading a save restores its saved time. **Board** chooses the starting layouts, **Export** saves an editable copy of the whole project, and **Build** creates a Serapack that players can open.\n\n**Project ID** is how the game recognizes which saves belong to it. Changing it makes the game appear as a different game, with a separate set of saves. Changing the title does not do this."
+					"Set the game's title, default dimensions for newly created Spaces and **Initial time**. Enter **13** for 13:00 or **13:30** for half past one. This sets the clock for a new game; loading a save restores its saved time. **Board** selects the starting Space and the Spaces to initialize. Each Space definition owns its starting cells. **Export** saves an editable copy of the whole project, and **Build** creates a Serapack that players can open.\n\n**Project ID** is how the game recognizes which saves belong to it. Changing it makes the game appear as a different game, with a separate set of saves. Changing the title does not do this."
 				}
 			</Markdown>
 		),
@@ -38,7 +38,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 		content: (
 			<Markdown>
 				{
-					"Choose the pictures used on the game's welcome screen and About page. Add or replace pictures in the **Images** library, then select them here.\n\nImages keep their original shape, so they work for wide or tall pictures. Use the **Artwork** library for square Item pictures."
+					"**Resource roles** assign files from the project libraries to places in the game. Choose **Images** for the hero and About avatars here. Choose **Artwork** for the preview icon under **General**.\n\nUpload or replace files in the **Images** and **Artwork** libraries. Images keep their original shape. Artwork uses a square canvas."
 				}
 			</Markdown>
 		),
@@ -54,7 +54,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 				</Markdown>
 				<Markdown>
 					{
-						"### Editing the starting layout\n\nUse the tool panel beside the Board. **Move** drags Items without modifiers and swaps occupied cells. **Paint Item** keeps the selected Item as a brush for repeated click-and-drag placement; **Erase Items** removes placements. **Disable cells** and **Enable cells** draw the usable shape with the same brush gesture.\n\nMask painting keeps dimmed Item guides. Move or erase an Item left on a disabled cell before saving. Width, height, mask and content remain one draft.\n"
+						"### Editing the starting layout\n\nUse the tool panel beside the Board. **Move** drags Items without modifiers and swaps occupied cells. **Paint Item** keeps the selected Item as a brush for repeated click-and-drag placement; **Erase Items** removes placements. **Disable cells** and **Enable cells** draw the usable shape with the same brush gesture.\n\nMask painting keeps dimmed Item guides. Save removes Items left on disabled cells. Enable a cell again before saving to keep its Item. Width, height, mask and content remain one draft.\n"
 					}
 				</Markdown>
 			</>
