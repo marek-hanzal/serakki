@@ -1,50 +1,36 @@
-import { isMatching } from "ts-pattern";
+import { isMatching, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 
-/** Rebind only authored identity strings; canonical parsing admits the completed fixture at the caller. */
-const rebindFn = (value: unknown, from: string, to: string): unknown => {
+/** Rebind fixture identities and their authored bottom-row Drop targets. */
+const rebindFn = (value: unknown, from: string, to: string, bottomRow?: number): unknown => {
 	if (typeof value === "string") return value.replaceAll(from, to);
-	if (Array.isArray(value)) return value.map((entry) => rebindFn(entry, from, to));
+	if (Array.isArray(value)) return value.map((entry) => rebindFn(entry, from, to, bottomRow));
+	if (
+		bottomRow !== undefined &&
+		isMatching(
+			{
+				type: "position",
+				spaceUid: from,
+				x: P.number,
+				y: P.number,
+			},
+			value,
+		)
+	)
+		return {
+			...value,
+			spaceUid: to,
+			y: bottomRow,
+		};
 	if (value !== null && typeof value === "object")
 		return Object.fromEntries(
 			Object.entries(value).map(([key, entry]) => [
 				key.replaceAll(from, to),
-				rebindFn(entry, from, to),
+				rebindFn(entry, from, to, bottomRow),
 			]),
 		);
 	return value;
-};
-
-const createCourierFn = (
-	source: GameConfigSchema.Type["items"][string],
-	courierUid: string,
-	spaceUid: string,
-	height: number,
-) => {
-	const courier = structuredClone(source);
-	for (const line of courier.production?.lines ?? [])
-		for (const set of readOutcomeSetsFn(line.outcome))
-			for (const roll of readOutcomeRollsFn(set))
-				for (const outcome of roll.outcome)
-					if (
-						isMatching(
-							{
-								type: "item",
-								target: {
-									type: "position",
-								},
-							},
-							outcome,
-						)
-					)
-						Object.assign(outcome.target, {
-							x: 1,
-							y: height - 1,
-						});
-	return rebindFn(rebindFn(courier, "stress:courier:0", courierUid), "stress:space:0", spaceUid);
 };
 
 /** Preserve real repeating mechanics while scaling room footprints, occupancy and active populations. */
@@ -79,11 +65,18 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:clock", 0, height - 1);
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
-			items[`stress:courier:${index}`] = createCourierFn(
-				template.items["stress:courier:0"],
-				`stress:courier:${index}`,
+			placeFn("stress:phase-off", 3, height - 1);
+			// The Space Reaction consumes the ready marker in the step that spawns it.
+			vacancies.add((height - 1) * width + 4);
+			items[`stress:courier:${index}`] = rebindFn(
+				rebindFn(
+					template.items["stress:courier:0"],
+					"stress:courier:0",
+					`stress:courier:${index}`,
+				),
+				"stress:space:0",
 				spaceUid,
-				height,
+				height - 1,
 			);
 		}
 		const movers = enabled
@@ -129,7 +122,7 @@ export const createEngineBenchmarkConfigFn = (
 		const rebound = Object.fromEntries(
 			Object.entries(template.spaces[0]).map(([key, value]) => [
 				key,
-				rebindFn(value, "stress:space:0", spaceUid),
+				rebindFn(value, "stress:space:0", spaceUid, height - 1),
 			]),
 		);
 		return {

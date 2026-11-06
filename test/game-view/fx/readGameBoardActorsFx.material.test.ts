@@ -58,9 +58,6 @@ it("selects each live face in priority order from committed facts without changi
 					children: [
 						{
 							type: "counter",
-							target: {
-								type: "self",
-							},
 							counterUid: "health",
 							max: 2,
 						},

@@ -116,9 +116,6 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 				children: [
 					{
 						type: "counter",
-						target: {
-							type: "self",
-						},
 						counterUid: "count",
 						min: 1,
 						minInclusive: true,

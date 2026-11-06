@@ -222,12 +222,31 @@ const GraphOperationDetails = ({
 						nodes={nodes}
 					/>
 					<DetailFact
-						label="Dragged Lines"
-						value={data.dragged?.length ?? 0}
+						label="Dragged"
+						value={readInteractionActionSummaryFn(data.dragged)}
 					/>
 					<DetailFact
-						label="Target Lines"
-						value={data.receiver?.length ?? 0}
+						label="Target"
+						value={readInteractionActionSummaryFn(data.receiver)}
+					/>
+				</DetailFacts>
+			),
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			({ interaction, branch, data }) => (
+				<DetailFacts>
+					<DetailFact
+						label={interaction.on === "apply" ? "Apply" : "Receive"}
+						value={branch === "dragged" ? "Dragged Outputs" : "Target Outputs"}
+					/>
+					<ConditionFact
+						field="available"
+						conditionUid={data.available}
+						owner={operation.owner}
+						nodes={nodes}
 					/>
 				</DetailFacts>
 			),
@@ -548,3 +567,4 @@ export const GraphEdgeRow = ({
 		</article>
 	);
 };
+import { readInteractionActionSummaryFn } from "~/item-authoring/fn/readInteractionActionSummaryFn";

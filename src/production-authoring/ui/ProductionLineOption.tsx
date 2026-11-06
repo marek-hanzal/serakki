@@ -49,20 +49,6 @@ const readConditionSelectorsFn = (
 								]),
 						),
 				)
-				.with(
-					{
-						type: "counter",
-						target: {
-							type: "query",
-						},
-					},
-					({ target }) => [
-						{
-							type: "item",
-							itemUid: target.itemUid,
-						},
-					],
-				)
 				.otherwise(() => []),
 		);
 	});

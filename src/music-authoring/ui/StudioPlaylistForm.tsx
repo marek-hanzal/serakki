@@ -118,7 +118,7 @@ const PlaylistReferenceLink = ({
 					...P.array(),
 				],
 				([, interactionIndex, branch, index]) =>
-					item.interactions?.[interactionIndex]?.[branch]?.[index],
+					readInteractionLinesFn(item.interactions?.[interactionIndex]?.[branch])[index],
 			)
 			.otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
@@ -164,6 +164,18 @@ const PlaylistReferenceLink = ({
 						suffix[0] === "interactions" && typeof suffix[1] === "number"
 							? suffix[1]
 							: undefined,
+					interactionBranch: match(suffix)
+						.with(
+							[
+								"interactions",
+								P.number,
+								P.select(P.union("dragged", "receiver")),
+								"outcome",
+								...P.array(),
+							],
+							(branch) => branch,
+						)
+						.otherwise(() => undefined),
 				},
 			}}
 		/>
@@ -447,3 +459,4 @@ export const StudioPlaylistForm = createClientOnlyFn(
 		);
 	},
 );
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";

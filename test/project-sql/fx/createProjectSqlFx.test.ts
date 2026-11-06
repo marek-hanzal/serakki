@@ -11,9 +11,50 @@ import {
 import { timeConditions } from "~test/condition/support/timeConditions";
 
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
+	const counterRule = {
+		type: "counter",
+		counterUid: "energy",
+		min: 1,
+		minInclusive: false,
+		maxInclusive: true,
+		not: false,
+	} as const;
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
+				interactions: [
+					{
+						uid: "direct",
+						on: "apply",
+						selector: {
+							type: "item",
+							itemUid: "B",
+						},
+						dragged: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "time",
+									time: 360,
+								},
+							],
+						},
+						receiver: {
+							type: "sequence",
+							available: "counterparty-charge",
+							outcome: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									delta: 1,
+								},
+							],
+						},
+					},
+				],
 				reactions: [
 					{
 						uid: "edge",
@@ -132,34 +173,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						},
 					},
 				],
-				conditions: timeConditions.conditions.map((condition) => ({
-					...condition,
-					root:
-						condition.root.type === "group"
-							? ((set: typeof condition.root) =>
-									set.uid === "ruleset:daytime"
-										? {
-												...set,
-												children: [
-													...set.children,
-													{
-														type: "counter",
-														target: {
-															type: "query",
-															itemUid: "B",
-															distance: "any",
-														},
-														counterUid: "energy",
-														min: 1,
-														minInclusive: false,
-														maxInclusive: true,
-														not: false,
-													},
-												],
-											}
-										: set)(condition.root)
-							: condition.root,
-				})),
+				conditions: [
+					...timeConditions.conditions,
+					{
+						uid: "counterparty-charge",
+						title: "Counterparty charge",
+						root: counterRule,
+					},
+					{
+						uid: "detached-charge",
+						title: "Detached charge",
+						root: counterRule,
+					},
+				],
 
 				production: {
 					defaultLineUid: "energy",
@@ -332,16 +358,47 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			uid: "A",
 			definitions: 4,
 			uses: 4,
-			leaves: 5,
+			leaves: 7,
 			minimum: 4,
 			drop_position: "T:2,0",
 			delta: -0.25,
-			conditions: 4,
-			condition_uids: 2,
+			conditions: 6,
+			condition_uids: 4,
 			qualified_gates: 5,
 			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
+		const direct = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 9,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: `SELECT g.source_json, json_extract(g.json,'$.selfItemUids[0]') AS self, g.line_uid, o.set_index, o.roll_index, o.outcome_index, o.type
+					FROM graph_operations g JOIN outcomes o ON g.id=o.operation_id
+					WHERE g.kind='interaction-branch' ORDER BY g.source_json`,
+			}),
+		);
+		expect(direct.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				source_json: '["items","A","interactions",0,"dragged"]',
+				self: "A",
+				line_uid: null,
+				set_index: null,
+				roll_index: null,
+				outcome_index: 0,
+				type: "time",
+			},
+			{
+				source_json: '["items","A","interactions",0,"receiver"]',
+				self: "B",
+				line_uid: null,
+				set_index: null,
+				roll_index: null,
+				outcome_index: 0,
+				type: "counter",
+			},
+		]);
 		const raw = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 4,
@@ -431,13 +488,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT r.owner_item_uid,r.counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
+				query: `SELECT r.owner_item_uid,c.owner_item_uid AS counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
 			(SELECT count(*) FROM counters ci JOIN influences i ON i.consumer_type='counter' AND i.owner_item_uid=ci.owner_item_uid AND i.consumer_uid=ci.uid) AS bound_influences,
 			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
 			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='min') AS minimum_source,
 			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='max') AS maximum_source,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source
-			FROM counter_rules r JOIN counters c ON c.owner_item_uid=r.counter_owner_item_uid AND c.uid=r.counter_uid`,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source,
+			(SELECT count(*) FROM counter_rules d LEFT JOIN graph_edges de
+			 ON de.kind='rule-counter' AND de.source_json=json_insert(d.source_json,'$[#]','counterUid')
+			 WHERE d.condition_uid='detached-charge' AND de.id IS NULL) AS detached_rules
+			FROM counter_rules r JOIN graph_edges e
+			 ON e.kind='rule-counter' AND e.source_json=json_insert(r.source_json,'$[#]','counterUid')
+			JOIN graph_nodes n ON n.id=e.to_id
+			JOIN counters c ON c.owner_item_uid=json_extract(n.json,'$.ownerItemUid') AND c.uid=r.counter_uid`,
 			}),
 		);
 		expect(JSON.parse(counter)).toEqual({
@@ -450,6 +513,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum_inclusive: 0,
 			bound_influences: 2,
 			inline_occurrences: 3,
+			detached_rules: 1,
 			minimum_source: JSON.stringify([
 				"items",
 				"A",

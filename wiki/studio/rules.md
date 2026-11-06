@@ -25,7 +25,7 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the Co
 | **Item exists** | A pulled lever or a nearby tool. |
 | **Exact item count / Item count range** | A precise number, at least, or at most. |
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
-| **Counter Value — Self / Item** | Enough charge, health, or another value. |
+| **Counter Value — Self** | Check charge, health, or another Counter on the Item running this action. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
 | **Atmosphere point** | A named point is fully established in the physical room or a selected global Space. |
 

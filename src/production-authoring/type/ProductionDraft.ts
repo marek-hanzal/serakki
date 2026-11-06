@@ -52,6 +52,8 @@ export namespace ProductionDraft {
 	export type DirectOutcomeSequence = OutcomeSequence &
 		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 
+	export type ImmediateAction = WeightedLine[] | DirectOutcomeSequence;
+
 	export type TimerAction =
 		| DirectOutcomeSequence
 		| {
@@ -64,7 +66,7 @@ export namespace ProductionDraft {
 	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & TimerAction;
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
-		readonly dragged?: WeightedLine[];
-		readonly receiver?: WeightedLine[];
+		readonly dragged?: ImmediateAction;
+		readonly receiver?: ImmediateAction;
 	};
 }

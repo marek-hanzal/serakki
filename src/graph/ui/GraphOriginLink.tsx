@@ -197,6 +197,15 @@ export const GraphOriginLink = ({
 					)
 					.with(
 						{
+							kind: "interaction-branch",
+						},
+						({ source, interaction }) => ({
+							sectionId: interaction.on,
+							interaction: Number(source[3]),
+						}),
+					)
+					.with(
+						{
 							kind: "lifetime",
 						},
 						() => ({
@@ -227,6 +236,13 @@ export const GraphOriginLink = ({
 								kind: "interaction",
 							},
 							({ source }) => `Interaction ${Number(source[3]) + 1}`,
+						)
+						.with(
+							{
+								kind: "interaction-branch",
+							},
+							({ branch }) =>
+								branch === "dragged" ? "Dragged Outputs" : "Target Outputs",
 						)
 						.with(
 							{
@@ -309,6 +325,10 @@ export const GraphOriginLink = ({
 								)
 								.otherwise(() => undefined),
 							input: annotations.inputIndex,
+							interactionBranch:
+								operation.kind === "interaction-branch"
+									? operation.branch
+									: undefined,
 							rule: annotations.ruleIndex,
 							when: annotations.whenIndex,
 							outcomeSet: annotations.setIndex,

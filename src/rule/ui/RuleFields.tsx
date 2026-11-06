@@ -1,4 +1,4 @@
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import {
 	CircleCheck,
 	CircleX,
@@ -18,6 +18,7 @@ import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
+import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
 import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
@@ -46,15 +47,9 @@ const ruleTypes = [
 		icon: MapIcon,
 	},
 	{
-		value: "counter-self",
+		value: "counter",
 		label: "Counter Value — Self",
 		description: "Check a Counter on the exact Item running the action.",
-		icon: Gauge,
-	},
-	{
-		value: "counter-item",
-		label: "Counter Value — Item",
-		description: "Find a matching Item whose Counter meets the requirement.",
 		icon: Gauge,
 	},
 	{
@@ -125,19 +120,9 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			type: "in-space",
 			spaceUid: "",
 		}))
-		.with(P.union("counter-self", "counter-item"), (targetType) => ({
+		.with("counter", () => ({
 			...common,
 			type: "counter",
-			target: match(targetType)
-				.with("counter-self", () => ({
-					type: "self" as const,
-				}))
-				.with("counter-item", () => ({
-					type: "query" as const,
-					itemUid: "",
-					distance: "any" as const,
-				}))
-				.exhaustive(),
 			counterUid: "",
 			min: 1,
 			minInclusive: true,
@@ -212,24 +197,6 @@ const readRulePresentationFn = (rule: RuleSchema.Type, queryMode?: RuleFields.Qu
 	const type = match(rule)
 		.with(
 			{
-				type: "counter",
-				target: {
-					type: "self",
-				},
-			},
-			() => "counter-self" as const,
-		)
-		.with(
-			{
-				type: "counter",
-				target: {
-					type: "query",
-				},
-			},
-			() => "counter-item" as const,
-		)
-		.with(
-			{
 				type: "range",
 			},
 			() => queryMode ?? readRuleQueryModeFn(rule),
@@ -252,9 +219,7 @@ export const readRuleAddOptionsFn = (
 	owner: "item" | "space" = "item",
 ): readonly ActionMenuOption[] =>
 	ruleTypes
-		.filter(
-			({ value }) => owner === "item" || (value !== "counter-self" && value !== "in-space"),
-		)
+		.filter(({ value }) => owner === "item" || (value !== "counter" && value !== "in-space"))
 		.map(({ value, label, description, icon: Icon }) => ({
 			id: value,
 			label,
@@ -272,6 +237,7 @@ export const readRuleAddOptionsFn = (
 const RulePredicateFields = ({
 	value,
 	ownerItem,
+	selfCounters,
 	queryMode,
 	onChangeFn,
 	validationIssues,
@@ -279,6 +245,7 @@ const RulePredicateFields = ({
 	readonly value: RuleSchema.Type;
 	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
+	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -465,7 +432,7 @@ const RulePredicateFields = ({
 			(rule) => (
 				<CounterRuleFields
 					value={rule}
-					ownerItem={ownerItem}
+					selfCounters={selfCounters}
 					validationIssues={validationIssues}
 					onChangeFn={(replacement) =>
 						onChangeFn({
@@ -707,6 +674,7 @@ const RulePredicateFields = ({
 export const RuleFields = ({
 	value,
 	ownerItem,
+	selfCounters,
 	queryMode,
 	onChangeFn,
 	validationIssues = [],
@@ -714,6 +682,7 @@ export const RuleFields = ({
 	readonly value: RuleSchema.Type;
 	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
+	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -773,6 +742,7 @@ export const RuleFields = ({
 				queryMode={queryMode}
 				value={value}
 				ownerItem={ownerItem}
+				selfCounters={selfCounters}
 				onChangeFn={onChangeFn}
 				validationIssues={validationIssues}
 			/>

@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -55,7 +56,7 @@ describe("Inventory transport", () => {
 			uid: "hidden-room",
 		});
 		const interaction = config.items.warehouse!.interactions![0]!;
-		const line = interaction.dragged?.[0];
+		const line = readInteractionLinesFn(interaction.dragged)[0];
 		const drop = readOutcomeRollsFn(readOutcomeSetsFn(line?.outcome)?.[0])[0].outcome[0];
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
 		const destination = drop.destination;

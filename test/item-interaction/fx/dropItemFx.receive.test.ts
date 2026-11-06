@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -106,7 +107,8 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 	expect(blocked.result.kind).toBe("reject");
 	expect(blocked.after).toEqual(blocked.before);
 	const ready = structuredClone(config);
-	ready.items.stone!.interactions![1]!.dragged![0]!.available = "condition:daytime";
+	readInteractionLinesFn(ready.items.stone!.interactions![1]!.dragged)[0].available =
+		"condition:daytime";
 	expect(attemptFn(ready).result).toMatchObject({
 		kind: "interaction",
 		interactionUid: "selected-group",

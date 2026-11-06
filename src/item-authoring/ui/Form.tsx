@@ -60,6 +60,7 @@ export const Form = ({
 	ruleIndex,
 	whenIndex,
 	interactionIndex,
+	interactionBranch,
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
@@ -101,6 +102,7 @@ export const Form = ({
 			ruleIndex={ruleIndex}
 			whenIndex={whenIndex}
 			interactionIndex={interactionIndex}
+			interactionBranch={interactionBranch}
 			outcomeSetIndex={outcomeSetIndex}
 			outcomeRollIndex={outcomeRollIndex}
 			outcomeIndex={outcomeIndex}

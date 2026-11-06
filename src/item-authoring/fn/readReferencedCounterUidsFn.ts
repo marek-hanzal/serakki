@@ -1,10 +1,11 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match } from "ts-pattern";
-import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
+import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
+import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -12,6 +13,7 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
+import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 
 type CounterReference = {
 	readonly target: ExactItemTargetSchema.Type;
@@ -24,23 +26,11 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 	const referenced = new Set<string>();
 	if (remaining.size === 0) return referenced;
 
-	const items: readItemConditionSubjectsFn.Definition[] = [
-		draft,
-	];
-	for (const item of config.itemById.values()) {
-		if (item.uid === draft.uid) continue;
-		const groups = draft.groupMembershipChanges?.[item.uid];
-		items.push(
-			groups === undefined
-				? item
-				: {
-						...item,
-						groups: [
-							...groups,
-						],
-					},
-		);
-	}
+	const items = readItemAuthoringPopulationFn(config.itemById.values(), draft);
+	const markCounterFn = (counterUid: string) => {
+		remaining.delete(counterUid);
+		referenced.add(counterUid);
+	};
 	const markFn = ({ target, counterUid }: CounterReference, isSelfFn: () => boolean) => {
 		if (!remaining.has(counterUid)) return;
 		const matches = match(target)
@@ -57,9 +47,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				({ itemUid }) => itemUid === draft.uid,
 			)
 			.exhaustive();
-		if (!matches) return;
-		remaining.delete(counterUid);
-		referenced.add(counterUid);
+		if (matches) markCounterFn(counterUid);
 	};
 	const readOutcomesFn = (
 		plan: ProductionDraft.OutcomeTable | undefined,
@@ -77,24 +65,36 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		for (const input of line.input) if (input.type === "counter") markFn(input, isSelfFn);
 		readOutcomesFn(line.outcome, isSelfFn);
 	};
-	const readRulesFn = (
-		conditions: readonly ConditionSchema.Type[],
-		isSelfFn: (conditionUid: string) => boolean,
-	) => {
-		for (const { uid, root } of conditions)
-			for (const { node: rule } of readConditionNodesFn(root))
-				if (rule.type === "counter") markFn(rule, () => isSelfFn(uid));
-	};
 	for (const item of items) {
-		readRulesFn(item.conditions, (conditionUid) =>
-			readItemConditionSubjectsFn({
+		for (const { uid: conditionUid, root } of item.conditions) {
+			const counterUids = readConditionNodesFn(root)
+				.flatMap(({ node }) =>
+					node.type === "counter"
+						? [
+								node.counterUid,
+							]
+						: [],
+				)
+				.filter((uid) => remaining.has(uid));
+			if (counterUids.length === 0) continue;
+			const usesCounterOnDraft = readItemConditionSubjectsFn({
 				item,
 				items,
 				conditionUid,
-			}).some(({ uid }) => uid === draft.uid),
-		);
+			}).some(({ uid }) => uid === draft.uid);
+			if (usesCounterOnDraft) counterUids.forEach(markCounterFn);
+		}
 		for (const { outcome } of readTimerOutcomeEntriesFn(item))
 			readOutcomesFn(outcome, () => item.uid === draft.uid);
+		for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item))
+			readOutcomesFn(outcome, () =>
+				readInteractionSubjectsFn({
+					item,
+					items,
+					interaction,
+					branch,
+				}).some(({ uid }) => uid === draft.uid),
+			);
 		for (const use of readItemLineUsesFn({
 			item,
 		}))
@@ -109,7 +109,6 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		if (remaining.size === 0) return referenced;
 	}
 	for (const space of config.spaces) {
-		readRulesFn(space.conditions, () => false);
 		for (const { outcome } of readTimerOutcomeEntriesFn(space))
 			readOutcomesFn(outcome, () => false);
 		for (const { line } of readSpaceLineEntriesFn(space)) readLineFn(line, () => false);

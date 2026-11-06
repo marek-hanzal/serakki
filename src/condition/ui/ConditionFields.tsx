@@ -3,10 +3,14 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { GitBranch } from "lucide-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { editConditionTreeFn } from "~/condition/fn/editConditionTreeFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ConditionTree } from "~/condition/ui/ConditionTree";
+import { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
+import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
+import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import {
@@ -69,7 +73,8 @@ export const ConditionFields = ({
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
 }) => {
 	const panels = useContext(StudioFormPanelsContext);
-	const { submissionAttempts, conditionRuleKeys } = useLineAuthoring();
+	const { config } = useStudioProject();
+	const { submissionAttempts, conditionRuleKeys, selfItem } = useLineAuthoring();
 	const localKeys = useRef(new WeakMap<RuleSchema.Type, object>());
 	const keys = conditionRuleKeys ?? localKeys.current;
 	const [selected, setSelectedFn] = useState<string | object | undefined>(ruleSetUid);
@@ -77,6 +82,18 @@ export const ConditionFields = ({
 	const queryModes = useRef(new WeakMap<RuleSchema.Type, RuleFields.QueryMode>());
 	const handledAttempt = useRef<number | undefined>(undefined);
 	const rows = value === undefined ? [] : readConditionNodesFn(value.root);
+	const selfCounters =
+		value !== undefined &&
+		selfItem !== undefined &&
+		rows.some(({ node }) => node.type === "counter")
+			? readSelfCounterChoicesFn(
+					readItemConditionSubjectsFn({
+						item: selfItem,
+						items: readItemAuthoringPopulationFn(config.itemById.values(), selfItem),
+						conditionUid: value.uid,
+					}),
+				)
+			: undefined;
 	const firstIssue = validationIssues[0];
 	const issueIndex = rows.findLastIndex(({ path }) =>
 		path.every((segment, index) => firstIssue?.path[index] === segment),
@@ -219,7 +236,7 @@ export const ConditionFields = ({
 	const treeFn = (onEditFn: (index: number) => void, canNavigateFn?: () => boolean) => (
 		<ConditionTree
 			rows={rows}
-			ownerItem={ownerItem}
+			selfCounters={selfCounters?.counters}
 			selectedIndex={activeIndex}
 			onEditFn={onEditFn}
 			onActionFn={(index, action) => {
@@ -283,6 +300,7 @@ export const ConditionFields = ({
 					<RuleFields
 						value={node}
 						ownerItem={ownerItem}
+						selfCounters={selfCounters}
 						queryMode={queryModes.current.get(node) ?? readRuleQueryModeFn(node)}
 						validationIssues={issues}
 						onChangeFn={(rule) => replaceFn(entry, rule)}

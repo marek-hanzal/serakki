@@ -1,24 +1,21 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
-import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
 import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
+	translatedLineUids?: ReadonlySet<string>,
 ): ItemSchema.Type["interactions"] => {
 	if (interactions === undefined) return undefined;
+	const optimizeBranchFn = (branch: InteractionSchema.Branch | undefined) =>
+		Array.isArray(branch) ? optimizeLinePoolFn(branch, translatedLineUids) : branch;
 	const optimizeFn = (interaction: InteractionSchema.Type): InteractionSchema.Type => {
-		const dragged =
-			interaction.dragged === undefined
-				? undefined
-				: optimizeWeightedLinesFn(interaction.dragged);
-		const receiver =
-			interaction.receiver === undefined
-				? undefined
-				: optimizeWeightedLinesFn(interaction.receiver);
+		const dragged = optimizeBranchFn(interaction.dragged);
+		const receiver = optimizeBranchFn(interaction.receiver);
 		return dragged === interaction.dragged && receiver === interaction.receiver
 			? interaction
 			: {
@@ -38,7 +35,7 @@ const optimizeInteractionsFn = (
 			];
 };
 
-/** Simplifies authored logic and removes redundant timer recipe wrappers. */
+/** Simplifies authored logic and removes redundant immediate recipe wrappers. */
 export const optimizeItemFn = (
 	item: ItemSchema.Type,
 	translatedLineUids?: ReadonlySet<string>,
@@ -55,7 +52,7 @@ export const optimizeItemFn = (
 					...item.production,
 					lines: productions,
 				};
-	const interactions = optimizeInteractionsFn(item.interactions);
+	const interactions = optimizeInteractionsFn(item.interactions, translatedLineUids);
 	const interval = optimizeTimerFn(item.interval, translatedLineUids);
 	const lifetime = optimizeTimerFn(item.lifetime, translatedLineUids);
 	return conditions === item.conditions &&

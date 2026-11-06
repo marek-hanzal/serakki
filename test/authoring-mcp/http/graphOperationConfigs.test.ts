@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 
@@ -149,7 +150,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 
 	const interactionId = matches.find(({ kind }) => kind === "interaction")?.id;
 	assert.isDefined(interactionId);
-	const line = config.items.puppy!.interactions![0].dragged![0];
+	const line = readInteractionLinesFn(config.items.puppy!.interactions![0].dragged)[0];
 	const lineId = matches.find(({ lineUid }) => lineUid === line.uid)?.id;
 	expect(lineId).toBeDefined();
 	expect(discovery.lineUids).toContain(line.uid);

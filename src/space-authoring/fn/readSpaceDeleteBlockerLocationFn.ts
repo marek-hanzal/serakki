@@ -1,4 +1,6 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -48,6 +50,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly productionUid?: string;
 					readonly reactionUid?: string;
 					readonly interaction?: number;
+					readonly interactionBranch?: InteractionSchema.Participant;
 					readonly outcomeSet?: number;
 					readonly outcomeRoll?: number;
 					readonly outcomeIndex?: number;
@@ -210,7 +213,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							3: P.select("index", P.number),
 						},
 						({ interactionIndex, branch, index }) => {
-							const line = item.interactions?.[interactionIndex]?.[branch]?.[index];
+							const line = readInteractionLinesFn(
+								item.interactions?.[interactionIndex]?.[branch],
+							)[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,
@@ -238,6 +243,18 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"
 						? itemPath[1]
 						: undefined;
+				const interactionBranch = match(itemPath)
+					.with(
+						[
+							"interactions",
+							P.number,
+							P.select(P.union("dragged", "receiver")),
+							"outcome",
+							...P.array(),
+						],
+						(branch) => branch,
+					)
+					.otherwise(() => undefined);
 				const sectionId = readSectionForPathFn(itemPath, item);
 				const condition =
 					itemPath[0] === "conditions" && typeof itemPath[1] === "number"
@@ -291,6 +308,13 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						: [
 								`Interaction ${interactionIndex + 1}`,
 							]),
+					...(interactionBranch === undefined
+						? []
+						: [
+								interactionBranch === "dragged"
+									? "Dragged Outputs"
+									: "Target Outputs",
+							]),
 					...(outcomeSet === undefined || itemPath[tablePosition + 1] !== "sets"
 						? []
 						: [
@@ -324,6 +348,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 								? item.reactions?.[itemPath[1]]?.uid
 								: undefined,
 						interaction: interactionIndex,
+						interactionBranch,
 						outcomeSet,
 						outcomeRoll,
 						outcomeIndex,

@@ -2,6 +2,8 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { readInteractionActionSummaryFn } from "~/item-authoring/fn/readInteractionActionSummaryFn";
+
 export const InteractionOption = ({
 	label,
 	interaction,
@@ -15,14 +17,8 @@ export const InteractionOption = ({
 		label={label}
 		details={
 			<span className="text-xs text-subtle">
-				Dragged:{" "}
-				{interaction.dragged === undefined
-					? "Not configured"
-					: `${interaction.dragged.length} Lines`}{" "}
-				· Target:{" "}
-				{interaction.receiver === undefined
-					? "Not configured"
-					: `${interaction.receiver.length} Lines`}
+				Dragged: {readInteractionActionSummaryFn(interaction.dragged)} · Target:{" "}
+				{readInteractionActionSummaryFn(interaction.receiver)}
 			</span>
 		}
 	>

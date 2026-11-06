@@ -86,13 +86,8 @@ export const spaceConfigFn = () =>
 								title: "Space facts",
 								children: [
 									{
-										type: "counter",
-										target: {
-											type: "query",
-											itemUid: "B",
-											distance: "any",
-										},
-										counterUid: "energy",
+										type: "range",
+										query: queryFn("B", "any"),
 										min: 1,
 									},
 								],

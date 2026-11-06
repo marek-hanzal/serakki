@@ -45,15 +45,6 @@ export const readConditionItemUidsFn = (
 								});
 					},
 				)
-				.with(
-					{
-						type: "counter",
-						target: {
-							type: "query",
-						},
-					},
-					({ target }) => itemUids.add(target.itemUid),
-				)
 				.otherwise(() => undefined);
 		}
 	}

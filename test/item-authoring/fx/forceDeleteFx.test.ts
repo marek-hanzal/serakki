@@ -291,6 +291,36 @@ describe("forceDeleteFx", () => {
 						}),
 					],
 				}),
+				partner: {
+					...createSimpleItem("partner"),
+					interactions: [
+						{
+							uid: "mixed",
+							on: "apply",
+							selector: {
+								type: "item",
+								itemUid: "oil",
+							},
+							dragged: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: "water",
+									},
+								],
+							},
+							receiver: [
+								{
+									uid: "keep",
+									title: "Keep",
+									weight: 1,
+									input: [],
+								},
+							],
+						},
+					],
+				},
 			},
 		});
 
@@ -305,6 +335,15 @@ describe("forceDeleteFx", () => {
 		expect(result.config.spaces![0]!.board).toEqual([]);
 		expect(result.config.itemById.get("oil")?.title).toBe(oil.title);
 		expect(result.config.itemById.get("oil")?.interactions).toBeUndefined();
+		expect(result.config.itemById.get("partner")?.interactions?.[0]).toMatchObject({
+			uid: "mixed",
+			receiver: [
+				{
+					uid: "keep",
+				},
+			],
+		});
+		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [
@@ -331,6 +370,13 @@ describe("forceDeleteFx", () => {
 				{
 					ownerItemUid: "oil",
 					ruleNumber: 1,
+				},
+			],
+			removedInteractionBranches: [
+				{
+					ownerItemUid: "partner",
+					ruleNumber: 1,
+					branch: "dragged",
 				},
 			],
 		});

@@ -7,6 +7,7 @@ export const GraphEdgeKindLabels = {
 	"counter-input": "Counter cost",
 	"line-item-outcome": "Line output",
 	"interval-item-outcome": "Interval output",
+	"interaction-item-outcome": "Interaction output",
 	"lifetime-item-outcome": "Lifetime output",
 	"line-condition": "Line use condition",
 	"interaction-condition": "Interaction condition",

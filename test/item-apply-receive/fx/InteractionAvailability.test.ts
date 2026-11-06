@@ -8,131 +8,175 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-it("gates the selected interaction with its author's Self without falling through or mutating a rejected attempt", () => {
-	for (const on of [
-		"apply",
-		"receive",
-	] as const) {
-		for (const blocked of [
-			false,
-			true,
-		]) {
-			const config = createInteractionTestConfig({
-				rule: [
-					{
-						uid: "selected",
-						on,
-						selector: {
-							type: "any",
+it.each([
+	"rule",
+	"branch",
+] as const)(
+	"gates the selected interaction at the %s with its exact Self without falling through",
+	(gate) => {
+		for (const on of [
+			"apply",
+			"receive",
+		] as const) {
+			for (const blocked of [
+				false,
+				true,
+			]) {
+				const branch = on === "apply" ? "receiver" : "dragged";
+				const runtimeBranch = on === "apply" ? "target" : "dragged";
+				const config = createInteractionTestConfig({
+					rule: [
+						{
+							uid: "selected",
+							on,
+							selector: {
+								type: "item",
+								itemUid: "target",
+							},
+							...(gate === "rule"
+								? {
+										available: "author",
+									}
+								: {
+										[branch]: {
+											type: "sequence",
+											available: "author",
+											outcome: [
+												{
+													type: "time",
+													time: 180,
+												},
+											],
+										},
+									}),
 						},
-						available: "author",
-					},
-					{
-						uid: "fallback",
-						on,
-						selector: {
-							type: "any",
+						{
+							uid: "fallback",
+							on,
+							selector: {
+								type: "item",
+								itemUid: "target",
+							},
 						},
-					},
-				],
-			});
-			config.items.source.conditions.push(
-				ConditionSchema.parse({
-					uid: "author",
-					title: "Author",
-					root: {
-						type: "group" as const,
-						operator: "and" as const,
-						uid: "author-group",
+					],
+				});
+				const authorHasCharge = (gate === "rule") !== blocked;
+				for (const [item, initial] of [
+					[
+						config.items.source,
+						Number(authorHasCharge),
+					],
+					[
+						config.items.target,
+						Number(!authorHasCharge),
+					],
+				] as const)
+					item.counters = [
+						{
+							uid: "charge",
+							title: "Charge",
+							initial,
+							min: {
+								base: 0,
+							},
+						},
+					];
+				config.items.source.conditions.push(
+					ConditionSchema.parse({
+						uid: "author",
 						title: "Author",
-						children: [
-							{
-								type: "range",
-								min: blocked ? 2 : 1,
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "source",
-									},
-									distance: "self",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "author-group",
+							title: "Author",
+							children: [
+								{
+									type: "counter",
+									counterUid: "charge",
+									min: 1,
+									hint: "Author gate blocks.",
 								},
-								hint: "Author gate blocks.",
-							},
-						],
-					},
-				}),
-			);
-			const observed = Effect.runSync(
-				Effect.gen(function* () {
-					const author = yield* spawnItemFx({
-						id: "author",
-						itemUid: "source",
-						location: {
-							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+							],
 						},
-					});
-					const other = yield* spawnItemFx({
-						id: "other",
-						itemUid: "target",
-						location: {
-							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 1,
-								y: 0,
-							},
-						},
-					});
-					const source = on === "apply" ? author : other;
-					const target = on === "apply" ? other : author;
-					const before = yield* readRuntimeFx();
-					const result = yield* Effect.result(
-						applyReceiveItemsFx({
-							sourceItemId: source.id,
-							sourceRevision: source.revision,
-							targetItemId: target.id,
-							targetRevision: target.revision,
-						}),
-					);
-					return {
-						before,
-						result,
-						after: yield* readRuntimeFx(),
-					};
-				}).pipe(
-					useGameFx({
-						config,
 					}),
-				),
-			);
-			if (blocked) {
-				expect(Result.isFailure(observed.result)).toBe(true);
-				if (Result.isFailure(observed.result))
-					expect(observed.result.failure).toMatchObject({
-						_tag: "InteractionUnavailableError",
-						interactionUid: "selected",
-						reason: "availability-unmet",
-						conditionUid: "author",
-						ruleSetUid: "author-group",
-						ruleIndex: 0,
-						hint: "Author gate blocks.",
-					});
-				expect(observed.after).toEqual(observed.before);
-			} else {
-				expect(Result.isSuccess(observed.result)).toBe(true);
-				expect(
-					observed.after.items.find(({ id }) => id === "author")?.interactionSequence,
-				).toBe(1);
+				);
+				const observed = Effect.runSync(
+					Effect.gen(function* () {
+						const author = yield* spawnItemFx({
+							id: "author",
+							itemUid: "source",
+							location: {
+								scope: "board",
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
+								position: {
+									x: 0,
+									y: 0,
+								},
+							},
+						});
+						const other = yield* spawnItemFx({
+							id: "other",
+							itemUid: "target",
+							location: {
+								scope: "board",
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
+								position: {
+									x: 1,
+									y: 0,
+								},
+							},
+						});
+						const source = on === "apply" ? author : other;
+						const target = on === "apply" ? other : author;
+						const before = yield* readRuntimeFx();
+						const result = yield* Effect.result(
+							applyReceiveItemsFx({
+								sourceItemId: source.id,
+								sourceRevision: source.revision,
+								targetItemId: target.id,
+								targetRevision: target.revision,
+							}),
+						);
+						return {
+							before,
+							result,
+							after: yield* readRuntimeFx(),
+						};
+					}).pipe(
+						useGameFx({
+							config,
+						}),
+					),
+				);
+				if (blocked) {
+					expect(Result.isFailure(observed.result)).toBe(true);
+					if (Result.isFailure(observed.result))
+						expect(observed.result.failure).toMatchObject({
+							_tag: "InteractionUnavailableError",
+							interactionUid: "selected",
+							reason: "availability-unmet",
+							branch: gate === "branch" ? runtimeBranch : undefined,
+							conditionUid: "author",
+							ruleSetUid: "author-group",
+							ruleIndex: 0,
+							hint: "Author gate blocks.",
+						});
+					expect(observed.after).toEqual(observed.before);
+				} else {
+					expect(Result.isSuccess(observed.result)).toBe(true);
+					expect(observed.after.time).toBe(
+						gate === "branch" ? 180 : observed.before.time,
+					);
+					expect(
+						observed.after.items.find(({ id }) => id === "author")?.interactionSequence,
+					).toBe(1);
+				}
 			}
 		}
-	}
-});
+	},
+);

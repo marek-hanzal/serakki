@@ -61,6 +61,11 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 			const expected = {
 				source: {
 					capacity,
+					reserve: {
+						min: 0,
+						max: 4,
+						value: 4,
+					},
 					energy: {
 						min: 0,
 						max: 3,
@@ -69,6 +74,11 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				},
 				target: {
 					capacity,
+					reserve: {
+						min: 0,
+						max: 4,
+						value: 4,
+					},
 					energy: {
 						min: 0,
 						max: 4,
@@ -135,6 +145,11 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 			).toEqual({
 				source: {
 					capacity,
+					reserve: {
+						min: 0,
+						max: 10,
+						value: 4,
+					},
 					energy: {
 						min: 0,
 						max: 10,
@@ -143,6 +158,11 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				},
 				target: {
 					capacity,
+					reserve: {
+						min: 0,
+						max: 10,
+						value: 4,
+					},
 					energy: {
 						min: 0,
 						max: 10,

@@ -63,8 +63,8 @@ export const ReactionsDetail = ({
 							</FactList>
 							{condition === undefined ? null : (
 								<RuleSummary
-									ownerItem={item}
 									condition={condition}
+									selfCounters={item.counters}
 									wrap
 								/>
 							)}

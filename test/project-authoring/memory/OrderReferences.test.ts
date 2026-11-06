@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
@@ -230,7 +231,9 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
 	readOutcomeRollsFn(
-		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged![0].outcome!)[0]!,
+		readOutcomeSetsFn(
+			readInteractionLinesFn(invalid.items.water.interactions![0].dragged)[0].outcome!,
+		)[0]!,
 	)[0]!.outcome[0] = {
 		type: "order",
 		target: {

@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -1046,7 +1047,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.source.conditions = structuredClone(timeConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");
-		interactions.dragged![0].outcome = {
+		readInteractionLinesFn(interactions.dragged)[0].outcome = {
 			type: "roll-set",
 			sets: [
 				{

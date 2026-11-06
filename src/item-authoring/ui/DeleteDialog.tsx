@@ -23,6 +23,10 @@ const ForceDeleteImpactList = ({
 		entries.push(
 			`Remove interaction rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
+	for (const { ownerItemUid, ruleNumber, branch } of impact.removedInteractionBranches)
+		entries.push(
+			`Remove ${branch === "dragged" ? "Dragged" : "Target"} Outputs from interaction rule ${ruleNumber} on ${readItemTitleFn(project, ownerItemUid)}`,
+		);
 	for (const { ownerItemUid, title } of impact.removedLines)
 		entries.push(
 			`Remove Line “${title}” and its uses from ${readItemTitleFn(project, ownerItemUid)}`,

@@ -8,6 +8,8 @@ import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn"
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
@@ -57,8 +59,8 @@ export const readCapabilityRelatedTermsFn = (
 				on: P.union("apply", "receive"),
 			},
 			(interaction) => [
-				...(interaction.dragged ?? []),
-				...(interaction.receiver ?? []),
+				...readInteractionLinesFn(interaction.dragged),
+				...readInteractionLinesFn(interaction.receiver),
 			],
 		)
 		.otherwise(() => []);
@@ -80,12 +82,33 @@ export const readCapabilityRelatedTermsFn = (
 			({ selector }) => selectorTermsFn(selector),
 		)
 		.otherwise(() => []);
+	const direct = match(capability)
+		.with(
+			{
+				on: P.union("apply", "receive"),
+			},
+			(interaction) =>
+				readInteractionOutcomeEntriesFn({
+					interactions: [
+						interaction,
+					],
+				}).map(({ outcome }) => outcome),
+		)
+		.otherwise(() => []);
 	const sets = lines.flatMap((line) => readOutcomeSetsFn(line.outcome));
-	const outcomes = sets.flatMap((set) =>
-		readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
-	);
+	const outcomes = [
+		...sets.flatMap((set) => readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome)),
+		...direct.flatMap(({ outcome }) => outcome),
+	];
 	const conditionUids = new Set([
 		...useConditionUids,
+		...direct.flatMap(({ available }) =>
+			available === undefined
+				? []
+				: [
+						available,
+					],
+		),
 		...match(capability)
 			.with(
 				{

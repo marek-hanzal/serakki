@@ -3,12 +3,35 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
-const influencedItemFn = (
-	base: ItemSchema.Type,
-	otherUid: string,
-	initial: number,
-	maximum: number,
-) => ({
+const pressureConditionFn = (counterUid: string, uid: string) => ({
+	uid,
+	title: `High ${counterUid} after the clock advances`,
+	root: {
+		type: "group" as const,
+		operator: "and" as const,
+		uid,
+		title: `High ${counterUid}`,
+		children: [
+			{
+				type: "counter",
+				counterUid,
+				not: false,
+				min: 5,
+				minInclusive: false,
+				maxInclusive: true,
+			},
+			{
+				type: "time",
+				min: 720.0375,
+				max: 1439,
+				not: false,
+			},
+		],
+		not: false,
+	},
+});
+
+const influencedItemFn = (base: ItemSchema.Type, initialReserve: number, maximum: number) => ({
 	...base,
 	counters: [
 		{
@@ -31,7 +54,29 @@ const influencedItemFn = (
 					},
 				],
 			},
-			initial,
+			initial: 8,
+		},
+		{
+			uid: "reserve",
+			title: "Reserve",
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+				influences: [
+					{
+						uid: "feedback",
+						title: "Energy feedback",
+						conditionUid: "feedback",
+						modifier: {
+							type: "adjustment",
+							adjust: -6,
+						},
+					},
+				],
+			},
+			initial: initialReserve,
 		},
 		{
 			uid: "capacity",
@@ -58,38 +103,8 @@ const influencedItemFn = (
 	],
 	conditions: [
 		...base.conditions,
-		{
-			uid: "pressure",
-			title: "Other Item has energy",
-			root: {
-				type: "group" as const,
-				operator: "and" as const,
-				uid: "pressure",
-				title: "Other Item has energy after the clock advances",
-				children: [
-					{
-						type: "counter",
-						counterUid: "energy",
-						not: false,
-						target: {
-							type: "query",
-							itemUid: otherUid,
-							distance: "far",
-						},
-						min: 5,
-						minInclusive: false,
-						maxInclusive: true,
-					},
-					{
-						type: "time",
-						min: 720.0375,
-						max: 1439,
-						not: false,
-					},
-				],
-				not: false,
-			},
-		},
+		pressureConditionFn("reserve", "pressure"),
+		pressureConditionFn("energy", "feedback"),
 	],
 });
 
@@ -138,7 +153,7 @@ export const createCounterSettlementConfigFn = () => {
 		items: {
 			...base.items,
 			source: {
-				...influencedItemFn(base.items.source, "target", 8, 3),
+				...influencedItemFn(base.items.source, 8, 3),
 
 				production: {
 					maxQueueSize: 1,
@@ -160,7 +175,7 @@ export const createCounterSettlementConfigFn = () => {
 												outcome: [
 													{
 														type: "counter",
-														counterUid: "energy",
+														counterUid: "reserve",
 														delta: 8,
 														target: {
 															type: "query",
@@ -182,7 +197,7 @@ export const createCounterSettlementConfigFn = () => {
 					],
 				},
 			},
-			target: influencedItemFn(base.items.target, "source", 0, 4),
+			target: influencedItemFn(base.items.target, 0, 4),
 		},
 	});
 };

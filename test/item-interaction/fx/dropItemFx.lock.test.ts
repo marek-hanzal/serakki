@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
@@ -71,9 +72,6 @@ describe("interaction Line selection locks", () => {
 						children: [
 							{
 								type: "counter",
-								target: {
-									type: "self",
-								},
 								counterUid: "count",
 								min: 2,
 								minInclusive: true,
@@ -188,8 +186,8 @@ describe("interaction Line selection locks", () => {
 				spawnFn("output", 20),
 			],
 		});
-		delete config.items.source.interactions![0].dragged![0].available;
-		delete config.items.source.interactions![0].receiver![0].available;
+		delete readInteractionLinesFn(config.items.source.interactions![0].dragged)[0].available;
+		delete readInteractionLinesFn(config.items.source.interactions![0].receiver)[0].available;
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

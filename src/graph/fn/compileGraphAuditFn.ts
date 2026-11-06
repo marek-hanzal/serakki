@@ -80,6 +80,9 @@ export const compileGraphAuditFn = (
 				{
 					kind: "interaction",
 				},
+				{
+					kind: "interaction-branch",
+				},
 				() => true,
 			)
 			.with(

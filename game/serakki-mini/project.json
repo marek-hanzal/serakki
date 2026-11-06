@@ -95721,9 +95721,6 @@
 						"root": {
 							"min": 5,
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
 							"minInclusive": true,
 							"maxInclusive": true,

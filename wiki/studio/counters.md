@@ -49,15 +49,14 @@ For health-based death:
 
 ## Target other Items deliberately
 
-With **Selected Items**, choose the exact Item and Search area:
+For a Counter cost or Outcome, **Selected Items** lets you choose the exact Item and Search area.
 
 | Use | Matching behavior |
 | --- | --- |
-| Counter Rule | Passes if any matching instance meets the value check. |
 | Counter cost | One matching instance must pay the whole cost. Balances do not combine. |
 | Counter Outcome | Changes every matching instance. |
 
-In an Apply / Receive’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
+Counter Rules always read **Self**. In Apply / Receive, Self is the Item running that branch. A shared Condition can use Counter UIDs that exist on every possible participant.
 
 **Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use a positive Counter change to heal or repair the existing Item and preserve its state.
 

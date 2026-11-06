@@ -11,7 +11,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	const self = {
 		type: "self",
 	} as const;
-	const queryFn = (itemUid: string, distance: "close" | "near" | "near-close") => ({
+	const queryFn = (itemUid: string, distance: "close" | "any") => ({
 		type: "query" as const,
 		itemUid,
 		distance,
@@ -27,12 +27,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			base: 10,
 		},
 	};
-	const ruleSetFn = (
-		uid: string,
-		target: typeof self | ReturnType<typeof queryFn>,
-		maximum = false,
-		not = false,
-	) => ({
+	const ruleSetFn = (uid: string, maximum = false, not = false) => ({
 		type: "group" as const,
 		operator: "and" as const,
 		uid,
@@ -41,7 +36,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		children: [
 			{
 				type: "counter",
-				target,
 				counterUid: "energy",
 				...(maximum
 					? {
@@ -67,18 +61,18 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		},
 		{
 			uid: "unrelated",
-			available: "other",
-			payer: self,
+			available: "balance",
+			payer: queryFn("water", "any"),
 		},
 		{
 			uid: "query",
-			available: "other",
-			payer: queryFn("water", "close"),
+			available: "balance",
+			payer: queryFn("forge", "any"),
 		},
 		{
 			uid: "disjoint",
-			available: "distant",
-			payer: queryFn("water", "close"),
+			available: "balance",
+			payer: queryFn("forge", "close"),
 		},
 		{
 			uid: "not",
@@ -131,8 +125,8 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 					title: "",
 					operator: "or",
 					children: [
-						ruleSetFn("positive", self),
-						ruleSetFn("positive:second", self),
+						ruleSetFn("positive"),
+						ruleSetFn("positive:second"),
 						{
 							type: "group" as const,
 							operator: "and" as const,
@@ -152,25 +146,15 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				},
 			},
 			{
-				uid: "other",
-				title: "Other Item balance",
-				root: ruleSetFn("other", queryFn("water", "near-close")),
-			},
-			{
-				uid: "distant",
-				title: "Distant balance",
-				root: ruleSetFn("distant", queryFn("water", "near")),
-			},
-			{
 				uid: "empty",
 				title: "Empty",
-				root: ruleSetFn("empty", self, true),
+				root: ruleSetFn("empty", true),
 			},
 			{
 				uid: "not-empty",
 				title: "Not empty",
 				root: {
-					...ruleSetFn("not-empty", self, true),
+					...ruleSetFn("not-empty", true),
 					not: true,
 				},
 			},
@@ -178,7 +162,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				uid: "double-not",
 				title: "Double NOT",
 				root: {
-					...ruleSetFn("negative", self, false, true),
+					...ruleSetFn("negative", false, true),
 					not: true,
 				},
 			},
@@ -259,10 +243,10 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		"children",
 		0,
 	]);
-	expect(paid?.evidence).toContain("Exact self dependency");
-	expect(paid?.evidence).toContain("does not prove");
+	expect(paid?.evidence).toContain("same runtime instance");
+	expect(paid?.evidence).toContain("depends on the complete gate");
 	expect(report?.findings.find(({ id }) => id.includes("/use:query/"))?.evidence).toContain(
-		"Possible payer overlap",
+		"payment query can select the producer",
 	);
 	expect(report?.findings.every(({ severity }) => severity === "warning")).toBe(true);
 	expect(

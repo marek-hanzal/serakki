@@ -86,8 +86,8 @@ describe("createFormSchema", () => {
 		expect(result.success).toBe(true);
 	});
 	it.each([
-		"timer",
-		"condition",
+		"input",
+		"outcome",
 	] as const)("blocks removal of a Counter used by a Space %s", (use) => {
 		const water = {
 			...studioTestConfig.items.water,
@@ -120,7 +120,7 @@ describe("createFormSchema", () => {
 				index === 0
 					? {
 							...space,
-							...(use === "timer"
+							...(use === "input"
 								? {
 										interval: {
 											intervalMs: 100,
@@ -142,30 +142,18 @@ describe("createFormSchema", () => {
 										},
 									}
 								: {
-										conditions: [
-											{
-												uid: "space:stock",
-												title: "Has stock",
-												root: {
-													type: "group" as const,
-													operator: "and" as const,
-													uid: "space:stock:rules",
-													title: "Stock rule",
-													not: false,
-													children: [
-														{
-															type: "counter",
-															target,
-															counterUid: "stock",
-															min: 1,
-															minInclusive: true,
-															maxInclusive: true,
-															not: false,
-														},
-													],
+										interval: {
+											intervalMs: 100,
+											type: "sequence",
+											outcome: [
+												{
+													type: "counter",
+													target,
+													counterUid: "stock",
+													delta: 1,
 												},
-											},
-										],
+											],
+										},
 									}),
 						}
 					: space,

@@ -229,7 +229,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 		},
 	);
 
-	it("rolls back source consumption when optional output cannot fit completely", () => {
+	it("rolls back a direct Remove and weighted input payment when the later output blocks", () => {
 		const config = createInteractionTestConfig({
 			board: {
 				width: 3,
@@ -242,40 +242,34 @@ describe("applyReceiveItemsFx atomicity", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:924cd225c5f8cd3174be6799:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
+				dragged: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "remove",
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 				receiver: [
 					{
 						uid: "interaction-line:924cd225c5f8cd3174be6799:target",
 						title: "target Apply/Receive",
-						input: [],
+						input: [
+							{
+								type: "materials",
+								mode: "consume",
+								quantity: 1,
+								query: {
+									distance: "any",
+									selector: {
+										type: "item",
+										itemUid: "blocker",
+									},
+								},
+							},
+						],
 						outcome: guaranteedInteractionOutput({
-							quantity: 2,
+							quantity: 3,
 						}),
 						weight: 1,
 					},

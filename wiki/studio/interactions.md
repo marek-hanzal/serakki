@@ -19,18 +19,18 @@
 
 Edit **Behavior → Apply** to select a target with **Apply to**, or **Behavior → Receive** to select an incoming Item with **Receive from**. Choose a rule from its list or use **Create Apply rule** or **Create Receive rule**. Both selectors offer **Item**, **Group** and **Any**. The rule’s optional **Available** checks its owning Item.
 
-- Open **View dragged lines** or **View target lines** and choose **Create Line**. Give it a name and author its Inputs and Outcomes in the configuration pane.
+- Open **Dragged action** or **Target action**. Choose **Lines** to author weighted recipes with Inputs, or **Outputs** to run Outcomes in order. Each participant chooses independently. A direct sequence can require an **Available** Condition for that participant.
 - **Self** means the actual participant of that branch. In a Hammer-authored Target branch, Self means Foundation.
 - The rule owner runs first. Apply runs Dragged then Target. Receive runs Target then Dragged. This order controls material claims and Outcomes.
 - Each Line candidate has its own optional **Available** and **Weight**. The Condition belongs to the author and is evaluated for the branch’s actual participant. Ready Inputs and Available filter the list before the weighted choice. A branch with no eligible Line rejects the interaction.
-- An unconfigured participant runs no Line. Removing the last Line turns off its branch. To clear an explicitly empty branch, use **Clear empty branch**.
+- Removing the last entry reopens the choice of action. To clear an explicitly empty Lines pool, use **Clear empty branch**.
 - Save applies edits to the Item. Discard restores its saved rules.
 
 [Build a house with a hammer](examples/hammer-house.md) · [Store a dragged Item inside a chest](inventories.md#put-a-fruit-into-it)
 
 ## Materials and atomic results
 
-Both branches must have a complete input plan for their exact material quantities. They cannot share the same material identity, even when one only Reserves it. Counter costs share the available balances. The second branch must use what remains after the first branch’s claims; the engine does not backtrack to choose different material identities.
+Each weighted branch must have a complete input plan for its exact material quantities. They cannot share the same material identity, even when one only Reserves it. Counter costs share the available balances. The second branch must use what remains after the first branch’s claims; the engine does not backtrack to choose different material identities.
 
 **The whole interaction commits together:** both input plans, payments, branch Outcomes, nested interactions, and any queued [Orders](orders.md). If a later result cannot fit, earlier changes are undone too.
 

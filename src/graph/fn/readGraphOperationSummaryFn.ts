@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 import { readGraphOperationOutcomeFn } from "./readGraphOperationOutcomeFn";
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 
 /** Bounded operation semantics shared by discovery and snapshot filter indexes. */
 export const readGraphOperationSummaryFn = (
@@ -103,8 +104,14 @@ export const readGraphOperationSummaryFn = (
 				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
 				availableConditionUid: data.available,
-				draggedLineCount: data.dragged?.length ?? 0,
-				targetLineCount: data.receiver?.length ?? 0,
+				draggedLineCount: readInteractionLinesFn(data.dragged).length,
+				targetLineCount: readInteractionLinesFn(data.receiver).length,
+				draggedOutcomeCount: Array.isArray(data.dragged)
+					? undefined
+					: data.dragged?.outcome.length,
+				targetOutcomeCount: Array.isArray(data.receiver)
+					? undefined
+					: data.receiver?.outcome.length,
 				ownership: data.on === "receive" ? "receiver" : "source",
 				selectorType: data.selector.type,
 				...match(data.selector)
@@ -131,6 +138,23 @@ export const readGraphOperationSummaryFn = (
 						() => ({}),
 					)
 					.exhaustive(),
+			}),
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			({ data, interaction, branch, selfItemUids }) => ({
+				...base,
+				kind: "interaction-branch",
+				title: `${ownerTitle} · ${interaction.on === "apply" ? "Apply" : "Receive"} · ${branch === "dragged" ? "Dragged" : "Target"} Outputs`,
+				on: interaction.on,
+				outcomeForm: "sequence",
+				interactionUid: interaction.uid,
+				interactionBranch: branch === "dragged" ? "dragged" : "target",
+				availableConditionUid: data.available,
+				interactionAvailableConditionUid: interaction.available,
+				selfItemUids,
 			}),
 		)
 		.with(

@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -23,7 +24,7 @@ it.each([
 	(separateRolls) => {
 		const current = structuredClone(config);
 		const set = readOutcomeSetsFn(
-			current.items.target.interactions![0].dragged![0].outcome!,
+			readInteractionLinesFn(current.items.target.interactions![0].dragged)[0].outcome!,
 		)[0];
 		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
 		if (separateRolls) {
@@ -136,7 +137,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			not: true,
 		},
 	});
-	current.items.target.interactions![0].dragged![0].outcome = tableFn([
+	readInteractionLinesFn(current.items.target.interactions![0].dragged)[0].outcome = tableFn([
 		{
 			...output,
 			available: "condition:target-not-close",

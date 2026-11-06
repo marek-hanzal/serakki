@@ -1,4 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 
@@ -10,11 +12,20 @@ export namespace readItemOutcomeEntriesFn {
 		itemUid: IdSchema.Type;
 		item: ItemSchema.Type;
 	}
+	export interface Entry extends readOutcomePlanEntriesFn.Entry {
+		readonly interaction?: {
+			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;
+			readonly branch: InteractionSchema.Participant;
+		};
+	}
 }
 
-/** Reads Line and direct timer Outcomes owned by one canonical Item. */
-export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntriesFn.Props) =>
-	readOutcomePlanEntriesFn(
+/** Reads Line and direct Outcomes owned by one canonical Item. */
+export const readItemOutcomeEntriesFn = ({
+	itemUid,
+	item,
+}: readItemOutcomeEntriesFn.Props): readonly readItemOutcomeEntriesFn.Entry[] => [
+	...readOutcomePlanEntriesFn(
 		readItemLineEntriesFn({
 			itemUid,
 			item,
@@ -27,4 +38,17 @@ export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntri
 				kind,
 			],
 		})),
-	);
+	),
+	...readInteractionOutcomeEntriesFn(item).map(({ interaction, branch, outcome, path }) => ({
+		outcome,
+		path: [
+			"items",
+			itemUid,
+			...path,
+		],
+		interaction: {
+			rule: interaction,
+			branch,
+		},
+	})),
+];

@@ -1463,9 +1463,6 @@
 					"type": "string",
 					"const": "counter"
 				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
@@ -1489,7 +1486,6 @@
 			},
 			"required": [
 				"type",
-				"target",
 				"counterUid"
 			],
 			"additionalProperties": false,
@@ -1508,7 +1504,7 @@
 			"x-serakki-canonical-validation": [
 				"counter-bound-ordering"
 			],
-			"description": "Compare a selected Counter against a numeric range. Any matching physical instance may satisfy the range; no candidates means false. Bounds are inclusive unless explicitly made exclusive. Missing Counter state is an error, never an invented zero."
+			"description": "Compare a Counter on the exact Self Item against a numeric range. Bounds are inclusive by default. Missing Counter state is an error."
 		},
 		"CounterNumberSchema": {
 			"type": "number",
@@ -1516,57 +1512,6 @@
 			"maximum": 1000000,
 			"multipleOf": 0.01,
 			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
-		},
-		"ExactItemTargetSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "self"
-						}
-					},
-					"required": [
-						"type"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "query"
-						},
-						"itemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"distance": {
-							"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
-						}
-					},
-					"required": [
-						"type",
-						"itemUid",
-						"distance"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "Self identifies the exact caller-supplied subject. Query selects instances of one exact Item definition within the specified reach on the origin Board. The consumer defines the candidate population and the meaning of an empty result."
-		},
-		"DistanceSchema": {
-			"type": "string",
-			"enum": [
-				"any",
-				"self",
-				"close",
-				"near-close",
-				"near",
-				"far"
-			],
-			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
 		},
 		"rule.RangeSchema": {
 			"type": "object",
@@ -2007,6 +1952,18 @@
 			"additionalProperties": false,
 			"description": "A material Line Input that requires matching Item instances."
 		},
+		"DistanceSchema": {
+			"type": "string",
+			"enum": [
+				"any",
+				"self",
+				"close",
+				"near-close",
+				"near",
+				"far"
+			],
+			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
+		},
 		"QuerySchema": {
 			"type": "object",
 			"properties": {
@@ -2063,6 +2020,45 @@
 			],
 			"additionalProperties": false,
 			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
+		},
+		"ExactItemTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "self"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "query"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"distance": {
+							"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+						}
+					},
+					"required": [
+						"type",
+						"itemUid",
+						"distance"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Self identifies the exact caller-supplied subject. Query selects instances of one exact Item definition within the specified reach on the origin Board. The consumer defines the candidate population and the meaning of an empty result."
 		},
 		"OutcomePlanSchema": {
 			"oneOf": [
@@ -3711,12 +3707,26 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"dragged": {
-					"description": "Owned weighted Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+					"description": "Weighted Lines or ordered Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
+					"anyOf": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+						},
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSequenceSchema"
+						}
+					]
 				},
 				"receiver": {
-					"description": "Weighted Lines that run with the target Item instance as Self in both Apply and Receive. Conditions resolve from the Item that defines the interaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+					"description": "Weighted Lines or ordered Outcomes with the target Item instance as Self. Conditions resolve from the Item that defines the interaction.",
+					"anyOf": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+						},
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSequenceSchema"
+						}
+					]
 				},
 				"on": {
 					"type": "string",
@@ -3737,7 +3747,39 @@
 				"selector"
 			],
 			"additionalProperties": false,
-			"description": "One atomic immediate interaction with two exact Self subjects and embedded weighted Line pools. No implicit participant effects."
+			"description": "One atomic immediate interaction with two exact Self subjects. Each branch owns its weighted Lines or ordered Outcomes."
+		},
+		"DirectOutcomeSequenceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "sequence"
+				},
+				"outcome": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+					},
+					"minItems": 1,
+					"description": "One or more outcomes resolved together and applied in authored order."
+				},
+				"available": {
+					"description": "Optional owner-local Condition required to attempt the direct sequence.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"outcome"
+			],
+			"additionalProperties": false,
+			"description": "An ordered Outcome sequence that runs without Line selection."
 		},
 		"ProductionSchema": {
 			"type": "object",

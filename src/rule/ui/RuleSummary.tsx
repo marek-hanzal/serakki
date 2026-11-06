@@ -1,4 +1,4 @@
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import { Fragment, type ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -17,7 +17,7 @@ import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 interface Props {
 	readonly condition: ConditionSchema.Type;
 	readonly wrap?: boolean;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly selfCounters?: readonly readSelfCounterChoicesFn.Choice[];
 }
 
 interface SentenceFragment {
@@ -61,7 +61,7 @@ const negateFn = (content: ReactNode, not: boolean): ReactNode =>
 const ruleBodyFn = (
 	rule: RuleSchema.Type,
 	config: GameConfig,
-	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
+	selfCounters?: readonly readSelfCounterChoicesFn.Choice[],
 ): readonly SentenceFragment[] => {
 	const valueFn = (text: string): SentenceFragment => ({
 		text,
@@ -71,8 +71,6 @@ const ruleBodyFn = (
 		text,
 		emphasis: "measure",
 	});
-	const itemFn = (uid: string) =>
-		valueFn(config.itemById.get(uid)?.title ?? (uid === "" ? "—" : `missing Item: ${uid}`));
 	return match(rule)
 		.with(
 			{
@@ -93,28 +91,7 @@ const ruleBodyFn = (
 				type: "counter",
 			},
 			(current) => {
-				const selectedItemUid = match(current.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => ownerItem?.uid,
-					)
-					.with(
-						{
-							type: "query",
-						},
-						({ itemUid }) => itemUid,
-					)
-					.exhaustive();
-				const selectedItem = match(selectedItemUid)
-					.with(undefined, () => undefined)
-					.otherwise((uid) =>
-						uid === ownerItem?.uid ? ownerItem : config.itemById.get(uid),
-					);
-				const counter = selectedItem?.counters?.find(
-					({ uid }) => uid === current.counterUid,
-				);
+				const counter = selfCounters?.find(({ uid }) => uid === current.counterUid);
 				const comparison: SentenceFragment[] = [];
 				if (current.min !== undefined)
 					comparison.push(
@@ -137,7 +114,6 @@ const ruleBodyFn = (
 					valueFn(
 						match({
 							counter,
-							selectedItem,
 							counterUid: current.counterUid,
 						})
 							.with(
@@ -152,46 +128,10 @@ const ruleBodyFn = (
 								},
 								() => "Choose a Counter",
 							)
-							.with(
-								{
-									selectedItem: undefined,
-								},
-								() => "Unresolved Counter",
-							)
-							.otherwise(() => "Missing Counter"),
+							.otherwise(() => `Counter ${current.counterUid}`),
 					),
 					{
-						text: " on ",
-					},
-					...match(current.target)
-						.with(
-							{
-								type: "self",
-							},
-							() => [
-								{
-									text: "this Item",
-								},
-							],
-						)
-						.with(
-							{
-								type: "query",
-							},
-							({ itemUid, distance }) => [
-								{
-									text: "at least one ",
-								},
-								itemFn(itemUid),
-								{
-									text: " ",
-								},
-								valueFn(ConditionDistancePresentation[distance].phrase),
-							],
-						)
-						.exhaustive(),
-					{
-						text: " is ",
+						text: " on this Item is ",
 					},
 					...(comparison.length === 0
 						? [
@@ -383,12 +323,12 @@ const ruleBodyFn = (
 export const readRuleSentenceFn = (
 	rule: RuleSchema.Type,
 	config: GameConfig,
-	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
+	selfCounters?: readonly readSelfCounterChoicesFn.Choice[],
 ): {
 	readonly text: string;
 	readonly content: ReactNode;
 } => {
-	const body = ruleBodyFn(rule, config, ownerItem);
+	const body = ruleBodyFn(rule, config, selfCounters);
 	const fragments: readonly SentenceFragment[] = rule.not
 		? [
 				{
@@ -441,26 +381,26 @@ export const readRuleSentenceFn = (
 const conditionBodyFn = (
 	node: ConditionSchema.Node,
 	config: GameConfig,
-	ownerItem: Props["ownerItem"],
+	selfCounters: Props["selfCounters"],
 	nested = false,
 ): ReactNode => {
-	if (node.type !== "group") return readRuleSentenceFn(node, config, ownerItem).content;
+	if (node.type !== "group") return readRuleSentenceFn(node, config, selfCounters).content;
 	if (node.children.length === 0) return undefined;
 	const body = node.children.map((child, index) => (
 		<Fragment key={child.type === "group" ? child.uid : index}>
 			{index === 0 ? null : (
 				<span className="font-medium text-foreground"> {node.operator} </span>
 			)}
-			{conditionBodyFn(child, config, ownerItem, true)}
+			{conditionBodyFn(child, config, selfCounters, true)}
 		</Fragment>
 	));
 	return negateFn(nested && !node.not ? <>({body})</> : body, node.not === true);
 };
 
 /** Prose describes the editable draft; Save owns validation feedback. */
-export const RuleSummary = ({ condition, ownerItem, wrap }: Props) => {
+export const RuleSummary = ({ condition, selfCounters, wrap }: Props) => {
 	const { config } = useStudioProject();
-	const body = conditionBodyFn(condition.root, config, ownerItem);
+	const body = conditionBodyFn(condition.root, config, selfCounters);
 	const sentence =
 		body === undefined ? (
 			"—"

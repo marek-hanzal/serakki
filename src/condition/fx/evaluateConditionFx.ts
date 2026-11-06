@@ -28,7 +28,6 @@ import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundErro
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
-import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
 
@@ -60,7 +59,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	rule,
 	definitions,
 	origin,
-	subjectItemId,
 	runtime,
 	contextRuntime,
 	subject,
@@ -95,31 +93,24 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				return (contextRuntime ?? runtime).spaceUidByInstance[origin.space] === spaceUid;
 			});
 		}
-		case "counter":
-			return yield* evaluateCounterRuleFx({
-				rule,
-				runtime,
-				contextRuntime,
-				subject,
-				subjectItemId,
-				origin,
-			}).pipe(
-				Effect.catchTag("CounterEvaluationError", (error) =>
-					Effect.fail(
-						new ConditionEvaluationError({
-							definitionsUid: definitions.uid,
-							conditionUid,
-							ruleSetUid,
-							ruleIndex,
-							counterUid: rule.counterUid,
-							reason: match(error.reason)
-								.with("missing-origin", () => "missing-origin" as const)
-								.with("missing-subject", () => "missing-subject" as const)
-								.otherwise(() => "missing-counter" as const),
-						}),
-					),
-				),
+		case "counter": {
+			const value = subject?.counters?.[rule.counterUid]?.value;
+			if (value === undefined)
+				return yield* new ConditionEvaluationError({
+					definitionsUid: definitions.uid,
+					conditionUid,
+					ruleSetUid,
+					ruleIndex,
+					counterUid: rule.counterUid,
+					reason: "missing-counter",
+				});
+			return (
+				(rule.min === undefined ||
+					(rule.minInclusive ? value >= rule.min : value > rule.min)) &&
+				(rule.max === undefined ||
+					(rule.maxInclusive ? value <= rule.max : value < rule.max))
 			);
+		}
 		case "atmosphere-point": {
 			const space =
 				rule.space.type === "origin"
@@ -368,68 +359,30 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 	context: RuleContext,
 	rule: CounterRuleSchema.Type,
 ) {
-	const subjectItemId = context.subjectItemId;
-	const runtimeItemIndex =
-		rule.target.type === "self" && context.subject === undefined && subjectItemId !== undefined
-			? Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx))
-			: undefined;
-	const subject = match(rule.target)
-		.with(
-			{
-				type: "self",
-			},
-			() => {
-				if (context.subject !== undefined) return context.subject;
-				if (runtimeItemIndex === undefined || subjectItemId === undefined)
-					return (
-						context.runtime.items.find((item) => item.id === subjectItemId) ??
-						context.contextRuntime?.items.find((item) => item.id === subjectItemId)
-					);
-				const pinned =
-					context.runtime.items[
-						runtimeItemIndex.findSlotFn(context.runtime.items, subjectItemId)
-					];
-				if (pinned !== undefined || context.contextRuntime === undefined) return pinned;
-				return context.contextRuntime.items[
-					runtimeItemIndex.findSlotFn(context.contextRuntime.items, subjectItemId)
-				];
-			},
-		)
-		.with(
-			{
-				type: "query",
-			},
-			() => undefined,
-		)
-		.exhaustive();
-	const definition = yield* match(rule.target)
-		.with(
-			{
-				type: "self",
-			},
-			() => Effect.succeed(subject?.item),
-		)
-		.with(
-			{
-				type: "query",
-			},
-			({ itemUid }) =>
-				resolveItemFx({
-					itemUid,
-				}),
-		)
-		.exhaustive();
-	const present =
-		definition?.counters?.some((counter) => counter.uid === rule.counterUid) &&
-		(rule.target.type !== "self" || Object.hasOwn(subject?.counters ?? {}, rule.counterUid));
-	if (definition === undefined || !present)
+	const { subjectItemId, runtime, contextRuntime } = context;
+	let subject = context.subject;
+	if (subject === undefined && subjectItemId !== undefined) {
+		const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+		const findSubjectFn = (snapshot: RuntimeSchema.Type) =>
+			index === undefined
+				? snapshot.items.find(({ id }) => id === subjectItemId)
+				: snapshot.items[index.findSlotFn(snapshot.items, subjectItemId)];
+		subject =
+			findSubjectFn(runtime) ??
+			(contextRuntime === undefined ? undefined : findSubjectFn(contextRuntime));
+	}
+	if (
+		subject === undefined ||
+		!subject.item.counters?.some(({ uid }) => uid === rule.counterUid) ||
+		!Object.hasOwn(subject.counters ?? {}, rule.counterUid)
+	)
 		return yield* new ConditionEvaluationError({
 			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: context.ruleSetUid,
 			ruleIndex: context.ruleIndex,
 			counterUid: rule.counterUid,
-			reason: definition === undefined ? "missing-subject" : "missing-counter",
+			reason: subject === undefined ? "missing-subject" : "missing-counter",
 		});
 	return subject;
 });
@@ -492,22 +445,9 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 		// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: one dispatch replaces repeated selector and spatial pattern probes.
 		switch (rule.type) {
 			case "counter":
-				// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: narrow the real Counter target without allocating another matcher.
-				switch (rule.target.type) {
-					case "self":
-						selectors = [];
-						spatial = false;
-						break;
-					case "query":
-						yield* resolveItemFx({
-							itemUid: rule.target.itemUid,
-						});
-						selectors = [];
-						spatial = true;
-						break;
-					default:
-						throw new NonExhaustiveError(rule.target satisfies never);
-				}
+			case "time":
+				selectors = [];
+				spatial = false;
 				break;
 			case "range":
 				selectors = [
@@ -534,10 +474,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 			case "atmosphere-point":
 				selectors = [];
 				spatial = rule.space.type === "origin";
-				break;
-			case "time":
-				selectors = [];
-				spatial = false;
 				break;
 			default:
 				throw new NonExhaustiveError(rule satisfies never);

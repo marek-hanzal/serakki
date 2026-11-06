@@ -1,57 +1,55 @@
 import { match, P } from "ts-pattern";
-import { z } from "zod";
+import type { z } from "zod";
 import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { readStudioFormValueAtPathFn } from "~/studio-control/fn/readStudioFormValueAtPathFn";
 
 /** Explains an invalid Outcome using the canonical schema for the selected variant. */
-export const readOutcomeSchemaIssuesFn = (issue: z.core.$ZodIssue, draft: unknown) => {
-	if (issue.code !== "invalid_union")
-		return [
-			issue,
-		];
-	let value = draft;
-	for (const segment of issue.path) {
-		if (typeof value !== "object" || value === null)
+export const readOutcomeSchemaIssuesFn = (issues: readonly z.core.$ZodIssue[], draft: unknown) =>
+	issues.flatMap((issue) => {
+		if (
+			issue.code !== "invalid_union" ||
+			issue.path.at(-2) !== "outcome" ||
+			typeof issue.path.at(-1) !== "number"
+		)
 			return [
 				issue,
 			];
-		value = Reflect.get(value, segment);
-	}
-	const schema = match(value)
-		.with(
-			{
-				type: "item",
-				subject: P.optional(P.select("subject")),
-				target: P.optional(P.select("target")),
-			},
-			({ subject, target }) =>
-				ItemOutcomeSchema.options.find(
-					(option) =>
-						option.shape.subject.value === subject &&
-						option.shape.target.isOptional() === (target === undefined),
-				),
-		)
-		.with(
-			{
-				type: P.string,
-			},
-			({ type }) =>
-				OutcomeSchema.options.find(
-					(option) =>
-						option instanceof z.ZodObject && option.shape.type.safeParse(type).success,
-				),
-		)
-		.otherwise(() => undefined);
-	const diagnosed = schema?.safeParse(value);
-	if (diagnosed === undefined || diagnosed.success)
-		return [
-			issue,
-		];
-	return diagnosed.error.issues.map((detail) => ({
-		...detail,
-		path: [
-			...issue.path,
-			...detail.path,
-		],
-	}));
-};
+		const value = readStudioFormValueAtPathFn(draft, issue.path);
+		const schema = match(value)
+			.with(
+				{
+					type: "item",
+					subject: P.optional(P.select("subject")),
+					target: P.optional(P.select("target")),
+				},
+				({ subject, target }) =>
+					ItemOutcomeSchema.options.find(
+						(option) =>
+							option.shape.subject.value === subject &&
+							option.shape.target.isOptional() === (target === undefined),
+					),
+			)
+			.with(
+				{
+					type: P.string,
+				},
+				({ type }) =>
+					OutcomeSchema.options.find(
+						(option) => "shape" in option && option.shape.type.safeParse(type).success,
+					),
+			)
+			.otherwise(() => undefined);
+		const diagnosed = schema?.safeParse(value);
+		if (diagnosed === undefined || diagnosed.success)
+			return [
+				issue,
+			];
+		return diagnosed.error.issues.map((detail) => ({
+			...detail,
+			path: [
+				...issue.path,
+				...detail.path,
+			],
+		}));
+	});

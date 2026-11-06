@@ -1,9 +1,10 @@
 import { match } from "ts-pattern";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { matchesItemSelectorFn } from "./matchesItemSelectorFn";
+import { readInteractionSubjectsFn } from "./readInteractionSubjectsFn";
 import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 
 interface LineIdentity {
 	readonly uid: string;
@@ -16,8 +17,8 @@ export namespace readItemLineSubjectsFn {
 			InteractionSchema.Type,
 			"uid" | "on" | "selector"
 		> & {
-			readonly dragged?: readonly LineIdentity[];
-			readonly receiver?: readonly LineIdentity[];
+			readonly dragged?: readInteractionLinesFn.Branch<LineIdentity>;
+			readonly receiver?: readInteractionLinesFn.Branch<LineIdentity>;
 		})[];
 		readonly production?: {
 			readonly lines: readonly LineIdentity[];
@@ -44,6 +45,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 	readonly executionUid?: string;
 }): readonly Item[] => {
 	const subjects = new Map<string, Item>();
+	let hasInteractionUse = false;
 	const ordinary = [
 		...(item.production?.lines ?? []).map((use) => ({
 			type: "production" as const,
@@ -94,8 +96,9 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			"dragged",
 			"target",
 		] as const)
-			for (const use of (branch === "dragged" ? interaction.dragged : interaction.receiver) ??
-				[]) {
+			for (const use of readInteractionLinesFn(
+				branch === "dragged" ? interaction.dragged : interaction.receiver,
+			)) {
 				if (
 					use.uid !== lineUid ||
 					(executionUid !== undefined &&
@@ -107,37 +110,17 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 						}) !== executionUid)
 				)
 					continue;
-				const selected = match({
+				hasInteractionUse = true;
+				const selected = readInteractionSubjectsFn({
+					item,
+					items,
 					interaction,
-					branch,
-				})
-					.with(
-						{
-							interaction: {
-								on: "apply",
-							},
-							branch: "target",
-						},
-						{
-							interaction: {
-								on: "receive",
-							},
-							branch: "dragged",
-						},
-						({ interaction }) =>
-							items.filter((candidate) =>
-								matchesItemSelectorFn({
-									item: candidate,
-									selector: interaction.selector,
-								}),
-							),
-					)
-					.otherwise(() => [
-						item,
-					]);
+					branch: branch === "dragged" ? "dragged" : "receiver",
+				});
 				for (const subject of selected) subjects.set(subject.uid, subject);
 			}
-	return subjects.size === 0
+	// An interaction with an unresolved selector in Studio still has a consumer.
+	return subjects.size === 0 && !hasInteractionUse
 		? [
 				item,
 			]

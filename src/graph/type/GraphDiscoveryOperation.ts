@@ -36,10 +36,22 @@ export type GraphDiscoveryOperation = {
 			readonly availableConditionUid?: string;
 			readonly draggedLineCount: number;
 			readonly targetLineCount: number;
+			readonly draggedOutcomeCount?: number;
+			readonly targetOutcomeCount?: number;
 			readonly ownership: "source" | "receiver";
 			readonly selectorType: "item" | "group" | "any";
 			readonly target?: string;
 			readonly targetGroup?: string;
+	  }
+	| {
+			readonly kind: "interaction-branch";
+			readonly on: InteractionSchema.Type["on"];
+			readonly outcomeForm: "sequence";
+			readonly interactionUid: string;
+			readonly interactionBranch: "dragged" | "target";
+			readonly availableConditionUid?: string;
+			readonly interactionAvailableConditionUid?: string;
+			readonly selfItemUids: readonly string[];
 	  }
 	| {
 			readonly kind: "lifetime";

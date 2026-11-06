@@ -14,10 +14,10 @@ owns the unshipped boundary.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
-`benchmark/engine-template.json` owns ten small authored building blocks. Movements
+`benchmark/engine-template.json` owns the authored building blocks. Movements
 retain a vacant lane cell and couriers an exact fuel/output cell at every board
 size. Sparse rooms may be passive; hubs retain all mechanics. Each active room
-has five Interval alternatives and five independent Reactions. Fixed dimensions
+has five Interval alternatives and five independent Reactions. The Interval swaps the phase marker and creates a ready marker every 400 local milliseconds. One Reaction consumes the ready marker and four read the active phase. The two bottom-row cells keep this cadence independent of movement and fuel placement. Fixed dimensions
 and activity proportions vary by scenario without switching off engine features.
 The collision fixture is checked through the real scheduler; changing the cadence
 may require new hub identities. Per-step batch sizes and background hub counts

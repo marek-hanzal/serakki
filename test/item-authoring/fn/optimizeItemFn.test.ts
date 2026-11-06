@@ -288,6 +288,20 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 					weight: 2,
 				},
 			],
+			receiver: [
+				{
+					...item.reactions![0].lines[0],
+					uid: "locked",
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "lock",
+							},
+						],
+					},
+				},
+			],
 		},
 	];
 	const baseline = structuredClone(item);
@@ -349,20 +363,13 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	expect(optimized.interactions).toEqual([
 		{
 			...item.interactions[0],
-			dragged: [
-				{
-					...item.reactions![0].lines[0],
-					weight: 2,
-					uid: "embedded",
-					outcome: {
-						type: "sequence",
-						outcome: [
-							move,
-							drop,
-						],
-					},
-				},
-			],
+			dragged: {
+				type: "sequence",
+				outcome: [
+					move,
+					drop,
+				],
+			},
 		},
 	]);
 	expect(item).toEqual(baseline);
@@ -447,9 +454,6 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 					children: [
 						{
 							type: "counter",
-							target: {
-								type: "self",
-							},
 							counterUid: "health",
 							minInclusive: true,
 							maxInclusive: true,

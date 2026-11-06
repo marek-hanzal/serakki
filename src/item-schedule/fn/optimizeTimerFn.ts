@@ -1,7 +1,6 @@
-import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
-import { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import { match, P } from "ts-pattern";
 
 /** Removes a recipe wrapper only when its selection, inputs and identity have no effect. */
@@ -18,32 +17,21 @@ export function optimizeTimerFn(
 	translatedLineUids?: ReadonlySet<string>,
 ): IntervalSchema.Type | LifetimeSchema.Type | undefined {
 	if (timer === undefined || timer.type === "sequence") return timer;
-	const lines = optimizeWeightedLinesFn(timer.lines);
-	const optimized =
-		lines === timer.lines
+	const action = optimizeLinePoolFn(timer.lines, translatedLineUids);
+	if (Array.isArray(action))
+		return action === timer.lines
 			? timer
 			: {
 					...timer,
-					lines,
+					lines: action,
 				};
-	if (lines.length !== 1) return optimized;
-	const [line] = lines;
-	if (
-		line.input.length > 0 ||
-		line.available !== undefined ||
-		line.description !== undefined ||
-		translatedLineUids?.has(line.uid)
-	)
-		return optimized;
-	const direct = DirectOutcomeSequenceSchema.safeParse(line.outcome);
-	if (!direct.success) return optimized;
 	return match(timer)
 		.with(
 			{
 				intervalMs: P.select(P.number),
 			},
 			(intervalMs) => ({
-				...direct.data,
+				...action,
 				intervalMs,
 			}),
 		)
@@ -52,7 +40,7 @@ export function optimizeTimerFn(
 				durationMs: P.select(P.number),
 			},
 			(durationMs) => ({
-				...direct.data,
+				...action,
 				durationMs,
 			}),
 		)

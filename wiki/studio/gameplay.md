@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what an action needs and what it does. Every Production, Reaction, timer and Apply / Receive rule owns its recipes.
+A **Line** says what an action needs and what it does. Production and Reactions own their recipes. Timers and Apply / Receive participants can also run Outcomes directly.
 
 ## Choose a trigger
 

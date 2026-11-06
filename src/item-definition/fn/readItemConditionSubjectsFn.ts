@@ -5,6 +5,8 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
+import { readInteractionSubjectsFn } from "./readInteractionSubjectsFn";
+import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 const readOutcomeConditionUidsFn = (
 	outcome: ProductionDraft.OutcomeTable | ProductionDraft.DirectOutcomeSequence | undefined,
@@ -34,78 +36,80 @@ const readOutcomeConditionUidsFn = (
 
 export namespace readItemConditionSubjectsFn {
 	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
-		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters"> & {
+		Pick<ItemSchema.Type, "uid" | "groups" | "artwork" | "counters"> & {
 			readonly interval?: ProductionDraft.Interval;
 			readonly lifetime?: ProductionDraft.Lifetime;
+			readonly interactions?: readonly ProductionDraft.Interaction[];
 		};
 }
 
-/** A shared predicate may bind Self to several definitions; every authored use must be valid. */
+/** Self follows the Condition's consumers. A dormant Condition has no subject. */
 export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjectsFn.Definition>({
 	item,
 	items,
-	conditionUid,
+	conditionUid: boundConditionUid,
 }: {
 	readonly item: Item;
 	readonly items: readonly Item[];
 	readonly conditionUid: string;
 }): readonly Item[] => {
 	const subjects = new Map<string, Item>();
-	for (const condition of item.conditions.filter(({ uid }) => uid === conditionUid)) {
-		const bound: Item[] = [];
-		for (const use of readItemLineUsesFn({
-			item,
-		})) {
-			if (
-				use.available !== condition.uid &&
-				!readOutcomeConditionUidsFn(use.outcome).includes(condition.uid)
-			)
-				continue;
-			bound.push(
-				...readItemLineSubjectsFn({
-					item,
-					lineUid: use.lineUid,
-					executionUid: use.uid,
-					items,
-				}),
-			);
-		}
+	const addSubjectsFn = (candidates: readonly Item[]) => {
+		for (const subject of candidates) subjects.set(subject.uid, subject);
+	};
+	for (const use of readItemLineUsesFn({
+		item,
+	})) {
 		if (
-			// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
-			(item.interactions ?? []).some(({ available }) => available === condition.uid) ||
-			readTimerOutcomeEntriesFn(item).some(({ outcome }) =>
-				readOutcomeConditionUidsFn(outcome).includes(condition.uid),
-			) ||
-			(item.artwork.alternatives ?? []).some(
-				({ conditionUid }) => conditionUid === condition.uid,
-			) ||
-			(item.reactions ?? []).some(({ conditionUid }) => conditionUid === condition.uid) ||
-			(item.production?.lines ?? []).some(
-				({ visible, runtimeMs }) =>
-					visible === condition.uid ||
-					runtimeMs.influences?.some(
-						({ conditionUid }) => conditionUid === condition.uid,
-					),
-			) ||
-			(item.counters ?? []).some(
-				({ min, max }) =>
-					min?.influences?.some(({ conditionUid }) => conditionUid === condition.uid) ||
-					max?.influences?.some(({ conditionUid }) => conditionUid === condition.uid),
-			)
+			use.available !== boundConditionUid &&
+			!readOutcomeConditionUidsFn(use.outcome).includes(boundConditionUid)
 		)
-			bound.push(item);
-		for (const subject of bound.length === 0
-			? [
-					item,
-				]
-			: bound)
-			subjects.set(subject.uid, subject);
-	}
-	return subjects.size === 0
-		? [
+			continue;
+		addSubjectsFn(
+			readItemLineSubjectsFn({
 				item,
-			]
-		: [
-				...subjects.values(),
-			];
+				lineUid: use.lineUid,
+				executionUid: use.uid,
+				items,
+			}),
+		);
+	}
+	for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item)) {
+		if (!readOutcomeConditionUidsFn(outcome).includes(boundConditionUid)) continue;
+		addSubjectsFn(
+			readInteractionSubjectsFn({
+				item,
+				items,
+				interaction,
+				branch,
+			}),
+		);
+	}
+	if (
+		// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
+		(item.interactions ?? []).some(({ available }) => available === boundConditionUid) ||
+		readTimerOutcomeEntriesFn(item).some(({ outcome }) =>
+			readOutcomeConditionUidsFn(outcome).includes(boundConditionUid),
+		) ||
+		(item.artwork.alternatives ?? []).some(
+			({ conditionUid }) => conditionUid === boundConditionUid,
+		) ||
+		(item.reactions ?? []).some(({ conditionUid }) => conditionUid === boundConditionUid) ||
+		(item.production?.lines ?? []).some(
+			({ visible, runtimeMs }) =>
+				visible === boundConditionUid ||
+				runtimeMs.influences?.some(
+					({ conditionUid }) => conditionUid === boundConditionUid,
+				),
+		) ||
+		(item.counters ?? []).some(
+			({ min, max }) =>
+				min?.influences?.some(({ conditionUid }) => conditionUid === boundConditionUid) ||
+				max?.influences?.some(({ conditionUid }) => conditionUid === boundConditionUid),
+		)
+	)
+		subjects.set(item.uid, item);
+	return [
+		...subjects.values(),
+	];
 };

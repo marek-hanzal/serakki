@@ -57,12 +57,12 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 			: {
 					interactions: item.interactions.map((interaction) => ({
 						...interaction,
-						...(interaction.dragged === undefined
+						...(!Array.isArray(interaction.dragged)
 							? {}
 							: {
 									dragged: normalizeWeightedLinesFn(interaction.dragged),
 								}),
-						...(interaction.receiver === undefined
+						...(!Array.isArray(interaction.receiver)
 							? {}
 							: {
 									receiver: normalizeWeightedLinesFn(interaction.receiver),

@@ -39,8 +39,8 @@ export const InfluenceSummary = ({
 			</FactList>
 			{condition === undefined ? null : (
 				<RuleSummary
-					ownerItem={item}
 					condition={condition}
+					selfCounters={item.counters}
 					wrap
 				/>
 			)}

@@ -61,9 +61,6 @@ export const conditionFn = (rule: RuleSchema.Type, uid = "sensor") => ({
 export const counterRuleFn = (counterUid: string, min: number, max?: number) =>
 	({
 		type: "counter",
-		target: {
-			type: "self",
-		},
 		counterUid,
 		min,
 		max,
@@ -697,14 +694,6 @@ export const createReactionCycleConfigFn = () => {
 export const createTickReactionConfigFn = () => {
 	const actor = createReactionConfigFn().items.source;
 	const active = conditionFn(counterRuleFn("energy", 1));
-	const targetActive = conditionFn({
-		...counterRuleFn("energy", 1),
-		target: {
-			type: "query",
-			itemUid: "target",
-			distance: "self",
-		},
-	});
 	const empty = conditionFn(counterRuleFn("energy", 0, 0));
 	const config = createReactionConfigFn({
 		source: {
@@ -767,7 +756,7 @@ export const createTickReactionConfigFn = () => {
 			})),
 			conditions: [
 				...timeConditions.conditions,
-				targetActive.condition,
+				active.condition,
 			],
 		},
 		result: {

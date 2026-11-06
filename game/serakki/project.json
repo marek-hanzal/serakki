@@ -16960,9 +16960,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -16972,9 +16969,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -17069,9 +17063,6 @@
 						"title": "Build Animal Feed Workshop availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -17081,9 +17072,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -18010,9 +17998,6 @@
 						"title": "Build Sheep Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -18022,9 +18007,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -18157,9 +18139,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -18169,9 +18148,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -18479,9 +18455,6 @@
 						"title": "Build Goose Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -18491,9 +18464,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -18877,9 +18847,6 @@
 						"title": "Build Pumpkin Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -18889,9 +18856,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -19523,9 +19487,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -19535,9 +19496,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -19657,9 +19615,6 @@
 						"title": "Build Vegetable Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -19669,9 +19624,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -19909,9 +19861,6 @@
 						"title": "Build Cotton Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -19921,9 +19870,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -20270,9 +20216,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -20299,9 +20242,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -20330,9 +20270,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -20361,9 +20298,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -20392,9 +20326,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -20406,9 +20337,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -20736,9 +20664,6 @@
 						"title": "Build Hunter availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -20748,9 +20673,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -21144,9 +21066,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -21794,9 +21713,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -21823,9 +21739,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -21854,9 +21767,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -21885,9 +21795,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -21899,9 +21806,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -22230,9 +22134,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -22259,9 +22160,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -22290,9 +22188,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -22321,9 +22216,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -22335,9 +22227,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -22754,9 +22643,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -23222,9 +23108,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -23978,9 +23861,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -24050,9 +23930,6 @@
 						"title": "Build Stoneworks availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -24062,9 +23939,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -24370,9 +24244,6 @@
 						"title": "Open the Townhall II Supplies availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -24382,9 +24253,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -24534,9 +24402,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -24563,9 +24428,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -24594,9 +24456,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -24608,9 +24467,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -24893,9 +24749,6 @@
 						"title": "Build Herders Guild availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -24905,9 +24758,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -25292,9 +25142,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -25495,9 +25342,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -26201,9 +26045,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -26230,9 +26071,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -26261,9 +26099,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -26275,9 +26110,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -27404,9 +27236,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -27416,9 +27245,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -27556,9 +27382,6 @@
 						"title": "House - Tier 1 availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -27568,9 +27391,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -27765,9 +27585,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -27837,9 +27654,6 @@
 						"title": "Build Flower Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -27849,9 +27663,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -28196,9 +28007,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -28280,9 +28088,6 @@
 						"title": "Build Cacao Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -28292,9 +28097,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -28439,9 +28241,6 @@
 						"title": "Build Chicken Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -28451,9 +28250,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -28761,9 +28557,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -28773,9 +28566,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -29502,9 +29292,6 @@
 						"title": "Stonemason Camp availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -29514,9 +29301,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -30360,9 +30144,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -30389,9 +30170,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -30420,9 +30198,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -30434,9 +30209,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -30960,9 +30732,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -31132,9 +30901,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -31146,9 +30912,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -31314,9 +31077,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -31343,9 +31103,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -31374,9 +31131,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -31388,9 +31142,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -31593,9 +31344,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -31605,9 +31353,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -31752,9 +31497,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -31951,9 +31693,6 @@
 						"title": "Build Grape Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -31963,9 +31702,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -32806,9 +32542,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -32961,9 +32694,6 @@
 						"title": "Build Hop Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -32973,9 +32703,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -33260,9 +32987,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -33585,9 +33309,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -33614,9 +33335,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -33645,9 +33363,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -33676,9 +33391,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -33707,9 +33419,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -33721,9 +33430,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -34100,9 +33806,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -34478,9 +34181,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -34914,9 +34614,6 @@
 						"title": "Build Flax Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -34926,9 +34623,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -35061,9 +34755,6 @@
 						"title": "Water availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -35073,9 +34764,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -35198,9 +34886,6 @@
 						"title": "Open the Townhall Supplies availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -35210,9 +34895,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -35400,9 +35082,6 @@
 						"title": "Emerald availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -35412,9 +35091,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -35762,9 +35438,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -35791,9 +35464,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -35822,9 +35492,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -35836,9 +35503,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -36094,9 +35758,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -36361,9 +36022,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -36979,9 +36637,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -38376,9 +38031,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -38388,9 +38040,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -38646,9 +38295,6 @@
 						"title": "Stock Cow Pen availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -38658,9 +38304,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -38816,9 +38459,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -38828,9 +38468,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -39194,9 +38831,6 @@
 						"title": "Grain Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -39206,9 +38840,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -39818,9 +39449,6 @@
 						"title": "Build Charcoal Kiln availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -39830,9 +39458,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -39952,9 +39577,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -39981,9 +39603,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40012,9 +39631,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40026,9 +39642,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -40459,9 +40072,6 @@
 						"title": "Apiary availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -40471,9 +40081,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -40605,9 +40212,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -40634,9 +40238,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40665,9 +40266,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40696,9 +40294,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40727,9 +40322,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -40741,9 +40333,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -41073,9 +40662,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -41445,9 +41031,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -41622,9 +41205,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -41634,9 +41214,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -42412,9 +41989,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -42549,9 +42123,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -42578,9 +42149,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -42609,9 +42177,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -42640,9 +42205,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -42654,9 +42216,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -43370,9 +42929,6 @@
 						"title": "Lumber Camp availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -43382,9 +42938,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -43536,9 +43089,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -43608,9 +43158,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -43840,9 +43387,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -43869,9 +43413,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -43900,9 +43441,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -43914,9 +43452,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -44174,9 +43709,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -44186,9 +43718,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -44621,9 +44150,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -44635,9 +44161,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -44926,9 +44449,6 @@
 						"title": "Build Farmers Market availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -44938,9 +44458,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -45359,9 +44876,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -45495,9 +45009,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -45507,9 +45018,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -46044,9 +45552,6 @@
 						"title": "Build Pig Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -46056,9 +45561,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -46354,9 +45856,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -46426,9 +45925,6 @@
 						"title": "Build Forester availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -46438,9 +45934,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -46616,9 +46109,6 @@
 						"title": "Bakery availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -46628,9 +46118,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -47372,9 +46859,6 @@
 						"title": "Build Grass Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -47384,9 +46868,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -47625,9 +47106,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -48045,9 +47523,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -48654,9 +48129,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -48683,9 +48155,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -48714,9 +48183,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -48728,9 +48194,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -49030,9 +48493,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -49059,9 +48519,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -49090,9 +48547,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -49121,9 +48575,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -49135,9 +48586,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -49781,9 +49229,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -49810,9 +49255,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -49841,9 +49283,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -49855,9 +49294,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -51805,9 +51241,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -51817,9 +51250,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -52112,9 +51542,6 @@
 						"title": "Complete Contract availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -52124,9 +51551,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -53204,9 +52628,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -53216,9 +52637,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -53424,9 +52842,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -53453,9 +52868,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -53484,9 +52896,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -53515,9 +52924,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -53529,9 +52935,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -57603,9 +57006,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -58301,9 +57701,6 @@
 						"title": "Leave availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -58313,9 +57710,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -58807,9 +58201,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -58974,9 +58365,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -59506,9 +58894,6 @@
 						"title": "Copper Ore - Candle availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -59518,9 +58903,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -59946,9 +59328,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -59975,9 +59354,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -60006,9 +59382,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -60020,9 +59393,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -60301,9 +59671,6 @@
 						"title": "Stock Sheep Pen availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -60313,9 +59680,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -60627,9 +59991,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -60974,9 +60335,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -61003,9 +60361,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -61034,9 +60389,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -61065,9 +60417,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -61079,9 +60428,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -61396,9 +60742,6 @@
 						"title": "Brewery availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -61408,9 +60751,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -63160,9 +62500,6 @@
 						"title": "Disperse availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -63172,9 +62509,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -63311,9 +62645,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -63340,9 +62671,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -63371,9 +62699,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -63402,9 +62727,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -63416,9 +62738,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -64392,9 +63711,6 @@
 						"title": "Open the Foundation Chest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -64404,9 +63720,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -64717,9 +64030,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -65023,9 +64333,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -65094,9 +64401,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -65930,9 +65234,6 @@
 						"title": "Stock Goose Pen availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -65942,9 +65243,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -66278,9 +65576,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -66475,9 +65770,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -67083,9 +66375,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -67518,9 +66807,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -67547,9 +66833,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -67578,9 +66861,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -67609,9 +66889,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -67623,9 +66900,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -67893,9 +67167,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -67922,9 +67193,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -67953,9 +67221,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -67967,9 +67232,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -68619,9 +67881,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -68962,9 +68221,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -69632,9 +68888,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -69644,9 +68897,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -71603,9 +70853,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -71632,9 +70879,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -71663,9 +70907,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -71694,9 +70935,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -71708,9 +70946,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -71913,9 +71148,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -72146,9 +71378,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -72400,9 +71629,6 @@
 						"title": "Well availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -72412,9 +71638,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -72548,9 +71771,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -72972,9 +72192,6 @@
 						"title": "Build Growers Guild availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -72984,9 +72201,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -73158,9 +72372,6 @@
 						"title": "Build Herbalist availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -73170,9 +72381,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -73304,9 +72512,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -73333,9 +72538,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -73364,9 +72566,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -73378,9 +72577,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -73763,9 +72959,6 @@
 						"title": "Build Carpenter availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -73775,9 +72968,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -73897,9 +73087,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -73926,9 +73113,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -73957,9 +73141,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -73971,9 +73152,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -75179,9 +74357,6 @@
 						"title": "Build Cow Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -75191,9 +74366,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -76062,9 +75234,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -76091,9 +75260,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76122,9 +75288,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76153,9 +75316,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76184,9 +75344,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76215,9 +75372,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76246,9 +75400,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76260,9 +75411,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -76631,9 +75779,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -76660,9 +75805,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76691,9 +75833,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -76705,9 +75844,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -77174,9 +76310,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -77203,9 +76336,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77234,9 +76364,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77248,9 +76375,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -77440,9 +76564,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -77469,9 +76590,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77500,9 +76618,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77531,9 +76646,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77562,9 +76674,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -77576,9 +76685,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -77893,9 +76999,6 @@
 						"title": "Build Sugar Beet Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -77905,9 +77008,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -78390,9 +77490,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -78404,9 +77501,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -78801,9 +77895,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -79027,9 +78118,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -79039,9 +78127,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -79191,9 +78276,6 @@
 						"title": "Build House - Tier 2 availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -79203,9 +78285,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -79797,9 +78876,6 @@
 						"title": "Build Fruit Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -79809,9 +78885,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -79956,9 +79029,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -79985,9 +79055,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -80016,9 +79083,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -80030,9 +79094,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -80663,9 +79724,6 @@
 						"title": "Stock Pig Pen availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -80675,9 +79733,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -81124,9 +80179,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -81136,9 +80188,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -81475,9 +80524,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -81692,9 +80738,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -82083,9 +81126,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -82145,9 +81185,6 @@
 						"title": "Build Sunflower Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -82157,9 +81194,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -82344,9 +81378,6 @@
 						"title": "Digest availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -82373,9 +81404,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -82404,9 +81432,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -82418,9 +81443,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -83430,9 +82452,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -83619,9 +82638,6 @@
 						"title": "Build Dye Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -83631,9 +82647,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -83766,9 +82779,6 @@
 						"title": "Build Architect - Tier 1 availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -83778,9 +82788,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -83901,9 +82908,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -84305,9 +83309,6 @@
 						"title": "Build Sawmill availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -84317,9 +83318,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -84439,9 +83437,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -84468,9 +83463,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -84499,9 +83491,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -84530,9 +83519,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -84544,9 +83530,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -85009,9 +83992,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -85038,9 +84018,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -85069,9 +84046,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -85083,9 +84057,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -85562,9 +84533,6 @@
 						"title": "Search Stone Deposit availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -85574,9 +84542,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -85683,9 +84648,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -85695,9 +84657,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -85834,9 +84793,6 @@
 						"title": "Build School - Tier 1 availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -85846,9 +84802,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -86007,9 +84960,6 @@
 						"title": "Build School - Tier 2 availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -86019,9 +84969,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -86439,9 +85386,6 @@
 						"title": "Search new Clay Deposit availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -86451,9 +85395,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -86657,9 +85598,6 @@
 						"title": "Build Gardener availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -86669,9 +85607,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -86929,9 +85864,6 @@
 						"title": "Build Rapeseed Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -86941,9 +85873,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -87492,9 +86421,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -87911,9 +86837,6 @@
 						"title": "Build Coffee Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -87923,9 +86846,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -88057,9 +86977,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -88069,9 +86986,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -88667,9 +87581,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -88679,9 +87590,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -88819,9 +87727,6 @@
 						"title": "Copper Mine availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -88831,9 +87736,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -89089,9 +87991,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -89118,9 +88017,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -89149,9 +88045,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -89163,9 +88056,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -90222,9 +89112,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -90377,9 +89264,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -90406,9 +89290,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -90437,9 +89318,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -90468,9 +89346,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -90499,9 +89374,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -90513,9 +89385,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -91015,9 +89884,6 @@
 						"title": "Build Composting Workshop availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -91027,9 +89893,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -91186,9 +90049,6 @@
 						"title": "Build Sugar Cane Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -91198,9 +90058,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -92243,9 +91100,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -92315,9 +91169,6 @@
 						"title": "Build Waste Incinerator availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -92327,9 +91178,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -93668,9 +92516,6 @@
 						"title": "game availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -93696,9 +92541,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -94106,9 +92948,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -94682,9 +93521,6 @@
 						"title": "Build Explorer availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -94694,9 +93530,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -94989,9 +93822,6 @@
 						"title": "Stock Chicken Coop availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -95001,9 +93831,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -95134,9 +93961,6 @@
 						"title": "Well availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -95146,9 +93970,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -95443,9 +94264,6 @@
 						"title": "Get Hungry availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -95472,9 +94290,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -95503,9 +94318,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -95534,9 +94346,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -95565,9 +94374,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -95579,9 +94385,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -96484,9 +95287,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -97259,9 +96059,6 @@
 						"title": "Iron Ore availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -97271,9 +96068,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -97711,9 +96505,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -98497,9 +97288,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -98974,9 +97762,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -99284,9 +98069,6 @@
 						"title": "Split availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -99296,9 +98078,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -99479,9 +98258,6 @@
 						"title": "Build Corn Farm availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -99491,9 +98267,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -99638,9 +98411,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -99650,9 +98420,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -100106,9 +98873,6 @@
 						"title": "Get Sick availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -100135,9 +98899,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100166,9 +98927,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100197,9 +98955,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100228,9 +98983,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100259,9 +99011,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100290,9 +99039,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100304,9 +99050,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -100788,9 +99531,6 @@
 						"title": "Recover availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -100817,9 +99557,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100848,9 +99585,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100879,9 +99613,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100910,9 +99641,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"min": 1
 								}
@@ -100924,9 +99652,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -101475,9 +100200,6 @@
 						"title": "Die availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -101487,9 +100209,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}
@@ -101660,9 +100379,6 @@
 						"title": "Dairy availability",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"min": 1
 						}
@@ -101672,9 +100388,6 @@
 						"title": "Uses exhausted",
 						"root": {
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "uses",
 							"max": 0
 						}

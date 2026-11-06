@@ -1,3 +1,6 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
@@ -1170,6 +1173,44 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 	/** Emits one authored use; collection order and candidate-pool selection are separate concerns. */
+	const interactionReferencesFn = (
+		itemUid: string,
+		owner: string,
+		operationId: string,
+		interaction: Pick<InteractionSchema.Type, "on" | "selector" | "available">,
+		source: Source,
+	) => {
+		if (interaction.available !== undefined) {
+			const conditionSource = [
+				...source,
+				"available",
+			];
+			edgeFn(
+				owner,
+				logicNodeFn("condition", itemUid, interaction.available, conditionSource),
+				"interaction-condition",
+				conditionSource,
+				operationId,
+			);
+		}
+		const selectorPath = selectorSourceFn(interaction.selector, [
+			...source,
+			"selector",
+		]);
+		for (const selected of selectorNodesFn(interaction.selector, selectorPath))
+			edgeFn(
+				interaction.on === "apply" ? owner : selected,
+				interaction.on === "apply" ? selected : owner,
+				"interaction-selector",
+				selectorPath,
+				operationId,
+				{
+					role: interaction.on === "apply" ? "target" : "source",
+					selector: interaction.selector,
+					boardLocal: true,
+				},
+			);
+	};
 	const compileLineUseFactsFn = ({
 		authored,
 		line,
@@ -1184,7 +1225,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		source: Source;
 		owner: string;
 		base: Source;
-		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: A Line operation and its edges share one exact execution identity and authored source path. The branches cover the distinct execution owners.
 	}) => {
 		const definition = authored.definition;
 		const ownerKind = authored.kind;
@@ -1246,9 +1286,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						"interactions",
 						index,
 						branch,
-						(authoredItem?.interactions?.[index]?.[branch] ?? []).findIndex(
-							({ uid }) => uid === lineUid,
-						),
+						readInteractionLinesFn(
+							authoredItem?.interactions?.[index]?.[branch],
+						).findIndex(({ uid }) => uid === lineUid),
 					];
 				},
 			)
@@ -1307,9 +1347,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				: readItemLineSubjectsFn({
 						item: authoredItem,
 						lineUid: line.uid,
-						items: [
-							...config.itemById.values(),
-						],
+						items,
 						executionUid: execution.uid,
 					}).map(({ uid }) => `item:${uid}`);
 		operationFn({
@@ -1324,48 +1362,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
 
-		if (interaction !== undefined) {
-			if (interaction.available !== undefined) {
-				const conditionSource = [
-					...base,
-					"interactions",
-					authoredItem?.interactions?.findIndex(({ uid }) => uid === interaction.uid) ??
-						-1,
-					"available",
-				];
-				edgeFn(
-					owner,
-					logicNodeFn(
-						"condition",
-						definition.uid,
-						interaction.available,
-						conditionSource,
-					),
-					"interaction-condition",
-					conditionSource,
-					id,
-				);
-			}
-			const selectorPath = selectorSourceFn(interaction.selector, [
-				...base,
-				"interactions",
-				authoredItem?.interactions?.findIndex(({ uid }) => uid === interaction.uid) ?? -1,
-				"selector",
-			]);
-			for (const selected of selectorNodesFn(interaction.selector, selectorPath))
-				edgeFn(
-					interaction.on === "apply" ? owner : selected,
-					interaction.on === "apply" ? selected : owner,
-					"interaction-selector",
-					selectorPath,
-					id,
-					{
-						role: interaction.on === "apply" ? "target" : "source",
-						selector: interaction.selector,
-						boardLocal: true,
-					},
-				);
-		}
+		if (interaction !== undefined)
+			interactionReferencesFn(
+				definition.uid,
+				owner,
+				id,
+				interaction,
+				executionSource.slice(0, -2),
+			);
 
 		if (
 			isMatching(
@@ -1595,36 +1599,54 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				source,
 				data: interaction,
 			});
-			if (interaction.available !== undefined) {
-				const conditionSource = [
-					...source,
-					"available",
-				];
-				edgeFn(
+			interactionReferencesFn(item.uid, owner, id, interaction, source);
+			for (const branch of [
+				"dragged",
+				"receiver",
+			] as const) {
+				const action = interaction[branch];
+				if (action === undefined || Array.isArray(action)) continue;
+				const branchId = JSON.stringify([
 					owner,
-					logicNodeFn("condition", item.uid, interaction.available, conditionSource),
-					"interaction-condition",
-					conditionSource,
-					id,
+					"interaction",
+					interaction.uid,
+					branch,
+				]);
+				const branchSource = [
+					...source,
+					branch,
+				];
+				const selfItemUids = readInteractionSubjectsFn({
+					item,
+					items,
+					interaction,
+					branch,
+				}).map(({ uid }) => uid);
+				operationFn({
+					id: branchId,
+					owner,
+					kind: "interaction-branch",
+					source: branchSource,
+					data: action,
+					interaction: {
+						uid: interaction.uid,
+						on: interaction.on,
+						selector: interaction.selector,
+						available: interaction.available,
+					},
+					branch,
+					selfItemUids,
+				});
+				interactionReferencesFn(item.uid, owner, branchId, interaction, source);
+				outcomeFn(
+					owner,
+					branchId,
+					action,
+					branchSource,
+					"interaction-item-outcome",
+					selfItemUids.map((uid) => `item:${uid}`),
 				);
 			}
-			const selectorPath = selectorSourceFn(interaction.selector, [
-				...source,
-				"selector",
-			]);
-			for (const selected of selectorNodesFn(interaction.selector, selectorPath))
-				edgeFn(
-					interaction.on === "apply" ? owner : selected,
-					interaction.on === "apply" ? selected : owner,
-					"interaction-selector",
-					selectorPath,
-					id,
-					{
-						role: interaction.on === "apply" ? "target" : "source",
-						boardLocal: true,
-						selector: interaction.selector,
-					},
-				);
 		}
 	};
 	const compileScheduleFactsFn = (
@@ -1744,6 +1766,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						ownerItemUid: definition.uid,
 					};
 		for (const [conditionIndex, condition] of definition.conditions.entries()) {
+			let counterSubjects: readonly ItemSchema.Type[] | undefined;
 			const conditionPath = [
 				...base,
 				"conditions",
@@ -1870,42 +1893,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						rule,
 					)
 				) {
-					const source = [
-						...rulePath,
-					];
-					const counterOwnerUids = match(rule.target)
-						.with(
-							{
-								type: "self",
-							},
-							() =>
-								authoredItem === undefined
-									? []
-									: readItemConditionSubjectsFn({
-											item: authoredItem,
-											items: [
-												...config.itemById.values(),
-											],
-											conditionUid: condition.uid,
-										}).map(({ uid }) => uid),
-						)
-						.with(
-							{
-								type: "query",
-							},
-							({ itemUid }) => [
-								itemUid,
-							],
-						)
-						.exhaustive();
+					if (authoredItem === undefined) continue;
+					counterSubjects ??= readItemConditionSubjectsFn({
+						item: authoredItem,
+						items: [
+							...config.itemById.values(),
+						],
+						conditionUid: condition.uid,
+					});
 					const counterSource = [
-						...source,
+						...rulePath,
 						"counterUid",
 					];
-					for (const counterOwnerUid of counterOwnerUids) {
+					for (const { uid } of counterSubjects)
 						edgeFn(
 							owner,
-							logicNodeFn("counter", counterOwnerUid, rule.counterUid, counterSource),
+							logicNodeFn("counter", uid, rule.counterUid, counterSource),
 							"rule-counter",
 							counterSource,
 							undefined,
@@ -1915,34 +1918,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								counterRule: rule,
 							},
 						);
-						if (
-							isMatching(
-								{
-									type: "query",
-								},
-								rule.target,
-							)
-						) {
-							const querySource = [
-								...source,
-								"target",
-								"itemUid",
-							];
-							edgeFn(
-								owner,
-								nodeFn("item", counterOwnerUid, querySource),
-								"rule-reference",
-								querySource,
-								undefined,
-								{
-									not: rule.not,
-									ruleIndex,
-									counterRule: rule,
-									boardLocal: true,
-								},
-							);
-						}
-					}
 					continue;
 				}
 				match(rule)

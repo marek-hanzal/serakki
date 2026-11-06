@@ -3124,9 +3124,6 @@
 						"root": {
 							"min": 5,
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 							"minInclusive": true,
 							"maxInclusive": true,

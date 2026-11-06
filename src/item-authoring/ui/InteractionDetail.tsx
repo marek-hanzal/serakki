@@ -13,6 +13,8 @@ import { SelectorDetail } from "./SelectorDetail";
 import { WeightedLinesDetail } from "./WeightedLinesDetail";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/ui/ui/Markdown";
+import { OutcomeDetail } from "./OutcomeDetail";
+import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 
 export const InteractionDetail = ({
 	direction,
@@ -29,8 +31,8 @@ export const InteractionDetail = ({
 }) => {
 	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
-	const [branch, setBranchFn] = useState<"dragged" | "receiver">("dragged");
-	const references = interaction[branch];
+	const [branch, setBranchFn] = useState<InteractionSchema.Participant>("dragged");
+	const action = interaction[branch];
 	return (
 		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
 			<ButtonLink
@@ -70,7 +72,7 @@ export const InteractionDetail = ({
 				/>
 			</DetailFacts>
 			<StudioChoiceControl
-				label="Lines"
+				label="Participant"
 				value={branch}
 				options={[
 					{
@@ -84,8 +86,30 @@ export const InteractionDetail = ({
 				]}
 				onChangeFn={setBranchFn}
 			/>
-			{match(references)
-				.with(undefined, () => <Markdown>No Lines configured.</Markdown>)
+			{match(action)
+				.with(undefined, () => <Markdown>No action configured.</Markdown>)
+				.with(
+					{
+						type: "sequence",
+					},
+					(outcome) => {
+						const subjects = readInteractionSubjectsFn({
+							item,
+							items: [
+								...project.config.itemById.values(),
+							],
+							interaction,
+							branch,
+						});
+						return (
+							<OutcomeDetail
+								item={item}
+								outcome={outcome}
+								selfItemUid={subjects.length === 1 ? subjects[0].uid : null}
+							/>
+						);
+					},
+				)
 				.with([], () => (
 					<Markdown>Empty Lines pool. This interaction will reject.</Markdown>
 				))

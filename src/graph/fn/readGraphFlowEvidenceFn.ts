@@ -235,7 +235,27 @@ export const readGraphFlowEvidenceFn = (
 			({ data }) => [
 				`${data.on === "apply" ? "Apply" : "Receive"}; owner branch runs first; two exact Self branches settle atomically`,
 				`${data.on === "apply" ? "Target" : "Incoming"}: ${selectorFn(data.selector, nodes)}`,
-				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the embedded Lines`,
+				`Dragged Lines=${readInteractionLinesFn(data.dragged).length}; Target Lines=${readInteractionLinesFn(data.receiver).length}`,
+			],
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			({ interaction, branch }) => [
+				`${interaction.on === "apply" ? "Apply" : "Receive"} ${branch === "dragged" ? "Dragged" : "Target"} Outputs; interactionUid=${interaction.uid}; immediate atomic interaction`,
+				...(interaction.available === undefined
+					? []
+					: [
+							`Interaction Available Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: interaction.available,
+								}),
+							)}`,
+						]),
 			],
 		)
 		.with(
@@ -270,7 +290,7 @@ export const readGraphFlowEvidenceFn = (
 	const setConditionUid = match(operation)
 		.with(
 			{
-				kind: P.union("interval", "lifetime"),
+				kind: P.union("interval", "lifetime", "interaction-branch"),
 				data: {
 					type: "sequence",
 				},
@@ -444,3 +464,4 @@ export const readGraphFlowEvidenceFn = (
 		facts,
 	};
 };
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";

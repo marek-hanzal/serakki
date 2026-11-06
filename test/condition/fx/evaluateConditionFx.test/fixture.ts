@@ -273,9 +273,6 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 			},
 			{
 				type: "counter",
-				target: {
-					type: "self",
-				},
 				counterUid: "charge",
 				min: 1,
 			},

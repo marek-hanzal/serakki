@@ -17,8 +17,8 @@ interface ItemCleanup {
 	readonly interactionLines: Map<
 		number,
 		{
-			dragged: Set<number>;
-			receiver: Set<number>;
+			dragged: Set<number | "outcome">;
+			receiver: Set<number | "outcome">;
 		}
 	>;
 	readonly reactionLines: Map<number, Set<number>>;
@@ -36,6 +36,11 @@ export namespace forceDeleteFx {
 		readonly removedInteractionRules: ReadonlyArray<{
 			readonly ownerItemUid: string;
 			readonly ruleNumber: number;
+		}>;
+		readonly removedInteractionBranches: ReadonlyArray<{
+			readonly ownerItemUid: string;
+			readonly ruleNumber: number;
+			readonly branch: InteractionSchema.Participant;
 		}>;
 		readonly removedSpaceEntries: ReadonlyArray<{
 			readonly spaceUid: string;
@@ -73,17 +78,31 @@ const pruneInteractionsFn = (
 ) => {
 	const removedLines: WeightedLinesSchema.Candidate[] = [];
 	const removedRuleNumbers: number[] = [];
+	const removedBranches: {
+		ruleNumber: number;
+		branch: InteractionSchema.Participant;
+	}[] = [];
 	const pruneBranchFn = (
-		lines: WeightedLinesSchema.Candidate[] | undefined,
-		removals: ReadonlySet<number>,
+		action: InteractionSchema.Branch | undefined,
+		removals: ReadonlySet<number | "outcome">,
+		ruleNumber: number,
+		branch: InteractionSchema.Participant,
 	) => {
-		if (removals.size === 0) return lines;
-		const retained = lines?.filter((line, index) => {
+		if (removals.size === 0 || action === undefined) return action;
+		if (!Array.isArray(action)) {
+			if (!removals.has("outcome")) return action;
+			removedBranches.push({
+				ruleNumber,
+				branch,
+			});
+			return undefined;
+		}
+		const retained = action.filter((line, index) => {
 			if (!removals.has(index)) return true;
 			removedLines.push(line);
 			return false;
 		});
-		return retained?.length === 0 ? undefined : retained;
+		return retained.length === 0 ? undefined : retained;
 	};
 	const retained = interactions.flatMap((interaction, index) => {
 		if (cleanup.interactionIndexes.has(index)) {
@@ -96,8 +115,18 @@ const pruneInteractionsFn = (
 				? interaction
 				: {
 						...interaction,
-						dragged: pruneBranchFn(interaction.dragged, removals.dragged),
-						receiver: pruneBranchFn(interaction.receiver, removals.receiver),
+						dragged: pruneBranchFn(
+							interaction.dragged,
+							removals.dragged,
+							index + 1,
+							"dragged",
+						),
+						receiver: pruneBranchFn(
+							interaction.receiver,
+							removals.receiver,
+							index + 1,
+							"receiver",
+						),
 					},
 		];
 	});
@@ -105,6 +134,7 @@ const pruneInteractionsFn = (
 		interactions: retained.length === 0 ? undefined : retained,
 		removedLines,
 		removedRuleNumbers,
+		removedBranches,
 	};
 };
 
@@ -157,16 +187,16 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					"interactions",
 					P.select("rule", P.number),
 					P.select("branch", P.union("dragged", "receiver")),
-					P.select("index", P.number),
+					P.select("entry", P.union(P.number, "outcome")),
 					...P.array(),
 				],
-				({ owner, rule, branch, index }) => {
+				({ owner, rule, branch, entry }) => {
 					const cleanup = cleanupForFn(owner);
 					const removals = cleanup.interactionLines.get(rule) ?? {
-						dragged: new Set<number>(),
-						receiver: new Set<number>(),
+						dragged: new Set<number | "outcome">(),
+						receiver: new Set<number | "outcome">(),
 					};
-					removals[branch].add(index);
+					removals[branch].add(entry);
 					cleanup.interactionLines.set(rule, removals);
 				},
 			)
@@ -224,6 +254,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		ownerItemUid: string;
 		ruleNumber: number;
 	}> = [];
+	const removedInteractionBranches: Array<
+		forceDeleteFx.Impact["removedInteractionBranches"][number]
+	> = [];
 	const items = new Map<string, unknown>(config.itemById);
 	items.delete(itemUid);
 
@@ -246,6 +279,11 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				removedInteractionRules.push({
 					ownerItemUid,
 					ruleNumber,
+				});
+			for (const branch of pruned.removedBranches)
+				removedInteractionBranches.push({
+					ownerItemUid,
+					...branch,
 				});
 		}
 		if (cleanup.reactionLines.size > 0 && owner.reactions !== undefined)
@@ -348,6 +386,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			}),
 			removedLines,
 			removedInteractionRules,
+			removedInteractionBranches,
 		},
 	};
 });

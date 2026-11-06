@@ -34,9 +34,6 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 				{
 					type: "counter",
 					counterUid: "coins",
-					target: {
-						type: "self",
-					},
 					min: 5,
 					minInclusive: true,
 					maxInclusive: true,

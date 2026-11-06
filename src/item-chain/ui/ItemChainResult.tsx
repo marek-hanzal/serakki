@@ -330,10 +330,21 @@ const OperationSummary = ({
 						</p>
 					)}
 					<p className="text-xs text-muted">
-						Dragged: {data.dragged?.length ?? 0} Lines · Target:{" "}
-						{data.receiver?.length ?? 0} Lines
+						Dragged: {readInteractionActionSummaryFn(data.dragged)} · Target:{" "}
+						{readInteractionActionSummaryFn(data.receiver)}
 					</p>
 				</>
+			),
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			({ interaction, branch }) => (
+				<h4 className="font-semibold">
+					{interaction.on === "apply" ? "Apply" : "Receive"} ·{" "}
+					{branch === "dragged" ? "Dragged" : "Target"} Outputs
+				</h4>
 			),
 		)
 		.with(
@@ -704,3 +715,4 @@ export const ItemChainResult = ({
 		</div>
 	);
 };
+import { readInteractionActionSummaryFn } from "~/item-authoring/fn/readInteractionActionSummaryFn";

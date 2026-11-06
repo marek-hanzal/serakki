@@ -91,7 +91,14 @@ export const StudioAtmosphereDelete = ({
 									reference.outcomeIndex,
 								])}
 								dataUi="AtmosphereOutcomeDeleteBlocker"
-								title={`${reference.ownerTitle} · ${reference.lineTitle ?? (reference.path.at(-1) === "interval" ? "Interval" : "Lifetime")}`}
+								title={`${reference.ownerTitle} · ${
+									reference.lineTitle ??
+									match(reference.path.at(-1))
+										.with("interval", () => "Interval")
+										.with("dragged", () => "Dragged Outputs")
+										.with("receiver", () => "Target Outputs")
+										.otherwise(() => "Lifetime")
+								}`}
 								detail={
 									<>
 										{reference.setIndex === undefined ? null : (

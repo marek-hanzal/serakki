@@ -165,8 +165,40 @@ const operationDetailsFn = (
 						]),
 				`draggedLines=${interaction.draggedLineCount}`,
 				`targetLines=${interaction.targetLineCount}`,
+				...(interaction.draggedOutcomeCount === undefined
+					? []
+					: [
+							`draggedOutcomes=${interaction.draggedOutcomeCount}`,
+						]),
+				...(interaction.targetOutcomeCount === undefined
+					? []
+					: [
+							`targetOutcomes=${interaction.targetOutcomeCount}`,
+						]),
 				`ownership=${interaction.ownership}`,
 				`additional outcomes=${interaction.hasOutcomes}`,
+			],
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			(branch) => [
+				`on=${branch.on}`,
+				`branch=${branch.interactionBranch}`,
+				`interactionUid=${identityFn(branch.interactionUid)}`,
+				`Self=${branch.selfItemUids.map((uid) => labelFn(`item:${uid}`)).join(" | ") || "no matching Item definition"}`,
+				"outcomeForm=sequence",
+				...(branch.availableConditionUid === undefined
+					? []
+					: [
+							`available Condition=${labelFn(readConditionIdFn(branch.owner, branch.availableConditionUid))}`,
+						]),
+				...(branch.interactionAvailableConditionUid === undefined
+					? []
+					: [
+							`interaction available Condition=${labelFn(readConditionIdFn(branch.owner, branch.interactionAvailableConditionUid))}`,
+						]),
 			],
 		)
 		.with(

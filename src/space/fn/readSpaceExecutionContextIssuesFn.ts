@@ -48,11 +48,8 @@ export const readSpaceExecutionContextIssuesFn = (
 				.with(
 					{
 						type: "counter",
-						target: {
-							type: "self",
-						},
 					},
-					() => "Space Conditions have no Self Item; Self Counters are unavailable.",
+					() => "Counter Rules require a Self Item. Space Conditions have no Self.",
 				)
 				.otherwise(() => undefined);
 			if (issue !== undefined)

@@ -30,6 +30,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Selected Item-local Counter → Line owner. This is an exact cost paid by one instance when the Line starts, never delivered material or an acquisition-flow source. Compact metadata retains input index, cost and query distance.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"interval-item-outcome": "Interval owner → Item spawned by a direct pulse sequence.",
+	"interaction-item-outcome":
+		"Interaction author → Item spawned by a direct Dragged or Target sequence.",
 	"lifetime-item-outcome": "Lifetime owner → directly spawned Item at expiry.",
 	"line-condition":
 		"Line owner → its referenced Condition. Production and weighted candidate uses own optional available; Production additionally owns optional visible. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",
@@ -67,7 +69,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"counter-influence":
 		"Counter → an ordered Influence reference on min or max. This is an authored bound adjustment, not a computed effective limit.",
 	"rule-counter":
-		"Group or primitive-root Condition → the selected Item-local Counter. The exact primitive, comparison, target context, NOT and source occurrence remain inspectable; no runtime value is evaluated.",
+		"Group or primitive-root Condition → the Counter definition of each bound Self. The edge retains the comparison, NOT and source path. Dormant Conditions have no Counter edge.",
 	"counter-outcome":
 		"Outcome owner → the Counter modified on the exact self or queried Item instances. Compact metadata retains the signed counterDelta. This changes existing state and never produces an Item or an acquisition-flow output.",
 	"space-outcome": "Outcome owner → affected space.",
@@ -115,7 +117,9 @@ export const readGraphSchemaTextFn = () =>
 		operationKinds: {
 			line: "One recipe owned by Production, Interaction, Reaction, Interval or Lifetime. Carries owner, immutable lineUid and title. Bound uses include consumer and executionUid. A Production Line contributes its work duration, visibility and a Default flag derived from the owning Production’s defaultLineUid. Reaction candidate uses preserve their Reaction UID plus Line UID, reactionTitle, reactionConditionUid and authored pool weight with trigger=condition; no duration or Default is fabricated. Interaction candidates identify interaction UID and dragged/target branch, with no fabricated timing or Default. selfItemUids are actual static Self namespaces; counterparty namespaces follow the explicit Item/Group/Any selector. Conditions still belong to the author. Timer uses remain Line operations and expose their ending cause when applicable.",
 			interaction:
-				"One authored participant-binding header. Carries the rule author as owner, its role as ownership, on, selectorType, draggedLineCount and targetLineCount. Bound Line summaries identify their branch as interactionBranch. The optional target or targetGroup field describes the selected counterpart: the receiving Item for Apply or the incoming Item for Receive. The receiver is the target participant for both Apply and Receive. Conditions resolve on the rule author. Headers own no Outcomes; branch candidate Line operations own actual inputs/effects. A targetGroup is an exact case-sensitive authored group name, not a graph node ID; concrete member participation lives on interaction-selector edges. This is not inferred from production edges.",
+				"One authored participant-binding header. Carries the rule author as owner, its role as ownership, on, selectorType and the counts of weighted Lines and direct Outcomes for Dragged and Target. The optional target or targetGroup describes the selected counterpart: the receiving Item for Apply or the incoming Item for Receive. Conditions resolve on the author. Exact effects belong to Line or direct branch operations.",
+			"interaction-branch":
+				"An ordered Outcome sequence for Dragged or Target. Identified by the author, interactionUid and interactionBranch, with exact selfItemUids. Its source addresses the branch. The branch's Available Condition uses its participant as Self, while the header's Available Condition uses the author.",
 			lifetime:
 				"The owner's finite duration with a direct Outcome sequence or weighted candidates containing embedded Lines.",
 			interval:

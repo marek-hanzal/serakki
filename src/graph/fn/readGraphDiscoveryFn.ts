@@ -34,6 +34,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				kind: P.union(
 					"line-item-outcome",
 					"interval-item-outcome",
+					"interaction-item-outcome",
 					"lifetime-item-outcome",
 				),
 				outcome: {
@@ -117,16 +118,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 			},
 			() => undefined,
 		)
-		.otherwise(() =>
-			match(annotations.counterRule?.target)
-				.with(
-					{
-						type: "query",
-					},
-					({ distance }) => distance,
-				)
-				.otherwise(() => annotations.condition?.query.distance),
-		);
+		.otherwise(() => annotations.condition?.query.distance);
 	return {
 		id: edge.id,
 		from: edge.from,
@@ -367,15 +359,11 @@ export const readGraphDiscoveryFn = (
 	}
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
-		if (operation.kind === "interaction" && operation.availableConditionUid !== undefined)
-			nodeIds.add(
-				readGraphLogicIdFn({
-					kind: "condition",
-					ownerItemUid: operation.owner.slice("item:".length),
-					uid: operation.availableConditionUid,
-				}),
-			);
-		if (operation.kind === "line") {
+		if (
+			operation.kind === "line" ||
+			operation.kind === "interaction-branch" ||
+			operation.kind === "interaction"
+		) {
 			const logicOwner = operation.owner.startsWith("space:")
 				? {
 						ownerSpaceUid: operation.owner.slice("space:".length),
@@ -383,20 +371,18 @@ export const readGraphDiscoveryFn = (
 				: {
 						ownerItemUid: operation.owner.slice("item:".length),
 					};
-			for (const uid of operation.selfItemUids ?? []) nodeIds.add(`item:${uid}`);
-			if (operation.reactionConditionUid !== undefined)
-				nodeIds.add(
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: operation.reactionConditionUid,
-					}),
-				);
-			for (const uid of [
-				operation.visibleConditionUid,
-				operation.interactionAvailableConditionUid,
+			const selfItemUids =
+				operation.kind === "interaction" ? undefined : operation.selfItemUids;
+			for (const uid of selfItemUids ?? []) nodeIds.add(`item:${uid}`);
+			const conditionUids = [
 				operation.availableConditionUid,
-			])
+				operation.kind === "interaction"
+					? undefined
+					: operation.interactionAvailableConditionUid,
+				operation.kind === "line" ? operation.visibleConditionUid : undefined,
+				operation.kind === "line" ? operation.reactionConditionUid : undefined,
+			];
+			for (const uid of conditionUids)
 				if (uid !== undefined)
 					nodeIds.add(
 						readGraphLogicIdFn({

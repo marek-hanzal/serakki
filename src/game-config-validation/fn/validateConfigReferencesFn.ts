@@ -26,6 +26,8 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
+import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
@@ -184,7 +186,6 @@ const validateLineReferencesFn = ({
 				({ target, counterUid }) =>
 					validateCounterReferenceFn({
 						config,
-						item,
 						target,
 						selfItems: readItemLineSubjectsFn({
 							item,
@@ -274,7 +275,7 @@ const validateOutcomeContextFn = ({
 							"owner",
 						],
 						message: requiresOrdinaryContext
-							? "Inventory owner interaction-target requires an exclusively Apply/Receive-bound Line; an ordinary consumer supplies no interaction target."
+							? "Inventory owner interaction-target requires an Apply/Receive action with an exact interaction target."
 							: "Drop Self into its own Inventory is invalid: Target-branch Self is already the interaction-target owner.",
 					});
 				}
@@ -333,7 +334,37 @@ const validateConditionReferencesFn = ({
 				],
 	);
 
-/** Counter references keep the selected definition namespace explicit, including queries. */
+const validateCounterOwnersFn = ({
+	owners,
+	counterUid,
+	path,
+	source,
+}: {
+	readonly owners: readonly (ItemSchema.Type | undefined)[];
+	readonly counterUid: string;
+	readonly path: DiagnosticPathSchema.Type;
+	readonly source?: string;
+}): GameDiagnosticsSchema.Type =>
+	owners.flatMap((owner) =>
+		owner === undefined || owner.counters?.some(({ uid }) => uid === counterUid)
+			? []
+			: [
+					{
+						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+						severity: DiagnosticSeverityEnumSchema.enum.Error,
+						path: [
+							...path,
+							"counterUid",
+						],
+						source,
+						reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
+						referenceId: counterUid,
+						message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
+					},
+				],
+	);
+
+/** Input and Outcome references may explicitly select a different definition. */
 const validateCounterReferenceFn = ({
 	config,
 	selfItems = [],
@@ -343,7 +374,6 @@ const validateCounterReferenceFn = ({
 	source,
 }: {
 	readonly config: GameConfig;
-	readonly item?: Pick<ItemSchema.Type, "conditions">;
 	readonly selfItems?: readonly ItemSchema.Type[];
 	readonly target: ExactItemTargetSchema.Type;
 	readonly counterUid: string;
@@ -379,20 +409,14 @@ const validateCounterReferenceFn = ({
 			: [
 					config.itemById.get(targetItemUid),
 				];
-	for (const owner of owners)
-		if (owner !== undefined && !owner.counters?.some((counter) => counter.uid === counterUid))
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path: [
-					...path,
-					"counterUid",
-				],
-				source,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
-				referenceId: counterUid,
-				message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
-			});
+	diagnostics.push(
+		...validateCounterOwnersFn({
+			owners,
+			counterUid,
+			path,
+			source,
+		}),
+	);
 	return diagnostics;
 };
 
@@ -439,7 +463,6 @@ const validateOutcomeFn = ({
 				diagnostics.push(
 					...validateCounterReferenceFn({
 						config,
-						item,
 						target: drop.target,
 						selfItems,
 						counterUid: drop.counterUid,
@@ -684,11 +707,8 @@ const validateItemLogicReferencesFn = ({
 				)
 			)
 				diagnostics.push(
-					...validateCounterReferenceFn({
-						config,
-						item,
-						target: rule.target,
-						selfItems: readItemConditionSubjectsFn({
+					...validateCounterOwnersFn({
+						owners: readItemConditionSubjectsFn({
 							item,
 							items: [
 								...config.itemById.values(),
@@ -899,8 +919,8 @@ const validateItemLineUsesFn = ({
 			"dragged",
 			"receiver",
 		] as const)
-			for (const [candidateIndex, { uid, available }] of (
-				interaction[branch] ?? []
+			for (const [candidateIndex, { uid, available }] of readInteractionLinesFn(
+				interaction[branch],
 			).entries())
 				diagnostics.push(
 					...validateConditionReferencesFn({
@@ -1046,21 +1066,6 @@ const validateSpaceReferencesFn = ({
 				)
 				.with(
 					{
-						type: "counter",
-					},
-					(rule) =>
-						diagnostics.push(
-							...validateCounterReferenceFn({
-								config,
-								target: rule.target,
-								counterUid: rule.counterUid,
-								path: rulePath,
-								source,
-							}),
-						),
-				)
-				.with(
-					{
 						type: "range",
 					},
 					({ query }) =>
@@ -1191,17 +1196,19 @@ const validateSpaceReferencesFn = ({
 
 const validateItemOutcomeReferencesFn = ({
 	config,
+	items,
 	item,
 	itemUid,
 	source,
 }: {
 	readonly config: GameConfig;
+	readonly items: readonly ItemSchema.Type[];
 	readonly item: ItemSchema.Type;
 	readonly itemUid: string;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const { line, outcome, path } of readItemOutcomeEntriesFn({
+	for (const { line, outcome, path, interaction } of readItemOutcomeEntriesFn({
 		itemUid,
 		item,
 	})) {
@@ -1213,26 +1220,46 @@ const validateItemOutcomeReferencesFn = ({
 						...path,
 					],
 					source,
-					requiresOrdinaryContext: true,
+					requiresOrdinaryContext: interaction === undefined,
+					targetSelfUse: interaction?.branch === "receiver",
 				}),
 			);
+		const selfItems = match({
+			interaction,
+			line,
+		})
+			.with(
+				{
+					interaction: P.nonNullable,
+				},
+				({ interaction }) =>
+					readInteractionSubjectsFn({
+						item,
+						items,
+						interaction: interaction.rule,
+						branch: interaction.branch,
+					}),
+			)
+			.with(
+				{
+					line: P.nonNullable,
+				},
+				({ line }) =>
+					readItemLineSubjectsFn({
+						item,
+						items,
+						lineUid: line.uid,
+					}),
+			)
+			.otherwise(() => [
+				item,
+			]);
 		diagnostics.push(
 			...validateOutcomeReferencesFn({
 				config,
 				item,
 				outcome,
-				selfItems:
-					line === undefined
-						? [
-								item,
-							]
-						: readItemLineSubjectsFn({
-								item,
-								lineUid: line.uid,
-								items: [
-									...config.itemById.values(),
-								],
-							}),
+				selfItems,
 				path: [
 					...path,
 				],
@@ -1360,6 +1387,9 @@ export const validateConfigReferencesFn = ({
 		});
 	}
 
+	const items = [
+		...config.itemById.values(),
+	];
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
 		const artworkMaterials = [
@@ -1463,6 +1493,7 @@ export const validateConfigReferencesFn = ({
 		diagnostics.push(
 			...validateItemOutcomeReferencesFn({
 				config,
+				items,
 				item,
 				itemUid,
 				source,

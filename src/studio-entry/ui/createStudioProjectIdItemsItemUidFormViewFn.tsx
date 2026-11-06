@@ -29,6 +29,7 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 					rule,
 					when,
 					interaction,
+					interactionBranch,
 					outcomeSet,
 					outcomeRoll,
 					outcomeIndex,
@@ -47,6 +48,7 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 						ruleIndex={rule}
 						whenIndex={when}
 						interactionIndex={interaction}
+						interactionBranch={interactionBranch}
 						outcomeSetIndex={outcomeSet}
 						outcomeRollIndex={outcomeRoll}
 						outcomeIndex={outcomeIndex}

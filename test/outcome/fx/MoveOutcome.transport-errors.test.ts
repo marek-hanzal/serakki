@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -30,7 +31,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const incomingLine = config.items.portal.interactions?.[0].dragged?.[0];
+	const incomingLine = readInteractionLinesFn(config.items.portal.interactions?.[0].dragged)[0];
 	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
 	const transport = OutcomeRollsSchema.parse({
 		type: "roll",

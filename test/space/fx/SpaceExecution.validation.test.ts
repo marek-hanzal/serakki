@@ -41,6 +41,14 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 									spaceUid: "room",
 									not: false,
 								},
+								{
+									type: "counter" as const,
+									counterUid: "fuel",
+									min: 1,
+									minInclusive: true,
+									maxInclusive: true,
+									not: false,
+								},
 							],
 						},
 					},
@@ -98,6 +106,16 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 									"root",
 									"children",
 									0,
+								],
+							}),
+							expect.objectContaining({
+								reason: "unsupported-rule",
+								definitionPath: [
+									"conditions",
+									original.conditions.length,
+									"root",
+									"children",
+									1,
 								],
 							}),
 							expect.objectContaining({

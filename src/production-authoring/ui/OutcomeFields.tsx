@@ -228,7 +228,8 @@ const DropTargetFields = ({
 
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const project = useStudioProject();
-	const { selfItem, ownerIsSelf } = useLineAuthoring();
+	const { selfItem, ownerIsSelf, interaction } = useLineAuthoring();
+	const selfCanUseInventory = !ownerIsSelf && interaction?.branch !== "receiver";
 	const issues = useFormValidationIssues(value);
 	const common = {
 		type: value.type,
@@ -477,7 +478,8 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 								icon: MapIcon,
 								description: "Place in the selected global Space.",
 							},
-							...(selfItem === undefined || (ownerIsSelf && value.subject === "self")
+							...(selfItem === undefined ||
+							(!selfCanUseInventory && value.subject === "self")
 								? []
 								: [
 										{

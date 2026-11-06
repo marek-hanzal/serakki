@@ -45,6 +45,12 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 			)
 			.with(
 				{
+					kind: "interaction-branch",
+				},
+				({ interaction }) => interaction.on,
+			)
+			.with(
+				{
 					kind: "line",
 					execution: {
 						type: "interaction",
@@ -78,6 +84,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"counter-outcome",
 				"line-item-outcome",
 				"interval-item-outcome",
+				"interaction-item-outcome",
 				"lifetime-item-outcome",
 				"move-outcome",
 				"self-drop-outcome",
@@ -169,6 +176,7 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 				"replace-outcome",
 				"line-item-outcome",
 				"interval-item-outcome",
+				"interaction-item-outcome",
 				"lifetime-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",

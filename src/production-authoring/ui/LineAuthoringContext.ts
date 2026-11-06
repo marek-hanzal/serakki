@@ -5,11 +5,16 @@ import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 
 export namespace LineAuthoringContext {
 	export interface Value {
 		readonly lineUid?: string;
 		readonly ownerIsSelf?: boolean;
+		readonly interaction?: {
+			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;
+			readonly branch: InteractionSchema.Participant;
+		};
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
 		readonly renderCounterPickerFn?: (

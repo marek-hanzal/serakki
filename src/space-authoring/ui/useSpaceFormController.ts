@@ -26,7 +26,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
-import { isMatching, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 import type { z } from "zod";
 
 export namespace useSpaceFormController {
@@ -79,22 +79,7 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 };
 
 const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
-	readTimerSchemaIssuesFn(error.issues, candidate).flatMap((issue) =>
-		isMatching(
-			{
-				path: [
-					...P.array(),
-					"outcome",
-					P.number,
-				],
-			},
-			issue,
-		)
-			? readOutcomeSchemaIssuesFn(issue, candidate)
-			: [
-					issue,
-				],
-	);
+	readOutcomeSchemaIssuesFn(readTimerSchemaIssuesFn(error.issues, candidate), candidate);
 
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({

@@ -1,3 +1,4 @@
+import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
@@ -14,7 +15,9 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
 	const transport = readOutcomeRollsFn(
-		readOutcomeSetsFn(current.items.portal.interactions![0].dragged![0].outcome!)[0],
+		readOutcomeSetsFn(
+			readInteractionLinesFn(current.items.portal.interactions![0].dragged)[0].outcome!,
+		)[0],
 	)[0];
 	transport.outcome.splice(1);
 	current.items.forbidden.lifetime = {

@@ -6,7 +6,6 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -16,7 +15,6 @@ import { readMissingDefaultProductionDiagnosticsFn } from "./readMissingDefaultP
 import { CounterBoundsSchema } from "~/counter/schema/CounterBoundsSchema";
 import { resolveModValueFn } from "~/influence/fn/resolveModValueFn";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 
 export namespace readItemDiagnosticsFn {
@@ -82,75 +80,16 @@ const readSourceFn = (
 const readFindingIdFn = (...parts: string[]) =>
 	parts.map((part) => part.replaceAll("%", "%25").replaceAll("/", "%2F")).join("/");
 
-const readTargetFn = (ownerItemUid: string, target: ExactItemTargetSchema.Type) =>
-	match(target)
-		.with(
-			{
-				type: "self",
-			},
-			() => ({
-				itemUid: ownerItemUid,
-				distance: "self" as const,
-				exact: true,
-			}),
-		)
-		.with(
-			{
-				type: "query",
-			},
-			({ itemUid, distance }) => ({
-				itemUid,
-				distance,
-				exact: false,
-			}),
-		)
-		.exhaustive();
-
-/** Queries share the Production origin; 0, 1, 2 and >2 cover every authored reach class. */
 const readPaymentOverlapFn = (
 	itemUid: string,
 	input: CounterInputSchema.Type,
 	rule: CounterRuleSchema.Type,
 ): "exact" | "possible" | undefined => {
 	if (input.counterUid !== rule.counterUid) return undefined;
-	const payer = readTargetFn(itemUid, input.target);
-	const reader = readTargetFn(itemUid, rule.target);
-	if (payer.itemUid !== reader.itemUid) return undefined;
-	if (payer.exact && reader.exact) return "exact";
-	const origin = {
-		scope: "board",
-		space: "diagnostic:origin",
-		position: {
-			x: 0,
-			y: 0,
-		},
-	} as const;
-	return [
-		0,
-		1,
-		2,
-		3,
-	].some((x) => {
-		const location = {
-			...origin,
-			position: {
-				x,
-				y: 0,
-			},
-		};
-		return (
-			matchesBoardDistanceFn({
-				location,
-				origin,
-				distance: payer.distance,
-			}) &&
-			matchesBoardDistanceFn({
-				location,
-				origin,
-				distance: reader.distance,
-			})
-		);
-	})
+	const { target } = input;
+	if (target.type === "self") return "exact";
+	// Only these reaches include the producer's own cell.
+	return target.itemUid === itemUid && (target.distance === "any" || target.distance === "self")
 		? "possible"
 		: undefined;
 };
@@ -208,8 +147,8 @@ const readPaymentFindingsFn = (
 		const line = production;
 		for (const [inputIndex, input] of line.input.entries()) {
 			if (input.type !== "counter") continue;
-			const payer = readTargetFn(item.uid, input.target);
-			const counterItem = config.itemById.get(payer.itemUid);
+			const payerItemUid = input.target.type === "self" ? item.uid : input.target.itemUid;
+			const counterItem = config.itemById.get(payerItemUid);
 			const counter = counterItem?.counters?.find(({ uid }) => uid === input.counterUid);
 			if (counterItem === undefined || counter === undefined) continue;
 			if (production.available !== undefined) {
@@ -233,7 +172,7 @@ const readPaymentFindingsFn = (
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					title: "Paid Counter also controls continuation",
 					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(counterItem.title)} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
-					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${readSingleLineValueFn(condition.title)} combines RuleSets with OR; Rules use AND, with occurrence and group NOT preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
+					evidence: `${dependencies.possible ? "The payment query can select the producer, whose Counter the Rule checks." : "Payment and Rule use the same runtime instance and Item-local Counter."} Condition ${readSingleLineValueFn(condition.title)} retains its authored AND, OR and NOT operators. Whether the Job pauses depends on the complete gate.`,
 					recommendation:
 						"If this gate only checks affordability, remove the redundant balance requirement through normal Production/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
 					sources: [

@@ -30,6 +30,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly rule?: number;
 		readonly when?: number;
 		readonly interaction?: number;
+		readonly interactionBranch?: "dragged" | "receiver";
 		readonly outcomeSet?: number;
 		readonly outcomeRoll?: number;
 		readonly outcomeIndex?: number;
@@ -61,6 +62,9 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			rule: readIndexFn(search.rule),
 			when: readIndexFn(search.when),
 			interaction: readIndexFn(search.interaction),
+			interactionBranch: match(search.interactionBranch)
+				.with(P.union("dragged", "receiver"), (value) => value)
+				.otherwise(() => undefined),
 			outcomeSet: readIndexFn(search.outcomeSet),
 			outcomeRoll: readIndexFn(search.outcomeRoll),
 			outcomeIndex: readIndexFn(search.outcomeIndex),

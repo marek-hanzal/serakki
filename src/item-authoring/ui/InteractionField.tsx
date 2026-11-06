@@ -1,27 +1,51 @@
+import { useMemo } from "react";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
+import { ImmediateActionControl } from "~/production-authoring/ui/ImmediateActionControl";
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
-const BranchLines = ({
+const BranchAction = ({
 	branch,
+	interaction,
 	thisItemLabel,
-	value,
-	error,
 	onChangeFn,
 }: {
-	readonly branch: "dragged" | "receiver";
+	readonly branch: InteractionSchema.Participant;
+	readonly interaction: ProductionDraft.Interaction;
 	readonly thisItemLabel?: string;
-	readonly value?: ProductionDraft.WeightedLine[];
-	readonly error?: string;
-	readonly onChangeFn: (value: ProductionDraft.WeightedLine[] | undefined) => void;
+	readonly onChangeFn: (value: ProductionDraft.ImmediateAction | undefined) => void;
 }) => {
+	const authoring = useLineAuthoring();
+	const value = interaction[branch];
+	const branchAuthoring = useMemo(
+		() => ({
+			...authoring,
+			interaction: {
+				rule: interaction,
+				branch,
+			},
+			selection: {
+				...authoring.selection,
+				outcomeIndex:
+					Array.isArray(value) || authoring.selection.interactionBranch === branch
+						? authoring.selection.outcomeIndex
+						: undefined,
+			},
+		}),
+		[
+			authoring,
+			interaction,
+			branch,
+			value,
+		],
+	);
 	const dragged = branch === "dragged";
 	return (
 		<StudioFormCard>
@@ -38,29 +62,23 @@ const BranchLines = ({
 					)
 				}
 			/>
-			<div className="grid min-w-0 grid-cols-[1fr_auto] items-start gap-2">
-				<WeightedLinesControl
-					label={dragged ? "Dragged Lines" : "Target Lines"}
-					name="interaction.line"
+			<LineAuthoringContext value={branchAuthoring}>
+				<ImmediateActionControl
+					label={dragged ? "Dragged action" : "Target action"}
+					openAction={dragged ? "open dragged action" : "open target action"}
+					outcomesDescription="Run this participant's Outcomes in order."
+					availableDescription="Require this Condition with this participant as Self. A failed Condition rejects the whole interaction."
+					lineName="interaction.line"
+					emptyPoolRejects
 					value={value}
-					error={error}
-					onChangeFn={(lines) => onChangeFn(lines.length === 0 ? undefined : lines)}
+					onChangeFn={onChangeFn}
 				/>
-				{value?.length === 0 ? (
-					<StudioClearButton
-						data-action={
-							dragged ? "clear empty dragged lines" : "clear empty target lines"
-						}
-						title="Clear empty branch"
-						onClick={() => onChangeFn(undefined)}
-					/>
-				) : null}
-			</div>
+			</LineAuthoringContext>
 		</StudioFormCard>
 	);
 };
 
-/** Each participant branch owns its weighted recipes and evaluates them with its exact Self. */
+/** Each participant owns one action and executes it with its exact Self. */
 export const InteractionField = ({
 	interaction,
 	onChangeFn,
@@ -110,12 +128,11 @@ export const InteractionField = ({
 					"receiver",
 				] as const
 			).map((branch) => (
-				<BranchLines
+				<BranchAction
 					key={branch}
 					branch={branch}
 					thisItemLabel={branch === selfBranch ? thisItemLabel : undefined}
-					value={interaction[branch]}
-					error={readStudioFormValidationErrorFn(issues, branch)}
+					interaction={interaction}
 					onChangeFn={(value) => {
 						const { [branch]: _, ...rest } = interaction;
 						onChangeFn(

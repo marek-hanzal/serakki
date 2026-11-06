@@ -1,6 +1,6 @@
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
+import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
+import { CounterPicker } from "~/counter/ui/CounterPicker";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -9,12 +9,12 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 /** Counter comparisons retain the ordinary Rule hint and inversion owner. */
 export const CounterRuleFields = ({
 	value,
-	ownerItem,
+	selfCounters,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: CounterRuleSchema.Type;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
+	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterRuleSchema.Type) => void;
 }) => (
@@ -22,17 +22,17 @@ export const CounterRuleFields = ({
 		className="grid min-w-0 gap-4"
 		data-ui="CounterRuleFields"
 	>
-		<CounterTargetControl
-			showTargetChoice={false}
-			stackQueryFields
-			ownerItem={ownerItem}
-			target={value.target}
-			counterUid={value.counterUid}
-			validationIssues={validationIssues}
-			onChangeFn={(selected) =>
+		<CounterPicker
+			value={value.counterUid}
+			itemUid={selfCounters?.itemUid}
+			commonCounters={selfCounters?.counters}
+			description="Choose the Counter to check on the Item running this action."
+			emptyLabel="No Counters available."
+			error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
+			onChangeFn={(counterUid) =>
 				onChangeFn({
 					...value,
-					...selected,
+					counterUid,
 				})
 			}
 		/>

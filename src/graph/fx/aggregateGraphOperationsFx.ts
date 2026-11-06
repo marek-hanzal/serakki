@@ -18,9 +18,12 @@ const groupKeyFn = (
 		.with("kind", () => operation.kind)
 		.with("owner", () => operation.owner)
 		.with("lineTitle", () => (operation.kind === "line" ? operation.title : null))
-		.with("on", "ownership", (key) =>
-			operation.kind === "interaction" ? operation[key] : null,
+		.with("on", () =>
+			operation.kind === "interaction" || operation.kind === "interaction-branch"
+				? operation.on
+				: null,
 		)
+		.with("ownership", () => (operation.kind === "interaction" ? operation.ownership : null))
 		.exhaustive();
 
 /** Aggregate the entire filtered scope before slicing groups; scan bounds never masquerade as totals. */

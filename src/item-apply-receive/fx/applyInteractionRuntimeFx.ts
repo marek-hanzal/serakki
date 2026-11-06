@@ -8,7 +8,6 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { InputRun } from "~/production-input/type/InputRun";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
@@ -24,10 +23,46 @@ import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx"
 interface PreparedBranch {
 	readonly branch: "dragged" | "target";
 	readonly subject: BoardRuntimeItemSchema.Type;
-	readonly executionUid: string;
-	readonly input: readonly InputRun.Plan[];
 	readonly outcome?: resolveOutcomeTableFx.Result;
 }
+
+const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
+	rule,
+	conditionUid,
+	owner,
+	subject,
+	branch,
+	conditionRuntime,
+	contextRuntime,
+}: {
+	readonly rule: InteractionSchema.Type;
+	readonly conditionUid: string;
+	readonly owner: BoardRuntimeItemSchema.Type;
+	readonly subject: BoardRuntimeItemSchema.Type;
+	readonly branch?: PreparedBranch["branch"];
+	readonly conditionRuntime: RuntimeSchema.Type;
+	readonly contextRuntime: RuntimeSchema.Type;
+}) {
+	const availability = yield* evaluateConditionGateFx({
+		definitions: owner.item,
+		conditionUid,
+		runtime: conditionRuntime,
+		contextRuntime,
+		origin: subject.location,
+		subjectItemId: subject.id,
+		subject,
+	});
+	if (!availability.active)
+		return yield* new InteractionUnavailableError({
+			interactionUid: rule.uid,
+			branch,
+			reason: "availability-unmet",
+			conditionUid,
+			ruleSetUid: availability.ruleSetUid,
+			ruleIndex: availability.ruleIndex,
+			hint: availability.hint,
+		});
+});
 
 /** Both branches observe one pre-Apply/Receive world. Ordered claims deliberately do no backtracking. */
 export const applyInteractionRuntimeFx = Effect.fnUntraced(
@@ -52,25 +87,17 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			});
 		const owner = rule.on === "receive" ? target : source;
 		const conditionRuntime = yield* readRuntimeFx();
-		const availability = yield* evaluateConditionGateFx({
-			definitions: owner.item,
-			conditionUid: rule.available,
-			runtime: conditionRuntime,
-			contextRuntime: runtime,
-			origin: owner.location,
-			subjectItemId: owner.id,
-			subject: owner,
-		});
-		if (rule.available !== undefined && !availability.active)
-			return yield* new InteractionUnavailableError({
-				interactionUid: rule.uid,
-				reason: "availability-unmet",
+		if (rule.available !== undefined)
+			yield* assertInteractionAvailabilityFx({
+				rule,
 				conditionUid: rule.available,
-				ruleSetUid: availability.ruleSetUid,
-				ruleIndex: availability.ruleIndex,
-				hint: availability.hint,
+				owner,
+				subject: owner,
+				conditionRuntime,
+				contextRuntime: runtime,
 			});
 		const prepared: PreparedBranch[] = [];
+		const payments: Parameters<typeof applyImmediateLineInputsFx>[0]["lines"][number][] = [];
 		// The rule owner claims inputs and applies Outcomes before its counterparty.
 		const order =
 			rule.on === "apply"
@@ -84,9 +111,48 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 					] as const);
 		let selectionRuntime = runtime;
 		for (const branch of order) {
-			const lines = branch === "dragged" ? rule.dragged : rule.receiver;
-			if (lines === undefined) continue;
+			const action = branch === "dragged" ? rule.dragged : rule.receiver;
+			if (action === undefined) continue;
 			const subject = branch === "dragged" ? source : target;
+			const context = {
+				definitions: owner.item,
+				ownerItemId: subject.id,
+				origin: subject.location,
+				placementOrigin: target.location,
+				contextRuntime: runtime,
+				subject,
+				interactionTargetItemId: target.id,
+			};
+			if (!Array.isArray(action)) {
+				// An unavailable participant rejects the interaction before either branch settles.
+				const available = action.available;
+				if (available !== undefined)
+					yield* assertInteractionAvailabilityFx({
+						rule,
+						conditionUid: available,
+						owner,
+						subject,
+						branch,
+						conditionRuntime,
+						contextRuntime: selectionRuntime,
+					});
+				prepared.push({
+					branch,
+					subject,
+					outcome: yield* resolveOutcomeTableFx({
+						...context,
+						outcome:
+							available === undefined
+								? action
+								: {
+										type: "sequence",
+										outcome: action.outcome,
+									},
+						direct: true,
+					}),
+				});
+				continue;
+			}
 			const pool: LineSelectionPool = {
 				owner: {
 					type: "item",
@@ -102,7 +168,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			const selection = yield* prepareLineSelectionFx({
 				pool,
 				definitions: owner.item,
-				candidates: lines,
+				candidates: action,
 				readLineUidFn: ({ uid }) => uid,
 				runtime: selectionRuntime,
 				conditionRuntime,
@@ -130,7 +196,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				runtime: selectionRuntime,
 				conditionRuntime,
 				conditionSubject: subject,
-				priorInput: prepared.flatMap(({ input }) => input),
+				priorInput: payments.flatMap(({ input }) => input),
 			});
 			if (selected === undefined)
 				return yield* new InteractionUnavailableError({
@@ -138,22 +204,20 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 					branch,
 					reason: "no-ready-line",
 				});
+			if (selected.input.length > 0)
+				payments.push({
+					ownerItemId: subject.id,
+					executionUid: selected.executionUid,
+					input: selected.input,
+				});
 			prepared.push({
 				branch,
 				subject,
-				executionUid: selected.executionUid,
-				input: selected.input,
 				outcome:
 					selected.line.outcome === undefined
 						? undefined
 						: yield* resolveOutcomeTableFx({
-								definitions: owner.item,
-								ownerItemId: subject.id,
-								origin: subject.location,
-								placementOrigin: target.location,
-								contextRuntime: runtime,
-								subject,
-								interactionTargetItemId: target.id,
+								...context,
 								outcome: selected.line.outcome,
 								selection: {
 									pool,
@@ -163,21 +227,20 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			});
 		}
 		// All Counter payments precede all destructive input cleanup, across both branches.
-		const paid = yield* applyImmediateLineInputsFx({
-			lines: prepared.map(({ subject, executionUid, input }) => ({
-				ownerItemId: subject.id,
-				executionUid,
-				input,
-			})),
-			runtime: selectionRuntime,
-		});
-		let draft = paid.runtime;
+		const paid =
+			payments.length === 0
+				? undefined
+				: yield* applyImmediateLineInputsFx({
+						lines: payments,
+						runtime: selectionRuntime,
+					});
+		let draft = paid?.runtime ?? selectionRuntime;
 		const runtimeItemIndex = Option.getOrUndefined(
 			yield* Effect.serviceOption(RuntimeItemIndexFx),
 		);
 
 		const facts: EngineFact[] = [
-			...paid.facts,
+			...(paid?.facts ?? []),
 		];
 		// Advance before nested interactions; rejection discards this cursor along with the complete draft.
 		// A profiled contact updates one cursor without allocating an Effect for every untouched Item.
