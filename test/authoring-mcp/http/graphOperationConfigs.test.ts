@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 
-import { afterEach, expect, it } from "vitest";
+import { afterEach, assert, expect, it } from "vitest";
 import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
 import { createGraphDiscoveryFixtureFn, graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
@@ -35,7 +35,13 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		throw new Error("Missing structured graph operation detail call.");
 	const { read } = structured;
 	expect(JSON.parse(encoded)).toEqual(read.arguments);
-	const first = toolJsonFn<GraphOperationReadResult>(await client.callTool(read));
+	const firstResponse = await client.callTool(read);
+	const first = toolJsonFn<GraphOperationReadResult>(firstResponse);
+	expect(firstResponse.structuredContent).toEqual({
+		projectId: first.projectId,
+		revision: first.revision,
+		snapshotId: first.snapshotId,
+	});
 	expect(first.revision).toBe(discovery.revision);
 	expect(first.snapshotId).toBe(discovery.snapshotId);
 	expect(first.operations.map(({ id }) => id)).toEqual(discovery.operationIds.slice(0, 1));
@@ -148,4 +154,82 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		}),
 	);
 	expect((await client.callTool(read)).isError).toBe(true);
+});
+
+it("reuses structured snapshot pins from a batch and a standalone count with no navigation", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const countArguments = {
+		owner: "item:puppy",
+		aggregate: {
+			mode: "count",
+		},
+	};
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: "count",
+					query: {
+						kind: "operations",
+						...countArguments,
+					},
+				},
+			],
+		},
+	});
+	const page = graphTextFn(batch);
+	const identity = {
+		projectId: P.string,
+		revision: P.number,
+		snapshotId: P.string,
+	};
+	const batchContent = batch.structuredContent;
+	assert(isMatching(identity, batchContent));
+	const { projectId, revision, snapshotId } = batchContent;
+	expect(batchContent).toEqual({
+		projectId: page.projectId,
+		revision: page.revision,
+		snapshotId: page.snapshotId,
+		queries: [
+			{
+				id: "count",
+				status: "yes",
+				truncated: false,
+				reasons: [],
+			},
+		],
+	});
+
+	const count = await client.callTool({
+		name: "graph_operations",
+		arguments: {
+			...countArguments,
+			revision,
+			snapshotId,
+		},
+	});
+	expect(graphTextFn(count).text).toMatch(/^Count: \d+$/m);
+	const countContent = count.structuredContent;
+	assert(isMatching(identity, countContent));
+	expect(countContent).toEqual({
+		projectId,
+		revision,
+		snapshotId,
+	});
+
+	const follow = await client.callTool({
+		name: "graph_search",
+		arguments: {
+			query: "puppy",
+			revision: countContent.revision,
+			snapshotId: countContent.snapshotId,
+		},
+	});
+	expect(graphTextFn(follow).text).toContain("[item:puppy]");
+	expect(follow.structuredContent).toMatchObject({
+		projectId,
+		revision,
+		snapshotId,
+	});
 });

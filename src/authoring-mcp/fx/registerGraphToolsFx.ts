@@ -254,6 +254,16 @@ type GraphBatchEntry = Pick<
 		readonly restart?: GraphToolCall;
 	};
 
+const readGraphSnapshotIdentityFn = ({
+	projectId,
+	revision,
+	snapshotId,
+}: Pick<GraphDiscoveryResult, "projectId" | "revision" | "snapshotId">) => ({
+	projectId,
+	revision,
+	snapshotId,
+});
+
 const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphDiscoveryResult) => {
 	const text = readGraphDiscoveryTextFn({
 		type: "single",
@@ -266,8 +276,6 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		result.aggregation === undefined ? result.operations[0]?.id : undefined,
 		result.nodes,
 	);
-	if (calls.reads === undefined && calls.read === undefined && calls.continue === undefined)
-		return text;
 	return {
 		content: [
 			{
@@ -287,7 +295,10 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 				].join("\n"),
 			},
 		],
-		structuredContent: calls,
+		structuredContent: {
+			...readGraphSnapshotIdentityFn(result),
+			...calls,
+		},
 	};
 };
 
@@ -640,6 +651,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								},
 							],
 							structuredContent: {
+								...readGraphSnapshotIdentityFn(result),
 								queries,
 							},
 						};
@@ -660,7 +672,15 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			runGraphFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.readOperationsFx(input)),
-					Effect.map((result) => JSON.stringify(result)),
+					Effect.map((result) => ({
+						content: [
+							{
+								type: "text" as const,
+								text: JSON.stringify(result),
+							},
+						],
+						structuredContent: readGraphSnapshotIdentityFn(result),
+					})),
 				),
 			),
 	);
