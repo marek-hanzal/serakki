@@ -197,7 +197,7 @@ it("reuses Inventory validity for same-Space movement and Delivery progress whil
 	}
 });
 
-it("rechecks Inventory self-containment when a Delivery becomes a Board root at the same origin", () => {
+it("rechecks Inventory self-containment when a Delivery home lease changes Space", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const validation = yield* createRuntimeValidationFx();
@@ -207,10 +207,21 @@ it("rechecks Inventory self-containment when a Delivery becomes a Board root at 
 			});
 			const origin = {
 				scope: "board",
-				space: owned,
+				space,
 				position: {
 					x: 0,
 					y: 0,
+				},
+			} as const;
+			const delivery = {
+				scope: "delivery",
+				phase: "returning",
+				generation: 0,
+				remainingDurationMs: 100,
+				origin,
+				returnFrom: {
+					...origin,
+					space: owned,
 				},
 			} as const;
 			const initial = {
@@ -218,21 +229,7 @@ it("rechecks Inventory self-containment when a Delivery becomes a Board root at 
 					inventories: {
 						remote: owned,
 					},
-					location: {
-						scope: "delivery",
-						phase: "returning",
-						generation: 0,
-						remainingDurationMs: 100,
-						origin,
-						returnFrom: {
-							scope: "board",
-							space,
-							position: {
-								x: 0,
-								y: 0,
-							},
-						},
-					},
+					location: delivery,
 				}),
 				spaceUidByInstance: {
 					[space]: "start",
@@ -245,7 +242,13 @@ it("rechecks Inventory self-containment when a Delivery becomes a Board root at 
 				})).issues,
 			).toEqual([]);
 			const candidate = replaceFirstFn(initial, {
-				location: origin,
+				location: {
+					...delivery,
+					origin: {
+						...origin,
+						space: owned,
+					},
+				},
 			});
 			const full = yield* checkRuntimeFx({
 				runtime: candidate,
@@ -257,6 +260,7 @@ it("rechecks Inventory self-containment when a Delivery becomes a Board root at 
 					"items",
 					0,
 					"location",
+					"origin",
 					"space",
 				],
 				reason: "self-contained",

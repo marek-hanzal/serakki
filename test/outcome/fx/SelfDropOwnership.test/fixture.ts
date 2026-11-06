@@ -1,6 +1,7 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { Effect } from "effect";
 
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -110,20 +111,61 @@ export const configFn = () => {
 	return config;
 };
 
-export const navigateOwnerFx = Effect.gen(function* () {
-	for (const uid of [
-		"visit-room",
-		"return-home",
-	]) {
+const advanceFx = () =>
+	advanceRuntimeElapsedFx({
+		elapsedMs: BackgroundSimulationWindowMs,
+	});
+
+const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>
+	Effect.gen(function* () {
 		yield* enqueueLineFx({
-			ownerItemId: "owner-live",
+			ownerItemId,
 			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid,
 			}),
 		});
-		yield* advanceRuntimeElapsedFx({
-			elapsedMs: BackgroundSimulationWindowMs,
-		});
-	}
+		yield* advanceFx();
+	});
+
+export const navigateOwnerFx = Effect.gen(function* () {
+	yield* navigateOwnerLineFx("visit-room");
+	yield* navigateOwnerLineFx("return-home");
+});
+
+export const nestedConfigFn = () => {
+	const config = configFn();
+	const room = config.spaces?.find(({ uid }) => uid === "room-2");
+	if (room === undefined) throw new Error("Expected the Inventory room definition.");
+	room.board.push({
+		itemUid: "owner",
+		x: 0,
+		y: 0,
+	});
+	return config;
+};
+
+const readVisitedOwnerFx = Effect.gen(function* () {
+	const { currentSpace, items } = yield* readRuntimeFx();
+	const owner = items.find(
+		({ location }) => location.scope === "board" && location.space === currentSpace,
+	);
+	if (owner === undefined) return yield* Effect.die("Expected an owner on the visited Board.");
+	return {
+		space: currentSpace,
+		ownerItemId: owner.id,
+	};
+});
+
+export const navigateNestedInventoryFx = Effect.gen(function* () {
+	yield* navigateOwnerLineFx("visit-room");
+	const outer = yield* readVisitedOwnerFx;
+	yield* navigateOwnerLineFx("visit-room", outer.ownerItemId);
+	const inner = yield* readVisitedOwnerFx;
+	yield* navigateOwnerLineFx("return-home", inner.ownerItemId);
+	return {
+		outerSpace: outer.space,
+		innerSpace: inner.space,
+		nestedId: outer.ownerItemId,
+	};
 });

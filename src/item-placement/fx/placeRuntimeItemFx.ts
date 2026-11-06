@@ -1,5 +1,6 @@
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -7,7 +8,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
@@ -18,6 +18,7 @@ import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnava
 import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
+import { readInventoryCycleItemsFn } from "~/space/fn/readInventoryCycleItemsFn";
 
 interface PlaceRuntimeItemProps {
 	readonly itemId: IdSchema.Type;
@@ -40,7 +41,16 @@ const readRuntimeItemDropLocationFx = Effect.fnUntraced(function* ({
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	if (Object.values(item.inventories ?? {}).includes(origin.space))
+	if (
+		item.inventories !== undefined &&
+		readInventoryCycleItemsFn({
+			items: runtime.items,
+			placement: {
+				item,
+				space: origin.space,
+			},
+		}).has(item)
+	)
 		return yield* new PlacementUnavailableError({
 			itemUid: item.item.uid,
 			placement: PlacementSchema.enum.Drop,
@@ -48,15 +58,19 @@ const readRuntimeItemDropLocationFx = Effect.fnUntraced(function* ({
 			remainingQuantity: 1,
 			reason: PlacementUnavailableError.Reason.OwnInventory,
 		});
+	const detachedRuntime = {
+		...runtime,
+		items: runtime.items.filter((candidate) => candidate.id !== item.id),
+	} satisfies RuntimeSchema.Type;
 	const emptyBoard = readEmptyLocationsFn({
 		locations: readBoardLocationsFn({
 			geometry: yield* readBoardGeometryFx({
-				runtime,
+				runtime: detachedRuntime,
 				space: origin.space,
 			}),
 			space: origin.space,
 		}),
-		runtime,
+		runtime: detachedRuntime,
 	});
 	const location = readNearestGridLocationFn({
 		locations: emptyBoard,
@@ -89,39 +103,43 @@ export const placeRuntimeItemFx = Effect.fnUntraced(function* ({
 		itemId,
 		runtime,
 	});
-	if (item.location.scope === LocationScopeEnumSchema.enum.Job) {
-		return yield* Effect.fail(
-			new ItemJobScopedError({
-				itemId: item.id,
-				jobId: item.location.jobId,
-			}),
-		);
-	}
-	if (
-		item.location.scope !== LocationScopeEnumSchema.enum.Input &&
-		item.location.scope !== LocationScopeEnumSchema.enum.Reserved
-	) {
-		return yield* Effect.die(
-			new Error(
-				`Existing-item placement only accepts input or reserved items; ${item.id} is ${item.location.scope}.`,
+	const previousLocation = yield* match(item.location)
+		.with(
+			{
+				scope: "job",
+				jobId: P.select(),
+			},
+			(jobId) =>
+				Effect.fail(
+					new ItemJobScopedError({
+						itemId: item.id,
+						jobId,
+					}),
+				),
+		)
+		.with(
+			{
+				scope: P.union("input", "reserved"),
+			},
+			(location) => Effect.succeed(location),
+		)
+		.otherwise(({ scope }) =>
+			Effect.die(
+				new Error(
+					`Existing-item placement only accepts input or reserved items; ${item.id} is ${scope}.`,
+				),
 			),
 		);
-	}
 	{
 		yield* assertOwnerIdleFx({
 			ownerItemId: item.id,
 			runtime,
 		});
 	}
-	const detachedRuntime = {
-		...runtime,
-		items: runtime.items.filter((candidate) => candidate.id !== item.id),
-	} satisfies RuntimeSchema.Type;
-
 	const location = yield* readRuntimeItemDropLocationFx({
 		item,
 		origin,
-		runtime: detachedRuntime,
+		runtime,
 	});
 	const placedItem = yield* reviseRuntimeItemFx({
 		item: {
@@ -143,7 +161,7 @@ export const placeRuntimeItemFx = Effect.fnUntraced(function* ({
 				itemId: item.id,
 				itemUid: item.item.uid,
 				originItemId,
-				previousLocation: item.location,
+				previousLocation,
 				location: placedItem.location,
 			},
 		],

@@ -1,6 +1,8 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
+import { readInventoryCycleItemsFn } from "~/space/fn/readInventoryCycleItemsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { isMatching } from "ts-pattern";
@@ -24,6 +26,8 @@ export const checkInventoriesFn = ({
 		),
 	);
 	const owners = new Set<string>();
+	const inventoryOwners: RuntimeItemSchema.Type[] = [];
+	const directlyContained = new Set<RuntimeItemSchema.Type>();
 	const issues: InventoryIssueSchema.Type[] = [];
 	const addIssueFn = (
 		space: string,
@@ -45,6 +49,7 @@ export const checkInventoriesFn = ({
 	};
 	for (const [index, item] of runtime.items.entries()) {
 		if (item.inventories === undefined) continue;
+		inventoryOwners.push(item);
 		for (const [spaceUid, space] of Object.entries(item.inventories ?? {})) {
 			const path = [
 				"items",
@@ -72,7 +77,7 @@ export const checkInventoriesFn = ({
 					},
 					item.location,
 				)
-			)
+			) {
 				addIssueFn(
 					space,
 					[
@@ -84,6 +89,8 @@ export const checkInventoriesFn = ({
 					"self-contained",
 					item.id,
 				);
+				directlyContained.add(item);
+			}
 			owners.add(space);
 		}
 	}
@@ -110,28 +117,42 @@ export const checkInventoriesFn = ({
 		checkReferenceFn(runtime.previousSpace, [
 			"previousSpace",
 		]);
-	for (const [index, item] of runtime.items.entries()) {
+	const cycleItems = readInventoryCycleItemsFn({
+		items: inventoryOwners,
+	});
+	const checkPhysicalOriginFn = (item: RuntimeItemSchema.Type, index: number) => {
 		const origin = readPhysicalRootOriginFn(item.location);
-		if (origin !== undefined)
-			checkReferenceFn(
-				origin.space,
-				item.location.scope === "board"
-					? [
-							"items",
-							index,
-							"location",
-							"space",
-						]
-					: [
-							"items",
-							index,
-							"location",
-							"origin",
-							"space",
-						],
-				item.id,
-			);
-		if (item.location.scope === "delivery" && item.location.phase === "returning")
+		if (origin === undefined) return;
+		const path =
+			item.location.scope === "board"
+				? [
+						"items",
+						index,
+						"location",
+						"space",
+					]
+				: [
+						"items",
+						index,
+						"location",
+						"origin",
+						"space",
+					];
+		checkReferenceFn(origin.space, path, item.id);
+		if (cycleItems.has(item) && !directlyContained.has(item))
+			addIssueFn(origin.space, path, "self-contained", item.id);
+	};
+	for (const [index, item] of runtime.items.entries()) {
+		checkPhysicalOriginFn(item, index);
+		if (
+			isMatching(
+				{
+					scope: "delivery",
+					phase: "returning",
+				},
+				item.location,
+			)
+		)
 			checkReferenceFn(
 				item.location.returnFrom.space,
 				[

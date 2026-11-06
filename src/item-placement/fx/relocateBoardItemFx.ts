@@ -9,6 +9,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { readInventoryCycleItemsFn } from "~/space/fn/readInventoryCycleItemsFn";
 
 /** Moves an existing Board identity in the caller's candidate, preserving all owned state and delivery leases. */
 export const relocateBoardItemFx = Effect.fnUntraced(function* ({
@@ -28,7 +29,16 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 		itemId,
 		runtime,
 	});
-	if (Object.values(item.inventories ?? {}).includes(origin.space))
+	if (
+		item.inventories !== undefined &&
+		readInventoryCycleItemsFn({
+			items: runtime.items,
+			placement: {
+				item,
+				space: origin.space,
+			},
+		}).has(item)
+	)
 		return yield* new PlacementUnavailableError({
 			itemUid: item.item.uid,
 			placement,

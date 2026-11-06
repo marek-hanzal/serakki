@@ -1,5 +1,11 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { configFn, drop, navigateOwnerFx } from "./SelfDropOwnership.test/fixture";
+import {
+	configFn,
+	drop,
+	navigateNestedInventoryFx,
+	navigateOwnerFx,
+	nestedConfigFn,
+} from "./SelfDropOwnership.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -115,6 +121,103 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 					}),
 				}),
 			).toEqual(state);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+it("blocks Previous Self Drop into a nested owned room and rejects the resulting cycle on load", async () => {
+	const config = nestedConfigFn();
+	await Effect.runPromise(
+		Effect.gen(function* () {
+			const issues = yield* validateGameConfigFx({
+				config,
+				provenance: {
+					items: {},
+				},
+			});
+			expect(issues.filter(({ severity }) => severity === "error")).toEqual([]);
+			yield* spawnOwnerFx();
+			const { outerSpace, innerSpace, nestedId } = yield* navigateNestedInventoryFx;
+			const before = yield* readRuntimeFx();
+			const owner = before.items.find(({ id }) => id === "owner-live");
+			expect(before.currentSpace).toBe(origin.space);
+			expect(before.previousSpace).toBe(innerSpace);
+			expect(owner?.inventories?.["room-2"]).toBe(outerSpace);
+			expect(before.items.find(({ id }) => id === nestedId)).toMatchObject({
+				location: {
+					scope: "board",
+					space: outerSpace,
+				},
+				inventories: {
+					"room-2": innerSpace,
+				},
+			});
+
+			yield* enqueueDefaultLineFx({
+				ownerItemId: "owner-live",
+			});
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: BackgroundSimulationWindowMs,
+			});
+			const blocked = yield* readRuntimeFx();
+			const job = blocked.jobs.find(({ ownerItemId }) => ownerItemId === "owner-live");
+			expect(blocked.items.find(({ id }) => id === "owner-live")).toEqual(owner);
+			expect(job?.remainingMs).toBe(0);
+			if (job === undefined) return yield* Effect.die("Expected the ready blocked Job.");
+			expect(
+				yield* attemptJobCompletionFx({
+					jobId: job.id,
+					runtime: blocked,
+				}),
+			).toMatchObject({
+				type: "blocked",
+				error: {
+					_tag: "DropDestinationUnavailableError",
+					reason: "self-inventory",
+				},
+			});
+			const transitions = yield* CommittedTransitionsFx;
+			const eventTypes = (yield* transitions.read).events.map(({ type }) => type);
+			expect(eventTypes).not.toContain("item:placed");
+			expect(eventTypes).not.toContain("job:completed");
+
+			const state = fromRuntimeFn({
+				runtime: before,
+			});
+			const savedOwner = state.items.find(({ id }) => id === "owner-live");
+			if (savedOwner === undefined) return yield* Effect.die("Expected the saved owner.");
+			savedOwner.location = {
+				...origin,
+				space: innerSpace,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			};
+			const cyclicState = StateSchema.parse(JSON.parse(JSON.stringify(state)));
+			const hydration = yield* fromStateFx({
+				state: cyclicState,
+			}).pipe(Effect.result);
+			if (hydration._tag !== "Failure" || hydration.failure._tag !== "RuntimeInvalidError")
+				return yield* Effect.die("Expected hydration to reject cyclic containment.");
+			expect(hydration.failure.result.issues).toMatchObject([
+				{
+					type: "space:inventory",
+					reason: "self-contained",
+					itemId: "owner-live",
+					space: innerSpace,
+				},
+				{
+					type: "space:inventory",
+					reason: "self-contained",
+					itemId: nestedId,
+					space: outerSpace,
+				},
+			]);
 		}).pipe(
 			useGameFx({
 				config,
