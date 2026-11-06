@@ -6,7 +6,10 @@ import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchem
 /** A true Condition waits for one eligible weighted Line to settle successfully. */
 export const ReactionSchema = z
 	.object({
-		uid: IdSchema,
+		uid: IdSchema.refine(
+			(uid) => uid !== "__proto__",
+			"Reaction UID cannot be __proto__ because save parsing discards that key.",
+		),
 		title: TitleSchema,
 		conditionUid: IdSchema.describe(
 			"This owner's Condition which arms a reaction while true. False rearms a completed reaction.",

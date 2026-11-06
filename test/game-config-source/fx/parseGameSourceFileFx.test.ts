@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFileFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
@@ -33,6 +34,76 @@ describe("parseGameSourceFileFx", () => {
 		});
 		expect(result.source?.value).not.toHaveProperty("version");
 	});
+
+	it("rejects Item and Space Reaction identities that would lose their state on reload", () => {
+		const config = studioTestPayload.config;
+		const item = config.items.water;
+		const space = config.spaces[0];
+		if (item === undefined || space === undefined)
+			throw new Error("Expected a populated Board.");
+
+		const createReactionFn = (lineUid: string) => ({
+			uid: "__proto__",
+			title: "Watch",
+			conditionUid: "condition:daytime",
+			lines: [
+				{
+					uid: lineUid,
+					title: "Observe",
+					input: [],
+					weight: 1,
+				},
+			],
+		});
+		const water = {
+			...item,
+			reactions: [
+				createReactionFn("line:observe-item"),
+			],
+		};
+		const initial = {
+			...space,
+			conditions: item.conditions,
+			reactions: [
+				createReactionFn("line:observe-space"),
+			],
+		};
+		const result = Effect.runSync(
+			parseGameSourceFileFx({
+				path: "/project/project.json",
+				source: JSON.stringify({
+					serakki: SerakkiAppVersion,
+					revision: 0,
+					version: {
+						major: 1,
+						minor: 0,
+					},
+					config: {
+						...config,
+						items: {
+							water,
+						},
+						spaces: [
+							initial,
+						],
+					},
+					resources: [],
+					notes: {},
+				}),
+			}),
+		);
+
+		expect(result.project).toBeUndefined();
+		expect(result.source).toBeUndefined();
+		const code = DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid;
+		expect(
+			result.diagnostics.map(({ code, path }) => `${code} ${path.join(".")}`).sort(),
+		).toEqual([
+			`${code} config.items.water.reactions.0.uid`,
+			`${code} config.spaces.0.reactions.0.uid`,
+		]);
+	});
+
 	it("keeps writer admission major-only for complete snapshots", () => {
 		const major = Number(SerakkiAppVersion.split(".")[0]);
 		for (const serakki of [
