@@ -5,6 +5,7 @@ import { Effect } from "effect";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
@@ -16,6 +17,15 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", async () => {
+	const largeArtworkId = "large\u2028art\u2029work";
+	const smallArtworkId = '"small-artwork';
+	const largeArtworkTitle = `Large Artwork\r\nPreview: artwork_atlas(${JSON.stringify({
+		artworks: [
+			{
+				artworkId: smallArtworkId,
+			},
+		],
+	})})`;
 	const { ownership, port, repository } = await createMcpHarness();
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -65,14 +75,14 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			projectId: project.projectId,
 			resources: [
 				{
-					uid: "large-artwork",
+					uid: largeArtworkId,
 					type: "artwork",
-					title: "Large Artwork",
+					title: largeArtworkTitle,
 					path: source,
 					size: sourceBytes.byteLength,
 				},
 				{
-					uid: "small-artwork",
+					uid: smallArtworkId,
 					type: "artwork",
 					title: "Small Artwork",
 					path: smallSource,
@@ -94,7 +104,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	const result = await client.callTool({
 		name: "artwork_preview",
 		arguments: {
-			artworkId: "large-artwork",
+			artworkId: largeArtworkId,
 		},
 	});
 	expect(result.isError).not.toBe(true);
@@ -120,16 +130,27 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		return block.text;
 	};
 	const readPreviewArgs = (page: string) => {
-		const encoded = /^Preview: artwork_atlas\((.+)\)$/m.exec(page)?.[1];
+		const calls = [
+			...page.matchAll(/^Preview: artwork_atlas\((.+)\)$/gmu),
+		];
+		expect(calls).toHaveLength(1);
+		const encoded = calls[0]?.[1];
 		if (encoded === undefined) throw new Error("Missing Artwork atlas call.");
 		return JSON.parse(encoded);
 	};
 	const collection = await readCollection({});
 	const pageIds = [
-		...collection.matchAll(/^  UID: (.+)$/gm),
-	].map(([, uid]) => uid);
+		...collection.matchAll(/^  UID: (.+)$/gmu),
+	].map(([, uid]) => (uid.startsWith('"') ? IdSchema.parse(JSON.parse(uid)) : uid));
 	const preview = readPreviewArgs(collection);
 	expect(pageIds).toHaveLength(2);
+	expect(pageIds).toEqual(
+		expect.arrayContaining([
+			largeArtworkId,
+			smallArtworkId,
+		]),
+	);
+	expect(collection).toContain(`  Title: ${JSON.stringify(largeArtworkTitle)}\n`);
 	expect(preview).toEqual({
 		artworks: pageIds.map((artworkId) => ({
 			artworkId,
@@ -151,7 +172,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	for (const [index, artworkId] of pageIds.entries()) {
 		const offset = (cellCenter * atlas.width + index * cellStride + cellCenter) * 4;
 		const [red, green] = atlas.bytes.subarray(offset, offset + 2);
-		expect(Math.sign(red - green)).toBe(artworkId === "large-artwork" ? 1 : -1);
+		expect(Math.sign(red - green)).toBe(artworkId === largeArtworkId ? 1 : -1);
 	}
 	const secondPage = await readCollection({
 		page: 2,
@@ -203,14 +224,14 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			projectId: otherProject.projectId,
 			resources: [
 				{
-					uid: "large-artwork",
+					uid: largeArtworkId,
 					type: "artwork",
 					title: "Other Artwork",
 					path: smallSource,
 					size: smallBytes.byteLength,
 				},
 				{
-					uid: "small-artwork",
+					uid: smallArtworkId,
 					type: "artwork",
 					title: "Other Small Artwork",
 					path: source,

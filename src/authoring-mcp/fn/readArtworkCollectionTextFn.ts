@@ -5,6 +5,17 @@ import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCe
 import type { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import type { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
 
+const escapeJsonLineSeparatorsFn = (json: string) =>
+	json
+		.replaceAll("\u0085", "\\u0085")
+		.replaceAll("\u2028", "\\u2028")
+		.replaceAll("\u2029", "\\u2029");
+
+const readSingleLineValueFn = (value: string) =>
+	/[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u.test(value) || value.startsWith('"')
+		? escapeJsonLineSeparatorsFn(JSON.stringify(value))
+		: value;
+
 /** Filters, pages, and formats one artwork_collection response. */
 export const readArtworkCollectionTextFn = (
 	project: ProjectPayloadSchema.Type,
@@ -21,7 +32,10 @@ export const readArtworkCollectionTextFn = (
 	const hasPreviousPage = input.page > 1;
 	const hasNextPage = input.page * input.limit < matches.length;
 	const renderedArtwork = pageArtwork
-		.map((artwork) => `- Type: artwork\n  UID: ${artwork.uid}\n  Title: ${artwork.title}`)
+		.map(
+			({ uid, title }) =>
+				`- Type: artwork\n  UID: ${readSingleLineValueFn(uid)}\n  Title: ${readSingleLineValueFn(title)}`,
+		)
 		.join("\n\n");
 	const preview = {
 		artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
@@ -30,7 +44,7 @@ export const readArtworkCollectionTextFn = (
 	} satisfies ArtworkAtlasInputSchema.Type;
 	return [
 		"Artwork collection",
-		`Project ID: ${project.projectId}`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
 
 		`Project artwork: ${artwork.length}`,
 		`Usage filter: ${input.filter}`,
@@ -56,7 +70,7 @@ export const readArtworkCollectionTextFn = (
 		renderedArtwork || "- none",
 		...(preview.artworks.length > 0
 			? [
-					`Preview: artwork_atlas(${JSON.stringify(preview)})`,
+					`Preview: artwork_atlas(${escapeJsonLineSeparatorsFn(JSON.stringify(preview))})`,
 				]
 			: []),
 	].join("\n");
