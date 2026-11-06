@@ -1,4 +1,3 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
@@ -526,7 +525,10 @@ const OperationResults = ({
 			{Array.from(
 				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
 				([setIndex, setEdges]) => {
-					const setConditionUid = readOutcomeSetsFn(table)[setIndex ?? 0]?.available;
+					const setConditionUid =
+						table?.type === "roll-set"
+							? table.sets[setIndex ?? 0]?.available
+							: undefined;
 					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
 					return (
 						<div

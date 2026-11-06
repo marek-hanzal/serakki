@@ -20,7 +20,6 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			...lineFn("a"),
 			outcome: {
 				type: "sequence",
-				available: "blocked",
 				outcome: [
 					{
 						type: "lock",
@@ -50,6 +49,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 					{
 						type: "sequence",
 						weight: 3,
+						available: "blocked",
 						outcome: [
 							{
 								...spawnFn("output:b"),
@@ -143,17 +143,23 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	const operation = facts.operations.find(({ id }) => id === output.operationId)!;
 	const evidence = readGraphFlowEvidenceFn(operation, output, "owner", [], index.nodes);
 	expect(evidence.facts.join("\n")).not.toContain("permit");
-	expect(evidence.facts.join("\n")).toContain("Outcome plan available Condition: blocked");
 	expect(evidence.facts.join("\n")).not.toContain("weighted selection");
-	const rootGate = facts.edges.find(
-		({ kind, operationId }) => kind === "outcome-set-condition" && operationId === operation.id,
+	const setGate = facts.edges.find(
+		({ kind, operationId }) =>
+			kind === "outcome-set-condition" && operationId === weighted?.operationId,
 	);
-	expect(rootGate?.source).toEqual([
-		...operation.source,
+	expect(setGate?.source).toEqual([
+		"items",
+		"source",
+		"interval",
+		"lines",
+		1,
 		"outcome",
+		"sets",
+		0,
 		"available",
 	]);
-	expect(rootGate?.annotations.setIndex).toBeUndefined();
+	expect(setGate?.annotations.setIndex).toBe(0);
 	const sql = await Effect.runPromise(createProjectSqlFx());
 	try {
 		await Effect.runPromise(
@@ -189,7 +195,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 				requestId: 3,
 				format: "jsonl",
 				params: [],
-				query: "SELECT (SELECT count(*) FROM outcome_sets) AS sets,(SELECT count(*) FROM outcome_rolls) AS rolls,(SELECT count(*) FROM outcomes WHERE outcome_form='sequence' AND set_index IS NULL AND roll_index IS NULL) AS direct_leaves,(SELECT count(*) FROM outcomes WHERE outcome_form='roll-set' AND set_index=0 AND roll_index IS NULL) AS weighted_leaves,(SELECT outcome_available_condition_uid FROM lines WHERE outcome_form='sequence') AS direct_gate",
+				query: "SELECT (SELECT count(*) FROM outcome_sets) AS sets,(SELECT count(*) FROM outcome_rolls) AS rolls,(SELECT count(*) FROM outcomes WHERE outcome_form='sequence' AND set_index IS NULL AND roll_index IS NULL) AS direct_leaves,(SELECT count(*) FROM outcomes WHERE outcome_form='roll-set' AND set_index=0 AND roll_index IS NULL) AS weighted_leaves,(SELECT available_condition_uid FROM outcome_sets WHERE outcome_form='roll-set') AS set_gate",
 			}),
 		);
 		expect(JSON.parse(hierarchy)).toEqual({
@@ -197,7 +203,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			rolls: 0,
 			direct_leaves: 3,
 			weighted_leaves: 1,
-			direct_gate: "blocked",
+			set_gate: "blocked",
 		});
 		const conditions = await Effect.runPromise(
 			sql.handleFx({

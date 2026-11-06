@@ -285,9 +285,8 @@ export const useFormController = ({
 	const enableLifetimeFn = useCallback(() => {
 		if (form.state.values.lifetime !== undefined) return;
 		form.setFieldValue("lifetime", {
-			type: "sequence",
 			durationMs: 900_000,
-			outcome: [],
+			lines: [],
 		});
 	}, [
 		form,

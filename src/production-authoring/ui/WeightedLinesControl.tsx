@@ -15,7 +15,6 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 
@@ -25,12 +24,14 @@ import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 /** The owning draft authors the complete candidate and its selection metadata together. */
 export const WeightedLinesControl = ({
 	label = "Lines",
+	inline = false,
 	name,
 	value,
 	error,
 	onChangeFn,
 }: {
 	readonly label?: string;
+	readonly inline?: boolean;
 	readonly name?: string;
 	readonly value?: ProductionDraft.WeightedLine[];
 	readonly error?: string;
@@ -56,8 +57,14 @@ export const WeightedLinesControl = ({
 					? undefined
 					: {
 							title: label,
-							openLabel: `View ${label.toLowerCase()}`,
-							openAction: `open ${label.toLowerCase()}`,
+							...(inline
+								? {
+										inline: true as const,
+									}
+								: {
+										openLabel: `View ${label.toLowerCase()}`,
+										openAction: `open ${label.toLowerCase()}`,
+									}),
 							entryTitle: "Line",
 							createLabel: "Create Line",
 							icon: Workflow,
@@ -135,49 +142,53 @@ export const WeightedLinesControl = ({
 						value,
 					});
 				return (
-					<>
-						<StudioFormCard>
-							<ConditionControl
-								label="Available"
-								optional
-								value={candidate.available}
-								error={readStudioFormValidationErrorFn(issues, index, "available")}
-								description="Include this candidate when the selected Condition passes. Inputs must still be ready."
-								onChangeFn={(available) =>
-									replaceFn({
-										...candidate,
-										available,
-									})
-								}
-							/>
-							<StudioNumberControl
-								label="Weight"
-								clearLabel="Clear"
-								min={1}
-								max={999}
-								value={candidate.weight}
-								description="Relative chance among the ready Lines in this pool. A weight of 3 is three times as likely as 1."
-								error={readStudioFormValidationErrorFn(issues, index, "weight")}
-								onChangeFn={(weight) =>
-									replaceFn({
-										...candidate,
-										weight,
-									})
-								}
-							/>
-						</StudioFormCard>
-						<LineFields
-							label={null}
-							value={candidate}
-							name={name}
-							onChangeFn={(change) =>
-								replaceFn({
-									...candidate,
-									...change,
-								})
-							}
-						/>
-					</>
+					<LineFields
+						label={null}
+						value={candidate}
+						name={name}
+						selectionFields={
+							<>
+								<ConditionControl
+									label="Available"
+									optional
+									value={candidate.available}
+									error={readStudioFormValidationErrorFn(
+										issues,
+										index,
+										"available",
+									)}
+									description="Include this candidate when the selected Condition passes. Inputs must still be ready."
+									onChangeFn={(available) =>
+										replaceFn({
+											...candidate,
+											available,
+										})
+									}
+								/>
+								<StudioNumberControl
+									label="Weight"
+									clearLabel="Clear"
+									min={1}
+									max={999}
+									value={candidate.weight}
+									description="Relative chance among the ready Lines in this pool. A weight of 3 is three times as likely as 1."
+									error={readStudioFormValidationErrorFn(issues, index, "weight")}
+									onChangeFn={(weight) =>
+										replaceFn({
+											...candidate,
+											weight,
+										})
+									}
+								/>
+							</>
+						}
+						onChangeFn={(change) =>
+							replaceFn({
+								...candidate,
+								...change,
+							})
+						}
+					/>
 				);
 			}}
 		</StudioCollectionSelector>

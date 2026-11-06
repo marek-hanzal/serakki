@@ -12,7 +12,7 @@ A **Line** says what an action needs and what it does. Every Production, Reactio
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
 | **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
-On **Items** and **Spaces**, choose **On expiry → Outcomes** to run an ordered sequence when a Lifetime ends. Choose **Lines** for Inputs or weighted recipes. Interval also uses Lines. Timer Lines take ready Board materials and pay Counter costs atomically with their Outcomes.
+On **Items** and **Spaces**, open **On expiry** to choose **Lines** or **Outputs** for an empty Lifetime. **Lines** can require Inputs and are selected by weight. **Outputs** run in order when the Lifetime ends. The first entry sets the mode, and removing the last entry brings back the choice. Interval also uses Lines. Timer Lines take ready Board materials and pay Counter costs atomically with their Outcomes.
 
 ## Let the Space act
 
@@ -30,7 +30,7 @@ Space Lines can consume Board materials or pay Counters on selected Items. They 
 
 ## Configure a Line
 
-Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its Condition, then choose **View lines → Create Line**. To author a timer recipe, open **Interval** or **Lifetime**, set the duration, then choose **View lines → Create Line**. Set these fields in the Line editor.
+Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its Condition, then choose **View lines → Create Line**. For an Interval or Lifetime recipe, set the duration and open **View lines** for Interval or **On expiry** for Lifetime. Pick **Lines** if Lifetime asks for a mode, then choose **Create Line**. Set these fields in the Line editor.
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.

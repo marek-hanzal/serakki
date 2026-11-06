@@ -14,7 +14,16 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
-it("fires Lifetime once while its surviving owner keeps producing and pulsing through save/load", () => {
+it.each([
+	{
+		available: "condition:clock:self",
+		expectedExpiries: 1,
+	},
+	{
+		available: "condition:clock:not-self",
+		expectedExpiries: 0,
+	},
+])("settles direct Lifetime under $available", ({ available, expectedExpiries }) => {
 	const config = createClockConfig({
 		production: {
 			maxQueueSize: 1,
@@ -45,6 +54,7 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 		lifetime: {
 			type: "sequence",
 			durationMs: 100,
+			available,
 			outcome: [
 				{
 					type: "item",
@@ -124,7 +134,9 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			runtime.items.find((item) => item.id === "runtime:clock")?.schedule
 				?.remainingDurationMs,
 		).toBe(0);
-		expect(runtime.items.filter((item) => item.item.uid === "expired")).toHaveLength(1);
+		expect(runtime.items.filter((item) => item.item.uid === "expired")).toHaveLength(
+			expectedExpiries,
+		);
 		expect(runtime.jobQueue).toEqual([]);
 	}
 	expect(

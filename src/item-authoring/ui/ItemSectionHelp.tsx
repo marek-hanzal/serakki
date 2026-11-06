@@ -96,7 +96,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Lifetime gives each Item a countdown that continues in storage. Use **Outcomes** to apply a sequence once at expiry, such as dropping Ash and removing a Campfire. Use **Lines** to require inputs or choose among weighted recipes. A blocked attempt rolls back and consumes the expiry. The Item can remain at zero while its Interval and Production continue.\n\nDisabling Lifetime removes the timer and its action."
+					"Lifetime gives each Item a countdown that continues in storage. Open **On expiry** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order at expiry, such as dropping Ash and removing a Campfire. The first entry sets the mode. A blocked attempt rolls back and consumes the expiry. The Item can remain at zero while its Interval and Production continue.\n\nDisabling Lifetime removes the timer and its action."
 				}
 			</Markdown>
 		),

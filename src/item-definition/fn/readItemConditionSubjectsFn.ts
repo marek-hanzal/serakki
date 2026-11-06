@@ -6,7 +6,15 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
 const readOutcomeConditionUidsFn = (
-	outcome: ProductionDraft.OutcomeTable | undefined,
+	outcome:
+		| ProductionDraft.OutcomeTable
+		| Extract<
+				ProductionDraft.Lifetime,
+				{
+					type: "sequence";
+				}
+		  >
+		| undefined,
 ): readonly string[] =>
 	[
 		...readOutcomeSetsFn(outcome).flatMap((set) => [

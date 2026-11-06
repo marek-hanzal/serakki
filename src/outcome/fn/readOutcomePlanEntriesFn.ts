@@ -17,7 +17,7 @@ export const readOutcomePlanEntriesFn = (
 	},
 ) => {
 	const entries: {
-		outcome: OutcomePlanSchema.Type;
+		outcome: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type;
 		path: Path;
 		line?: Line;
 	}[] = [];

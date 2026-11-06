@@ -1,12 +1,10 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OutcomeRollSchema } from "./OutcomeRollSchema";
 
-/** One optionally conditional group of ordered rolls, without weighted alternatives. */
+/** Ordered rolls evaluated together. */
 export const OutcomeRollsSchema = z
 	.strictObject({
 		type: z.literal("roll"),
-		available: IdSchema.optional(),
 		roll: z
 			.tuple(
 				[

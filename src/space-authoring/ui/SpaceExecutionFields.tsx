@@ -70,9 +70,8 @@ export const SpaceExecutionFields = ({
 									...value,
 									[type]: isLifetime
 										? {
-												type: "sequence",
 												durationMs: 1000,
-												outcome: [],
+												lines: [],
 											}
 										: {
 												intervalMs: 1000,

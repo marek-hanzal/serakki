@@ -7,6 +7,7 @@ import { match, P } from "ts-pattern";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -281,7 +282,7 @@ const projectOutcomeFn = (
 
 /** Projects canonical authored table into the shared visible table structure. */
 export const projectAuthoredOutcomeFn = (
-	table: OutcomePlanSchema.Type | undefined,
+	table: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type | undefined,
 	items: ItemTitles,
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],

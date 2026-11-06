@@ -53,7 +53,16 @@ export namespace ProductionDraft {
 	};
 
 	export type Lifetime =
-		| (Pick<LifetimeSchema.Type, "durationMs"> & OutcomeSequence)
+		| (Pick<
+				Extract<
+					LifetimeSchema.Type,
+					{
+						type: "sequence";
+					}
+				>,
+				"durationMs" | "available"
+		  > &
+				OutcomeSequence)
 		| (Omit<
 				Exclude<
 					LifetimeSchema.Type,

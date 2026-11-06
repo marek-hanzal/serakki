@@ -267,11 +267,24 @@ export const readGraphFlowEvidenceFn = (
 		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
 	const set = table[setIndex ?? 0];
-	if (root?.type === "roll-set" && set?.available !== undefined)
+	const setConditionUid = match(operation)
+		.with(
+			{
+				kind: "lifetime",
+				data: {
+					type: "sequence",
+				},
+			},
+			({ data }) => data.available,
+		)
+		.otherwise(() =>
+			root?.type === "roll-set" ? root.sets[setIndex ?? 0]?.available : undefined,
+		);
+	if (root?.type === "roll-set" && setConditionUid !== undefined)
 		facts.push(
 			`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
 		);
-	if (set?.available !== undefined) {
+	if (setConditionUid !== undefined) {
 		const label =
 			root?.type === "roll-set" ? `Output set ${(setIndex ?? 0) + 1}` : "Outcome plan";
 		facts.push(
@@ -280,7 +293,7 @@ export const readGraphFlowEvidenceFn = (
 				readGraphLogicIdFn({
 					kind: "condition",
 					...logicOwner,
-					uid: set.available,
+					uid: setConditionUid,
 				}),
 			)}`,
 		);

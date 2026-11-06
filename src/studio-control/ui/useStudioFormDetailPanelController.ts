@@ -67,9 +67,11 @@ export const useStudioFormDetailPanelController = ({
 	const lastFocus = useRef<number | undefined>(undefined);
 	useLayoutEffect(() => {
 		if (focusAttempt === undefined || lastFocus.current === focusAttempt) return;
-		if (openFn()) lastFocus.current = focusAttempt;
+		// Nested collections may already have focused the invalid entry.
+		if (scope !== undefined || openFn()) lastFocus.current = focusAttempt;
 	}, [
 		focusAttempt,
+		scope,
 		openFn,
 	]);
 

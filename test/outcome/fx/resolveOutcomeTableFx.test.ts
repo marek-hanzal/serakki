@@ -376,8 +376,6 @@ describe("resolveOutcomeTableFx", () => {
 						}))
 						.with("roll", () => ({
 							type: "roll",
-							available: set.available,
-
 							roll: set.roll,
 						}))
 						.with("roll-set", () => ({
@@ -440,8 +438,8 @@ describe("resolveOutcomeTableFx", () => {
 			true,
 		],
 	])(
-		"gates outcomes before using randomness (blocked: %s, optimized sequence: %s)",
-		(allBlocked, direct) => {
+		"gates outcomes before using randomness (blocked: %s, optimized singleton: %s)",
+		(allBlocked, optimizedSingleton) => {
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const origin = yield* createOriginFx();
@@ -455,7 +453,7 @@ describe("resolveOutcomeTableFx", () => {
 							}),
 							position: origin.location.position,
 						},
-						outcome: direct
+						outcome: optimizedSingleton
 							? OutcomePlanSchema.parse(
 									optimizeOutcomeTableFn({
 										type: "roll-set",

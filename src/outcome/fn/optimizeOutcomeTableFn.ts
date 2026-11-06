@@ -10,11 +10,6 @@ const optimizeBlockFn = (block: Block): Block => {
 	const [first, ...rest] = block.roll;
 	return {
 		type: "sequence",
-		...(block.available === undefined
-			? {}
-			: {
-					available: block.available,
-				}),
 		outcome: [
 			...first.outcome,
 			...rest.flatMap(({ outcome }) => outcome),
@@ -27,9 +22,9 @@ export const optimizeOutcomeTableFn = (outcome: OutcomePlanSchema.Type): Outcome
 	if (outcome.type !== "roll-set") return optimizeBlockFn(outcome);
 
 	const [first, ...rest] = outcome.sets;
-	if (rest.length === 0) {
-		// A singleton weighted choice checks availability and never draws.
-		const { weight: _weight, ...block } = first;
+	if (rest.length === 0 && first.available === undefined) {
+		// A gated singleton still owns selection even when no draw is needed.
+		const { weight: _weight, available: _available, ...block } = first;
 		return optimizeBlockFn(block);
 	}
 
@@ -39,6 +34,11 @@ export const optimizeOutcomeTableFn = (outcome: OutcomePlanSchema.Type): Outcome
 			? entry
 			: {
 					...block,
+					...(entry.available === undefined
+						? {}
+						: {
+								available: entry.available,
+							}),
 					weight: entry.weight,
 				};
 	};

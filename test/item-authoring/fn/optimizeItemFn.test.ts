@@ -54,13 +54,15 @@ it("collapses a deterministic Lifetime while retaining meaningful Line selection
 		weight: 7,
 		outcome: {
 			type: "roll",
-			available: "night",
 			roll: [
 				{
 					chance: 1,
 					outcome: [
 						move,
-						drop,
+						{
+							...drop,
+							available: "night",
+						},
 					],
 				},
 			],
@@ -81,10 +83,12 @@ it("collapses a deterministic Lifetime while retaining meaningful Line selection
 	expect(optimized.lifetime).toEqual({
 		type: "sequence",
 		durationMs: 600,
-		available: "night",
 		outcome: [
 			move,
-			drop,
+			{
+				...drop,
+				available: "night",
+			},
 		],
 	});
 	expect(optimizeItemFn(optimized)).toBe(optimized);
@@ -361,8 +365,6 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 	const item = fixtureFn([
 		{
 			type: "roll",
-			available: "mixed",
-
 			roll: [
 				{
 					chance: 1,
@@ -379,14 +381,18 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			type: "roll-set",
 			sets: [
 				{
-					type: "sequence",
+					type: "roll",
 					weight: 1,
 					available: "mixed",
-
-					outcome: [
+					roll: [
 						{
-							...move,
-							available: "mixed",
+							chance: 1,
+							outcome: [
+								{
+									...move,
+									available: "mixed",
+								},
+							],
 						},
 					],
 				},
@@ -460,7 +466,6 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 	expect(optimized.reactions?.[0].lines.map((line) => line.outcome)).toEqual([
 		{
 			type: "sequence",
-			available: "mixed",
 			outcome: [
 				{
 					...move,
@@ -469,12 +474,18 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			],
 		},
 		{
-			type: "sequence",
-			available: "mixed",
-			outcome: [
+			type: "roll-set",
+			sets: [
 				{
-					...move,
+					type: "sequence",
+					weight: 1,
 					available: "mixed",
+					outcome: [
+						{
+							...move,
+							available: "mixed",
+						},
+					],
 				},
 			],
 		},

@@ -1,18 +1,14 @@
 import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
-import { useContext, useLayoutEffect, useRef } from "react";
-import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
-import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
+import { useContext } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Dice5, Layers, Sparkles } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { OutcomeSetsControl } from "~/production-authoring/ui/OutcomeSetsControl";
-import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioAddChoiceOptions } from "~/studio-control/ui/StudioAddChoiceOptions";
 import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
@@ -25,62 +21,14 @@ interface Props {
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 }
 
-/** The root chooser owns the same deliberate 1–9 shortcuts as nested Create menus. */
-const OutcomeTypeChoice = ({ options }: { readonly options: readonly ActionMenuOption[] }) => {
-	const ref = useRef<HTMLDivElement>(null);
-	useLayoutEffect(
-		() =>
-			ref.current?.focus({
-				preventScroll: true,
-			}),
-		[],
-	);
-	return (
-		<div
-			ref={ref}
-			tabIndex={-1}
-			data-ui="StudioOutcomeTypeChoice"
-			onKeyDown={(event) => {
-				if (event.defaultPrevented || hasModifierKeyFn(event) || !/^[1-9]$/.test(event.key))
-					return;
-				event.preventDefault();
-				event.stopPropagation();
-				if (event.repeat || event.nativeEvent.isComposing) return;
-				const option = options[Number(event.key) - 1];
-				if (option !== undefined && !option.disabled) option.onSelectFn();
-			}}
-		>
-			<StudioAddChoiceOptions
-				options={options}
-				onChooseFn={(option) => option.onSelectFn()}
-			/>
-		</div>
-	);
-};
-
 /** Root forms expose only their authored selection and probability layers. */
 const OutcomeFields = ({ value, onChangeFn }: Props) => {
 	const { selection } = useLineAuthoring();
-	const issues = useFormValidationIssues(value);
-	const availability =
-		value === undefined || value.type === "roll-set" ? null : (
-			<ConditionControl
-				label="Available"
-				optional
-				value={value.available}
-				error={readStudioFormValidationErrorFn(issues, "available")}
-				description="Run this group of outcomes when the selected Condition passes."
-				onChangeFn={(available) =>
-					onChangeFn({
-						...value,
-						available,
-					})
-				}
-			/>
-		);
 	return match(value)
 		.with(undefined, () => (
-			<OutcomeTypeChoice
+			<StudioAddChoiceOptions
+				focusShortcuts
+				onChooseFn={(option) => option.onSelectFn()}
 				options={[
 					{
 						id: "sequence",
@@ -123,20 +71,17 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 				type: "sequence",
 			},
 			(root) => (
-				<section className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-4">
-					{availability}
-					<OutcomeList
-						inline
-						value={root.outcome}
-						initialOutcomeIndex={selection.outcomeIndex}
-						onChangeFn={(outcome) =>
-							onChangeFn({
-								...root,
-								outcome,
-							})
-						}
-					/>
-				</section>
+				<OutcomeList
+					inline
+					value={root.outcome}
+					initialOutcomeIndex={selection.outcomeIndex}
+					onChangeFn={(outcome) =>
+						onChangeFn({
+							...root,
+							outcome,
+						})
+					}
+				/>
 			),
 		)
 		.with(
@@ -168,7 +113,6 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 					className="grid content-start gap-4"
 					data-ui="StudioOutcomeRollFields"
 				>
-					{availability}
 					<RollList
 						value={root.roll}
 						initialRollIndex={selection.outcomeRollIndex}

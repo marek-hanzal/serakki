@@ -106,9 +106,8 @@ it("pins initial capability edits before publication can replace their native Fo
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	expect(readFn().form.state.values.lifetime).toEqual({
-		type: "sequence",
 		durationMs: 900_000,
-		outcome: [],
+		lines: [],
 	});
 	const canonical = {
 		...fixture.item,
@@ -129,17 +128,9 @@ it("pins initial capability edits before publication can replace their native Fo
 	});
 	expect(readFn().form.state.values.title).toBe(fixture.item.title);
 	expect(readFn().form.state.values.lifetime).toEqual({
-		type: "sequence",
 		durationMs: 900_000,
-		outcome: [],
+		lines: [],
 	});
-	await act(async () =>
-		readFn().form.setFieldValue("lifetime.outcome", [
-			{
-				type: "remove",
-			},
-		]),
-	);
 	let saving!: Promise<boolean>;
 	await act(async () => {
 		saving = readFn().saveFn();

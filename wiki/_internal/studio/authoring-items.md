@@ -60,7 +60,7 @@ Every changed Item requires existing resources of the correct type: `artwork.mat
 
 Use `edit_item_sections` with the current token to create, replace, remove or reorder Production and timer Lines. Supply a fresh UID when creating a Line and preserve its existing UID when replacing it. Edit a Reaction by replacing its record. Use an Item patch to change the `interactions` array.
 
-Lines, root Rolls, weighted Outcome sets and individual Outcomes each support one optional `available` Condition UID. Production supports one optional `visible` Condition UID. Omission means true without evaluating a Condition. New drafts leave these optional references unset; assign real local Conditions where needed.
+Lines, direct Lifetimes, weighted Outcome sets and individual Outcomes each support one optional `available` Condition UID. Production supports one optional `visible` Condition UID. Omission means true without evaluating a Condition. New drafts leave these optional references unset; assign real local Conditions where needed.
 
 Item `ui` and `trigger` are required in canonical JSON. UI is `detail`, `reaction`, `simple-production` or `production`; trigger is `open` or `default-production`. The latter enqueues the effective Default through ordinary Production and falls back to the selected UI if missing or unavailable. Accepted queued work can wait for material/Autofill. Reference-open never runs Production. Creation can seed explicit `simple-production` + `open`; patches can omit unchanged fields. Missing authored Default warns for Simple Production UI and Default Production trigger, never blocks Save/Build. Full Production UI with Open needs no Default. UI and trigger do not gate timers, Reactions, Conditions, Apply/Receive or SFX.
 

@@ -9,7 +9,7 @@ import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
@@ -22,11 +22,13 @@ export const LineFields = ({
 	value,
 	label,
 	name = "line",
+	selectionFields,
 	onChangeFn,
 }: {
 	readonly value: ProductionDraft.Line;
 	readonly label?: string | null;
 	readonly name?: string;
+	readonly selectionFields?: ReactNode;
 	readonly onChangeFn: (change: LineFields.Change) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
@@ -66,19 +68,7 @@ export const LineFields = ({
 							})
 						}
 					/>
-					<StudioTextAreaControl
-						label="Description"
-						name={`${name}.description`}
-						value={value.description ?? ""}
-						required={false}
-						resizable={false}
-						rows={4}
-						onChangeFn={(description) =>
-							onChangeFn({
-								description,
-							})
-						}
-					/>
+					{selectionFields}
 				</div>
 			</StudioFormCard>
 			<LineAuthoringContext value={lineAuthoring}>
@@ -118,6 +108,21 @@ export const LineFields = ({
 					</section>
 				</StudioRootCard>
 			</LineAuthoringContext>
+			<StudioFormCard>
+				<StudioTextAreaControl
+					label="Description"
+					name={`${name}.description`}
+					value={value.description ?? ""}
+					required={false}
+					resizable={false}
+					rows={4}
+					onChangeFn={(description) =>
+						onChangeFn({
+							description,
+						})
+					}
+				/>
+			</StudioFormCard>
 		</div>
 	);
 };

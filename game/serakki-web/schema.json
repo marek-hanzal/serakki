@@ -2085,9 +2085,6 @@
 					"type": "string",
 					"const": "sequence"
 				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"outcome": {
 					"type": "array",
 					"prefixItems": [
@@ -2769,9 +2766,6 @@
 					"type": "string",
 					"const": "roll"
 				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"roll": {
 					"type": "array",
 					"prefixItems": [
@@ -2859,9 +2853,6 @@
 							"type": "string",
 							"const": "sequence"
 						},
-						"available": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"outcome": {
 							"type": "array",
 							"prefixItems": [
@@ -2874,6 +2865,10 @@
 							},
 							"minItems": 1,
 							"description": "One or more outcomes resolved together and applied in authored order."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"weight": {
 							"default": 1,
@@ -2894,9 +2889,6 @@
 							"type": "string",
 							"const": "roll"
 						},
-						"available": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"roll": {
 							"type": "array",
 							"prefixItems": [
@@ -2909,6 +2901,10 @@
 							},
 							"minItems": 1,
 							"description": "One or more ordered groups, each sharing one probability check."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"weight": {
 							"default": 1,
@@ -2968,9 +2964,6 @@
 							"type": "string",
 							"const": "sequence"
 						},
-						"available": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"outcome": {
 							"type": "array",
 							"prefixItems": [
@@ -2983,6 +2976,10 @@
 							},
 							"minItems": 1,
 							"description": "One or more outcomes resolved together and applied in authored order."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required to attempt the direct sequence.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"durationMs": {
 							"minimum": 100,

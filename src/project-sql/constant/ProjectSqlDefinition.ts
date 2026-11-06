@@ -30,7 +30,7 @@ CREATE TABLE behavior_owners AS SELECT 'item:'||i.uid AS owner_id, i.uid AS owne
  json_array('items',i.uid) AS source_json, i.json FROM items i
  UNION ALL SELECT 'space:'||s.uid, NULL, s.uid, json_array('spaces',s.space_index), s.json FROM spaces s;
 CREATE UNIQUE INDEX behavior_owners_id ON behavior_owners(owner_id);
-CREATE TABLE lines AS WITH line_bodies AS (SELECT i.owner_item_uid AS item_uid,i.owner_space_uid,i.owner_id,c.key AS line_index,
+CREATE TABLE lines AS SELECT i.owner_item_uid AS item_uid,i.owner_space_uid,i.owner_id,c.key AS line_index,
  NULL AS production_uid,json_insert(i.source_json,'$[#]','reactions','$[#]',r.key,'$[#]','lines','$[#]',c.key) AS source_json,
  json_extract(c.value,'$.uid') AS uid,json_extract(c.value,'$.title') AS title,
  json_extract(c.value,'$.outcome.type') AS outcome_form,c.value AS json
@@ -49,8 +49,7 @@ CREATE TABLE lines AS WITH line_bodies AS (SELECT i.owner_item_uid AS item_uid,i
  json_insert(i.source_json,'$[#]',t.value,'$[#]','lines','$[#]',c.key),
  json_extract(c.value,'$.uid'),json_extract(c.value,'$.title'),
  json_extract(c.value,'$.outcome.type'),c.value
- FROM behavior_owners i,json_each('["interval","lifetime"]') t,json_each(i.json,'$.'||t.value||'.lines') c)
- SELECT *,json_extract(json,'$.outcome.available') AS outcome_available_condition_uid FROM line_bodies;
+ FROM behavior_owners i,json_each('["interval","lifetime"]') t,json_each(i.json,'$.'||t.value||'.lines') c;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,
@@ -230,7 +229,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One authored Item-definition membership, keyed by (item_uid,group_name). group_name is a trimmed case-sensitive project-derived name, not a UID entity. membership_index/source_json retain the exact authored occurrence. Join group selectors to group_name to inspect concrete definition members; no runtime instances or availability are projected.",
 		behavior_owners:
 			"One authored Item or Space definition owning local behavior. owner_id is the exact namespaced graph node; owner_item_uid and owner_space_uid are mutually exclusive. source_json is the exact canonical owner path. Join shared local logic on owner_id plus local UID; no runtime owner or execution is projected.",
-		lines: "One atemporal Line definition, owned by a Production, Reaction, timer, or interaction branch. uid is project-unique; item_uid -> items.uid. production_uid is NULL outside Production, otherwise the exact embedding Production UID; source_json identifies the actual nested body. owner_id joins behavior_owners and qualifies local Condition references for both Item and Space; owner_space_uid is set only for Space Lines. outcome_available_condition_uid is the optional owner-local gate on a direct Sequence or Rolls root. Execution availability, duration and selection weight live in line_uses.",
+		lines: "One atemporal Line definition, owned by a Production, Reaction, timer, or interaction branch. uid is project-unique; item_uid -> items.uid. production_uid is NULL outside Production, otherwise the exact embedding Production UID; source_json identifies the actual nested body. owner_id joins behavior_owners and qualifies local Condition references for both Item and Space; owner_space_uid is set only for Space Lines. Execution availability, duration and selection weight live in line_uses.",
 		line_uses:
 			"owner_id qualifies the authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. Space uses have no Self Item, work duration, UI, Default or termination; Lifetime uses trigger=space-lifetime. One execution of an owned Line: production, interval, lifetime, reaction or interaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the Reaction/Interaction header UID for those uses, the Production UID for Production, or the embedded Line UID for Interval/Lifetime. owner_id qualifies optional available and Reaction references; Item-only owner_item_uid -> items.uid qualifies optional visible and Influence references; artwork_uid belongs only to Production. Interaction uses expose interaction_on, interaction_branch and candidate weight; Reaction uses expose reaction_title, reaction_condition_uid and candidate weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items or spaces according to owner_id. Selection weight belongs to each weighted candidate.",
 		reactions:
@@ -246,7 +245,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		interaction_lines:
 			"One weighted Line candidate per exact (owner_item_uid,interaction_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is interaction_uid. available_condition_uid is the candidate's optional author-local Condition, evaluated with its branch Self. No Job, timer or duration is implied.",
 		outcome_sets:
-			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One alternative set per graph operation, keyed by (operation_id,set_index). Sequence roots have no set row. Their optional gate is on lines.outcome_available_condition_uid for a Line or graph_operations.json data.available for a direct Lifetime. direct roll roots retain implicit set_index 0 with weight 1. json.type distinguishes sequence from roll payloads within a weighted set. operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_id qualifies their optional available reference into conditions.",
+			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One alternative set per graph operation, keyed by (operation_id,set_index). Sequence roots have no set row. A direct Lifetime can gate its sequence in graph_operations.json data.available. A direct Rolls plan uses implicit set_index 0 with weight 1. json.type distinguishes sequence from roll payloads within a weighted set. operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_id qualifies their optional available reference into conditions.",
 		outcome_rolls:
 			"outcome_form preserves the authored root (sequence, roll or roll-set); roll has no authored sets, represented here by implicit set_index 0 and weight 1. Direct sequence roots and weighted sequence sets have no roll row. One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is the shared probability from 0 to 1; 1 always passes without a random draw.",
 		outcomes:

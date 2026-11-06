@@ -28,6 +28,7 @@ import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
@@ -609,7 +610,7 @@ const validateOutcomeReferencesFn = ({
 }: {
 	config: GameConfig;
 	item: Pick<ItemSchema.Type, "conditions">;
-	outcome: OutcomePlanSchema.Type;
+	outcome: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
 	source?: string;

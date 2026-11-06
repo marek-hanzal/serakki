@@ -16,7 +16,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -78,38 +78,33 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 		});
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
-		const selected = yield* match(outcome)
-			.with(
-				{
-					type: "roll-set",
-				},
-				({ sets }) =>
-					selectOutcomeSetFx({
+		if (direct === true && outcome.available !== undefined) {
+			const { active } = yield* evaluateConditionGateFx({
+				explain: false,
+				definitions,
+				origin,
+				conditionUid: outcome.available,
+				runtime,
+				subjectItemId: ownerItemId,
+				contextRuntime,
+				subject,
+			});
+			if (!active)
+				return {
+					roll: [],
+				} satisfies resolveOutcomeTableFx.Result;
+		}
+		const selected =
+			outcome.type === "roll-set"
+				? yield* selectOutcomeSetFx({
 						definitions,
-						set: sets,
+						set: outcome.sets,
 						subjectItemId: ownerItemId,
 						origin,
 						contextRuntime,
 						subject,
-					}),
-			)
-			.with(
-				{
-					available: P.string,
-				},
-				(block) =>
-					evaluateConditionGateFx({
-						explain: false,
-						definitions,
-						origin,
-						conditionUid: block.available,
-						runtime,
-						subjectItemId: ownerItemId,
-						contextRuntime,
-						subject,
-					}).pipe(Effect.map(({ active }) => (active ? block : undefined))),
-			)
-			.otherwise((block) => Effect.succeed(block));
+					})
+				: outcome;
 		if (selected === undefined)
 			return {
 				roll: [],

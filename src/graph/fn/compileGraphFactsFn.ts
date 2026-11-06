@@ -24,6 +24,7 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import type { GraphLineUse } from "~/graph/type/GraphLineUse";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -1081,7 +1082,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
-		table: OutcomePlanSchema.Type | undefined,
+		table: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type | undefined,
 		path: Source,
 		itemKind: GraphEdge["kind"],
 		selfSubjects: readonly string[] = [
