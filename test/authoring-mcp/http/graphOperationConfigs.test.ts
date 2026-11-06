@@ -21,20 +21,80 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	const encoded = /^Read: graph_operations_json\((.+)\)$/m.exec(discovery.text)?.[1];
 	if (encoded === undefined) throw new Error("Missing graph operation detail call.");
 	const structured = discoveryResult.structuredContent;
-	if (
-		!isMatching(
-			{
-				read: {
-					name: "graph_operations_json",
-					arguments: P.record(P.string, P.unknown),
-				},
-			},
-			structured,
-		)
-	)
-		throw new Error("Missing structured graph operation detail call.");
-	const { read } = structured;
+	const operationCall = {
+		name: "graph_operations_json",
+		arguments: {
+			revision: discovery.revision,
+			snapshotId: discovery.snapshotId,
+			operationIds: P.array(P.string),
+		},
+	} as const;
+	const listing = {
+		read: operationCall,
+		reads: P.array(operationCall),
+		matches: P.array({
+			id: P.string,
+			title: P.string,
+			kind: P.string,
+			owner,
+			lineUid: P.optional(P.string),
+		}),
+	};
+	assert(isMatching(listing, structured));
+	const { read, reads, matches } = structured;
 	expect(JSON.parse(encoded)).toEqual(read.arguments);
+	expect(read).toEqual(reads[0]);
+	expect(matches.map(({ id }) => id)).toEqual(discovery.operationIds);
+	expect(reads.map(({ arguments: args }) => args.operationIds)).toEqual(
+		matches.map(({ id }) => [
+			id,
+		]),
+	);
+
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			revision: discovery.revision,
+			snapshotId: discovery.snapshotId,
+			queries: [
+				{
+					id: "puppy-operations",
+					query: {
+						kind: "operations",
+						owner,
+					},
+				},
+			],
+		},
+	});
+	const batchContent = batch.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: P.array(listing),
+			},
+			batchContent,
+		),
+	);
+	const batchedListing = batchContent.queries[0];
+	expect(batchedListing?.matches).toEqual(matches);
+	expect(batchedListing?.reads).toEqual(reads);
+
+	const second = matches[1];
+	assert.isDefined(second);
+	for (const followup of [
+		reads[1],
+		batchedListing?.reads[1],
+	]) {
+		assert.isDefined(followup);
+		const response = await client.callTool(followup);
+		expect(response.isError).not.toBe(true);
+		const result = toolJsonFn<GraphOperationReadResult>(response);
+		expect(result.operations.map(({ id }) => id)).toEqual([
+			second.id,
+		]);
+		expect(result.snapshotId).toBe(discovery.snapshotId);
+	}
 	const firstResponse = await client.callTool(read);
 	const first = toolJsonFn<GraphOperationReadResult>(firstResponse);
 	expect(firstResponse.structuredContent).toEqual({
@@ -76,12 +136,21 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		expect(result.operationIds).toEqual([]);
 		expect(result.text).not.toMatch(/^Read:/m);
 		expect(response.structuredContent ?? {}).not.toHaveProperty("read");
+		if ("aggregate" in args) {
+			expect(response.structuredContent).not.toHaveProperty("reads");
+			expect(response.structuredContent).not.toHaveProperty("matches");
+		} else {
+			expect(response.structuredContent).toMatchObject({
+				matches: [],
+				reads: [],
+			});
+		}
 	}
 
-	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
+	const interactionId = matches.find(({ kind }) => kind === "interaction")?.id;
+	assert.isDefined(interactionId);
 	const line = config.items.puppy!.interactions![0].dragged![0];
-	const lineRow = discovery.text.split("\n").find((row) => row.includes(`lineUid=${line.uid}`));
-	const lineId = /operationId=(\S+)/.exec(lineRow ?? "")?.[1];
+	const lineId = matches.find(({ lineUid }) => lineUid === line.uid)?.id;
 	expect(lineId).toBeDefined();
 	expect(discovery.lineUids).toContain(line.uid);
 	const pinned = {

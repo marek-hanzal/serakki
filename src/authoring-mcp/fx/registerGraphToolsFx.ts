@@ -21,6 +21,7 @@ import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJs
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import type { GraphBatchResult } from "~/graph/type/GraphBatchResult";
 import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryNode";
+import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
@@ -175,10 +176,23 @@ const readGraphConnectionsCallFn = (
 	},
 });
 
+const readGraphOperationCallFn = (
+	operationId: string,
+	pins: Pick<GraphPage, "revision" | "snapshotId">,
+) => ({
+	name: "graph_operations_json",
+	arguments: {
+		...pins,
+		operationIds: [
+			operationId,
+		],
+	} satisfies GraphOperationReadSchema.Type,
+});
+
 const readGraphCallsFn = (
 	query: GraphDiscoveryQuerySchema.Type,
 	{ revision, snapshotId, nextCursor }: GraphPage,
-	operationId: string | undefined,
+	operations: readonly GraphDiscoveryOperation[],
 	nodes: readonly GraphDiscoveryNode[],
 ) => {
 	const { kind, ...input } = query;
@@ -200,29 +214,51 @@ const readGraphCallsFn = (
 						cursor: nextCursor,
 					},
 				};
-	const matches =
-		kind === "search"
-			? nodes.map(({ id, title, kind, missing, intervalSeconds, lifetimeSeconds }) => ({
+	const matches = match(query)
+		.with(
+			{
+				kind: "search",
+			},
+			() =>
+				nodes.map(({ id, title, kind, missing, intervalSeconds, lifetimeSeconds }) => ({
 					id,
 					title,
 					kind,
 					missing: missing === true,
 					intervalSeconds,
 					lifetimeSeconds,
-				}))
-			: undefined;
-	const reads = matches?.map(({ id }) => readGraphConnectionsCallFn(id, pins));
-	const read = match(operationId)
-		.with(P.string, (operationId) => ({
-			name: "graph_operations_json",
-			arguments: {
-				...pins,
-				operationIds: [
-					operationId,
-				],
-			} satisfies GraphOperationReadSchema.Type,
-		}))
-		.otherwise(() => reads?.[0]);
+				})),
+		)
+		.with(
+			{
+				kind: "operations",
+				aggregate: P.optional(undefined),
+			},
+			() =>
+				operations.map((operation) => ({
+					id: operation.id,
+					title: operation.title,
+					kind: operation.kind,
+					owner: operation.owner,
+					...(operation.kind === "line"
+						? {
+								lineUid: operation.lineUid,
+							}
+						: {}),
+				})),
+		)
+		.otherwise(() => undefined);
+	const reads = matches?.map(({ id }) =>
+		kind === "search"
+			? readGraphConnectionsCallFn(id, pins)
+			: readGraphOperationCallFn(id, pins),
+	);
+	const firstOperation = operations[0];
+	const read =
+		reads?.[0] ??
+		(firstOperation === undefined
+			? undefined
+			: readGraphOperationCallFn(firstOperation.id, pins));
 	return {
 		...(read === undefined
 			? {}
@@ -306,7 +342,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 	const calls = readGraphCallsFn(
 		query,
 		result,
-		result.aggregation === undefined ? result.operations[0]?.id : undefined,
+		result.aggregation === undefined ? result.operations : [],
 		result.nodes,
 	);
 	return {
@@ -486,7 +522,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Aggregations expose structuredContent.count and complete. Grouped results also expose by and groups in display order. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
+				"List, count or group authored operations without a root node. Use structuredContent.matches and same-index structuredContent.reads to load any listed operation as JSON. Read and structuredContent.read select the first. Move output participation is not production; time filters use seconds. Aggregations expose structuredContent.count and complete. Grouped results also expose by and groups in display order. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -568,6 +604,12 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								node,
 							]),
 						);
+						const operationsById = new Map(
+							result.operations.map((operation) => [
+								operation.id,
+								operation,
+							]),
+						);
 						const queries = result.queries.map<GraphBatchEntry>((entry) => {
 							const { id, status, truncated, reasons, error } = entry;
 							const summary = {
@@ -630,8 +672,10 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 												nextCursor: entry.nextCursor,
 											},
 											entry.aggregation === undefined
-												? entry.operationIds[0]
-												: undefined,
+												? entry.operationIds.flatMap(
+														(id) => operationsById.get(id) ?? [],
+													)
+												: [],
 											parsed.data.kind === "search"
 												? entry.nodeIds.flatMap(
 														(id) => nodesById.get(id) ?? [],
