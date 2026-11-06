@@ -30,11 +30,21 @@ const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
 	description: "The exact project revision returned by the preceding read tool.",
 });
 
-const ProjectConfigInputSchema = z.object({}).strict().meta({
-	$id: "urn:serakki:schema:mcp:project-json-input",
-	title: "Project configuration tool input",
-	description: "The project configuration read tool accepts no arguments.",
-});
+const ProjectConfigInputSchema = z
+	.object({
+		section: EditProjectInputSchema.shape.patch
+			.keyof()
+			.optional()
+			.describe(
+				"Read one editable section. Omit to read the complete non-item configuration.",
+			),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:project-json-input",
+		title: "Project configuration tool input",
+		description: "Read all non-item configuration or one editable section.",
+	});
 
 const ValidateProjectInputSchema = z
 	.object({
@@ -186,6 +196,7 @@ const readProjectConfigTextFn = (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
+	section: z.output<typeof ProjectConfigInputSchema>["section"],
 ) => {
 	const {
 		itemById: _items,
@@ -197,7 +208,12 @@ const readProjectConfigTextFn = (
 		projectId: project.projectId,
 		token: project.token,
 		version: formatVersionFn(project.version),
-		config,
+		config:
+			section === undefined
+				? config
+				: {
+						[section]: config[section],
+					},
 	});
 };
 
@@ -287,16 +303,21 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-item project config and token as JSON, excluding translation dictionaries. Use export_translations for translated content, item_read (format json) or space_read (format json) for focused documents.",
+				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, item_read (format json) or space_read (format json) for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
-		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
+		async ({ section }) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.map((project) => readProjectConfigTextFn(project, section)),
+				),
+			),
 	);
 	server.registerTool(
 		"edit_project",
 		{
 			annotations: StudioToolAnnotations.replace,
-			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required token; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
+			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read the section with project_json and preserve unchanged values within it. Required token; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

@@ -44,7 +44,9 @@ describe("Studio MCP project configuration", () => {
 
 		const read = await client.callTool({
 			name: "project_json",
-			arguments: {},
+			arguments: {
+				section: "meta",
+			},
 		});
 		const content = read.content[0];
 		if (content?.type !== "text") throw new Error("Missing project_json text.");
@@ -63,6 +65,12 @@ describe("Studio MCP project configuration", () => {
 			})
 			.passthrough()
 			.parse(JSON.parse(content.text));
+		expect(config.config).toEqual({
+			meta: {
+				...studioTestPayload.config.meta,
+				id: "project-json",
+			},
+		});
 		const materials = studioTestPayload.config.materials.map((material) => ({
 			...material,
 			title: "Water surface",
