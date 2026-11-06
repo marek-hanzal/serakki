@@ -319,3 +319,100 @@ it("returns exact and interrupted counts for standalone graph queries and batch 
 		queries: expected,
 	});
 });
+
+it("returns grouped rows in display order and replays their focused and batch continuations", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const args = {
+		owner: "item:puppy",
+		aggregate: {
+			mode: "group",
+			by: "kind",
+		},
+		limit: 1,
+	};
+	const group = {
+		key: P.union(P.string, null),
+		label: P.string,
+		count: P.number,
+	};
+	const grouped = {
+		by: "kind",
+		groups: P.array(group),
+	} as const;
+	const continuation = {
+		name: "graph_operations",
+		arguments: P.record(P.string, P.unknown),
+	} as const;
+	const run = (arguments_: Record<string, unknown>) =>
+		client.callTool({
+			name: "graph_operations",
+			arguments: arguments_,
+		});
+	const full = await run({
+		...args,
+		limit: 200,
+	});
+	const fullContent = full.structuredContent;
+	assert(isMatching(grouped, fullContent));
+	expect(fullContent.groups).toHaveLength(2);
+	expect(
+		graphTextFn(full)
+			.text.split("\n")
+			.filter((line) => line.startsWith("- ")),
+	).toEqual(fullContent.groups.map(({ label, count }) => `- ${label}: ${count}`));
+
+	const focused = await run(args);
+	const first = focused.structuredContent;
+	assert(
+		isMatching(
+			{
+				...grouped,
+				continue: continuation,
+			},
+			first,
+		),
+	);
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: "groups",
+					query: {
+						kind: "operations",
+						...args,
+					},
+				},
+			],
+		},
+	});
+	const batchContent = batch.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: [
+					{
+						id: "groups",
+						...grouped,
+						continue: continuation,
+					},
+				],
+			},
+			batchContent,
+		),
+	);
+
+	for (const entry of [
+		first,
+		batchContent.queries[0],
+	]) {
+		expect(entry.groups).toEqual(fullContent.groups.slice(0, 1));
+		const next = await client.callTool(entry.continue);
+		expect(graphTextFn(next).snapshotId).toBe(graphTextFn(full).snapshotId);
+		expect(next.structuredContent).toMatchObject({
+			by: "kind",
+			groups: fullContent.groups.slice(1),
+		});
+		expect(next.structuredContent).not.toHaveProperty("continue");
+	}
+});

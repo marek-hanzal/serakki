@@ -243,7 +243,7 @@ const readGraphCallsFn = (
 	};
 };
 
-const readGraphCountFn = ({
+const readGraphSummaryFn = ({
 	aggregation,
 	audit,
 }: Pick<GraphDiscoveryResult, "aggregation" | "audit">) => {
@@ -253,6 +253,12 @@ const readGraphCountFn = ({
 		: {
 				count: total.count,
 				complete: total.complete,
+				...(aggregation?.mode === "group"
+					? {
+							by: aggregation.by,
+							groups: aggregation.groups,
+						}
+					: {}),
 			};
 };
 
@@ -260,7 +266,7 @@ type GraphBatchEntry = Pick<
 	GraphBatchResult["queries"][number],
 	"id" | "status" | "truncated" | "reasons" | "error"
 > &
-	ReturnType<typeof readGraphCountFn> &
+	ReturnType<typeof readGraphSummaryFn> &
 	Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
 		readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
 		readonly missingNodeIds?: readonly string[];
@@ -311,7 +317,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		],
 		structuredContent: {
 			...readGraphSnapshotIdentityFn(result),
-			...readGraphCountFn(result),
+			...readGraphSummaryFn(result),
 			...calls,
 		},
 	};
@@ -466,7 +472,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Aggregations expose structuredContent.count and complete. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
+				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Aggregations expose structuredContent.count and complete. Grouped results also expose by and groups in display order. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -555,7 +561,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								status,
 								truncated,
 								reasons,
-								...readGraphCountFn(entry),
+								...readGraphSummaryFn(entry),
 								...(error === undefined
 									? {}
 									: {
