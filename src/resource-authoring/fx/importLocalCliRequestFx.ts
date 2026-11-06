@@ -3,7 +3,7 @@ import { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImpo
 import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
 import { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 import { z } from "zod";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 const requestSchema = z.union([
 	StudioCliImportSchema,
@@ -46,7 +46,17 @@ export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(func
 	const decoded = yield* Effect.try(() =>
 		requestSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
 	).pipe(Effect.result);
-	if (decoded._tag === "Failure" || !decoded.success.success)
+	if (
+		!isMatching(
+			{
+				_tag: "Success",
+				success: {
+					success: true,
+				},
+			},
+			decoded,
+		)
+	)
 		return new Response("Invalid import request.", {
 			status: 400,
 		});
@@ -63,11 +73,25 @@ export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(func
 							status: 404,
 						});
 					const result = yield* Effect.tryPromise(() => replaceArtworkFn(input));
-					if (result._tag === "Failure")
-						return new Response(result.failure.message, {
-							status: result.failure.reason === "snapshot-conflict" ? 409 : 400,
-						});
-					return Response.json(result.success);
+					return match(result)
+						.with(
+							{
+								_tag: "Failure",
+								failure: P.select(),
+							},
+							(failure) =>
+								new Response(failure.message, {
+									status: failure.reason === "snapshot-conflict" ? 409 : 400,
+								}),
+						)
+						.with(
+							{
+								_tag: "Success",
+								success: P.select(),
+							},
+							(success) => Response.json(success),
+						)
+						.exhaustive();
 				}),
 		)
 		.otherwise((input) =>

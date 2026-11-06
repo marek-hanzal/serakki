@@ -1,11 +1,10 @@
 import { StudioRuntimeMetadataSchema } from "~/application-runtime/schema/StudioRuntimeMetadataSchema";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 import type { ZodType } from "zod";
 import { type StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
 import type { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkSchema";
-const isMissingFileFn = (cause: unknown) =>
-	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
 
 /** Falls back only before dispatch, when no live application owns the endpoint. */
 export const requestStudioCliResourceFx = Effect.fn("requestStudioCliResourceFx")(
@@ -24,7 +23,15 @@ export const requestStudioCliResourceFx = Effect.fn("requestStudioCliResourceFx"
 				try {
 					raw = await readFile(runtimeMetadataPath, "utf8");
 				} catch (cause) {
-					if (isMissingFileFn(cause)) return null;
+					if (
+						isMatching(
+							{
+								code: "ENOENT",
+							},
+							cause,
+						)
+					)
+						return null;
 					throw cause;
 				}
 				const endpoint = StudioRuntimeMetadataSchema.parse(JSON.parse(raw));
@@ -32,10 +39,12 @@ export const requestStudioCliResourceFx = Effect.fn("requestStudioCliResourceFx"
 					process.kill(endpoint.pid, 0);
 				} catch (cause) {
 					if (
-						typeof cause === "object" &&
-						cause !== null &&
-						"code" in cause &&
-						cause.code === "ESRCH"
+						isMatching(
+							{
+								code: "ESRCH",
+							},
+							cause,
+						)
 					)
 						return null;
 					throw cause;

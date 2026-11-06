@@ -10,7 +10,7 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStatusSchema";
 
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
@@ -380,17 +380,32 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					>(
 						Effect.gen(function* () {
 							yield* assertPinFx;
-							const rendered = yield* imageRequest.kind === "preview"
-								? readArtworkPreviewFx({
-										repository: studio.repository,
-										projectId,
-										artworkId: decodeURIComponent(imageRequest.encodedId),
-									})
-								: readArtworkAtlasFx({
-										repository: studio.repository,
-										projectId,
-										artworks: imageRequest.artworks,
-									});
+							const rendered = yield* match(imageRequest)
+								.with(
+									{
+										kind: "preview",
+										encodedId: P.select(),
+									},
+									(encodedId) =>
+										readArtworkPreviewFx({
+											repository: studio.repository,
+											projectId,
+											artworkId: decodeURIComponent(encodedId),
+										}),
+								)
+								.with(
+									{
+										kind: "atlas",
+										artworks: P.select(),
+									},
+									(artworks) =>
+										readArtworkAtlasFx({
+											repository: studio.repository,
+											projectId,
+											artworks,
+										}),
+								)
+								.exhaustive();
 							yield* assertPinFx;
 							return rendered;
 						}),
