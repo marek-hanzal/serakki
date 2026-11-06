@@ -262,15 +262,28 @@ const readGraphSummaryFn = ({
 			};
 };
 
+const readGraphAuditMatchesFn = (
+	query: GraphDiscoveryQuerySchema.Type,
+	{ audit }: Pick<GraphDiscoveryResult, "audit">,
+) =>
+	query.kind === "audit" && query.mode === "list" && audit !== undefined
+		? {
+				matches: audit.matches,
+			}
+		: {};
+
 type GraphBatchEntry = Pick<
 	GraphBatchResult["queries"][number],
 	"id" | "status" | "truncated" | "reasons" | "error"
 > &
 	ReturnType<typeof readGraphSummaryFn> &
-	Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
+	Omit<ReturnType<typeof readGraphCallsFn>, "reads" | "matches"> & {
 		readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
 		readonly missingNodeIds?: readonly string[];
 		readonly reads?: readonly GraphToolCall[];
+		readonly matches?:
+			| ReturnType<typeof readGraphCallsFn>["matches"]
+			| ReturnType<typeof readGraphAuditMatchesFn>["matches"];
 		readonly restart?: GraphToolCall;
 	};
 
@@ -318,6 +331,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		structuredContent: {
 			...readGraphSnapshotIdentityFn(result),
 			...readGraphSummaryFn(result),
+			...readGraphAuditMatchesFn(query, result),
 			...calls,
 		},
 	};
@@ -430,7 +444,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_audit",
 		{
 			description:
-				"Audit authored Item facts, not gameplay or design correctness. Returns structuredContent.count and complete with exact evidence references. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED. Definitions: graph_schema_json pointer /semantics/audit.",
+				"Audit authored Item facts, not gameplay or design correctness. Returns count and complete in structuredContent. List results include matches with exact evidence references. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -607,6 +621,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 									},
 									() => ({
 										...summary,
+										...readGraphAuditMatchesFn(parsed.data, entry),
 										...readGraphCallsFn(
 											parsed.data,
 											{

@@ -416,3 +416,140 @@ it("returns grouped rows in display order and replays their focused and batch co
 		expect(next.structuredContent).not.toHaveProperty("continue");
 	}
 });
+
+it("hydrates sampled evidence from structured audit lists and preserves batch pagination", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const args = {
+		audit: "no-producer",
+		itemUids: [
+			"puppy",
+			"fawn",
+		],
+		mode: "list",
+		limit: 1,
+	};
+	const focused = await client.callTool({
+		name: "graph_audit",
+		arguments: args,
+	});
+	const call = {
+		name: "graph_audit",
+		arguments: P.record(P.string, P.unknown),
+	};
+	const matchRow = {
+		nodeId: P.string,
+		reason: P.string,
+		facts: P.array({
+			kind: P.string,
+			count: P.number,
+		}),
+	};
+	const page = focused.structuredContent;
+	assert(
+		isMatching(
+			{
+				revision: P.number,
+				snapshotId: P.string,
+				matches: [
+					matchRow,
+				],
+				continue: call,
+			},
+			page,
+		),
+	);
+	expect(graphTextFn(focused).text).toContain(`[${page.matches[0].nodeId}]`);
+
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries: [
+				{
+					id: "audit",
+					query: {
+						kind: "audit",
+						...args,
+					},
+				},
+			],
+		},
+	});
+	const batched = batch.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: [
+					{
+						id: "audit",
+						matches: [
+							matchRow,
+						],
+						continue: call,
+					},
+				],
+			},
+			batched,
+		),
+	);
+	expect(batched.queries[0].matches).toEqual(page.matches);
+	const next = await client.callTool(batched.queries[0].continue);
+	const nextPage = next.structuredContent;
+	assert(
+		isMatching(
+			{
+				matches: [
+					matchRow,
+				],
+			},
+			nextPage,
+		),
+	);
+	expect(nextPage.matches[0].nodeId).not.toBe(page.matches[0].nodeId);
+	const puppy = [
+		...page.matches,
+		...nextPage.matches,
+	].find(({ nodeId }) => nodeId === "item:puppy");
+	const behavior = puppy?.facts.find(({ kind }) => kind === "behavior");
+	assert(
+		isMatching(
+			{
+				operationIds: [
+					P.string,
+					...P.array(P.string),
+				],
+			},
+			behavior,
+		),
+	);
+	const [operationId] = behavior.operationIds;
+	const hydrated = toolJsonFn<GraphOperationReadResult>(
+		await client.callTool({
+			name: "graph_operations_json",
+			arguments: {
+				revision: page.revision,
+				snapshotId: page.snapshotId,
+				operationIds: [
+					operationId,
+				],
+			},
+		}),
+	);
+	expect(hydrated.operations).toMatchObject([
+		{
+			id: operationId,
+		},
+	]);
+
+	const count = await client.callTool({
+		name: "graph_audit",
+		arguments: {
+			...args,
+			mode: "count",
+		},
+	});
+	expect(count.structuredContent).toMatchObject({
+		count: 2,
+		complete: true,
+	});
+	expect(count.structuredContent).not.toHaveProperty("matches");
+});
