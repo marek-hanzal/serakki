@@ -245,11 +245,17 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 	];
 	if (blockers.length > 0) {
 		lines.push("Reference paths:");
-		for (const blocker of blockers)
-			lines.push(`- ${blocker.path.join(".")}: ${blocker.message}`);
+		for (const blocker of blockers) {
+			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
+			lines.push(`- [${label}] ${blocker.path.join(".")}: ${blocker.message}`);
+		}
 	}
 	if (impact === null) {
-		lines.push("Force delete unavailable: remove the Condition references to this Item first.");
+		const protectedCount = blockers.filter(({ forceDeletable }) => !forceDeletable).length;
+		const references = protectedCount === 1 ? "reference" : "references";
+		lines.push(
+			`Force delete unavailable. Resolve the ${protectedCount} ${references} marked [blocks force delete], then preview again.`,
+		);
 		return lines.join("\n");
 	}
 	lines.push(
@@ -452,7 +458,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Preview safe-deletion blockers and force cleanup. Read immediately before delete_item and copy its token.",
+				"Preview safe-deletion blockers and force cleanup. Each reference shows whether force can clean it up or it blocks force delete. Read immediately before delete_item and copy its token.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>
