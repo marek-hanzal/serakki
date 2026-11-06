@@ -1425,7 +1425,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Item identities/titles/descriptions with the Studio's fuzzy search.",
+										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Studio fuzzy search uses complete descriptions.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											ItemCollectionInputSchema,
@@ -1434,9 +1434,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.map(
-												(project) =>
-													`${readItemCollectionTextFn(project, input)}\nToken: ${project.token}`,
+											Effect.map((project) =>
+												readItemCollectionTextFn(project, input),
 											),
 										),
 									),

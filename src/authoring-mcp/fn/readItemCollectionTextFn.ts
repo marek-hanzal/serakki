@@ -4,15 +4,25 @@ import { Order } from "effect";
 import { searchFn } from "~/item-authoring/fn/searchFn";
 import type { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 
-const indentTextFn = (value: string) =>
-	value
-		.split("\n")
-		.map((line) => `    ${line}`)
-		.join("\n");
+const descriptionPreviewLength = 240;
+
+const readDescriptionPreviewFn = (description: string) => {
+	let end = 0;
+	let length = 0;
+	for (const character of description) {
+		if (length === descriptionPreviewLength) break;
+		end += character.length;
+		length++;
+	}
+	const preview = description.slice(0, end).replaceAll(/\s+/gu, " ").trimEnd();
+	return end < description.length ? `${preview}… (truncated)` : preview;
+};
 
 /** Filters, pages, and formats one item_collection response. */
 export const readItemCollectionTextFn = (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	input: ItemCollectionInputSchema.Type,
 ) => {
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
@@ -43,14 +53,18 @@ export const readItemCollectionTextFn = (
 				...(item.description === undefined
 					? []
 					: [
-							"  Description:",
-							indentTextFn(item.description),
+							`  Description preview: ${readDescriptionPreviewFn(item.description)}`,
 						]),
+				`  Read: item_read(${JSON.stringify({
+					itemUid: item.uid,
+					format: "json",
+				})})`,
 			].join("\n"),
 		)
 		.join("\n\n");
 	return [
 		"Item collection",
+		`Token: ${project.token}`,
 		`Project ID: ${project.projectId}`,
 		`Project items: ${items.length}`,
 		`Matched items: ${matches.length}`,
