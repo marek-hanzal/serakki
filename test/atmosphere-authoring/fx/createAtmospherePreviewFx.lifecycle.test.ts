@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber, Scheduler, Scope } from "effect";
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type { Group, Texture } from "three/webgpu";
+import type { Group, RenderTarget, Scene, Texture } from "three/webgpu";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
 const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
 const state = vi.hoisted<{
@@ -20,6 +21,13 @@ const state = vi.hoisted<{
 	released: number;
 	frame: number;
 	stage: Group | undefined;
+	background:
+		| {
+				readonly scene: Scene;
+				readonly targets: Set<RenderTarget>;
+				readonly paintFn: () => number;
+		  }
+		| undefined;
 	layout: SurfaceLayout | undefined;
 	store: MainActorStore | undefined;
 	onReleaseFn: (() => void) | undefined;
@@ -33,6 +41,7 @@ const state = vi.hoisted<{
 	released: 0,
 	frame: 0,
 	stage: undefined,
+	background: undefined,
 	layout: undefined,
 	store: undefined,
 	onReleaseFn: undefined,
@@ -59,26 +68,42 @@ vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
 			closeFx: Effect.void,
 		}),
 }));
-vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
-	createAtmosphereBackgroundFx: () =>
-		Effect.succeed({
-			prepareFx: () => Effect.void,
-			closeFx: Effect.void,
-		}),
-}));
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 	const { Effect } = await import("effect");
-	const { Group, Quaternion } = await import("three/webgpu");
+	const { Group, Quaternion, Scene } = await import("three/webgpu");
 	return {
 		createApplicationOwnerFx: () =>
 			Effect.sync(() => {
 				const stage = new Group();
 				state.stage = stage;
+				const backgroundScene = new Scene();
+				const targets = new Set<RenderTarget>();
+				const beforeRender = new Set<() => void>();
+				let target: RenderTarget | null = null;
+				state.background = {
+					scene: backgroundScene,
+					targets,
+					paintFn: () => {
+						for (const listenerFn of beforeRender) listenerFn();
+						return backgroundScene.children.filter(({ visible }) => visible).length;
+					},
+				};
 				const canvas = document.createElement("canvas");
 				canvas.width = 1200;
 				canvas.height = 800;
 				return {
 					stage,
+					backgroundScene,
+					renderer: {
+						autoClear: true,
+						getPixelRatio: () => 1,
+						getRenderTarget: () => target,
+						setRenderTarget: (next: RenderTarget | null) => {
+							target = next;
+							if (next !== null) targets.add(next);
+						},
+						render: () => {},
+					},
 					canvas,
 					screen: {
 						width: 600,
@@ -104,7 +129,13 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 					},
 					frames: {
 						reportCriticalFailureFn: () => {},
-						addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
+						addBeforeRenderListenerFx: (listenerFn: () => void) =>
+							Effect.sync(() => {
+								beforeRender.add(listenerFn);
+								return () => {
+									beforeRender.delete(listenerFn);
+								};
+							}),
 						invalidateFx: Effect.sync(() => {
 							state.events.push("invalidate");
 						}),
@@ -382,7 +413,7 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 	expect(state.released).toBe(state.acquired);
 });
 
-it("publishes only the newest authored Space after overlapping material loads and restores the sample on omission", async () => {
+it("retains the cursor's accepted Background until the newest authored Space is ready", async () => {
 	state.events = [];
 	state.acquired = 0;
 	state.released = 0;
@@ -403,9 +434,49 @@ it("publishes only the newest authored Space after overlapping material loads an
 			reportFailureFn: () => {},
 		}),
 	);
+	const lightingFn = (midnight: string, noon: string): AtmosphereLightingSchema.Type => ({
+		shadowCapacity: 1,
+		frames: DefaultAtmosphereLighting.frames
+			.filter(({ uid }) => uid === "midnight" || uid === "noon")
+			.map((point) => ({
+				...point,
+				blend: {
+					duration: 0,
+					angle: null,
+					irregularity: 0,
+				},
+				frame: {
+					...point.frame,
+					background: {
+						visible: true,
+						color: point.uid === "midnight" ? midnight : noon,
+						scale: 2,
+						bloom: 0,
+						illumination: point.frame.board,
+						maxBrightness: 1,
+						saturation: 1,
+					},
+				},
+			})),
+	});
+	const background = state.background;
+	if (background === undefined) throw new Error("Missing Background render fixture.");
+	await Effect.runPromise(
+		preview.updateFx({
+			lighting: lightingFn("#FF0000", "#00FF00"),
+			time: "cursor",
+			items: [],
+		}),
+	);
+	const acceptedNoon = [
+		...background.targets,
+	].at(1);
+	if (acceptedNoon === undefined) throw new Error("Missing accepted Noon target.");
+	const disposeAcceptedNoon = vi.fn();
+	acceptedNoon.addEventListener("dispose", disposeAcceptedNoon);
 	const stale = Effect.runFork(
 		preview.updateFx({
-			lighting: DefaultAtmosphereLighting,
+			lighting: lightingFn("#660000", "#006600"),
 			time: 720,
 			space: {
 				width: 11,
@@ -427,6 +498,16 @@ it("publishes only the newest authored Space after overlapping material loads an
 	);
 	try {
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
+		const staleNoon = [
+			...background.targets,
+		].at(3);
+		if (staleNoon === undefined) throw new Error("Missing staged Noon target.");
+		const disposeStaleNoon = vi.fn();
+		staleNoon.addEventListener("dispose", disposeStaleNoon);
+		expect(background.paintFn()).toBe(1);
+		await Effect.runPromise(preview.setCursorTimeFx(720));
+		expect(background.paintFn()).toBe(1);
+		expect(disposeAcceptedNoon).toHaveBeenCalledTimes(0);
 		expect(state.layout).toMatchObject({
 			columns: 6,
 			rows: 4,
@@ -435,7 +516,7 @@ it("publishes only the newest authored Space after overlapping material loads an
 		state.load = ready;
 		const current = Effect.runFork(
 			preview.updateFx({
-				lighting: DefaultAtmosphereLighting,
+				lighting: lightingFn("#000066", "#0000FF"),
 				time: "cursor",
 				space: {
 					width: 3,
@@ -479,11 +560,16 @@ it("publishes only the newest authored Space after overlapping material loads an
 		const face = artwork?.children[0];
 		await Effect.runPromise(preview.setCursorTimeFx(720));
 		expect(state.frame).toBe(720);
+		expect(background.paintFn()).toBe(1);
+		expect(background.scene.children).toHaveLength(4);
+		expect(disposeAcceptedNoon).toHaveBeenCalledTimes(1);
 		expect(state.acquired).toBe(2);
 		expect(artwork?.children[0]).toBe(face);
 		expect(state.events).not.toContain("live-tween");
 		await Effect.runPromise(Deferred.succeed(staleLoad, whiteTexture));
 		await Effect.runPromise(Fiber.join(stale));
+		expect(background.paintFn()).toBe(1);
+		expect(disposeStaleNoon).toHaveBeenCalledTimes(1);
 		expect(state.layout).toMatchObject({
 			columns: 3,
 			rows: 2,

@@ -163,14 +163,36 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		...material,
 		surface: "background-v2",
 	};
-	await Effect.runPromise(
+	const staged = Effect.runSync(Deferred.make<void>());
+	const accept = Effect.runSync(Deferred.make<void>());
+	const changed = Effect.runFork(
 		owner.prepareFx(
 			[
 				lightingFn(background),
 			],
 			resolveMaterialFx,
+			(publishPaletteFx) =>
+				Effect.gen(function* () {
+					yield* Deferred.succeed(staged, undefined);
+					yield* Deferred.await(accept);
+					yield* publishPaletteFx;
+				}),
 		),
 	);
+	try {
+		await Effect.runPromise(Deferred.await(staged));
+		beforeRenderFn();
+		expect(firstSprite.parent).toBe(root);
+		expect(
+			[
+				...captures,
+			].every((target) => !disposed.has(target)),
+		).toBe(true);
+		await Effect.runPromise(Deferred.succeed(accept, undefined));
+		await Effect.runPromise(Fiber.join(changed));
+	} finally {
+		await Effect.runPromise(Fiber.interrupt(changed));
+	}
 	expect(renderFn.mock.calls.length).toBeGreaterThan(firstRenderCount);
 	expect(firstSprite.parent).toBeNull();
 	expect(

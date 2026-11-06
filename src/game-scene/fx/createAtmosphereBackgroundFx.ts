@@ -33,6 +33,8 @@ export namespace createAtmosphereBackgroundFx {
 		readonly prepareFx: (
 			definitions: readonly AtmosphereLightingSchema.Type[],
 			resolveMaterialFx: (uid: string) => Effect.Effect<ArtworkMaterial, unknown>,
+			/** A preview keeps the staged palette here until its whole frame is ready to publish. */
+			publishFx?: (publishPaletteFx: Effect.Effect<void>) => Effect.Effect<void, unknown>,
 		) => Effect.Effect<void, unknown>;
 		readonly captureFx: (
 			samples: readonly AtmosphereBackgroundSample[],
@@ -440,10 +442,15 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 		return {
 			captureFx,
 			closeFx,
-			prepareFx: (definitions, resolveMaterialFx) =>
+			prepareFx: (definitions, resolveMaterialFx, publishFx = undefined) =>
 				Effect.gen(function* () {
-					if (closed || !enabled) return;
-					const ownGeneration = ++generation;
+					if (closed) return;
+					if (!enabled) {
+						yield* publishFx?.(Effect.void) ?? Effect.void;
+						return;
+					}
+					// A preview admits its own frame. Standalone preparations take only the latest request.
+					const ownGeneration = publishFx === undefined ? ++generation : undefined;
 					const appearances = new Set(
 						definitions.flatMap((definition) =>
 							readAtmosphereBackgroundsFn(definition).flatMap(({ background }) =>
@@ -548,8 +555,9 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 							}).pipe(Scope.provide(appearanceScope));
 							incoming.set(background, entry);
 						}
-						if (closed || generation !== ownGeneration) return;
-						yield* Effect.sync(() => {
+						const publishPaletteFx = Effect.sync(() => {
+							if (closed || adopted) return;
+							if (ownGeneration !== undefined && generation !== ownGeneration) return;
 							latest = appearances;
 							for (const [background, entry] of incoming) {
 								const previous = palette.get(background);
@@ -560,10 +568,13 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 									application.backgroundScene.add(pose.mesh);
 							}
 							adopted = true;
-						}).pipe(
-							Effect.andThen(application.frames.invalidateFx),
-							Effect.uninterruptible,
-						);
+						});
+						yield* publishFx === undefined
+							? publishPaletteFx.pipe(
+									Effect.andThen(application.frames.invalidateFx),
+									Effect.uninterruptible,
+								)
+							: publishFx(publishPaletteFx);
 					}).pipe(
 						Effect.ensuring(
 							Effect.suspend(() =>

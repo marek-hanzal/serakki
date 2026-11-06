@@ -400,8 +400,68 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							});
 				const incoming = yield* Scope.make();
 				let adopted = false;
-				yield* Effect.gen(function* () {
-					yield* background.prepareFx(
+				const prepareFrameFx = (publishPaletteFx: Effect.Effect<void>) =>
+					Effect.gen(function* () {
+						if (closed || ownGeneration !== generation) return;
+						const actors = yield* Effect.forEach(frame.items, (item, index) =>
+							item === undefined
+								? Effect.succeed(undefined)
+								: createFaceFx(item, index, ownGeneration, nextLayout),
+						).pipe(Scope.provide(incoming));
+						// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One accepted frame owns geometry, actors, lighting and palette; each guard protects a distinct part of the publication.
+						const publishFrameFx = Effect.gen(function* () {
+							if (closed || ownGeneration !== generation) return;
+							facesScope = incoming;
+							adopted = true;
+							if (
+								geometry.width !== nextGeometry.width ||
+								geometry.height !== nextGeometry.height ||
+								geometry.mask !== nextGeometry.mask
+							) {
+								layout = nextLayout;
+								geometry = nextGeometry;
+								yield* drawMaskFx({
+									mesh: ground,
+									surface: layout,
+									geometry,
+								});
+							}
+							for (const actor of actors) {
+								if (actor === undefined) continue;
+								artwork.add(actor.container);
+								yield* store.setActorFx(actor);
+							}
+							const changedLighting = environment.lighting !== frame.lighting;
+							environment = {
+								lighting: frame.lighting,
+							};
+							lights = frame.lights ?? [];
+							yield* fitFx;
+							yield* publishPaletteFx;
+							const time = frame.time === "cursor" ? cursorTime : frame.time;
+							yield* settled ||
+							changedLighting ||
+							frame.space !== undefined ||
+							frame.time === "cursor"
+								? lighting.setStaticTimeFx(time)
+								: lighting.setTimeFx(time);
+							yield* application.frames.invalidateFx;
+						});
+						yield* Effect.gen(function* () {
+							if (closed || ownGeneration !== generation) return;
+							const previous = facesScope;
+							if (previous !== undefined) yield* Scope.close(previous, Exit.void);
+							facesScope = undefined;
+							// Retirement may yield. A renderer frame must see the new lighting and palette together.
+							runSyncFn(publishFrameFx);
+						}).pipe(
+							// Masked cleanup still yields cooperatively; retire and publish under one permit.
+							Effect.uninterruptible,
+							publications.withPermits(1),
+						);
+					});
+				yield* background
+					.prepareFx(
 						[
 							frame.lighting,
 						],
@@ -415,65 +475,15 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 									)
 								: Effect.succeed(material);
 						},
-					);
-					const actors = yield* Effect.forEach(frame.items, (item, index) =>
-						item === undefined
-							? Effect.succeed(undefined)
-							: createFaceFx(item, index, ownGeneration, nextLayout),
-					).pipe(Scope.provide(incoming));
-					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Recheck the generation after scope retirement, then publish geometry, actors and lighting together under the same permit.
-					yield* Effect.gen(function* () {
-						if (closed || ownGeneration !== generation) return;
-						const previous = facesScope;
-						if (previous !== undefined) yield* Scope.close(previous, Exit.void);
-						facesScope = undefined;
-						if (closed || ownGeneration !== generation) return;
-						facesScope = incoming;
-						adopted = true;
-						if (
-							geometry.width !== nextGeometry.width ||
-							geometry.height !== nextGeometry.height ||
-							geometry.mask !== nextGeometry.mask
-						) {
-							layout = nextLayout;
-							geometry = nextGeometry;
-							yield* drawMaskFx({
-								mesh: ground,
-								surface: layout,
-								geometry,
-							});
-						}
-						for (const actor of actors) {
-							if (actor === undefined) continue;
-							artwork.add(actor.container);
-							yield* store.setActorFx(actor);
-						}
-						const changedLighting = environment.lighting !== frame.lighting;
-						environment = {
-							lighting: frame.lighting,
-						};
-						lights = frame.lights ?? [];
-						yield* fitFx;
-						const time = frame.time === "cursor" ? cursorTime : frame.time;
-						yield* settled ||
-						changedLighting ||
-						frame.space !== undefined ||
-						frame.time === "cursor"
-							? lighting.setStaticTimeFx(time)
-							: lighting.setTimeFx(time);
-						yield* application.frames.invalidateFx;
-					}).pipe(
-						// Masked cleanup still yields cooperatively; retire and publish under one permit.
-						Effect.uninterruptible,
-						publications.withPermits(1),
-					);
-				}).pipe(
-					Effect.ensuring(
-						Effect.suspend(() =>
-							adopted ? Effect.void : Scope.close(incoming, Exit.void),
+						prepareFrameFx,
+					)
+					.pipe(
+						Effect.ensuring(
+							Effect.suspend(() =>
+								adopted ? Effect.void : Scope.close(incoming, Exit.void),
+							),
 						),
-					),
-				);
+					);
 			});
 		const runScopedFx = (operation: Effect.Effect<void, unknown>) =>
 			Effect.gen(function* () {
