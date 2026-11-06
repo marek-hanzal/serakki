@@ -4,6 +4,7 @@ import { Order } from "effect";
 
 import { searchFn } from "~/item-authoring/fn/searchFn";
 import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import type { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 
@@ -37,8 +38,8 @@ export const readItemCollectionResultFn = (
 	const matches = input.query === undefined ? items : searchFn(items, input.query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageItems = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const hasPreviousPage = input.page > 1;
-	const hasNextPage = input.page * input.limit < matches.length;
+	const navigation = readCollectionPageCallsFn("item_collection", input, totalPages);
+	const { previous, continue: next } = navigation;
 	const entries = pageItems.map((item) => ({
 		item,
 		read: {
@@ -88,16 +89,16 @@ export const readItemCollectionResultFn = (
 		`Total pages: ${totalPages}`,
 		`Limit: ${input.limit}`,
 		`Returned items: ${pageItems.length}`,
-		`Has previous page: ${hasPreviousPage}`,
-		`Has next page: ${hasNextPage}`,
-		...(hasPreviousPage
+		`Has previous page: ${previous !== undefined}`,
+		`Has next page: ${next !== undefined}`,
+		...(previous !== undefined
 			? [
-					`Previous page: ${input.page - 1}`,
+					`Previous page: ${previous.arguments.page}`,
 				]
 			: []),
-		...(hasNextPage
+		...(next !== undefined
 			? [
-					`Next page: ${input.page + 1}`,
+					`Next page: ${next.arguments.page}`,
 				]
 			: []),
 		"",
@@ -113,6 +114,7 @@ export const readItemCollectionResultFn = (
 		],
 		structuredContent: {
 			reads: entries.map(({ read }) => read),
+			...navigation,
 		},
 	};
 };

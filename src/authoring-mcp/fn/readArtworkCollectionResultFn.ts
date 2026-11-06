@@ -4,6 +4,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
 import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import type { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import type { ArtworkCollectionInputSchema } from "~/authoring-mcp/schema/ArtworkCollectionInputSchema";
@@ -23,8 +24,8 @@ export const readArtworkCollectionResultFn = (
 	})(input.query ?? "");
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageArtwork = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const hasPreviousPage = input.page > 1;
-	const hasNextPage = input.page * input.limit < matches.length;
+	const navigation = readCollectionPageCallsFn("artwork_collection", input, totalPages);
+	const { previous, continue: next } = navigation;
 	const renderedArtwork = pageArtwork
 		.map(
 			({ uid, title }) =>
@@ -51,16 +52,16 @@ export const readArtworkCollectionResultFn = (
 		`Total pages: ${totalPages}`,
 		`Limit: ${input.limit}`,
 		`Returned artwork: ${pageArtwork.length}`,
-		`Has previous page: ${hasPreviousPage}`,
-		`Has next page: ${hasNextPage}`,
-		...(hasPreviousPage
+		`Has previous page: ${previous !== undefined}`,
+		`Has next page: ${next !== undefined}`,
+		...(previous !== undefined
 			? [
-					`Previous page: ${input.page - 1}`,
+					`Previous page: ${previous.arguments.page}`,
 				]
 			: []),
-		...(hasNextPage
+		...(next !== undefined
 			? [
-					`Next page: ${input.page + 1}`,
+					`Next page: ${next.arguments.page}`,
 				]
 			: []),
 		"",
@@ -80,10 +81,15 @@ export const readArtworkCollectionResultFn = (
 				text,
 			},
 		],
-		...(hasPreview
+		...(hasPreview || previous !== undefined || next !== undefined
 			? {
 					structuredContent: {
-						preview,
+						...navigation,
+						...(hasPreview
+							? {
+									preview,
+								}
+							: {}),
 					},
 				}
 			: {}),

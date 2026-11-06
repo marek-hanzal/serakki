@@ -1543,7 +1543,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Pass entries from structuredContent.reads directly to callTool. Studio fuzzy search uses complete descriptions.",
+										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Use structuredContent.reads for details, or previous/continue for adjacent result pages. Studio fuzzy search uses complete descriptions.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											ItemCollectionInputSchema,
@@ -1563,7 +1563,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas of the first results on the current page.",
+										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas, and structuredContent.previous/continue to change pages with the same filters.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										ArtworkCollectionInputSchema,
 									),
