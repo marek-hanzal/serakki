@@ -79,7 +79,8 @@ authorizes deletion.
   that revision at entry admission and rechecks it inside the write gate.
 - **Behavior:** `EnteredGameBoard` invokes the installed Game's accepted entry owner
   only after real Board readiness. Its `game.acknowledgeEntry` request changes the
-  canonical flag; the host then conditionally acknowledges the global preference
+   canonical flag and settles on its canonical reply, without waiting for view delivery.
+   The host then conditionally acknowledges the global preference
   and requests `save.flush`. Board cleanup cannot abandon that receipt or its
   Settings refresh. Installed retirement closes entry admission and joins it before
   closing the Worker and save host, including discard cleanup. Already acknowledged

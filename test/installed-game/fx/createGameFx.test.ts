@@ -17,6 +17,7 @@ import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -196,7 +197,27 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 };
 
 describe("createGameFx", () => {
-	it("joins accepted Entry through preference reset and durable save before installed disposal", async () => {
+	it("joins accepted Entry and durable save before installed disposal without awaiting view delivery", async () => {
+		const transport = await Effect.runPromise(
+			createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+		);
+		let holdViews = false;
+		const withheld: GameWorkerProtocolSchema.Type[] = [];
+		vi.stubGlobal(
+			"Worker",
+			vi.fn(function () {
+				const worker = transport.createWorkerFn();
+				worker.addEventListener("message", (event) => {
+					if (!(event instanceof MessageEvent))
+						throw new Error("Expected a Worker message.");
+					const message = GameWorkerProtocolSchema.parse(event.data);
+					if (message.kind !== "view" || !holdViews) return;
+					withheld.push(message);
+					event.stopImmediatePropagation();
+				});
+				return worker;
+			}),
+		);
 		const storages = await createStorages();
 		const preferences = Effect.runSync(
 			createPreferencesFx({
@@ -221,13 +242,36 @@ describe("createGameFx", () => {
 				},
 			}),
 		);
+		const worker = transport.workers[0];
+		if (worker === undefined) throw new Error("Missing installed Worker.");
+		const beforeEntry = game.getViewFn();
+		holdViews = true;
 		const acknowledgement = Effect.runFork(game.acknowledgeEntryFx);
-		await Effect.runPromise(Deferred.await(entered));
 		const closing = Effect.runFork(game.disposeFx);
 		try {
-			expect(game.getStatusFn().entrySeen).toBe(true);
+			await vi.waitFor(() => {
+				expect(
+					worker.toHost.some(
+						(message) =>
+							message.kind === "reply" &&
+							message.outcome.kind === "ok" &&
+							message.outcome.result.op === "game.acknowledgeEntry" &&
+							message.outcome.result.value.changed,
+					),
+				).toBe(true);
+				expect(withheld.length).toBeGreaterThan(0);
+			});
+			await vi.waitFor(() => expect(Effect.runSync(Deferred.isDone(entered))).toBe(true));
+			expect(game.getViewFn()).toBe(beforeEntry);
+			expect(game.getViewFn().session.entrySeen).toBe(false);
 			expect(closing.pollUnsafe()).toBeUndefined();
 			expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
+			expect(
+				worker.toWorker.some((message) => {
+					const parsed = GameWorkerProtocolSchema.parse(message);
+					return parsed.kind === "request" && parsed.operation.op === "session.close";
+				}),
+			).toBe(false);
 			await Effect.runPromise(preferences.writeFx(false));
 			Effect.runSync(Deferred.succeed(release, undefined));
 			expect(await Effect.runPromise(Fiber.join(acknowledgement))).toBe(true);
@@ -237,8 +281,17 @@ describe("createGameFx", () => {
 			if (saved === null) throw new Error("Expected durable Entry acknowledgement.");
 			expect(Effect.runSync(decodeSerakkiSaveFx(saved)).state.entrySeen).toBe(true);
 			expect(game.getStatusFn().lifecycle).toBe("closed");
+			expect(worker.terminated).toBe(true);
+			expect(game.getViewFn()).toBe(beforeEntry);
 			expect(storages.releaseResourcesFx).toHaveBeenCalledOnce();
 		} finally {
+			holdViews = false;
+			for (const message of withheld)
+				worker.dispatchEvent(
+					new MessageEvent("message", {
+						data: message,
+					}),
+				);
 			Effect.runSync(Deferred.succeed(release, undefined));
 			await Effect.runPromise(Fiber.await(acknowledgement));
 			await Effect.runPromise(Fiber.await(closing));

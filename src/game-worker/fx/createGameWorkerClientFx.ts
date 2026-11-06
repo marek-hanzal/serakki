@@ -57,6 +57,8 @@ const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 	!isControlFn(op) &&
 	!match(op)
 		.with(
+			// Installed retirement joins this canonical receipt before it can close presentation.
+			"game.acknowledgeEntry",
 			"save.flush",
 			"save.manual",
 			"board.read",

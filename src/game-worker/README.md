@@ -80,6 +80,9 @@ before transport. Lifecycle/cancellation and coalesced view/playback control rem
 available while ordinary admission is full. Replies carry `settledThroughSequence`;
 a successful mutation resolves to its UI caller once that sequence is applied or its
 presentation has retired. Retirement never changes an acknowledged commit into failure.
+The lifecycle receipt `game.acknowledgeEntry` resolves on its canonical reply without an applied-view
+barrier. Installed entry settlement must finish its guarded preference acknowledgement and durable
+flush before close can retire presentation; waiting for that view would invert this dependency.
 
 Cancellation is a request, not a claim of rollback. The Worker may cancel queued work
 or planning before the original Runtime lock admits the protected update; an admitted
