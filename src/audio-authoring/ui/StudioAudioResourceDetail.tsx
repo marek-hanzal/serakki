@@ -1,15 +1,17 @@
+import { StudioDeleteDialog } from "~/authoring-shell/ui/StudioDeleteDialog";
+import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
+import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Scrollable } from "~/ui/ui/Scrollable";
-import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useStudioAudioResourceDetailController } from "~/audio-authoring/ui/useStudioAudioResourceDetailController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
-import { Overlay } from "~/ui/ui/Overlay";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { FileQuestion, Pencil, ShieldAlert, ShieldCheck, Trash2, X } from "lucide-react";
+import { FileQuestion, Pencil } from "lucide-react";
 import { useMemo } from "react";
 
 import { useStudioAudioPreview } from "~/audio-authoring/ui/useStudioAudioPreview";
@@ -28,10 +30,8 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
-import { Button } from "~/ui/ui/Button";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
-import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Status } from "~/ui/ui/Status";
 import { Fact } from "~/ui/ui/Fact";
@@ -69,63 +69,33 @@ const StudioAudioPreview = ({
 	);
 };
 
-const StudioAudioResourceUsage = ({
-	resourceUid,
-	asFact = false,
-}: {
-	readonly resourceUid: string;
-	readonly asFact?: boolean;
-}) => {
+const StudioAudioResourceUsageFact = ({ resourceUid }: { readonly resourceUid: string }) => {
 	const project = useStudioProject();
-	const usages = readGameResourceUsagesFn(project.config).filter(
-		(usage) => usage.resourceUid === resourceUid,
-	);
-	const usageLabels = usages.map((usage) =>
-		match(usage)
-			.with(
-				{
-					owner: "item",
-				},
-				({ ownerLabel }) => ownerLabel,
-			)
-			.with(
-				{
-					resourceType: "sfx",
-				},
-				(usage) =>
-					SfxEventPresentation.find(({ event }) => event === usage.roleLabel)?.label ??
-					usage.roleLabel,
-			)
-			.otherwise(() => "Playlist"),
-	);
-	if (asFact)
-		return (
-			<Fact
-				label="Usage"
-				value={usageLabels.length === 0 ? "Unused" : usageLabels.join(", ")}
-			/>
+	const labels = readGameResourceUsagesFn(project.config)
+		.filter((usage) => usage.resourceUid === resourceUid)
+		.map((usage) =>
+			match(usage)
+				.with(
+					{
+						owner: "item",
+					},
+					({ ownerLabel }) => ownerLabel,
+				)
+				.with(
+					{
+						resourceType: "sfx",
+					},
+					({ roleLabel }) =>
+						SfxEventPresentation.find(({ event }) => event === roleLabel)?.label ??
+						roleLabel,
+				)
+				.otherwise(() => "Playlist"),
 		);
 	return (
-		<section
-			data-ui="StudioAudioResourceUsage"
-			className="grid gap-3"
-		>
-			<StudioFormSectionDivider title="Usage" />
-			{usages.length === 0 ? (
-				<p className="text-sm text-muted">Unused</p>
-			) : (
-				<ul className="ak-list grid">
-					{usages.map((usage, index) => (
-						<li
-							className="ak-list-row p-3 text-sm"
-							key={usage.path.join(".")}
-						>
-							{usageLabels[index]}
-						</li>
-					))}
-				</ul>
-			)}
-		</section>
+		<Fact
+			label="Usage"
+			value={labels.length === 0 ? "Unused" : labels.join(", ")}
+		/>
 	);
 };
 
@@ -157,7 +127,12 @@ const StudioAudioResourceEdit = ({
 								}}
 							/>
 						}
-						title={<h1 className="truncate text-xl font-semibold">{resource.uid}</h1>}
+						title={
+							<StudioSectionTitle
+								section={type === "music" ? "Track" : "SFX"}
+								name={resource.uid}
+							/>
+						}
 					/>
 				}
 			>
@@ -176,7 +151,12 @@ const StudioAudioResourceEdit = ({
 			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.saving}
-			title={<h1 className="truncate text-xl font-semibold">{resource.title}</h1>}
+			title={
+				<StudioSectionTitle
+					section={type === "music" ? "Track" : "SFX"}
+					name={resource.title}
+				/>
+			}
 			leading={
 				<StudioHistoryBackButton
 					from={studioEntry}
@@ -219,29 +199,38 @@ const StudioAudioResourceDelete = ({
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useStudioProject();
-	const assigned = readGameResourceUsagesFn(project.config).some(
+	const usages = readGameResourceUsagesFn(project.config).filter(
 		(usage) => usage.resourceUid === resource.uid,
 	);
+	const assigned = usages.length > 0;
 	const controller = useStudioAudioResourceDeleteController({
 		resourceUid: resource.uid,
 		type,
 	});
+	const usageRows = assigned
+		? usages.map((usage) => (
+				<StudioReferenceRow
+					key={usage.path.join(".")}
+					title={usage.ownerLabel}
+					detail={
+						SfxEventPresentation.find(({ event }) => event === usage.roleLabel)
+							?.label ?? usage.roleLabel
+					}
+				/>
+			))
+		: undefined;
 	return (
-		<section
-			data-ui="StudioAudioResourceDelete"
-			className="grid gap-6"
-		>
-			<StudioFormSectionDivider title="Delete audio" />
-			<Status
-				dataUi="StudioAudioDeleteState"
-				size="large"
-				variant="flat"
-				icon={assigned ? ShieldAlert : ShieldCheck}
-				title={assigned ? "This audio is still in use" : "This audio can be deleted"}
+		<>
+			<StudioDeleteSection
+				entity={type === "music" ? "track" : "sound effect"}
+				dataUi="StudioAudioResourceDelete"
+				stateDataUi="StudioAudioDeleteState"
+				blockedCount={usages.length}
+				title={assigned ? "This audio is still in use" : undefined}
 				description={
 					assigned
-						? "Deleting this audio also removes the assignments listed below."
-						: "This audio is unused and can be removed from your library."
+						? "Force delete also removes the assignments below."
+						: "Nothing in the saved project uses this audio."
 				}
 				action={
 					<DangerButton
@@ -252,66 +241,34 @@ const StudioAudioResourceDelete = ({
 						{assigned ? "Force delete…" : "Delete"}
 					</DangerButton>
 				}
-			/>
-			{assigned ? <StudioAudioResourceUsage resourceUid={resource.uid} /> : null}
+			>
+				{usageRows}
+			</StudioDeleteSection>
 			{controller.confirming ? (
-				<Overlay onCloseFn={controller.cancelFn}>
-					<div
-						data-ui="StudioAudioDeleteDialog"
-						className={`${ModalStyle.panel} grid w-full max-w-2xl gap-4 p-[var(--ak-modal-padding)]`}
-					>
-						<h2 className="text-lg font-semibold">
-							{assigned ? "Force delete audio?" : "Delete audio?"}
-						</h2>
-						<p className="text-sm leading-6 text-muted">
-							Delete <strong className="text-foreground">{resource.title}</strong>
-						</p>
-						{assigned ? (
-							<Scrollable className="max-h-52 ">
-								<StudioAudioResourceUsage resourceUid={resource.uid} />
-							</Scrollable>
-						) : null}
-						<p className="rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-							This permanently deletes the audio and removes it from the places listed
-							above. This cannot be undone.
-						</p>
-						{controller.error === undefined ? null : (
-							<p className="text-sm text-error-foreground">
-								{controller.error instanceof Error
-									? controller.error.message
-									: String(controller.error)}
-							</p>
-						)}
-						<div className="mt-2 flex items-center justify-between gap-4">
-							<LinkButton
-								data-action="cancel audio deletion"
-								className="inline-flex items-center gap-1.5"
-								disabled={controller.deleting}
-								onClick={controller.cancelFn}
-							>
-								<X className="size-4" />
-								Cancel
-							</LinkButton>
-							<Button
-								data-action={
-									assigned
-										? "confirm forced audio deletion"
-										: "confirm audio deletion"
-								}
-								className="gap-1.5"
-								disabled={controller.deleting}
-								data-ui="StudioAudioDeleteConfirm"
-								cursorIntent={controller.deleting ? "progress" : undefined}
-								onClick={() => void controller.confirmFn()}
-							>
-								<Trash2 className="size-4" />
-								{assigned ? "Force delete" : "Delete"}
-							</Button>
-						</div>
-					</div>
-				</Overlay>
+				<StudioDeleteDialog
+					actionName="audio"
+					confirmDataUi="StudioAudioDeleteConfirm"
+					confirmLabel={assigned ? "Force delete" : "Delete"}
+					dataUi="StudioAudioDeleteDialog"
+					error={controller.error}
+					force={assigned}
+					name={resource.title}
+					onCancelFn={controller.cancelFn}
+					onConfirmFn={() => void controller.confirmFn()}
+					pending={controller.deleting}
+					title={assigned ? "Force delete audio?" : "Delete audio?"}
+					warning={
+						assigned
+							? "This permanently deletes the audio and removes its assignments. This cannot be undone."
+							: undefined
+					}
+				>
+					{assigned ? (
+						<Scrollable className="ak-list mt-3 grid max-h-52">{usageRows}</Scrollable>
+					) : null}
+				</StudioDeleteDialog>
 			) : null}
-		</section>
+		</>
 	);
 };
 
@@ -338,7 +295,7 @@ export const StudioAudioResourceDetail = ({
 		);
 	return (
 		<StudioSectionPage
-			contentClassName="mx-auto w-3/4"
+			contentClassName={section === "delete" ? undefined : "mx-auto w-3/4"}
 			header={
 				<StudioSectionNavigation
 					leading={
@@ -351,12 +308,11 @@ export const StudioAudioResourceDetail = ({
 						/>
 					}
 					title={
-						<h1
-							className="truncate text-xl font-semibold"
-							data-ui="StudioAudioResourceUidentity"
-						>
-							{resource?.title ?? resourceUid}
-						</h1>
+						<StudioSectionTitle
+							section={type === "music" ? "Track" : "SFX"}
+							name={resource?.title ?? resourceUid}
+							dataUi="StudioAudioResourceUidentity"
+						/>
 					}
 					action={
 						resource === undefined ? undefined : (
@@ -507,9 +463,8 @@ export const StudioAudioResourceDetail = ({
 												mono
 												value={resource.uid}
 											/>
-											<StudioAudioResourceUsage
+											<StudioAudioResourceUsageFact
 												resourceUid={resourceUid}
-												asFact
 											/>
 										</FactList>
 									</StudioRootCard>

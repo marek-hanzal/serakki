@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
@@ -48,7 +49,7 @@ const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id 
 								to="./items/list"
 							/>
 						}
-						title={<h1 className="text-xl font-semibold">MCP</h1>}
+						title={<StudioSectionTitle section="MCP" />}
 					/>
 				}
 				secondaryNavigation={

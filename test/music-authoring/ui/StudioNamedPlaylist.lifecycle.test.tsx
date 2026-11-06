@@ -268,6 +268,12 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		await act(async () => {
 			f.host.querySelector<HTMLButtonElement>('[data-action="delete playlist"]')?.click();
 		});
+		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+		await act(async () => {
+			document
+				.querySelector<HTMLButtonElement>('[data-action="confirm playlist deletion"]')
+				?.click();
+		});
 		await vi.waitFor(() => expect(playlistListLoaderFn).toHaveBeenCalledOnce());
 		expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 		expect(projectFn().config.music?.playlists).not.toHaveProperty("second");

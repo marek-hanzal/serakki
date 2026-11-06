@@ -101,7 +101,7 @@ export const AtmosphereBackgroundFields = ({
 				<>
 					<StudioNumberControl
 						label="Scale"
-						description="0.5–16 Board cells at zoom 1. Aspect ratio stays intact and repeat is automatic. Pan and zoom in Preview show the quarter-depth parallax."
+						description="The width of each Material tile in Board cells. The pattern repeats and keeps its proportions."
 						value={background.scale}
 						min={0.5}
 						max={16}

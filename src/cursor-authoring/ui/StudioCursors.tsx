@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { MousePointer2 } from "lucide-react";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
@@ -71,10 +72,10 @@ export const StudioCursors = createClientOnlyFn(() => {
 						/>
 					}
 					title={
-						<h1 className="flex items-center gap-2 text-xl font-semibold">
-							<MousePointer2 className="size-5 text-accent" />
-							Cursors
-						</h1>
+						<StudioSectionTitle
+							section="Cursors"
+							leading={<MousePointer2 className="size-5 text-accent" />}
+						/>
 					}
 				/>
 			}

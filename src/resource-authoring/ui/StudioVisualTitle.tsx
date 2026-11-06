@@ -1,22 +1,25 @@
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 
 /** Raw Artwork and Image resource headers never resolve an Item Material. */
 export const StudioVisualTitle = ({
 	resourceUid,
+	section,
 	title,
 }: {
 	readonly resourceUid: string;
+	readonly section: "Artwork" | "Image";
 	readonly title: string;
 }) => (
-	<h1
-		className="flex min-w-0 items-center gap-2 text-xl font-semibold"
-		data-ui="StudioVisualTitle"
-	>
-		<StudioResourceThumbnail
-			resourceUid={resourceUid}
-			size="input"
-		/>
-		<span className="shrink-0 text-subtle">·</span>
-		<span className="truncate">{title}</span>
-	</h1>
+	<StudioSectionTitle
+		section={section}
+		name={title}
+		dataUi="StudioVisualTitle"
+		leading={
+			<StudioResourceThumbnail
+				resourceUid={resourceUid}
+				size="input"
+			/>
+		}
+	/>
 );

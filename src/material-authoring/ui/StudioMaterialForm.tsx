@@ -1,17 +1,11 @@
+import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
+import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
-import { AtmosphereDetailReference } from "~/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import {
-	Blend,
-	Droplets,
-	Gem,
-	Lightbulb,
-	Mountain,
-	PowerOff,
-	ShieldAlert,
-	ShieldCheck,
-} from "lucide-react";
+import { Blend, CloudSun, Droplets, Gem, Lightbulb, Mountain, PowerOff } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -22,7 +16,6 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
-import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
 import { MaterialPreview } from "~/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~/material-authoring/ui/useStudioMaterialFormController";
@@ -34,7 +27,6 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { DangerButton } from "~/ui/ui/DangerButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -595,9 +587,10 @@ export const StudioMaterialForm = createClientOnlyFn(
 					/>
 				}
 				title={
-					<h1 className="text-xl font-semibold">
-						{props.material?.title ?? "New material"}
-					</h1>
+					<StudioSectionTitle
+						section="Material"
+						name={props.material?.title ?? "New"}
+					/>
 				}
 				secondaryNavigation={
 					<StudioSectionBar
@@ -636,151 +629,197 @@ export const StudioMaterialForm = createClientOnlyFn(
 				}
 				rootCard={false}
 				layout="workspace"
-				contentMode="viewport"
+				contentMode={section === "delete" ? "scroll" : "viewport"}
 			>
 				<fieldset
 					disabled={disabled}
 					className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 pt-6"
 					data-ui="StudioMaterialForm"
 				>
-					<StudioFormSectionDivider
-						title={
-							section === "delete"
-								? "Delete material"
-								: (sectionOptions.find(({ value }) => value === section)?.label ??
-									"Material")
-						}
-					/>
+					{section === "delete" ? null : (
+						<StudioFormSectionDivider
+							title={
+								sectionOptions.find(({ value }) => value === section)?.label ??
+								"Material"
+							}
+						/>
+					)}
 					{controller.validationError !== undefined ? (
 						<p className="text-danger">{controller.validationError}</p>
 					) : null}
 					<MaterialPreview
 						material={material}
 						enabled={previewVisible}
+						fullWidth={activeSection.section === "delete"}
 					>
-						{match(activeSection)
-							.with(
-								{
-									section: "artwork",
-								},
-								() => (
-									<StudioFormCard>
-										<StudioTextControl
-											name="material-title"
-											label="Name"
-											error={controller.titleError}
-											value={material.title}
-											onChangeFn={(title) =>
-												controller.editFn({
-													title,
-												})
-											}
-										/>
-										<MapFields
-											label="Base Artwork"
-											description="Every surface map must match this Artwork’s canvas and surface placement."
-											optional={false}
-											artworkUid={material.artworkUid}
-											onChangeFn={(artworkUid) =>
-												controller.editFn({
-													artworkUid: artworkUid ?? "",
-												})
-											}
-										/>
-									</StudioFormCard>
-								),
-							)
-							.with(
-								{
-									section: "delete",
-								},
-								() => (
-									<section
-										className="grid gap-3"
-										data-ui="MaterialDeleteSection"
-									>
-										<Status
-											icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
-											size="large"
-											variant="flat"
-											title={
-												blockers.length > 0
-													? "This material cannot be deleted yet"
-													: "This material can be deleted"
-											}
-											description={
-												blockers.length > 0
-													? "Change these Item or Atmosphere background assignments first."
-													: "The Material definition will be removed. Its Artwork stays in the project library."
-											}
-											action={
-												blockers.length > 0 ? undefined : (
-													<DangerButton
-														data-action={`delete material ${material.uid}`}
-														disabled={disabled}
-														onClick={() => void controller.deleteFn()}
-													>
-														Delete
-													</DangerButton>
-												)
-											}
-										/>
-										{blockers.map((usage) =>
+						{activeSection.section === "delete" ? (
+							<StudioDeleteSection
+								dataUi="MaterialDeleteSection"
+								entity="material"
+								blockedCount={blockers.length}
+								description={
+									blockers.length > 0
+										? "Change these Item or Atmosphere background assignments first."
+										: "The Material definition will be removed. Its Artwork stays in the project library."
+								}
+								confirmation={{
+									actionName: `delete material ${material.uid}`,
+									name: props.material?.title || material.uid,
+									disabled,
+									pending: controller.pending,
+									onConfirmFn: () => void controller.deleteFn(),
+								}}
+							>
+								{blockers.length === 0
+									? undefined
+									: blockers.map((usage) =>
 											match(usage)
 												.with(
 													{
 														kind: "item",
 													},
-													({ path, ownerUid }) => (
-														<DetailReference
-															key={path.join(":")}
-															itemUid={ownerUid}
-															sectionId="artwork"
-														/>
-													),
+													({ path, ownerUid, title }) => {
+														const item =
+															project.config.itemById.get(ownerUid);
+														return (
+															<StudioReferenceRow
+																key={path.join(":")}
+																title={title}
+																detail="Artwork"
+																leading={
+																	item ===
+																	undefined ? undefined : (
+																		<StudioItemThumbnail
+																			materialUid={
+																				item.artwork
+																					.materialUid
+																			}
+																			size="sm"
+																		/>
+																	)
+																}
+																link={{
+																	"data-action": `open item ${ownerUid} artwork`,
+																	from: studioEntry,
+																	to: "./items/$itemUid/detail/$sectionId",
+																	params: {
+																		projectId:
+																			project.projectId,
+																		itemUid: ownerUid,
+																		sectionId: "artwork",
+																	},
+																}}
+															/>
+														);
+													},
 												)
 												.with(
 													{
 														kind: "atmosphere",
 													},
-													({ path, ownerUid }) => (
-														<AtmosphereDetailReference
-															key={path.join(":")}
-															atmosphereUid={ownerUid}
-														/>
-													),
+													({ path, ownerUid }) => {
+														const atmosphere =
+															project.config.atmospheres.find(
+																({ uid }) => uid === ownerUid,
+															);
+														const index = path[4];
+														const point =
+															typeof index === "number"
+																? atmosphere?.lighting.frames[index]
+																: undefined;
+														return (
+															<StudioReferenceRow
+																key={path.join(":")}
+																title={
+																	atmosphere?.title ?? ownerUid
+																}
+																detail={
+																	point === undefined
+																		? "Background"
+																		: `${point.title} · Background`
+																}
+																leading={
+																	<CloudSun className="size-5 text-accent" />
+																}
+																link={{
+																	"data-action": `open atmosphere ${ownerUid}`,
+																	from: studioEntry,
+																	to: "./atmospheres/$atmosphereUid/detail",
+																	params: {
+																		projectId:
+																			project.projectId,
+																		atmosphereUid: ownerUid,
+																	},
+																}}
+															/>
+														);
+													},
 												)
 												.exhaustive(),
 										)}
-									</section>
-								),
-							)
-							.otherwise(({ section: channel, fields }) => (
-								<StudioCapabilityTransition
-									key={channel}
-									enabled={fields !== undefined}
-								>
-									{fields ?? (
-										<Status
-											dataUi="MaterialChannelDisabled"
-											icon={channelPresentation[channel].icon}
-											size="large"
-											variant="flat"
-											title={channelPresentation[channel].title}
-											description={channelPresentation[channel].description}
-											action={
-												<PrimaryButton
-													data-action={`enable material ${channel}`}
-													disabled={disabled}
-													onClick={() => enableChannelFn(channel)}
-												>
-													Enable
-												</PrimaryButton>
-											}
-										/>
-									)}
-								</StudioCapabilityTransition>
-							))}
+							</StudioDeleteSection>
+						) : (
+							match(activeSection)
+								.with(
+									{
+										section: "artwork",
+									},
+									() => (
+										<StudioFormCard>
+											<StudioTextControl
+												name="material-title"
+												label="Name"
+												error={controller.titleError}
+												value={material.title}
+												onChangeFn={(title) =>
+													controller.editFn({
+														title,
+													})
+												}
+											/>
+											<MapFields
+												label="Base Artwork"
+												description="Every surface map must match this Artwork’s canvas and surface placement."
+												optional={false}
+												artworkUid={material.artworkUid}
+												onChangeFn={(artworkUid) =>
+													controller.editFn({
+														artworkUid: artworkUid ?? "",
+													})
+												}
+											/>
+										</StudioFormCard>
+									),
+								)
+								.otherwise(({ section: channel, fields }) => (
+									<StudioCapabilityTransition
+										key={channel}
+										enabled={fields !== undefined}
+									>
+										{fields ?? (
+											<Status
+												dataUi="MaterialChannelDisabled"
+												icon={channelPresentation[channel].icon}
+												size="large"
+												variant="flat"
+												title={channelPresentation[channel].title}
+												description={
+													channelPresentation[channel].description
+												}
+												action={
+													<PrimaryButton
+														data-action={`enable material ${channel}`}
+														disabled={disabled}
+														onClick={() => enableChannelFn(channel)}
+													>
+														Enable
+													</PrimaryButton>
+												}
+											/>
+										)}
+									</StudioCapabilityTransition>
+								))
+						)}
 					</MaterialPreview>
 				</fieldset>
 			</StudioFormSectionPage>

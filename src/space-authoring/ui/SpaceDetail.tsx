@@ -1,3 +1,6 @@
+import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
+import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useSearch } from "@tanstack/react-router";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { SpaceExecutionDetail } from "~/space-authoring/ui/SpaceExecutionDetail";
@@ -9,7 +12,6 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { match } from "ts-pattern";
 import { readSpaceDeleteBlockersFn } from "~/space-authoring/fn/readSpaceDeleteBlockersFn";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
-import { Status } from "~/ui/ui/Status";
 import { SpaceSectionBar } from "~/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
@@ -18,15 +20,13 @@ import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOpti
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
-import { ChevronRight, Copy, Map as MapIcon, Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Copy, Map as MapIcon, Pencil } from "lucide-react";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
-import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
@@ -45,42 +45,37 @@ const SpaceDeleteBlockerLink = ({
 		config: project.config,
 		path: blocker.path,
 	});
-	if (target === undefined) return null;
-	const className =
-		"ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
 	return match(target)
+		.with(undefined, () => (
+			<StudioReferenceRow
+				dataUi="SpaceDeleteBlocker"
+				title="Project"
+				detail={blocker.message}
+			/>
+		))
 		.with(
 			{
 				kind: "board",
 			},
 			(target) => (
-				<ButtonLink
-					data-action="edit starting board"
-					from={studioEntry}
-					to="./project/form/$sectionId"
-					params={{
-						projectId: project.projectId,
-						sectionId: "board",
+				<StudioReferenceRow
+					dataUi="SpaceDeleteBlocker"
+					title="Project · Board"
+					detail={`Space ${target.space}`}
+					leading={<MapIcon className="size-5 text-accent" />}
+					link={{
+						"data-action": "edit starting board",
+						from: studioEntry,
+						to: "./project/form/$sectionId",
+						params: {
+							projectId: project.projectId,
+							sectionId: "board",
+						},
+						search: {
+							space: target.space,
+						},
 					}}
-					search={{
-						space: target.space,
-					}}
-					className={className}
-					data-ui="SpaceDeleteBlocker"
-				>
-					<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
-						<MapIcon className="size-5" />
-					</span>
-					<span className="min-w-0 flex-1">
-						<span className="block truncate text-sm font-semibold">
-							Project · Board
-						</span>
-						<span className="mt-1 block text-xs leading-5 text-muted">
-							Space {target.space}
-						</span>
-					</span>
-					<ChevronRight className="size-5 shrink-0 text-subtle" />
-				</ButtonLink>
+				/>
 			),
 		)
 		.with(
@@ -88,71 +83,56 @@ const SpaceDeleteBlockerLink = ({
 				kind: "space",
 			},
 			(target) => (
-				<ButtonLink
-					data-action={`edit space ${target.space.uid} ${target.sectionId}`}
-					from={studioEntry}
-					to="./spaces/$spaceUid/form/$sectionId"
-					params={{
-						projectId: project.projectId,
-						spaceUid: target.space.uid,
-						sectionId: target.sectionId,
+				<StudioReferenceRow
+					dataUi="SpaceDeleteBlocker"
+					title={`${target.space.title} · ${SpaceSectionOptions.find(({ value }) => value === target.sectionId)?.label ?? "Space"}`}
+					detail={target.location}
+					leading={<MapIcon className="size-5 text-accent" />}
+					link={{
+						"data-action": `edit space ${target.space.uid} ${target.sectionId}`,
+						from: studioEntry,
+						to: "./spaces/$spaceUid/form/$sectionId",
+						params: {
+							projectId: project.projectId,
+							spaceUid: target.space.uid,
+							sectionId: target.sectionId,
+						},
+						search: {
+							lineUid: target.lineUid,
+							reactionUid: target.reactionUid,
+						},
 					}}
-					search={{
-						lineUid: target.lineUid,
-						reactionUid: target.reactionUid,
-					}}
-					className={className}
-					data-ui="SpaceDeleteBlocker"
-				>
-					<MapIcon className="size-5 text-accent" />
-					<span className="min-w-0 flex-1">
-						<span className="block font-semibold">
-							{target.space.title} ·{" "}
-							{SpaceSectionOptions.find(({ value }) => value === target.sectionId)
-								?.label ?? "Space"}
-						</span>
-						<span className="block text-xs text-muted">{target.location}</span>
-					</span>
-					<ChevronRight className="size-5 text-subtle" />
-				</ButtonLink>
+				/>
 			),
 		)
 		.with(
 			{
 				kind: "item",
 			},
-			(target) => {
-				const { item, sectionId, sectionLabel } = target;
-				return (
-					<ButtonLink
-						data-action={`edit item ${item.uid} ${sectionId}`}
-						from={studioEntry}
-						to="./items/$itemUid/form/$sectionId"
-						params={{
-							projectId: project.projectId,
-							itemUid: item.uid,
-							sectionId,
-						}}
-						search={target.search}
-						className={className}
-						data-ui="SpaceDeleteBlocker"
-					>
+			({ item, sectionId, sectionLabel, location, search }) => (
+				<StudioReferenceRow
+					dataUi="SpaceDeleteBlocker"
+					title={`${item.title || item.uid} · ${sectionLabel}`}
+					detail={location}
+					leading={
 						<StudioItemThumbnail
 							materialUid={item.artwork.materialUid}
 							size="sm"
 						/>
-						<span className="min-w-0 flex-1">
-							<span className="block truncate text-sm font-semibold">
-								{item.title || item.uid} · {sectionLabel}
-							</span>
-							<span className="mt-1 block text-xs leading-5 text-muted">
-								{target.location}
-							</span>
-						</span>
-						<ChevronRight className="size-5 shrink-0 text-subtle" />
-					</ButtonLink>
-				);
-			},
+					}
+					link={{
+						"data-action": `edit item ${item.uid} ${sectionId}`,
+						from: studioEntry,
+						to: "./items/$itemUid/form/$sectionId",
+						params: {
+							projectId: project.projectId,
+							itemUid: item.uid,
+							sectionId,
+						},
+						search,
+					}}
+				/>
+			),
 		)
 		.exhaustive();
 };
@@ -223,7 +203,12 @@ export const SpaceDetail = ({
 							}}
 						/>
 					}
-					title={<h1 className="text-xl font-semibold">{space.title}</h1>}
+					title={
+						<StudioSectionTitle
+							section="Space"
+							name={space.title}
+						/>
+					}
 					action={
 						section === "delete" ? undefined : (
 							<div className="flex gap-2">
@@ -261,56 +246,9 @@ export const SpaceDetail = ({
 					},
 				})}
 			>
-				<StudioFormSectionDivider title={sectionTitle} />
+				{section === "delete" ? null : <StudioFormSectionDivider title={sectionTitle} />}
 				{error === undefined ? null : <p className="text-danger">{error}</p>}
-				{section === "delete" ? (
-					<section
-						className="grid gap-3"
-						data-ui="SpaceDeleteSection"
-					>
-						<Status
-							dataUi="SpaceDeleteState"
-							size="large"
-							variant="flat"
-							icon={references.length > 0 ? ShieldAlert : ShieldCheck}
-							title={
-								references.length > 0
-									? "This space cannot be deleted yet"
-									: "This space can be deleted"
-							}
-							description={
-								references.length > 0
-									? `${references.length} ${references.length === 1 ? "use must be removed first." : "uses must be removed first."}`
-									: "Deleting this space removes its saved board layout from the project."
-							}
-							action={
-								references.length > 0 ? undefined : (
-									<DangerButton
-										data-action={`delete space ${spaceUid}`}
-										disabled={pending}
-										onClick={() => void deleteFn(spaceUid)}
-									>
-										Delete
-									</DangerButton>
-								)
-							}
-						/>
-						{references.length > 0 ? (
-							<div
-								className="ak-list grid gap-2"
-								data-ui="SpaceDeleteBlockers"
-							>
-								{references.map((reference) => (
-									<SpaceDeleteBlockerLink
-										blocker={reference}
-										key={reference.path.join(".")}
-										project={project}
-									/>
-								))}
-							</div>
-						) : null}
-					</section>
-				) : null}
+
 				{match(section)
 					.with("general", () => (
 						<>
@@ -366,7 +304,36 @@ export const SpaceDetail = ({
 							section={section}
 						/>
 					))
-					.with("delete", () => null)
+					.with("delete", () => (
+						<StudioDeleteSection
+							dataUi="SpaceDeleteSection"
+							stateDataUi="SpaceDeleteState"
+							blockersDataUi="SpaceDeleteBlockers"
+							entity="space"
+							blockedCount={references.length}
+							description={
+								references.length === 0
+									? "Deleting this Space removes its saved Board layout."
+									: undefined
+							}
+							confirmation={{
+								actionName: `delete space ${spaceUid}`,
+								name: space.title,
+								pending,
+								onConfirmFn: () => void deleteFn(spaceUid),
+							}}
+						>
+							{references.length === 0
+								? undefined
+								: references.map((reference) => (
+										<SpaceDeleteBlockerLink
+											blocker={reference}
+											key={reference.path.join(".")}
+											project={project}
+										/>
+									))}
+						</StudioDeleteSection>
+					))
 					.exhaustive()}
 			</div>
 		</StudioSectionPage>

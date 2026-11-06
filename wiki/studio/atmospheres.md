@@ -6,7 +6,7 @@
 
 1. Open **Atmospheres** and create a definition.
 2. In **Timeline**, choose the appearance you want. An empty timeline leaves the Space lit by Item lamps and glowing surfaces. One point keeps the same appearance all day. Multiple points follow the game clock.
-3. Name each point, edit its settings and Save. Open **Preview** to inspect any part of the day.
+3. Name each point, edit its settings and Save. Use **Preview time** in **General** to inspect any part of the day.
 4. Open a **Space → Atmosphere**, select it, and Save the Space. Try it on Studio’s Board.
 
 ## Shape the light

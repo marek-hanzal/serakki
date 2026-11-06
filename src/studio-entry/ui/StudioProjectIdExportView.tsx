@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -23,7 +24,7 @@ export const StudioProjectIdExportView = createClientOnlyFn(() => {
 							}}
 						/>
 					}
-					title={<h1 className="text-xl font-semibold">Export</h1>}
+					title={<StudioSectionTitle section="Export" />}
 				/>
 			}
 		>

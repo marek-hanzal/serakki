@@ -1,6 +1,5 @@
-import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useMaterialResourceUrls } from "~/material-authoring/ui/useMaterialResourceUrls";
@@ -9,81 +8,22 @@ import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 
-const Preview = ({
-	interactive,
-	...props
-}: useAtmospherePreviewController.Props & {
-	readonly interactive: boolean;
-}) => {
-	const [camera, setCameraFn] = useState({
-		x: 0,
-		y: 0,
-		zoom: 1,
-	});
-	const controller = useAtmospherePreviewController({
-		...props,
-		camera,
-	});
+const Preview = (props: useAtmospherePreviewController.Props) => {
+	const { hostRef, failed } = useAtmospherePreviewController(props);
 	return (
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-			{interactive ? (
-				<div className="grid grid-cols-3 gap-3">
-					<StudioNumberControl
-						label="Pan X (px)"
-						value={camera.x}
-						min={-500}
-						max={500}
-						step={5}
-						onChangeFn={(x) =>
-							setCameraFn({
-								...camera,
-								x,
-							})
-						}
-					/>
-					<StudioNumberControl
-						label="Pan Y (px)"
-						value={camera.y}
-						min={-500}
-						max={500}
-						step={5}
-						onChangeFn={(y) =>
-							setCameraFn({
-								...camera,
-								y,
-							})
-						}
-					/>
-					<StudioNumberControl
-						label="Zoom"
-						value={camera.zoom}
-						min={0.5}
-						max={4}
-						step={0.05}
-						onChangeFn={(zoom) =>
-							setCameraFn({
-								...camera,
-								zoom,
-							})
-						}
-					/>
-				</div>
-			) : null}
+		<div
+			className="relative aspect-video overflow-hidden rounded-xl border border-line bg-canvas"
+			data-ui="AtmospherePreviewViewport"
+		>
 			<div
-				className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-line bg-canvas data-[ui-inline=true]:aspect-video data-[ui-inline=true]:flex-none"
-				data-ui="AtmospherePreviewViewport"
-				data-ui-inline={!interactive}
-			>
-				<div
-					ref={controller.hostRef}
-					className="absolute inset-0"
-				/>
-				{controller.failed ? (
-					<p className="absolute inset-0 grid place-items-center bg-canvas text-sm text-muted">
-						Preview unavailable
-					</p>
-				) : null}
-			</div>
+				ref={hostRef}
+				className="absolute inset-0"
+			/>
+			{failed ? (
+				<p className="absolute inset-0 grid place-items-center bg-canvas text-sm text-muted">
+					Preview unavailable
+				</p>
+			) : null}
 		</div>
 	);
 };
@@ -151,7 +91,7 @@ export const AtmospherePreview = ({
 	const content =
 		validation.success && resources.ready ? (
 			<Preview
-				interactive={onTimeChangeFn !== undefined}
+				zoom={onTimeChangeFn === undefined ? undefined : 1.75}
 				time={time}
 				lighting={validation.data}
 				items={items}
@@ -165,9 +105,8 @@ export const AtmospherePreview = ({
 		);
 	return (
 		<section
-			className="flex h-full min-h-0 min-w-0 flex-col gap-3 data-[ui-inline=true]:h-auto"
+			className="grid min-w-0 gap-3"
 			data-ui="AtmospherePreview"
-			data-ui-inline={onTimeChangeFn === undefined}
 			data-preview-time={time}
 		>
 			{onTimeChangeFn === undefined ? null : (

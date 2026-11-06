@@ -54,15 +54,50 @@ export namespace createAtmospherePreviewFx {
 		) => Effect.Effect<void, unknown>;
 		readonly closeFx: Effect.Effect<void>;
 		readonly setCursorTimeFx: (time: number) => Effect.Effect<void>;
-		readonly setCameraFx: (camera: {
-			readonly x: number;
-			readonly y: number;
-			readonly zoom: number;
-		}) => Effect.Effect<void>;
 	}
 }
 
 const minimumItemSpan = 1.35;
+
+const sampleCenter: PositionSchema.Type = {
+	x: 1,
+	y: 1,
+};
+
+const sampleBoardPositions: readonly PositionSchema.Type[] = [
+	{
+		x: 1,
+		y: 0,
+	},
+	{
+		x: 1,
+		y: 2,
+	},
+	{
+		x: 0,
+		y: 1,
+	},
+	{
+		x: 2,
+		y: 1,
+	},
+	{
+		x: 0,
+		y: 0,
+	},
+	{
+		x: 2,
+		y: 2,
+	},
+	{
+		x: 2,
+		y: 0,
+	},
+	{
+		x: 0,
+		y: 2,
+	},
+];
 
 /** Fit visible albedo plus the unchanged full-image optical quads after alpha alignment. */
 const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) => {
@@ -141,11 +176,13 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 	host,
 	reportFailureFn,
 	layout: composition = "board",
+	zoom = 1,
 	transparent = false,
 }: {
 	readonly host: HTMLElement;
 	readonly reportFailureFn: (cause: unknown) => void;
 	readonly layout?: "board" | "item";
+	readonly zoom?: number;
 	/** Thumbnail copies keep only material pixels, without ground or contact shadows. */
 	readonly transparent?: boolean;
 }) {
@@ -186,8 +223,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		);
 		const palette = yield* readScenePaletteFx(host);
 		const sampleLayout = readMainLayoutFn({
-			boardWidth: composition === "item" ? 3 : 6,
-			boardHeight: composition === "item" ? 3 : 4,
+			boardWidth: 3,
+			boardHeight: 3,
 		});
 		let layout = sampleLayout;
 		const root = new Group();
@@ -209,10 +246,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			mask:
 				composition === "board"
 					? [
-							{
-								x: 3,
-								y: 2,
-							},
+							sampleCenter,
 						]
 					: [],
 		};
@@ -280,11 +314,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		backgroundOwner = background;
-		let camera = {
-			x: 0,
-			y: 0,
-			zoom: 1,
-		};
 		const fitFx = Effect.gen(function* () {
 			const { width, height } = application.screen;
 			const bounds = application.readProjectedBoundsFn(layout);
@@ -295,7 +324,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					? Math.min(width, height) / (imageSize * itemFrame.span)
 					: Math.min(width / bounds.width, height / (bounds.height + imageSize)) *
 						0.8 *
-						camera.zoom;
+						zoom;
 			const center =
 				composition === "item"
 					? {
@@ -309,8 +338,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							y: bounds.y + (bounds.height - imageSize) / 2,
 						};
 			application.view.scale = scale;
-			application.view.x = width / 2 - center.x * scale + camera.x;
-			application.view.y = height / 2 - center.y * scale + camera.y;
+			application.view.x = width / 2 - center.x * scale;
+			application.view.y = height / 2 - center.y * scale;
 			yield* application.updateViewFx;
 			yield* application.frames.invalidateFx;
 		});
@@ -328,6 +357,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 
 		const createFaceFx = (
 			visual: createAtmospherePreviewFx.Item,
+			position: PositionSchema.Type,
 			index: number,
 			generation: number,
 			layout: SurfaceLayout,
@@ -339,10 +369,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					location: {
 						scope: "board",
 						space: "atmosphere-preview",
-						position: visual.position ?? {
-							x: composition === "item" ? 1 : 1 + (index % 3) * 2,
-							y: composition === "item" ? 1 : 1 + Math.floor(index / 3) * 2,
-						},
+						position,
 					},
 					running: false,
 					shortcutAvailable: false,
@@ -403,11 +430,16 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				const prepareFrameFx = (publishPaletteFx: Effect.Effect<void>) =>
 					Effect.gen(function* () {
 						if (closed || ownGeneration !== generation) return;
-						const actors = yield* Effect.forEach(frame.items, (item, index) =>
-							item === undefined
+						const actors = yield* Effect.forEach(frame.items, (item, index) => {
+							const position =
+								item?.position ??
+								(composition === "item"
+									? sampleCenter
+									: sampleBoardPositions[index]);
+							return item === undefined || position === undefined
 								? Effect.succeed(undefined)
-								: createFaceFx(item, index, ownGeneration, nextLayout),
-						).pipe(Scope.provide(incoming));
+								: createFaceFx(item, position, index, ownGeneration, nextLayout);
+						}).pipe(Scope.provide(incoming));
 						// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One accepted frame owns geometry, actors, lighting and palette; each guard protects a distinct part of the publication.
 						const publishFrameFx = Effect.gen(function* () {
 							if (closed || ownGeneration !== generation) return;
@@ -500,12 +532,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						return lighting.setStaticTimeFx(time);
 					}),
 				),
-			setCameraFx: (next) =>
-				Effect.suspend(() => {
-					if (closed) return Effect.void;
-					camera = next;
-					return fitFx;
-				}),
 			updateFx: (frame) => runScopedFx(updateFx(frame)),
 			renderToCanvasFx: (frame, target) =>
 				runScopedFx(

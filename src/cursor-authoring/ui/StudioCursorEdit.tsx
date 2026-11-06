@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
@@ -35,9 +36,10 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 			saveFn={controller.saveFn}
 			saving={controller.pending}
 			title={
-				<h1 className="truncate text-xl font-semibold">
-					{CursorSlotLabels[props.cursorId]}
-				</h1>
+				<StudioSectionTitle
+					section="Cursor"
+					name={CursorSlotLabels[props.cursorId]}
+				/>
 			}
 			leading={
 				<StudioHistoryBackButton

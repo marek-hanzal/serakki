@@ -19,11 +19,7 @@ export namespace useAtmospherePreviewController {
 		readonly space?: Pick<SpaceSchema.Type, "width" | "height" | "mask" | "board">;
 		readonly config: GameConfig;
 		readonly resources: ReadonlyMap<string, MediaUrl>;
-		readonly camera?: {
-			readonly x: number;
-			readonly y: number;
-			readonly zoom: number;
-		};
+		readonly zoom?: number;
 	}
 	export interface Output {
 		readonly hostRef: React.RefObject<HTMLDivElement | null>;
@@ -39,7 +35,7 @@ export const useAtmospherePreviewController = ({
 	space,
 	config,
 	resources,
-	camera,
+	zoom,
 }: useAtmospherePreviewController.Props): useAtmospherePreviewController.Output => {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [runtime, setRuntimeFn] = useState<createAtmospherePreviewFx.Runtime>();
@@ -55,6 +51,7 @@ export const useAtmospherePreviewController = ({
 					const preview = yield* Effect.acquireRelease(
 						createAtmospherePreviewFx({
 							host,
+							zoom,
 							reportFailureFn: () => {
 								if (!controller.signal.aborted) setFailedFn(true);
 							},
@@ -83,7 +80,9 @@ export const useAtmospherePreviewController = ({
 			controller.abort();
 			setRuntimeFn(undefined);
 		};
-	}, []);
+	}, [
+		zoom,
+	]);
 	useEffect(() => {
 		if (runtime === undefined) return;
 		const controller = new AbortController();
@@ -191,13 +190,6 @@ export const useAtmospherePreviewController = ({
 	}, [
 		runtime,
 		time,
-	]);
-	useEffect(() => {
-		if (runtime !== undefined && camera !== undefined)
-			RendererRuntime.runSync(runtime.setCameraFx(camera));
-	}, [
-		runtime,
-		camera,
 	]);
 	return {
 		hostRef,

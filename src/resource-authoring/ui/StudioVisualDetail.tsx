@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -23,7 +24,7 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 export namespace StudioVisualDetail {
 	export interface Props extends useStudioVisualDetailController.Props {
 		readonly contentMode?: "scroll" | "viewport";
-		readonly sectionTitle: string;
+		readonly sectionTitle?: string;
 		readonly extraActions?: ReactNode;
 		readonly help: StudioPageHelp.Content;
 	}
@@ -68,7 +69,12 @@ export const StudioVisualDetail = ({
 				header={
 					<StudioSectionNavigation
 						leading={leading}
-						title={<h1 className="truncate text-xl font-semibold">{resourceUid}</h1>}
+						title={
+							<StudioSectionTitle
+								section={type === "artwork" ? "Artwork" : "Image"}
+								name={resourceUid}
+							/>
+						}
 					/>
 				}
 			>
@@ -95,6 +101,7 @@ export const StudioVisualDetail = ({
 					title={
 						<StudioVisualTitle
 							resourceUid={resource.uid}
+							section={type === "artwork" ? "Artwork" : "Image"}
 							title={resource.title}
 						/>
 					}
@@ -185,7 +192,9 @@ export const StudioVisualDetail = ({
 					},
 				})}
 			>
-				<StudioFormSectionDivider title={sectionTitle} />
+				{sectionTitle === undefined ? null : (
+					<StudioFormSectionDivider title={sectionTitle} />
+				)}
 				{children}
 			</div>
 		</StudioSectionPage>

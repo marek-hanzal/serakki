@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useCallback, useState } from "react";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
@@ -451,7 +452,12 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 					/>
 				)
 			}
-			title={<h1 className="text-xl font-semibold">{space?.title ?? "New space"}</h1>}
+			title={
+				<StudioSectionTitle
+					section="Space"
+					name={space?.title ?? "New"}
+				/>
+			}
 			discardFn={() => discardFn(controller.missing)}
 			saveEnabled={controller.canSave && (dirty || space === undefined)}
 			saveFn={saveFn}

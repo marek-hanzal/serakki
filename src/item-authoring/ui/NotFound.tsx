@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useItemNotFoundDiagnostic } from "~/item-authoring/ui/useItemNotFoundDiagnostic";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -29,7 +30,12 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 							}}
 						/>
 					}
-					title={<h1 className="truncate text-xl font-semibold">{uid}</h1>}
+					title={
+						<StudioSectionTitle
+							section="Item"
+							name={uid}
+						/>
+					}
 				/>
 			}
 		>

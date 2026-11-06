@@ -27,10 +27,12 @@ const lightingOptions = [
 export const MaterialPreview = ({
 	material,
 	enabled,
+	fullWidth = false,
 	children,
 }: PropsWithChildren<{
 	readonly material: MaterialSchema.Type;
 	readonly enabled: boolean;
+	readonly fullWidth?: boolean;
 }>) => {
 	const [mode, setModeFn] = useState<"light" | "dark">("light");
 	const [direction, setDirectionFn] = useState(225);
@@ -117,6 +119,7 @@ export const MaterialPreview = ({
 			validLighting,
 		],
 	);
+	if (fullWidth) return children;
 	const unavailable =
 		error === undefined ? <ImageOff className="size-12" /> : <StudioFormError error={error} />;
 	return (

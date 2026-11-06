@@ -315,7 +315,7 @@ including resize; camera and pointer geometry remain in CSS pixels.
 
 [createAtmospherePreviewFx](../atmosphere-authoring/fx/createAtmospherePreviewFx.ts) shares these exact
 actors, material/light owners, floor and output pipeline for Board, Material and Item previews.
-The default Board sample remains 6×4; Space General previews use their authored dimensions,
+The default Board sample is 3×3 with a hole in the center. Space General previews use their authored dimensions,
 mask and placements at noon without simulation or interaction. Item composition centers one face on a 3×3 floor and expands
 framing for authored optical bounds. The Material laboratory alone supplies its adjustable test
 light. Static captures serialize complete map readiness, frame flush and pixel copy without a

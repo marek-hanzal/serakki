@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
@@ -65,9 +66,10 @@ export const ProjectDetail = ({
 						/>
 					}
 					title={
-						<h1 className="truncate text-xl font-semibold">
-							{project.config.meta.title}
-						</h1>
+						<StudioSectionTitle
+							section="Project"
+							name={project.config.meta.title}
+						/>
 					}
 				/>
 			}

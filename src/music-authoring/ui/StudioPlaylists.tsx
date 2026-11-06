@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, ListMusic, Plus } from "lucide-react";
@@ -111,7 +112,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 						/>
 					}
 				>
-					<h1 className="text-sm font-semibold">Playlists</h1>
+					<StudioSectionTitle section="Playlists" />
 				</StudioSectionBar>
 			}
 		>

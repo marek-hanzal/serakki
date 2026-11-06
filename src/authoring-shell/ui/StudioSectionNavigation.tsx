@@ -30,7 +30,7 @@ export const StudioSectionNavigation = ({
 		{tabs === undefined || title === undefined ? null : <StudioSectionNavigationSeparator />}
 		{title === undefined ? null : (
 			<div
-				className="min-w-0"
+				className="min-w-0 flex-1"
 				data-ui="StudioSectionNavigationTitle"
 			>
 				{title}

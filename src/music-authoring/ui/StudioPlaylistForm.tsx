@@ -1,10 +1,16 @@
+import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
+import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
+import { ListMusic, Map as MapIcon, Save, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match, P } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
@@ -19,24 +25,61 @@ import { readPlaylistDeleteBlockersFn } from "~/music-authoring/fn/readPlaylistD
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { DangerButton } from "~/ui/ui/DangerButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Status } from "~/ui/ui/Status";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
-const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<PropertyKey> }) => {
+const PlaylistReferenceLink = ({
+	path,
+	message,
+}: {
+	readonly path: ReadonlyArray<PropertyKey>;
+	readonly message: string;
+}) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
-	if (item === undefined) return null;
+	if (item === undefined) {
+		const target = readSpaceDeleteBlockerLocationFn({
+			config: project.config,
+			path,
+		});
+		if (target?.kind !== "space")
+			return (
+				<StudioReferenceRow
+					dataUi="StudioPlaylistDeleteBlocker"
+					title="Project"
+					detail={message}
+				/>
+			);
+		return (
+			<StudioReferenceRow
+				dataUi="StudioPlaylistDeleteBlocker"
+				title={`${target.space.title} · ${SpaceSectionOptions.find(({ value }) => value === target.sectionId)?.label ?? "Space"}`}
+				detail={target.location}
+				leading={<MapIcon className="size-5 text-accent" />}
+				link={{
+					"data-action": `edit playlist reference ${target.space.uid} ${target.sectionId}`,
+					from: studioEntry,
+					to: "./spaces/$spaceUid/form/$sectionId",
+					params: {
+						projectId: project.projectId,
+						spaceUid: target.space.uid,
+						sectionId: target.sectionId,
+					},
+					search: {
+						lineUid: target.lineUid,
+						reactionUid: target.reactionUid,
+					},
+				}}
+			/>
+		);
+	}
 	const suffix = path.slice(2);
 	const sectionId = readSectionForPathFn(suffix, item);
 	const production =
@@ -87,45 +130,42 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
 	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
 	return (
-		<ButtonLink
-			data-action={`edit playlist reference ${item.uid} ${sectionId}`}
-			data-ui="StudioPlaylistDeleteBlocker"
-			from={studioEntry}
-			to="./items/$itemUid/form/$sectionId"
-			params={{
-				projectId: project.projectId,
-				itemUid: item.uid,
-				sectionId,
+		<StudioReferenceRow
+			dataUi="StudioPlaylistDeleteBlocker"
+			title={`${item.title} · ${readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}`}
+			detail={`${line?.title ?? "Outcome"}${typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}`}
+			leading={
+				<StudioItemThumbnail
+					materialUid={item.artwork.materialUid}
+					size="sm"
+				/>
+			}
+			link={{
+				"data-action": `edit playlist reference ${item.uid} ${sectionId}`,
+				from: studioEntry,
+				to: "./items/$itemUid/form/$sectionId",
+				params: {
+					projectId: project.projectId,
+					itemUid: item.uid,
+					sectionId,
+				},
+				search: {
+					lineUid: line?.uid,
+					productionUid: production?.uid,
+					reactionUid:
+						suffix[0] === "reactions" && typeof suffix[1] === "number"
+							? item.reactions?.[suffix[1]]?.uid
+							: undefined,
+					outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
+					outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
+					outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,
+					interaction:
+						suffix[0] === "interactions" && typeof suffix[1] === "number"
+							? suffix[1]
+							: undefined,
+				},
 			}}
-			search={{
-				lineUid: line?.uid,
-				productionUid: production?.uid,
-				reactionUid:
-					suffix[0] === "reactions" && typeof suffix[1] === "number"
-						? item.reactions?.[suffix[1]]?.uid
-						: undefined,
-				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
-				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
-				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,
-				interaction:
-					suffix[0] === "interactions" && typeof suffix[1] === "number"
-						? suffix[1]
-						: undefined,
-			}}
-			className="ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left"
-		>
-			<ListMusic className="size-5 shrink-0 text-accent" />
-			<span className="grid min-w-0 gap-1">
-				<span className="truncate font-semibold">
-					{item.title} ·{" "}
-					{readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}
-				</span>
-				<span className="truncate text-xs text-muted">
-					{line?.title ?? "Outcome"}
-					{typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}
-				</span>
-			</span>
-		</ButtonLink>
+		/>
 	);
 };
 
@@ -213,7 +253,13 @@ export const StudioPlaylistForm = createClientOnlyFn(
 					data-ui="StudioPlaylistForm"
 				>
 					<StudioAudioResourceManager
-						formLayout
+						formLayout={view !== "delete"}
+						headerTitle={
+							<StudioSectionTitle
+								section="Playlist"
+								name={props.playlist?.title ?? "New"}
+							/>
+						}
 						heading={
 							view === "detail" || view === "delete" ? null : (
 								<StudioFormSectionDivider
@@ -362,55 +408,33 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								</div>
 							))
 							.with("delete", () => (
-								<div
-									className="grid w-full min-w-0 gap-6"
-									data-ui="StudioPlaylistDelete"
+								<StudioDeleteSection
+									dataUi="StudioPlaylistDelete"
+									stateDataUi="StudioPlaylistDeleteState"
+									entity="playlist"
+									blockedCount={blockers.length}
+									description={
+										blockers.length === 0
+											? "The playlist will be removed. Its songs stay in your track library."
+											: undefined
+									}
+									confirmation={{
+										name: props.playlist?.title || controller.playlistUid,
+										disabled,
+										pending: controller.pending,
+										onConfirmFn: () => void controller.deleteFn(),
+									}}
 								>
-									<StudioFormSection title="Delete playlist">
-										<Status
-											dataUi="StudioPlaylistDeleteState"
-											size="large"
-											variant="flat"
-											icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
-											title={
-												blockers.length > 0
-													? "This playlist cannot be deleted yet"
-													: "This playlist can be deleted"
-											}
-											description={
-												blockers.length > 0
-													? `${blockers.length} ${blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
-													: "The playlist will be removed. Its songs stay in your track library."
-											}
-											action={
-												blockers.length > 0 ? undefined : (
-													<DangerButton
-														data-action="delete playlist"
-														disabled={disabled}
-														cursorIntent={
-															controller.pending
-																? "progress"
-																: undefined
-														}
-														onClick={() => void controller.deleteFn()}
-													>
-														Delete
-													</DangerButton>
-												)
-											}
-										/>
-										{blockers.length === 0 ? null : (
-											<div className="ak-list grid gap-2">
-												{blockers.map((blocker) => (
-													<PlaylistReferenceLink
-														key={JSON.stringify(blocker.path)}
-														path={blocker.path}
-													/>
-												))}
-											</div>
-										)}
-									</StudioFormSection>
-								</div>
+									{blockers.length === 0
+										? undefined
+										: blockers.map((blocker) => (
+												<PlaylistReferenceLink
+													key={JSON.stringify(blocker.path)}
+													path={blocker.path}
+													message={blocker.message}
+												/>
+											))}
+								</StudioDeleteSection>
 							))
 							.with("all", "playlist", "unused", () => undefined)
 							.exhaustive()}

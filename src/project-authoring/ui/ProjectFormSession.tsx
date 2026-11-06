@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
 import type { PropsWithChildren } from "react";
@@ -81,9 +82,10 @@ export const ProjectFormSession = ({
 						</StudioSectionBar>
 					}
 					title={
-						<h1 className="truncate text-xl font-semibold">
-							{project.config.meta.title}
-						</h1>
+						<StudioSectionTitle
+							section="Project"
+							name={project.config.meta.title}
+						/>
 					}
 				>
 					<StudioFormSectionDivider title={sectionTitle} />

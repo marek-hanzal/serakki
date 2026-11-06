@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
@@ -58,7 +59,10 @@ export const StudioVisualEdit = ({
 							/>
 						}
 						title={
-							<h1 className="truncate text-xl font-semibold">Edit {resourceUid}</h1>
+							<StudioSectionTitle
+								section={artwork ? "Artwork" : "Image"}
+								name={resourceUid}
+							/>
 						}
 					/>
 				}
@@ -90,6 +94,7 @@ export const StudioVisualEdit = ({
 			title={
 				<StudioVisualTitle
 					resourceUid={resourceUid}
+					section={artwork ? "Artwork" : "Image"}
 					title={controller.title}
 				/>
 			}

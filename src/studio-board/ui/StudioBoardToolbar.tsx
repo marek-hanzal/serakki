@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -137,7 +138,9 @@ export const StudioBoardToolbar = ({
 				}}
 				to="./items/list"
 			/>
-			<h1 className="min-w-0 flex-1 truncate text-xl font-semibold">Board</h1>
+			<div className="min-w-0 flex-1">
+				<StudioSectionTitle section="Board" />
+			</div>
 			{game === undefined ? null : (
 				<BoardGameplayControls
 					game={game}

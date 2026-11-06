@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -128,7 +129,7 @@ const StudioBuildContent = () => {
 							to="./items/list"
 						/>
 					}
-					title={<h1 className="text-xl font-semibold">Build</h1>}
+					title={<StudioSectionTitle section="Build" />}
 				/>
 			}
 		>

@@ -468,6 +468,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 			items: [],
 		}),
 	);
+	const sampleLayout = state.layout;
 	const acceptedNoon = [
 		...background.targets,
 	].at(1);
@@ -508,10 +509,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 		await Effect.runPromise(preview.setCursorTimeFx(720));
 		expect(background.paintFn()).toBe(1);
 		expect(disposeAcceptedNoon).toHaveBeenCalledTimes(0);
-		expect(state.layout).toMatchObject({
-			columns: 6,
-			rows: 4,
-		});
+		expect(state.layout).toEqual(sampleLayout);
 		const ready = Effect.runSync(Deferred.make<Texture>());
 		state.load = ready;
 		const current = Effect.runFork(
@@ -583,10 +581,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 				items: [],
 			}),
 		);
-		expect(state.layout).toMatchObject({
-			columns: 6,
-			rows: 4,
-		});
+		expect(state.layout).toEqual(sampleLayout);
 		expect(artwork?.children).toHaveLength(0);
 	} finally {
 		await Effect.runPromise(Fiber.interrupt(stale));

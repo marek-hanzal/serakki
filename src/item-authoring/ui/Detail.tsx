@@ -91,7 +91,9 @@ export const Detail = ({
 	);
 	return (
 		<StudioSectionPage
-			contentClassName={sectionId === "notes" ? undefined : "mx-auto w-3/4"}
+			contentClassName={
+				sectionId === "notes" || sectionId === "delete" ? undefined : "mx-auto w-3/4"
+			}
 			contentMode={sectionId === "notes" || sectionId === "artwork" ? "viewport" : "scroll"}
 			fillContent={sectionId === "connections"}
 			header={

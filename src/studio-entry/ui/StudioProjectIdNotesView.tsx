@@ -1,3 +1,4 @@
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -40,7 +41,7 @@ export const StudioProjectIdNotesView = createClientOnlyFn(() => {
 							to="./items/list"
 						/>
 					}
-					title={<h1 className="text-xl font-semibold">Notes</h1>}
+					title={<StudioSectionTitle section="Notes" />}
 				/>
 			}
 		>

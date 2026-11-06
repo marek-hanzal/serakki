@@ -35,6 +35,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
 	readonly secondaryNavigation: ReactNode;
 	readonly headerActions?: ReactNode;
+	readonly headerTitle?: ReactNode;
 	readonly importEnabled?: boolean;
 	readonly emptyDescription?: ReactNode;
 	readonly notice?: ReactNode;
@@ -58,6 +59,7 @@ export const StudioAudioResourceManager = ({
 	resources,
 	secondaryNavigation,
 	headerActions,
+	headerTitle,
 	importEnabled = true,
 	emptyDescription,
 	notice,
@@ -227,6 +229,9 @@ export const StudioAudioResourceManager = ({
 						}}
 						to={backTo}
 					/>
+					{headerTitle === undefined ? null : (
+						<div className="min-w-0 max-w-[25%]">{headerTitle}</div>
+					)}
 					<SearchInput
 						value={controller.query}
 						containerClassName="min-w-64 flex-1"

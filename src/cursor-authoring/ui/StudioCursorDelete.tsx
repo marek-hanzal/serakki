@@ -1,3 +1,5 @@
+import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
+import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { RotateCcw } from "lucide-react";
@@ -10,8 +12,6 @@ import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNav
 import { StudioCursorSections } from "~/cursor-authoring/ui/StudioCursorSections";
 import { useStudioCursorDeleteController } from "~/cursor-authoring/ui/useStudioCursorDeleteController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { DangerButton } from "~/ui/ui/DangerButton";
-import { Status } from "~/ui/ui/Status";
 
 /** The standard Delete section explains unbinding before restoring the application default. */
 export const StudioCursorDelete = createClientOnlyFn(
@@ -34,9 +34,10 @@ export const StudioCursorDelete = createClientOnlyFn(
 							/>
 						}
 						title={
-							<h1 className="truncate text-xl font-semibold">
-								{CursorSlotLabels[props.cursorId]}
-							</h1>
+							<StudioSectionTitle
+								section="Cursor"
+								name={CursorSlotLabels[props.cursorId]}
+							/>
 						}
 					/>
 				}
@@ -49,13 +50,13 @@ export const StudioCursorDelete = createClientOnlyFn(
 			>
 				<section
 					data-ui="StudioCursorDelete"
-					className="mx-auto grid w-3/4 gap-6"
+					className="grid gap-3"
 				>
 					<StudioFormError error={controller.error} />
-					<Status
-						dataUi="StudioCursorDeleteState"
-						size="large"
-						variant="flat"
+					<StudioDeleteSection
+						dataUi="StudioCursorDeleteSection"
+						stateDataUi="StudioCursorDeleteState"
+						entity="custom cursor"
 						icon={RotateCcw}
 						title="Restore the built-in cursor"
 						description={
@@ -63,18 +64,18 @@ export const StudioCursorDelete = createClientOnlyFn(
 								? "This clears the assigned Artwork and custom hotspot. The built-in cursor will be used. The Artwork stays in your library."
 								: "The built-in cursor is already in use."
 						}
-						action={
-							controller.assigned ? (
-								<DangerButton
-									data-action="delete custom cursor"
-									data-ui="StudioCursorDeleteConfirm"
-									disabled={controller.pending || !navigation.enabled}
-									cursorIntent={controller.pending ? "progress" : undefined}
-									onClick={() => void controller.clearFn()}
-								>
-									Delete custom cursor
-								</DangerButton>
-							) : undefined
+						confirmation={
+							controller.assigned
+								? {
+										name: CursorSlotLabels[props.cursorId],
+										title: "Restore the built-in cursor?",
+										label: "Restore",
+										actionDataUi: "StudioCursorDeleteConfirm",
+										disabled: !navigation.enabled,
+										pending: controller.pending,
+										onConfirmFn: () => void controller.clearFn(),
+									}
+								: undefined
 						}
 					/>
 				</section>

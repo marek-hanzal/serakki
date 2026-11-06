@@ -7,11 +7,11 @@
 1. Open an **Atmosphere → Timeline**, select or add a point, and open its **Background** panel.
 2. Choose **Enable**, then set a **Background color**.
 3. Optionally select a **Background Material**. Its transparency reveals the color underneath. Without a Material, only that color remains; an unset color is black.
-4. Set **Tile width (cells)**, then inspect the result in **Preview** and Save.
+4. Set **Tile width (cells)**, then inspect the result in **General** and Save.
 
 The Material repeats automatically and keeps its proportions. Tile width is **0.5–16 Board cells at ordinary zoom**: larger values make broader clouds or larger patterns, rather than stretching one picture across the viewport.
 
-The background moves more slowly than the Board as the camera pans and zooms. This **parallax** gives it depth; its camera motion is softened to one quarter. Preview pan and zoom to judge the pattern at different views.
+The background moves more slowly than the Board as the game camera pans and zooms. This **parallax** gives it depth by softening its camera motion to one quarter.
 
 ## Give each point its own sky
 
@@ -40,4 +40,4 @@ Selecting a Material reveals **Scale** and its lighting controls. **Bloom** appe
 
 Set Board and Item ambient intensity to zero at a point to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not supply gameplay light for [Illumination or Light color Rules](rules.md#light-and-color).
 
-**Check the result:** in **Preview**, scrub through the whole day, pan and zoom, and inspect both Board edges and disabled-cell holes. Look for visible repetition, abrupt changes, and scenery that competes with the playable Items.
+**Check the result** by scrubbing **Preview time** in **General** and looking at the scenery around and through the Board. Look for visible repetition, abrupt changes, and scenery that competes with the playable Items.
