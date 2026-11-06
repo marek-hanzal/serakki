@@ -83,7 +83,7 @@ export const KnowledgeCatalog = [
 		topic: "authoring-notes",
 		parent: "authoring",
 		description:
-			"Discover Notes and update Markdown and links using exact freshness timestamps.",
+			"Discover Notes and update Markdown and links using the current project token.",
 		text: knowledgeAuthoringNotes,
 	},
 	{

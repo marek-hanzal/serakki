@@ -14,7 +14,7 @@ Apply/Receive has no hidden Keep/Use/Consume or target mutation. Put Remove, Rep
 
 ## Compound recipe
 
-These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through revision-guarded Item tools. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
+These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through Item tools using the current authoring token. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
 
 ## Wash a tool while replacing its receiver
 

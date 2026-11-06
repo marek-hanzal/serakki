@@ -34,7 +34,7 @@ A Reset Space outcome can replace an instance's Board while the player is elsewh
 
 ## Compound recipe
 
-These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through revision-guarded Item tools. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
+These JavaScript fragments are authored values. Bind symbolic UIDs from current project reads, inspect each named schema, and apply them through Item tools using the current authoring token. Read `knowledge({ topic: "authoring-items" })` for saved write recipes. Preserve peer definitions and bindings.
 
 ## A portable container with separate Item and player routes
 
