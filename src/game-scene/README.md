@@ -254,7 +254,8 @@ and the atmospheric body union have a cached coverage tile up to 512px; the whol
 [readShadowPoseFn](../lighting/fn/readShadowPoseFn.ts) policies: soft alpha silhouettes shortened
 behind their visible foot in the fixed isometric view, bounded 0.20-cell displacement, source-owner exclusion
 and competing-light suppression. Each mask removes
-only its own source's light. Sun/Moon masks affect only ambient ground light; local sources fill that
+only its own source's light. Sun/Moon masks affect only ambient ground light and soften and fade
+from the visible foot toward the tip within their existing atlas pass. Local sources fill that
 shadow. Unoccluded energy selects exposure, so a shadow cannot amplify another lamp. No normal-map
 geometry or Item-to-Item lighting occlusion is inferred. Two lazy 512px snapshots retain the visible
 body blend during retargeting. There are no native shadow maps, GI, SSGI or real AO in this path;

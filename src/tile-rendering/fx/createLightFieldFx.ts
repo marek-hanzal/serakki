@@ -27,11 +27,13 @@ import {
 } from "three/webgpu";
 import {
 	Fn,
+	If,
 	float,
 	vec2,
 	mix,
 	positionWorld,
 	sampler,
+	smoothstep,
 	texture,
 	uniform,
 	uniformTexture,
@@ -60,6 +62,7 @@ export namespace createLightFieldFx {
 		readonly size: number;
 		readonly imageAnchorX: number;
 		readonly imageAnchorY: number;
+		readonly imageTop: number;
 		readonly alpha: number;
 		readonly primary: ArtworkShadowMask;
 		readonly offset?: ShadowOffsetSchema.Type;
@@ -252,6 +255,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		readonly mesh: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
 		readonly alpha: ReturnType<typeof uniform<"float">>;
 		readonly image: ReturnType<typeof texture>;
+		readonly skyPenumbra: ReturnType<typeof uniform<"vec4">>;
 	}[] = [];
 	let previousKeys: readonly (readonly unknown[])[] = [];
 	let previousCasters: readonly unknown[] = [];
@@ -453,6 +457,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					caster.y,
 					caster.imageAnchorX,
 					caster.imageAnchorY,
+					caster.imageTop,
 					caster.size,
 					caster.alpha,
 					caster.primary.texture.uuid,
@@ -586,7 +591,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							let copy = copies[used++];
 							if (copy === undefined) {
 								const image = texture(caster.primary.texture),
-									alpha = uniform(1);
+									alpha = uniform(1),
+									skyPenumbra = uniform(new Vector4(0, 0, 0, 0));
 								const maskMaterial = new MeshBasicNodeMaterial({
 									transparent: true,
 									depthTest: false,
@@ -600,7 +606,39 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 									blendSrcAlpha: OneFactor,
 									blendDstAlpha: OneFactor,
 								});
-								maskMaterial.colorNode = vec3(image.a.mul(alpha));
+								maskMaterial.colorNode = Fn(() => {
+									const coverage = image.a.toVar();
+									// Local tiles use only the original baked mask.
+									If(skyPenumbra.y.greaterThan(0), () => {
+										const texcoord = uv();
+										const tip = smoothstep(
+											0.05,
+											1,
+											texcoord.y.sub(skyPenumbra.x).mul(skyPenumbra.y),
+										);
+										const radius = skyPenumbra.zw.mul(tip.mul(0.05));
+										const baseLevel = float(0);
+										const sampleOffsetFn = (x: number, y: number) =>
+											image
+												.sample(texcoord.add(radius.mul(vec2(x, y))))
+												.level(baseLevel).a;
+										const edges = sampleOffsetFn(-1, 0)
+											.add(sampleOffsetFn(1, 0))
+											.add(sampleOffsetFn(0, -1))
+											.add(sampleOffsetFn(0, 1));
+										const corners = sampleOffsetFn(-1, -1)
+											.add(sampleOffsetFn(-1, 1))
+											.add(sampleOffsetFn(1, -1))
+											.add(sampleOffsetFn(1, 1));
+										const softened = coverage
+											.mul(4)
+											.add(edges.mul(2))
+											.add(corners)
+											.div(16);
+										coverage.assign(softened.mul(float(1).sub(tip.mul(0.55))));
+									});
+									return vec3(coverage.mul(alpha));
+								})();
 								maskMaterial.opacityNode = float(1);
 								const mesh = new Mesh(unitGeometry, maskMaterial);
 								mesh.matrixAutoUpdate = false;
@@ -609,6 +647,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 									mesh,
 									alpha,
 									image,
+									skyPenumbra,
 								};
 								copies.push(copy);
 							}
@@ -618,10 +657,23 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							const size = caster.size * 1.15;
 							const right = Math.SQRT1_2 * size;
 							const up = Math.SQRT2 * size * 0.8;
-							const width =
-								right * (1 + (2 * caster.primary.padding) / caster.primary.width);
-							const height =
-								up * (1 + (2 * caster.primary.padding) / caster.primary.height);
+							const paddingX =
+								1 + (2 * caster.primary.padding) / caster.primary.width;
+							const paddingY =
+								1 + (2 * caster.primary.padding) / caster.primary.height;
+							const width = right * paddingX;
+							const height = up * paddingY;
+							if (source === undefined && caster.imageTop < caster.imageAnchorY) {
+								// Artwork bounds are top-down and exclude the baked padding.
+								copy.skyPenumbra.value.set(
+									0.5 + (0.5 - caster.imageAnchorY) / paddingY,
+									paddingY / (caster.imageAnchorY - caster.imageTop),
+									1 / paddingX,
+									1 / paddingY,
+								);
+							} else {
+								copy.skyPenumbra.value.y = 0;
+							}
 							// Keep image axes aligned to the view and shorten the shadow
 							// around its visible foot in Board space.
 							const across = (0.5 - caster.imageAnchorX) * right;

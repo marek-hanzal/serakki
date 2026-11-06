@@ -558,6 +558,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						y,
 						imageAnchorX: bounds === undefined ? 0.5 : (bounds.left + bounds.right) / 2,
 						imageAnchorY: bounds?.bottom ?? 1,
+						imageTop: bounds?.top ?? 0,
 						alpha: actor.opacity * visual.opacity,
 						size: imageSize,
 						primary: mask,
