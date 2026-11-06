@@ -109,8 +109,6 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 											document,
 										}
 									: document,
-								undefined,
-								"\t",
 							);
 							if (missing) return text;
 							return {
