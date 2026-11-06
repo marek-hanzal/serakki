@@ -4,9 +4,9 @@ import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { isMatching } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
-export namespace readLineOutcomePositionIssuesFn {
+export namespace readOutcomePositionIssuesFn {
 	export interface Issue {
 		readonly path: Array<string | number>;
 		readonly message: string;
@@ -14,17 +14,17 @@ export namespace readLineOutcomePositionIssuesFn {
 }
 
 /** Authoring checks initial target dimensions; runtime placement may use a later Space. */
-export const readLineOutcomePositionIssuesFn = ({
-	line,
+export const readOutcomePositionIssuesFn = ({
+	outcome: plan,
 	path,
 	config,
 }: {
-	readonly line: LineSchema.Type;
+	readonly outcome: OutcomePlanSchema.Type;
 	readonly path: readonly (string | number)[];
 	readonly config: GameConfig;
-}): readLineOutcomePositionIssuesFn.Issue[] => {
-	const issues: readLineOutcomePositionIssuesFn.Issue[] = [];
-	for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
+}): readOutcomePositionIssuesFn.Issue[] => {
+	const issues: readOutcomePositionIssuesFn.Issue[] = [];
+	for (const [setIndex, set] of readOutcomeSetsFn(plan).entries())
 		for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
 			for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 				if (
@@ -45,8 +45,7 @@ export const readLineOutcomePositionIssuesFn = ({
 				if (size === undefined) continue;
 				const outcomePath = [
 					...path,
-					"outcome",
-					...readOutcomeSetSourceFn(line.outcome, setIndex),
+					...readOutcomeSetSourceFn(plan, setIndex),
 					...readOutcomeRollSourceFn(set, rollIndex),
 					"outcome",
 					outcomeIndex,

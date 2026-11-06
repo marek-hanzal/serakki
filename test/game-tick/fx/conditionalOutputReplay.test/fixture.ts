@@ -3,6 +3,7 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
 export type OutputPath = "expiry" | "line";
@@ -155,8 +156,8 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		},
 	});
 	const endingLines = [
-		config.items.temporaryPlain.lifetime!.lines[0],
-		config.items.temporaryOutput.lifetime!.lines[0],
+		readTimerLinesFn(config.items.temporaryPlain, "lifetime")![0],
+		readTimerLinesFn(config.items.temporaryOutput, "lifetime")![0],
 	];
 	for (const ending of endingLines)
 		for (const set of readOutcomeSetsFn(ending.outcome) ?? {

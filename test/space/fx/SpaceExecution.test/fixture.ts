@@ -1,3 +1,4 @@
+import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -35,7 +36,7 @@ export const tableFn = (
 		},
 	],
 });
-export const spawnFn = (itemUid: string): OutcomeSchema.Type => ({
+export const spawnFn = (itemUid: string): ItemOutcomeSchema.Type => ({
 	type: "item",
 	subject: "item",
 	itemUid,

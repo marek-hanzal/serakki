@@ -115,6 +115,9 @@ export const compileGraphAuditFn = (
 				{
 					kind: "lifetime",
 				},
+				({ data }) => data.type === "sequence",
+			)
+			.with(
 				{
 					kind: "interval",
 				},

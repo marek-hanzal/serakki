@@ -14,6 +14,7 @@ import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPage
 import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -288,6 +289,15 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 	const atmosphereTitle =
 		project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ??
 		"Missing atmosphere";
+	const lifetime = match(space.lifetime)
+		.with(undefined, () => "none")
+		.with(
+			{
+				type: "sequence",
+			},
+			({ durationMs, outcome }) => `${durationMs} ms (${outcome.length} Outcomes)`,
+		)
+		.otherwise(({ durationMs, lines }) => `${durationMs} ms (${lines.length} Lines)`);
 	return [
 		`Space: ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}]`,
 		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
@@ -295,7 +305,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${readSingleLineValueFn(atmosphereTitle)} [${readSingleLineValueFn(space.atmosphereUid)}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
-		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${space.lifetime?.durationMs ?? "none"} ms (${space.lifetime?.lines.length ?? 0} Lines)`,
+		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms (${space.interval?.lines.length ?? 0} Lines); Lifetime: ${lifetime}`,
 		...readBoardTextFn(space, project, region),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map(

@@ -223,9 +223,9 @@ Item Detail offers exact active-job cancellation on an interactive owner. **Acti
 
 Timer state belongs to the exact Item identity. Lifetime persists `schedule.remainingDurationMs` initialized from `lifetime.durationMs`. Identities present at both step boundaries age in every location scope; Lifetime has no separate enable flag or pause rules. Moving an identity does not reset its schedule. An Item created by completion starts at full duration.
 
-Lifetime is a one-shot trigger, not an instruction to destroy its Item. The scheduler consumes the positive-to-zero transition and attempts one weighted eligible `lifetime.lines` definition directly. Missing or unavailable behavior, or a blocked Outcome, consumes that event without partial input mutation or another attempt. A saved zero means the Lifetime has already fired. Production and Interval remain available under their own requirements.
+Lifetime fires once on the positive-to-zero transition. The scheduler attempts the direct Outcomes or selects one eligible weighted Line. Missing or unavailable behavior, or a blocked Outcome, consumes the expiry without partial mutations or another attempt. A saved zero means the Lifetime has already fired. Production and Interval remain available under their own requirements.
 
-The selected Line decides the result. `remove` explicitly removes its owner; `replace` creates a fresh identity in its exact cell. A Line without an owner-changing Outcome leaves the Item alive at zero Lifetime. There is no final exhausted-Item scan, termination mode or hidden terminal work.
+The Outcomes decide the result. `remove` removes its exact owner and `replace` creates a fresh identity in its exact cell. The Item stays alive at zero Lifetime unless an Outcome changes it.
 
 ## Reactions
 
@@ -243,13 +243,15 @@ Every activation captured at phase entry may attempt once, regardless of the ent
 
 ## Scheduled Line reactions
 
-Item and Space `interval` and `lifetime` each own their duration and an ordered pool of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Reactions own the same weighted candidate shape. Production owns a single embedded Line and its work duration.
+Item and Space Interval and Lifetime own their duration. Interval uses an ordered pool of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Lifetime can use that same pool or run a direct sequence at expiry. Reactions own the same weighted candidate shape. Production owns a single embedded Line and its work duration.
 
 Each pulse evaluates current availability and draws one eligible candidate from its embedded Line pool by `weight`. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
-Item and Space Interval/Lifetime select Lines by current Conditions and input readiness, then pay immediate Material and Counter inputs atomically with Outcomes. Consume spends eligible direct Board materials; Reserve checks their presence without moving them. Item Self Counter costs address the exact timer Item, including during held Lifetime; Material queries use its physical origin. A Line without Outcomes still pays its admitted inputs. Production and Reactions retain their existing admission rules. Timers own no Job, request, delivery claim or material buffer.
+Item and Space timers with Lines select by current Conditions and input readiness, then pay immediate Material and Counter inputs atomically with Outcomes. Consume spends eligible direct Board materials; Reserve checks their presence without moving them. Item Self Counter costs address the exact timer Item, including during held Lifetime; Material queries use its physical origin. A Line without Outcomes still pays its admitted inputs. Production and Reactions retain their existing admission rules. Timers own no Job, request, delivery claim or material buffer.
 
 `interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms. Missing Lifetime means no one-shot trigger; missing Interval means no pulses. Both clocks advance while the exact identity remains alive. Each weighted reference owns its execution availability; an unavailable candidate does not pause the timer. A fired Lifetime does not close Interval or Production admission.
+
+A direct Lifetime resolves its ordered Outcomes against the pinned expiry snapshot and settles them atomically. It skips Line selection and input payment. The exact Item or Space generation owns the attempt. A block consumes the expiry while rolling back the Outcomes and retaining any observed nested Lock releases.
 
 An empty Interval selection skips admission but still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Every held location scope earns schedule time. A periodic pulse outside Board advances phase without executing its Line; returning to Board does not create catch-up work. Speed up accelerates the whole simulation, including Interval pulses, jobs, deliveries and finite lifetimes. Admission retains its normal simulation-time cadence.
 
@@ -267,7 +269,7 @@ Space Outcomes may create Items (local, explicit global or Previous destinations
 
 ### Line triggers and authoring
 
-Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval, Lifetime, Reactions and Apply/Receive use ordered pools of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Each pool chooses one eligible recipe using its authored weight (integer 1–999, default 1). Production selection stores an exact Production UID or `null`, independently of the definition UID.
+Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval, weighted Lifetime, Reactions and Apply/Receive use ordered pools of `{ uid, title, description?, input, outcome?, weight, available? }` candidates. Each pool chooses one eligible recipe using its authored weight (integer 1–999, default 1). Production selection stores an exact Production UID or `null`, independently of the definition UID.
 
 Studio authors each recipe under the capability that runs it. Removing a consumer removes its recipes. Save checks the owner’s Condition references. A Game session uses one immutable configuration. Jobs address their exact Production through `executionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
 
@@ -481,7 +483,7 @@ Committed gameplay SFX play only for facts rooted in the currently presented Spa
 
 Live navigation within the current Board observation emits one sound even when its frame resets visual history. Navigations coalesced before publication produce one cue. Initial loading, reopening Board and resync snapshots stay silent; a newer unpublished live navigation follows the resync snapshot rather than being lost or replaying an earlier cue.
 
-Committed lifecycle events remain composable audio facts. Lifetime records `item:expired` on its positive-to-zero transition, even when its Line is absent or blocked. Central publication suppresses expiry, birth and removal for an identity that was created and retired entirely between the transaction's endpoint snapshots. An expiry for an already published or final surviving identity remains public. Expiry does not imply removal.
+Committed lifecycle events remain composable audio facts. Lifetime records `item:expired` on its positive-to-zero transition, even when its action is absent or blocked. Central publication suppresses expiry, birth and removal for an identity that was created and retired entirely between the transaction's endpoint snapshots. An expiry for an already published or final surviving identity remains public. Expiry does not imply removal.
 
 An explicit Remove reports `removed` lifecycle settlement and visible disappearance independently of a later Drop Outcome, including in interaction Lines. Material Consume remains input cleanup and does not manufacture disappearance. Audio observes only final committed facts; rejected drafts and already-zero timers replay none of these events.
 

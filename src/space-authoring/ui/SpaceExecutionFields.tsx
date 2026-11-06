@@ -3,6 +3,7 @@ import { match } from "ts-pattern";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
+import { LifetimeActionControl } from "~/production-authoring/ui/LifetimeActionControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionCollectionControl } from "~/reaction/ui/ReactionCollectionControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -48,16 +49,18 @@ export const SpaceExecutionFields = ({
 			/>
 		))
 		.with("interval", "lifetime", (type) => {
-			const timer = value[type];
-			const lifetime = type === "lifetime";
+			const isLifetime = type === "lifetime";
+			const lifetime = isLifetime ? value.lifetime : undefined;
+			const interval = isLifetime ? undefined : value.interval;
+			const duration = lifetime?.durationMs ?? interval?.intervalMs;
 			return (
-				<StudioCapabilityTransition enabled={timer !== undefined}>
-					{timer === undefined ? (
+				<StudioCapabilityTransition enabled={duration !== undefined}>
+					{duration === undefined ? (
 						<StudioCapabilityStatus
-							icon={lifetime ? Hourglass : Clock}
-							title={`No ${lifetime ? "Lifetime" : "Interval"} configured`}
+							icon={isLifetime ? Hourglass : Clock}
+							title={`No ${isLifetime ? "Lifetime" : "Interval"} configured`}
 							summary={
-								lifetime
+								isLifetime
 									? "One countdown and one attempt; the Space remains active."
 									: "Periodic attempts from this exact instance, including offscreen."
 							}
@@ -65,10 +68,11 @@ export const SpaceExecutionFields = ({
 							onEnableFn={() =>
 								onChangeFn({
 									...value,
-									[type]: lifetime
+									[type]: isLifetime
 										? {
+												type: "sequence",
 												durationMs: 1000,
-												lines: [],
+												outcome: [],
 											}
 										: {
 												intervalMs: 1000,
@@ -84,32 +88,26 @@ export const SpaceExecutionFields = ({
 									label="Duration (mm:ss)"
 									min={100}
 									step={100}
-									value={
-										lifetime
-											? (value.lifetime?.durationMs ?? 0)
-											: (value.interval?.intervalMs ?? 0)
-									}
+									value={duration}
 									description={
-										lifetime
+										isLifetime
 											? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
 											: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
 									}
 									onChangeFn={(milliseconds) =>
 										onChangeFn(
-											lifetime
+											lifetime !== undefined
 												? {
 														...value,
 														lifetime: {
-															...value.lifetime,
-															lines: timer.lines,
+															...lifetime,
 															durationMs: milliseconds,
 														},
 													}
 												: {
 														...value,
 														interval: {
-															...value.interval,
-															lines: timer.lines,
+															lines: interval?.lines ?? [],
 															intervalMs: milliseconds,
 														},
 													},
@@ -125,33 +123,33 @@ export const SpaceExecutionFields = ({
 										})
 									}
 								>
-									Disable {lifetime ? "Lifetime" : "Interval"}
+									Disable {isLifetime ? "Lifetime" : "Interval"}
 								</Button>
 							</StudioFormCard>
-							<WeightedLinesControl
-								value={timer.lines}
-								onChangeFn={(lines) =>
-									onChangeFn(
-										lifetime
-											? {
-													...value,
-													lifetime: {
-														durationMs:
-															value.lifetime?.durationMs ?? 1000,
-														lines,
-													},
-												}
-											: {
-													...value,
-													interval: {
-														intervalMs:
-															value.interval?.intervalMs ?? 1000,
-														lines,
-													},
-												},
-									)
-								}
-							/>
+							{lifetime !== undefined ? (
+								<LifetimeActionControl
+									value={lifetime}
+									onChangeFn={(lifetime) =>
+										onChangeFn({
+											...value,
+											lifetime,
+										})
+									}
+								/>
+							) : (
+								<WeightedLinesControl
+									value={interval?.lines}
+									onChangeFn={(lines) =>
+										onChangeFn({
+											...value,
+											interval: {
+												intervalMs: duration,
+												lines,
+											},
+										})
+									}
+								/>
+							)}
 						</div>
 					)}
 				</StudioCapabilityTransition>

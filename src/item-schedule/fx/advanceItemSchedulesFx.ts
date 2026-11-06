@@ -8,6 +8,8 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
+import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The fixed cohort shares one clock scratch and slot map. Advancing schedules and applying their Outcomes must keep that snapshot order.
@@ -120,7 +122,12 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
-			if (current.item[type]?.lines.length === 0) continue;
+			const sequence =
+				type === "lifetime" && current.item.lifetime?.type === "sequence"
+					? current.item.lifetime
+					: undefined;
+			if (sequence === undefined && readTimerLinesFn(current.item, type)?.length === 0)
+				continue;
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			const { origin } = yield* readItemPhysicalContextFx({
@@ -128,13 +135,26 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				runtime: draft,
 			});
 			const randomSeed = `serakki:${type}:v2:${item.id}:${item.item.uid}:${state.pulseSequence ?? 0}`;
-			const attempted = yield* attemptItemTimerLineFx({
-				item: current,
-				type,
-				origin,
-				runtime: draft,
-				randomSeed,
-			});
+			const attempted =
+				sequence === undefined
+					? yield* attemptItemTimerLineFx({
+							item: current,
+							type,
+							origin,
+							runtime: draft,
+							randomSeed,
+						})
+					: yield* attemptDirectOutcomeSequenceFx({
+							definitions: current.item,
+							subject: current,
+							origin,
+							outcome: sequence,
+							runtime: draft,
+							randomSeed: JSON.stringify([
+								"timer-outcome",
+								randomSeed,
+							]),
+						});
 			items = attempted.runtime.items;
 			draft = attempted.runtime;
 			facts.push(...attempted.facts);

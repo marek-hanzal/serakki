@@ -52,9 +52,19 @@ export namespace ProductionDraft {
 		readonly lines: WeightedLine[];
 	};
 
-	export type Lifetime = Omit<LifetimeSchema.Type, "lines"> & {
-		readonly lines: WeightedLine[];
-	};
+	export type Lifetime =
+		| (Pick<LifetimeSchema.Type, "durationMs"> & OutcomeSequence)
+		| (Omit<
+				Exclude<
+					LifetimeSchema.Type,
+					{
+						type: "sequence";
+					}
+				>,
+				"lines"
+		  > & {
+				readonly lines: WeightedLine[];
+		  });
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
 		readonly dragged?: WeightedLine[];

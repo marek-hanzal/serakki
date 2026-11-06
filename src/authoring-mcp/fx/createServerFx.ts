@@ -402,7 +402,25 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		formatLineCountFn(item.production?.lines.length),
 	);
 	addCollectionFn("Interval", "interval.lines", formatLineCountFn(item.interval?.lines.length));
-	addCollectionFn("Lifetime", "lifetime.lines", formatLineCountFn(item.lifetime?.lines.length));
+	if (item.lifetime !== undefined && item.lifetime.type !== "sequence")
+		addCollectionFn(
+			"Lifetime",
+			"lifetime.lines",
+			formatLineCountFn(item.lifetime.lines.length),
+		);
+	if (item.lifetime?.type === "sequence")
+		sections.push({
+			label: "Lifetime",
+			summary: formatCountFn(item.lifetime.outcome.length, "Outcome"),
+			read: {
+				name: "item_section_read",
+				arguments: {
+					itemUid: item.uid,
+					token,
+					section: "lifetime",
+				},
+			},
+		});
 
 	if (item.reactions?.length) {
 		const lineCount = item.reactions.reduce(

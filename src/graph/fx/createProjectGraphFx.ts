@@ -14,6 +14,7 @@ import { formatZodIssuesFn } from "~/graph/fn/formatZodIssuesFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
+import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import type { GraphOperationsQuerySchema } from "~/graph/schema/GraphOperationsQuerySchema";
@@ -93,7 +94,7 @@ const readOperationFilterFn = (
 ) => {
 	if (filter === undefined) return true;
 	if (filter.outcomeType !== undefined) {
-		const outcomes = authored.kind === "line" ? authored.data.outcome : undefined;
+		const outcomes = readGraphOperationOutcomeFn(authored);
 		if (
 			!readOutcomeSetsFn(outcomes).some((set) =>
 				readOutcomeRollsFn(set).some((roll) =>

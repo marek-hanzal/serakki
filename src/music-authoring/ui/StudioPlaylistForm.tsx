@@ -9,6 +9,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Map as MapIcon, Save, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match, P } from "ts-pattern";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
@@ -106,7 +107,7 @@ const PlaylistReferenceLink = ({
 					P.number,
 					...P.array(),
 				],
-				([kind, , index]) => item[kind]?.lines[index],
+				([kind, , index]) => readTimerLinesFn(item, kind)?.[index],
 			)
 			.with(
 				[

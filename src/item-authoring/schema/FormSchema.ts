@@ -44,7 +44,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						lines: normalizeWeightedLinesFn(item.interval.lines),
 					},
 				}),
-		...(item.lifetime === undefined
+		...(item.lifetime === undefined || item.lifetime.type === "sequence"
 			? {}
 			: {
 					lifetime: {

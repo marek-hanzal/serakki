@@ -326,25 +326,18 @@ it("retires reset generations and destroyed Inventory consumers without creditin
 		}).pipe(
 			useGameFx({
 				config: configFn({
-					interval: {
-						intervalMs: 100,
-						lines: [
+					interval: undefined,
+					lifetime: {
+						type: "sequence",
+						durationMs: 100,
+						outcome: [
 							{
-								uid: "space:reset",
-								title: "Reset",
-								input: [],
-								outcome: tableFn([
-									{
-										type: "space-reset",
-										spaceUid: "alternate",
-									},
-									spawnFn("spark"),
-								]),
-								weight: 1,
+								type: "space-reset",
+								spaceUid: "alternate",
 							},
+							spawnFn("spark"),
 						],
 					},
-					lifetime: undefined,
 					reactions: [],
 				}),
 			}),

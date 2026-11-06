@@ -12,6 +12,8 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
+import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
 export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
@@ -69,27 +71,48 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 		] as const) {
 			if (!(type === "interval" ? advanced.pulse : advanced.lifetimeDue)) continue;
 			if (draft.spaceExecutionByInstance?.[space]?.generation !== state.generation) break;
+			const execution = {
+				space,
+				generation: state.generation,
+			};
+			const origin = readSpaceExecutionOriginFn({
+				definition,
+				space,
+			});
+			const randomSeed = JSON.stringify([
+				"space-timer",
+				type,
+				space,
+				state.generation,
+				state.schedule.pulseSequence ?? 0,
+			]);
+			if (type === "lifetime" && definition.lifetime?.type === "sequence") {
+				const attempted = yield* attemptDirectOutcomeSequenceFx({
+					definitions: definition,
+					spaceExecution: execution,
+					origin,
+					outcome: definition.lifetime,
+					runtime: draft,
+					randomSeed,
+				});
+				draft = attempted.runtime;
+				facts.push(...attempted.facts);
+				continue;
+			}
 			const pool: LineSelectionPool = {
 				owner: {
 					type: "space",
-					execution: {
-						space,
-						generation: state.generation,
-					},
+					execution,
 					spaceUid: definition.uid,
 				},
 				source: {
 					type,
 				},
 			};
-			const origin = readSpaceExecutionOriginFn({
-				definition,
-				space,
-			});
 			const prepared = yield* prepareLineSelectionFx({
 				pool,
 				definitions: definition,
-				candidates: definition[type]?.lines ?? [],
+				candidates: readTimerLinesFn(definition, type) ?? [],
 				readLineUidFn: ({ uid }) => uid,
 				runtime: draft,
 				origin,
@@ -105,21 +128,12 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 			}));
 			const attempted = yield* attemptImmediateLineFx({
 				definitions: definition,
-				spaceExecution: {
-					space,
-					generation: state.generation,
-				},
+				spaceExecution: execution,
 				origin,
 				runtime: prepared.runtime,
 				selectionPool: pool,
 				candidates,
-				randomSeed: JSON.stringify([
-					"space-timer",
-					type,
-					space,
-					state.generation,
-					state.schedule.pulseSequence ?? 0,
-				]),
+				randomSeed,
 			});
 			draft = attempted.runtime;
 			facts.push(...attempted.facts);

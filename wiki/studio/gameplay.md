@@ -12,7 +12,7 @@ A **Line** says what an action needs and what it does. Every Production, Reactio
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
 | **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
-On **Items** and **Spaces**, Interval and Lifetime can use Lines with Inputs. They take ready materials directly from the Board and pay Counter costs in the same attempt as their Outcomes, without a Job or delivery.
+On **Items** and **Spaces**, choose **On expiry → Outcomes** to run an ordered sequence when a Lifetime ends. Choose **Lines** for Inputs or weighted recipes. Interval also uses Lines. Timer Lines take ready Board materials and pay Counter costs atomically with their Outcomes.
 
 ## Let the Space act
 

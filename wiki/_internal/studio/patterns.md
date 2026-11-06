@@ -79,7 +79,7 @@ For a key puzzle, route the player through a portal Line while its Receive rule 
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Lifetime and put an input-free Line in `lifetime.lines` as `a weighted Line with `weight: 1``. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+For a timed room, give an Item a finite Lifetime and add a direct Reset Space Outcome. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional. The game keeps autosave, manual save, and older checkpoints.
 
 ## Timed World Transitions
 

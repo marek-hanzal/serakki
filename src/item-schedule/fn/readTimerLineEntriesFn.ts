@@ -1,5 +1,6 @@
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import { readTimerLinesFn } from "./readTimerLinesFn";
 
 /** Enumerates timer Lines and their gates relative to the authored owner. */
 export const readTimerLineEntriesFn = (owner: {
@@ -12,7 +13,7 @@ export const readTimerLineEntriesFn = (owner: {
 			"lifetime",
 		] as const
 	).flatMap((kind) =>
-		(owner[kind]?.lines ?? []).map((line, index) => ({
+		(readTimerLinesFn(owner, kind) ?? []).map((line, index) => ({
 			line,
 			available: line.available,
 			path: [

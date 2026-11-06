@@ -2,12 +2,13 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { Clock, Hourglass } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
+import { LifetimeActionControl } from "~/production-authoring/ui/LifetimeActionControl";
 import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
-/** A timer owns its duration and its complete weighted recipes. */
+/** A timer owns its duration and its authored action. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
 	const { form, enableLifetimeFn, enableIntervalFn } = useFormSession();
 	const lifetime = kind === "lifetime";
@@ -46,11 +47,10 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 													step={100}
 													description={
 														<Markdown>
-															Time until one available Line is
+															Time until the configured action is
 															attempted once. The countdown continues
-															in storage. Reaching zero does not
-															remove the Item; its Outcome decides
-															what happens.
+															in storage. Add a Remove Outcome if the
+															Item should disappear at expiry.
 														</Markdown>
 													}
 												/>
@@ -75,15 +75,30 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 										</form.AppField>
 									)}
 								</StudioFormCard>
-								<form.AppField name={`${kind}.lines`}>
-									{(field) => (
-										<WeightedLinesControl
-											value={field.state.value ?? []}
-											error={readStudioFieldErrorFn(field.state.meta.errors)}
-											onChangeFn={field.handleChange}
-										/>
-									)}
-								</form.AppField>
+								{lifetime ? (
+									<form.AppField name="lifetime">
+										{(field) =>
+											field.state.value === undefined ? null : (
+												<LifetimeActionControl
+													value={field.state.value}
+													onChangeFn={field.handleChange}
+												/>
+											)
+										}
+									</form.AppField>
+								) : (
+									<form.AppField name="interval.lines">
+										{(field) => (
+											<WeightedLinesControl
+												value={field.state.value ?? []}
+												error={readStudioFieldErrorFn(
+													field.state.meta.errors,
+												)}
+												onChangeFn={field.handleChange}
+											/>
+										)}
+									</form.AppField>
+								)}
 							</>
 						)}
 					</div>

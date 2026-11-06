@@ -43,18 +43,18 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 			],
 		},
 		lifetime: {
+			type: "sequence",
 			durationMs: 100,
-			lines: [
+			outcome: [
 				{
-					...createLine({
-						uid: "expiry",
-						outcome: createOutput([
-							{
-								itemUid: "expired",
-							},
-						]),
-					}),
-					weight: 1,
+					type: "item",
+					subject: "item",
+					itemUid: "expired",
+					quantity: {
+						min: 1,
+						max: 1,
+					},
+					placement: "drop",
 				},
 			],
 		},
@@ -155,19 +155,22 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 			],
 		},
 		lifetime: {
+			type: "sequence",
 			durationMs: 100,
-			lines: [
+			outcome: [
 				{
-					...createLine({
-						uid: "attempt:lifetime:2",
-						input: [],
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-					weight: 1,
+					type: "time",
+					time: 0,
+				},
+				{
+					type: "item",
+					subject: "item",
+					itemUid: "result",
+					quantity: {
+						min: 1,
+						max: 1,
+					},
+					placement: "drop",
 				},
 			],
 		},
@@ -217,6 +220,7 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 		remainingIntervalMs: 100,
 	});
 	expect(result.blocked.items.some((item) => item.item.uid === "result")).toBe(false);
+	expect(result.blocked.time).toBeCloseTo(720.0375);
 	for (const runtime of [
 		result.succeeded,
 		result.later,

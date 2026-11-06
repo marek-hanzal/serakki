@@ -6,6 +6,7 @@ import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLines
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 type OwnedLine<Entry, Outcome> = Omit<Entry, "outcome"> & {
 	readonly outcome?: Outcome;
@@ -22,9 +23,14 @@ export namespace readItemLineUsesFn {
 		readonly interval?: {
 			readonly lines: readonly Candidate<Outcome>[];
 		};
-		readonly lifetime?: {
-			readonly lines: readonly Candidate<Outcome>[];
-		};
+		readonly lifetime?:
+			| {
+					readonly type?: never;
+					readonly lines: readonly Candidate<Outcome>[];
+			  }
+			| {
+					readonly type: "sequence";
+			  };
 		readonly reactions?: readonly (Pick<
 			ReactionSchema.Type,
 			"uid" | "title" | "conditionUid"
@@ -64,7 +70,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 		"interval",
 		"lifetime",
 	] as const) {
-		for (const line of item[type]?.lines ?? []) {
+		for (const line of readTimerLinesFn(item, type) ?? []) {
 			const context = match(type)
 				.with(
 					"interval",

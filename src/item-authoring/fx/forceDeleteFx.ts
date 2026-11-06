@@ -1,5 +1,6 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
@@ -301,9 +302,10 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			"lifetime",
 		] as const) {
 			const timer = owner[kind];
+			const candidates = readTimerLinesFn(owner, kind);
 			const indexes = cleanup.timerIndexes[kind];
-			if (timer === undefined || indexes.size === 0) continue;
-			const lines = timer.lines.filter((line, index) => {
+			if (timer === undefined || candidates === undefined || indexes.size === 0) continue;
+			const lines = candidates.filter((line, index) => {
 				if (!indexes.has(index)) return true;
 				removedLines.push({
 					ownerItemUid,

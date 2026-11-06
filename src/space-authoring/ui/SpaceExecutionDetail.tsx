@@ -1,3 +1,4 @@
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -22,6 +23,48 @@ export const SpaceExecutionDetail = ({
 	readonly conditionUid?: string;
 }) => {
 	const { config } = useStudioProject();
+	const renderOutcomesFn = (plan: OutcomePlanSchema.Type | undefined) =>
+		readOutcomeSetsFn(plan).map((set, setIndex) => (
+			<div
+				className="grid gap-2"
+				key={setIndex}
+			>
+				<h3 className="font-semibold">
+					{match(set)
+						.with(
+							{
+								weight: P.number,
+							},
+							({ weight }) => `Outcome set ${setIndex + 1} · weight ${weight}`,
+						)
+						.otherwise(() => "Outcomes")}
+				</h3>
+				{readOutcomeRollsFn(set).map((roll, rollIndex) => (
+					<ul
+						className="grid gap-1"
+						key={rollIndex}
+					>
+						{roll.outcome.map((outcome, index) => {
+							const presentation = readOutcomePresentationFn({
+								outcome,
+								items: config.itemById,
+								conditions: space.conditions,
+								spaces: config.spaces,
+								playlists: config.music?.playlists,
+								atmospheres: config.atmospheres,
+								readItemLabelFn: (uid, fallback) =>
+									config.itemById.get(uid)?.title ?? fallback,
+							});
+							return (
+								<li key={index}>
+									{presentation.label} · {presentation.summary}
+								</li>
+							);
+						})}
+					</ul>
+				))}
+			</div>
+		));
 	const renderLineFn = (line: WeightedLinesSchema.Candidate) => (
 		<StudioRootCard
 			key={line.uid}
@@ -64,47 +107,7 @@ export const SpaceExecutionDetail = ({
 					</li>
 				))}
 			</ul>
-			{readOutcomeSetsFn(line.outcome).map((set, setIndex) => (
-				<div
-					className="grid gap-2"
-					key={setIndex}
-				>
-					<h3 className="font-semibold">
-						{match(set)
-							.with(
-								{
-									weight: P.number,
-								},
-								({ weight }) => `Outcome set ${setIndex + 1} · weight ${weight}`,
-							)
-							.otherwise(() => "Outcomes")}
-					</h3>
-					{readOutcomeRollsFn(set).map((roll, rollIndex) => (
-						<ul
-							className="grid gap-1"
-							key={rollIndex}
-						>
-							{roll.outcome.map((outcome, index) => {
-								const presentation = readOutcomePresentationFn({
-									outcome,
-									items: config.itemById,
-									conditions: space.conditions,
-									spaces: config.spaces,
-									playlists: config.music?.playlists,
-									atmospheres: config.atmospheres,
-									readItemLabelFn: (uid, fallback) =>
-										config.itemById.get(uid)?.title ?? fallback,
-								});
-								return (
-									<li key={index}>
-										{presentation.label} · {presentation.summary}
-									</li>
-								);
-							})}
-						</ul>
-					))}
-				</div>
-			))}
+			{renderOutcomesFn(line.outcome)}
 		</StudioRootCard>
 	);
 	const content = match(section)
@@ -152,7 +155,9 @@ export const SpaceExecutionDetail = ({
 						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
 						remains active.
 					</p>
-					{space.lifetime.lines.map(renderLineFn)}
+					{space.lifetime.type !== "sequence"
+						? space.lifetime.lines.map(renderLineFn)
+						: renderOutcomesFn(space.lifetime)}
 				</StudioRootCard>
 			),
 		)

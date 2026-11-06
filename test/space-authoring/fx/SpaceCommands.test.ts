@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -149,14 +150,14 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			"interval",
 			"lifetime",
 		] as const) {
-			const candidate = copied[kind]!.lines[0];
+			const candidate = readTimerLinesFn(copied, kind)![0];
 			expect(lineUids.has(candidate.uid)).toBe(false);
 			expect(candidate.uid).not.toBe(lineUid);
 			expect(copied[kind]).toEqual({
 				...original[kind],
 				lines: [
 					{
-						...original[kind]!.lines[0],
+						...readTimerLinesFn(original, kind)![0],
 						uid: candidate.uid,
 					},
 				],

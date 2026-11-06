@@ -13,13 +13,19 @@ import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
 import { TimeOutcomeSchema } from "~/outcome/schema/TimeOutcomeSchema";
+import { readLifetimeSchemaIssuesFn } from "~/item-schedule/fn/readLifetimeSchemaIssuesFn";
 
 /** Explains a rejected item through its authored outcome variant, retaining exact field paths. */
 export const readItemSchemaIssuesFn = (
 	candidate: unknown,
 	error: z.ZodError,
 ): readonly z.core.$ZodIssue[] =>
-	error.issues.flatMap((issue) => {
+	readLifetimeSchemaIssuesFn(
+		error.issues,
+		typeof candidate === "object" && candidate !== null
+			? Reflect.get(candidate, "lifetime")
+			: undefined,
+	).flatMap((issue) => {
 		if (issue.code !== "invalid_union")
 			return [
 				issue,

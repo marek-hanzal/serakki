@@ -6,6 +6,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
 import type { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import type { LineSelectionStateIssueSchema } from "~/production-line/schema/LineSelectionStateIssueSchema";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Hydration and commit validate references without evaluating or expiring saved locks. */
 export const checkLineSelectionStatesFn = ({
@@ -34,13 +35,13 @@ export const checkLineSelectionStatesFn = ({
 			"interval",
 			"lifetime",
 		] as const) {
-			const timer = definition[type];
-			if (timer !== undefined)
+			const lines = readTimerLinesFn(definition, type);
+			if (lines !== undefined)
 				pools.set(
 					readLineSelectionPoolUidFn({
 						type,
 					}),
-					timer.lines.map(({ uid }) => uid),
+					lines.map(({ uid }) => uid),
 				);
 		}
 		for (const reaction of definition.reactions ?? [])

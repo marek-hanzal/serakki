@@ -217,10 +217,10 @@ const editDefinitionsFn = (
 			},
 			(op) => {
 				const lifetime = item.lifetime;
-				return lifetime === undefined
+				return lifetime === undefined || lifetime.type === "sequence"
 					? {
 							success: false,
-							message: "Lifetime is absent; configure it before editing its pool.",
+							message: "Lifetime must use Lines before its pool can be edited.",
 						}
 					: updateFn(lifetime.lines, op, readUidFn, (lines) => ({
 							...item,
@@ -282,11 +282,16 @@ const applyOperationFn = (
 				success: true as const,
 				value: {
 					...item,
-					lifetime: {
-						...item.lifetime,
-						durationMs,
-						lines: item.lifetime?.lines ?? [],
-					},
+					lifetime:
+						item.lifetime === undefined
+							? {
+									durationMs,
+									lines: [],
+								}
+							: {
+									...item.lifetime,
+									durationMs,
+								},
 				},
 			}),
 		)

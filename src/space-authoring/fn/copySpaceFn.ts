@@ -36,8 +36,8 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 						lines: rekeyLinesFn("interval", copy.interval.lines),
 					},
 		lifetime:
-			copy.lifetime === undefined
-				? undefined
+			copy.lifetime === undefined || copy.lifetime.type === "sequence"
+				? copy.lifetime
 				: {
 						...copy.lifetime,
 						lines: rekeyLinesFn("lifetime", copy.lifetime.lines),

@@ -7,5 +7,7 @@ export const readItemSectionFn = (item: ItemSchema.Type, section: ItemSectionSch
 	match(section)
 		.with("production.lines", () => item.production?.lines)
 		.with("interval.lines", () => item.interval?.lines)
-		.with("lifetime.lines", () => item.lifetime?.lines)
+		.with("lifetime.lines", () =>
+			item.lifetime?.type === "sequence" ? undefined : item.lifetime?.lines,
+		)
 		.otherwise((section) => item[section]);

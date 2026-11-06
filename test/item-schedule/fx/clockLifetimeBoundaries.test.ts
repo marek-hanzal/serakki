@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -317,7 +318,7 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 100,
 						lines: [
 							{
-								...base.items.temporary.lifetime!.lines[0],
+								...readTimerLinesFn(base.items.temporary, "lifetime")![0],
 								weight: 1,
 							},
 						],

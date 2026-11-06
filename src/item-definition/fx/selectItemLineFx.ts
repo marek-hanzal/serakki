@@ -7,6 +7,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Selects a ready recipe directly from the Item timer's pool. */
 export const selectItemLineFx = Effect.fnUntraced(function* ({
@@ -35,7 +36,7 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 	const prepared = yield* prepareLineSelectionFx({
 		pool,
 		definitions: item.item,
-		candidates: item.item[type]?.lines ?? [],
+		candidates: readTimerLinesFn(item.item, type) ?? [],
 		readLineUidFn: ({ uid }) => uid,
 		origin,
 		runtime,

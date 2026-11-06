@@ -57,6 +57,7 @@ const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
+	allowLock: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
 	return [
@@ -251,22 +252,25 @@ const readOutcomeAddOptionsFn = (
 		},
 	].filter(
 		({ id }) =>
-			allowSelf ||
-			![
-				"replace",
-				"remove",
-				"move",
-				"space-inventory",
-			].includes(id),
+			(allowLock || id !== "lock") &&
+			(allowSelf ||
+				![
+					"replace",
+					"remove",
+					"move",
+					"space-inventory",
+				].includes(id)),
 	);
 };
 
 export const OutcomeList = ({
+	allowLock = true,
 	inline = false,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
+	readonly allowLock?: boolean;
 	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
@@ -308,7 +312,12 @@ export const OutcomeList = ({
 			type: "append",
 			value: outcome,
 		});
-	const addOptions = readOutcomeAddOptionsFn(catalog, appendOutcomeFn, ownerItem !== undefined);
+	const addOptions = readOutcomeAddOptionsFn(
+		catalog,
+		appendOutcomeFn,
+		ownerItem !== undefined,
+		allowLock,
+	);
 	return (
 		<section className="grid min-h-0 min-w-0 gap-3">
 			{inline ? null : (

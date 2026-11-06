@@ -96,7 +96,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Lifetime gives each Item a countdown, such as a Campfire that burns for five minutes. Set its duration and use **View lines → Create Line** to add a recipe for the moment it ends.\n\nThe countdown continues in storage. When it reaches zero, the Item attempts one available Line from this list once. Each assignment's optional Available Condition determines eligibility; its Weight determines the relative chance when several are available. Materials and Counter costs must be ready when this event occurs. Inputs and Outcomes commit together; a blocked attempt spends nothing.\n\nFor example, a Campfire's Line could create Ash and use **Remove** to remove that exact Campfire. Lifetime alone leaves the Campfire in place; its Interval and Production can continue. An unavailable or blocked reaction is not retried. The timer owns the countdown and its weighted recipes.\n\nDisabling Lifetime removes the timer and its recipes."
+					"Lifetime gives each Item a countdown that continues in storage. Use **Outcomes** to apply a sequence once at expiry, such as dropping Ash and removing a Campfire. Use **Lines** to require inputs or choose among weighted recipes. A blocked attempt rolls back and consumes the expiry. The Item can remain at zero while its Interval and Production continue.\n\nDisabling Lifetime removes the timer and its action."
 				}
 			</Markdown>
 		),

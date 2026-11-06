@@ -43,6 +43,128 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 		],
 	});
 
+it("collapses a deterministic Lifetime while retaining meaningful Line selection and metadata", () => {
+	const item = fixtureFn([
+		undefined,
+	]);
+	const line = {
+		uid: "expiry",
+		title: "Expiry",
+		input: [],
+		weight: 7,
+		outcome: {
+			type: "roll",
+			available: "night",
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						move,
+						drop,
+					],
+				},
+			],
+		},
+	} as const;
+	const lifetimeFn = (lines: readonly unknown[]) =>
+		ItemSchema.parse({
+			...item,
+			lifetime: {
+				durationMs: 600,
+				lines,
+			},
+		});
+	const weighted = lifetimeFn([
+		line,
+	]);
+	const optimized = optimizeItemFn(weighted);
+	expect(optimized.lifetime).toEqual({
+		type: "sequence",
+		durationMs: 600,
+		available: "night",
+		outcome: [
+			move,
+			drop,
+		],
+	});
+	expect(optimizeItemFn(optimized)).toBe(optimized);
+	expect(
+		optimizeItemFn(
+			weighted,
+			new Set([
+				"expiry",
+			]),
+		).lifetime,
+	).toHaveProperty("lines");
+	for (const lines of [
+		[
+			{
+				...line,
+				description: "Preserve this recipe note.",
+			},
+		],
+		[
+			{
+				...line,
+				available: "ready",
+			},
+		],
+		[
+			{
+				...line,
+				input: [
+					{
+						type: "counter",
+						target: {
+							type: "self",
+						},
+						counterUid: "fuel",
+						cost: 1,
+					},
+				],
+			},
+		],
+		[
+			{
+				...line,
+				outcome: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "lock",
+						},
+					],
+				},
+			},
+		],
+		[
+			{
+				...line,
+				outcome: {
+					type: "roll",
+					roll: [
+						{
+							chance: 0.5,
+							outcome: [
+								drop,
+							],
+						},
+					],
+				},
+			},
+		],
+		[
+			line,
+			{
+				...line,
+				uid: "alternative",
+			},
+		],
+	]) {
+		expect(optimizeItemFn(lifetimeFn(lines)).lifetime).toHaveProperty("lines");
+	}
+});
+
 it("simplifies certain outcomes without changing identity, weighted alternatives or stochastic draws", () => {
 	const item = fixtureFn([
 		{

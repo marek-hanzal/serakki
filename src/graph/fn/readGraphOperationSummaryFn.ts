@@ -3,20 +3,14 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
+import { readGraphOperationOutcomeFn } from "./readGraphOperationOutcomeFn";
 
 /** Bounded operation semantics shared by discovery and snapshot filter indexes. */
 export const readGraphOperationSummaryFn = (
 	operation: GraphOperation,
 	ownerTitle: string,
 ): GraphDiscoveryOperation => {
-	const outcomes = match(operation)
-		.with(
-			{
-				kind: "line",
-			},
-			({ data }) => data.outcome,
-		)
-		.otherwise(() => undefined);
+	const outcomes = readGraphOperationOutcomeFn(operation);
 	const base = {
 		id: operation.id,
 		owner: operation.owner,

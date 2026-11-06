@@ -2,10 +2,10 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { isMatching } from "ts-pattern";
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
+import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 
-/** Exact Item and Space Line leaves with guarded Atmosphere references. */
+/** Exact Item and Space Outcome leaves with guarded Atmosphere references. */
 export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphereUid: string) => {
 	const owners = [
 		...[
@@ -13,7 +13,7 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 		].map((owner) => ({
 			ownerKind: "item" as const,
 			owner,
-			lines: readItemLineEntriesFn({
+			entries: readItemOutcomeEntriesFn({
 				item: owner,
 				itemUid: owner.uid,
 			}),
@@ -21,12 +21,12 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 		...config.spaces.map((owner) => ({
 			ownerKind: "space" as const,
 			owner,
-			lines: readSpaceLineEntriesFn(owner),
+			entries: readSpaceOutcomeEntriesFn(owner),
 		})),
 	];
-	return owners.flatMap(({ ownerKind, owner, lines }) => {
-		return lines.flatMap(({ line }) =>
-			readOutcomeSetsFn(line.outcome).flatMap((set, setIndex) =>
+	return owners.flatMap(({ ownerKind, owner, entries }) => {
+		return entries.flatMap(({ line, outcome: plan }) =>
+			readOutcomeSetsFn(plan).flatMap((set, setIndex) =>
 				readOutcomeRollsFn(set).flatMap((roll, rollIndex) =>
 					roll.outcome.flatMap((outcome, outcomeIndex) =>
 						isMatching(
@@ -41,12 +41,9 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 										ownerKind,
 										ownerUid: owner.uid,
 										ownerTitle: owner.title,
-										lineUid: line.uid,
-										lineTitle: line.title,
-										setIndex:
-											line.outcome?.type === "roll-set"
-												? setIndex
-												: undefined,
+										lineUid: line?.uid,
+										lineTitle: line?.title,
+										setIndex: plan.type === "roll-set" ? setIndex : undefined,
 										rollIndex: set.type === "roll" ? rollIndex : undefined,
 										outcomeIndex,
 									},

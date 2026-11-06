@@ -75,6 +75,16 @@ export const readDeleteBlockersFn = ({
 								"itemUid",
 							],
 						},
+						{
+							path: [
+								"items",
+								P.string,
+								"lifetime",
+								"outcome",
+								P.number,
+								...P.array(),
+							],
+						},
 						() => false,
 					)
 					.with(

@@ -228,7 +228,7 @@ const DropTargetFields = ({
 
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const project = useStudioProject();
-	const { selfItem } = useLineAuthoring();
+	const { selfItem, ownerIsSelf } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const common = {
 		type: value.type,
@@ -477,7 +477,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 								icon: MapIcon,
 								description: "Place in the selected global Space.",
 							},
-							...(selfItem === undefined
+							...(selfItem === undefined || (ownerIsSelf && value.subject === "self")
 								? []
 								: [
 										{
@@ -543,34 +543,35 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 							{
 								type: "inventory",
 							},
-							(destination) => (
-								<StudioChoiceControl
-									label="Inventory owner"
-									value={destination.owner}
-									options={[
-										...(value.subject === "self"
-											? []
-											: [
-													{
-														value: "self" as const,
-														label: "Self",
-													},
-												]),
-										{
-											value: "interaction-target",
-											label: "Target Item",
-											description:
-												"Requires an Apply/Receive Line use. The captured target owns this exact room.",
-										},
-									]}
-									onChangeFn={(owner) =>
-										changeDestinationFn({
-											...destination,
-											owner,
-										})
-									}
-								/>
-							),
+							(destination) =>
+								ownerIsSelf ? null : (
+									<StudioChoiceControl
+										label="Inventory owner"
+										value={destination.owner}
+										options={[
+											...(value.subject === "self"
+												? []
+												: [
+														{
+															value: "self" as const,
+															label: "Self",
+														},
+													]),
+											{
+												value: "interaction-target",
+												label: "Target Item",
+												description:
+													"Requires an Apply/Receive Line use. The captured target owns this exact room.",
+											},
+										]}
+										onChangeFn={(owner) =>
+											changeDestinationFn({
+												...destination,
+												owner,
+											})
+										}
+									/>
+								),
 						)
 						.otherwise(() => null)}
 				</>

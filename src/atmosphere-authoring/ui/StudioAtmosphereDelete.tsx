@@ -84,7 +84,7 @@ export const StudioAtmosphereDelete = ({
 							<StudioReferenceRow
 								key={`${reference.ownerKind}:${reference.ownerUid}:${reference.lineUid}:${reference.setIndex}:${reference.rollIndex}:${reference.outcomeIndex}`}
 								dataUi="AtmosphereOutcomeDeleteBlocker"
-								title={`${reference.ownerTitle} · ${reference.lineTitle}`}
+								title={`${reference.ownerTitle} · ${reference.lineTitle ?? "Lifetime"}`}
 								detail={
 									<>
 										{reference.setIndex === undefined ? null : (

@@ -1,5 +1,6 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -60,7 +61,7 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 		"interval",
 		"lifetime",
 	] as const)
-		for (const reference of space[type]?.lines ?? [])
+		for (const reference of readTimerLinesFn(space, type) ?? [])
 			uses.push({
 				ownerKind: "space",
 				...match(type)
@@ -1286,7 +1287,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...base,
 				execution.type,
 				"lines",
-				(definition[execution.type]?.lines ?? []).findIndex(({ uid }) => uid === line.uid),
+				(readTimerLinesFn(definition, execution.type) ?? []).findIndex(
+					({ uid }) => uid === line.uid,
+				),
 			]);
 
 		const interaction = match(execution)
@@ -1644,6 +1647,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "lifetime",
 				data: item.lifetime,
 			});
+			if (item.lifetime.type === "sequence")
+				outcomeFn(
+					owner,
+					id,
+					item.lifetime,
+					source,
+					"lifetime-item-outcome",
+					owner.startsWith("item:")
+						? [
+								owner,
+							]
+						: [],
+				);
 		}
 		if (item.interval !== undefined) {
 			operationFn({

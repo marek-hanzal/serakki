@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-import type { ItemOutcomeEntrySchema } from "../schema/ItemOutcomeEntrySchema";
+import { readOutcomePlanEntriesFn } from "~/outcome/fn/readOutcomePlanEntriesFn";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 
 export namespace readItemOutcomeEntriesFn {
@@ -12,25 +12,20 @@ export namespace readItemOutcomeEntriesFn {
 }
 
 /** Reads line and interaction outputs owned by one canonical item. */
-export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntriesFn.Props) => {
-	const lines = readItemLineEntriesFn({
-		itemUid,
-		item,
-	});
-	const entries: ItemOutcomeEntrySchema.Type[] = lines.flatMap(({ line, path }) =>
-		line.outcome === undefined
-			? []
-			: [
-					{
-						outcome: line.outcome,
-						lineUid: line.uid,
-						path: [
-							...path,
-							"outcome",
-						],
-					} satisfies ItemOutcomeEntrySchema.Type,
-				],
+export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntriesFn.Props) =>
+	readOutcomePlanEntriesFn(
+		readItemLineEntriesFn({
+			itemUid,
+			item,
+		}),
+		item.lifetime?.type === "sequence"
+			? {
+					outcome: item.lifetime,
+					path: [
+						"items",
+						itemUid,
+						"lifetime",
+					],
+				}
+			: undefined,
 	);
-
-	return entries;
-};

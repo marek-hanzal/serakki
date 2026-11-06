@@ -1,6 +1,7 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -210,8 +211,37 @@ const validateLineReferencesFn = ({
 	const targetSelfUse = uses.some(
 		(use) => use.type === "interaction" && use.interactionBranch === "target",
 	);
+	inputDiagnostics.push(
+		...validateOutcomeContextFn({
+			plan: line.outcome,
+			path: [
+				...path,
+				"outcome",
+			],
+			source,
+			requiresOrdinaryContext,
+			targetSelfUse,
+		}),
+	);
+	return inputDiagnostics;
+};
+
+const validateOutcomeContextFn = ({
+	plan,
+	path,
+	source,
+	requiresOrdinaryContext,
+	targetSelfUse = false,
+}: {
+	readonly plan: OutcomePlanSchema.Type | undefined;
+	readonly path: DiagnosticPathSchema.Type;
+	readonly source?: string;
+	readonly requiresOrdinaryContext: boolean;
+	readonly targetSelfUse?: boolean;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
 	if (requiresOrdinaryContext || targetSelfUse) {
-		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
+		for (const [setIndex, set] of readOutcomeSetsFn(plan).entries())
 			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
@@ -228,15 +258,14 @@ const validateLineReferencesFn = ({
 					)
 						continue;
 					if (!requiresOrdinaryContext && outcome.subject !== "self") continue;
-					inputDiagnostics.push({
+					diagnostics.push({
 						code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 						issueCode: "invalid-line-context",
 						severity: DiagnosticSeverityEnumSchema.enum.Error,
 						source,
 						path: [
 							...path,
-							"outcome",
-							...readOutcomeSetSourceFn(line.outcome, setIndex),
+							...readOutcomeSetSourceFn(plan, setIndex),
 							...readOutcomeRollSourceFn(set, rollIndex),
 							"outcome",
 							outcomeIndex,
@@ -249,7 +278,7 @@ const validateLineReferencesFn = ({
 					});
 				}
 	}
-	return inputDiagnostics;
+	return diagnostics;
 };
 
 const validateConditionReferencesFn = ({
@@ -1133,16 +1162,17 @@ const validateSpaceReferencesFn = ({
 					.exhaustive(),
 			);
 		}
-		if (line.outcome === undefined) continue;
+	}
+	for (const entry of readSpaceOutcomeEntriesFn(space)) {
 		diagnostics.push(
 			...validateOutcomeReferencesFn({
 				config,
 				item: space,
 				selfItems: [],
-				outcome: line.outcome,
+				outcome: entry.outcome,
 				path: [
-					...linePath,
-					"outcome",
+					...path,
+					...entry.path,
 				],
 				source,
 			}),
@@ -1155,6 +1185,60 @@ const validateSpaceReferencesFn = ({
 				reference.spaceUid,
 				reference.path,
 			);
+	return diagnostics;
+};
+
+const validateItemOutcomeReferencesFn = ({
+	config,
+	item,
+	itemUid,
+	source,
+}: {
+	readonly config: GameConfig;
+	readonly item: ItemSchema.Type;
+	readonly itemUid: string;
+	readonly source?: string;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	for (const { line, outcome, path } of readItemOutcomeEntriesFn({
+		itemUid,
+		item,
+	})) {
+		if (line === undefined)
+			diagnostics.push(
+				...validateOutcomeContextFn({
+					plan: outcome,
+					path: [
+						...path,
+					],
+					source,
+					requiresOrdinaryContext: true,
+				}),
+			);
+		diagnostics.push(
+			...validateOutcomeReferencesFn({
+				config,
+				item,
+				outcome,
+				selfItems:
+					line === undefined
+						? [
+								item,
+							]
+						: readItemLineSubjectsFn({
+								item,
+								lineUid: line.uid,
+								items: [
+									...config.itemById.values(),
+								],
+							}),
+				path: [
+					...path,
+				],
+				source,
+			}),
+		);
+	}
 	return diagnostics;
 };
 
@@ -1375,28 +1459,14 @@ export const validateConfigReferencesFn = ({
 			);
 		}
 
-		const outputs = readItemOutcomeEntriesFn({
-			itemUid,
-			item,
-		});
-		for (const outcome of outputs) {
-			diagnostics.push(
-				...validateOutcomeReferencesFn({
-					config,
-					item,
-					outcome: outcome.outcome,
-					selfItems: readItemLineSubjectsFn({
-						item,
-						lineUid: outcome.lineUid,
-						items: [
-							...config.itemById.values(),
-						],
-					}),
-					path: outcome.path,
-					source,
-				}),
-			);
-		}
+		diagnostics.push(
+			...validateItemOutcomeReferencesFn({
+				config,
+				item,
+				itemUid,
+				source,
+			}),
+		);
 	}
 
 	return diagnostics;

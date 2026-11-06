@@ -5,7 +5,8 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
-import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
+import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
+import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
 import { isMatching, match, P } from "ts-pattern";
 
 export namespace createItemAuthoringValidatorFn {
@@ -69,10 +70,14 @@ export const createItemAuthoringValidatorFn = (
 			line,
 			path: path.slice(2),
 		}));
-		for (const entry of entries)
+		for (const { outcome, path } of readItemOutcomeEntriesFn({
+			itemUid: item.uid,
+			item,
+		}))
 			issues.push(
-				...readLineOutcomePositionIssuesFn({
-					...entry,
+				...readOutcomePositionIssuesFn({
+					outcome,
+					path: path.slice(2),
 					config,
 				}),
 			);
@@ -151,6 +156,14 @@ export const createItemAuthoringValidatorFn = (
 							P.number,
 							P.union("interval", "lifetime"),
 							"lines",
+							P.number,
+							...P.array(),
+						],
+						[
+							"spaces",
+							P.number,
+							"lifetime",
+							"outcome",
 							P.number,
 							...P.array(),
 						],

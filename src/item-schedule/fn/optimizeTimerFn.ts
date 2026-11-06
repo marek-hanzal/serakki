@@ -1,11 +1,13 @@
-import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 
-export const optimizeTimerFn = <Timer extends IntervalSchema.Type | LifetimeSchema.Type>(
-	timer: Timer | undefined,
-): Timer | undefined => {
-	if (timer === undefined) return undefined;
+export const optimizeTimerFn = <
+	Timer extends {
+		readonly lines: WeightedLinesSchema.Type;
+	},
+>(
+	timer: Timer,
+): Timer => {
 	const lines = optimizeWeightedLinesFn(timer.lines);
 	return lines === timer.lines
 		? timer

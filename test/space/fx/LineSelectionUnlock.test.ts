@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -59,7 +60,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 								type,
 							},
 						},
-						lineUid: home[type]!.lines[0].uid,
+						lineUid: readTimerLinesFn(home, type)![0].uid,
 						unlockConditionUid: "permit",
 					},
 				});

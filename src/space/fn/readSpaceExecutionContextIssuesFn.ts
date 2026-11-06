@@ -1,5 +1,6 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -65,7 +66,7 @@ export const readSpaceExecutionContextIssuesFn = (
 					"unsupported-rule",
 				);
 		}
-	for (const { line, path } of readSpaceLineEntriesFn(definition)) {
+	for (const { line, path } of readSpaceLineEntriesFn(definition))
 		for (const [inputIndex, input] of line.input.entries())
 			if (
 				match(input)
@@ -90,7 +91,8 @@ export const readSpaceExecutionContextIssuesFn = (
 					"Space inputs require a query Counter target; Space has no Self Item.",
 					"unsupported-input",
 				);
-		for (const [setIndex, set] of readOutcomeSetsFn(line.outcome).entries())
+	for (const { outcome: plan, path } of readSpaceOutcomeEntriesFn(definition))
+		for (const [setIndex, set] of readOutcomeSetsFn(plan).entries())
 			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					const unsupported = match(outcome)
@@ -133,8 +135,7 @@ export const readSpaceExecutionContextIssuesFn = (
 						addFn(
 							[
 								...path,
-								"outcome",
-								...readOutcomeSetSourceFn(line.outcome, setIndex),
+								...readOutcomeSetSourceFn(plan, setIndex),
 								...readOutcomeRollSourceFn(set, rollIndex),
 								"outcome",
 								outcomeIndex,
@@ -143,6 +144,5 @@ export const readSpaceExecutionContextIssuesFn = (
 							"unsupported-outcome",
 						);
 				}
-	}
 	return issues;
 };

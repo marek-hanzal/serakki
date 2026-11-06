@@ -6,6 +6,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	createLine,
@@ -168,7 +169,7 @@ it("pays input-only timer Lines even when they have no Outcomes", () => {
 
 it("uses the holder's physical origin for held Lifetime Materials and the held Item for Self costs", () => {
 	const config = configFn("lifetime");
-	config.items.clock.lifetime!.lines[0].input = [
+	readTimerLinesFn(config.items.clock, "lifetime")![0].input = [
 		costs[0],
 		costs[2],
 	];

@@ -4,6 +4,7 @@ import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
 import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
 import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
+import { optimizeLifetimeFn } from "~/item-schedule/fn/optimizeLifetimeFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
@@ -38,8 +39,11 @@ const optimizeInteractionsFn = (
 			];
 };
 
-/** Simplifies authored logic while preserving Item, Line and Condition identities. */
-export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
+/** Simplifies authored logic and removes a redundant Lifetime recipe wrapper. */
+export const optimizeItemFn = (
+	item: ItemSchema.Type,
+	translatedLineUids?: ReadonlySet<string>,
+): ItemSchema.Type => {
 	const conditions = optimizeConditionsFn(item.conditions);
 	const reactions = optimizeReactionsFn(item.reactions);
 	const productions = item.production?.lines.map(optimizeLineFn);
@@ -53,8 +57,8 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 					lines: productions,
 				};
 	const interactions = optimizeInteractionsFn(item.interactions);
-	const interval = optimizeTimerFn(item.interval);
-	const lifetime = optimizeTimerFn(item.lifetime);
+	const interval = item.interval === undefined ? undefined : optimizeTimerFn(item.interval);
+	const lifetime = optimizeLifetimeFn(item.lifetime, translatedLineUids);
 	return conditions === item.conditions &&
 		interval === item.interval &&
 		lifetime === item.lifetime &&

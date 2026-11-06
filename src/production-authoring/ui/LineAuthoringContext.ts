@@ -9,6 +9,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 export namespace LineAuthoringContext {
 	export interface Value {
 		readonly lineUid?: string;
+		readonly ownerIsSelf?: boolean;
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
 		readonly renderCounterPickerFn?: (

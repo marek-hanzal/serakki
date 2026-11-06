@@ -66,7 +66,7 @@ const configure = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: z.literal("configure"),
 		section: z.literal("lifetime"),
-		durationMs: LifetimeSchema.shape.durationMs,
+		durationMs: LifetimeSchema.options[0].shape.durationMs,
 	}),
 ]);
 

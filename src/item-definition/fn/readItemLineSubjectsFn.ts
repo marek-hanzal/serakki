@@ -3,6 +3,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { matchesItemSelectorFn } from "./matchesItemSelectorFn";
 import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 interface LineIdentity {
 	readonly uid: string;
@@ -24,9 +25,14 @@ export namespace readItemLineSubjectsFn {
 		readonly interval?: {
 			readonly lines: readonly LineIdentity[];
 		};
-		readonly lifetime?: {
-			readonly lines: readonly LineIdentity[];
-		};
+		readonly lifetime?:
+			| {
+					readonly type?: never;
+					readonly lines: readonly LineIdentity[];
+			  }
+			| {
+					readonly type: "sequence";
+			  };
 		readonly reactions?: readonly {
 			readonly uid: string;
 			readonly lines: readonly LineIdentity[];
@@ -58,7 +64,7 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			uid: use.uid,
 			lineUid: use.uid,
 		})),
-		...(item.lifetime?.lines ?? []).map((use) => ({
+		...(readTimerLinesFn(item, "lifetime") ?? []).map((use) => ({
 			type: "lifetime" as const,
 			uid: use.uid,
 			lineUid: use.uid,

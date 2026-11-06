@@ -23,6 +23,21 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 		match(issue)
 			.with(
 				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+					issueCode: "invalid-line-context",
+					path: [
+						"items",
+						P.string,
+						"lifetime",
+						"outcome",
+						P.number,
+						...P.array(),
+					],
+				},
+				() => true,
+			)
+			.with(
+				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
 					path: [

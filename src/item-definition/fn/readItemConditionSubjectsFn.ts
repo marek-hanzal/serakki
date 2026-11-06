@@ -5,11 +5,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
-const readLineConditionUidsFn = (line: {
-	readonly outcome?: ProductionDraft.OutcomeTable;
-}): readonly string[] =>
+const readOutcomeConditionUidsFn = (
+	outcome: ProductionDraft.OutcomeTable | undefined,
+): readonly string[] =>
 	[
-		...readOutcomeSetsFn(line.outcome).flatMap((set) => [
+		...readOutcomeSetsFn(outcome).flatMap((set) => [
 			match(set)
 				.with(
 					{
@@ -33,7 +33,9 @@ const readLineConditionUidsFn = (line: {
 
 export namespace readItemConditionSubjectsFn {
 	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
-		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters">;
+		Pick<ItemSchema.Type, "uid" | "groups" | "conditions" | "artwork" | "counters"> & {
+			readonly lifetime?: ProductionDraft.Lifetime;
+		};
 }
 
 /** A shared predicate may bind Self to several definitions; every authored use must be valid. */
@@ -54,7 +56,7 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 		})) {
 			if (
 				use.available !== condition.uid &&
-				!readLineConditionUidsFn(use).includes(condition.uid)
+				!readOutcomeConditionUidsFn(use.outcome).includes(condition.uid)
 			)
 				continue;
 			bound.push(
@@ -69,6 +71,8 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 		if (
 			// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
 			(item.interactions ?? []).some(({ available }) => available === condition.uid) ||
+			(item.lifetime?.type === "sequence" &&
+				readOutcomeConditionUidsFn(item.lifetime).includes(condition.uid)) ||
 			(item.artwork.alternatives ?? []).some(
 				({ conditionUid }) => conditionUid === condition.uid,
 			) ||

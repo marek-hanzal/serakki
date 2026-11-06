@@ -1,9 +1,9 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
-import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
+import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
+import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
@@ -24,22 +24,22 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 			return {
 				label: `Item ${uid}`,
 				value: item,
-				entries: readItemLineEntriesFn({
+				entries: readItemOutcomeEntriesFn({
 					itemUid: uid,
 					item,
-				}).map(({ line, path }) => ({
-					line,
+				}).map(({ outcome, path }) => ({
+					outcome,
 					path: path.slice(2),
 				})),
 				previous: previousItem,
 				previousEntries:
 					previousItem === undefined
 						? []
-						: readItemLineEntriesFn({
+						: readItemOutcomeEntriesFn({
 								itemUid: uid,
 								item: previousItem,
-							}).map(({ line, path }) => ({
-								line,
+							}).map(({ outcome, path }) => ({
+								outcome,
 								path: path.slice(2),
 							})),
 			};
@@ -49,10 +49,10 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 			return {
 				label: `Space ${space.uid}`,
 				value: space,
-				entries: readSpaceLineEntriesFn(space),
+				entries: readSpaceOutcomeEntriesFn(space),
 				previous: previousSpace,
 				previousEntries:
-					previousSpace === undefined ? [] : readSpaceLineEntriesFn(previousSpace),
+					previousSpace === undefined ? [] : readSpaceOutcomeEntriesFn(previousSpace),
 			};
 		}),
 	];
@@ -65,7 +65,7 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 			!changed && previousItem !== undefined
 				? owner.previousEntries
 						.flatMap((entry) =>
-							readLineOutcomePositionIssuesFn({
+							readOutcomePositionIssuesFn({
 								...entry,
 								config: previous,
 							}),
@@ -74,7 +74,7 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 				: [],
 		);
 		for (const issue of owner.entries.flatMap((entry) =>
-			readLineOutcomePositionIssuesFn({
+			readOutcomePositionIssuesFn({
 				...entry,
 				config,
 			}),

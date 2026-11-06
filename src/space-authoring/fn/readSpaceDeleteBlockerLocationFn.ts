@@ -1,4 +1,5 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -122,8 +123,21 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							...P.array(),
 						],
 						([kind, , index]) => ({
-							line: space[kind]?.lines[index],
+							line: readTimerLinesFn(space, kind)?.[index],
 							sectionId: kind,
+							reactionUid: undefined,
+						}),
+					)
+					.with(
+						[
+							"lifetime",
+							"outcome",
+							P.number,
+							...P.array(),
+						],
+						() => ({
+							line: undefined,
+							sectionId: "lifetime" as const,
 							reactionUid: undefined,
 						}),
 					)
@@ -138,7 +152,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
 					reactionUid: recipe.reactionUid,
-					location: recipe.line?.title ?? "Space",
+					location:
+						recipe.line?.title ??
+						(recipe.sectionId === "lifetime" ? "Lifetime" : "Space"),
 				};
 			},
 		)
@@ -207,7 +223,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							2: P.select("index", P.number),
 						},
 						({ kind, index }) => {
-							const line = item[kind]?.lines[index];
+							const line = readTimerLinesFn(item, kind)?.[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,

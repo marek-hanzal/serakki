@@ -60,15 +60,21 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		remaining.delete(counterUid);
 		referenced.add(counterUid);
 	};
+	const readOutcomesFn = (
+		plan: ProductionDraft.OutcomeTable | undefined,
+		isSelfFn: () => boolean,
+	) => {
+		for (const set of readOutcomeSetsFn(plan))
+			for (const roll of readOutcomeRollsFn(set))
+				for (const outcome of roll.outcome)
+					if (outcome.type === "counter") markFn(outcome, isSelfFn);
+	};
 	const readLineFn = (
 		line: Pick<ProductionDraft.Line, "input" | "outcome">,
 		isSelfFn: () => boolean,
 	) => {
 		for (const input of line.input) if (input.type === "counter") markFn(input, isSelfFn);
-		for (const set of readOutcomeSetsFn(line.outcome))
-			for (const roll of readOutcomeRollsFn(set))
-				for (const outcome of roll.outcome)
-					if (outcome.type === "counter") markFn(outcome, isSelfFn);
+		readOutcomesFn(line.outcome, isSelfFn);
 	};
 	const readRulesFn = (
 		conditions: readonly ConditionSchema.Type[],
@@ -86,6 +92,8 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				conditionUid,
 			}).some(({ uid }) => uid === draft.uid),
 		);
+		if (item.lifetime?.type === "sequence")
+			readOutcomesFn(item.lifetime, () => item.uid === draft.uid);
 		for (const use of readItemLineUsesFn({
 			item,
 		}))
@@ -101,6 +109,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 	}
 	for (const space of config.spaces) {
 		readRulesFn(space.conditions, () => false);
+		if (space.lifetime?.type === "sequence") readOutcomesFn(space.lifetime, () => false);
 		for (const { line } of readSpaceLineEntriesFn(space)) readLineFn(line, () => false);
 		if (remaining.size === 0) break;
 	}

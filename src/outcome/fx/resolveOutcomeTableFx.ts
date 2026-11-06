@@ -29,9 +29,10 @@ import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 import type { LineSelection } from "~/production-line/type/LineSelection";
+import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 
 export namespace resolveOutcomeTableFx {
-	export interface Props {
+	export type Props = {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly ownerItemId?: IdSchema.Type;
 		readonly spaceExecution?: SpaceExecutionIdentity;
@@ -40,9 +41,18 @@ export namespace resolveOutcomeTableFx {
 		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly outcome: OutcomePlanSchema.Type;
-		readonly selection?: LineSelection;
-	}
+	} & (
+		| {
+				readonly outcome: OutcomePlanSchema.Type;
+				readonly selection?: LineSelection;
+				readonly direct?: never;
+		  }
+		| {
+				readonly outcome: DirectOutcomeSequenceSchema.Type;
+				readonly selection?: never;
+				readonly direct: true;
+		  }
+	);
 	export interface Result {
 		readonly roll: readonly ResolvedOutcomeRoll[];
 	}
@@ -52,6 +62,7 @@ export namespace resolveOutcomeTableFx {
 export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	definitions,
 	selection,
+	direct,
 	spaceExecution,
 	origin,
 	contextRuntime,
@@ -61,7 +72,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	placementOrigin = origin,
 	interactionTargetItemId,
 }: resolveOutcomeTableFx.Props) {
-	if (selection === undefined && requiresLineSelectionFn(outcome))
+	if (selection === undefined && !direct && requiresLineSelectionFn(outcome))
 		return yield* new OutcomeContextError({
 			reason: "missing-line-selection",
 		});

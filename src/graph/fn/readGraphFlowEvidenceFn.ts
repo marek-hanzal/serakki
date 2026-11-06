@@ -1,4 +1,5 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
 import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
@@ -58,8 +59,6 @@ export const readGraphFlowEvidenceFn = (
 				ownerItemUid: operation.owner.slice("item:".length),
 			};
 	const scheduling =
-		operation.kind !== "line" ||
-		operation.execution?.trigger === "manual" ||
 		scheduler === undefined
 			? undefined
 			: match(scheduler)
@@ -256,7 +255,7 @@ export const readGraphFlowEvidenceFn = (
 			],
 		)
 		.exhaustive();
-	const root = operation.kind === "line" ? operation.data.outcome : undefined;
+	const root = readGraphOperationOutcomeFn(operation);
 	const table = readOutcomeSetsFn(root);
 	if (root !== undefined)
 		facts.push(

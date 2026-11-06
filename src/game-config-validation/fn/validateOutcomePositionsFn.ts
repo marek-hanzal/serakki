@@ -1,11 +1,11 @@
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
-import { readLineOutcomePositionIssuesFn } from "./readLineOutcomePositionIssuesFn";
+import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
+import { readOutcomePositionIssuesFn } from "./readOutcomePositionIssuesFn";
 
 /** Build admission reports the same target bounds as Studio and repository writes. */
 export const validateOutcomePositionsFn = ({
@@ -19,7 +19,7 @@ export const validateOutcomePositionsFn = ({
 		...[
 			...config.itemById,
 		].flatMap(([itemUid, item]) =>
-			readItemLineEntriesFn({
+			readItemOutcomeEntriesFn({
 				itemUid,
 				item,
 			}).map((entry) => ({
@@ -28,8 +28,8 @@ export const validateOutcomePositionsFn = ({
 			})),
 		),
 		...config.spaces.flatMap((space, index) =>
-			readSpaceLineEntriesFn(space).map(({ line, path }) => ({
-				line,
+			readSpaceOutcomeEntriesFn(space).map(({ outcome, path }) => ({
+				outcome,
 				path: [
 					"spaces",
 					index,
@@ -39,7 +39,7 @@ export const validateOutcomePositionsFn = ({
 			})),
 		),
 	].flatMap((entry) =>
-		readLineOutcomePositionIssuesFn({
+		readOutcomePositionIssuesFn({
 			...entry,
 			config,
 		}).map(({ path, message }) => ({
