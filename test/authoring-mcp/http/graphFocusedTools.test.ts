@@ -1,5 +1,5 @@
 import { isMatching, P } from "ts-pattern";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, assert, expect, it, vi } from "vitest";
 
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
 import { createGraphDiscoveryFixtureFn, graphTextFn } from "./graphQuery.test/fixture";
@@ -162,28 +162,53 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	const search = await client.callTool({
 		name: "graph_search",
 		arguments: {
-			query: "item:puppy",
+			query: "puppy",
+			nodeKinds: [
+				"item",
+			],
+			limit: 2,
 		},
 	});
+	const searchPage = graphTextFn(search);
 	const searchNavigation = search.structuredContent;
 	if (
 		!isMatching(
 			{
-				read: {
+				reads: P.array({
 					name: "graph_connections",
-					arguments: {
-						from: "item:puppy",
-						revision: P.number,
-						snapshotId: P.string,
-					},
-				},
+					arguments: P.record(P.string, P.unknown),
+				}),
 			},
 			searchNavigation,
 		)
 	)
-		throw new Error("Missing exact search match Connections call.");
-	const searched = graphTextFn(await client.callTool(searchNavigation.read));
-	expect(searched.snapshotId).toBe(graphTextFn(search).snapshotId);
+		throw new Error("Missing search result Connections calls.");
+	const { reads } = searchNavigation;
+	const visibleIds = searchPage.text
+		.split("\n")
+		.flatMap((line) => line.match(/^- .*?\[(item:[^\]]+)\]; kind=item$/)?.[1] ?? []);
+	expect(visibleIds).toEqual([
+		"item:puppy",
+		"item:paired",
+	]);
+	expect(reads).toEqual(
+		visibleIds.map((from) => ({
+			name: "graph_connections",
+			arguments: {
+				from,
+				revision: searchPage.revision,
+				snapshotId: searchPage.snapshotId,
+			},
+		})),
+	);
+	const [firstRead, secondRead] = reads;
+	expect(searchNavigation).toMatchObject({
+		read: firstRead,
+	});
+	assert.isDefined(secondRead);
+	const searched = graphTextFn(await client.callTool(secondRead));
+	expect(searched.snapshotId).toBe(searchPage.snapshotId);
+	expect(searched.text).toContain("[item:paired]");
 });
 
 it("replays operation list, grouped operation, and audit cursors on the same graph snapshot", async () => {

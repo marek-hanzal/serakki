@@ -51,6 +51,18 @@ const readGraphRestartResultFn = (query: GraphPageQuery, message: string): CallT
 	};
 };
 
+const readGraphConnectionsCallFn = (
+	nodeId: string,
+	{ revision, snapshotId }: Pick<GraphPage, "revision" | "snapshotId">,
+) => ({
+	name: "graph_connections",
+	arguments: {
+		from: nodeId,
+		revision,
+		snapshotId,
+	},
+});
+
 const readGraphCallsFn = (
 	query: GraphDiscoveryQuerySchema.Type,
 	{ revision, snapshotId, nextCursor }: GraphPage,
@@ -100,13 +112,7 @@ const readGraphCallsFn = (
 				kind: "search",
 				nodeId: P.string,
 			},
-			({ nodeId }) => ({
-				name: "graph_connections",
-				arguments: {
-					...pins,
-					from: nodeId,
-				},
-			}),
+			({ nodeId }) => readGraphConnectionsCallFn(nodeId, pins),
 		)
 		.otherwise(() => undefined);
 	return {
@@ -135,7 +141,12 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		result.aggregation === undefined ? result.operations[0]?.id : undefined,
 		result.nodes[0]?.id,
 	);
-	if (calls.read === undefined && calls.continue === undefined) return text;
+	const reads =
+		query.kind === "search"
+			? result.nodes.map(({ id }) => readGraphConnectionsCallFn(id, result))
+			: undefined;
+	if (reads === undefined && calls.read === undefined && calls.continue === undefined)
+		return text;
 	return {
 		content: [
 			{
@@ -155,7 +166,13 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 				].join("\n"),
 			},
 		],
-		structuredContent: calls,
+		structuredContent:
+			reads === undefined
+				? calls
+				: {
+						...calls,
+						reads,
+					},
 	};
 };
 
@@ -249,7 +266,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.read for direct connections from the first match.",
+				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Use structuredContent.reads for direct connections in result order.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphSearchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
