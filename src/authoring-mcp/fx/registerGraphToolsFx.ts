@@ -162,7 +162,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
+				"List, count or group authored operations without a root node. Use the returned Read call to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -174,13 +174,23 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
+					Effect.map((result) => {
+						const text = readGraphDiscoveryTextFn({
 							type: "single",
 							result: result,
 							query: query,
-						}),
-					),
+						});
+						const first = result.operations[0];
+						if (result.aggregation !== undefined || first === undefined) return text;
+						const read = {
+							operationIds: [
+								first.id,
+							],
+							revision: result.revision,
+							snapshotId: result.snapshotId,
+						} satisfies GraphOperationReadSchema.Type;
+						return `${text}\nRead: graph_operations_json(${JSON.stringify(read)})`;
+					}),
 				),
 			);
 		},

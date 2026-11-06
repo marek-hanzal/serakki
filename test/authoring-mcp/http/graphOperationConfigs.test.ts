@@ -9,14 +9,60 @@ afterEach(cleanupMcpHarnesses);
 
 it("hydrates only selected canonical operations and rejects a revision changed since discovery", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
+	const owner = "item:puppy";
 	const discovery = graphTextFn(
 		await client.callTool({
 			name: "graph_operations",
 			arguments: {
-				owner: "item:puppy",
+				owner,
 			},
 		}),
 	);
+	const encoded = /^Read: graph_operations_json\((.+)\)$/m.exec(discovery.text)?.[1];
+	if (encoded === undefined) throw new Error("Missing graph operation detail call.");
+	const read = JSON.parse(encoded);
+	const first = toolJsonFn<GraphOperationReadResult>(
+		await client.callTool({
+			name: "graph_operations_json",
+			arguments: read,
+		}),
+	);
+	expect(first.revision).toBe(discovery.revision);
+	expect(first.snapshotId).toBe(discovery.snapshotId);
+	expect(first.operations.map(({ id }) => id)).toEqual(discovery.operationIds.slice(0, 1));
+	expect(first.issues).toEqual([]);
+
+	for (const args of [
+		{
+			owner,
+			aggregate: {
+				mode: "count",
+			},
+		},
+		{
+			owner,
+			aggregate: {
+				mode: "group",
+				by: "kind",
+			},
+		},
+		{
+			owner,
+			filter: {
+				visibleConditionUid: "absent-condition",
+			},
+		},
+	]) {
+		const result = graphTextFn(
+			await client.callTool({
+				name: "graph_operations",
+				arguments: args,
+			}),
+		);
+		expect(result.operationIds).toEqual([]);
+		expect(result.text).not.toMatch(/^Read:/m);
+	}
+
 	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
 	const line = config.items.puppy!.interactions![0].dragged![0];
 	const lineRow = discovery.text.split("\n").find((row) => row.includes(`lineUid=${line.uid}`));
@@ -96,12 +142,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		(
 			await client.callTool({
 				name: "graph_operations_json",
-				arguments: {
-					...pinned,
-					operationIds: [
-						interactionId,
-					],
-				},
+				arguments: read,
 			})
 		).isError,
 	).toBe(true);
