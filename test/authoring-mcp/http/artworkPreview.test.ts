@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
@@ -127,22 +128,42 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		});
 		const block = collection.content[0];
 		if (collection.isError || block?.type !== "text") throw new Error("Missing Artwork page.");
-		return block.text;
+		return {
+			text: block.text,
+			structuredContent: collection.structuredContent,
+		};
 	};
-	const readPreviewArgs = (page: string) => {
+	const readPreview = ({
+		text,
+		structuredContent,
+	}: Awaited<ReturnType<typeof readCollection>>) => {
 		const calls = [
-			...page.matchAll(/^Preview: artwork_atlas\((.+)\)$/gmu),
+			...text.matchAll(/^Preview: artwork_atlas\((.+)\)$/gmu),
 		];
 		expect(calls).toHaveLength(1);
 		const encoded = calls[0]?.[1];
 		if (encoded === undefined) throw new Error("Missing Artwork atlas call.");
-		return JSON.parse(encoded);
+		if (
+			!isMatching(
+				{
+					preview: {
+						name: "artwork_atlas",
+						arguments: P.record(P.string, P.unknown),
+					},
+				},
+				structuredContent,
+			)
+		)
+			throw new Error("Missing structured Artwork atlas call.");
+		const { preview } = structuredContent;
+		expect(JSON.parse(encoded)).toEqual(preview.arguments);
+		return preview;
 	};
 	const collection = await readCollection({});
 	const pageIds = [
-		...collection.matchAll(/^  UID: (.+)$/gmu),
+		...collection.text.matchAll(/^  UID: (.+)$/gmu),
 	].map(([, uid]) => (uid.startsWith('"') ? IdSchema.parse(JSON.parse(uid)) : uid));
-	const preview = readPreviewArgs(collection);
+	const preview = readPreview(collection);
 	expect(pageIds).toHaveLength(2);
 	expect(pageIds).toEqual(
 		expect.arrayContaining([
@@ -150,16 +171,13 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			smallArtworkId,
 		]),
 	);
-	expect(collection).toContain(`  Title: ${JSON.stringify(largeArtworkTitle)}\n`);
-	expect(preview).toEqual({
+	expect(collection.text).toContain(`  Title: ${JSON.stringify(largeArtworkTitle)}\n`);
+	expect(preview.arguments).toEqual({
 		artworks: pageIds.map((artworkId) => ({
 			artworkId,
 		})),
 	});
-	const atlasResult = await client.callTool({
-		name: "artwork_atlas",
-		arguments: preview,
-	});
+	const atlasResult = await client.callTool(preview);
 	expect(atlasResult.isError).not.toBe(true);
 	const atlasImage = atlasResult.content.find((entry) => entry.type === "image");
 	const atlasText = atlasResult.content.find((entry) => entry.type === "text");
@@ -178,19 +196,19 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		page: 2,
 		limit: 1,
 	});
-	expect(readPreviewArgs(secondPage)).toEqual({
+	expect(readPreview(secondPage).arguments).toEqual({
 		artworks: [
 			{
 				artworkId: pageIds[1],
 			},
 		],
 	});
-	expect(
-		await readCollection({
-			page: 3,
-			limit: 1,
-		}),
-	).not.toMatch(/^Preview:/m);
+	const emptyPage = await readCollection({
+		page: 3,
+		limit: 1,
+	});
+	expect(emptyPage.text).not.toMatch(/^Preview:/m);
+	expect(emptyPage.structuredContent ?? {}).not.toHaveProperty("preview");
 	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
 	const atlasDownload = await fetch(atlasUrl);

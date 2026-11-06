@@ -54,7 +54,7 @@ import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema"
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
-import { readArtworkCollectionTextFn } from "~/authoring-mcp/fn/readArtworkCollectionTextFn";
+import { readArtworkCollectionResultFn } from "~/authoring-mcp/fn/readArtworkCollectionResultFn";
 import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
@@ -1495,7 +1495,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Run the returned Preview call for an atlas of the first results on the current page.",
+										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas of the first results on the current page.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										ArtworkCollectionInputSchema,
 									),
@@ -1503,9 +1503,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 								async (input) =>
 									runToolFn(
 										readProjectFx().pipe(
-											Effect.map(
-												(project) =>
-													`${readArtworkCollectionTextFn(project, input)}\nToken: ${project.token}`,
+											Effect.map((project) =>
+												readArtworkCollectionResultFn(project, input),
 											),
 										),
 									),

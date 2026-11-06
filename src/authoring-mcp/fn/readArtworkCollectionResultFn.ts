@@ -1,3 +1,4 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
@@ -17,10 +18,12 @@ const readSingleLineValueFn = (value: string) =>
 		: value;
 
 /** Filters, pages, and formats one artwork_collection response. */
-export const readArtworkCollectionTextFn = (
-	project: ProjectPayloadSchema.Type,
+export const readArtworkCollectionResultFn = (
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	input: ArtworkCollectionInputSchema.Type,
-) => {
+): CallToolResult => {
 	const artwork = project.resources.filter(({ type }) => type === "artwork");
 	const matches = createArtworkSearchFn({
 		config: project.config,
@@ -38,11 +41,15 @@ export const readArtworkCollectionTextFn = (
 		)
 		.join("\n\n");
 	const preview = {
-		artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
-			artworkId: uid,
-		})),
-	} satisfies ArtworkAtlasInputSchema.Type;
-	return [
+		name: "artwork_atlas",
+		arguments: {
+			artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
+				artworkId: uid,
+			})),
+		} satisfies ArtworkAtlasInputSchema.Type,
+	};
+	const hasPreview = preview.arguments.artworks.length > 0;
+	const text = [
 		"Artwork collection",
 		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
 
@@ -68,10 +75,26 @@ export const readArtworkCollectionTextFn = (
 		"",
 		"Artwork:",
 		renderedArtwork || "- none",
-		...(preview.artworks.length > 0
+		...(hasPreview
 			? [
-					`Preview: artwork_atlas(${escapeJsonLineSeparatorsFn(JSON.stringify(preview))})`,
+					`Preview: ${preview.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(preview.arguments))})`,
 				]
 			: []),
+		`Token: ${project.token}`,
 	].join("\n");
+	return {
+		content: [
+			{
+				type: "text",
+				text,
+			},
+		],
+		...(hasPreview
+			? {
+					structuredContent: {
+						preview,
+					},
+				}
+			: {}),
+	};
 };
