@@ -27,11 +27,6 @@ export const formatItemDiagnosticsTextFn = (
 	if (pagination !== undefined)
 		lines.push(
 			`Page: ${pagination.page} / ${Math.max(1, Math.ceil(report.findings.length / pagination.limit))}; limit: ${pagination.limit}; showing ${findings.length === 0 ? "0" : `${start + 1}–${start + findings.length}`} of ${report.findings.length}.`,
-			...(start + findings.length < report.findings.length
-				? [
-						`Next: item_diagnostics with the same itemUid, revision, snapshotId, page ${pagination.page + 1}, limit ${pagination.limit}.`,
-					]
-				: []),
 		);
 	if (report.findings.length === 0)
 		lines.push(

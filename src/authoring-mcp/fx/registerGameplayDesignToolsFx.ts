@@ -3,6 +3,7 @@ import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInpu
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { Effect } from "effect";
@@ -113,10 +114,10 @@ const ItemDiagnosticsInputSchema = z
 		$id: "urn:serakki:schema:mcp:item-diagnostics-input",
 		title: "Item Diagnostics input",
 		description:
-			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot. Text only, with one-based pagination.",
+			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot, with one-based pagination.",
 	});
 
-const readItemDiagnosticsTextFx = Effect.fn("readItemDiagnosticsTextFx")(function* (
+const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(function* (
 	project: ProjectPayloadSchema.Type,
 	input: z.output<typeof ItemDiagnosticsInputSchema>,
 ) {
@@ -138,14 +139,42 @@ const readItemDiagnosticsTextFx = Effect.fn("readItemDiagnosticsTextFx")(functio
 		return yield* Effect.fail(
 			new Error("Diagnostics configuration snapshot changed. Reread page 1."),
 		);
-	const text = formatItemDiagnosticsTextFn(report, input);
+	const continuation =
+		input.page * input.limit < report.findings.length
+			? {
+					name: "item_diagnostics",
+					arguments: {
+						itemUid: report.itemUid,
+						revision: report.revision,
+						snapshotId: report.snapshotId,
+						page: input.page + 1,
+						limit: input.limit,
+					},
+				}
+			: undefined;
+	const reportText = formatItemDiagnosticsTextFn(report, input);
+	const text =
+		continuation === undefined
+			? reportText
+			: `${reportText}\nContinue: ${continuation.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(continuation.arguments))})\n`;
 	if (new TextEncoder().encode(text).byteLength > 32 * 1024)
 		return yield* Effect.fail(
 			new Error(
 				"Diagnostics page exceeds 32 KiB. Retry with a smaller limit, or export the full text from Studio Diagnostics if one finding is too large.",
 			),
 		);
-	return text;
+	if (continuation === undefined) return text;
+	return {
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+		structuredContent: {
+			continue: continuation,
+		},
+	};
 });
 
 const DeleteItemInputSchema = z
@@ -285,13 +314,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read actionable, non-blocking Item authoring advisories as text only, with exact sources, remedies and accepted revision. No Runtime or full Item dump. Paginated; optional revision guard. Coverage is limited and an empty report is not a gameplay safety proof.",
+				"Read non-blocking Item authoring advisories as text, with exact sources, remedies and accepted revision. If another page exists, use Continue or structuredContent.continue to read it from the same snapshot. No Runtime or full Item dump. An empty report is not a gameplay safety proof.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDiagnosticsInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemDiagnosticsTextFx(project, input)),
+					Effect.flatMap((project) => readItemDiagnosticsResultFx(project, input)),
 				),
 			),
 	);
