@@ -35,23 +35,25 @@ export const TimerActionControl = (props: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const issues = useFormValidationIssues(value);
 	const [emptyMode, setEmptyModeFn] = useState<"lines" | "outputs">();
-	const sequence = value.type === "sequence" ? value : undefined;
-	const lines = value.type === "sequence" ? undefined : value.lines;
-	const count = sequence?.outcome.length ?? lines?.length ?? 0;
 	// The chooser is provisional. Only adding a row writes an action to the draft.
-	const mode = match(value)
-		.returnType<typeof emptyMode>()
+	const { sequence, lines, authoredMode } = match(value)
 		.with(
 			{
 				type: "sequence",
 			},
-			() => "outputs",
+			(sequence) => ({
+				sequence,
+				lines: undefined,
+				authoredMode: "outputs" as const,
+			}),
 		)
-		.when(
-			() => count > 0,
-			() => "lines",
-		)
-		.otherwise(() => emptyMode);
+		.otherwise(({ lines }) => ({
+			sequence: undefined,
+			lines,
+			authoredMode: lines?.length ? ("lines" as const) : undefined,
+		}));
+	const count = sequence?.outcome.length ?? lines?.length ?? 0;
+	const mode = authoredMode ?? emptyMode;
 	const eventLabel = kind === "interval" ? "On pulse" : "On expiry";
 	const entryLabel = mode === "outputs" ? "Outcome" : "Line";
 	const collectionTitle = `${entryLabel}s`;
@@ -195,7 +197,7 @@ export const TimerActionControl = (props: Props) => {
 						<StudioPanelOpenButton
 							data-action={`open ${kind} action`}
 							label={eventLabel}
-							summary={mode === undefined ? "Not configured" : summary}
+							summary={authoredMode === undefined ? "Not configured" : summary}
 							onOpenFn={() => {
 								if (openFn()) setEmptyModeFn(undefined);
 							}}

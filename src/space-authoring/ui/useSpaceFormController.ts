@@ -1,4 +1,5 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
+import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { readTimerSchemaIssuesFn } from "~/item-schedule/fn/readTimerSchemaIssuesFn";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
@@ -25,7 +26,8 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
-import { isMatching } from "ts-pattern";
+import { isMatching, P } from "ts-pattern";
+import type { z } from "zod";
 
 export namespace useSpaceFormController {
 	export interface Output {
@@ -75,6 +77,24 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 				: value.lifetime,
 	};
 };
+
+const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
+	readTimerSchemaIssuesFn(error.issues, candidate).flatMap((issue) =>
+		isMatching(
+			{
+				path: [
+					...P.array(),
+					"outcome",
+					P.number,
+				],
+			},
+			issue,
+		)
+			? readOutcomeSchemaIssuesFn(issue, candidate)
+			: [
+					issue,
+				],
+	);
 
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({
@@ -163,10 +183,11 @@ export const useSpaceFormController = ({
 		missing,
 	});
 	const renderCurrentFn = session.captureFn();
-	const validation = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
+	const candidate = readSpaceSaveValueFn(value);
+	const validation = SpaceSchema.safeParse(candidate);
 	const validationIssues = validation.success
 		? readSpaceAuthoringIssuesFn(validation.data, project.config)
-		: readTimerSchemaIssuesFn(validation.error.issues, value);
+		: readSpaceSchemaIssuesFn(validation.error, candidate);
 	// Board editing remains available while unrelated draft fields are invalid.
 	const dimensions = SizeSchema.safeParse({
 		width: value.width,
@@ -206,10 +227,11 @@ export const useSpaceFormController = ({
 				readActiveFn() !== null
 			)
 				return false;
-			const parsed = SpaceSchema.safeParse(readSpaceSaveValueFn(value));
+			const candidate = readSpaceSaveValueFn(value);
+			const parsed = SpaceSchema.safeParse(candidate);
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
-				setErrorFn(readTimerSchemaIssuesFn(parsed.error.issues, value)[0]?.message);
+				setErrorFn(readSpaceSchemaIssuesFn(parsed.error, candidate)[0]?.message);
 				return false;
 			}
 			const referenceIssues = readSpaceAuthoringIssuesFn(parsed.data, project.config);
