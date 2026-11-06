@@ -15,6 +15,8 @@ export namespace LineSelectionUnlocksFx {
 			pool: LineSelectionPool,
 			lock: LineSelectionLockSchema.Type,
 		) => Effect.Effect<void>;
+		/** Prepares discarding releases recorded after the current settlement boundary. */
+		readonly prepareRollbackFx: Effect.Effect<Effect.Effect<void>>;
 		readonly reapplyFx: (runtime: RuntimeSchema.Type) => Effect.Effect<RuntimeSchema.Type>;
 	}
 }

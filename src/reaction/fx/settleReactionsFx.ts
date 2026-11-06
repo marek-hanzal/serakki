@@ -479,6 +479,8 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	spaces?: ReadonlySet<string>,
 ) {
+	const unlocks = yield* LineSelectionUnlocksFx;
+	const discardPhaseReleasesFx = yield* unlocks.prepareRollbackFx;
 	const attempted = new Set<string>();
 	let observed = yield* observeReactionsFx(runtime, attempted, spaces);
 	const baseline = observed.runtime;
@@ -524,8 +526,9 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 						data,
 					});
 				else yield* Effect.logWarning("Reaction cascade rejected", data);
-				// Reject the entire speculative mixed cascade and quarantine its entry windows until false.
-				let quarantined = yield* (yield* LineSelectionUnlocksFx).reapplyFx(baseline);
+				// Prevent the enclosing Tick from replaying releases from the rejected cascade.
+				yield* discardPhaseReleasesFx;
+				let quarantined = yield* unlocks.reapplyFx(baseline);
 				for (const entryActivation of entry)
 					quarantined = yield* markActivationFx(quarantined, entryActivation, "faulted");
 				return {

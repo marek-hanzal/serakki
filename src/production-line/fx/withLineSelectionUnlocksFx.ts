@@ -23,6 +23,12 @@ export const withLineSelectionUnlocksFx = Effect.fnUntraced(function* <A, E, R>(
 					lock,
 				});
 			}),
+		prepareRollbackFx: Effect.sync(() => {
+			const retainedCount = releases.length;
+			return Effect.sync(() => {
+				releases.splice(retainedCount);
+			});
+		}),
 		reapplyFx: (runtime) =>
 			Effect.gen(function* () {
 				let draft = runtime;

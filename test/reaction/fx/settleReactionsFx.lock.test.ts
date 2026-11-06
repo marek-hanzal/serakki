@@ -17,6 +17,7 @@ import {
 	spawnMarkerFx,
 	spawnOwnerFx,
 } from "~test/production-line/fx/LineSelectionLock.test/fixture";
+import { createReactionCycleConfigFn, outcomeTableFn } from "./settleReactionsFx.test/fixture";
 
 it("preserves independent Reaction locks across rearming and waits on unavailable locked Lines", () => {
 	const config = configFn({
@@ -140,6 +141,88 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 					lineUid: "reaction:b",
 					unlockConditionUid: "condition:nighttime",
 				},
+			]);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+it("publishes the earlier Interval unlock while rolling back unlocks from an overflowing Reaction phase", () => {
+	const config = createReactionCycleConfigFn();
+	config.start.time = 599.975;
+	const intervalLock = {
+		lineUid: "earlier-interval",
+		unlockConditionUid: "condition:daytime",
+	};
+	const reactionLock = {
+		lineUid: "down",
+		unlockConditionUid: "high",
+	};
+	config.items.source.interval = {
+		intervalMs: 100,
+		lines: [
+			{
+				uid: intervalLock.lineUid,
+				title: "Set world time",
+				input: [],
+				weight: 1,
+				outcome: outcomeTableFn([
+					{
+						type: "time",
+						time: 720,
+					},
+				]),
+			},
+		],
+	};
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnOwnerFx();
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					const intervalLocked = yield* applyLockOutcomeFx({
+						runtime,
+						outcome: {
+							type: "lock",
+							pool: poolFn(),
+							...intervalLock,
+						},
+					});
+					const locked = yield* applyLockOutcomeFx({
+						runtime: intervalLocked,
+						outcome: {
+							type: "lock",
+							pool: poolFn({
+								type: "reaction",
+								uid: "down",
+							}),
+							...reactionLock,
+						},
+					});
+					return [
+						undefined,
+						locked,
+					] as const;
+				}),
+			);
+			const before = yield* readRuntimeFx();
+			expect(Object.values(before.items[0]?.lineSelectionLocks ?? {})).toEqual([
+				intervalLock,
+				reactionLock,
+			]);
+
+			const tick = yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const after = yield* readRuntimeFx();
+			expect(tick.rejections).toBe(1);
+			expect(after.time).toBe(720);
+			expect(after.items[0]?.counters?.energy.value).toBe(0);
+			expect(Object.values(after.items[0]?.lineSelectionLocks ?? {})).toEqual([
+				reactionLock,
 			]);
 		}).pipe(
 			useGameFx({
