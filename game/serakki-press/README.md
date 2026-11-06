@@ -6,12 +6,13 @@ definitions and the physical media those definitions use; it has no source links
 inheritance or synchronization with the other projects.
 
 The PR sets are independently arranged adaptations, **not a current real Mini
-playthrough**. Gameplay clocks, movement and supporting cross-space outcomes keep their ordinary behavior. Original authored Space definitions and Items remain available independently. Five click-driven
-Items use `ui: direct` here. The Archaeologist and Present Time Selector have
-explicit Press Defaults: Trace The Little Western Observatory and Turn To The Past.
+playthrough**. The scenes use the current engine's gameplay clocks, movement and
+cross-space outcomes. Click-driven Items use `trigger: default-production`.
+The Archaeologist and Present Time Selector have explicit Press Defaults for
+Trace The Western Observatory and Turn To The Past.
 
 The Library capture has its own Present, Past and Future selector Items, with fresh
-Line UIDs and exact self/transition references. Their eight replacement outputs
+Line UIDs and exact self/transition references. Their positioned outputs
 target only the `press-archive-time-travel` global instance; the canonical Clock
 Archive and its original selectors remain unchanged. The Library timeline anchors
 the capture-specific Present selector.
@@ -95,7 +96,7 @@ screenshots. Each has a dedicated Studio Note with framing and UI instructions.
 The backpack set starts with the actual Inventory Item in the clearing. Activate
 Open Backpack, then open the Inventory Door's detail in the actual Game/Board.
 An open panel, camera and runtime progression cannot be saved in a Space definition.
-Use a real window capture for UI shots; a Pixi-only capture omits UI panels.
+Use a real window capture for UI shots. A Board canvas capture omits UI panels.
 
 Studio Board supports **F** (or **Fullscreen F** in its toolbar) to fill the
 editor window with the retained Board. Press **F** again to return to the tools.
@@ -192,7 +193,7 @@ the window visible, not minimized or hidden.
 Camera keyframes carry the ordinary `camera` pose command: Board-relative center
 and absolute zoom. Pointer keyframes use continuous **cell coordinates**, so
 cell (7, 3)'s center is (7.5, 3.5). Geometry comes from the selected Space definition and
-the existing Board layout operation, not `meta.board` or private Pixi state.
+the existing Board layout operation.
 Playback targets 60 Hz from elapsed time and skips missed deadlines rather than
 bursting through overdue frames. [`production/motion.ts`](production/motion.ts)
 owns the pointer path: gently curved approaches, asymmetric acceleration and
@@ -229,7 +230,7 @@ argc tool node_modules/typescript/lib/tsc.js \
 
 **Trailer work remains paused.** Future recording must use the newly created
 game cursors and the owner’s revised workflow. Capture the actual Game/Board
-window: a Pixi-only screenshot omits the DOM cursor. This project does not
+window. A Board canvas screenshot omits the DOM cursor. This project does not
 publish, render a trailer or alter the real Mini/full game saves.
 
 The old custom recorder, replay/gallery-save helpers, screenshot retouches and
