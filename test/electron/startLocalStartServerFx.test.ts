@@ -3,7 +3,7 @@ import { get } from "node:http";
 import { connect } from "node:net";
 import { access, mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { Console, Deferred, Effect, FileSystem } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Command } from "effect/cli";
@@ -145,8 +145,8 @@ describe("packaged local Start server", () => {
 	it("admits live Artwork import and token-guarded replacement through the local CLI listener", async () => {
 		harness = await createProjectTestHarness("serakki-live-cli-import-");
 		let activeProjectId: string | undefined;
-		let switchDuringStaging = false;
-		let rejectedStagingPath: string | undefined;
+		let switchDuringMaterialStaging = false;
+		const rejectedStagingPaths: string[] = [];
 		const native = Effect.runSync(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
@@ -156,8 +156,23 @@ describe("packaged local Start server", () => {
 				native.copyFile(source, target).pipe(
 					Effect.tap(() =>
 						Effect.sync(() => {
-							if (switchDuringStaging && basename(source) === "replacement.avif") {
-								rejectedStagingPath = target;
+							if (
+								switchDuringMaterialStaging &&
+								basename(source) === "replacement.avif"
+							)
+								rejectedStagingPaths.push(target);
+						}),
+					),
+				),
+			writeFile: (target, bytes, options) =>
+				native.writeFile(target, bytes, options).pipe(
+					Effect.tap(() =>
+						Effect.sync(() => {
+							if (
+								switchDuringMaterialStaging &&
+								/\.material\.(shadow|occlusion)$/u.test(basename(target))
+							) {
+								rejectedStagingPaths.push(target);
 								activeProjectId = undefined;
 							}
 						}),
@@ -368,6 +383,10 @@ describe("packaged local Start server", () => {
 			);
 		await Effect.runPromise(repository.awaitIdleFx);
 		const opaqueMasks = await masks(opaque.root);
+		const originalPath = join(opaque.root, "artwork", `${material.artworkUid}.avif`);
+		const packPath = join(opaque.root, "artwork", `${material.artworkUid}.pack.avif`);
+		const opaqueOriginal = await readFile(originalPath);
+		const opaquePack = await readFile(packPath);
 		const cutout = await createTestImage({
 			width: 16,
 			height: 16,
@@ -384,17 +403,29 @@ describe("packaged local Start server", () => {
 			replace(material.artworkUid, albedoPath, opaque.authoringToken),
 		).rejects.toThrow("(409)");
 		activeProjectId = project.projectId;
-		switchDuringStaging = true;
+		switchDuringMaterialStaging = true;
 		await expect(
 			replace(material.artworkUid, albedoPath, opaque.authoringToken),
 		).rejects.toThrow("(409)");
-		switchDuringStaging = false;
+		switchDuringMaterialStaging = false;
 		activeProjectId = project.projectId;
-		if (rejectedStagingPath === undefined) throw new Error("Missing staged replacement.");
-		await expect(access(rejectedStagingPath)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
-		expect((await readSnapshot()).authoringToken).toBe(opaque.authoringToken);
+		expect(rejectedStagingPaths.map((target) => basename(target)).sort()).toEqual(
+			[
+				"replacement.avif",
+				...maskUids,
+			].sort(),
+		);
+		for (const target of rejectedStagingPaths)
+			await expect(access(dirname(target))).rejects.toMatchObject({
+				code: "ENOENT",
+			});
+		await Effect.runPromise(repository.awaitIdleFx);
+		const rejected = await readSnapshot();
+		expect(rejected.authoringToken).toBe(opaque.authoringToken);
+		expect(rejected.project).toEqual(opaque.project);
+		expect(await masks(opaque.root)).toEqual(opaqueMasks);
+		await expect(readFile(originalPath)).resolves.toEqual(opaqueOriginal);
+		await expect(readFile(packPath)).resolves.toEqual(opaquePack);
 		const albedo = await replace(material.artworkUid, albedoPath, opaque.authoringToken);
 		const trimmed = await readSnapshot();
 		expect(albedo).toEqual({

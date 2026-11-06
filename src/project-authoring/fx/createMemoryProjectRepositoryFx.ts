@@ -1,7 +1,7 @@
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
-import { Clock, Effect, Result, Semaphore } from "effect";
+import { Clock, Effect, Result, type Scope, Semaphore } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -155,7 +155,8 @@ export namespace createMemoryProjectRepositoryFx {
 	export interface Props {
 		readonly prepareMaterialsFx?: (
 			props: prepareProjectMaterialsFx.Props,
-		) => Effect.Effect<prepareProjectMaterialsFx.Output, unknown>;
+			isPublishedFn: () => boolean,
+		) => Effect.Effect<prepareProjectMaterialsFx.Output, unknown, Scope.Scope>;
 		readonly projects: readonly ProjectPayloadSchema.Type[];
 		readonly notes?: readonly NoteSchema.Type[];
 		readonly resources?: readonly MemoryProjectResource[];
@@ -178,6 +179,7 @@ export namespace createMemoryProjectRepositoryFx {
 		readonly upsertResourceSourcesFx: (props: {
 			readonly projectId: string;
 			readonly expectedRevision?: number;
+			readonly admitPublicationFn?: () => ProjectRepositoryError | undefined;
 			readonly resources: readonly {
 				readonly resource: ProjectResourceSchema.Type;
 				readonly source: MemoryProjectResource["source"];
@@ -398,8 +400,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 		const publishFx = (
 			state: MemoryProjectState,
 			previousProjectId = state.project.projectId,
+			admitPublicationFn?: () => ProjectRepositoryError | undefined,
 		) =>
 			Effect.gen(function* () {
+				// External admission and the canonical write share this synchronous step.
+				const rejection = admitPublicationFn?.();
+				if (rejection !== undefined) return yield* Effect.fail(rejection);
 				states.delete(previousProjectId);
 				states.set(state.project.projectId, state);
 				yield* settings.onChangeFx?.(yield* snapshotFx(state), previousProjectId) ??
@@ -450,7 +456,9 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			projectResources: ProjectPayloadSchema.Type["resources"],
 			resourceDelete?: string,
 			resourceSources: MemoryProjectState["sources"] = state.sources,
+			admitPublicationFn?: () => ProjectRepositoryError | undefined,
 		) {
+			let published = false;
 			const prepared =
 				settings.prepareMaterialsFx === undefined
 					? {
@@ -459,13 +467,16 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							sources: resourceSources,
 						}
 					: yield* settings
-							.prepareMaterialsFx({
-								previous: state.project,
-								versionFx: allocateIdentityFx,
-								materials: config.materials,
-								resources: projectResources,
-								sources: resourceSources,
-							})
+							.prepareMaterialsFx(
+								{
+									previous: state.project,
+									versionFx: allocateIdentityFx,
+									materials: config.materials,
+									resources: projectResources,
+									sources: resourceSources,
+								},
+								() => published,
+							)
 							.pipe(
 								Effect.mapError((cause) =>
 									errorFn(
@@ -530,9 +541,13 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								].filter(([uid]) => uid !== resourceDelete),
 							),
 			};
-			yield* publishFx(nextState, state.project.projectId);
+			yield* publishFx(nextState, state.project.projectId, () => {
+				const rejection = admitPublicationFn?.();
+				published = rejection === undefined;
+				return rejection;
+			});
 			return project;
-		});
+		}, Effect.scoped);
 
 		const createProjectFx: ProjectRepository.Service["createProjectFx"] = (props) =>
 			operations.withPermits(1)(
@@ -1097,7 +1112,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return cloneProjectFn(project);
 					}),
 				),
-			upsertResourceSourcesFx: ({ projectId, expectedRevision, resources: candidates }) =>
+			upsertResourceSourcesFx: ({
+				projectId,
+				expectedRevision,
+				resources: candidates,
+				admitPublicationFn,
+			}) =>
 				operations.withPermits(1)(
 					Effect.gen(function* () {
 						const state = yield* readStateFx(projectId, "upsert-resource");
@@ -1204,6 +1224,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								nextResources,
 								undefined,
 								sources,
+								admitPublicationFn,
 							),
 						);
 					}),

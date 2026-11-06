@@ -137,7 +137,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 						const core = yield* createMemoryProjectRepositoryFx({
 							projects: [],
 							onChangeFx: autosave.enqueueFx,
-							prepareMaterialsFx: (props) =>
+							prepareMaterialsFx: (props, isPublishedFn) =>
 								withNodeImageProcessingFx(
 									Effect.gen(function* () {
 										const prepared = yield* prepareProjectMaterialsFx(props);
@@ -157,14 +157,19 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 												)
 												.otherwise(() => undefined);
 											if (generated === undefined) continue;
-											const directory = yield* fileSystem.makeTempDirectory({
-												directory: stagingRoot,
-											});
-											const target = path.join(directory, resource.uid);
-											yield* fileSystem.writeFile(
-												target,
-												generated.resource.bytes,
+											const directory = yield* Effect.acquireRelease(
+												fileSystem.makeTempDirectory({
+													directory: stagingRoot,
+												}),
+												(directory) =>
+													isPublishedFn()
+														? Effect.void
+														: removeStagingFx(directory),
 											);
+											const target = path.join(directory, resource.uid);
+											yield* fileSystem
+												.writeFile(target, generated.resource.bytes)
+												.pipe(Effect.uninterruptible);
 											sources.set(resource.uid, {
 												source: {
 													path: target,
