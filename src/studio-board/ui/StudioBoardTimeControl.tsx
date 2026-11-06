@@ -1,5 +1,5 @@
 import { Clock3, Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
@@ -17,6 +17,28 @@ export const StudioBoardTimeControl = ({
 	time,
 	onChangeFn,
 }: StudioBoardTimeControlProps) => {
+	const shortcutFocusRef = useRef<HTMLButtonElement | undefined>(undefined);
+	const [shortcutDraft, setShortcutDraftFn] = useState<{
+		readonly time: GameTimeSchema.Type;
+		readonly onChangeFn: StudioBoardTimeControlProps["onChangeFn"];
+	}>();
+	const draft = !disabled && shortcutDraft?.onChangeFn === onChangeFn ? shortcutDraft : undefined;
+	const dismissShortcutsFn = useCallback(() => {
+		setShortcutDraftFn(undefined);
+		if (draft !== undefined) onChangeFn(draft.time);
+	}, [
+		draft,
+		onChangeFn,
+	]);
+	const chooseTimeFn = useCallback(
+		(next: GameTimeSchema.Type) => {
+			setShortcutDraftFn(undefined);
+			onChangeFn(next);
+		},
+		[
+			onChangeFn,
+		],
+	);
 	const options = useMemo(
 		() => [
 			{
@@ -25,7 +47,7 @@ export const StudioBoardTimeControl = ({
 				description: "06:00",
 				icon: <Sunrise className="size-4" />,
 				disabled,
-				onSelectFn: () => onChangeFn(360),
+				onSelectFn: () => chooseTimeFn(360),
 			},
 			{
 				id: "noon",
@@ -33,7 +55,7 @@ export const StudioBoardTimeControl = ({
 				description: "12:00",
 				icon: <Sun className="size-4" />,
 				disabled,
-				onSelectFn: () => onChangeFn(720),
+				onSelectFn: () => chooseTimeFn(720),
 			},
 			{
 				id: "dusk",
@@ -41,7 +63,7 @@ export const StudioBoardTimeControl = ({
 				description: "18:00",
 				icon: <Sunset className="size-4" />,
 				disabled,
-				onSelectFn: () => onChangeFn(1080),
+				onSelectFn: () => chooseTimeFn(1080),
 			},
 			{
 				id: "midnight",
@@ -49,12 +71,12 @@ export const StudioBoardTimeControl = ({
 				description: "00:00",
 				icon: <Moon className="size-4" />,
 				disabled,
-				onSelectFn: () => onChangeFn(0),
+				onSelectFn: () => chooseTimeFn(0),
 			},
 		],
 		[
 			disabled,
-			onChangeFn,
+			chooseTimeFn,
 		],
 	);
 
@@ -64,19 +86,25 @@ export const StudioBoardTimeControl = ({
 			data-ui="StudioBoardTime"
 		>
 			<StudioTimeInput
-				time={time}
+				time={draft?.time ?? time}
 				disabled={disabled}
 				title="Board time"
 				dataUi="StudioBoardTimeInput"
 				className="h-9 w-28 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-2 text-sm text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-50"
 				onCommitFn={(next, event) => {
-					// Choosing a phase replaces this draft instead of admitting two competing commands.
-					if (event.currentTarget.parentElement?.contains(event.relatedTarget)) return;
+					if (event.relatedTarget === shortcutFocusRef.current) {
+						setShortcutDraftFn({
+							time: next,
+							onChangeFn,
+						});
+						return;
+					}
 					onChangeFn(next);
 				}}
 			/>
 			<ActionMenu
 				options={options}
+				onDismissFn={dismissShortcutsFn}
 				renderTriggerFn={(props) => (
 					<Button
 						{...props}
@@ -85,6 +113,30 @@ export const StudioBoardTimeControl = ({
 						title="Time shortcuts"
 						disabled={disabled}
 						className="h-9 min-h-9 px-2"
+						onMouseDown={(event) => {
+							props.onMouseDown?.(event);
+							const trigger = event.currentTarget;
+							// A press can be cancelled. Only an actual click transfers the draft.
+							if (
+								event.button === 0 &&
+								trigger.parentElement?.contains(trigger.ownerDocument.activeElement)
+							)
+								event.preventDefault();
+						}}
+						onClick={(event) => {
+							const trigger = event.currentTarget;
+							if (
+								trigger.parentElement?.contains(trigger.ownerDocument.activeElement)
+							) {
+								shortcutFocusRef.current = trigger;
+								try {
+									trigger.focus();
+								} finally {
+									shortcutFocusRef.current = undefined;
+								}
+							}
+							if (trigger.isConnected && !trigger.disabled) props.onClick?.(event);
+						}}
 					>
 						<Clock3 className="size-4" />
 					</Button>

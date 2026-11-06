@@ -15,7 +15,7 @@ interface ActionMenuProps extends useActionMenuController.Props {
 }
 
 /** Anchors a dismissible action menu to the caller's button; actions own their domain behavior. */
-export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
+export const ActionMenu = ({ options, onDismissFn, renderTriggerFn }: ActionMenuProps) => {
 	const {
 		open,
 		activeId,
@@ -30,6 +30,7 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 		blurFn,
 	} = useActionMenuController({
 		options,
+		onDismissFn,
 	});
 
 	return (

@@ -24,6 +24,7 @@ import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 export namespace useActionMenuController {
 	export interface Props {
 		readonly options: readonly ActionMenuOption[];
+		readonly onDismissFn?: () => void;
 	}
 
 	export interface Output {
@@ -44,21 +45,34 @@ export namespace useActionMenuController {
 /** Owns the open menu's choice lifetime; accepted actions keep their caller-owned settlement. */
 export const useActionMenuController = ({
 	options,
+	onDismissFn,
 }: useActionMenuController.Props): useActionMenuController.Output => {
 	const [open, setOpenFn] = useState(false);
 	const [cursor, setCursorFn] = useState<string>();
 	const keyboardScrollPendingRef = useRef(false);
 	const enabledOptions = options.filter((option) => !option.disabled);
 	const activeOption = enabledOptions.find((option) => option.id === cursor) ?? enabledOptions[0];
-	const committedChooseRef = useRef<((option: ActionMenuOption) => void) | undefined>(undefined);
-	const handleOpenChangeFn = useCallback((nextOpen: boolean) => {
-		if (!nextOpen) {
-			committedChooseRef.current = undefined;
-			keyboardScrollPendingRef.current = false;
-			setCursorFn(undefined);
-		}
-		setOpenFn(nextOpen);
+	const committedMenuRef = useRef<{
+		readonly chooseFn: (option: ActionMenuOption) => void;
+		readonly onDismissFn: (() => void) | undefined;
+	}>(undefined);
+	const closeFn = useCallback(() => {
+		const menu = committedMenuRef.current;
+		committedMenuRef.current = undefined;
+		keyboardScrollPendingRef.current = false;
+		setCursorFn(undefined);
+		setOpenFn(false);
+		return menu;
 	}, []);
+	const handleOpenChangeFn = useCallback(
+		(nextOpen: boolean) => {
+			if (nextOpen) setOpenFn(true);
+			else closeFn()?.onDismissFn?.();
+		},
+		[
+			closeFn,
+		],
+	);
 	const { context, floatingStyles, refs, elements } = useFloating({
 		open,
 		onOpenChange: handleOpenChangeFn,
@@ -109,28 +123,35 @@ export const useActionMenuController = ({
 		]);
 	const chooseFn = useCallback(
 		(option: ActionMenuOption) => {
-			if (committedChooseRef.current !== chooseFn) return;
+			if (committedMenuRef.current?.chooseFn !== chooseFn) return;
 			if (!open || option.disabled || !options.includes(option)) return;
 			const reference = refs.domReference.current;
 			if (reference instanceof HTMLElement) reference.focus();
-			handleOpenChangeFn(false);
+			closeFn();
 			option.onSelectFn();
 		},
 		[
 			open,
 			options,
-			handleOpenChangeFn,
+			closeFn,
 			refs.domReference,
 		],
 	);
 	useLayoutEffect(() => {
-		// Composed content can publish new actions while an old button click is already queued.
-		committedChooseRef.current = chooseFn;
+		// Composed content can publish new actions while an older event handler is already queued.
+		committedMenuRef.current = open
+			? {
+					chooseFn,
+					onDismissFn,
+				}
+			: undefined;
 		return () => {
-			committedChooseRef.current = undefined;
+			committedMenuRef.current = undefined;
 		};
 	}, [
 		chooseFn,
+		onDismissFn,
+		open,
 	]);
 	// Menu choices keep focus on the trigger so closing never strands it in a retired portal.
 	const keyDownFn = (event: KeyboardEvent<HTMLButtonElement>) => {
