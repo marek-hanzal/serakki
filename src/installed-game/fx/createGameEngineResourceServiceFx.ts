@@ -1663,14 +1663,26 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					withLifecycleLockFx(
 						Effect.gen(function* () {
 							const state = yield* Ref.get(stateRef);
-							if (state._tag === "OwnershipFailed") {
-								return yield* Effect.fail(state.error);
-							}
-							if (state._tag === "Active") return state.resource;
-							if (state._tag === "Finalizing") {
-								return state.finalization.resource;
-							}
-							return null;
+							return yield* match(state)
+								.with(
+									{
+										_tag: "OwnershipFailed",
+									},
+									({ error }) => Effect.fail(error),
+								)
+								.with(
+									{
+										_tag: "Active",
+									},
+									({ resource }) => Effect.succeed(resource),
+								)
+								.with(
+									{
+										_tag: "Finalizing",
+									},
+									({ finalization }) => Effect.succeed(finalization.resource),
+								)
+								.otherwise(() => Effect.succeed(null));
 						}),
 					),
 				),
@@ -1681,18 +1693,35 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					withLifecycleLockFx(
 						Effect.gen(function* () {
 							const state = yield* Ref.get(stateRef);
-							if (state._tag === "OwnershipFailed") return Effect.fail(state.error);
-							if (state._tag === "Finalizing") {
-								// Only the waiter is interruptible; the accepted operation retains settlement.
-								return Deferred.await(state.finalization.completion).pipe(
-									Effect.andThen(admitCurrentFx()),
-								);
-							}
-							if (state._tag !== "Active") return Effect.succeed(null);
-							const failure = state.resource.getCriticalFailureFn();
-							return failure === null
-								? Effect.succeed(state.resource)
-								: Effect.fail(failure);
+							return match(state)
+								.with(
+									{
+										_tag: "OwnershipFailed",
+									},
+									({ error }) => Effect.fail(error),
+								)
+								.with(
+									{
+										_tag: "Finalizing",
+									},
+									({ finalization }) =>
+										// Only the waiter is interruptible; the accepted operation retains settlement.
+										Deferred.await(finalization.completion).pipe(
+											Effect.andThen(admitCurrentFx()),
+										),
+								)
+								.with(
+									{
+										_tag: "Active",
+									},
+									({ resource }) => {
+										const failure = resource.getCriticalFailureFn();
+										return failure === null
+											? Effect.succeed(resource)
+											: Effect.fail(failure);
+									},
+								)
+								.otherwise(() => Effect.succeed(null));
 						}),
 					).pipe(Effect.flatten),
 			);
