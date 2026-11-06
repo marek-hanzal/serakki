@@ -13,9 +13,6 @@ import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
-import { Image, ArrowRight } from "lucide-react";
-import { Button } from "~/ui/ui/Button";
 import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
@@ -27,7 +24,6 @@ import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
-import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
 import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 
 interface FormSessionProps extends PropsWithChildren, FormSelection {
@@ -235,7 +231,7 @@ export const FormSession = ({
 							{([title, artwork]) => (
 								<ItemHeaderTitle
 									materialUid={artwork.materialUid}
-									title={title.trim() || (isNew ? "New item" : initialItem.uid)}
+									title={title.trim() || (isNew ? "New" : initialItem.uid)}
 								/>
 							)}
 						</controller.form.Subscribe>
@@ -273,29 +269,8 @@ export const FormSession = ({
 						title={sectionTitle}
 						rootList={rootList}
 					>
-						{rootList ? null : sectionHeading}
+						{rootList || sectionId === "artwork" ? null : sectionHeading}
 						{children}
-						{sectionId === "artwork" ? (
-							<StudioFormDetailPanel
-								title="Artwork preview"
-								fill
-								icon={Image}
-								selectionKey="artwork-preview"
-								triggerFn={(openFn) => (
-									<Button
-										data-action="open artwork preview"
-										onClick={openFn}
-										className="w-full justify-start gap-3"
-									>
-										<Image className="size-4 text-accent" />
-										View artwork
-										<ArrowRight className="ml-auto size-4 text-accent" />
-									</Button>
-								)}
-							>
-								{() => <ArtworkFormPreview />}
-							</StudioFormDetailPanel>
-						) : null}
 					</StudioFormPanels>
 				</StudioFormSectionPage>
 			</section>

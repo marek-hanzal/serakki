@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-/** Human-facing create input; omitted fields use the Studio draft values. */
+/** The MCP create input uses shared Item defaults and its own Material fallback. */
 export const CreateItemInputSchema = z
 	.object(ItemSchema.shape)
 	.omit({

@@ -38,7 +38,7 @@ Check `isError` on every call. Success confirms the accepted memory commit. Back
 
 Hint: create_item edit_item edit_items rename_item Default lineUid UID token replacement
 
-`create_item` generates the Item UID. Supply explicit immutable UIDs for each owned Line. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one. Set `production.defaultLineUid` to select an owned Line. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
+`create_item` generates the Item UID. Supply explicit immutable UIDs for each owned Line. Omitted fields use the shared Item defaults. For MCP creation, omitted Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one. Set `production.defaultLineUid` to select an owned Line. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
 
 `edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. For a small change, read only the relevant section/definition with `item_section_read` and copy its token. Read complete Item JSON when preparing broad replacements. `rename_item` changes only the title and requires the same token.
 

@@ -178,7 +178,8 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 				}
 				title={
 					<h1 className="text-xl font-semibold">
-						{props.atmosphere?.title ?? "New atmosphere"}
+						Atmosphere <span className="text-muted">·</span>{" "}
+						{props.atmosphere?.title ?? "New"}
 					</h1>
 				}
 				secondaryNavigation={

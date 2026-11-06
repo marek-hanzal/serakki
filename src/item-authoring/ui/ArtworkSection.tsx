@@ -1,5 +1,5 @@
 import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
-import { Layers3, Paintbrush } from "lucide-react";
+import { Image, Layers3 } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -16,6 +16,9 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
+import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
+import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
 
 const defaultArtwork: FormValues["artwork"] = {
 	scale: 1,
@@ -26,56 +29,49 @@ const ArtworkFields = StudioForm.withFieldGroup({
 	defaultValues: defaultArtwork,
 	render: ({ group }) => {
 		return (
-			<>
-				<StudioFormSectionDivider
-					icon={Paintbrush}
-					title="Appearance"
-					description="The Item's usual look. Used when no Variant's Condition is met, and in catalogue and reference previews."
-				/>
-				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
-					<group.AppField name="materialUid">
-						{(field) => (
-							<MaterialSelector
-								label="Material"
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-					<group.AppField name="scale">
-						{(field) => (
-							<StudioNumberControl
-								label="Scale"
-								description={
-									<Markdown>
-										{
-											"Sizes the image inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
-										}
-									</Markdown>
-								}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								min={0.25}
-								max={1}
-								step={0.01}
-								name={field.name}
-								value={field.state.value}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-								trailing={
-									<StudioClearButton
-										data-action="reset scale to 1"
-										title="Reset to 1"
-										disabled={field.state.value === defaultArtwork.scale}
-										onClick={() => field.handleChange(defaultArtwork.scale)}
-									/>
-								}
-							/>
-						)}
-					</group.AppField>
-				</div>
-			</>
+			<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
+				<group.AppField name="materialUid">
+					{(field) => (
+						<MaterialSelector
+							label="Material"
+							value={field.state.value}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+						/>
+					)}
+				</group.AppField>
+				<group.AppField name="scale">
+					{(field) => (
+						<StudioNumberControl
+							label="Scale"
+							description={
+								<Markdown>
+									{
+										"Sizes the image inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
+									}
+								</Markdown>
+							}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							min={0.25}
+							max={1}
+							step={0.01}
+							name={field.name}
+							value={field.state.value}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+							trailing={
+								<StudioClearButton
+									data-action="reset scale to 1"
+									title="Reset to 1"
+									disabled={field.state.value === defaultArtwork.scale}
+									onClick={() => field.handleChange(defaultArtwork.scale)}
+								/>
+							}
+						/>
+					)}
+				</group.AppField>
+			</div>
 		);
 	},
 });
@@ -101,15 +97,17 @@ const ArtworkAlternatives = () => {
 					count={alternatives.length}
 					focusRequest={validationFocus}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
-					navigationHeader={
-						<StudioFormSectionDivider
-							icon={Layers3}
-							title="Variants"
-							description="Give the Item a different look when a Condition is met. Variants are checked from top to bottom; the first match supplies the Material. Use Move up / Move down to change their order. Create Conditions in Logic. Every Variant uses the Scale above; Production has its own Conditions."
-						/>
-					}
+					panel={{
+						title: "Variants",
+						entryTitle: "Variant",
+						entryTitleFn: (index) => `Variant ${index + 1}`,
+						openLabel: "View variants",
+						openAction: "open artwork variants",
+						createLabel: "Create variant",
+						icon: Layers3,
+					}}
 					itemLabelFn={(index) =>
-						`Variant ${index + 1} — ${conditions.find(({ uid }) => uid === alternatives[index]?.conditionUid)?.title || "Choose a Condition"}`
+						`Variant ${index + 1} · ${conditions.find(({ uid }) => uid === alternatives[index]?.conditionUid)?.title || "Choose a Condition"}`
 					}
 					onAddFn={() =>
 						field.handleChange([
@@ -125,47 +123,41 @@ const ArtworkAlternatives = () => {
 				>
 					{(index) => (
 						<div
-							className="grid gap-3"
+							className="grid grid-cols-2 items-start gap-4"
 							data-ui="StudioArtworkAlternative"
 						>
-							<StudioFormSectionDivider
-								title={`Variant ${index + 1}`}
-								variant="secondary"
-							/>
-							<div className="grid grid-cols-2 items-start gap-4">
-								<form.AppField name={`artwork.alternatives[${index}].conditionUid`}>
-									{(condition) => (
-										<ConditionControl
-											label="Condition"
-											value={condition.state.value ?? ""}
-											onBlurFn={condition.handleBlur}
-											onChangeFn={condition.handleChange}
-											error={readStudioFormValidationErrorFn(
-												issues,
-												"alternatives",
-												index,
-												"conditionUid",
-											)}
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name={`artwork.alternatives[${index}].materialUid`}>
-									{(material) => (
-										<MaterialSelector
-											label="Material"
-											value={material.state.value ?? ""}
-											onBlurFn={material.handleBlur}
-											onChangeFn={material.handleChange}
-											error={readStudioFormValidationErrorFn(
-												issues,
-												"alternatives",
-												index,
-												"materialUid",
-											)}
-										/>
-									)}
-								</form.AppField>
-							</div>
+							<form.AppField name={`artwork.alternatives[${index}].conditionUid`}>
+								{(condition) => (
+									<ConditionControl
+										label="Condition"
+										value={condition.state.value ?? ""}
+										onBlurFn={condition.handleBlur}
+										onChangeFn={condition.handleChange}
+										error={readStudioFormValidationErrorFn(
+											issues,
+											"alternatives",
+											index,
+											"conditionUid",
+										)}
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name={`artwork.alternatives[${index}].materialUid`}>
+								{(material) => (
+									<MaterialSelector
+										label="Material"
+										value={material.state.value ?? ""}
+										onBlurFn={material.handleBlur}
+										onChangeFn={material.handleChange}
+										error={readStudioFormValidationErrorFn(
+											issues,
+											"alternatives",
+											index,
+											"materialUid",
+										)}
+									/>
+								)}
+							</form.AppField>
 						</div>
 					)}
 				</StudioCollectionSelector>
@@ -183,9 +175,35 @@ export const ArtworkSection = () => {
 			data-ui="StudioArtworkForm"
 		>
 			<StudioFormCard>
+				<StudioFormSectionDivider
+					icon={Image}
+					title="Artwork"
+					description="The Item's usual look. Used when no Variant's Condition is met, and in catalogue and reference previews."
+				/>
 				<ArtworkFields
 					form={form}
 					fields="artwork"
+				/>
+				<StudioFormDetailPanel
+					title="Artwork preview"
+					fill
+					icon={Image}
+					selectionKey="artwork-preview"
+					triggerFn={(openFn) => (
+						<StudioPanelOpenButton
+							data-action="open artwork preview"
+							label="View artwork"
+							icon={Image}
+							onOpenFn={openFn}
+						/>
+					)}
+				>
+					{() => <ArtworkFormPreview />}
+				</StudioFormDetailPanel>
+				<StudioFormSectionDivider
+					icon={Layers3}
+					title="Variants"
+					description="The first Variant whose Condition is met supplies the Material. Move variants up or down to change their priority. All use the same Scale."
 				/>
 				<ArtworkAlternatives />
 			</StudioFormCard>

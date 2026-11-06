@@ -13,10 +13,16 @@ export const ItemHeaderTitle = ({
 		className="flex min-w-0 items-center gap-2 text-xl font-semibold"
 		data-ui="StudioItemHeaderTitle"
 	>
-		<StudioItemThumbnail
-			className="size-10 rounded-none border-0 bg-transparent"
-			materialUid={materialUid}
-		/>
+		{materialUid === "" ? null : (
+			<>
+				<StudioItemThumbnail
+					className="size-10 rounded-none border-0 bg-transparent"
+					materialUid={materialUid}
+				/>
+				<span className="shrink-0 text-subtle">·</span>
+			</>
+		)}
+		<span className="shrink-0">Item</span>
 		<span className="shrink-0 text-subtle">·</span>
 		<span className="truncate">{title}</span>
 	</h1>

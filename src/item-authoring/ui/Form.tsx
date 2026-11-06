@@ -17,9 +17,12 @@ const useDraft = (
 ): ItemSchema.Type => {
 	const project = useStudioProject();
 	return useMemo(() => {
+		const material =
+			resourceUid === undefined
+				? undefined
+				: project.config.materials.find(({ artworkUid }) => artworkUid === resourceUid);
 		const draft = createDraftFn({
-			materials: project.config.materials,
-			sourceArtworkUid: resourceUid,
+			materialUid: material?.uid,
 			uid,
 		});
 		const namedDraft =

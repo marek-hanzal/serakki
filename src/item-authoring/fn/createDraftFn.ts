@@ -1,32 +1,20 @@
-import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 interface CreateDraftFnProps {
-	readonly materials: readonly MaterialSchema.Type[];
-	readonly sourceArtworkUid?: string;
+	readonly materialUid?: ItemSchema.Type["artwork"]["materialUid"];
 	readonly uid: string;
 }
 
-/** Seeds shared Item defaults; explicit Artwork never selects an unrelated Material. */
-export const createDraftFn = ({
-	materials,
-	sourceArtworkUid,
+/** Seeds shared Item defaults with the Material chosen by the creation entry point. */
+export const createDraftFn = ({ materialUid = "", uid }: CreateDraftFnProps): ItemSchema.Type => ({
+	conditions: [],
 	uid,
-}: CreateDraftFnProps): ItemSchema.Type => {
-	const material =
-		sourceArtworkUid === undefined
-			? materials[0]
-			: materials.find(({ artworkUid }) => artworkUid === sourceArtworkUid);
-	return {
-		conditions: [],
-		uid,
-		title: "",
-		ui: "simple-production",
-		trigger: "open",
-		progress: "default",
-		artwork: {
-			scale: 1,
-			materialUid: material?.uid ?? "",
-		},
-	};
-};
+	title: "",
+	ui: "simple-production",
+	trigger: "open",
+	progress: "default",
+	artwork: {
+		scale: 1,
+		materialUid,
+	},
+});

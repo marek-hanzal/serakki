@@ -20,7 +20,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 }) {
 	const draft = createDraftFn({
-		materials: project.config.materials,
+		materialUid: project.config.materials[0]?.uid,
 		uid: yield* yield* RuntimeIdentityFx,
 	});
 	const { token: _token, ...fields } = input;
