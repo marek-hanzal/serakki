@@ -1526,7 +1526,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										openWorldHint: true,
 									},
 									description:
-										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
+										"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Success returns structuredContent.artworkId and structuredContent.token for preview or rename. Does not assign it to an Item.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkImportInputSchema),
 									_meta: {
@@ -1572,7 +1572,17 @@ export const createServerFx = Effect.fn("createServerFx")(
 														notifyProjectChangedFn,
 														project.projectId,
 													);
-													return `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Source file ID: ${input.file.file_id}.`;
+													return {
+														content: [
+															{
+																type: "text" as const,
+																text: `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Source file ID: ${input.file.file_id}.`,
+															},
+														],
+														structuredContent: {
+															artworkId: imported.resource.uid,
+														},
+													};
 												}),
 											);
 										}),
