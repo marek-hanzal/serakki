@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GraphSearchQuerySchema } from "~/graph/schema/GraphSearchQuerySchema";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
@@ -89,6 +90,8 @@ export const readGraphSchemaTextFn = () =>
 			item: "item:<exact item UID>",
 			space: "space:<exact space UID>",
 			atmosphere: "atmosphere:<exact atmosphere UID>",
+			material: "material:<exact Material UID>",
+			playlist: "playlist:global or playlist:named:<exact Playlist UID>",
 			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			influence:
@@ -172,7 +175,7 @@ export const readGraphSchemaTextFn = () =>
 				pagination:
 					"Audit scans the snapshot item index and pages a frozen result in exact node-ID order. Cursor binds snapshot, audit kind and mode. Continuation does not recompute the analysis. Interrupted scans report lower bounds; retry without cursor and with larger safety bounds for a new scan. limit bounds returned rows, never the analyzed scope; count mode returns no rows. Completed scans have exact totals even while their result pages are truncated.",
 			},
-			search: "graph_search requires query and optionally nodeKinds (item, space, destination, start, playlist, atmosphere, material, ruleset, condition, influence, counter, move). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. structuredContent.reads contains a graph_connections call for each displayed result in order, with revision and snapshotId.",
+			search: `graph_search requires query and optionally nodeKinds (${GraphSearchQuerySchema.shape.nodeKinds.unwrap().element.options.join(", ")}). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. structuredContent.reads contains a graph_connections call for each displayed result in order, with revision and snapshotId.`,
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:

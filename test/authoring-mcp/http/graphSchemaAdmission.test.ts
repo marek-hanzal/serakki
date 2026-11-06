@@ -1,7 +1,7 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, assert, expect, it } from "vitest";
 
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
-import { createGraphDiscoveryFixtureFn, graphTextFn } from "./graphQuery.test/fixture";
+import { createGraphDiscoveryFixtureFn, graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -130,4 +130,48 @@ it("rejects duplicate batch query identifiers before dispatch", async () => {
 			})
 		).isError,
 	).toBe(true);
+});
+
+it("admits every search node kind advertised by graph schema discovery", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const guidance = toolJsonFn<string>(
+		await client.callTool({
+			name: "graph_schema_json",
+			arguments: {
+				pointer: "/semantics/search",
+			},
+		}),
+	);
+	const advertised = guidance.match(/nodeKinds \(([^)]+)\)/)?.[1];
+	assert.isDefined(advertised);
+	const nodeKinds = advertised.split(", ");
+	const { tools } = await client.listTools();
+	const search = tools.find(({ name }) => name === "graph_search");
+	expect(search?.inputSchema).toMatchObject({
+		properties: {
+			nodeKinds: {
+				items: {
+					enum: nodeKinds,
+				},
+			},
+		},
+	});
+	for (const kind of nodeKinds) {
+		const result = await client.callTool({
+			name: "graph_search",
+			arguments: {
+				query: "puppy",
+				nodeKinds: [
+					kind,
+				],
+			},
+		});
+		expect(
+			result.isError,
+			JSON.stringify({
+				kind,
+				content: result.content,
+			}),
+		).not.toBe(true);
+	}
 });
