@@ -23,6 +23,33 @@ import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryT
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
 
 type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
+type GraphPageQuery = Extract<
+	GraphDiscoveryQuerySchema.Type,
+	{
+		kind: "audit" | "connections" | "operations";
+	}
+>;
+
+const readGraphRestartResultFn = (query: GraphPageQuery, message: string): CallToolResult => {
+	const { kind, cursor: _cursor, revision: _revision, snapshotId: _snapshotId, ...args } = query;
+	const restart = {
+		name: `graph_${kind}`,
+		arguments: args,
+	};
+	return {
+		isError: true,
+		content: [
+			{
+				type: "text",
+				text: `Studio operation failed: ${message}\nRestart: ${formatMcpToolCallFn(restart)}`,
+			},
+		],
+		structuredContent: {
+			code: "STALE_GRAPH_SNAPSHOT",
+			restart,
+		},
+	};
+};
 
 const readGraphCallsFn = (
 	query: GraphDiscoveryQuerySchema.Type,
@@ -145,6 +172,24 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		effect: Effect.Effect<string | CallToolResult, unknown>,
 	) => Promise<CallToolResult>;
 }) {
+	const runGraphPageFn = (query: GraphPageQuery) =>
+		runToolFn(
+			readGraphFx().pipe(
+				Effect.flatMap((snapshot) =>
+					snapshot.discoveryFx(query).pipe(
+						Effect.map((result) => readGraphResultFn(query, result)),
+						Effect.catchIf(
+							({ reason }) =>
+								reason === "stale-revision" || reason === "stale-snapshot",
+							({ reason, message }) =>
+								Effect.succeed(
+									readGraphRestartResultFn(query, `${reason}: ${message}`),
+								),
+						),
+					),
+				),
+			),
+		);
 	server.registerTool(
 		"graph_schema_json",
 		{
@@ -190,22 +235,15 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_audit",
 		{
 			description:
-				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists. Definitions: graph_schema_json pointer /semantics/audit.",
+				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphPageFn({
 				...input,
-				kind: "audit" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "audit",
+			}),
 	);
 	server.registerTool(
 		"graph_search",
@@ -232,43 +270,29 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships and operation references. When another page exists, use Continue or structuredContent.continue with the same filters and snapshot pins.",
+				"Read direct authored relationships and operation references. Use structuredContent.continue with the same filters and snapshot pins, or structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphConnectionsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphPageFn({
 				...input,
-				kind: "connections" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "connections",
+			}),
 	);
 	server.registerTool(
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists.",
+				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
-		async (input) => {
-			const query = {
+		async (input) =>
+			runGraphPageFn({
 				...input,
-				kind: "operations" as const,
-			};
-			return runToolFn(
-				readGraphFx().pipe(
-					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) => readGraphResultFn(query, result)),
-				),
-			);
-		},
+				kind: "operations",
+			}),
 	);
 	server.registerTool(
 		"graph_path",
