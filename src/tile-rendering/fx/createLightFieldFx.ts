@@ -255,13 +255,62 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	const emptyMask = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat);
 	emptyMask.minFilter = emptyMask.magFilter = LinearFilter;
 	emptyMask.needsUpdate = true;
-	const copies: {
+	type MaskCopy = {
 		readonly mesh: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
-		readonly alpha: ReturnType<typeof uniform<"float">>;
-		readonly image: ReturnType<typeof uniformTexture>;
+		alpha: number;
 		drawTexture: Texture;
-		readonly skyPenumbra: ReturnType<typeof uniform<"vec4">>;
-	}[] = [];
+		readonly skyPenumbra: Vector4;
+	};
+	const copies: MaskCopy[] = [];
+	const copiesByMesh = new WeakMap<object, MaskCopy>();
+	const readCopyFn = (object: object | null) =>
+		object === null ? undefined : copiesByMesh.get(object);
+	// All atlas masks use the same 2D sampler layout. Each draw supplies its own values.
+	const image = uniformTexture(emptyMask).onObjectUpdate(
+		({ object }) => readCopyFn(object)?.drawTexture ?? emptyMask,
+	);
+	const alpha = uniform(0).onObjectUpdate(({ object }) => readCopyFn(object)?.alpha ?? 0);
+	const noPenumbra = new Vector4();
+	const skyPenumbra = uniform(noPenumbra).onObjectUpdate(
+		({ object }) => readCopyFn(object)?.skyPenumbra ?? noPenumbra,
+	);
+	const maskMaterial = new MeshBasicNodeMaterial({
+		transparent: true,
+		depthTest: false,
+		depthWrite: false,
+		toneMapped: false,
+		blending: CustomBlending,
+		blendEquation: MaxEquation,
+		blendEquationAlpha: MaxEquation,
+		blendSrc: OneFactor,
+		blendDst: OneFactor,
+		blendSrcAlpha: OneFactor,
+		blendDstAlpha: OneFactor,
+	});
+	maskMaterial.colorNode = Fn(() => {
+		const coverage = image.a.toVar();
+		// Local tiles use only the original baked mask.
+		If(skyPenumbra.y.greaterThan(0), () => {
+			const texcoord = uv();
+			const tip = smoothstep(0.05, 1, texcoord.y.sub(skyPenumbra.x).mul(skyPenumbra.y));
+			const radius = skyPenumbra.zw.mul(tip.mul(0.05));
+			const baseLevel = float(0);
+			const sampleOffsetFn = (x: number, y: number) =>
+				image.sample(texcoord.add(radius.mul(vec2(x, y)))).level(baseLevel).a;
+			const edges = sampleOffsetFn(-1, 0)
+				.add(sampleOffsetFn(1, 0))
+				.add(sampleOffsetFn(0, -1))
+				.add(sampleOffsetFn(0, 1));
+			const corners = sampleOffsetFn(-1, -1)
+				.add(sampleOffsetFn(-1, 1))
+				.add(sampleOffsetFn(1, -1))
+				.add(sampleOffsetFn(1, 1));
+			const softened = coverage.mul(4).add(edges.mul(2)).add(corners).div(16);
+			coverage.assign(softened.mul(float(1).sub(tip.mul(0.55))));
+		});
+		return vec3(coverage.mul(alpha));
+	})();
+	maskMaterial.opacityNode = float(1);
 	let previousKeys: readonly (readonly unknown[])[] = [];
 	let previousCasters: readonly unknown[] = [];
 	let casterVersion = 0;
@@ -337,17 +386,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					),
 				),
 			),
-			Effect.ensuring(
-				Effect.suspend(() =>
-					copies.reduce(
-						(cleanupFx, copy) =>
-							cleanupFx.pipe(
-								Effect.ensuring(Effect.sync(() => copy.mesh.material.dispose())),
-							),
-						Effect.void,
-					),
-				),
-			),
+			Effect.ensuring(Effect.sync(() => maskMaterial.dispose())),
 			Effect.ensuring(Effect.sync(() => emptyMask.dispose())),
 			Effect.ensuring(Effect.sync(() => maskScene.clear())),
 			Effect.exit,
@@ -616,76 +655,21 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								if (pose.alpha <= 0) continue;
 								let copy = copies[used++];
 								if (copy === undefined) {
-									const image = uniformTexture(emptyMask),
-										alpha = uniform(1),
-										skyPenumbra = uniform(new Vector4(0, 0, 0, 0));
-									const maskMaterial = new MeshBasicNodeMaterial({
-										transparent: true,
-										depthTest: false,
-										depthWrite: false,
-										toneMapped: false,
-										blending: CustomBlending,
-										blendEquation: MaxEquation,
-										blendEquationAlpha: MaxEquation,
-										blendSrc: OneFactor,
-										blendDst: OneFactor,
-										blendSrcAlpha: OneFactor,
-										blendDstAlpha: OneFactor,
-									});
-									maskMaterial.colorNode = Fn(() => {
-										const coverage = image.a.toVar();
-										// Local tiles use only the original baked mask.
-										If(skyPenumbra.y.greaterThan(0), () => {
-											const texcoord = uv();
-											const tip = smoothstep(
-												0.05,
-												1,
-												texcoord.y.sub(skyPenumbra.x).mul(skyPenumbra.y),
-											);
-											const radius = skyPenumbra.zw.mul(tip.mul(0.05));
-											const baseLevel = float(0);
-											const sampleOffsetFn = (x: number, y: number) =>
-												image
-													.sample(texcoord.add(radius.mul(vec2(x, y))))
-													.level(baseLevel).a;
-											const edges = sampleOffsetFn(-1, 0)
-												.add(sampleOffsetFn(1, 0))
-												.add(sampleOffsetFn(0, -1))
-												.add(sampleOffsetFn(0, 1));
-											const corners = sampleOffsetFn(-1, -1)
-												.add(sampleOffsetFn(-1, 1))
-												.add(sampleOffsetFn(1, -1))
-												.add(sampleOffsetFn(1, 1));
-											const softened = coverage
-												.mul(4)
-												.add(edges.mul(2))
-												.add(corners)
-												.div(16);
-											coverage.assign(
-												softened.mul(float(1).sub(tip.mul(0.55))),
-											);
-										});
-										return vec3(coverage.mul(alpha));
-									})();
-									maskMaterial.opacityNode = float(1);
 									const mesh = new Mesh(unitGeometry, maskMaterial);
 									mesh.matrixAutoUpdate = false;
 									maskScene.add(mesh);
-									const created: (typeof copies)[number] = {
+									copy = {
 										mesh,
-										alpha,
-										image,
+										alpha: 0,
 										drawTexture: emptyMask,
-										skyPenumbra,
+										skyPenumbra: new Vector4(),
 									};
-									// Three builds texture samples and binding templates before its object update.
-									image.onObjectUpdate(() => created.drawTexture);
-									copy = created;
-									copies.push(created);
+									copiesByMesh.set(mesh, copy);
+									copies.push(copy);
 								}
 								copy.mesh.visible = true;
 								copy.drawTexture = caster.primary.texture;
-								copy.alpha.value = caster.alpha * pose.alpha * (1 - fill);
+								copy.alpha = caster.alpha * pose.alpha * (1 - fill);
 								const size = caster.size * 1.15;
 								const right = Math.SQRT1_2 * size;
 								const up = Math.SQRT2 * size * 0.8;
@@ -697,14 +681,14 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								const height = up * paddingY;
 								if (tilePolicy.softenTip && caster.imageTop < caster.imageAnchorY) {
 									// Artwork bounds are top-down and exclude the baked padding.
-									copy.skyPenumbra.value.set(
+									copy.skyPenumbra.set(
 										0.5 + (0.5 - caster.imageAnchorY) / paddingY,
 										paddingY / (caster.imageAnchorY - caster.imageTop),
 										1 / paddingX,
 										1 / paddingY,
 									);
 								} else {
-									copy.skyPenumbra.value.y = 0;
+									copy.skyPenumbra.y = 0;
 								}
 								// Keep image axes aligned to the view and shorten the shadow
 								// around its visible foot in Board space.
@@ -746,8 +730,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						for (const copy of copies) {
 							copy.mesh.visible = false;
 							copy.drawTexture = emptyMask;
-							copy.image.value = emptyMask;
 						}
+						image.value = emptyMask;
 					}
 				}
 			} finally {

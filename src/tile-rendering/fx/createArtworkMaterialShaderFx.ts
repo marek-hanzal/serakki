@@ -2,8 +2,10 @@ import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceInd
 import { Effect } from "effect";
 import {
 	DataTexture,
+	FloatType,
 	LinearFilter,
 	MeshBasicNodeMaterial,
+	NearestFilter,
 	RGBAFormat,
 	UnsignedByteType,
 	Vector3,
@@ -13,7 +15,6 @@ import {
 import {
 	Fn,
 	materialOpacity,
-	texture,
 	uniform,
 	uniformTexture,
 	uv,
@@ -32,6 +33,10 @@ import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtw
 
 export namespace createArtworkMaterialShaderFx {
 	export interface Owner {
+		readonly createFaceFx: Effect.Effect<Face>;
+		readonly closeFx: Effect.Effect<void>;
+	}
+	export interface Face {
 		readonly material: MeshBasicNodeMaterial;
 		readonly updateFx: (input: Input) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
@@ -167,6 +172,20 @@ const surfaceCode = `fn serakkiSurface(
   return vec4<f32>(graded,picture.a);
 }`;
 
+interface FaceValues {
+	input: createArtworkMaterialShaderFx.Input | undefined;
+	readonly ambient: Vector4;
+	readonly celestial: Vector3;
+	readonly emission: Vector4;
+	readonly meta: Vector4;
+	readonly normalParams: Vector4;
+	readonly factors: Vector4;
+	readonly poseX: Vector4;
+	readonly poseY: Vector4;
+	readonly flat: Vector4;
+}
+
+/** The renderer can reuse one node build while each material keeps its own draw values. */
 export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialShaderFx")(
 	function* () {
 		const white = new DataTexture(
@@ -181,27 +200,61 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			RGBAFormat,
 			UnsignedByteType,
 		);
-		white.generateMipmaps = false;
 		white.minFilter = white.magFilter = LinearFilter;
 		white.needsUpdate = true;
-		const albedo = texture(white),
-			normal = texture(white),
-			surface = texture(white),
-			emissive = texture(white),
-			lights = texture(white);
-		const indexNode = uniformTexture(white),
-			indexBounds = uniform(new Vector4(0, 0, 0, 0)),
-			indexLayout = uniform(new Vector4(0, 0, 0, 0));
-		let previousSourceIndex: LightSourceIndex | undefined;
-		const uAmbient = uniform(new Vector4()),
-			uCelestialLight = uniform(new Vector3()),
-			uEmission = uniform(new Vector4()),
-			uMeta = uniform(new Vector4()),
-			uNormalParams = uniform(new Vector4()),
-			uFactors = uniform(new Vector4()),
-			uPoseX = uniform(new Vector4()),
-			uPoseY = uniform(new Vector4()),
-			uFlat = uniform(new Vector4());
+		// The builder reads these before object updates. Match each light table's sampler layout.
+		const emptyIndex = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat, UnsignedByteType);
+		const emptyLights = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType);
+		for (const table of [
+			emptyIndex,
+			emptyLights,
+		]) {
+			table.minFilter = table.magFilter = NearestFilter;
+			table.needsUpdate = true;
+		}
+		const valuesByMaterial = new WeakMap<object, FaceValues>();
+		const readValuesFn = (material: object | null) =>
+			material === null ? undefined : valuesByMaterial.get(material);
+		const zero = new Vector4();
+		const zeroCelestial = new Vector3();
+		const faceVec4Fn = (key: Exclude<keyof FaceValues, "input" | "celestial">) =>
+			uniform(zero).onObjectUpdate(({ material }) => readValuesFn(material)?.[key] ?? zero);
+		// Fallbacks share pixels. The sampler slots must still bind independent textures.
+		const albedo = uniformTexture(white).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.texture ?? white,
+		);
+		const normal = uniformTexture(white).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.normal ?? white,
+		);
+		const surface = uniformTexture(white).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.surface ?? white,
+		);
+		const emissive = uniformTexture(white).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.emissive ?? white,
+		);
+		const lights = uniformTexture(emptyLights).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.lights?.texture ?? emptyLights,
+		);
+		const indexNode = uniformTexture(emptyIndex).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.sourceIndex?.texture ?? emptyIndex,
+		);
+		const indexBounds = uniform(zero).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.sourceIndex?.bounds ?? zero,
+		);
+		const indexLayout = uniform(zero).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.sourceIndex?.layout ?? zero,
+		);
+		const uAmbient = faceVec4Fn("ambient"),
+			uEmission = faceVec4Fn("emission"),
+			uMeta = faceVec4Fn("meta"),
+			uNormalParams = faceVec4Fn("normalParams"),
+			uFactors = faceVec4Fn("factors"),
+			uPoseX = faceVec4Fn("poseX"),
+			uPoseY = faceVec4Fn("poseY"),
+			uFlat = faceVec4Fn("flat");
+		const uCelestialLight = uniform(zeroCelestial).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.celestial ?? zeroCelestial,
+		);
 		const shadeFn = wgslFn(surfaceCode, [
 			wgsl(reflectionCode),
 			wgsl(lightSourceIndexShader),
@@ -232,90 +285,111 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					}),
 				),
 		)();
-		const material = new MeshBasicNodeMaterial({
-			transparent: true,
-			alphaTest: 0.01,
-			toneMapped: false,
+		const colorNode = shaded.rgb;
+		const opacityNode = shaded.a.mul(materialOpacity);
+		const createFaceFx = Effect.sync((): createArtworkMaterialShaderFx.Face => {
+			const material = new MeshBasicNodeMaterial({
+				transparent: true,
+				alphaTest: 0.01,
+				toneMapped: false,
+			});
+			material.colorNode = colorNode;
+			material.opacityNode = opacityNode;
+			const values: FaceValues = {
+				input: undefined,
+				ambient: new Vector4(),
+				celestial: new Vector3(),
+				emission: new Vector4(),
+				meta: new Vector4(),
+				normalParams: new Vector4(),
+				factors: new Vector4(),
+				poseX: new Vector4(),
+				poseY: new Vector4(),
+				flat: new Vector4(),
+			};
+			valuesByMaterial.set(material, values);
+			return {
+				material,
+				updateFx: (input) =>
+					Effect.sync(() => {
+						values.input = input;
+						const ambient = readLightRadianceFn(input.ambient);
+						values.celestial.set(
+							input.celestialLight?.[0] ?? 0,
+							input.celestialLight?.[1] ?? 0,
+							input.celestialLight?.[2] ?? 0,
+						);
+						values.ambient.set(
+							ambient.red,
+							ambient.green,
+							ambient.blue,
+							input.maxBrightness ** 2.2,
+						);
+						const emission = input.material?.emissive;
+						const radiance = readLightRadianceFn({
+							color:
+								emission === undefined
+									? 0
+									: Number.parseInt(emission.color.slice(1), 16),
+							intensity: emission?.intensity ?? 0,
+						});
+						values.emission.set(
+							radiance.red,
+							radiance.green,
+							radiance.blue,
+							emission?.intensity ?? 0,
+						);
+						values.meta.set(
+							input.ambientSaturation,
+							input.lights?.count ?? 0,
+							input.owner,
+							input.settings?.height ?? 1.25,
+						);
+						const definition = input.material;
+						values.normalParams.set(
+							input.normal === undefined ? 0 : (definition?.normal?.strength ?? 0),
+							definition?.normal?.influence ?? 0,
+							{
+								lit: 0,
+								normal: 1,
+								original: 2,
+								clay: 3,
+								roughness: 4,
+								metallic: 5,
+								specular: 6,
+							}[input.settings?.view ?? "lit"],
+							input.settings?.enabled ? 1 : 0,
+						);
+						values.factors.set(
+							definition?.roughness?.factor ?? 1,
+							definition?.metallic?.factor ?? 0,
+							definition?.specular?.factor ?? 0,
+							0,
+						);
+						values.poseX.set(...input.origin, ...input.axisX);
+						values.poseY.set(...input.axisY, 0, 0);
+						values.flat.set(
+							input.flat?.red ?? 0,
+							input.flat?.green ?? 0,
+							input.flat?.blue ?? 0,
+							0,
+						);
+					}),
+				closeFx: Effect.sync(() => {
+					valuesByMaterial.delete(material);
+					values.input = undefined;
+					// The nodes can still contain the last draw's borrowed resources.
+					albedo.value = normal.value = surface.value = emissive.value = white;
+					lights.value = emptyLights;
+					indexNode.value = emptyIndex;
+				}).pipe(Effect.ensuring(Effect.sync(() => material.dispose()))),
+			};
 		});
-		material.colorNode = shaded.rgb;
-		material.opacityNode = shaded.a.mul(materialOpacity);
 		return {
-			material,
-			updateFx: Effect.fnUntraced(function* (input: createArtworkMaterialShaderFx.Input) {
-				albedo.value = input.texture;
-				if (input.sourceIndex !== previousSourceIndex) {
-					previousSourceIndex = input.sourceIndex;
-					indexNode.value = input.sourceIndex?.texture ?? white;
-					// The index owner updates these shared vectors before any material is rendered.
-					indexBounds.value = input.sourceIndex?.bounds ?? new Vector4(0, 0, 0, 0);
-					indexLayout.value = input.sourceIndex?.layout ?? new Vector4(0, 0, 0, 0);
-				}
-				normal.value = input.normal ?? white;
-				surface.value = input.surface ?? white;
-				emissive.value = input.emissive ?? white;
-				lights.value = input.lights?.texture ?? white;
-				const ambient = readLightRadianceFn(input.ambient);
-				uCelestialLight.value.set(
-					input.celestialLight?.[0] ?? 0,
-					input.celestialLight?.[1] ?? 0,
-					input.celestialLight?.[2] ?? 0,
-				);
-				uAmbient.value.set(
-					ambient.red,
-					ambient.green,
-					ambient.blue,
-					input.maxBrightness ** 2.2,
-				);
-				const emission = input.material?.emissive;
-				const radiance = readLightRadianceFn({
-					color:
-						emission === undefined ? 0 : Number.parseInt(emission.color.slice(1), 16),
-					intensity: emission?.intensity ?? 0,
-				});
-				uEmission.value.set(
-					radiance.red,
-					radiance.green,
-					radiance.blue,
-					emission?.intensity ?? 0,
-				);
-				uMeta.value.set(
-					input.ambientSaturation,
-					input.lights?.count ?? 0,
-					input.owner,
-					input.settings?.height ?? 1.25,
-				);
-				const definition = input.material;
-				uNormalParams.value.set(
-					input.normal === undefined ? 0 : (definition?.normal?.strength ?? 0),
-					definition?.normal?.influence ?? 0,
-					{
-						lit: 0,
-						normal: 1,
-						original: 2,
-						clay: 3,
-						roughness: 4,
-						metallic: 5,
-						specular: 6,
-					}[input.settings?.view ?? "lit"],
-					input.settings?.enabled ? 1 : 0,
-				);
-				uFactors.value.set(
-					definition?.roughness?.factor ?? 1,
-					definition?.metallic?.factor ?? 0,
-					definition?.specular?.factor ?? 0,
-					0,
-				);
-				uPoseX.value.set(...input.origin, ...input.axisX);
-				uPoseY.value.set(...input.axisY, 0, 0);
-				uFlat.value.set(
-					input.flat?.red ?? 0,
-					input.flat?.green ?? 0,
-					input.flat?.blue ?? 0,
-					0,
-				);
-			}),
-			closeFx: Effect.sync(() => material.dispose()).pipe(
-				Effect.ensuring(Effect.sync(() => white.dispose())),
+			createFaceFx,
+			closeFx: Effect.sync(() => white.dispose()).pipe(
+				Effect.ensuring(Effect.sync(() => emptyIndex.dispose())),
+				Effect.ensuring(Effect.sync(() => emptyLights.dispose())),
 			),
 		} satisfies createArtworkMaterialShaderFx.Owner;
 	},

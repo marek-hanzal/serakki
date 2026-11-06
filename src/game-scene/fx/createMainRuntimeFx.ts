@@ -45,6 +45,8 @@ import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBa
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { createArtworkMaterialShaderFx } from "~/tile-rendering/fx/createArtworkMaterialShaderFx";
+import { ArtworkMaterialShader } from "~/tile-rendering/service/ArtworkMaterialShader";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 
@@ -199,6 +201,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		// Materials borrow this table, so it outlives every actor and its native shader.
 		const sourceIndex = yield* acquireOwnerFx(createLightSourceIndexFx());
 		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
+		const artworkShader = yield* acquireOwnerFx(createArtworkMaterialShaderFx());
 		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
 			enabled: true,
 			height: 1.25,
@@ -387,6 +390,12 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				],
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
+		const reconcileContext = Context.add(
+			presentationContext,
+			ArtworkMaterialShader,
+			artworkShader,
+		);
+		const runReconcileFn = Effect.runSyncWith(reconcileContext);
 		const reconciler = yield* acquireOwnerFx(
 			createMainReconcilerFx({
 				application,
@@ -395,11 +404,11 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				game,
 				readPaletteFn: () => paletteState.current,
 				textures,
-			}).pipe(Effect.provideContext(presentationContext)),
+			}).pipe(Effect.provideContext(reconcileContext)),
 		);
 
 		settleDroppedActorFn = (actor, swap) =>
-			runSyncFn(reconciler.settleDroppedActorFx(actor, swap));
+			runReconcileFn(reconciler.settleDroppedActorFx(actor, swap));
 
 		const applyTransitionFn = (
 			transition: GameSceneFrame,
@@ -450,7 +459,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 				);
 			}
-			runSyncFn(
+			runReconcileFn(
 				match(mode)
 					.with("hydrate", () => reconciler.hydrateFx(transition))
 					.with("board-arrive", () => reconciler.boardArriveFx(transition))
@@ -502,7 +511,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const redrawFn = () => {
 			if (closed || !runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);
-			runSyncFn(reconciler.hydrateFx(latestTransition));
+			runReconcileFn(reconciler.hydrateFx(latestTransition));
 		};
 
 		presentTransitionFn = transitionPresenter.presentFn;
@@ -535,7 +544,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			runSyncFn(surface.setPaletteFx(paletteState.current));
 			if (!runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);
-			runSyncFn(reconciler.refreshVisualsFx);
+			runReconcileFn(reconciler.refreshVisualsFx);
 		});
 		appearanceObserver.observe(document.documentElement, {
 			attributeFilter: [

@@ -268,6 +268,9 @@ the atmospheric tile still tracks every receiver's bodies. All caches retire wit
 selected Material. [createArtworkMaterialShaderFx](../tile-rendering/fx/createArtworkMaterialShaderFx.ts)
 uses public Three node materials/WGSL functions for the existing GGX/Smith/Schlick response,
 flat/mapped influence, source-weighted saturation, `itemTint`, emission and bounded exposure.
+The Board shares the node graph across faces. Each material keeps its own pose, opacity,
+lighting and texture inputs, which Three reads during object updates. The shadow atlas likewise
+shares its mask material across projected copies and supplies each mask's own coverage and penumbra.
 Normal maps remain +X right, +Y up, +Z toward the viewer. The image axes map through the same ground
 inverse as pointer input. [createArtworkLightSourcesFx](../tile-rendering/fx/createArtworkLightSourcesFx.ts)
 shares the scene's nearest float source table; all-flat frames skip its upload. Studio Material Bake packs scalar Artwork red channels into roughness/metallic/specular without gamma conversion; the renderer reads that prepared AVIF. Ambient remains isotropic

@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import type { Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { Light } from "~/lighting/type/Light";
@@ -6,6 +6,7 @@ import type { LightRadiance } from "~/lighting/type/LightRadiance";
 import { readDisplayLightFn } from "~/lighting/fn/readDisplayLightFn";
 import { createArtworkMaterialShaderFx } from "~/tile-rendering/fx/createArtworkMaterialShaderFx";
 import { createArtworkBloomFx } from "~/tile-rendering/fx/createArtworkBloomFx";
+import { ArtworkMaterialShader } from "~/tile-rendering/service/ArtworkMaterialShader";
 
 export namespace createArtworkLightingFx {
 	export interface Owner {
@@ -30,7 +31,9 @@ export namespace createArtworkLightingFx {
 export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(function* (
 	mesh: Mesh<PlaneGeometry, MeshBasicNodeMaterial>,
 ) {
-	const surface = yield* createArtworkMaterialShaderFx();
+	const shared = Option.getOrUndefined(yield* Effect.serviceOption(ArtworkMaterialShader));
+	const shader = shared ?? (yield* createArtworkMaterialShaderFx());
+	const surface = yield* shader.createFaceFx;
 	mesh.material.dispose();
 	mesh.material = surface.material;
 	let bloom: createArtworkBloomFx.Owner | undefined;
@@ -78,6 +81,7 @@ export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(func
 		}).pipe(
 			Effect.ensuring(Effect.suspend(() => bloom?.closeFx ?? Effect.void)),
 			Effect.ensuring(surface.closeFx),
+			Effect.ensuring(shared === undefined ? shader.closeFx : Effect.void),
 		),
 	} satisfies createArtworkLightingFx.Owner;
 });
