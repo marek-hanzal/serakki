@@ -4,6 +4,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import { Cause, Effect, Exit, Option } from "effect";
+import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import {
 	DataTexture,
@@ -33,6 +34,12 @@ interface TextureEntry {
 const sharedEntries = new Map<string, SharedTextureEntry>();
 const sharedUnloadsByKey = new Map<string, Promise<void>>();
 const defaultIdleBudgetBytes = 64 * 1024 * 1024;
+const enabledHalo = {
+	intensity: P.number.gt(0),
+	bloom: {
+		intensity: P.number.gt(0),
+	},
+};
 
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 	(idleBudgetBytes = defaultIdleBudgetBytes) =>
@@ -278,26 +285,28 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					const glowTextureFx = takeFn(
 						glow?.intensity === 0 ? undefined : material.glow,
 					)?.textureFx;
-					const bloom = takeFn(
-						emission === undefined ||
-							emission.intensity === 0 ||
-							emission.bloom.intensity === 0 ||
-							definition.baked?.bloom === undefined
-							? undefined
-							: material.bloom,
-						true,
-						definition.baked?.bloom,
-					)?.textureFx;
-					const glowBloom = takeFn(
-						glow === undefined ||
-							glow.intensity === 0 ||
-							glow.bloom.intensity === 0 ||
-							definition.baked?.glowBloom === undefined
-							? undefined
-							: material.glowBloom,
-						true,
-						definition.baked?.glowBloom,
-					)?.textureFx;
+					const bloom = match(definition)
+						.with(
+							{
+								emissive: enabledHalo,
+								baked: {
+									bloom: P.select(P.not(undefined)),
+								},
+							},
+							(dimensions) => takeFn(material.bloom, true, dimensions)?.textureFx,
+						)
+						.otherwise(() => undefined);
+					const glowBloom = match(definition)
+						.with(
+							{
+								glow: enabledHalo,
+								baked: {
+									glowBloom: P.select(P.not(undefined)),
+								},
+							},
+							(dimensions) => takeFn(material.glowBloom, true, dimensions)?.textureFx,
+						)
+						.otherwise(() => undefined);
 					const mask = definition.baked?.mask;
 					const masksEnabled = options?.shadow && mask !== undefined;
 					const shadowImageFx = takeFn(
