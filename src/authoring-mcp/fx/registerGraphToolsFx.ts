@@ -50,10 +50,21 @@ const readGraphRestartArgumentsFn = (
 const readGraphDiscoveryRestartFn = (
 	{ kind, ...input }: GraphDiscoveryQuerySchema.Type,
 	code: GraphRecoveryCode,
-): GraphToolCall => ({
-	name: `graph_${kind}`,
-	arguments: readGraphRestartArgumentsFn(input, code),
-});
+	{ revision, snapshotId }: Pick<GraphPage, "revision" | "snapshotId">,
+): GraphToolCall => {
+	const args = readGraphRestartArgumentsFn(input, code);
+	return {
+		name: `graph_${kind}`,
+		arguments:
+			code === graphCursorExpiredCode
+				? {
+						...args,
+						revision,
+						snapshotId,
+					}
+				: args,
+	};
+};
 
 const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphToolCall => ({
 	name: "graph_batch",
@@ -307,28 +318,36 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			),
 		);
 	const runGraphDiscoveryFn = (query: GraphDiscoveryQuerySchema.Type) =>
-		runGraphFn(
+		runToolFn(
 			readGraphFx().pipe(
 				Effect.flatMap((snapshot) =>
 					snapshot.discoveryFx(query).pipe(
 						Effect.map((result) => readGraphResultFn(query, result)),
-						Effect.catch((cause) =>
-							cause.missingNodeIds === undefined
-								? Effect.fail(cause)
-								: Effect.succeed(
-										readGraphMissingNodeResultFn(
-											cause.message,
-											readGraphMissingNodeNavigationFn(
-												cause.missingNodeIds,
-												snapshot,
-											),
+						Effect.catch((cause) => {
+							if (cause.missingNodeIds !== undefined)
+								return Effect.succeed(
+									readGraphMissingNodeResultFn(
+										cause.message,
+										readGraphMissingNodeNavigationFn(
+											cause.missingNodeIds,
+											snapshot,
 										),
 									),
-						),
+								);
+							const code = readGraphRecoveryCodeFn(cause.reason);
+							return code === undefined
+								? Effect.fail(cause)
+								: Effect.succeed(
+										readGraphRecoveryResultFn(
+											cause,
+											code,
+											readGraphDiscoveryRestartFn(query, code, snapshot),
+										),
+									);
+						}),
 					),
 				),
 			),
-			(code) => readGraphDiscoveryRestartFn(query, code),
 		);
 	server.registerTool(
 		"graph_schema_json",
@@ -517,19 +536,15 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 									];
 								const code = readGraphRecoveryCodeFn(entry.error.reason);
 								if (code === undefined) return [];
-								const query =
-									code === graphCursorExpiredCode
-										? {
-												...parsed.data,
-												revision: result.revision,
-												snapshotId: result.snapshotId,
-											}
-										: parsed.data;
 								return [
 									{
 										id: entry.id,
 										code,
-										restart: readGraphDiscoveryRestartFn(query, code),
+										restart: readGraphDiscoveryRestartFn(
+											parsed.data,
+											code,
+											result,
+										),
 									},
 								];
 							}

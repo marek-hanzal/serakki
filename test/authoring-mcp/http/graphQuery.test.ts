@@ -161,7 +161,19 @@ it("restarts all paged graph tools after writes, same-revision Refresh and curso
 		{ page, continuation }: Awaited<ReturnType<typeof readPage>>,
 		code: "STALE_GRAPH_SNAPSHOT" | "GRAPH_CURSOR_EXPIRED" = "STALE_GRAPH_SNAPSHOT",
 	) => {
-		const stale = await client.callTool(continuation);
+		const { cursor, ...pinnedFilters } = continuation.arguments;
+		const { revision, snapshotId, ...filters } = pinnedFilters;
+		const request =
+			code === "GRAPH_CURSOR_EXPIRED"
+				? {
+						name: continuation.name,
+						arguments: {
+							...filters,
+							cursor,
+						},
+					}
+				: continuation;
+		const stale = await client.callTool(request);
 		expect(stale.isError).toBe(true);
 		if (
 			!isMatching(
@@ -174,8 +186,6 @@ it("restarts all paged graph tools after writes, same-revision Refresh and curso
 		)
 			throw new Error(`Missing ${code} Restart for ${continuation.name}.`);
 		const { restart } = stale.structuredContent;
-		const { cursor: _cursor, ...pinnedFilters } = continuation.arguments;
-		const { revision, snapshotId, ...filters } = pinnedFilters;
 		expect(stale.structuredContent.code).toBe(code);
 		expect(restart).toEqual({
 			name: continuation.name,
@@ -201,7 +211,10 @@ it("restarts all paged graph tools after writes, same-revision Refresh and curso
 			revision: fresh.page.revision,
 			snapshotId: fresh.page.snapshotId,
 		});
-		return fresh;
+		return {
+			...fresh,
+			restart,
+		};
 	};
 
 	const beforeWrite = await Promise.all(calls.map(readPage));
@@ -280,7 +293,9 @@ it("restarts all paged graph tools after writes, same-revision Refresh and curso
 		expect(issued.structuredContent.queries).toHaveLength(8);
 	}
 
-	await Promise.all(afterRefresh.map((page) => restartPage(page, "GRAPH_CURSOR_EXPIRED")));
+	const afterEviction = await Promise.all(
+		afterRefresh.map((page) => restartPage(page, "GRAPH_CURSOR_EXPIRED")),
+	);
 	const {
 		cursor,
 		revision,
@@ -341,6 +356,21 @@ it("restarts all paged graph tools after writes, same-revision Refresh and curso
 	});
 	expect(mixedPage.text).toContain('Restart ["expired"]: graph_connections(');
 	expect(graphTextFn(await client.callTool(restart)).snapshotId).toBe(snapshotId);
+
+	await Effect.runPromise(repository.awaitIdleFx);
+	puppy.title = "Puppy after cursor recovery";
+	await writeFile(path, JSON.stringify(source));
+	const { project: replaced } = await Effect.runPromise(
+		repository.refreshProjectFx(config.meta.id),
+	);
+	expect(replaced.revision).toBe(refreshed.revision);
+	for (const { restart } of afterEviction) {
+		const stale = await client.callTool(restart);
+		expect(stale.isError).toBe(true);
+		expect(stale.structuredContent).toMatchObject({
+			code: "STALE_GRAPH_SNAPSHOT",
+		});
+	}
 }, 20000);
 
 it("recovers stale focused and batch discovery while requiring fresh operation references", async () => {
