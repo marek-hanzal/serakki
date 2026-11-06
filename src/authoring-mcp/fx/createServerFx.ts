@@ -56,7 +56,9 @@ import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
 import { readArtworkCollectionResultFn } from "~/authoring-mcp/fn/readArtworkCollectionResultFn";
+import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
 import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectionResultFn";
+import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
@@ -269,15 +271,19 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	const suggestions = searchFn(items, itemUid)
 		.slice(0, 3)
 		.map(({ title, uid }) => {
-			const args = JSON.stringify({
-				itemUid: uid,
-				format,
-			});
-			return `- ${JSON.stringify(title)} — item_read(${args})`;
+			const args = escapeJsonLineSeparatorsFn(
+				JSON.stringify({
+					itemUid: uid,
+					format,
+				}),
+			);
+			return `- ${escapeJsonLineSeparatorsFn(JSON.stringify(title))} — item_read(${args})`;
 		});
 	const hint = suggestions.length === 0 ? "" : `\nDid you mean:\n${suggestions.join("\n")}`;
 	return yield* Effect.fail(
-		new Error(`Item ${itemUid} does not exist in the open project.${hint}`),
+		new Error(
+			`Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.${hint}`,
+		),
 	);
 });
 
@@ -372,12 +378,12 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 			const item = yield* readItemFx(project, itemUid, "text");
 			const sections = readItemSectionsFn(item);
 			const text = [
-				`Item: ${item.title}`,
+				`Item: ${readSingleLineValueFn(item.title)}`,
 				`Token: ${project.token}`,
-				`UID: ${item.uid}`,
+				`UID: ${readSingleLineValueFn(item.uid)}`,
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
-				`Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ") || "none"}`,
+				`Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ") || "none"}`,
 				...(sections.length === 0
 					? [
 							"Authored sections: none",
@@ -386,14 +392,16 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 							"Authored sections:",
 							...sections.map(
 								({ label, summary, read }) =>
-									`- ${label}: ${summary} — ${read.name}(${JSON.stringify(read.arguments)})`,
+									`- ${label}: ${summary} — ${read.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(read.arguments))})`,
 							),
 						]),
 				...(item.description === undefined
 					? []
 					: [
 							"Description:",
-							...item.description.split("\n").map((line) => `  ${line}`),
+							...item.description
+								.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u)
+								.map((line) => `  ${line}`),
 						]),
 			].join("\n");
 			return {
