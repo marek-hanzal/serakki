@@ -253,6 +253,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 								continue;
 							hitMesh.geometry = visual.primary.geometry;
 							hitMesh.material = visual.primary.material;
+							hitMesh.layers.mask = visual.primary.layers.mask;
 							// Skip only hover growth; authored layout, lifecycle and drop feedback retain their pose.
 							hitMesh.matrixWorld
 								.copy(actor.lifecycleLayer.matrixWorld)

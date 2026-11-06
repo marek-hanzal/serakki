@@ -369,6 +369,18 @@ describe("main surface", () => {
 				front.currentVisual.primary.localToWorld(new Vector3(-0.44, 0.5, 0)),
 			);
 			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(front.item.id);
+			const prepareFrontFx = prepareTileActorFrameFx({
+				actor: front,
+				billboardQuaternion,
+				shadows: false,
+			});
+			front.dragging = true;
+			Effect.runSync(prepareFrontFx);
+			// Release clears the gesture flag before the next frame retires the foreground face.
+			front.dragging = false;
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(back.item.id);
+			Effect.runSync(prepareFrontFx);
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(front.item.id);
 			// Lift still picks at ground height; non-hover scale channels still change the silhouette.
 			front.container.position.z = 120;
 			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(front.item.id);
