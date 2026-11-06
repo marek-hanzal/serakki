@@ -367,6 +367,8 @@ Each step zooms around the latest wheel anchor. Wheel zoom remains available dur
 Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
+Picking borrows each ready face's geometry and alpha bounds with a transform that skips only
+the actor's hover layer; authored scale, lifecycle/drop scale and the existing ground-pose lift policy remain intact.
 Idle hover marks both empty and occupied logical cells through the same retained
 [ground marker](fx/createDropFeedbackFx.ts) as drag preview. A contrasting outline keeps its
 screen width through zoom, with a translucent accent fill beneath Item artwork. Drag preview

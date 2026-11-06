@@ -18,7 +18,6 @@ import {
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
@@ -217,24 +216,9 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			const raycaster = new Raycaster(),
 				pointerNdc = new Vector2();
+			// Detached picking borrows geometry/materials; it never renders or owns their disposal.
+			const hitMesh = new Mesh(ground.geometry, ground.material);
 			const hits: Intersection[] = [];
-			const readHitDistanceFn = (visual: ActorVisual) => {
-				hits.length = 0;
-				raycaster.intersectObject(visual.primary, false, hits);
-				const bounds = visual.alphaBounds;
-				for (const { distance, uv } of hits) {
-					if (bounds === undefined || uv === undefined) return distance;
-					const y = 1 - uv.y;
-					if (
-						uv.x >= bounds.left &&
-						uv.x <= bounds.right &&
-						y >= bounds.top &&
-						y <= bounds.bottom
-					)
-						return distance;
-				}
-				return Infinity;
-			};
 			const readHitActorFx = (pointer: { readonly x: number; readonly y: number }) =>
 				Effect.sync(() => {
 					if (closed) return null;
@@ -267,10 +251,30 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 								!visual.primary.visible
 							)
 								continue;
-							const distance = readHitDistanceFn(visual);
-							if (distance < nearestDistance) {
+							hitMesh.geometry = visual.primary.geometry;
+							hitMesh.material = visual.primary.material;
+							// Skip only hover growth; authored layout, lifecycle and drop feedback retain their pose.
+							hitMesh.matrixWorld
+								.copy(actor.lifecycleLayer.matrixWorld)
+								.multiply(actor.visualLayer.matrix)
+								.multiply(visual.container.matrix)
+								.multiply(visual.primary.matrix);
+							hits.length = 0;
+							raycaster.intersectObject(hitMesh, false, hits);
+							const bounds = visual.alphaBounds;
+							const hit = hits.find(({ uv }) => {
+								if (bounds === undefined || uv === undefined) return true;
+								const y = 1 - uv.y;
+								return (
+									uv.x >= bounds.left &&
+									uv.x <= bounds.right &&
+									y >= bounds.top &&
+									y <= bounds.bottom
+								);
+							});
+							if (hit !== undefined && hit.distance < nearestDistance) {
 								nearestActor = actor;
-								nearestDistance = distance;
+								nearestDistance = hit.distance;
 							}
 						}
 					}

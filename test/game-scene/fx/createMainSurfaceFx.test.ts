@@ -4,17 +4,33 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
-import { Group, Scene, OrthographicCamera, Raycaster, Vector3, type Object3D } from "three/webgpu";
+import {
+	Group,
+	Scene,
+	OrthographicCamera,
+	Raycaster,
+	Vector2,
+	Vector3,
+	Matrix4,
+	Quaternion,
+	Texture,
+	Plane,
+	type Object3D,
+} from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
+import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
+import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
+import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 
 const palette = {
 	accent: 0x00ff00,
@@ -181,6 +197,211 @@ const item = (id: string, location: TileActorItem["location"]): TileActorItem =>
 });
 
 describe("main surface", () => {
+	it("keeps overlapping artwork's click and drop target independent of hover growth", async () => {
+		const actorStore = Effect.runSync(createMainActorStoreFx());
+		const application = createApplication();
+		const { camera, stage, screen } = application;
+		stage.scale.y = -1;
+		camera.left = -screen.width;
+		camera.right = screen.width;
+		camera.top = screen.height;
+		camera.bottom = -screen.height;
+		camera.far = 200000;
+		camera.up.set(0, 0, 1);
+		// Center the camera between the two actors' ground anchors.
+		const center = new Vector3(640 * (0.5 + 2 / 3), (-640 * 2) / 3, 0);
+		camera.position
+			.copy(center)
+			.addScaledVector(new Vector3(1, -1, Math.sqrt(2 / 3)).normalize(), 65536);
+		camera.lookAt(center);
+		camera.updateProjectionMatrix();
+		camera.updateMatrixWorld();
+		const reflection = new Matrix4().makeScale(1, -1, 1);
+		const billboardQuaternion = new Quaternion().setFromRotationMatrix(
+			reflection
+				.clone()
+				.multiply(new Matrix4().makeRotationFromQuaternion(camera.quaternion))
+				.multiply(reflection),
+		);
+		const screenPointFn = (point: Vector3) => {
+			const ndc = point.clone().project(camera);
+			return {
+				x: ((ndc.x + 1) * screen.width) / 2,
+				y: ((1 - ndc.y) * screen.height) / 2,
+			};
+		};
+		const surface = Effect.runSync(
+			createMainSurfaceFx({
+				application: {
+					...application,
+					projectFn: ({ x, y }) => screenPointFn(new Vector3(x, -y, 0)),
+				},
+				dropFeedback: {
+					clearFx: Effect.void,
+					closeFx: Effect.void,
+					container: new Group(),
+					renderFx: () => Effect.void,
+				},
+				game,
+				initialBoard,
+				palette,
+			}).pipe(Effect.provideService(MainActorStore, actorStore)),
+		);
+		const texture = new Texture();
+		const textures = {
+			acquireMaterialFn: () => ({
+				textureFx: Effect.succeed(texture),
+				alphaBoundsFx: Effect.succeed({
+					left: 0.05,
+					right: 0.95,
+					top: 0.05,
+					bottom: 0.95,
+				}),
+				shadowTextureFx: Effect.succeed(undefined),
+				occlusionTextureFx: Effect.succeed(undefined),
+				releaseFn: () => {},
+			}),
+			closeFx: Effect.void,
+		};
+		try {
+			const actors: TileActor[] = [];
+			for (const [id, x] of [
+				[
+					"back",
+					0,
+				],
+				[
+					"front",
+					1,
+				],
+			] as const) {
+				const projected = {
+					...item(id, {
+						scope: "board",
+						space: initialBoard.space,
+						position: {
+							x,
+							y: 0,
+						},
+					}),
+					artworkScale: 1,
+				};
+				const actor = Effect.runSync(
+					createTileActorFx({
+						frames: application.frames,
+						item: projected,
+						palette,
+						textures,
+					}),
+				);
+				Effect.runSync(actorStore.setActorFx(actor));
+				const pose = Effect.runSync(surface.readActorPoseFx(projected));
+				if (pose === null) throw new Error("Missing actor pose.");
+				pose.layer.add(actor.container);
+				actor.container.position.set(pose.x, pose.y, 0);
+				Effect.runSync(
+					updateTileActorFx({
+						actor,
+						crossfadeArtworkFx: () => Effect.void,
+						frames: application.frames,
+						item: projected,
+						palette,
+						size: pose.size,
+						textures,
+					}),
+				);
+				actors.push(actor);
+			}
+			const [back, front] = actors;
+			if (back === undefined || front === undefined)
+				throw new Error("Missing overlapping actors.");
+			await vi.waitFor(() =>
+				expect(actors.every((actor) => actor.currentVisual.textureState === "ready")).toBe(
+					true,
+				),
+			);
+			for (const actor of actors)
+				Effect.runSync(
+					prepareTileActorFrameFx({
+						actor,
+						billboardQuaternion,
+						shadows: false,
+					}),
+				);
+			Effect.runSync(actorStore.replaceCanonicalItemsFx(actors.map((actor) => actor.item)));
+			application.scene.updateMatrixWorld(true);
+			// Just outside the front face's alpha bounds, but over the back face.
+			const pointer = screenPointFn(
+				front.currentVisual.primary.localToWorld(new Vector3(-0.46, 0.5, 0)),
+			);
+			const ray = new Raycaster();
+			ray.setFromCamera(
+				new Vector2(
+					(pointer.x / screen.width) * 2 - 1,
+					1 - (pointer.y / screen.height) * 2,
+				),
+				camera,
+			);
+			const ground = ray.ray.intersectPlane(
+				new Plane(new Vector3(0, 0, 1), 0),
+				new Vector3(),
+			);
+			if (ground === null) throw new Error("Missing ground intersection.");
+			const facts = Effect.runSync(surface.readTargetFactsFx(ground.x, -ground.y));
+			expect(Effect.runSync(surface.readHitActorFx(pointer))?.item.id).toBe(back.item.id);
+			expect(facts.commandTarget).toMatchObject({
+				occupant: {
+					itemId: "back",
+				},
+				location: back.item.location,
+			});
+			front.hoverLayer.scale.setScalar(1.08);
+			expect(Effect.runSync(surface.readHitActorFx(pointer))?.item.id).toBe(back.item.id);
+			expect(Effect.runSync(surface.readTargetFactsFx(ground.x, -ground.y))).toEqual(facts);
+			expect(front.hoverLayer.scale.x).toBe(1.08);
+			expect(
+				ray.intersectObject(front.currentVisual.primary, false)[0]?.uv?.x,
+			).toBeGreaterThan(0.05);
+			// Authored scale and alpha padding still govern ordinary picking.
+			front.hoverLayer.scale.setScalar(1);
+			application.scene.updateMatrixWorld(true);
+			const inside = screenPointFn(
+				front.currentVisual.primary.localToWorld(new Vector3(-0.44, 0.5, 0)),
+			);
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(front.item.id);
+			// Lift still picks at ground height; non-hover scale channels still change the silhouette.
+			front.container.position.z = 120;
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(front.item.id);
+			front.visualLayer.scale.setScalar(0.5);
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(back.item.id);
+			front.visualLayer.scale.setScalar(1);
+			front.lifecycleLayer.scale.setScalar(0.5);
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(back.item.id);
+			front.lifecycleLayer.scale.setScalar(1);
+			front.container.position.z = 0;
+			front.item = {
+				...front.item,
+				artworkScale: 0.6,
+			};
+			Effect.runSync(
+				updateTileActorFx({
+					actor: front,
+					crossfadeArtworkFx: () => Effect.void,
+					frames: application.frames,
+					item: front.item,
+					palette,
+					size: front.size,
+					textures,
+				}),
+			);
+			expect(Effect.runSync(surface.readHitActorFx(inside))?.item.id).toBe(back.item.id);
+		} finally {
+			Effect.runSync(actorStore.closeFx);
+			Effect.runSync(surface.closeFx);
+			texture.dispose();
+		}
+	});
+
 	it("reads coherent target facts from canonical occupancy across metadata, identity and layout changes", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
 		const boardFirst = item("runtime:board-first", {
