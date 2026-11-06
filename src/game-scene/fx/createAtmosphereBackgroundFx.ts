@@ -3,6 +3,7 @@ import { match, P } from "ts-pattern";
 import {
 	AdditiveBlending,
 	Color,
+	HalfFloatType,
 	Mesh,
 	MeshBasicNodeMaterial,
 	OrthographicCamera,
@@ -316,7 +317,9 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 	const createTargetFx = (size: number) =>
 		Effect.acquireRelease(
 			Effect.sync(() => {
+				// Prepared appearances and retarget snapshots must retain HDR optical energy.
 				const target = new RenderTarget(size, size, {
+					type: HalfFloatType,
 					depthBuffer: false,
 				});
 				target.texture.wrapS = target.texture.wrapT = RepeatWrapping;
