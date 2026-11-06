@@ -41,7 +41,13 @@ const NoteCollectionInputSchema = z
 
 const NoteDetailInputSchema = z
 	.object({
-		noteId: IdSchema.describe("The exact note ID returned by note_collection."),
+		noteId: IdSchema.describe("The exact note ID returned by note_collection or create_note."),
+		format: z
+			.enum([
+				"text",
+				"json",
+			])
+			.default("text"),
 	})
 	.strict()
 	.meta({
@@ -252,15 +258,22 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read complete Markdown, links, timestamps and the project token as text. Copy the Token into token for Note mutations.",
+				"Read complete Markdown, links, timestamps and the project token. Text is the default. Use format: json for {token,note} with exact itemUids and resourceUids for edit_note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteDetailInputSchema),
 		},
-		async ({ noteId }) =>
+		async ({ noteId, format }) =>
 			runToolFn(
 				readNotesFx().pipe(
 					Effect.flatMap(({ notes, project, token }) =>
 						readNoteFx(notes, noteId).pipe(
-							Effect.map((note) => readNoteDetailTextFn(note, project, token)),
+							Effect.map((note) =>
+								format === "json"
+									? JSON.stringify({
+											token,
+											note,
+										})
+									: readNoteDetailTextFn(note, project, token),
+							),
 						),
 					),
 				),

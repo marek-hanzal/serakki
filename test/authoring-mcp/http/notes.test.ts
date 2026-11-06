@@ -2,7 +2,9 @@ import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
+import { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
@@ -91,8 +93,12 @@ describe("Studio MCP project notes", () => {
 			arguments: {
 				token,
 				content: "**MCP idea**",
-				resourceUids: [],
-				itemUids: [],
+				resourceUids: [
+					"hero",
+				],
+				itemUids: [
+					"water",
+				],
 			},
 		});
 		expect(createdResult.isError).not.toBe(true);
@@ -133,14 +139,32 @@ describe("Studio MCP project notes", () => {
 		expect(detail.isError).not.toBe(true);
 		expect(readTextFn(detail)).toContain(`Token: ${createdToken}`);
 		expect(readTextFn(detail)).toContain(created.content);
+		const jsonDetail = await client.callTool({
+			name: "note_detail",
+			arguments: {
+				noteId,
+				format: "json",
+			},
+		});
+		expect(jsonDetail.isError, readTextFn(jsonDetail)).not.toBe(true);
+		const snapshot = z
+			.strictObject({
+				token: z.string(),
+				note: NoteSchema,
+			})
+			.parse(JSON.parse(readTextFn(jsonDetail)));
+		expect(snapshot).toEqual({
+			token: createdToken,
+			note: created,
+		});
 		const editedResult = await client.callTool({
 			name: "edit_note",
 			arguments: {
-				noteId,
-				token: createdToken,
+				noteId: snapshot.note.noteId,
+				token: snapshot.token,
 				content: "Updated by MCP",
-				resourceUids: [],
-				itemUids: [],
+				resourceUids: snapshot.note.resourceUids,
+				itemUids: snapshot.note.itemUids,
 			},
 		});
 		expect(editedResult.isError).not.toBe(true);
@@ -148,7 +172,11 @@ describe("Studio MCP project notes", () => {
 		expect(editedToken).not.toBe(createdToken);
 		const [updated] = await Effect.runPromise(repository.listNotesFx("note-mutation"));
 		if (updated === undefined) throw new Error("Expected the updated note.");
-		expect(updated.content).toBe("Updated by MCP");
+		expect(updated).toEqual({
+			...created,
+			content: "Updated by MCP",
+			updatedAtMs: expect.any(Number),
+		});
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
 
 		const staleEdit = await client.callTool({
