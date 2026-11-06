@@ -49,6 +49,7 @@ export const executeProjectSqlQueryFx = (
 			);
 			const statement = yield* prepareProjectSqlStatementFx(sqlite, db, command);
 			return yield* Effect.try({
+				// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The deadline and row limit guard statement execution. The byte checks bound both copying from WASM and the final encoded output, which can grow during escaping.
 				try: () => {
 					const encoder = new TextEncoder();
 					const columns = Array.from(

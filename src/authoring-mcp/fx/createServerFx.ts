@@ -1,3 +1,6 @@
+import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
@@ -83,6 +86,7 @@ const ProjectInputSchema = z.object({}).strict().meta({
 
 const ArtworkPreviewInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 	})
 	.strict()
@@ -161,6 +165,7 @@ const LineStatusInputSchema = z
 
 const ItemReadInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
 		format: z.enum([
 			"text",
@@ -305,7 +310,9 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, tok
 
 /** Admit exact stored identities before any single-item projection. */
 const readItemFx = Effect.fn("readMcpItemFx")(function* (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	itemUid: string,
 	format: "text" | "json",
 ) {
@@ -323,6 +330,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 				arguments: {
 					itemUid: uid,
 					format,
+					token: project.token,
 				},
 			},
 		}));
@@ -340,7 +348,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	);
 });
 
-const readItemSectionsFn = (item: ItemSchema.Type) => {
+const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 	const sections: Array<{
 		label: string;
 		summary: string | number;
@@ -367,6 +375,7 @@ const readItemSectionsFn = (item: ItemSchema.Type) => {
 				name: "item_section_read",
 				arguments: {
 					itemUid: item.uid,
+					token,
 					section,
 					view: "index",
 				},
@@ -412,6 +421,7 @@ const readItemSectionsFn = (item: ItemSchema.Type) => {
 				name: "item_read",
 				arguments: {
 					itemUid: item.uid,
+					token,
 					format: "json",
 				},
 			},
@@ -429,7 +439,7 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "text");
-			const sections = readItemSectionsFn(item);
+			const sections = readItemSectionsFn(item, project.token);
 			const text = [
 				`Item: ${readSingleLineValueFn(item.title)}`,
 				`Token: ${project.token}`,
@@ -946,6 +956,56 @@ export const createServerFx = Effect.fn("createServerFx")(
 											),
 										);
 									return projectId;
+								});
+							const readArtworkForToolFx = <Value, Failure>(
+								token: string | undefined,
+								readFx: (projectId: string) => Effect.Effect<Value, Failure>,
+								query?: string,
+							) =>
+								Effect.gen(function* () {
+									if (token === undefined)
+										return {
+											kind: "image" as const,
+											value: yield* readFx(yield* readArtworkProjectIdFx()),
+										};
+									const restart = {
+										name: "artwork_collection",
+										arguments:
+											query === undefined
+												? {}
+												: {
+														query,
+													},
+									};
+									const before = yield* readProjectFx();
+									const stale = readStaleProjectReadResultFn(
+										token,
+										before.token,
+										restart,
+									);
+									if (stale !== undefined)
+										return {
+											kind: "stale" as const,
+											result: stale,
+										};
+									const rendered = yield* Effect.result(readFx(before.projectId));
+									const after = yield* readProjectFx();
+									const changed = readStaleProjectReadResultFn(
+										token,
+										after.token,
+										restart,
+									);
+									if (changed !== undefined)
+										return {
+											kind: "stale" as const,
+											result: changed,
+										};
+									if (rendered._tag === "Failure")
+										return yield* Effect.fail(rendered.failure);
+									return {
+										kind: "image" as const,
+										value: rendered.success,
+									};
 								});
 							server.registerTool(
 								"board_command",
@@ -1756,26 +1816,34 @@ export const createServerFx = Effect.fn("createServerFx")(
 											ArtworkPreviewInputSchema,
 										),
 								},
-								async ({ artworkId }) => {
+								async ({ artworkId, token }) => {
 									try {
-										const preview = await runPromiseFn(
-											Effect.gen(function* () {
-												const projectId = yield* readArtworkProjectIdFx();
-												return yield* readPreviewFx(projectId, artworkId);
-											}),
+										const result = await runPromiseFn(
+											readArtworkForToolFx(
+												token,
+												(projectId) => readPreviewFx(projectId, artworkId),
+												artworkId,
+											),
 										);
+										if (result.kind === "stale") return result.result;
+										const preview = result.value;
 										const url =
 											requestOrigin === undefined
 												? undefined
 												: new URL(
 														`/api/artworks/${encodeURIComponent(artworkId)}/preview`,
 														requestOrigin,
-													).href;
+													);
+										if (token !== undefined)
+											url?.searchParams.set(
+												"pin",
+												readArtworkDownloadPinFn(token),
+											);
 										return {
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+													text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url.href}`}`,
 												},
 												{
 													type: "image" as const,
@@ -1806,19 +1874,25 @@ export const createServerFx = Effect.fn("createServerFx")(
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 								},
-								async ({ artworks }) => {
+								async ({ artworks, token }) => {
 									try {
-										const atlas = await runPromiseFn(
-											Effect.gen(function* () {
-												const projectId = yield* readArtworkProjectIdFx();
-												return yield* readAtlasFx(projectId, artworks);
-											}),
+										const result = await runPromiseFn(
+											readArtworkForToolFx(token, (projectId) =>
+												readAtlasFx(projectId, artworks),
+											),
 										);
+										if (result.kind === "stale") return result.result;
+										const atlas = result.value;
 										const url =
 											requestOrigin === undefined
 												? undefined
 												: new URL("/api/artworks/atlas", requestOrigin);
 										url?.searchParams.set("artworks", JSON.stringify(artworks));
+										if (token !== undefined)
+											url?.searchParams.set(
+												"pin",
+												readArtworkDownloadPinFn(token),
+											);
 										return {
 											content: [
 												{
@@ -1875,16 +1949,32 @@ export const createServerFx = Effect.fn("createServerFx")(
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
-								async ({ itemUid, format }) =>
+								async ({ itemUid, format, token }) =>
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.flatMap(
 												(
 													project,
-												): Effect.Effect<string | CallToolResult, Error> =>
-													format === "json"
+												): Effect.Effect<
+													string | CallToolResult,
+													Error
+												> => {
+													const stale = readStaleProjectReadResultFn(
+														token,
+														project.token,
+														{
+															name: "item_collection",
+															arguments: {
+																query: itemUid,
+															},
+														},
+													);
+													if (stale !== undefined)
+														return Effect.succeed(stale);
+													return format === "json"
 														? readItemJsonFx(project, itemUid)
-														: readItemDetailResultFx(project, itemUid),
+														: readItemDetailResultFx(project, itemUid);
+												},
 											),
 										),
 									),

@@ -1,3 +1,6 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
@@ -50,6 +53,7 @@ const SpaceReadRegionSchema = z.strictObject({
 
 const SpaceReadInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		format: z.enum([
 			"text",
 			"json",
@@ -131,6 +135,7 @@ const readCollectionResultFn = (
 		read: {
 			name: "space_read",
 			arguments: {
+				token: project.token,
 				spaceUid: space.uid,
 				format: "text",
 			},
@@ -341,11 +346,18 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 				"Read one Space and the project token. Text shows the map, origin, behavior and deletion blockers; optional region {x,y,width,height} crops the map and legend at original coordinates. JSON returns complete {token,space}. Use the token with edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
-		async ({ spaceUid, format, region }) =>
+		async ({ spaceUid, format, region, token }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						format === "text"
+					Effect.flatMap((project): Effect.Effect<string | CallToolResult, Error> => {
+						const stale = readStaleProjectReadResultFn(token, project.token, {
+							name: "space_collection",
+							arguments: {
+								query: spaceUid,
+							},
+						});
+						if (stale !== undefined) return Effect.succeed(stale);
+						return format === "text"
 							? readDetailTextFx(project, spaceUid, region)
 							: readSpaceFx(project, spaceUid).pipe(
 									Effect.map((space) =>
@@ -354,8 +366,8 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 											space,
 										}),
 									),
-								),
-					),
+								);
+					}),
 				),
 			),
 	);

@@ -1,3 +1,5 @@
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
@@ -38,6 +40,7 @@ const AtmosphereCollectionInputSchema = z
 	});
 const AtmosphereReadInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		atmosphereUid: IdSchema,
 		format: z.enum([
 			"text",
@@ -165,6 +168,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							read: {
 								name: "atmosphere_read",
 								arguments: {
+									token: project.token,
 									atmosphereUid: entry.uid,
 									format: "json",
 								},
@@ -209,10 +213,17 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 				"Read one Atmosphere and the project token. Text lists Space assignments and time-fact Rules using it; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
-		async ({ atmosphereUid, format }) =>
+		async ({ atmosphereUid, format, token }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
+					const stale = readStaleProjectReadResultFn(token, project.token, {
+						name: "atmosphere_collection",
+						arguments: {
+							query: atmosphereUid,
+						},
+					});
+					if (stale !== undefined) return stale;
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
 					if (format === "json")
 						return JSON.stringify({

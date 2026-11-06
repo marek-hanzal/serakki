@@ -1,3 +1,4 @@
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { z } from "zod";
 
 import { ArtworkAtlasMaxCells } from "~/authoring-mcp/constant/ArtworkAtlasMaxCells";
@@ -5,6 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const ArtworkAtlasInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		artworks: z
 			.array(
 				z

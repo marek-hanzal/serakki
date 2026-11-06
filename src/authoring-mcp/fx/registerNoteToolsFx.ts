@@ -1,3 +1,6 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
@@ -47,6 +50,7 @@ const NoteCollectionInputSchema = z
 
 const NoteDetailInputSchema = z
 	.object({
+		token: ProjectDetailTokenSchema,
 		noteId: IdSchema.describe("The exact note ID returned by note_collection or create_note."),
 		format: z
 			.enum([
@@ -200,6 +204,7 @@ const readNoteCollectionResultFn = (
 		read: {
 			name: "note_detail",
 			arguments: {
+				token,
 				noteId: note.noteId,
 				format: "text",
 			},
@@ -299,20 +304,31 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 				"Read complete Markdown, links, timestamps and the project token. Text is the default. Use format: json for {token,note} with exact itemUids and resourceUids for edit_note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteDetailInputSchema),
 		},
-		async ({ noteId, format }) =>
+		async ({ noteId, format, token: expectedToken }) =>
 			runToolFn(
 				readNotesFx().pipe(
-					Effect.flatMap(({ notes, project, token }) =>
-						readNoteFx(notes, noteId).pipe(
-							Effect.map((note) =>
-								format === "json"
-									? JSON.stringify({
-											token,
-											note,
-										})
-									: readNoteDetailTextFn(note, project, token),
-							),
-						),
+					Effect.flatMap(
+						({
+							notes,
+							project,
+							token,
+						}): Effect.Effect<string | CallToolResult, Error> => {
+							const stale = readStaleProjectReadResultFn(expectedToken, token, {
+								name: "note_collection",
+								arguments: {},
+							});
+							if (stale !== undefined) return Effect.succeed(stale);
+							return readNoteFx(notes, noteId).pipe(
+								Effect.map((note) =>
+									format === "json"
+										? JSON.stringify({
+												token,
+												note,
+											})
+										: readNoteDetailTextFn(note, project, token),
+								),
+							);
+						},
 					),
 				),
 			),

@@ -1,5 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 
 /** Reject a page pinned to a different publication and offer a fresh read. */
 export const readStaleCollectionPageResultFn = (
@@ -11,25 +11,11 @@ export const readStaleCollectionPageResultFn = (
 	currentToken: string,
 ): CallToolResult | undefined => {
 	const { token, ...scope } = input;
-	if (token === undefined || token === currentToken) return undefined;
-	const restart = {
+	return readStaleProjectReadResultFn(token, currentToken, {
 		name,
 		arguments: {
 			...scope,
 			page: 1,
 		},
-	};
-	return {
-		isError: true,
-		content: [
-			{
-				type: "text",
-				text: `Collection publication changed. Start a new read with the same filters.\nRestart: ${formatMcpToolCallFn(restart)}`,
-			},
-		],
-		structuredContent: {
-			code: "STALE_PROJECT_SNAPSHOT",
-			restart,
-		},
-	};
+	});
 };

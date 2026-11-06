@@ -1,3 +1,4 @@
+import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
@@ -16,6 +17,7 @@ export const ItemSectionReadInputSchema = z
 			.describe(
 				"List only uid and title in authored order. Requires a collection section and no uid.",
 			),
+		token: ProjectDetailTokenSchema,
 	})
 	.refine(
 		({ view, uid, section }) =>

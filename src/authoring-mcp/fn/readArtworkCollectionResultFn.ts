@@ -43,6 +43,7 @@ export const readArtworkCollectionResultFn = (
 	const preview = {
 		name: "artwork_atlas",
 		arguments: {
+			token: project.token,
 			artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
 				artworkId: uid,
 			})),

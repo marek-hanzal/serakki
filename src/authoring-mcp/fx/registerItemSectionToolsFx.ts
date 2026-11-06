@@ -1,3 +1,4 @@
+import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -83,6 +84,13 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
+					const stale = readStaleProjectReadResultFn(input.token, project.token, {
+						name: "item_collection",
+						arguments: {
+							query: input.itemUid,
+						},
+					});
+					if (stale !== undefined) return stale;
 					const item = project.config.itemById.get(input.itemUid);
 					const failFx = (message: string) =>
 						Effect.fail(
@@ -117,6 +125,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 								reads: index.map(({ uid }) => ({
 									name: "item_section_read",
 									arguments: {
+										token: project.token,
 										itemUid: input.itemUid,
 										section: input.section,
 										uid,

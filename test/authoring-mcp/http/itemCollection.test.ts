@@ -80,6 +80,7 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	const water = reads.find(({ arguments: args }) => args.itemUid === "water");
 	if (water === undefined) throw new Error("Missing Water read.");
 	const detail = toolJsonFn<{
+		token: string;
 		item: {
 			uid: string;
 			title: string;
@@ -146,6 +147,7 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 			name: "item_section_read",
 			arguments: {
 				itemUid: "water",
+				token: detail.token,
 				section: "conditions",
 				view: "index",
 			},
