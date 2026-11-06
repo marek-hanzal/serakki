@@ -128,7 +128,6 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 				{
 					kind: "exact",
 					target: {
-						kind: "slot",
 						occupant: P.nonNullable,
 					},
 				},
@@ -138,7 +137,6 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 				{
 					kind: "semantic",
 					target: {
-						kind: "slot",
 						occupant: P.nonNullable,
 					},
 				},

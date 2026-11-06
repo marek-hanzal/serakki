@@ -1,5 +1,6 @@
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -30,22 +31,37 @@ export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 	props: removeItemRuntimeTransitionFx.Props,
 ) {
 	const { runtime } = props;
-	const item =
-		props.kind === "semantic"
-			? yield* readBoardItemReferenceFx({
-					reference: props.item,
+	const item = yield* match(props)
+		.with(
+			{
+				kind: "semantic",
+			},
+			({ item: reference }) =>
+				Effect.gen(function* () {
+					const item = yield* readBoardItemReferenceFx({
+						reference,
+						runtime,
+					});
+					if (reference.location.space !== runtime.currentSpace)
+						return yield* Effect.fail(
+							new BoardItemReferenceConflictError({
+								itemId: reference.itemId,
+							}),
+						);
+					return item;
+				}),
+		)
+		.with(
+			{
+				kind: "exact",
+			},
+			({ item }) =>
+				readRuntimeCommandTargetFx({
+					...item,
 					runtime,
-				})
-			: yield* readRuntimeCommandTargetFx({
-					...props.item,
-					runtime,
-				});
-	if (props.kind === "semantic" && props.item.location.space !== runtime.currentSpace)
-		return yield* Effect.fail(
-			new BoardItemReferenceConflictError({
-				itemId: props.item.itemId,
-			}),
-		);
+				}),
+		)
+		.exhaustive();
 	yield* assertOwnerIdleFx({
 		ownerItemId: item.id,
 		runtime,
