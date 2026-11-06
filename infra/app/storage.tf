@@ -30,7 +30,7 @@ resource "bunnynet_pullzone" "public" {
   log_anonymized                = true
   strip_cookies                 = each.key != "site"
   cors_enabled                  = contains(["cdn", "public", "premium", "community", "my"], each.key)
-  cors_extensions               = each.key == "my" ? ["json", "serasave", "avif", "ogg", "png", "jpg", "jpeg", "webp", "wav", "mp3"] : contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["json", "js", "mjs", "wasm", "css", "woff", "woff2", "avif", "ogg", "wav", "mp3", "m4a", "flac", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
+  cors_extensions               = each.key == "my" ? ["json", "serasave", "avif", "f16", "ogg", "png", "jpg", "jpeg", "webp", "wav", "mp3"] : contains(["public", "premium", "community"], each.key) ? ["json", "avif", "f16", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["json", "js", "mjs", "wasm", "css", "woff", "woff2", "avif", "ogg", "wav", "mp3", "m4a", "flac", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
   token_auth_enabled            = contains(["premium", "my"], each.key)
   token_auth_ip_validation      = false
   block_root_path               = contains(["premium", "my"], each.key)
