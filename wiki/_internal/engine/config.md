@@ -115,13 +115,14 @@ Product commands are:
 
 ```bash
 serakki-cli game schema [--output path]
-serakki-cli game validate [project] [--silent]
-serakki-cli game build [project] [--silent] [--skip-validation]
+serakki-cli game validate [--project <directory>] [--silent]
+serakki-cli game build [--project <directory>] [--silent] [--skip-validation]
 serakki-cli game replay --incident <latest-directory> --until-fatal [--timeout-ms 10000]
 serakki-cli game replay --game <directory> --save <file> --until-fatal [--timeout-ms 10000]
-serakki-cli diagnostics slice <incident-or-jsonl-path> [--session-id <jsonl-session-id>] [--section all|summary|failure|history|runtime]
-serakki-cli studio import artwork <projectId> --file <path> [--file <path> ...]
-serakki-cli studio import image <projectId> --file <path> [--file <path> ...]
+serakki-cli diagnostics slice --input <incident-or-jsonl-path> [--session-id <jsonl-session-id>] [--section all|summary|failure|history|runtime]
+serakki-cli studio import artwork --project-id <projectId> --file <path> [--file <path> ...]
+serakki-cli studio import image --project-id <projectId> --file <path> [--file <path> ...]
+serakki-cli studio replace artwork --project-id <projectId> --artwork-id <artworkId> --file <path> --token <token>
 ```
 
 Studio resource imports require the saved project ID (see `serakki-cli project list`) and an explicit `--file` for every source path. Each import creates a fresh resource UID, derives a readable title from the filename and accepts its body and inventory metadata through the repository. Autosave writes the original and pack bodies before publishing inventory metadata in `project.json.resources`. Artwork must be square; Image retains its aspect ratio. PNG and WebP inputs become lossless AVIF through one shared two-worker jSquash pipeline; each selection admits at most 64 files. An `.avif` filename preserves bytes without decoding, except for the square Artwork check. Music and SFX import is available only in the manual Studio UI, where conversion completes before upload. CLI and MCP expose no audio import.

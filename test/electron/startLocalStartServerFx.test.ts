@@ -452,10 +452,12 @@ describe("packaged local Start server", () => {
 					version: "1.0",
 				})([
 					"artwork",
-					project.projectId,
+					"--artwork-id",
 					normalUid,
 					"--file",
 					normalPath,
+					"--project-id",
+					project.projectId,
 					"--token",
 					trimmed.authoringToken,
 				]).pipe(

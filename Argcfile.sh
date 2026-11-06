@@ -135,7 +135,7 @@ stage_game_directories() (
 		selected+=("$source")
 	done
 	for project in "${argc_project[@]}"; do
-		build_arguments=(game build "$project")
+		build_arguments=(game build --project "$project")
 		if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
 		"${build_command[@]}" "${build_arguments[@]}" || return $?
 	done
@@ -747,7 +747,7 @@ mcp-inspect() {
 # @option --project! <PATH> Portable project directory
 game-validate() {
 	local -a validate_arguments
-	validate_arguments=(game validate "$argc_project")
+	validate_arguments=(game validate --project "$argc_project")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
 		validate_arguments+=(--silent)
 	fi
@@ -757,7 +757,7 @@ game-validate() {
 # @cmd Build a portable game directory from current source without preparing a desktop distribution
 # @option --project! <PATH> Portable project directory; writes <PATH>/build
 build-game() {
-	tsx src/serakki-cli/serakki.ts game build "$argc_project"
+	tsx src/serakki-cli/serakki.ts game build --project "$argc_project"
 }
 
 # @cmd Build and verify unsigned local installers for one mode and selected projects

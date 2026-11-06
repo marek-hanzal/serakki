@@ -528,7 +528,7 @@ The public build commands name their output:
 
 `build-desktop --skip-game` compiles only the application, without games or installers.
 It does not reuse previous staged games. `build-game` does not stage a distribution.
-After `argc build-cli`, `argc preview-cli -- game build <directory>` builds a
+After `argc build-cli`, `argc preview-cli -- game build --project <directory>` builds a
 playable pack.json plus flat media at `<directory>/build/`; the authoring
 project.json remains unchanged. Build copies required visual `.pack.avif` siblings
 and audio without conversion. Import/replacement initializes pack siblings from

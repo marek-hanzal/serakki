@@ -31,6 +31,7 @@ const runBuild = (root: string, skipValidation = false) =>
 			"src/serakki-cli/serakki.ts",
 			"game",
 			"build",
+			"--project",
 			root,
 			...(skipValidation
 				? [
@@ -51,6 +52,7 @@ const runValidate = (root: string) =>
 			"src/serakki-cli/serakki.ts",
 			"game",
 			"validate",
+			"--project",
 			root,
 		],
 		{

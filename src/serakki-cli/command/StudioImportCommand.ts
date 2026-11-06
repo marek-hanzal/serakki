@@ -1,6 +1,6 @@
 import { basename, resolve } from "node:path";
 import { Console, Effect } from "effect";
-import { Argument, CliError, Command, Flag } from "effect/cli";
+import { CliError, Command, Flag } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -77,7 +77,9 @@ const importTypeCommandFn = (type: StudioCliImportSchema.Type["type"]) =>
 	Command.make(
 		type,
 		{
-			projectId: Argument.String("projectId"),
+			projectId: Flag.String("project-id").pipe(
+				Flag.withDescription("Exact ID of the target Studio project from project list."),
+			),
 			files: Flag.String("file").pipe(
 				Flag.atLeast(1),
 				Flag.withDescription("Source file to import; repeat --file for multiple files."),

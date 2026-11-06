@@ -1,4 +1,4 @@
-import { Argument, Command, Flag } from "effect/cli";
+import { Command, Flag } from "effect/cli";
 import { Console, Effect } from "effect";
 
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
@@ -55,7 +55,10 @@ export const BuildCommand = ({ input, name = "build" }: BuildCommand.Props) =>
 	Command.make(
 		name,
 		{
-			input: Argument.Directory("input").pipe(Argument.withDefault(input)),
+			input: Flag.Directory("project").pipe(
+				Flag.withDefault(input),
+				Flag.withDescription("Portable project directory to build."),
+			),
 			silent: Flag.Boolean("silent").pipe(
 				Flag.withDefault(false),
 				Flag.withDescription(

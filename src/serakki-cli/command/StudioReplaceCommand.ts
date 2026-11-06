@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { Console, Effect } from "effect";
-import { Argument, CliError, Command, Flag } from "effect/cli";
+import { CliError, Command, Flag } from "effect/cli";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
 import { StudioCliReplaceArtworkResultSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
@@ -9,8 +9,12 @@ import { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/Studi
 const artworkCommand = Command.make(
 	"artwork",
 	{
-		projectId: Argument.String("projectId"),
-		artworkId: Argument.String("artworkId"),
+		projectId: Flag.String("project-id").pipe(
+			Flag.withDescription("Exact ID of the open Studio project."),
+		),
+		artworkId: Flag.String("artwork-id").pipe(
+			Flag.withDescription("Exact UID of the Artwork to replace."),
+		),
 		file: Flag.String("file").pipe(Flag.withDescription("Local square PNG, WebP or AVIF.")),
 		token: Flag.String("token").pipe(
 			Flag.withDescription("Current Studio project token from MCP."),
