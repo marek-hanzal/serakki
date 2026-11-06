@@ -3,6 +3,7 @@ import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Search, SearchX, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
+import { match, P } from "ts-pattern";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
@@ -110,19 +111,28 @@ export const StudioSearchCombobox = ({
 						const index = row.index;
 						const option = matches[index];
 						if (option === undefined) return null;
+						const { "data-ui": _dataUi, ...optionContentAttributes } = readDataUiFn({
+							dataUi: "StudioSearchComboboxOption",
+							state: {
+								layout: optionContentLayout,
+							},
+						});
 						const button = (
 							<button
 								data-action={`select ${option.label.toLowerCase()}`}
 								key={option.id}
 								ref={virtualized ? measureOptionFn : undefined}
 								data-index={index}
-								style={
-									"start" in row
-										? {
-												transform: `translateY(${row.start}px)`,
-											}
-										: undefined
-								}
+								style={match(row)
+									.with(
+										{
+											start: P.select(P.number),
+										},
+										(start) => ({
+											transform: `translateY(${start}px)`,
+										}),
+									)
+									.otherwise(() => undefined)}
 								type="button"
 								tabIndex={-1}
 								disabled={searchPending}
@@ -143,11 +153,11 @@ export const StudioSearchCombobox = ({
 								{renderOptionContentFn === undefined ? (
 									<span
 										className="min-w-0 flex-1 data-[ui-layout=inline]:flex data-[ui-layout=inline]:items-center data-[ui-layout=inline]:gap-1.5"
-										data-ui-layout={optionContentLayout}
+										{...optionContentAttributes}
 									>
 										<span
 											className="block truncate text-sm font-semibold text-foreground data-[ui-layout=inline]:shrink-0"
-											data-ui-layout={optionContentLayout}
+											{...optionContentAttributes}
 										>
 											{option.label}
 										</span>
@@ -155,13 +165,13 @@ export const StudioSearchCombobox = ({
 											<>
 												<span
 													className="hidden shrink-0 text-subtle data-[ui-layout=inline]:inline"
-													data-ui-layout={optionContentLayout}
+													{...optionContentAttributes}
 												>
 													·
 												</span>
 												<span
 													className="mt-0.5 block truncate text-xs text-subtle data-[ui-layout=inline]:mt-0 data-[ui-layout=inline]:min-w-0 data-[ui-layout=inline]:flex-1 data-[ui-layout=inline]:text-sm"
-													data-ui-layout={optionContentLayout}
+													{...optionContentAttributes}
 												>
 													{option.meta}
 												</span>
