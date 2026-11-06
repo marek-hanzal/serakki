@@ -154,6 +154,7 @@ export const applyMoveOutcomeFx: (props: {
 	// A standalone Move needs only its Space's direct roots.
 	// Held material is neither a route obstacle nor a contact target.
 	let population: Readonly<RuntimeSchema.Type["items"]>;
+	// biome-ignore lint/plugin/review-if-heavy-block: Reuse requires the exact runtime snapshot. Indexed and scan fallbacks must still supply the same Space roots.
 	if (shared?.runtime === draft) {
 		population = yield* shared.readFx(source.location.space);
 	} else if (runtimeItemIndex === undefined) {

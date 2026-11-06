@@ -92,6 +92,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 			kind: "ignored",
 			reason: DropItemIgnoredReason.SameLocation,
 		} satisfies readDropItemPlanFx.Result;
+	// biome-ignore lint/plugin/review-if-heavy-block: Admission checks preserve the order of source, destination and placement rejection before occupied-slot interaction planning.
 	if (target.occupant === null) {
 		if (source.location.space !== target.location.space)
 			return rejectedFn(DropItemRejectedReason.InvalidTarget);

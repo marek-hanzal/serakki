@@ -205,6 +205,7 @@ export const createRuntimeItemIndexFx = () =>
 				}
 				const first = index?.firstSlotById.get(itemId);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: A prepared index proves absence or confirms the first slot. A conflicting UID still needs the fallback scan for duplicate IDs.
 					index !== undefined &&
 					(first === undefined ||
 						itemUid === undefined ||
@@ -243,6 +244,7 @@ export const createRuntimeItemIndexFx = () =>
 				// Join these exact keys even before preparation. Other aliases of two
 				// formerly separate empty cells may prepare independently; no parent chain
 				// retains abandoned drafts merely to merge every possible alias.
+				// biome-ignore lint/plugin/review-if-heavy-block: The earlier guards resolve cache-cell ownership. Publish each alias only when its existing cell differs from the chosen cell.
 				if (previousCell !== cell) cells.set(previous, cell);
 				if (nextCell !== cell) cells.set(next, cell);
 			},

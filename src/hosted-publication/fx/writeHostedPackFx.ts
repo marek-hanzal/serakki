@@ -29,6 +29,7 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 	const base = yield* Effect.try(() => {
 		const url = new URL(baseUrl);
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Only a plain HTTP(S) base is safe for joining generated resource paths. Query, fragment and credentials each invalidate it.
 			![
 				"http:",
 				"https:",

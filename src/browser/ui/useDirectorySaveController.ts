@@ -144,6 +144,7 @@ export const useDirectorySaveController = <Requirements>({
 						});
 						return;
 					}
+					// biome-ignore lint/plugin/review-if-heavy-block: Directory selection, owner lifetime and exit settlement are independent checks. Log non-cancellation cleanup failures before discarding retired UI updates.
 					if (cancelled) {
 						setStateFn({
 							type: "cancelled",

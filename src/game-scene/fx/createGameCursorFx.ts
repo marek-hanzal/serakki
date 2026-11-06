@@ -141,6 +141,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			// Only the backdrop itself closes; its descendants retain their own interaction.
 			if (target.getAttribute("data-ui-cursor") === "back") return "back";
 			if (target.closest('[data-ui-cursor-scope="wait"]')) return "wait";
+			// biome-ignore lint/plugin/review-if-heavy-block: Cursor admission has ordered overrides. The pending drop wait applies to the exact canvas before generic control discovery.
 			if (target instanceof HTMLCanvasElement && pendingDropCanvas === target) return "wait";
 			const control = target.closest("button, a[href], [data-ui-cursor]");
 			if (control === null || !host.contains(control))
@@ -195,6 +196,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			if (closed) return;
 			const bounds = host.getBoundingClientRect();
 			if (
+				// biome-ignore lint/plugin/review-long-condition: The custom cursor follows only a mouse inside the host’s half-open client rectangle.
 				event.pointerType !== "mouse" ||
 				event.clientX < bounds.left ||
 				event.clientX >= bounds.right ||

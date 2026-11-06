@@ -48,13 +48,13 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 			color = readColorFn();
 		mesh.visible = enabled && readEnabledFn() && color !== 0xffffff;
 		if (!mesh.visible) return;
-		if (
+		const changedMask =
 			previous?.width !== geometry.width ||
 			previous.height !== geometry.height ||
-			previous.mask !== geometry.mask ||
-			previousLayout?.width !== layout.width ||
-			previousLayout.height !== layout.height
-		) {
+			previous.mask !== geometry.mask;
+		const changedLayout =
+			previousLayout?.width !== layout.width || previousLayout.height !== layout.height;
+		if (changedMask || changedLayout) {
 			const ratio = Math.min(1, 512 / Math.max(layout.width, layout.height));
 			const canvas = document.createElement("canvas");
 			canvas.width = Math.max(1, Math.round(layout.width * ratio));

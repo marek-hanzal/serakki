@@ -27,6 +27,9 @@ export namespace editStudioCollectionFn {
 		  };
 }
 
+const isCollectionIndexFn = (index: number, length: number): boolean =>
+	Number.isInteger(index) && index >= 0 && index < length;
+
 /**
  * Edits one indexed draft collection without mutating its entries. Missing indices
  * leave the collection unchanged; the owner supplies duplication/identity policy.
@@ -47,12 +50,8 @@ export const editStudioCollectionFn = <Value>(
 					...values,
 				];
 				if (
-					!Number.isInteger(from) ||
-					!Number.isInteger(to) ||
-					from < 0 ||
-					to < 0 ||
-					from >= values.length ||
-					to >= values.length
+					!isCollectionIndexFn(from, values.length) ||
+					!isCollectionIndexFn(to, values.length)
 				)
 					return next;
 				const [entry] = next.splice(from, 1);

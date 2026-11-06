@@ -34,9 +34,10 @@ const readStartupIssuesFn = (
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	const spaceUids = new Set(config.spaces.map(({ uid }) => uid));
 	const previousSpaceUids = new Set(previous.spaces.map(({ uid }) => uid));
+	const mustResolveSpaceFn = (uid: string) =>
+		checkAll || startChanged || previousSpaceUids.has(uid);
 	for (const [index, uid] of config.start.initialSpaceUids.entries()) {
-		if (spaceUids.has(uid)) continue;
-		if (!checkAll && !startChanged && !previousSpaceUids.has(uid)) continue;
+		if (spaceUids.has(uid) || !mustResolveSpaceFn(uid)) continue;
 		issues.push({
 			path: [
 				"start",
@@ -47,7 +48,7 @@ const readStartupIssuesFn = (
 		});
 	}
 	const current = config.start.currentSpaceUid;
-	if (!spaceUids.has(current) && (checkAll || startChanged || previousSpaceUids.has(current)))
+	if (!spaceUids.has(current) && mustResolveSpaceFn(current))
 		issues.push({
 			path: [
 				"start",

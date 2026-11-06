@@ -67,6 +67,7 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 			);
 		}
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
 			(item.interactions ?? []).some(({ available }) => available === condition.uid) ||
 			(item.artwork.alternatives ?? []).some(
 				({ conditionUid }) => conditionUid === condition.uid,

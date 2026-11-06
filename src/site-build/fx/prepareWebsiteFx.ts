@@ -296,6 +296,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	const lineIssue = readWebsiteBindingIssueFn(data, {
 		kind: "lines",
 	});
+	// biome-ignore lint/plugin/review-if-heavy-block: Board, Line and discovery bindings are checked independently after the playground snapshot is available.
 	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
 
 	for (const slot of websiteDiscoverySlots) {

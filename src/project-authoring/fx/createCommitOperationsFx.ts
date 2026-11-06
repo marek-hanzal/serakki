@@ -77,6 +77,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				({ identity }) => identity.resourceUid === props.resourceUid,
 			)?.source;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Artwork replacement requires both the admitted source and exact expected visual resource version before the commit proceeds.
 				resource === undefined ||
 				source === undefined ||
 				resource.version !== props.expectedVersion ||

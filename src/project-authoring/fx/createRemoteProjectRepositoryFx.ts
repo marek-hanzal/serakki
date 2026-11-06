@@ -305,6 +305,7 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 							)?.source;
 							const root = roots.get(props.projectId);
 							if (
+								// biome-ignore lint/plugin/review-long-condition: Replacement requires a live project root and the exact versioned visual resource with its source before signing storage writes.
 								resource === undefined ||
 								source === undefined ||
 								root === undefined ||

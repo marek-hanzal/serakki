@@ -274,7 +274,9 @@ it("rejects a full enabled-cell destination for buffered returns without allocat
 	const runtime = fixtureFn("input");
 	for (let y = 0; y < 3; y++)
 		for (let x = 0; x < 3; x++) {
-			if ((x === 1 && (y === 0 || y === 1)) || (x === 2 && y === 2)) continue;
+			const openCorridor = x === 1 && (y === 0 || y === 1);
+			const openDestination = x === 2 && y === 2;
+			if (openCorridor || openDestination) continue;
 			runtime.items.push({
 				id: `blocker:${x}:${y}`,
 				item: config.itemById.get("blocker")!,

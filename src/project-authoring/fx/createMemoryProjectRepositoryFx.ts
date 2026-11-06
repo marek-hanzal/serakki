@@ -320,6 +320,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 					),
 				);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: An inline pack must match the resource identity, media type and declared size as one consistency check.
 				pack !== undefined &&
 				"resource" in pack &&
 				(pack.resource.uid !== resource.uid ||
@@ -1222,6 +1223,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						);
 						const source = state.sources.get(resourceUid);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Pack attachment requires an existing visual resource and its primary source before reading pack metadata.
 							resource === undefined ||
 							source === undefined ||
 							(resource.type !== "artwork" && resource.type !== "image")
@@ -1243,6 +1245,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								),
 							);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Pack admission validates the declared length and, for inline bytes, confirms that the declared resource and length match the payload.
 							!Number.isSafeInteger(pack.size) ||
 							pack.size < 0 ||
 							("resource" in pack.source &&

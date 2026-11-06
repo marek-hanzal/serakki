@@ -38,6 +38,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 
 			const scheduleFn = () => {
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Scheduling requires a visible document and an active, idle frame owner with no outstanding request.
 					closed ||
 					isSuspendedFn() ||
 					failure !== undefined ||
@@ -110,6 +111,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 				dirty = true;
 				runFrameFn(mode);
 				if (failure !== undefined) throw failure.cause;
+				// biome-ignore lint/plugin/review-if-heavy-block: Preflight guards protect frame ownership, while the last two observe failure or closure caused by the frame itself.
 				if (closed) throw new Error("Scene closed before its render completed.");
 			};
 

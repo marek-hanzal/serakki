@@ -38,6 +38,7 @@ export const locateBoardItemFx = Effect.fn("locateBoardItemFx")(function* ({
 	let nearest = Number.POSITIVE_INFINITY;
 	for (const item of actorStore.canonicalItems.values()) {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Locate filters canonical Items by definition and Space, and restricts identity only when the caller supplied one.
 			item.itemUid !== query.itemUid ||
 			item.location.space !== query.space ||
 			(query.itemId !== undefined && item.id !== query.itemId)
@@ -45,6 +46,7 @@ export const locateBoardItemFx = Effect.fn("locateBoardItemFx")(function* ({
 			continue;
 		const actor = actorStore.actors.get(item.id);
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Locate can frame only the live actor with the exact ready visual for the current canonical Item.
 			actor === undefined ||
 			actor.closed ||
 			!actor.container.visible ||

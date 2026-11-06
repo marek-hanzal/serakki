@@ -31,6 +31,7 @@ export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 			? undefined
 			: (Math.round(previous.value * 100) - Math.round(plan.cost * 100)) / 100;
 	if (
+		// biome-ignore lint/plugin/review-long-condition: The same stale-plan failure covers a missing or replaced Item, missing Counter and a debit below its current bound.
 		item === undefined ||
 		item.item.uid !== plan.itemUid ||
 		previous === undefined ||

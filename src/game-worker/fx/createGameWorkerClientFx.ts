@@ -246,6 +246,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		if (view !== undefined && view.throughSequence >= sequence)
 			return Promise.resolve("applied");
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A presentation request retires if the client loses admission or the worker independently reports a terminal lifecycle.
 			!active ||
 			closing ||
 			fatal !== null ||

@@ -18,6 +18,35 @@ const rebindFn = (value: unknown, from: string, to: string): unknown => {
 	return value;
 };
 
+const createCourierFn = (
+	source: GameConfigSchema.Type["items"][string],
+	courierUid: string,
+	spaceUid: string,
+	height: number,
+) => {
+	const courier = structuredClone(source);
+	for (const line of courier.production?.lines ?? [])
+		for (const set of readOutcomeSetsFn(line.outcome))
+			for (const roll of readOutcomeRollsFn(set))
+				for (const outcome of roll.outcome)
+					if (
+						isMatching(
+							{
+								type: "item",
+								target: {
+									type: "position",
+								},
+							},
+							outcome,
+						)
+					)
+						Object.assign(outcome.target, {
+							x: 1,
+							y: height - 1,
+						});
+	return rebindFn(rebindFn(courier, "stress:courier:0", courierUid), "stress:space:0", spaceUid);
+};
+
 /** Preserve real repeating mechanics while scaling room footprints, occupancy and active populations. */
 export const createEngineBenchmarkConfigFn = (
 	template: GameConfigSchema.Type,
@@ -50,30 +79,11 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:clock", 0, height - 1);
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
-			const courier = structuredClone(template.items["stress:courier:0"]);
-			for (const line of courier.production?.lines ?? [])
-				for (const set of readOutcomeSetsFn(line.outcome))
-					for (const roll of readOutcomeRollsFn(set))
-						for (const outcome of roll.outcome)
-							if (
-								isMatching(
-									{
-										type: "item",
-										target: {
-											type: "position",
-										},
-									},
-									outcome,
-								)
-							)
-								Object.assign(outcome.target, {
-									x: 1,
-									y: height - 1,
-								});
-			items[`stress:courier:${index}`] = rebindFn(
-				rebindFn(courier, "stress:courier:0", `stress:courier:${index}`),
-				"stress:space:0",
+			items[`stress:courier:${index}`] = createCourierFn(
+				template.items["stress:courier:0"],
+				`stress:courier:${index}`,
 				spaceUid,
+				height,
 			);
 		}
 		const movers = enabled

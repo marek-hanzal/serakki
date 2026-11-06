@@ -472,6 +472,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						kind: "error",
 						error: cancelled,
 					});
+				// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Close joins the opening and active requests, releases interaction ownership and settles the final save in this exact order.
 				const attempt = Effect.gen(function* () {
 					if (opening?.fiber !== null && opening?.fiber !== undefined) {
 						if (!openReady) yield* Fiber.interrupt(opening.fiber);
@@ -1126,6 +1127,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						fiber: null,
 					};
 					requests.set(message.requestId, request);
+					// biome-ignore lint/plugin/review-if-heavy-block: Request admission checks and the choice of dispatch owner happen before accounting. Only ordinary requests enter the serialized queue.
 					if (ordinary) {
 						ordinaryCount += 1;
 						queue.push(request);

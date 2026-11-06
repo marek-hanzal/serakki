@@ -180,6 +180,7 @@ export const usePreviewMaterial = (
 	]);
 	const material = useMemo<ArtworkMaterial | undefined>(() => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: The material is ready only when its definition and every authored texture have resolved. Unauthored optional maps need no wait.
 			definition === undefined ||
 			albedo === undefined ||
 			(definition.normal !== undefined && normal === undefined) ||

@@ -447,6 +447,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					detail: drag.previewKind ?? "drag",
 				}),
 			);
+		// biome-ignore lint/plugin/review-if-heavy-block: Threshold crossing, canonical source admission, target preview and hover retirement occur in pointer-sample order.
 		if (previousPhase === "pressed") setHoveredActorFn(null);
 	};
 
@@ -619,6 +620,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (!game.getStatusFn().cheats.enabled) return;
 		runSyncFn(pointerSampler.flushFx());
 		const drag = activeDrag;
+		// biome-ignore lint/plugin/review-if-heavy-block: Key admission, editable-target exclusion, cheat access and the flushed drag state guard separate steps of deletion.
 		if (drag === null || drag.phase !== "dragging") {
 			return;
 		}
@@ -778,6 +780,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					},
 				) => {
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Starting a drag requires both a live interactive actor and an idle interaction surface.
 						closed ||
 						actor.closed ||
 						!actor.interactive ||

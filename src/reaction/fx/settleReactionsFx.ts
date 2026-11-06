@@ -360,6 +360,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 				reactionUid: reaction.uid,
 				sequence: state.sequence,
 			};
+			// biome-ignore lint/plugin/review-if-heavy-block: Each preceding guard owns a distinct eligibility or state transition. The final check admits an activation only once per settlement.
 			if (!attempted.has(activationKeyFn(activation))) activations.push(activation);
 		}
 		if (states !== undefined)

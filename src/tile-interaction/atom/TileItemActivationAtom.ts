@@ -90,6 +90,7 @@ export const TileItemActivationAtom = Effect.runSync(
 							(item) => item.id === command.item.itemId,
 						);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Opening requires the pressed Item to still own the exact cell on the same Board publication.
 							current?.boardEpoch === command.boardEpoch &&
 							current.space === command.item.location.space &&
 							owner?.itemUid === command.item.itemUid &&

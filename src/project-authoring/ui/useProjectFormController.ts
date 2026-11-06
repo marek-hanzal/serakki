@@ -289,6 +289,7 @@ export const useProjectFormController = ({
 		submissionAttempts,
 	});
 	const runSaveFn = useCallback(
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The Save attempt owns admission, submission and one-shot invalid-field reveal. The deferred focus must retain that same form, values, attempt and rendered section.
 		async (notify: boolean) => {
 			if (notify && !canActFn()) return false;
 			if (currentFormRef.current !== form || !dirty || form.state.isSubmitting) return false;

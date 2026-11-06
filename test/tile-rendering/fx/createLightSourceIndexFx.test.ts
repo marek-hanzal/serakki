@@ -9,6 +9,7 @@ const readMembersFn = (frame: LightSourceIndex, x: number, y: number) => {
 	const { bounds, layout, texture } = frame;
 	const cx = Math.floor((x - bounds.x) / bounds.z),
 		cy = Math.floor((y - bounds.y) / bounds.z);
+	// biome-ignore lint/plugin/review-long-condition: Disabled or out-of-grid samples have no packed membership to decode.
 	if (layout.w === 0 || cx < 0 || cy < 0 || cx >= bounds.w || cy >= layout.x) return null;
 	if (!(texture instanceof DataTexture) || !(texture.image.data instanceof Uint8Array))
 		throw new Error("Expected packed source membership.");

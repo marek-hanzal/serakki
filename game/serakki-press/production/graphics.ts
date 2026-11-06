@@ -287,6 +287,7 @@ for (const asset of manifest.assets) {
 		!dimensions.startsWith(`${asset.width} ${asset.height} `)
 	)
 		throw new Error(`Wrong output dimensions: ${asset.file}.`);
+	// biome-ignore lint/plugin/review-if-heavy-block: The receipt depends on independent output checks. ICNS Retina membership adds a format-specific check after the shared dimension check.
 	if (
 		asset.file.endsWith(".icns") &&
 		!dimensions.split("\n").some((line) => line.startsWith("1024 1024 "))

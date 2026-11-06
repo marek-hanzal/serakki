@@ -79,6 +79,7 @@ export const prepareBoardFrameFx = Effect.fn("prepareBoardFrameFx")(function* ({
 		}
 		yield* application.frames.flushFx;
 		// Three's current type omits its native device; narrow the actual SDK object, without a cast.
+		// biome-ignore lint/plugin/review-if-heavy-block: Actor readiness, frame flush, and optional native GPU submission are separate preparation boundaries before the final ownership check.
 		if (typeof GPUDevice !== "undefined") {
 			const backend: unknown = application.renderer.backend;
 			if (

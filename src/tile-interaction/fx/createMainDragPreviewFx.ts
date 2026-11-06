@@ -107,6 +107,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			.otherwise(() => null);
 		const actor = target?.actor;
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Check live target identity before consulting asynchronous Swap ownership.
 			target === null ||
 			actor === undefined ||
 			actor === drag.actor ||

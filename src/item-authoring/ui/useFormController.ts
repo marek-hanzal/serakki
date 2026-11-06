@@ -366,6 +366,7 @@ export const useFormController = ({
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Submission must belong to the current draft and a live Item. User-triggered submission also needs action admission.
 				(notify && !canActFn()) ||
 				currentFormRef.current !== form ||
 				missingRef.current ||
@@ -400,6 +401,7 @@ export const useFormController = ({
 			const issue = readStudioFormIssuesFn({
 				errors: form.state.errorMap.onDynamic,
 			})[0];
+			// biome-ignore lint/plugin/review-if-heavy-block: Only a current submission that reached validation can expose its first mapped issue. The earlier guards handle ownership and settlement.
 			if (issue === undefined) return false;
 
 			const section = readSectionForPathFn(issue.path, values);

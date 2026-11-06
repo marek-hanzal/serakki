@@ -128,6 +128,7 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 							premiumSource.url,
 						);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Premium pack admission requires the exact canonical pack filename under its package directory, including its original URL spelling.
 							filename !== url.href ||
 							parts.length !== 2 ||
 							parts[1] !== "pack.json" ||

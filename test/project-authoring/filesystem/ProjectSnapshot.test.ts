@@ -69,6 +69,7 @@ it("conditionally reads accepted native publications without copying or trusting
 	const reopenedRead = await Effect.runPromise(
 		reopened.readProjectSnapshotFx(created.projectId, refreshed.token),
 	);
+	// biome-ignore lint/plugin/review-if-heavy-block: The repository responses are narrowed separately at initial read, refresh and reopen to compare ownership tokens.
 	if (reopenedRead?.status !== "changed")
 		throw new Error("Another repository must issue its own token.");
 	expect(reopenedRead.project).toEqual(refreshed.project);

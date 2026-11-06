@@ -30,6 +30,7 @@ export const createUserDataMediaAccessFx = Effect.fn("createUserDataMediaAccessF
 					const grant = BunnyDirectoryAccessSchema.parse(await response.json());
 					const url = new URL(grant.baseUrl);
 					if (
+						// biome-ignore lint/plugin/review-long-condition: The grant must bind the exact prefix to a safe URL at the expected origin before it can authorize media reads.
 						grant.prefix !== prefix ||
 						url.protocol !== "https:" ||
 						url.username !== "" ||

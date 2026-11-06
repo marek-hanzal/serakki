@@ -10,6 +10,7 @@ import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The fixed cohort shares one clock scratch and slot map. Advancing schedules and applying their Outcomes must keep that snapshot order.
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
@@ -88,6 +89,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			...item,
 			schedule,
 		};
+		// biome-ignore lint/plugin/review-if-heavy-block: Slot, identity and clock guards precede the clock write. Lifetime expiry independently pins that draft before reading its physical origin.
 		if (lifetimeDue) {
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);

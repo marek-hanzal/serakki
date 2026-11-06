@@ -33,6 +33,7 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 		const url = yield* Effect.try(() => {
 			const base = new URL(source.url);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Storage binding accepts an origin only. Protocol, credentials, query, fragment and path all constrain the same URL.
 				![
 					"https:",
 					"http:",

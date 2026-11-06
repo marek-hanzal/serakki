@@ -359,6 +359,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		sourceTexture,
 		readSourceVersionFn: () => sourceVersion,
 		captureFx,
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Atlas preparation, invalidation and rendering publish one coherent lighting frame and restore the previous GPU target.
 		updateFx: Effect.fnUntraced(function* (frame: createLightFieldFx.Frame) {
 			if (closed) return;
 			lastFrame = frame;
@@ -519,6 +520,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				};
 			});
 			previousSamples = samples;
+			// biome-ignore lint/plugin/review-if-heavy-block: Board geometry, atmosphere, sources, casters and fills each invalidate a different part of the light field.
 			if (fillsChanged) fillVersion++;
 			const bodies = samples.flatMap(({ illumination }) => [
 				illumination.bodies.length,

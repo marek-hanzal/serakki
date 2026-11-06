@@ -128,6 +128,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						if (visual.textureState === "failed" || visual.textureState === "destroyed")
 							throw new Error("The Board artwork is unavailable.");
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Capture needs a ready adopted visual and waits for pose animation except when drag owns the pose.
 							actor.pendingVisual !== null ||
 							visual.textureState !== "ready" ||
 							(!actor.dragging &&

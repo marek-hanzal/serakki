@@ -155,6 +155,7 @@ export const useGameEntryController = ({
 		const owner = callbackLifetime.controller;
 		if (ownerRef.current !== owner) return;
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Entry needs a ready package owned by the current live visit and excludes any in-flight preparation or transition.
 			state.kind !== "ready" ||
 			owner === null ||
 			owner.signal.aborted ||

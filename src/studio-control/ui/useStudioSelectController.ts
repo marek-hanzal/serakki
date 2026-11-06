@@ -22,6 +22,7 @@ import {
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import { match } from "ts-pattern";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 export namespace useStudioSelectController {
 	export interface Option<Value extends string> {
@@ -151,14 +152,7 @@ export const useStudioSelectController = <Value extends string>({
 	// The trigger keeps focus; Tab closes the portal and follows the form's native order.
 	const keyDownFn = (event: KeyboardEvent<HTMLButtonElement>) => {
 		if (disabled) return;
-		if (
-			open &&
-			/^[1-9]$/.test(event.key) &&
-			!event.altKey &&
-			!event.ctrlKey &&
-			!event.metaKey &&
-			!event.shiftKey
-		) {
+		if (open && /^[1-9]$/.test(event.key) && !hasModifierKeyFn(event)) {
 			event.preventDefault();
 			event.stopPropagation();
 			const option = options[Number(event.key) - 1];

@@ -387,6 +387,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* drag.settleOriginGhostFx(actor);
 	});
 
+	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Contact settlement orders pending departures and arrivals before it may adopt, replace or retire the visible target.
 	const settleTargetFx = Effect.fn("MainReconciler.settleTargetFx")(function* (
 		{ targetId, impactActor, impactSlotKey }: ContactTarget,
 		present = true,
@@ -431,6 +432,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			}
 			return;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: The earlier guards honor departing owners and pending contacts before the exact surviving impact actor can be placed.
 		if (targetActor === undefined || targetActor !== impactActor) return;
 		if (nextTarget !== undefined) {
 			const targetPose = yield* surface.readActorPoseFx(nextTarget);
@@ -517,6 +519,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const { actor } = flight;
 		// One actor keeps its earlier Move pose until that owner hands it to this delivery.
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A delivery may start only once while it still owns its actor and all earlier Move contacts have released that actor.
 			closed ||
 			flight.started ||
 			pendingDeliveries.get(actor.item.id) !== flight ||
@@ -846,6 +849,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						),
 				);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: A flight actor is retired after another owner takes it, its return disappears, or its item definition changes.
 					endedElsewhere ||
 					(delivery === undefined && flight.phase === "returning") ||
 					(delivery !== undefined && delivery.itemUid !== flight.actor.item.itemUid)
@@ -865,6 +869,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const actor = existing?.actor ?? actorStore.actors.get(delivery.itemId);
 				if (actor === undefined || actor.item.itemUid !== delivery.itemUid) continue;
 				if (
+					// biome-ignore lint/plugin/review-long-condition: An existing flight already owns the actor. A new flight must prove the previous item and both sides of its origin handoff.
 					existing === undefined &&
 					(previous?.itemUid !== delivery.itemUid ||
 						!isSameTileActorLocationFn(previous.location, delivery.origin) ||
@@ -960,6 +965,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			if (swap === undefined) continue;
 			const previousLocation = previousById.get(actor.item.id)?.location ?? swap.origin;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: A held Swap survives only while its canonical Item stays at the origin or the committed destination.
 				!present ||
 				next === undefined ||
 				(!isSameTileActorLocationFn(next.location, previousLocation) &&
@@ -1055,6 +1061,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const firstContact = contacts[0];
 				if (firstContact === undefined) continue;
 				source.order = firstContact.order;
+				// biome-ignore lint/plugin/review-if-heavy-block: These guards admit each contact and its pose in order. Freshness is checked after queue ownership and order have been recorded.
 				if (existing?.active === undefined) {
 					freshMoveSources.add(sourceId);
 				}

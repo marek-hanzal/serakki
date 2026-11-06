@@ -84,6 +84,8 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		let musicGeneration = 0;
 		const failedMusic = new Set<string>();
 		let detailMusicId: string | undefined;
+		const ownsPlaylistSlotFn = (slot: MusicSlot) =>
+			activeMusicSlot === slot || pendingMusicSlot === slot;
 		let detailSlots: ReadonlyArray<MusicSlot> = [];
 		let activeDetailSlot: MusicSlot | undefined;
 		let detailGeneration = 0;
@@ -204,12 +206,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				startRandomMusicFn();
 			});
 			audio.addEventListener("ended", () => {
-				if (
-					disposed ||
-					(activeMusicSlot !== slot && pendingMusicSlot !== slot) ||
-					detailMusicId !== undefined
-				)
-					return;
+				if (disposed || !ownsPlaylistSlotFn(slot) || detailMusicId !== undefined) return;
 				musicGeneration += 1;
 				runWaitFn("music", Effect.void);
 				transitioning = false;
@@ -295,7 +292,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				if (
 					disposed ||
 					generation !== musicGeneration ||
-					(activeMusicSlot !== next && pendingMusicSlot !== next) ||
+					!ownsPlaylistSlotFn(next) ||
 					detailMusicId !== undefined
 				)
 					return;

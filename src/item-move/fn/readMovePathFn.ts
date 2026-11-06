@@ -113,6 +113,7 @@ export const readMovePathFn = ({
 				};
 				if (!isCellFn(next)) continue;
 				if (
+					// biome-ignore lint/plugin/review-long-condition: A diagonal step is legal only when both adjacent orthogonal cells are traversable. Cardinal steps need no corner check.
 					dx !== 0 &&
 					dy !== 0 &&
 					(!isFreeFn({

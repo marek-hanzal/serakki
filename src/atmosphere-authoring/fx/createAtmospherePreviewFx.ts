@@ -418,6 +418,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							? Effect.succeed(undefined)
 							: createFaceFx(item, index, ownGeneration, nextLayout),
 					).pipe(Scope.provide(incoming));
+					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Recheck the generation after scope retirement, then publish geometry, actors and lighting together under the same permit.
 					yield* Effect.gen(function* () {
 						if (closed || ownGeneration !== generation) return;
 						const previous = facesScope;

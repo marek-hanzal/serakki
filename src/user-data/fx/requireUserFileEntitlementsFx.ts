@@ -25,6 +25,7 @@ export const requireUserFileEntitlementsFx = Effect.fn("requireUserFileEntitleme
 		let feature: string | undefined;
 		if (root === "studio" && request.path.startsWith("studio/")) feature = "studio";
 		else if (
+			// biome-ignore lint/plugin/review-long-condition: A save entitlement requires the complete game/saves/project prefix with a nonempty project segment.
 			root === "game" &&
 			directory === "saves" &&
 			project !== undefined &&

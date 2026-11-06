@@ -1156,6 +1156,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const counterOption = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="edit energy"]',
 	);
+	// biome-ignore lint/plugin/review-if-heavy-block: Each lookup asserts that a different control exists at its own stage of the draft interaction.
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
 	expect(session.form.state.values.conditions[0].root).toMatchObject({

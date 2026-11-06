@@ -26,6 +26,7 @@ export const readReactionStateIssuesFn = ({
 				reason: "missing",
 			});
 		else if (
+			// biome-ignore lint/plugin/review-long-condition: Shape validity, the initial armed sequence and the current sequence ceiling jointly admit persisted Reaction state.
 			!ReactionStateSchema.safeParse(state).success ||
 			(state?.status !== "armed" && state?.sequence === 0) ||
 			(state?.sequence ?? 0) > sequence

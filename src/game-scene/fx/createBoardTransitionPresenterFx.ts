@@ -202,6 +202,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					syncBlockFn();
 					return true;
 				});
+				// biome-ignore lint/plugin/review-if-heavy-block: Loading clears only after this attempt settles. The earlier guards independently handle readiness and supersession.
 				if (finished) {
 					yield* setLoadingFx(false);
 					return;

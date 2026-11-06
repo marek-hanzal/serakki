@@ -118,6 +118,7 @@ export const useStudioCursorEditController = ({
 	]);
 	const runSaveFn = useCallback(
 		async (canAdmitFn?: () => boolean) => {
+			// biome-ignore lint/plugin/review-long-condition: A Save needs a changed and valid draft in the current session, plus the caller’s admission when supplied.
 			if (!dirty || !valid || !isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn()))
 				return false;
 			const action = {

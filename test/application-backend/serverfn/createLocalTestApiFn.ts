@@ -108,6 +108,54 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/diagnostics/batch": diagnosticsBatchFn,
 };
 
+const handleSaveRequestFn = async (request: Request, url: URL) => {
+	const packageId = url.searchParams.has("packageId")
+		? JSON.parse(url.searchParams.get("packageId") ?? "null")
+		: undefined;
+	const slot = url.searchParams.get("slot") ?? undefined;
+	if (url.pathname === "/api/saves/read") {
+		const result = await invokeServerFunctionTestFn(savesReadFn, request, {
+			packageId,
+			slot,
+		});
+		if (!result.ok) return result;
+		const value: unknown = await result.json();
+		return value === null
+			? new Response(null, {
+					status: 204,
+				})
+			: new Response(Uint8Array.from(Object.values(value ?? {})), {
+					headers: {
+						"Content-Type": "application/octet-stream",
+					},
+				});
+	}
+	if (
+		[
+			"/api/saves/write",
+			"/api/saves/restore",
+		].includes(url.pathname)
+	)
+		return invokeServerFunctionTestFn(
+			url.pathname.endsWith("/write") ? savesWriteFn : savesRestoreFn,
+			request,
+			{
+				packageId,
+				...(url.pathname.endsWith("/write")
+					? {
+							slot,
+						}
+					: {}),
+				bytes: new Uint8Array(await request.arrayBuffer()),
+			},
+		);
+	return invokeServerFunctionTestFn(
+		url.pathname.endsWith("/list") ? savesListFn : savesClearFn,
+		request,
+		await request.json(),
+	);
+};
+
 /** One native host fixture; actual declared server functions own validation and admission. */
 export const createLocalTestApiFn = (local: LocalBackend) => {
 	const fetchFn = async (request: Request): Promise<Response> => {
@@ -130,53 +178,8 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 				url.pathname.startsWith("/api/board/screenshots/")
 			)
 				return await handleMcpRequestFn(request);
-			if (url.pathname.startsWith("/api/saves/")) {
-				const packageId = url.searchParams.has("packageId")
-					? JSON.parse(url.searchParams.get("packageId") ?? "null")
-					: undefined;
-				const slot = url.searchParams.get("slot") ?? undefined;
-				if (url.pathname === "/api/saves/read") {
-					const result = await invokeServerFunctionTestFn(savesReadFn, request, {
-						packageId,
-						slot,
-					});
-					if (!result.ok) return result;
-					const value: unknown = await result.json();
-					return value === null
-						? new Response(null, {
-								status: 204,
-							})
-						: new Response(Uint8Array.from(Object.values(value ?? {})), {
-								headers: {
-									"Content-Type": "application/octet-stream",
-								},
-							});
-				}
-				if (
-					[
-						"/api/saves/write",
-						"/api/saves/restore",
-					].includes(url.pathname)
-				)
-					return invokeServerFunctionTestFn(
-						url.pathname.endsWith("/write") ? savesWriteFn : savesRestoreFn,
-						request,
-						{
-							packageId,
-							...(url.pathname.endsWith("/write")
-								? {
-										slot,
-									}
-								: {}),
-							bytes: new Uint8Array(await request.arrayBuffer()),
-						},
-					);
-				return invokeServerFunctionTestFn(
-					url.pathname.endsWith("/list") ? savesListFn : savesClearFn,
-					request,
-					await request.json(),
-				);
-			}
+			// biome-ignore lint/plugin/review-if-heavy-block: The fixture admits explicit routes before falling back to the declared server-function map.
+			if (url.pathname.startsWith("/api/saves/")) return handleSaveRequestFn(request, url);
 			if (url.pathname === "/api/studio/resources/import")
 				return handleResourceImportFn({
 					local,

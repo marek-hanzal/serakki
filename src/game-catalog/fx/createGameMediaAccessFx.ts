@@ -36,6 +36,7 @@ export const createGameMediaAccessFx = Effect.fn("createGameMediaAccessFx")(func
 				const url = new URL(media.url),
 					directory = new URL(".", media.filename);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Media admission binds the resource URL and signed access to the same directory before passing either to the fetch path.
 					url.origin !== directory.origin ||
 					!url.pathname.startsWith(directory.pathname) ||
 					url.search !== "" ||

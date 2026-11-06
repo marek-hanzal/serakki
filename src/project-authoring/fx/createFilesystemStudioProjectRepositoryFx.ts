@@ -338,6 +338,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								),
 							readResourceLocationFx: ({ projectId, resourceUid, body }) =>
 								operations.withPermits(1)(
+									// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Resolve the exact snapshot version, source and staged root under the same repository permit so autosave cannot retire the selected file between reads.
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
 										const state = states.get(projectId);

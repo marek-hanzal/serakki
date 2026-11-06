@@ -199,6 +199,7 @@ export const useSpaceFormController = ({
 	const saveDraftFn = useCallback(
 		async (canAdmitFn?: () => boolean) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Save admission checks the current render before invoking the caller, then checks whether that invocation left an action in flight.
 				!renderCurrentFn() ||
 				(canAdmitFn !== undefined && !canAdmitFn()) ||
 				readActiveFn() !== null

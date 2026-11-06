@@ -74,6 +74,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 			),
 		);
 	if (
+		// biome-ignore lint/plugin/review-long-condition: A Space execution can run only while its instance, authored Space and generation still match.
 		spaceExecution !== undefined &&
 		(origin.space !== spaceExecution.space ||
 			runtime.spaceExecutionByInstance?.[spaceExecution.space]?.generation !==

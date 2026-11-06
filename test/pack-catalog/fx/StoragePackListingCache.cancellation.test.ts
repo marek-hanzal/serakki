@@ -53,6 +53,7 @@ it.effect(
 							},
 						};
 					if (
+						// biome-ignore lint/plugin/review-long-condition: The fake S3 client admits only listing calls carrying a real AbortSignal so the test observes cancellation.
 						!(command instanceof ListObjectsV2Command) ||
 						typeof options !== "object" ||
 						options === null ||

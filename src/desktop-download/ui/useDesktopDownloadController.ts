@@ -80,6 +80,7 @@ export const useDesktopDownloadController = ({
 		failed: result._tag === "Failure",
 		downloadFn: (event) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Starting a download requires both a live authorized view and an idle, enabled download control.
 				!lifetime.active ||
 				!navigation.readAdmittedFn() ||
 				event.currentTarget.disabled ||

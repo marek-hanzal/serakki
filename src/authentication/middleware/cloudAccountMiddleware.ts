@@ -12,10 +12,7 @@ export const cloudAccountMiddleware = createMiddleware()
 		setResponseHeader("Cache-Control", "no-store");
 		setResponseHeader("Referrer-Policy", "no-referrer");
 		const origin = request.headers.get("origin");
-		if (
-			(origin !== null && origin !== cloud.origin) ||
-			(request.method === "POST" && origin === null)
-		)
+		if (origin === null ? request.method === "POST" : origin !== cloud.origin)
 			throw new Response("Account request origin is not allowed.", {
 				status: 403,
 			});

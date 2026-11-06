@@ -24,10 +24,9 @@ export const readStoragePackPrefixesFx = (s3: S3Client, bucket: string) =>
 		)) {
 			const token = page.NextContinuationToken;
 			// The native stop-on-same-token guard can settle a truncated response without failing.
-			if (
-				(token !== undefined && token === previousToken) ||
-				(page.IsTruncated === true && !token)
-			)
+			const repeatedToken = token !== undefined && token === previousToken;
+			const truncatedWithoutToken = page.IsTruncated === true && !token;
+			if (repeatedToken || truncatedWithoutToken)
 				throw new Error(
 					"Storage listing did not provide a progressing continuation token.",
 				);

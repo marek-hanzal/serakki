@@ -121,6 +121,7 @@ export const checkRuntimeInputLocationsFn = ({
 			location.inputIndex,
 		]);
 		const items = itemsByLocation.get(key);
+		// biome-ignore lint/plugin/review-if-heavy-block: Each preceding guard records its own diagnostic. Only validated roots may enter the slot count.
 		if (items === undefined)
 			itemsByLocation.set(key, [
 				current,

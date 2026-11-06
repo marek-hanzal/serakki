@@ -272,6 +272,7 @@ interface Frame {
 }
 
 /** Passes select the deciding Rule, failures prefer the first relevant authored hint. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The step cursor and group stack jointly own short-circuiting and selection of the authored Rule witness. Keep their updates in one interpreter loop.
 const runConditionFx = Effect.fnUntraced(function* (
 	steps: readonly compileConditionFn.Step[],
 	context: evaluateConditionFx.Props & {

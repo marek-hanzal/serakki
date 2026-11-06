@@ -97,6 +97,7 @@ export const useBoardGridPaint = ({
 			return true;
 		});
 		stroke.last = point;
+		// biome-ignore lint/plugin/review-if-heavy-block: Pointer ownership, button state, grid bounds and cell admission are separate checks before writing newly visited cells.
 		if (positions.length > 0) {
 			try {
 				applyFn(positions);

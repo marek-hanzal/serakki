@@ -37,6 +37,7 @@ const timeTextFn = (value: number): string => {
 
 const rangeTextFn = (min?: number, max?: number): string => {
 	if (
+		// biome-ignore lint/plugin/review-long-condition: An absent interval and either nonfinite endpoint all render the same unavailable range placeholder.
 		(min === undefined && max === undefined) ||
 		(min !== undefined && !Number.isFinite(min)) ||
 		(max !== undefined && !Number.isFinite(max))

@@ -46,6 +46,7 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	const fillWidth = progressRatio > 0 ? width * progressRatio : 0;
 	const foreground = progressRatio > 0 ? palette.accent : undefined;
 	if (
+		// biome-ignore lint/plugin/review-long-condition: Every field participates in equality for the cached progress drawing, including both paint colors.
 		previous != null &&
 		previous.x === x &&
 		previous.y === y &&

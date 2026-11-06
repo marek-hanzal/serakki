@@ -53,6 +53,7 @@ export const checkSpaceExecutionStatesFn = ({
 				reactionUid,
 			});
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A persisted execution belongs only to a known Space definition with at least one timer or Reaction.
 			definition === undefined ||
 			(definition.interval === undefined &&
 				definition.lifetime === undefined &&
@@ -69,6 +70,7 @@ export const checkSpaceExecutionStatesFn = ({
 			addFn("invalid-state");
 			continue;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: Definition, receipt and origin checks report distinct diagnostics before schedule and Reaction validation.
 		if (
 			!isSpaceCellFn({
 				geometry: definition,

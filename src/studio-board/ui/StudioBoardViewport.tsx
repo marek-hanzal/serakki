@@ -58,6 +58,7 @@ const useStudioBoardViewportController = ({
 		let active = true;
 		const onKeyDownFn = (event: KeyboardEvent) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: The Board accepts only active, unhandled, unmodified key presses outside key repeat and input composition.
 				!active ||
 				event.defaultPrevented ||
 				event.repeat ||

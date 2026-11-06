@@ -131,6 +131,7 @@ export const createLightSourceIndexFx = Effect.fn("createLightSourceIndexFx")(fu
 				data[index * 4 + 2] = (mask >>> 16) & 255;
 				data[index * 4 + 3] = mask >>> 24;
 			}
+			// biome-ignore lint/plugin/review-if-heavy-block: Grid budget, cache reuse, numeric admission and native texture resizing protect different steps of index publication.
 			if (texture.image.width !== textureWidth || texture.image.height !== height)
 				texture.dispose();
 			texture.image = {

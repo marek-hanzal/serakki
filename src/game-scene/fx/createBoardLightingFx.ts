@@ -512,6 +512,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			];
 			yield* application.frames.invalidateFx;
 		});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The actor walk derives faces, sources and casters from one prepared pose. Each membership check applies to a different optical contribution.
 		const readContributorsFx = Effect.fnUntraced(function* () {
 			const graphics = readGraphicsSettingsFn();
 			const layout = surface.readLayoutFn();
@@ -613,6 +614,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				faces,
 			};
 		});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One frame samples illumination, admits material inputs and publishes the corresponding visual and caster updates in order.
 		const prepareFn = () => {
 			if (closed) return;
 			clearSamplesFn();
@@ -882,6 +884,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					driftDistance,
 				};
 			});
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Clock acceptance, retarget coalescing, source capture and driver replacement share one lighting generation and its mutable handoff.
 		const setTimeFx = Effect.fnUntraced(function* (
 			next: GameTimeSchema.Type,
 			simulationElapsedMs = 0,
@@ -912,6 +915,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					profile.transition !== undefined &&
 					settings.lighting !== targetProfile.lighting);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: A running animation accepts a deferred retarget only across continuous time, while the active handoff still owns the displayed source.
 				animation !== undefined &&
 				!clockJump &&
 				(handoff !== undefined ||
@@ -956,19 +960,18 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const ownGeneration = ++generation;
 			if (animation !== undefined) yield* animation.stopFx;
 			animation = undefined;
+			// biome-ignore lint/plugin/review-if-heavy-block: The guards advance separate clock and animation phases. Drift without offsets needs no replacement driver after the old one stops.
 			if (driftOnly && offsets.size === 0) {
 				visible = next;
 				return;
 			}
 			const clockDistance = (next - visible + 1440) % 1440;
 			const distance = clockJump ? 0 : clockDistance;
-			if (
-				(!crossfade && replaced) ||
-				(!crossfade &&
-					clockDistance === 0 &&
-					simulationElapsedMs === 0 &&
-					settings.transition === undefined)
-			) {
+			const clockAtRest =
+				clockDistance === 0 &&
+				simulationElapsedMs === 0 &&
+				settings.transition === undefined;
+			if (!crossfade && (replaced || clockAtRest)) {
 				profile = settings;
 				visible = next;
 				visibleOffsets = driftTo;

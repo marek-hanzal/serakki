@@ -99,6 +99,7 @@ export const useStudioResourceImport = ({
 	]);
 	const canImportFn = () => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Import admission combines live ownership, navigation permission, caller policy and an idle import so a stale callback cannot start a write.
 			!owner.active ||
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||

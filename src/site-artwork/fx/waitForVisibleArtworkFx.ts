@@ -9,15 +9,9 @@ export const waitForVisibleArtworkFx = Effect.fn("waitForVisibleArtworkFx")(() =
 			(image) =>
 				Effect.suspend(() => {
 					const bounds = image.getBoundingClientRect();
-					if (
-						bounds.width === 0 ||
-						bounds.height === 0 ||
-						bounds.bottom <= 0 ||
-						bounds.top >= window.innerHeight ||
-						bounds.right <= 0 ||
-						bounds.left >= window.innerWidth
-					)
-						return Effect.void;
+					if (bounds.width === 0 || bounds.height === 0) return Effect.void;
+					if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return Effect.void;
+					if (bounds.right <= 0 || bounds.left >= window.innerWidth) return Effect.void;
 					// The transition pauses painting; visible lazy images must start without another frame.
 					image.loading = "eager";
 					// A failed illustration stays hidden; it must not reject an otherwise valid navigation.

@@ -139,6 +139,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 
 			const animateFx = Effect.fn("ActorAnimator.animateFx")(
 				(animation: ActorAnimator.Animation) =>
+					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Tween admission, pose capture, channel updates and settlement share one actor owner across synchronous cancellation.
 					Effect.sync(() => {
 						if (closed) return;
 						const { actor, channel } = animation;

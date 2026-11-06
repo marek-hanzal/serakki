@@ -116,6 +116,7 @@ export const useStudioMusicManagerController = (): useStudioMusicManagerControll
 	const playlistPending = playlistResult.waiting;
 	const togglePlaylistFn = (resourceUid: string) => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: A playlist edit requires live navigation, an idle command owner and the same published project snapshot.
 			!owner.active ||
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||

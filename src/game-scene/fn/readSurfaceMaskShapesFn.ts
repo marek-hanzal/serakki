@@ -37,6 +37,7 @@ export const readSurfaceMaskShapesFn = ({
 		end = 0;
 	for (let index = 0; index <= cells.length; index++) {
 		const cell = cells[index];
+		// biome-ignore lint/plugin/review-long-condition: Only an open run can emit a shape. Row changes, gaps and the terminal sentinel all end that run.
 		if (start !== undefined && (cell === undefined || cell.y !== row || cell.x !== end + 1)) {
 			shapes.push({
 				x: surface.x + start * surface.cellSize,

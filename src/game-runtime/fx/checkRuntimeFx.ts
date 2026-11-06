@@ -130,6 +130,29 @@ const hasSameInventoryLocationFn = (before: LocationSchema.Type, after: Location
 		)
 		.otherwise(() => false);
 
+const readChangedSpaceExecutionsFn = (
+	previous: RuntimeSchema.Type,
+	runtime: RuntimeSchema.Type,
+): ReadonlySet<IdSchema.Type> | undefined => {
+	// Registry identity covers both definition rebinding and instance removal.
+	if (previous.spaceUidByInstance !== runtime.spaceUidByInstance) return undefined;
+	const before = previous.spaceExecutionByInstance ?? {};
+	const after = runtime.spaceExecutionByInstance ?? {};
+	const spaces = new Set<IdSchema.Type>();
+	for (const space of new Set([
+		...Object.keys(runtime.spaceUidByInstance),
+		...Object.keys(after),
+	])) {
+		// Presence matters even for malformed undefined values.
+		if (
+			Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
+			before[space] !== after[space]
+		)
+			spaces.add(space);
+	}
+	return spaces;
+};
+
 /** Reuse only proven immutable inputs; a changed global relationship still checks the whole candidate. */
 const readCheckScopeFx = (
 	runtime: RuntimeSchema.Type,
@@ -170,6 +193,7 @@ const readCheckScopeFx = (
 			if (before === item) continue;
 			if (before.item !== item.item) sameDefinitions = false;
 			if (before.inventories !== item.inventories) sameInventories = false;
+			// biome-ignore lint/plugin/review-if-heavy-block: Definition, inventory, location and ownership reuse have separate proofs. Unchanged location skips only the location-dependent checks.
 			if (before.location === item.location) continue;
 			if (sameInventories && !hasSameInventoryLocationFn(before.location, item.location))
 				sameInventories = false;
@@ -190,23 +214,7 @@ const readCheckScopeFx = (
 						job.ownerItemId === previous.jobs[index]?.ownerItemId,
 				);
 		}
-		// Registry identity covers both definition rebinding and instance removal. Presence matters even for malformed undefined values.
-		let spaces: Set<IdSchema.Type> | undefined;
-		if (previous.spaceUidByInstance === runtime.spaceUidByInstance) {
-			spaces = new Set<IdSchema.Type>();
-			const before = previous.spaceExecutionByInstance ?? {};
-			const after = runtime.spaceExecutionByInstance ?? {};
-			for (const space of new Set([
-				...Object.keys(runtime.spaceUidByInstance),
-				...Object.keys(after),
-			])) {
-				if (
-					Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
-					before[space] !== after[space]
-				)
-					spaces.add(space);
-			}
-		}
+
 		return {
 			items,
 			sameIds,
@@ -214,7 +222,7 @@ const readCheckScopeFx = (
 			sameOwnership,
 			sameLocations,
 			sameInventories,
-			spaces,
+			spaces: readChangedSpaceExecutionsFn(previous, runtime),
 		};
 	});
 

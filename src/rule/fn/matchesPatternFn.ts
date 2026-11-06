@@ -40,6 +40,7 @@ export const matchesPatternFn = ({
 				}),
 			);
 		if (matches) remaining.delete(key);
+		// biome-ignore lint/plugin/review-if-heavy-block: The loop filters each candidate, consumes exact required positions, and can return as soon as the last requirement is matched.
 		if (remaining.size === 0) return true;
 	}
 	return [

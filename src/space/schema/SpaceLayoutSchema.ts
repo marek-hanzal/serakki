@@ -29,6 +29,7 @@ export const SpaceLayoutSchema = z
 		for (const [index, cell] of (definition.mask ?? []).entries()) {
 			const key = `${cell.x},${cell.y}`;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Each authored axis imposes its own optional bound. Either exceeded axis makes the cell invalid.
 				(definition.width !== undefined && cell.x >= definition.width) ||
 				(definition.height !== undefined && cell.y >= definition.height)
 			) {

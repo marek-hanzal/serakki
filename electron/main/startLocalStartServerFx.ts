@@ -65,6 +65,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				pathToFileURL(join(root, "server/index.mjs")).href
 			);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: The packaged module and its default export must both be objects before the Fetch entry can be read.
 				typeof module !== "object" ||
 				module === null ||
 				!("default" in module) ||

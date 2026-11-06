@@ -582,6 +582,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (!parsed.success || !document.hasFocus() || document.hidden) return;
 		if (closed || blocked) return;
 		if (panKeys.size > 0 || pan !== null) return;
+		// biome-ignore lint/plugin/review-if-heavy-block: Transport admission, active camera motion, and text focus independently gate remote camera shortcuts.
 		if (document.activeElement?.closest("input, textarea, select, [contenteditable]")) return;
 		match(parsed.data)
 			.with(
@@ -770,6 +771,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			return;
 		}
 		const key = event.key.toLowerCase();
+		// biome-ignore lint/plugin/review-if-heavy-block: Keyboard handling gives recovery and reset their own actions before applying the pan-key allowlist.
 		if (
 			![
 				"w",

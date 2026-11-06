@@ -85,14 +85,17 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 								router.state.status === "pending"
 							)
 								return Effect.void;
-							const current = registry.get(ProjectCatalogCommandAtom);
+							const { request, result } = registry.get(ProjectCatalogCommandAtom);
 							if (
-								current.request?.identity !== attempt.active ||
-								current.request.command.action !== "create" ||
-								current.request.command.projectId !== createdProjectId ||
-								current.result.waiting ||
-								!AsyncResult.isSuccess(current.result) ||
-								current.result.value !== attempt.active
+								request?.identity !== attempt.active ||
+								request.command.action !== "create" ||
+								request.command.projectId !== createdProjectId
+							)
+								return Effect.void;
+							if (
+								result.waiting ||
+								!AsyncResult.isSuccess(result) ||
+								result.value !== attempt.active
 							)
 								return Effect.void;
 							return Effect.tryPromise({
@@ -173,10 +176,12 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 			if (!parsed.success) return;
 			if (active !== null) attempt.releaseFn(active);
 			const identity = {};
+			// biome-ignore lint/plugin/review-if-heavy-block: Validate the draft and release any prior attempt before claiming ownership for the new create command.
 			if (attempt.claimFn(identity)) actions.createProjectFn(parsed.data, identity);
 		},
 		cancelFn: (event) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Cancellation is blocked during navigation or while the owned creation has no settled result.
 				!canActFn() ||
 				readOpeningFn() ||
 				(attempt.readActiveFn() !== null &&

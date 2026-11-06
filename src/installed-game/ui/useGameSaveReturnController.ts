@@ -58,6 +58,7 @@ export const useGameSaveReturnController = ({
 	if (match.error !== error) throw error;
 	const canReturnFn = () => {
 		if (
+			// biome-ignore lint/plugin/review-long-condition: Retry may return only while the owner is active and the Router still presents the exact failed match.
 			!owner.active ||
 			router.state.status === "pending" ||
 			router.state.location !== location ||

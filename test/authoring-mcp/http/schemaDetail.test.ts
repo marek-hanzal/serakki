@@ -93,6 +93,7 @@ describe("Studio MCP authoring schema registry", () => {
 				for (const [key, child] of entries) {
 					// `not: {}` is the explicit never schema, not an opaque conversion hole.
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Only an empty object under not denotes the explicit never schema; other values still need inspection.
 						key === "not" &&
 						typeof child === "object" &&
 						child !== null &&

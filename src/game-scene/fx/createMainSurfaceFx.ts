@@ -249,6 +249,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					let nearestDistance = Infinity;
 					for (const actor of actorStore.actors.values()) {
 						if (
+							// biome-ignore lint/plugin/review-long-condition: A pick must belong to a live, visible actor outside the drag layer.
 							actor.closed ||
 							actor.dragging ||
 							!actor.interactive ||

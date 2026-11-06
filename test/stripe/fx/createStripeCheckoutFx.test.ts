@@ -227,6 +227,7 @@ it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integrati
 it.effect(
 	"requires admitted paid billing country and consent before Stripe, prefills the mapped Customer and leaves every final zero on Elements",
 	() =>
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Each discount case shares one captured provider and contract history across rejection, checkout and payment-field assertions.
 		Effect.gen(function* () {
 			for (const { percent, amount } of [
 				{

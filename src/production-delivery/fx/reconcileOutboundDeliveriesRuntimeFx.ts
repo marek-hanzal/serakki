@@ -96,6 +96,7 @@ const readReconciliationLookupsFn = (
  * becomes a canonical return using the target owner's current board position as the persisted
  * return origin.
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reconciliation claims capacity in runtime order, then either batches unaliased returns or applies each aliased return before the next claim.
 export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* ({
 	returnFromByOwnerItemId,
 	returnExecutionUidsByOwnerItemId,
@@ -222,6 +223,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 				},
 			},
 		});
+		// biome-ignore lint/plugin/review-if-heavy-block: Phase, slot capacity and return placement are ordered checks. Only unaliased replacements can be deferred into a batch.
 		if (indexed !== undefined) {
 			returningByItemId.set(revised.id, revised);
 			continue;

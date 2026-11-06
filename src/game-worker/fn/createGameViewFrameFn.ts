@@ -60,6 +60,7 @@ const boardChangeFn = (
 		current.navigationNotice,
 	);
 	if (
+		// biome-ignore lint/plugin/review-long-condition: An empty patch requires no item delta and no changes to deliveries, environment or navigation.
 		upsert.length === 0 &&
 		remove.length === 0 &&
 		!deliveriesChanged &&

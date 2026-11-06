@@ -1028,6 +1028,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 				inventorySpaceFn(outcome.destination.spaceUid, ref, operationId, annotations);
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: Outcome edges are additive. An Item Outcome may emit both a destination edge and a target edge in this order.
 		if (
 			isMatching(
 				{
@@ -1181,6 +1182,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		source: Source;
 		owner: string;
 		base: Source;
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: A Line operation and its edges share one exact execution identity and authored source path. The branches cover the distinct execution owners.
 	}) => {
 		const definition = authored.definition;
 		const ownerKind = authored.kind;
