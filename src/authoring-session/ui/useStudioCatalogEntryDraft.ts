@@ -32,6 +32,7 @@ export namespace useStudioCatalogEntryDraft {
 		readonly isNew: boolean;
 		readonly fallback: Draft;
 		readonly schema: z.ZodType<Value>;
+		readonly normalizeDraftFn?: (draft: Draft) => Draft;
 		readonly readDefinitionFn: (project: ProjectPayloadSchema.Type) => Value | undefined;
 		readonly replaceConfigFn: (
 			project: ProjectPayloadSchema.Type,
@@ -79,6 +80,7 @@ export const useStudioCatalogEntryDraft = <
 	isNew,
 	fallback,
 	schema,
+	normalizeDraftFn,
 	readDefinitionFn,
 	replaceConfigFn,
 	listLocation,
@@ -137,7 +139,9 @@ export const useStudioCatalogEntryDraft = <
 					...change,
 					uid,
 				};
-				return equalProjectValueFn(next, canonical) ? undefined : next;
+				const normalized = normalizeDraftFn?.(next) ?? next;
+				const baseline = normalizeDraftFn?.(canonical) ?? canonical;
+				return equalProjectValueFn(normalized, baseline) ? undefined : normalized;
 			});
 			setErrorFn(undefined);
 		},
@@ -146,6 +150,7 @@ export const useStudioCatalogEntryDraft = <
 			action.readActiveFn,
 			canonical,
 			uid,
+			normalizeDraftFn,
 		],
 	);
 	const clearDraftFn = useCallback(() => {
