@@ -197,6 +197,8 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 				status: "yes",
 				truncated: false,
 				reasons: [],
+				count: expect.any(Number),
+				complete: true,
 			},
 		],
 	});
@@ -216,6 +218,8 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 		projectId,
 		revision,
 		snapshotId,
+		count: expect.any(Number),
+		complete: true,
 	});
 
 	const follow = await client.callTool({
@@ -231,5 +235,87 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 		projectId,
 		revision,
 		snapshotId,
+	});
+});
+
+it("returns exact and interrupted counts for standalone graph queries and batch entries", async () => {
+	const { client } = await createGraphDiscoveryFixtureFn();
+	const requests = [
+		{
+			kind: "operations",
+			arguments: {
+				owner: "item:puppy",
+				aggregate: {
+					mode: "count",
+				},
+			},
+			label: "Count",
+		},
+		{
+			kind: "audit",
+			arguments: {
+				audit: "no-producer",
+				itemUids: [
+					"puppy",
+					"fawn",
+				],
+				mode: "count",
+			},
+			label: "Audit matches",
+		},
+	];
+	const queries = [];
+	const expected = [];
+	for (const { kind, arguments: args, label } of requests) {
+		for (const complete of [
+			true,
+			false,
+		]) {
+			const input = complete
+				? args
+				: {
+						...args,
+						maxExpansions: 1,
+					};
+			const response = await client.callTool({
+				name: `graph_${kind}`,
+				arguments: input,
+			});
+			const { text } = graphTextFn(response);
+			const textCount = new RegExp(
+				`^${label}: ${complete ? "" : "≥"}(\\d+)${complete ? "" : " \\(incomplete; total unknown\\)"}$`,
+				"m",
+			).exec(text)?.[1];
+			assert.isDefined(textCount);
+			const id = `${kind}-${complete ? "exact" : "lower-bound"}`;
+			const count = Number(textCount);
+			expect(response.structuredContent).toMatchObject({
+				count,
+				complete,
+			});
+			queries.push({
+				id,
+				query: {
+					kind,
+					...input,
+				},
+			});
+			expected.push({
+				id,
+				count,
+				complete,
+			});
+		}
+	}
+
+	const batch = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			queries,
+		},
+	});
+	expect(batch.isError).not.toBe(true);
+	expect(batch.structuredContent).toMatchObject({
+		queries: expected,
 	});
 });

@@ -417,6 +417,17 @@ it("replays operation list, grouped operation, and audit cursors on the same gra
 			)
 		)
 			throw new Error("Missing graph continuation.");
+		if (request.name === "graph_audit" || "aggregate" in request.arguments) {
+			expect(page.text).toContain("truncated: true");
+			expect(navigation).toMatchObject({
+				count: expect.any(Number),
+				complete: true,
+			});
+		} else {
+			expect(navigation).not.toHaveProperty("count");
+			expect(navigation).not.toHaveProperty("complete");
+		}
+
 		const { continue: continuation } = navigation;
 		expect(continuation.arguments).toMatchObject({
 			...request.arguments,

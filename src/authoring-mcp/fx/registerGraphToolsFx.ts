@@ -243,10 +243,24 @@ const readGraphCallsFn = (
 	};
 };
 
+const readGraphCountFn = ({
+	aggregation,
+	audit,
+}: Pick<GraphDiscoveryResult, "aggregation" | "audit">) => {
+	const total = aggregation ?? audit;
+	return total === undefined
+		? {}
+		: {
+				count: total.count,
+				complete: total.complete,
+			};
+};
+
 type GraphBatchEntry = Pick<
 	GraphBatchResult["queries"][number],
 	"id" | "status" | "truncated" | "reasons" | "error"
 > &
+	ReturnType<typeof readGraphCountFn> &
 	Omit<ReturnType<typeof readGraphCallsFn>, "reads"> & {
 		readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
 		readonly missingNodeIds?: readonly string[];
@@ -297,6 +311,7 @@ const readGraphResultFn = (query: GraphDiscoveryQuerySchema.Type, result: GraphD
 		],
 		structuredContent: {
 			...readGraphSnapshotIdentityFn(result),
+			...readGraphCountFn(result),
 			...calls,
 		},
 	};
@@ -409,7 +424,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_audit",
 		{
 			description:
-				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED. Definitions: graph_schema_json pointer /semantics/audit.",
+				"Audit authored Item facts, not gameplay or design correctness. Returns structuredContent.count and complete with exact evidence references. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -451,7 +466,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
+				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Aggregations expose structuredContent.count and complete. If complete is false, count is a lower bound. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -540,6 +555,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 								status,
 								truncated,
 								reasons,
+								...readGraphCountFn(entry),
 								...(error === undefined
 									? {}
 									: {
