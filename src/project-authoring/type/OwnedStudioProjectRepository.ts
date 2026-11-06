@@ -62,6 +62,8 @@ export interface OwnedStudioProjectRepository
 			readonly path: string;
 			readonly type: ResourceTypeSchema.Type;
 			readonly version: string;
+			/** Expected stat fingerprint for a canonical disk body. Staged bodies are immutable. */
+			readonly fileVersion?: string;
 			readonly size: number;
 		} | null,
 		ProjectRepositoryError,

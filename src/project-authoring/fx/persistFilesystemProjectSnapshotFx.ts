@@ -1,4 +1,5 @@
 import { Effect, FileSystem } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -83,27 +84,48 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 					target: string,
 					source: MemoryProjectResource["source"] | undefined,
 				) =>
-					Effect.gen(function* () {
-						if (source === undefined || "url" in source)
-							return yield* Effect.fail(
-								new Error(
-									`Native resource ${target} has no admitted file or bytes.`,
+					match(source)
+						.with(
+							undefined,
+							{
+								url: P._,
+							},
+							() =>
+								Effect.fail(
+									new Error(
+										`Native resource ${target} has no admitted file or bytes.`,
+									),
 								),
-							);
-						if ("path" in source) {
-							if (source.path !== target)
-								yield* filesystemWrite.replaceFileFx({
+						)
+						.with(
+							{
+								path: P.select(),
+							},
+							(path) =>
+								path === target
+									? Effect.void
+									: filesystemWrite.replaceFileFx({
+											lock: state.paths.lockFile,
+											target,
+											source: path,
+											atomic: true,
+										}),
+						)
+						.with(
+							{
+								resource: {
+									bytes: P.select(),
+								},
+							},
+							(bytes) =>
+								filesystemWrite.replaceFileFx({
 									lock: state.paths.lockFile,
 									target,
-									source: source.path,
-								});
-						} else
-							yield* filesystemWrite.replaceFileFx({
-								lock: state.paths.lockFile,
-								target,
-								bytes: source.resource.bytes,
-							});
-					});
+									bytes,
+									atomic: true,
+								}),
+						)
+						.exhaustive();
 				for (const resource of snapshot.project.resources) {
 					const admitted = snapshot.sources.find(
 						({ identity }) =>

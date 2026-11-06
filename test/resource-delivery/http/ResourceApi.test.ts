@@ -1,10 +1,11 @@
 import { Effect } from "effect";
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { handleStudioMediaFn } from "~/resource-delivery/handler/handleStudioMediaFn";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
+import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 	runCloudFn: vi.fn(),
@@ -37,7 +38,17 @@ it("serves exact project and resource identities and rejects stale versions", as
 	const resourceUid = "music:\udc00";
 	const file = join(root, "theme.ogg");
 	await writeFile(file, "abcdef");
-	let version = "v1";
+	const metadata = await stat(file, {
+		bigint: true,
+	});
+	const fileVersion = readProjectResourceVersionFn({
+		size: Number(metadata.size),
+		dev: metadata.dev,
+		ino: metadata.ino,
+		mtimeMs: metadata.mtime.getTime(),
+		birthtimeMs: metadata.birthtime.getTime(),
+	});
+	let version = fileVersion;
 	const readResourceLocationFx = vi.fn(
 		({ projectId: project, resourceUid: uid }: { projectId: string; resourceUid: string }) =>
 			Effect.succeed(
@@ -47,6 +58,7 @@ it("serves exact project and resource identities and rejects stale versions", as
 							path: file,
 							type: "music" as const,
 							version,
+							fileVersion,
 							size: 6,
 						}
 					: null,
@@ -76,6 +88,11 @@ it("serves exact project and resource identities and rejects stale versions", as
 	});
 	expect(response.status).toBe(200);
 	expect(await response.text()).toBe("abcdef");
+	// The repository location was admitted before autosave exchanged the disk entry.
+	const replacement = join(root, "replacement.ogg");
+	await writeFile(replacement, "uvwxyz");
+	await rename(replacement, file);
+	expect((await handleStudioMediaFn(new Request(url))).status).toBe(409);
 	version = "v2";
 	expect((await handleStudioMediaFn(new Request(url))).status).toBe(409);
 	const unknown = new URL(url);

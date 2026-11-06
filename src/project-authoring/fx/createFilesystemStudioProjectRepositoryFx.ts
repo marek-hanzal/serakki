@@ -397,6 +397,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 											path: target,
 											type: resource.type,
 											version: metadata.version,
+											fileVersion: staged ? undefined : metadata.version,
 											size: metadata.size,
 										};
 									}).pipe(

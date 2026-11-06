@@ -22,11 +22,10 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		const repository = await harness.openRepository({
 			...nativeFiles,
-			copyFile: (source, target) =>
-				(target.endsWith("/artwork/item-water.pack.avif")
-					? Deferred.await(publishPack)
-					: Effect.void
-				).pipe(Effect.andThen(nativeFiles.copyFile(source, target))),
+			rename: (source, target) =>
+				(target === prepared ? Deferred.await(publishPack) : Effect.void).pipe(
+					Effect.andThen(nativeFiles.rename(source, target)),
+				),
 		});
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
@@ -134,13 +133,13 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 		);
 		const repository = await harness.openRepository({
 			...nativeFiles,
-			copyFile: (source, target) =>
+			rename: (source, target) =>
 				(target.endsWith(".material.bloom.f16")
 					? Deferred.succeed(writing, undefined).pipe(
 							Effect.andThen(Deferred.await(publish)),
 						)
 					: Effect.void
-				).pipe(Effect.andThen(nativeFiles.copyFile(source, target))),
+				).pipe(Effect.andThen(nativeFiles.rename(source, target))),
 		});
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
