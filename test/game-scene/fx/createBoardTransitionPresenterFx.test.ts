@@ -59,6 +59,7 @@ describe("Board fade and readiness ownership", () => {
 		const incoming = deferred();
 		scene.renderFn.mockReturnValueOnce(obsolete.promise).mockReturnValueOnce(incoming.promise);
 		scene.presentFn(transition(1, "remote"));
+		expect(scene.host.dataset.uiBoardTransition).toBe("true");
 		await drainFn();
 		scene.presentFn(transition(2, "room-2"));
 		expect(scene.applied).toEqual([]);
@@ -88,10 +89,12 @@ describe("Board fade and readiness ownership", () => {
 		await drainFn();
 		expect(scene.requests).toHaveLength(2);
 		expect(scene.settledFn()).toBe(false);
+		expect(scene.host.dataset.uiBoardTransition).toBe("true");
 		scene.requests[1]!.finishFn();
 		await drainFn();
 		expect(scene.settledFn()).toBe(true);
 		expect(scene.host.style.opacity).toBe("");
+		expect(scene.host.dataset.uiBoardTransition).toBeUndefined();
 		expect(scene.blocked).toEqual([
 			true,
 			false,
@@ -224,6 +227,7 @@ describe("Board fade and readiness ownership", () => {
 		await drainFn();
 		expect(preparing.requests).toHaveLength(1);
 		expect(preparing.host.style.opacity).toBe("");
+		expect(preparing.host.dataset.uiBoardTransition).toBeUndefined();
 		expect(preparing.failureFn).not.toHaveBeenCalled();
 	});
 
@@ -238,6 +242,7 @@ describe("Board fade and readiness ownership", () => {
 		expect(scene.failureFn).toHaveBeenCalledExactlyOnceWith(cause);
 		expect(scene.host.style.opacity).toBe("0");
 		expect(scene.settledFn()).toBe(false);
+		expect(scene.host.dataset.uiBoardTransition).toBeUndefined();
 		expect(scene.blocked).toEqual([
 			true,
 		]);

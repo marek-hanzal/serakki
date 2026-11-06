@@ -184,6 +184,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						return false;
 					}
 					host.style.opacity = originalOpacity;
+					delete host.dataset.uiBoardTransition;
 					active = null;
 					syncBlockFn();
 					return true;
@@ -201,6 +202,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				revealing: false,
 			};
 			active = request;
+			if (initial === undefined) host.dataset.uiBoardTransition = "true";
 			syncBlockFn();
 			runSyncFn(
 				Effect.forkIn(
@@ -211,8 +213,10 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 									!closed &&
 									active === request &&
 									!Cause.hasInterruptsOnly(cause)
-								)
+								) {
+									delete host.dataset.uiBoardTransition;
 									reportCriticalFailureFn(Cause.squash(cause));
+								}
 							}),
 						),
 					),
@@ -242,6 +246,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				if (active !== null) cancelAnimationFn(active);
 				active = null;
 				host.style.opacity = originalOpacity;
+				delete host.dataset.uiBoardTransition;
 				yield* Scope.close(scope, Exit.void).pipe(Effect.ensuring(setLoadingFx(false)));
 			}).pipe(Effect.exit, Effect.uninterruptible),
 		);

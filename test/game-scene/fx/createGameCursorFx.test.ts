@@ -232,6 +232,18 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		pendingDropFn(false);
 		expect(image.hidden).toBe(false);
 		expect(image.style.transform).toBe("translate3d(8px, 28px, 0)");
+		canvas.dataset.uiBoardTransition = "true";
+		await Promise.resolve();
+		expect(image.hidden).toBe(true);
+		expect(document.documentElement.style.getPropertyValue("--ak-board-cursor-visible")).toBe(
+			"0",
+		);
+		moveFn(210, 230, button);
+		expect(image.hidden).toBe(true);
+		delete canvas.dataset.uiBoardTransition;
+		await Promise.resolve();
+		expect(image.hidden).toBe(false);
+		expect(image.style.transform).toBe("translate3d(18px, 38px, 0)");
 		host.dataset.uiCursorScope = "wait";
 		await Promise.resolve();
 		expect(image.dataset.cursorSlot).toBe("wait");

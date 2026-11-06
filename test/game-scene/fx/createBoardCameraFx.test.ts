@@ -253,6 +253,7 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 			scale: mounted.stage.scale,
 		};
 		mounted.wheelFn();
+		mounted.frameFn(16);
 		mounted.pointerFn("pointerdown", 100, 100);
 		mounted.pointerFn("pointermove", 200, 200);
 		const from = {
@@ -265,6 +266,7 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 			}),
 		);
 		expect(mounted.stage).toEqual(from);
+		expect(mounted.edgeFrames.size).toBe(0);
 		const fit = mounted.tweens.at(-1)!;
 		expect(fit.durationMs).toBe(650);
 		fit.onUpdateFn(0.5);
@@ -281,6 +283,7 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 		mounted.pointerFn("pointermove", 300, 300);
 		expect(mounted.stage.x).toBe(initial.x);
 		mounted.wheelFn();
+		mounted.frameFn(16);
 		const zoom = mounted.stage.scale;
 		const input = document.createElement("input");
 		mounted.canvas.parentElement?.append(input);
@@ -293,6 +296,7 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 		input.remove();
 		expect(mounted.stage.scale).toBe(zoom);
 		Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
+		expect(mounted.edgeFrames.size).toBe(0);
 		window.dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "0",
@@ -487,7 +491,8 @@ it("bounds a small offset Board by half its longer dimension through zoom, resiz
 			cancelable: true,
 		}),
 	);
-	expect(mounted.stage.scale).toBe(1.65);
+	for (let frame = 0; frame < 10; frame += 1) mounted.frameFn(50);
+	expect(mounted.stage.scale).toBeCloseTo(1.65);
 	expect(mounted.stage.x + small.x * 1.65).toBeCloseTo(500);
 	expect(mounted.stage.y + small.y * 1.65).toBeCloseTo(400);
 	mounted.screen.width = 1800;
@@ -535,6 +540,29 @@ it("bounds a small offset Board by half its longer dimension through zoom, resiz
 	});
 	expect(fitted.x).toBeCloseTo(900);
 	expect(fitted.y).toBeCloseTo(600);
+	expect(mounted.edgeFrames.size).toBe(0);
+
+	Effect.runSync(
+		mounted.camera.setSurfacesFx(
+			[
+				readMainLayoutFn({
+					boardWidth: 64,
+					boardHeight: 64,
+				}),
+			],
+			{
+				animate: false,
+			},
+		),
+	);
+	const largeBoardFit = mounted.stage.scale;
+	expect(largeBoardFit).toBeLessThan(0.08);
+	mounted.wheelFn(520, 440, -1000);
+	mounted.frameFn(16);
+	expect(mounted.stage.scale).toBeGreaterThan(largeBoardFit);
+	expect(mounted.stage.scale).toBeLessThan(0.08);
+	for (let frame = 0; frame < 10; frame += 1) mounted.frameFn(50);
+	expect(mounted.stage.scale).toBeCloseTo(largeBoardFit * Math.exp(2));
 	expect(mounted.edgeFrames.size).toBe(0);
 });
 
@@ -721,15 +749,14 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 		y: 400,
 	});
 	mounted.wheelFn(620, 440);
+	mounted.frameFn(20);
+	expect(mounted.stage.scale).toBeGreaterThan(1);
 	const zoomed = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
-	expect(zoomed.x).toBeCloseTo(anchor.x);
+	expect(zoomed.x - anchor.x).toBeCloseTo(unzoomedDistance);
 	expect(zoomed.y).toBeCloseTo(anchor.y);
-	const afterZoom = mounted.stage.x;
-	mounted.frameFn(20);
-	expect(afterZoom - mounted.stage.x).toBeCloseTo(unzoomedDistance * mounted.stage.scale);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 600,
@@ -800,6 +827,8 @@ it("routes keyboard pan and fit to the exact focused or pointed tutorial Board",
 
 	first.wheelFn();
 	second.wheelFn();
+	first.frameFn(16);
+	second.frameFn(16);
 	const firstZoom = first.stage.scale;
 	second.pointerFn("pointermove", 520, 440, 0);
 	expect(keyFn("keydown", "0").defaultPrevented).toBe(true);
@@ -965,24 +994,21 @@ it("preserves analog intensity and arbitrary direction while capping speed and r
 		y: 400,
 	});
 	mounted.wheelFn(620, 440);
+	mounted.frameFn(10);
 	const zoomed = mounted.unprojectFn({
 		x: 600,
 		y: 400,
 	});
-	expect(zoomed.x).toBeCloseTo(anchor.x);
-	expect(zoomed.y).toBeCloseTo(anchor.y);
-	const afterZoom = {
-		x: mounted.stage.x,
-		y: mounted.stage.y,
-	};
-	mounted.frameFn(10);
-	expect(mounted.stage.x).toBeCloseTo(afterZoom.x - 6);
-	expect(mounted.stage.y).toBeCloseTo(afterZoom.y + 3);
+	expect(zoomed.x - anchor.x).toBeCloseTo(6 / mounted.stage.scale);
+	expect(zoomed.y - anchor.y).toBeCloseTo(-3 / mounted.stage.scale);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 600,
 		y: 400,
 	});
+	mounted.inputFn(null);
+	for (let frame = 0; frame < 10; frame += 1) mounted.frameFn(50);
+	expect(mounted.edgeFrames.size).toBe(0);
 	const origin = {
 		x: 250,
 		y: 600,
@@ -1056,6 +1082,7 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	});
 	mounted.pointerFn("pointermove", 1010, 440, 0);
 	expect(mounted.edgeFrames.size).toBe(1);
+	mounted.wheelFn();
 	mounted.inputFn({
 		kind: "move",
 		x: 0,
@@ -1064,6 +1091,7 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	mounted.pointerFn("pointermove", 1010, 440, 0);
 	mounted.frameFn(10);
 	expect(mounted.stage.x).toBe(0);
+	expect(mounted.stage.scale).toBe(1);
 	expect(mounted.edgeFrames.size).toBe(0);
 	mounted.inputFn(null);
 	mounted.frameFn(10);
@@ -1154,11 +1182,13 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	});
 	expect(mounted.edgeFrames.size).toBe(0);
 	mounted.wheelFn(520, 440, 200);
-	const insideLimit = mounted.stage.scale;
-	expect(insideLimit).toBeLessThan(1.65);
 	expect(mounted.edgeFrames.size).toBe(1);
 	mounted.frameFn(10);
-	expect(mounted.stage.scale).toBeGreaterThan(insideLimit);
+	const insideLimit = mounted.stage.scale;
+	expect(insideLimit).toBeLessThan(1.65);
+	for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
+	expect(mounted.stage.scale).toBe(1.65);
+	expect(mounted.edgeFrames.size).toBe(0);
 	mounted.stage.scale = 0.08;
 	mounted.inputFn({
 		kind: "move",
@@ -1316,7 +1346,18 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 		x: 200,
 		y: 700,
 	});
-	mounted.wheelFn();
+	const scale = mounted.stage.scale;
+	mounted.wheelFn(320, 240, -10);
+	mounted.wheelFn(320, 240, -20);
+	expect(mounted.stage.scale).toBe(scale);
+	expect(mounted.edgeFrames.size).toBe(1);
+	mounted.frameFn(16);
+	expect(mounted.stage.scale).toBeGreaterThan(scale);
+	expect(mounted.stage.scale).toBeLessThan(scale * Math.exp(0.06));
+	mounted.wheelFn(320, 240, -170);
+	for (let frame = 0; frame < 10; frame += 1) mounted.frameFn(50);
+	expect(mounted.stage.scale).toBeCloseTo(scale * Math.exp(0.4));
+	expect(mounted.edgeFrames.size).toBe(0);
 	const zoomed = mounted.unprojectFn({
 		x: 200,
 		y: 700,
@@ -1335,6 +1376,7 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 	const pressedAnchor = mounted.unprojectFn(pressedPointer);
 	const pressedScale = mounted.stage.scale;
 	mounted.wheelFn(100, 100);
+	mounted.frameFn(16);
 	expect(mounted.stage.scale).toBeGreaterThan(pressedScale);
 	const pressedZoomed = mounted.unprojectFn(pressedPointer);
 	expect(pressedZoomed.x).toBeCloseTo(pressedAnchor.x);
@@ -1356,6 +1398,7 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 	const panAnchor = mounted.unprojectFn(panPointer);
 	const panScale = mounted.stage.scale;
 	mounted.wheelFn(150, 120);
+	mounted.frameFn(16);
 	expect(mounted.stage.scale).toBeGreaterThan(panScale);
 	const panZoomed = mounted.unprojectFn(panPointer);
 	expect(panZoomed.x).toBeCloseTo(panAnchor.x);
@@ -1383,6 +1426,12 @@ it("uses the application's native mapping for combined rotated pan/zoom, hover a
 		false,
 	]);
 	expect(mounted.refreshHoverAtFn).toHaveBeenLastCalledWith({
+		x: 120,
+		y: 830,
+	});
+	for (let frame = 0; frame < 10; frame += 1) mounted.frameFn(50);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
 		x: 120,
 		y: 830,
 	});

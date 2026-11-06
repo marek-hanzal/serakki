@@ -137,6 +137,8 @@ authored Material or Engine state.
   a newer flight, revive a retired actor or leave a released source parked in the transient layer.
   Scene close uses the same retirement boundary before disposing its other owners.
 - Space navigation and Board reset fade the live Board host out over 100 ms before cold work.
+  The presenter marks that host until reveal settles. Its sibling spinner stays above the fade,
+  and the shell cursor hides while retaining the latest pointer position.
   Its zero opacity reveals the existing dark Game Shell backdrop while the latest committed Board
   replaces the one live scene, fits the camera and settles its lighting. One exact host `loading`
   claim pauses automatic simulation through fade-in and joins the last in-flight Worker view.
@@ -348,7 +350,9 @@ Game Scene/UI marker seam, with no registry or shared camera state.
 Embedded callers may pass `edgePan={false}` to `BoardSurface` to disable automatic edge
 navigation for that scene. Omission keeps it enabled; other camera and Item interactions retain their owners.
 The live Studio Board disables it through `PlayableBoard`.
-Wheel zoom remains available during a right drag. Engine preview owns drop validity; camera
+Wheel and pinch deltas accumulate and ease toward their target on the camera's demand frames.
+Each step zooms around the latest wheel anchor. Wheel zoom remains available during a right drag.
+Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
 Idle hover marks both empty and occupied logical cells through the same retained
@@ -406,7 +410,7 @@ when they next take effect; external `fit` uses ordinary whole-Board fit.
 
 Continuous zoom is independently limited to `-1..1`: full positive input doubles scale per
 second, full negative input halves it. Wheel and continuous zoom use the same anchor-preserving
-geometry and scale limits `0.08..1.65`. The optional anchor is in normalized canvas coordinates
+geometry and target scale limits `0.08..1.65`. The optional anchor is in normalized canvas coordinates
 `0..1` and does not move the mouse. Each frame applies anchored zoom first, then pan in canvas
 pixels, and refreshes the held pointer once. Zoom-only motion still runs when translation is
 unchanged. A zoom intent at its limit sleeps; wheel movement back inside the range restarts it.

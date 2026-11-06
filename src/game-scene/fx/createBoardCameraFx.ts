@@ -143,15 +143,16 @@ const readKeyboardMotionFn = (
 	};
 };
 
+const clampZoomScaleFn = (scale: number) => Math.max(0.08, Math.min(1.65, scale));
+
 const readZoomFn = (
 	current: CameraTransform,
-	scale: number,
+	nextScale: number,
 	anchor: {
 		readonly x: number;
 		readonly y: number;
 	},
 ): CameraTransform => {
-	const nextScale = Math.max(0.08, Math.min(1.65, scale));
 	// Recomputing an unchanged anchor can introduce rounding drift and wake an idle camera.
 	if (nextScale === current.scale) return current;
 	const ratio = nextScale / current.scale;
@@ -204,6 +205,13 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	} | null = null;
 	const panKeys = new Set<string>();
 	let cameraInput: CameraInput | null = null;
+	let wheelZoom: {
+		remaining: number;
+		readonly anchor: {
+			readonly x: number;
+			readonly y: number;
+		};
+	} | null = null;
 	let keyboardVelocity: KeyboardVelocity = {
 		x: 0,
 		y: 0,
@@ -285,11 +293,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const stopEdgePanFn = () => {
 		edgePanAllowed = false;
 		runSyncFn(setEdgeDirectionFx(null));
-		if (cameraInput === null) stopNavigationFrameFn();
+		if (cameraInput === null && wheelZoom === null) stopNavigationFrameFn();
 	};
 	const stopNavigationFn = () => {
 		panKeys.clear();
 		cameraInput = null;
+		wheelZoom = null;
 		keyboardVelocity = {
 			x: 0,
 			y: 0,
@@ -298,16 +307,23 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		edgePanAllowed = false;
 		stopNavigationFrameFn();
 	};
-	const readNavigationTransformFx = (deltaMs: number) =>
-		Effect.sync((): NavigationTransform | null => {
-			if (closed || blocked) return null;
+	const stepWheelZoomFx = (deltaMs: number) =>
+		Effect.sync((): CameraTransform => {
+			if (wheelZoom === null) return stage;
+			// Keep the unapplied zoom as a ratio so it composes with pan and continuous zoom.
+			const target = clampZoomScaleFn(stage.scale * Math.exp(wheelZoom.remaining));
+			const remaining = Math.log(target / stage.scale) * Math.exp(-deltaMs / 45);
+			const scale = Math.abs(remaining) < 0.001 ? target : target * Math.exp(-remaining);
+			const next = readZoomFn(stage, scale, wheelZoom.anchor);
+			if (next.scale === target) wheelZoom = null;
+			else wheelZoom.remaining = Math.log(target / next.scale);
+			return readBoundedTransformFn(next, cameraSurface, width, height);
+		});
+	const readNavigationTransformFx = (deltaMs: number, current: CameraTransform) =>
+		Effect.sync((): NavigationTransform => {
+			if (closed || blocked) return current;
 			if (cameraInput !== null) {
 				const distance = (1200 * deltaMs) / 1000;
-				const current = {
-					x: stage.x,
-					y: stage.y,
-					scale: stage.scale,
-				};
 				return match(cameraInput)
 					.with(
 						{
@@ -374,7 +390,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 									? current
 									: readZoomFn(
 											current,
-											current.scale * 2 ** ((input.zoom * deltaMs) / 1000),
+											clampZoomScaleFn(
+												current.scale *
+													2 ** ((input.zoom * deltaMs) / 1000),
+											),
 											{
 												x: input.anchor.x * width,
 												y: input.anchor.y * height,
@@ -389,14 +408,14 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					)
 					.exhaustive();
 			}
-			if (!edgePanAllowed || navigationPointer === null || pan !== null) return null;
+			if (!edgePanAllowed || navigationPointer === null || pan !== null) return current;
 			const pointer = readCanvasPointFn(navigationPointer.clientX, navigationPointer.clientY);
-			if (pointer === null) return null;
+			if (pointer === null) return current;
 			const next = readBoardEdgePanFn({
 				width,
 				height,
-				x: stage.x,
-				y: stage.y,
+				x: current.x,
+				y: current.y,
 				pointerX: pointer.x,
 				pointerY: pointer.y,
 				deltaMs,
@@ -404,7 +423,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			return readBoundedTransformFn(
 				{
 					...next,
-					scale: stage.scale,
+					scale: current.scale,
 				},
 				cameraSurface,
 				width,
@@ -414,9 +433,9 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const navigationFrameFn = () => {
 		cancelNavigationFrameFn = null;
 		const now = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
-		const next = runSyncFn(
-			readNavigationTransformFx(Math.max(1, Math.min(50, now - navigationFrameTime))),
-		);
+		const deltaMs = Math.max(1, Math.min(50, now - navigationFrameTime));
+		const current = runSyncFn(stepWheelZoomFx(deltaMs));
+		const next = runSyncFn(readNavigationTransformFx(deltaMs, current));
 		navigationFrameTime = now;
 		const keyboardMotion = match(next)
 			.with(
@@ -429,10 +448,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				},
 			)
 			.otherwise(() => false);
-		if (
-			next === null ||
-			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale)
-		) {
+		const unchanged = next.x === stage.x && next.y === stage.y && next.scale === stage.scale;
+		if (unchanged && wheelZoom === null) {
 			stopNavigationFrameFn();
 			return;
 		}
@@ -440,17 +457,19 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			setEdgeDirectionFx(
 				cameraInput !== null || keyboardMotion
 					? null
-					: readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
+					: readEdgeDirectionFn(next.x - current.x, next.y - current.y),
 			),
 		);
-		runSyncFn(applyTransformFx(next, cameraInput?.source === "external"));
+		if (!unchanged) runSyncFn(applyTransformFx(next, cameraInput?.source === "external"));
 		cancelNavigationFrameFn = runSyncFn(frames.scheduleFx(navigationFrameFn));
 	};
 	const startNavigationFn = () => {
-		const next = runSyncFn(readNavigationTransformFx(1));
+		const next = runSyncFn(readNavigationTransformFx(1, stage));
 		if (
-			next === null ||
-			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale)
+			wheelZoom === null &&
+			next.x === stage.x &&
+			next.y === stage.y &&
+			next.scale === stage.scale
 		) {
 			stopNavigationFrameFn();
 			return;
@@ -512,6 +531,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					zoom: Math.max(-1, Math.min(1, input.zoom)),
 					anchor: input.anchor,
 				};
+				if (source === "external" && x === 0 && y === 0 && cameraInput.zoom === 0)
+					wheelZoom = null;
 				stopFitFn();
 			}
 			startNavigationFn();
@@ -791,7 +812,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				x: 0,
 				y: 0,
 			};
-			stopNavigationFrameFn();
+			if (wheelZoom === null) stopNavigationFrameFn();
 		}
 		stopFitFn();
 		pan = {
@@ -843,9 +864,16 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (wasDragging) event.stopImmediatePropagation();
 		finishPanFn();
 		stopEdgePanFn();
-		if (wasDragging && event.type === "pointerup") {
+		if (event.type === "pointerup") {
 			const pointer = readCanvasPointFn(event.clientX, event.clientY);
-			if (pointer !== null) runSyncFn(drag.refreshHoverAtFx(pointer));
+			if (pointer === null) return;
+			if (wheelZoom !== null)
+				navigationPointer = {
+					pointerId: event.pointerId,
+					clientX: event.clientX,
+					clientY: event.clientY,
+				};
+			if (wasDragging) runSyncFn(drag.refreshHoverAtFx(pointer));
 		}
 	};
 	const wheelFn = (event: WheelEvent) => {
@@ -860,30 +888,23 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			clientX: event.clientX,
 			clientY: event.clientY,
 		};
-		const { x, y } = pointer;
 		const delta =
 			event.deltaY *
 			match(event.deltaMode)
 				.with(1, () => 16)
 				.with(2, () => height)
 				.otherwise(() => 1);
-		runSyncFn(
-			applyTransformFx(
-				readZoomFn(
-					{
-						x: stage.x,
-						y: stage.y,
-						scale: stage.scale,
-					},
-					stage.scale * Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.002)),
-					{
-						x,
-						y,
-					},
-				),
-			),
-		);
-		if (cameraInput !== null) startNavigationFn();
+		if (!Number.isFinite(delta) || delta === 0) return;
+		const remaining = (wheelZoom?.remaining ?? 0) - delta * (event.ctrlKey ? 0.01 : 0.002);
+		const target = clampZoomScaleFn(stage.scale * Math.exp(remaining));
+		wheelZoom =
+			target === stage.scale
+				? null
+				: {
+						remaining: Math.log(target / stage.scale),
+						anchor: pointer,
+					};
+		startNavigationFn();
 	};
 	const visibilityFn = () => {
 		if (document.hidden) cancelFn();

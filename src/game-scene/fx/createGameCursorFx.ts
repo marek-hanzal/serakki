@@ -177,7 +177,9 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			anchor.style.transform = `translate3d(${x}, ${y}, 0)`;
 			root.style.setProperty("--ak-board-cursor-x", x);
 			root.style.setProperty("--ak-board-cursor-y", y);
-			anchor.hidden = selected.image.naturalWidth === 0;
+			anchor.hidden =
+				selected.image.naturalWidth === 0 ||
+				host.querySelector('[data-ui-board-transition="true"]') !== null;
 			root.style.setProperty("--ak-board-cursor-visible", anchor.hidden ? "0" : "1");
 			root.setAttribute("data-game-cursor", "");
 		};
@@ -274,6 +276,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				"data-ui-disabled",
 				"data-ui-cursor",
 				"data-ui-cursor-scope",
+				"data-ui-board-transition",
 				"inert",
 				"href",
 				"hidden",
