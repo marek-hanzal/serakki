@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
+import { useStudioFormPanelsController } from "~/studio-control/ui/useStudioFormPanelsController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -105,4 +110,88 @@ it("keeps duration text bound to millisecond form values through invalid edits a
 		input.dispatchEvent(wheelEventFn(100));
 	});
 	expect(host.querySelector("output")?.textContent).toBe("0");
+});
+
+it("retires a portalled time editor's wheel admission before its input unmounts", async () => {
+	const host = document.body.appendChild(document.createElement("div"));
+	const portal = document.body.appendChild(document.createElement("div"));
+	const root = createRoot(host);
+	roots.push(root);
+	const changeFn = vi.fn();
+	const TimePanel = () => {
+		const [time, setTimeFn] = useState(720);
+		const { context } = useStudioFormPanelsController({
+			title: "Form",
+		});
+		const { navigateFn } = context;
+		useLayoutEffect(() => {
+			navigateFn("time", 1, undefined, "detail", {
+				list: "Time",
+				entry: "Time",
+			});
+		}, [
+			navigateFn,
+		]);
+		const [slot] = context.active;
+		if (slot === undefined) return null;
+		return (
+			<StudioFormPanelsContext value={context}>
+				<button
+					type="button"
+					data-action="return to form"
+					onClick={() => context.returnToFn(slot, undefined)}
+				>
+					Return
+				</button>
+				<StudioPanelControls scope={slot}>
+					{createPortal(
+						<StudioTimeInput
+							time={time}
+							onChangeFn={(next) => {
+								setTimeFn(next);
+								changeFn(next);
+							}}
+						/>,
+						portal,
+					)}
+				</StudioPanelControls>
+			</StudioFormPanelsContext>
+		);
+	};
+	await act(async () => root.render(<TimePanel />));
+	const input = portal.querySelector("input");
+	const back = host.querySelector("button");
+	if (input === null || back === null) throw new Error("Missing time editor.");
+	const wheelEventFn = (deltaY: number) =>
+		new WheelEvent("wheel", {
+			deltaY,
+			bubbles: true,
+			cancelable: true,
+		});
+	const up = wheelEventFn(-100);
+	const down = wheelEventFn(100);
+	await act(async () => {
+		input.focus();
+		input.dispatchEvent(up);
+		input.dispatchEvent(down);
+	});
+	expect(changeFn.mock.calls).toEqual([
+		[
+			725,
+		],
+		[
+			720,
+		],
+	]);
+	expect(up.defaultPrevented && down.defaultPrevented).toBe(true);
+	changeFn.mockClear();
+	const retired = wheelEventFn(-100);
+	await act(async () => {
+		back.click();
+		expect(input.isConnected).toBe(true);
+		expect(document.activeElement).toBe(input);
+		input.dispatchEvent(retired);
+	});
+	expect(changeFn).not.toHaveBeenCalled();
+	expect(retired.defaultPrevented).toBe(false);
 });
