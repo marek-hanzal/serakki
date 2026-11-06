@@ -127,7 +127,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId.",
+				"Read direct authored relationships and operation references. When another page exists, use the returned Continue call with the same filters and snapshot pins.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphConnectionsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -139,13 +139,21 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			return runToolFn(
 				readGraphFx().pipe(
 					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
-					Effect.map((result) =>
-						readGraphDiscoveryTextFn({
+					Effect.map((result) => {
+						const text = readGraphDiscoveryTextFn({
 							type: "single",
 							result: result,
 							query: query,
-						}),
-					),
+						});
+						if (result.nextCursor === undefined) return text;
+						const next = {
+							...input,
+							cursor: result.nextCursor,
+							revision: result.revision,
+							snapshotId: result.snapshotId,
+						};
+						return `${text}\nContinue: graph_connections(${JSON.stringify(next)})`;
+					}),
 				),
 			);
 		},
