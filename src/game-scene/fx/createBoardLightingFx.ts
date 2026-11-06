@@ -348,60 +348,87 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				sampledHandoff = handoff;
 			const layout = surface.readLayoutFn();
 			sampledAspect = layout.width / layout.height;
-			sampleFn = (x, y) => {
-				const position = {
-					x,
-					y,
-					aspectRatio: layout.width / layout.height,
-				};
-				if (sampledHandoff === undefined)
-					return readCelestialSampleFn(
-						sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, position),
-					);
-				const targetSample = sampleAtmosphereEnvironmentFn(
-					sampledHandoff.to,
-					sampledHandoff.toTime,
-					position,
-				);
-				const progress = sampledHandoff.progress;
-				if (sampledHandoff.sourceSampleFn !== undefined) {
-					const from = sampledHandoff.sourceSampleFn(x, y);
-					return {
-						lighting: {
-							...blendAtmosphereLightingFn(from.lighting, targetSample, progress),
-							bodies: targetSample.bodies,
-						},
-						get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
-							const start = from.celestialLight;
-							const end = readCelestialLightFn(targetSample);
-							const blendFn = (channel: 0 | 1 | 2) =>
-								start[channel] + (end[channel] - start[channel]) * progress;
-							return [
-								blendFn(0),
-								blendFn(1),
-								blendFn(2),
-							];
-						},
-					};
-				}
-				return readCelestialSampleFn(
-					blendAtmosphereLightingFn(
-						sampleAtmosphereEnvironmentFn(
-							sampledHandoff.from,
-							sampledHandoff.fromTime,
+			const readPositionFn = (x: number, y: number) => ({
+				x,
+				y,
+				aspectRatio: layout.width / layout.height,
+			});
+			const uniform = match(sampledHandoff)
+				.with(undefined, () => {
+					sampleFn = (x, y) =>
+						readCelestialSampleFn(
+							sampleAtmosphereEnvironmentFn(
+								sampledProfile,
+								sampledTime,
+								readPositionFn(x, y),
+							),
+						);
+					return !isSpatialEnvironmentFn(sampledProfile, sampledTime);
+				})
+				.with(
+					{
+						sourceSampleFn: P.select(P.not(undefined)),
+					},
+					(sourceSampleFn, handoff) => {
+						sampleFn = (x, y) => {
+							const targetSample = sampleAtmosphereEnvironmentFn(
+								handoff.to,
+								handoff.toTime,
+								readPositionFn(x, y),
+							);
+							const progress = handoff.progress;
+							const from = sourceSampleFn(x, y);
+							return {
+								lighting: {
+									...blendAtmosphereLightingFn(
+										from.lighting,
+										targetSample,
+										progress,
+									),
+									bodies: targetSample.bodies,
+								},
+								get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
+									const start = from.celestialLight;
+									const end = readCelestialLightFn(targetSample);
+									const blendFn = (channel: 0 | 1 | 2) =>
+										start[channel] + (end[channel] - start[channel]) * progress;
+									return [
+										blendFn(0),
+										blendFn(1),
+										blendFn(2),
+									];
+								},
+							};
+						};
+						return false;
+					},
+				)
+				.otherwise((handoff) => {
+					sampleFn = (x, y) => {
+						const position = readPositionFn(x, y);
+						const targetSample = sampleAtmosphereEnvironmentFn(
+							handoff.to,
+							handoff.toTime,
 							position,
-						),
-						targetSample,
-						progress,
-					),
-				);
-			};
-			const uniform =
-				sampledHandoff === undefined
-					? !isSpatialEnvironmentFn(sampledProfile, sampledTime)
-					: sampledHandoff.sourceSampleFn === undefined &&
-						!isSpatialEnvironmentFn(sampledHandoff.from, sampledHandoff.fromTime) &&
-						!isSpatialEnvironmentFn(sampledHandoff.to, sampledHandoff.toTime);
+						);
+						const progress = handoff.progress;
+						return readCelestialSampleFn(
+							blendAtmosphereLightingFn(
+								sampleAtmosphereEnvironmentFn(
+									handoff.from,
+									handoff.fromTime,
+									position,
+								),
+								targetSample,
+								progress,
+							),
+						);
+					};
+					return (
+						!isSpatialEnvironmentFn(handoff.from, handoff.fromTime) &&
+						!isSpatialEnvironmentFn(handoff.to, handoff.toTime)
+					);
+				});
 			const center = sampleFn(0.5, 0.5);
 			current = center.lighting;
 			if (uniform) {
@@ -456,15 +483,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						[]),
 					profile.transition?.blend?.front?.from,
 					profile.transition?.blend?.front?.to,
-				].some(
-					(lighting) =>
-						isMatching(
+				].some((lighting) =>
+					isMatching(
+						P.intersection(
 							{
 								type: "cycle",
 							},
-							lighting,
-						) &&
-						(lighting.day.body !== undefined || lighting.night.body !== undefined),
+							P.union(
+								{
+									day: {
+										body: P.not(undefined),
+									},
+								},
+								{
+									night: {
+										body: P.not(undefined),
+									},
+								},
+							),
+						),
+						lighting,
+					),
 				)
 					? [
 							visible,
