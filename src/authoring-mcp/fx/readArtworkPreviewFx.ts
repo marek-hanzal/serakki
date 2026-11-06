@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 
@@ -41,14 +42,19 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 	});
 	if (location?.type !== "artwork")
 		return yield* Effect.fail(
-			new Error(`Artwork ${artworkId} is not available in project ${projectId}.`),
+			new Error(
+				`Artwork ${readSingleLineValueFn(artworkId)} is not available in project ${readSingleLineValueFn(projectId)}.`,
+			),
 		);
 	const source = yield* Effect.tryPromise({
 		try: () => readFile(location.path),
 		catch: (cause) =>
-			new Error(`Artwork ${artworkId} preview could not be rendered.`, {
-				cause,
-			}),
+			new Error(
+				`Artwork ${readSingleLineValueFn(artworkId)} preview could not be rendered.`,
+				{
+					cause,
+				},
+			),
 	});
 	const processing = yield* ImageProcessing;
 	const preview = yield* processing
@@ -63,9 +69,12 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 		.pipe(
 			Effect.mapError(
 				(cause) =>
-					new Error(`Artwork ${artworkId} preview could not be rendered.`, {
-						cause,
-					}),
+					new Error(
+						`Artwork ${readSingleLineValueFn(artworkId)} preview could not be rendered.`,
+						{
+							cause,
+						},
+					),
 			),
 		);
 	const current = yield* repository.readResourceLocationFx({
@@ -74,7 +83,9 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 	});
 	if (current?.type !== "artwork" || current.version !== location.version)
 		return yield* Effect.fail(
-			new Error(`Artwork ${artworkId} changed during preview rendering.`),
+			new Error(
+				`Artwork ${readSingleLineValueFn(artworkId)} changed during preview rendering.`,
+			),
 		);
 	return {
 		bytes: Buffer.from(preview.bytes),

@@ -1,5 +1,5 @@
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
@@ -441,7 +441,9 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 											)
 											.exhaustive()}; operationId=${identityFn(step.evidence.scheduling.operationId)}`,
 									]),
-							...step.evidence.facts.map((fact) => `     ${fact}`),
+							...step.evidence.facts.map(
+								(fact) => `     ${readSingleLineValueFn(fact)}`,
+							),
 						]),
 					].join("\n"),
 				),

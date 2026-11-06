@@ -5,9 +5,9 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { Order } from "effect";
 
 import { searchFn } from "~/item-authoring/fn/searchFn";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import type { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 
 const descriptionPreviewLength = 240;

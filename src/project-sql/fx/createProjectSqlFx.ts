@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import sqlite3InitModule, { type Database, type Sqlite3Static } from "@sqlite.org/sqlite-wasm";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -199,7 +200,7 @@ export const createProjectSqlFx = Effect.fn("createProjectSqlFx")(function* () {
 						message: "Publish a project before querying SQL.",
 					}),
 				);
-			const identity = `Project: ${captured.source.projectId} | Revision: ${captured.source.revision}`;
+			const identity = `Project: ${readSingleLineValueFn(captured.source.projectId)} | Revision: ${captured.source.revision}`;
 			if (request.kind === "schema") return `${identity}\n\n${captured.schema}`;
 			return yield* executeProjectSqlQueryFx(
 				captured.sqlite,

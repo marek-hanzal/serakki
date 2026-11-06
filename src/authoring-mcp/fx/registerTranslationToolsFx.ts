@@ -1,3 +1,5 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
@@ -124,7 +126,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 							};
 						}
 						return [
-							`Project ID: ${document.projectId}`,
+							`Project ID: ${readSingleLineValueFn(document.projectId)}`,
 							`Token: ${project.token}`,
 							`Language: ${document.language}`,
 							`Fields: ${document.entries.length}`,
@@ -136,10 +138,14 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 								: []),
 							...document.entries.map((entry) =>
 								[
-									entry.ref,
-									`Target: ${JSON.stringify(entry.target)}`,
-									`English:\n${entry.value}`,
-									`Translation:\n${entry.translation}`,
+									readSingleLineValueFn(entry.ref),
+									`Target: ${escapeJsonLineSeparatorsFn(JSON.stringify(entry.target))}`,
+									entry.target.field === "title"
+										? `English: ${readSingleLineValueFn(entry.value)}`
+										: `English:\n${entry.value}`,
+									entry.target.field === "title"
+										? `Translation: ${readSingleLineValueFn(entry.translation)}`
+										: `Translation:\n${entry.translation}`,
 								].join("\n"),
 							),
 						].join("\n\n");

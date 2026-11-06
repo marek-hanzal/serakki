@@ -5,7 +5,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -248,7 +248,9 @@ const readNoteFx = Effect.fn("readMcpNoteFx")(function* (
 ) {
 	const note = notes.find((candidate) => candidate.noteId === noteId);
 	if (note === undefined)
-		return yield* Effect.fail(new Error(`Note ${noteId} does not exist in the open project.`));
+		return yield* Effect.fail(
+			new Error(`Note ${readSingleLineValueFn(noteId)} does not exist in the open project.`),
+		);
 	return note;
 });
 

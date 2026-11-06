@@ -1,3 +1,5 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { match } from "ts-pattern";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -66,7 +68,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			Effect.flatMap(({ value }) => {
 				const item = value.instances[0];
 				return item === undefined
-					? Effect.fail(new Error(`Item instance ${itemId} does not exist.`))
+					? Effect.fail(
+							new Error(
+								`Item instance ${readSingleLineValueFn(itemId)} does not exist.`,
+							),
+						)
 					: Effect.succeed(item);
 			}),
 		);
@@ -84,7 +90,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	}> = [];
 	const output = [
 		"# Board command log",
-		`Project: ${project.config.meta.title} [${project.projectId}]`,
+		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
 		`Revision: ${project.revision}`,
 		`Board mode at start: ${readModeFn()}`,
 	];
@@ -100,7 +106,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		const fence = "`".repeat(fenceLength);
 		return [
 			`## ${index + 1}. ${command.type}`,
-			`ID: ${JSON.stringify(command.id)}`,
+			`ID: ${escapeJsonLineSeparatorsFn(JSON.stringify(command.id))}`,
 			`Status: ${status}`,
 			"Result:",
 			`${fence}text\n${result}\n${fence}`,
@@ -174,7 +180,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							...command.data,
 						},
-						text: `Rebuilt Space from definition ${command.data.spaceUid} to Space ${command.data.space}.`,
+						text: `Rebuilt Space from definition ${readSingleLineValueFn(command.data.spaceUid)} to Space ${readSingleLineValueFn(command.data.space)}.`,
 					};
 				case "spawn_item": {
 					yield* requireManualFx;
@@ -200,7 +206,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							itemUid: created.itemUid,
 							location: created.location,
 						},
-						text: `Spawned item ${itemUid} [instance:${created.itemId}] at Space ${space} (${x}, ${y}).`,
+						text: `Spawned item ${readSingleLineValueFn(itemUid)} [instance:${readSingleLineValueFn(created.itemId)}] at Space ${readSingleLineValueFn(space)} (${x}, ${y}).`,
 					};
 				}
 				case "remove_item": {
@@ -220,7 +226,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					});
 					if (!result.removed)
 						return yield* Effect.fail(
-							new Error(`Item instance ${item.itemId} changed before removal.`),
+							new Error(
+								`Item instance ${readSingleLineValueFn(item.itemId)} changed before removal.`,
+							),
 						);
 					return {
 						type: "remove_item" as const,
@@ -229,7 +237,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							itemUid: item.itemUid,
 							previousLocation: item.location,
 						},
-						text: `Removed item ${item.itemUid} [instance:${item.itemId}].`,
+						text: `Removed item ${readSingleLineValueFn(item.itemUid)} [instance:${readSingleLineValueFn(item.itemId)}].`,
 					};
 				}
 				case "enqueue_line": {
@@ -288,7 +296,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId,
 							executionUid: request.executionUid,
 						},
-						text: `Queued request ${request.queueRequestId} for item instance ${ownerItemId}, line ${request.executionUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
+						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.executionUid)}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
 					};
 				}
 				case "autofill_input": {
@@ -308,7 +316,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							...command.data,
 							scheduledItemCount,
 						},
-						text: `Autofill scheduled ${scheduledItemCount} item(s) for input ${command.data.inputIndex} of line ${command.data.executionUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
+						text: `Autofill scheduled ${scheduledItemCount} item(s) for input ${command.data.inputIndex} of line ${readSingleLineValueFn(command.data.executionUid)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. No Job was enqueued or started; use tick to advance delivery.`,
 					};
 				}
 				case "withdraw_input": {
@@ -330,7 +338,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							...target,
 							withdrawnItemCount: result.withdrawnItemCount,
 						},
-						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${target.executionUid} on item instance ${target.ownerItemId}; pending requests for this line were cleared.`,
+						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${readSingleLineValueFn(target.executionUid)} on item instance ${readSingleLineValueFn(target.ownerItemId)}; pending requests for this line were cleared.`,
 					};
 				}
 				case "clear_queue": {
@@ -350,7 +358,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId: command.data.ownerItemId,
 							clearedRequestIds: cleared,
 						},
-						text: `Cleared ${cleared.length} pending request(s) for item instance ${command.data.ownerItemId}${cleared.length === 0 ? "." : `: ${cleared.join(", ")}.`} Active Jobs were not cancelled.`,
+						text: `Cleared ${cleared.length} pending request(s) for item instance ${readSingleLineValueFn(command.data.ownerItemId)}${cleared.length === 0 ? "." : `: ${cleared.map(readSingleLineValueFn).join(", ")}.`} Active Jobs were not cancelled.`,
 					};
 				}
 				case "cancel_job": {
@@ -371,8 +379,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							cancelled,
 						},
 						text: cancelled
-							? `Cancelled active Job ${command.data.jobId} on item instance ${command.data.ownerItemId}. Committed consumed material is not refunded; pending requests remain unless the owner ended.`
-							: `No active Job ${command.data.jobId} belongs to item instance ${command.data.ownerItemId}; nothing changed.`,
+							? `Cancelled active Job ${readSingleLineValueFn(command.data.jobId)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. Committed consumed material is not refunded; pending requests remain unless the owner ended.`
+							: `No active Job ${readSingleLineValueFn(command.data.jobId)} belongs to item instance ${readSingleLineValueFn(command.data.ownerItemId)}; nothing changed.`,
 					};
 				}
 				case "move": {
@@ -388,7 +396,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					const source = instances.find((item) => item.itemId === itemId);
 					if (source?.location.scope !== "board")
 						return yield* Effect.fail(
-							new Error(`Board item instance ${itemId} does not exist.`),
+							new Error(
+								`Board item instance ${readSingleLineValueFn(itemId)} does not exist.`,
+							),
 						);
 					const occupant = instances.find(
 						({ location }) =>
@@ -499,7 +509,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					});
 					if (value.kind === "not-found")
 						return yield* Effect.fail(
-							new Error(`Live item instance ${command.data?.itemId} does not exist.`),
+							new Error(
+								`Live item instance ${readSingleLineValueFn(String(command.data?.itemId))} does not exist.`,
+							),
 						);
 					return {
 						type: "runtime" as const,
@@ -507,7 +519,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						text:
 							command.data?.itemId === undefined
 								? "Complete runtime state is in this step’s structured result."
-								: `Runtime details for live item instance ${JSON.stringify(command.data.itemId)} are in this step’s structured result.`,
+								: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(command.data.itemId))} are in this step’s structured result.`,
 					};
 				}
 				case "instances": {
@@ -560,7 +572,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			output.push(sectionFn(index, command, "failed", error));
 			for (const [skippedIndex, skippedCommand] of commands.entries()) {
 				if (skippedIndex <= index) continue;
-				const error = `Skipped after command ${JSON.stringify(command.id)} failed.`;
+				const error = `Skipped after command ${escapeJsonLineSeparatorsFn(JSON.stringify(command.id))} failed.`;
 				steps.push({
 					id: skippedCommand.id,
 					type: skippedCommand.type,
@@ -590,7 +602,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		...(failedStep === undefined
 			? []
 			: [
-					`Failed command: ${JSON.stringify(failedStep.id)}. Earlier successful commands remain committed; failed steps may have applied effects before failing. Later steps were not run. Read a snapshot before retrying.`,
+					`Failed command: ${escapeJsonLineSeparatorsFn(JSON.stringify(failedStep.id))}. Earlier successful commands remain committed; failed steps may have applied effects before failing. Later steps were not run. Read a snapshot before retrying.`,
 				]),
 	);
 	return {

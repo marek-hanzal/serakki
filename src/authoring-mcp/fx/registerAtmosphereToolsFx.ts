@@ -11,7 +11,7 @@ import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
@@ -91,7 +91,7 @@ const readAtmosphereFx = Effect.fn("readMcpAtmosphereFx")(function* (
 	if (atmosphere === undefined)
 		return yield* Effect.fail(
 			new Error(
-				`Atmosphere ${uid} does not exist. Read atmosphere_collection for available UIDs.`,
+				`Atmosphere ${readSingleLineValueFn(uid)} does not exist. Read atmosphere_collection for available UIDs.`,
 			),
 		);
 	return atmosphere;
@@ -224,7 +224,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					);
 					const rules = readAtmosphereRuleReferencesFn(project.config, atmosphereUid);
 					return [
-						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
+						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
 						`Token: ${project.token}`,
 						`Lighting: ${atmosphere.lighting.type}`,
 						...match(atmosphere.lighting)
@@ -267,14 +267,17 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
-								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${background?.materialUid ?? "none"}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
+								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
 						),
 						`Spaces using this atmosphere: ${spaces.length}`,
-						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),
+						...spaces.map(
+							(entry) =>
+								`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}]`,
+						),
 						`Time-fact Rules using this atmosphere: ${rules.length}`,
 						...rules.map(
 							(entry) =>
-								`- ${entry.ownerKind} ${entry.ownerTitle} [${entry.ownerUid}], ${entry.ruleSetUid === undefined ? "Condition" : "Group"} ${entry.ruleSetTitle} [${entry.ruleSetUid ?? entry.conditionUid}], Rule ${entry.ruleIndex + 1}`,
+								`- ${entry.ownerKind} ${readSingleLineValueFn(entry.ownerTitle)} [${readSingleLineValueFn(entry.ownerUid)}], ${entry.ruleSetUid === undefined ? "Condition" : "Group"} ${readSingleLineValueFn(entry.ruleSetTitle)} [${readSingleLineValueFn(entry.ruleSetUid ?? entry.conditionUid)}], Rule ${entry.ruleIndex + 1}`,
 						),
 					].join("\n");
 				}),

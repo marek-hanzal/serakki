@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Clock, Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
@@ -286,7 +287,7 @@ export const queryGraphStructureFx = Effect.fn("queryGraphStructureFx")(function
 			return yield* Effect.fail(
 				new GraphQueryError({
 					reason: "missing-node",
-					message: `Unknown graph node ${nodeId}.`,
+					message: `Unknown graph node ${readSingleLineValueFn(nodeId)}.`,
 				}),
 			);
 	}

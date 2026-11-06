@@ -1,10 +1,11 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionResultFn } from "~/authoring-mcp/fn/readAudioCollectionResultFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { Effect } from "effect";
@@ -135,7 +136,9 @@ const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(fun
 		itemUid: input.itemUid,
 	});
 	if (report === undefined)
-		return yield* Effect.fail(new Error(`Item ${input.itemUid} does not exist.`));
+		return yield* Effect.fail(
+			new Error(`Item ${readSingleLineValueFn(input.itemUid)} does not exist.`),
+		);
 	if (input.snapshotId !== undefined && input.snapshotId !== report.snapshotId)
 		return yield* Effect.fail(
 			new Error("Diagnostics configuration snapshot changed. Reread page 1."),
@@ -268,7 +271,7 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 	const { blockers, impact, item } = yield* readItemDeleteImpactFx(project, itemUid);
 	const lines = [
 		"Item delete impact",
-		`UID: ${item.uid}`,
+		`UID: ${readSingleLineValueFn(item.uid)}`,
 		`Token: ${project.token}`,
 		`References: ${blockers.length}`,
 		`Safe delete: ${blockers.length === 0 ? "yes" : "no"}`,
@@ -278,7 +281,7 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 		for (const blocker of blockers) {
 			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
 			const path = formatDiagnosticPathFn(blocker.path);
-			lines.push(`- [${label}] ${path}: ${blocker.message}`);
+			lines.push(`- [${label}] ${path}: ${readSingleLineValueFn(blocker.message)}`);
 		}
 	}
 	if (impact === null) {
@@ -290,11 +293,11 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 	} else {
 		lines.push(
 			"Force cleanup:",
-			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
-			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
+			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${readSingleLineValueFn(ownerItemUid)}/${readSingleLineValueFn(lineUid)}`))}`,
+			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}`))}`,
 			...impact.removedSpaceEntries.map(
 				(space) =>
-					`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,
+					`- Space ${readSingleLineValueFn(space.title)} (${readSingleLineValueFn(space.spaceUid)}): ${space.count} placements removed`,
 			),
 		);
 	}

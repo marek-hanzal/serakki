@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -62,7 +63,7 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 		});
 	const lines = [
 		"Project validation",
-		`Project ID: ${project.projectId}`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
 		`Revision: ${project.revision}`,
 		`Errors: ${errors}`,
 		`Warnings: ${warnings}${includeWarnings ? "" : " (suppressed)"}`,
@@ -71,9 +72,10 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 		lines.push(
 			`- [${diagnostic.severity}] ${diagnostic.code}`,
 			`  Path: ${formatDiagnosticPathFn(diagnostic.path)}`,
-			`  Message: ${diagnostic.message}`,
+			`  Message: ${readSingleLineValueFn(diagnostic.message)}`,
 		);
-		if (diagnostic.source !== undefined) lines.push(`  Source: ${diagnostic.source}`);
+		if (diagnostic.source !== undefined)
+			lines.push(`  Source: ${readSingleLineValueFn(diagnostic.source)}`);
 	}
 	if (visibleDiagnostics.length === 0)
 		lines.push(includeWarnings ? "No diagnostics." : "No errors.");

@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { match } from "ts-pattern";
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -179,7 +180,7 @@ const readPaymentDependenciesFn = (
 			readSourceFn(
 				item,
 				"conditions",
-				`${parent === undefined ? condition.title : `Group ${parent.title} (${parent.uid})`}, ${inverted ? "NOT " : ""}Counter Rule ${index + 1}`,
+				`${parent === undefined ? readSingleLineValueFn(condition.title) : `Group ${readSingleLineValueFn(parent.title)} (${readSingleLineValueFn(parent.uid)})`}, ${inverted ? "NOT " : ""}Counter Rule ${index + 1}`,
 				[
 					"conditions",
 					conditionIndex,
@@ -231,15 +232,15 @@ const readPaymentFindingsFn = (
 					code: "production:payment-live-gate",
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					title: "Paid Counter also controls continuation",
-					detail: `Production ${production.uid} uses Line ${line.title} and pays ${input.cost} ${counter.title} from ${counterItem.title} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
-					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${condition.title} combines RuleSets with OR; Rules use AND, with occurrence and group NOT preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
+					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(counterItem.title)} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
+					evidence: `${dependencies.possible ? "Possible payer overlap: a query may read the paid instance; other matching instances can keep its existential Rule true." : "Exact self dependency: payment and Rule read the same runtime instance and Item-local Counter."} Condition ${readSingleLineValueFn(condition.title)} combines RuleSets with OR; Rules use AND, with occurrence and group NOT preserved. This dependency does not prove that the complete gate changes or that a Job always pauses.`,
 					recommendation:
 						"If this gate only checks affordability, remove the redundant balance requirement through normal Production/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
 					sources: [
 						readSourceFn(
 							item,
 							"production",
-							`Production use ${production.uid}`,
+							`Production use ${readSingleLineValueFn(production.uid)}`,
 							[
 								"production",
 								"lines",
@@ -250,7 +251,7 @@ const readPaymentFindingsFn = (
 						readSourceFn(
 							item,
 							"production",
-							`Line ${line.title} (${line.uid}), Counter Input ${inputIndex + 1}`,
+							`Line ${readSingleLineValueFn(line.title)} (${readSingleLineValueFn(line.uid)}), Counter Input ${inputIndex + 1}`,
 							[
 								"production",
 								"lines",
@@ -275,7 +276,7 @@ const readPaymentFindingsFn = (
 						readSourceFn(
 							item,
 							"conditions",
-							`Condition ${condition.title} (${condition.uid})`,
+							`Condition ${readSingleLineValueFn(condition.title)} (${readSingleLineValueFn(condition.uid)})`,
 							[
 								"conditions",
 								conditionIndex,
@@ -285,7 +286,7 @@ const readPaymentFindingsFn = (
 						readSourceFn(
 							counterItem,
 							"counters",
-							`Paid Counter ${counter.title} (${counter.uid}) on ${counterItem.title}`,
+							`Paid Counter ${readSingleLineValueFn(counter.title)} (${readSingleLineValueFn(counter.uid)}) on ${readSingleLineValueFn(counterItem.title)}`,
 							[
 								"counters",
 								(counterItem.counters ?? []).findIndex(
@@ -354,7 +355,7 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 							readSourceFn(
 								item,
 								"conditions",
-								`Active Condition ${condition.title} (${uid})`,
+								`Active Condition ${readSingleLineValueFn(condition.title)} (${readSingleLineValueFn(uid)})`,
 								[
 									"conditions",
 									index,
@@ -373,7 +374,7 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 				code: "counter:invalid-bound-scenario",
 				severity: DiagnosticSeverityEnumSchema.enum.Warning,
 				title: "An assumed activation produces invalid Counter bounds",
-				detail: `${counter.title} has base bounds ${counter.min?.base ?? "open"}…${counter.max?.base ?? "open"}. With ${selected.map(({ influence, bound }) => `${influence.title}: ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`).join("; ")} active and all other bound Influences inactive, the canonical bounds calculation rejects the result (reversed, non-finite, outside the technical range). If reached during automatic playback, invalid bounds freeze the session without publishing that step.`,
+				detail: `${readSingleLineValueFn(counter.title)} has base bounds ${counter.min?.base ?? "open"}…${counter.max?.base ?? "open"}. With ${selected.map(({ influence, bound }) => `${readSingleLineValueFn(influence.title)}: ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`).join("; ")} active and all other bound Influences inactive, the canonical bounds calculation rejects the result (reversed, non-finite, outside the technical range). If reached during automatic playback, invalid bounds freeze the session without publishing that step.`,
 				evidence: `Conditional arithmetic witness only: assume ${activeUids.length === conditionUids.length ? "all selected Conditions true" : "this Condition true and the other selected Conditions false"}. Shared Condition UIDs switch together. No Condition is evaluated; OR/NOT, dependencies and reachability may make this assignment impossible. This is a possible configuration hazard, not a proven reachable state.`,
 				recommendation:
 					"Adjust the selected bound changes or their activation Conditions if unintended. Check every combination used by the content with the canonical bounds calculation before release; this limited advisory does not establish that the other combinations are safe.",
@@ -381,7 +382,7 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 					readSourceFn(
 						item,
 						"counters",
-						`Counter ${counter.title} (${counter.uid})`,
+						`Counter ${readSingleLineValueFn(counter.title)} (${readSingleLineValueFn(counter.uid)})`,
 						[
 							"counters",
 							counterIndex,
@@ -392,7 +393,7 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 						readSourceFn(
 							item,
 							"counters",
-							`Influence ${influence.title} (${influence.uid}): ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`,
+							`Influence ${readSingleLineValueFn(influence.title)} (${readSingleLineValueFn(influence.uid)}): ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`,
 							[
 								"counters",
 								counterIndex,

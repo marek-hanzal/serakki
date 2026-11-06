@@ -59,9 +59,9 @@ import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
 import { readArtworkCollectionResultFn } from "~/authoring-mcp/fn/readArtworkCollectionResultFn";
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectionResultFn";
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
@@ -283,18 +283,18 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, tok
 		.filter(([role]) => role.startsWith("avatar-"))
 		.map(([, resourceUid]) => resourceUid);
 	return [
-		`Title: ${project.title}`,
-		`Project ID: ${project.projectId}`,
-		`Source root: ${root}`,
+		`Title: ${readSingleLineValueFn(project.title)}`,
+		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
+		`Source root: ${readSingleLineValueFn(root)}`,
 		`Token: ${token}`,
-		`Game ID: ${project.config.meta.id}`,
+		`Game ID: ${readSingleLineValueFn(project.config.meta.id)}`,
 		`Game version: ${formatVersionFn(project.version)}`,
 		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
-		`Hero image: ${project.config.resources.hero}`,
+		`Hero image: ${readSingleLineValueFn(project.config.resources.hero)}`,
 		...(avatarResourceUids.length === 0
 			? []
 			: [
-					`About avatars: ${avatarResourceUids.join(", ")}`,
+					`About avatars: ${avatarResourceUids.map(readSingleLineValueFn).join(", ")}`,
 				]),
 		`Items: ${project.config.itemById.size}`,
 		`Resources: ${project.resources.length}`,
@@ -661,7 +661,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 						);
 						if (next === null)
 							return yield* Effect.fail(
-								new Error(`The open Studio project ${projectId} no longer exists.`),
+								new Error(
+									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+								),
 							);
 						if (next.status === "unchanged") {
 							if (previous !== undefined && previous.token === next.token)
@@ -703,7 +705,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 						);
 						if (next === null)
 							return yield* Effect.fail(
-								new Error(`The open Studio project ${projectId} no longer exists.`),
+								new Error(
+									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+								),
 							);
 						if (next.status === "unchanged") {
 							if (previous !== undefined && next.token === previous.token)
@@ -757,7 +761,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										).href;
 							screenshots.push({
 								type: "text",
-								text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+								text: `Screenshot for command ID ${escapeJsonLineSeparatorsFn(JSON.stringify(screenshot.id))} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
 							});
 							screenshots.push({
 								type: "image",
@@ -772,7 +776,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							});
 							screenshots.push({
 								type: "text",
-								text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${error}. Earlier successful commands remain committed.`,
+								text: `Screenshot for command ID ${escapeJsonLineSeparatorsFn(JSON.stringify(screenshot.id))} could not be published: ${error}. Earlier successful commands remain committed.`,
 							});
 						}
 					}
@@ -862,7 +866,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									if (snapshot?.status !== "changed")
 										return yield* Effect.fail(
 											new Error(
-												`The open Studio project ${projectId} no longer exists.`,
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 											),
 										);
 									return {
@@ -885,7 +889,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									)
 										return yield* Effect.fail(
 											new Error(
-												`The open Studio project ${projectId} no longer exists.`,
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 											),
 										);
 									return {
@@ -938,7 +942,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									if (root === null)
 										return yield* Effect.fail(
 											new Error(
-												`The open Studio project ${projectId} no longer exists.`,
+												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 											),
 										);
 									return projectId;
@@ -1081,9 +1085,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 														const heading =
 															input.itemId === undefined
 																? "Complete runtime snapshot (all canonical fields):"
-																: `Runtime details for live item instance ${JSON.stringify(input.itemId)}:`;
+																: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(input.itemId))}:`;
 														return Effect.succeed(
-															`${heading}\n${JSON.stringify(step.result)}`,
+															`${heading}\n${escapeJsonLineSeparatorsFn(JSON.stringify(step.result))}`,
 														);
 													}),
 												),
@@ -1450,7 +1454,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											)
 												return yield* Effect.fail(
 													new Error(
-														`The open Studio project ${projectId} no longer exists.`,
+														`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 													),
 												);
 											return {
@@ -1497,7 +1501,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											const result = yield* refreshProjectFx(projectId);
 											return [
 												"Refreshed project from disk.",
-												`Project ID: ${result.projectId}`,
+												`Project ID: ${readSingleLineValueFn(result.projectId)}`,
 												`Revision: ${result.revision}`,
 												`Items: ${result.itemCount}`,
 												`Resources: ${result.resourceCount}`,
@@ -1771,7 +1775,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork ${artworkId} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+													text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
 												},
 												{
 													type: "image" as const,
@@ -1819,7 +1823,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${artwork.artworkId}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
+													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
 												},
 												{
 													type: "image" as const,

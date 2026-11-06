@@ -4,7 +4,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readSingleLineValueFn } from "~/authoring-mcp/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import type { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 
 /** Uses the audio library's UID/title search terms and canonical fuzzy ranking. */

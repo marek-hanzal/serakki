@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -697,7 +698,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					return yield* Effect.fail(
 						new GraphQueryError({
 							reason: "missing-node",
-							message: `Unknown authored Item UID(s): ${missing.join(", ")}.`,
+							message: `Unknown authored Item UID(s): ${missing.map(readSingleLineValueFn).join(", ")}.`,
 						}),
 					);
 			}
@@ -1052,7 +1053,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					return yield* Effect.fail(
 						new GraphQueryError({
 							reason: "missing-node",
-							message: `Unknown graph node ${nodeId}.`,
+							message: `Unknown graph node ${readSingleLineValueFn(nodeId)}.`,
 						}),
 					);
 			}

@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
@@ -87,7 +88,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 						Effect.fail(
 							new ProjectOperationError({
 								reason: "invalid-item",
-								message: `Item ${input.itemUid}, ${input.section}${input.uid === undefined ? "" : ` ${input.uid}`}: ${message}`,
+								message: `Item ${readSingleLineValueFn(input.itemUid)}, ${input.section}${input.uid === undefined ? "" : ` ${readSingleLineValueFn(input.uid)}`}: ${message}`,
 							}),
 						);
 					if (item === undefined) return yield* failFx("Item does not exist.");

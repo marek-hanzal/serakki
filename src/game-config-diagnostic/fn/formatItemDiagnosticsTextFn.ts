@@ -1,3 +1,4 @@
+import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "./formatDiagnosticPathFn";
 import { formatDiagnosticPointerFn } from "./formatDiagnosticPointerFn";
 import type { readItemDiagnosticsFn } from "./readItemDiagnosticsFn";
@@ -23,8 +24,8 @@ export const formatItemDiagnosticsTextFn = (
 			? report.findings
 			: report.findings.slice(start, start + pagination.limit);
 	const lines = [
-		`Item Diagnostics — ${report.itemTitle} (${report.itemUid})`,
-		`Project: ${report.projectTitle} (${report.projectId})`,
+		`Item Diagnostics — ${readSingleLineValueFn(report.itemTitle)} (${readSingleLineValueFn(report.itemUid)})`,
+		`Project: ${readSingleLineValueFn(report.projectTitle)} (${readSingleLineValueFn(report.projectId)})`,
 		`Accepted configuration revision: ${report.revision} (autosave may still be pending)`,
 		`Config snapshot: ${report.snapshotId} (canonical config JSON)`,
 		`Advisories: ${report.findings.length}. Non-blocking; fixes use normal authoring.`,
@@ -43,11 +44,14 @@ export const formatItemDiagnosticsTextFn = (
 		lines.push(
 			"",
 			`${start + index + 1}. [advisory] ${finding.title}`,
-			`Code: ${finding.code}; ID: ${finding.id}`,
+			`Code: ${finding.code}; ID: ${readSingleLineValueFn(finding.id)}`,
 			`Why: ${finding.detail}`,
 			`Evidence / limits: ${finding.evidence}`,
 			`Recommendation: ${finding.recommendation}`,
-			...sources.map((source) => `  - ${source.label}: ${formatPathFn(source.path)}`),
+			...sources.map(
+				(source) =>
+					`  - ${source.label}: ${readSingleLineValueFn(formatPathFn(source.path))}`,
+			),
 			...(sources.length < finding.sources.length
 				? [
 						`  Sources shown: ${sources.length} of ${finding.sources.length}. Export the full text from Studio Diagnostics for every source.`,

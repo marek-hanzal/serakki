@@ -1,4 +1,4 @@
-import { escapeJsonLineSeparatorsFn } from "~/authoring-mcp/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 
 /** Quote values that could break a text row or look like an already quoted value. */
 export const readSingleLineValueFn = (value: string) =>
