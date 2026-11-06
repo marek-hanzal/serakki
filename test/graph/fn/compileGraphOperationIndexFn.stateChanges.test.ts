@@ -57,7 +57,9 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -68,7 +70,9 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 							uid: "energy",
 							title: "Energy",
 							initial: 2,
-							max: 10,
+							max: {
+								base: 10,
+							},
 						},
 					],
 				}),

@@ -12,7 +12,9 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readMissingDefaultProductionDiagnosticsFn } from "./readMissingDefaultProductionDiagnosticsFn";
-import { resolveCounterBoundsFn } from "~/counter/fn/resolveCounterBoundsFn";
+import { CounterBoundsSchema } from "~/counter/schema/CounterBoundsSchema";
+import { resolveModValueFn } from "~/influence/fn/resolveModValueFn";
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 
@@ -308,10 +310,18 @@ const readPaymentFindingsFn = (
 const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Finding[] => {
 	const findings: readItemDiagnosticsFn.Finding[] = [];
 	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		const influences = (counter.influences ?? []).map((influence, index) => ({
-			influence,
-			index,
-		}));
+		const influences = (
+			[
+				"min",
+				"max",
+			] as const
+		).flatMap((bound) =>
+			(counter[bound]?.influences ?? []).map((influence, index) => ({
+				influence,
+				index,
+				bound,
+			})),
+		);
 		const conditionUids = [
 			...new Set(influences.map(({ influence }) => influence.conditionUid)),
 		].sort();
@@ -324,19 +334,20 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 			scenarios.set(readFindingIdFn(...conditionUids), conditionUids);
 		for (const activeUids of scenarios.values()) {
 			const active = new Set(activeUids);
-			const bounds = resolveCounterBoundsFn(
-				counter,
-				influences.map(({ influence }) => ({
-					influence,
-					condition: {
-						active: active.has(influence.conditionUid),
-					},
-				})),
-			);
-			if (bounds !== undefined) continue;
-			const selected = influences.filter(({ influence }) =>
-				active.has(influence.conditionUid),
-			);
+			const isActiveFn = (influence: InfluenceSchema.Type) =>
+				active.has(influence.conditionUid);
+			const bounds = CounterBoundsSchema.safeParse({
+				min:
+					counter.min === undefined
+						? undefined
+						: resolveModValueFn(counter.min, isActiveFn, 100),
+				max:
+					counter.max === undefined
+						? undefined
+						: resolveModValueFn(counter.max, isActiveFn, 100),
+			});
+			if (bounds.success) continue;
+			const selected = influences.filter(({ influence }) => isActiveFn(influence));
 			const conditionSources = activeUids.flatMap((uid) => {
 				const index = item.conditions.findIndex((condition) => condition.uid === uid);
 				const condition = item.conditions[index];
@@ -365,7 +376,7 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 				code: "counter:invalid-bound-scenario",
 				severity: DiagnosticSeverityEnumSchema.enum.Warning,
 				title: "An assumed activation produces invalid Counter bounds",
-				detail: `${counter.title} has base bounds ${counter.min ?? "open"}…${counter.max ?? "open"}. With ${selected.map(({ influence }) => `${influence.title}: ${readInfluenceChangeLabelFn(influence.modifier)}`).join("; ")} active and all other bound Influences inactive, the canonical bounds calculation rejects the result (reversed, non-finite, outside the technical range, or an incompatible binding). If reached during automatic playback, invalid bounds freeze the session without publishing that step.`,
+				detail: `${counter.title} has base bounds ${counter.min?.base ?? "open"}…${counter.max?.base ?? "open"}. With ${selected.map(({ influence, bound }) => `${influence.title}: ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`).join("; ")} active and all other bound Influences inactive, the canonical bounds calculation rejects the result (reversed, non-finite, outside the technical range). If reached during automatic playback, invalid bounds freeze the session without publishing that step.`,
 				evidence: `Conditional arithmetic witness only: assume ${activeUids.length === conditionUids.length ? "all selected Conditions true" : "this Condition true and the other selected Conditions false"}. Shared Condition UIDs switch together. No Condition is evaluated; OR/NOT, dependencies and reachability may make this assignment impossible. This is a possible configuration hazard, not a proven reachable state.`,
 				recommendation:
 					"Adjust the selected bound changes or their activation Conditions if unintended. Check every combination used by the content with the canonical bounds calculation before release; this limited advisory does not establish that the other combinations are safe.",
@@ -380,14 +391,15 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 						],
 						counter.uid,
 					),
-					...selected.map(({ influence, index }) =>
+					...selected.map(({ influence, index, bound }) =>
 						readSourceFn(
 							item,
 							"counters",
-							`Influence ${influence.title} (${influence.uid}): ${readInfluenceChangeLabelFn(influence.modifier)}`,
+							`Influence ${influence.title} (${influence.uid}): ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`,
 							[
 								"counters",
 								counterIndex,
+								bound,
 								"influences",
 								index,
 							],

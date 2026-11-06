@@ -159,7 +159,9 @@ export const createClockConfig = (
 								]),
 							}),
 							uid: "b",
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
 						},
 					],

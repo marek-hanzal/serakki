@@ -31,7 +31,9 @@ export const definition = ItemSchema.parse({
 			{
 				...line,
 				uid: "line",
-				runtimeMs: 0,
+				runtimeMs: {
+					base: 0,
+				},
 				ui: "default",
 			},
 		],
@@ -124,13 +126,17 @@ export const identityRuntimeFn = () => {
 				{
 					...firstLine,
 					uid: "line",
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				},
 				{
 					...firstLine,
 					uid: "line",
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				},
 			],

@@ -24,19 +24,27 @@ export const CounterDefinitionDetail = ({
 			/>
 			<Fact
 				label="Minimum"
-				value={counter.min === undefined ? "No lower bound" : String(counter.min)}
+				value={counter.min === undefined ? "No lower bound" : String(counter.min.base)}
 			/>
 			<Fact
 				label="Maximum"
-				value={counter.max === undefined ? "No upper bound" : String(counter.max)}
+				value={counter.max === undefined ? "No upper bound" : String(counter.max.base)}
 			/>
 		</FactList>
-		{(counter.influences ?? []).map((influence) => (
-			<InfluenceSummary
-				key={influence.uid}
-				item={item}
-				influence={influence}
-			/>
-		))}
+		{(
+			[
+				"min",
+				"max",
+			] as const
+		).flatMap((bound) =>
+			(counter[bound]?.influences ?? []).map((influence) => (
+				<InfluenceSummary
+					key={`${bound}:${influence.uid}`}
+					item={item}
+					target={bound === "min" ? "minimum" : "maximum"}
+					influence={influence}
+				/>
+			)),
+		)}
 	</StudioFormCard>
 );

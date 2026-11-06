@@ -58,7 +58,9 @@ export const auditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -73,7 +75,9 @@ export const auditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -97,7 +101,9 @@ export const auditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -129,7 +135,9 @@ export const auditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -144,7 +152,9 @@ export const auditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -216,7 +226,9 @@ export const factualAuditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -229,7 +241,9 @@ export const factualAuditProjectFn = () => ({
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -285,7 +299,9 @@ export const factualAuditProjectFn = () => ({
 						).map((line, index) => ({
 							...line,
 							uid: `build-use-${index}`,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							available: "condition:nighttime",
 						})),
 					},

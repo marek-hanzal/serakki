@@ -746,8 +746,12 @@ const validateItemLogicReferencesFn = ({
 		});
 	}
 	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		for (const [index, influence] of (counter.influences ?? []).entries()) {
-			if (!conditionUids.has(influence.conditionUid))
+		for (const bound of [
+			"min",
+			"max",
+		] as const) {
+			for (const [index, influence] of (counter[bound]?.influences ?? []).entries()) {
+				if (conditionUids.has(influence.conditionUid)) continue;
 				diagnostics.push({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -756,6 +760,7 @@ const validateItemLogicReferencesFn = ({
 						itemUid,
 						"counters",
 						counterIndex,
+						bound,
 						"influences",
 						index,
 						"conditionUid",
@@ -765,23 +770,7 @@ const validateItemLogicReferencesFn = ({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 					referenceId: influence.conditionUid,
 				});
-			if (counter[influence.modifier.bound] !== undefined) continue;
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				source,
-				path: [
-					"items",
-					itemUid,
-					"counters",
-					counterIndex,
-					"influences",
-					index,
-				],
-				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-				referenceId: influence.uid,
-				message: `Influence ${influence.title} must change an existing bound of Counter ${counter.title}.`,
-			});
+			}
 		}
 	}
 	return diagnostics;
@@ -889,13 +878,16 @@ const validateItemLineUsesFn = ({
 				referenceId: production[field],
 			});
 		}
-		for (const [influenceIndex, influence] of (production.influences ?? []).entries()) {
+		for (const [influenceIndex, influence] of (
+			production.runtimeMs.influences ?? []
+		).entries()) {
 			const influencePath = [
 				"items",
 				itemUid,
 				"production",
 				"lines",
 				index,
+				"runtimeMs",
 				"influences",
 				influenceIndex,
 			];

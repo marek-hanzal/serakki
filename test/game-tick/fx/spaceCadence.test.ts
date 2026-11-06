@@ -34,7 +34,9 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						...multiSpaceTestConfig.items.worker.production?.lines[0],
-						runtimeMs: 100_000,
+						runtimeMs: {
+							base: 100_000,
+						},
 					},
 				],
 			},
@@ -65,21 +67,24 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "energy",
 					title: "Energy",
-					min: 0,
-					max: 10,
-					initial: 10,
-					influences: [
-						{
-							uid: "cap",
-							title: "Cap",
-							conditionUid: "condition:daytime",
-							modifier: {
-								type: "counter-adjustment",
-								bound: "max",
-								adjust: -5,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 10,
+						influences: [
+							{
+								uid: "cap",
+								title: "Cap",
+								conditionUid: "condition:daytime",
+								modifier: {
+									type: "adjustment",
+									adjust: -5,
+								},
 							},
-						},
-					],
+						],
+					},
+					initial: 10,
 				},
 			],
 		},

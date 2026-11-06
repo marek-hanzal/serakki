@@ -57,7 +57,9 @@ it.each([
 									input: materialsFn(acceptedUid),
 								}),
 								uid: `line:${id}`,
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],

@@ -33,8 +33,12 @@ export const loaded = prepareGameConfigFn({
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: 0,
-					max: 10,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 10,
+					},
 				},
 			],
 			reactions: [

@@ -133,7 +133,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 							},
 						],
 						outcome: removingOutcome,
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 					{
@@ -153,7 +155,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 								quantity: 1,
 							},
 						],
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],

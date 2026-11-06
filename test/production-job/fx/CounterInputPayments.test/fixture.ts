@@ -61,8 +61,12 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						min: 0,
-						max: 5,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 5,
+						},
 					},
 				],
 				production: {
@@ -129,7 +133,9 @@ export const createCounterPaymentConfigFn = () => {
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: 100,
+						runtimeMs: {
+							base: 100,
+						},
 						ui: "default",
 					})),
 				},
@@ -141,20 +147,23 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "charge",
 						title: "Charge",
 						initial: 5.4,
-						min: 5,
-						max: 10,
-						influences: [
-							{
-								uid: "reserve",
-								title: "Protected reserve",
-								conditionUid: "condition:daytime",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 0.2,
+						min: {
+							base: 5,
+							influences: [
+								{
+									uid: "reserve",
+									title: "Protected reserve",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 0.2,
+									},
 								},
-							},
-						],
+							],
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 			},

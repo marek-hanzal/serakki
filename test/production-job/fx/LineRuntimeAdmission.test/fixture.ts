@@ -40,24 +40,26 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						],
 						uid: "line:bounded",
 						available: modifiesDuration ? undefined : "condition:unblocked",
-						runtimeMs: 1000,
-						ui: "default",
-						influences: modifiesDuration
-							? [
-									{
-										uid: "influence:bounded",
-										title: "Conditional duration",
-										conditionUid: "condition:blocked",
-										modifier: {
-											type: "duration-multiplier",
-											multiplier:
-												mode === "nonfinite-duration"
-													? Number.MAX_VALUE
-													: Number.MAX_SAFE_INTEGER,
+						runtimeMs: {
+							base: 1000,
+							influences: modifiesDuration
+								? [
+										{
+											uid: "influence:bounded",
+											title: "Conditional duration",
+											conditionUid: "condition:blocked",
+											modifier: {
+												type: "multiplier",
+												multiplier:
+													mode === "nonfinite-duration"
+														? Number.MAX_VALUE
+														: Number.MAX_SAFE_INTEGER,
+											},
 										},
-									},
-								]
-							: undefined,
+									]
+								: undefined,
+						},
+						ui: "default",
 					},
 				],
 			},

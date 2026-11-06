@@ -11,9 +11,11 @@ import { FactList } from "~/ui/ui/FactList";
 export const InfluenceSummary = ({
 	item,
 	influence,
+	target,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly influence: InfluenceSchema.Type;
+	readonly target: readInfluenceChangeLabelFn.Target;
 }) => {
 	const condition = item.conditions.find(({ uid }) => uid === influence.conditionUid);
 	return (
@@ -28,7 +30,7 @@ export const InfluenceSummary = ({
 			<FactList>
 				<Fact
 					label="Change"
-					value={readInfluenceChangeLabelFn(influence.modifier)}
+					value={readInfluenceChangeLabelFn(influence.modifier, target)}
 				/>
 				<Fact
 					label="Condition"

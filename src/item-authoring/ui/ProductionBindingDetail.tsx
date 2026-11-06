@@ -49,7 +49,7 @@ export const ProductionBindingDetail = ({
 				<FactList>
 					<Fact
 						label="Duration"
-						value={formatDurationFn(production.runtimeMs)}
+						value={formatDurationFn(production.runtimeMs.base)}
 					/>
 					<Fact
 						label="Interface"
@@ -74,10 +74,11 @@ export const ProductionBindingDetail = ({
 						}
 					/>
 				</FactList>
-				{production.influences?.map((influence) => (
+				{production.runtimeMs.influences?.map((influence) => (
 					<InfluenceSummary
 						key={influence.uid}
 						item={item}
+						target="duration"
 						influence={influence}
 					/>
 				))}

@@ -11,6 +11,7 @@ export interface FormSelection {
 	readonly ruleSetUid?: string;
 	readonly conditionUid?: string;
 	readonly counterUid?: string;
+	readonly counterBound?: "min" | "max";
 	readonly reactionUid?: string;
 	readonly influenceUid?: string;
 	readonly productionUid?: string;

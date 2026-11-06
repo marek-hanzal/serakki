@@ -870,7 +870,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 					available: "condition:daytime",
 					title: "Original",
 					input: [],
-					runtimeMs: 1_000,
+					runtimeMs: {
+						base: 1_000,
+					},
 				},
 			],
 		},
@@ -1329,7 +1331,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		uid: productionUid,
 		available: conditionUid,
 		title: "Copied recipe",
-		runtimeMs: 1_000,
+		runtimeMs: {
+			base: 1_000,
+		},
 	});
 	expect(saved.production.defaultLineUid).toBe(productionUid);
 	expect(saved.counters).toEqual([
@@ -1337,8 +1341,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			uid: counterUid,
 			title: "Energy",
 			initial: 4.25,
-			min: 0,
-			max: 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+			},
 		}),
 	]);
 	expect(saved.conditions[0].root).toMatchObject({

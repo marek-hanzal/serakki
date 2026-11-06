@@ -37,7 +37,9 @@ export const spaceConfigFn = () =>
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					})),
 				},
@@ -48,8 +50,12 @@ export const spaceConfigFn = () =>
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 			}),

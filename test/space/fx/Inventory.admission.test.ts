@@ -38,7 +38,9 @@ it("room destruction during first material admission discards later allocations 
 					],
 				}),
 				uid: "consume-buffers",
-				runtimeMs: 100,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
 			},
 		],
@@ -68,7 +70,9 @@ it("room destruction during first material admission discards later allocations 
 					],
 				}),
 				uid: "stash",
-				runtimeMs: 100,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
 			},
 		],

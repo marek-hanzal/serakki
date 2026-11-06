@@ -8,10 +8,9 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
-	readonly runtimeMs: ItemLineUse["runtimeMs"] | undefined;
+	readonly runtimeMs: number | undefined;
 	readonly canActivate: boolean;
 	readonly playReady: boolean;
 	readonly queued: number;

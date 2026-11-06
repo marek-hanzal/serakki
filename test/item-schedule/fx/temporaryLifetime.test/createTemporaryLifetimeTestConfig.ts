@@ -151,7 +151,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 							outcome: guaranteedOutput({
 								itemId: "temporaryPlain",
 							}),
-							runtimeMs: 200,
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
 						},
 					],

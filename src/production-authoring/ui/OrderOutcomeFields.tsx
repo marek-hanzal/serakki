@@ -158,7 +158,7 @@ export const OrderOutcomeFields = ({
 				description="Choose one timed Line from the target's Production. Renaming the Line keeps this reference."
 				options={productions.map((production) => ({
 					id: production.uid,
-					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
+					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs.base)}`,
 					meta: `${production.uid} · ${production.ui}${targetItem?.production?.defaultLineUid === production.uid ? " · Default" : ""}`,
 					terms: [
 						production.uid,

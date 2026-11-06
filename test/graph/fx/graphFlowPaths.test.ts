@@ -114,7 +114,9 @@ it("reports authored paths even when a later operation names an earlier consumed
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					})),
 				},
@@ -153,7 +155,9 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},
@@ -171,7 +175,9 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},
@@ -246,7 +252,9 @@ it("marks a result limit only when further candidates remain", async () => {
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},
@@ -264,7 +272,9 @@ it("marks a result limit only when further candidates remain", async () => {
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},
@@ -295,7 +305,9 @@ it("marks a result limit only when further candidates remain", async () => {
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},

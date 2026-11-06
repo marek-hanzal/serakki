@@ -259,7 +259,9 @@ it("rejects an Autofill click targeting a non-material slot", () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						min: 0,
+						min: {
+							base: 0,
+						},
 					},
 				],
 				production: {

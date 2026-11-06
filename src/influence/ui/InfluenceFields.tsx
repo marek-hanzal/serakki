@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+import type { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -9,17 +10,23 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-/** One consumer-owned change; its Condition is read from the surrounding Item draft. */
+/** One value-owned change; its Condition is read from the surrounding Item draft. */
 export const InfluenceFields = ({
 	value,
+	target,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: InfluenceSchema.Type;
+	readonly target: readInfluenceChangeLabelFn.Target;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: InfluenceSchema.Type) => void;
 }) => {
-	const modifier = value.modifier;
+	const changeModifierFn = (modifier: InfluenceSchema.Type["modifier"]) =>
+		onChangeFn({
+			...value,
+			modifier,
+		});
 	return (
 		<div
 			className="grid gap-4"
@@ -54,93 +61,29 @@ export const InfluenceFields = ({
 			</StudioFormCard>
 			<StudioFormCard>
 				<StudioFormSectionDivider title="Change" />
-				{match(modifier)
+				{match(value.modifier)
 					.with(
 						{
-							type: "counter-multiplier",
+							type: "multiplier",
 						},
-						(current) => (
-							<StudioNumberControl
-								name="influence-counter-multiplier"
-								label={`${current.bound === "min" ? "Minimum" : "Maximum"} multiplier`}
-								error={readStudioFormValidationErrorFn(
-									validationIssues,
-									"modifier",
-									"multiplier",
-								)}
-								clearLabel="Clear"
-								description="A positive factor applied to this Counter bound. Multipliers combine before fixed adjustments. A missing bound cannot be multiplied."
-								min={0.001}
-								step={0.01}
-								value={current.multiplier}
-								onChangeFn={(multiplier) =>
-									onChangeFn({
-										...value,
-										modifier: {
-											...current,
-											multiplier,
-										},
-									})
-								}
-							/>
-						),
-					)
-					.with(
-						{
-							type: "counter-adjustment",
-						},
-						(current) => (
-							<StudioNumberControl
-								name="influence-counter-adjustment"
-								label={`${current.bound === "min" ? "Minimum" : "Maximum"} adjustment`}
-								error={readStudioFormValidationErrorFn(
-									validationIssues,
-									"modifier",
-									"adjust",
-								)}
-								clearLabel="Clear"
-								description="A positive amount raises this bound; a negative amount lowers it. Fixed adjustments follow multipliers. A missing bound cannot be adjusted."
-								min={-1_000_000}
-								max={1_000_000}
-								step={0.01}
-								value={current.adjust}
-								onChangeFn={(adjust) =>
-									onChangeFn({
-										...value,
-										modifier: {
-											...current,
-											adjust,
-										},
-									})
-								}
-							/>
-						),
-					)
-					.with(
-						{
-							type: "duration-multiplier",
-						},
-						(current) => (
+						({ multiplier }) => (
 							<StudioNumberControl
 								name="influence-multiplier"
-								label="Duration multiplier"
+								label="Multiplier"
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"modifier",
 									"multiplier",
 								)}
 								clearLabel="Clear"
-								description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
+								description="A positive factor applied before fixed adjustments. A factor of 0.5 halves the base value and 2 doubles it."
 								min={0.001}
 								step={0.01}
-								value={current.multiplier}
-								onChangeFn={(multiplier) =>
-									onChangeFn({
-										...value,
-										modifier: {
-											...current,
-											multiplier,
-										},
+								value={multiplier}
+								onChangeFn={(next) =>
+									changeModifierFn({
+										type: "multiplier",
+										multiplier: next,
 									})
 								}
 							/>
@@ -148,31 +91,51 @@ export const InfluenceFields = ({
 					)
 					.with(
 						{
-							type: "duration-adjustment",
+							type: "adjustment",
 						},
-						(current) => (
-							<StudioDurationControl
-								name="influence-adjustment"
-								label="Time adjustment (mm:ss)"
-								error={readStudioFormValidationErrorFn(
-									validationIssues,
-									"modifier",
-									"adjustMs",
-								)}
-								clearLabel="Clear"
-								description="A negative value shortens duration; a positive value lengthens it."
-								value={current.adjustMs}
-								onChangeFn={(adjustMs) =>
-									onChangeFn({
-										...value,
-										modifier: {
-											...current,
-											adjustMs,
-										},
-									})
-								}
-							/>
-						),
+						({ adjust }) =>
+							target === "duration" ? (
+								<StudioDurationControl
+									name="influence-adjustment"
+									label="Time adjustment (mm:ss)"
+									error={readStudioFormValidationErrorFn(
+										validationIssues,
+										"modifier",
+										"adjust",
+									)}
+									clearLabel="Clear"
+									description="A negative value shortens duration. A positive value lengthens it."
+									value={adjust}
+									onChangeFn={(adjust) =>
+										changeModifierFn({
+											type: "adjustment",
+											adjust,
+										})
+									}
+								/>
+							) : (
+								<StudioNumberControl
+									name="influence-adjustment"
+									label="Adjustment"
+									error={readStudioFormValidationErrorFn(
+										validationIssues,
+										"modifier",
+										"adjust",
+									)}
+									clearLabel="Clear"
+									description="A positive amount raises this bound and a negative amount lowers it. Fixed adjustments follow multipliers."
+									min={-1_000_000}
+									max={1_000_000}
+									step={0.01}
+									value={adjust}
+									onChangeFn={(adjust) =>
+										changeModifierFn({
+											type: "adjustment",
+											adjust,
+										})
+									}
+								/>
+							),
 					)
 					.exhaustive()}
 			</StudioFormCard>

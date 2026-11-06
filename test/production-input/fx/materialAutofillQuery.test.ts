@@ -53,7 +53,9 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 								query,
 							})),
 							uid: "build",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

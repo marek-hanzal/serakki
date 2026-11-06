@@ -17,11 +17,17 @@ export interface GraphNode {
 	readonly ownerItemUid?: string;
 	readonly ownerSpaceUid?: string;
 	readonly localUid?: string;
-	/** Exact owner of an embedded Influence, independent of its current list position. */
-	readonly influenceConsumer?: {
-		readonly type: "production" | "counter";
-		readonly uid: string;
-	};
+	/** Exact value owning an embedded Influence, independent of its current list position. */
+	readonly influenceConsumer?:
+		| {
+				readonly type: "production";
+				readonly uid: string;
+		  }
+		| {
+				readonly type: "counter";
+				readonly uid: string;
+				readonly bound: "min" | "max";
+		  };
 	readonly missing: boolean;
 	readonly source: readonly (string | number)[];
 	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */

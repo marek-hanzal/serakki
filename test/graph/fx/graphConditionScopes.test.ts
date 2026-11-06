@@ -106,19 +106,21 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 							}),
 							uid: "production:produce",
 							available: "global",
-							runtimeMs: 30000,
-							visible: "local",
-							influences: [
-								{
-									uid: "wind",
-									title: "Wind",
-									conditionUid: "global",
-									modifier: {
-										type: "duration-adjustment",
-										adjustMs: 500,
+							runtimeMs: {
+								base: 30000,
+								influences: [
+									{
+										uid: "wind",
+										title: "Wind",
+										conditionUid: "global",
+										modifier: {
+											type: "adjustment",
+											adjust: 500,
+										},
 									},
-								},
-							],
+								],
+							},
+							visible: "local",
 						},
 					],
 				},

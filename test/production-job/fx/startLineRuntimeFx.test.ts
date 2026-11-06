@@ -30,7 +30,9 @@ describe("startLineRuntimeFx", () => {
 			...first,
 			...first,
 			uid: "production:slow",
-			runtimeMs: 3000,
+			runtimeMs: {
+				base: 3000,
+			},
 		};
 		const slowExecutionUid = readItemLineUseUidFn({
 			type: "production",

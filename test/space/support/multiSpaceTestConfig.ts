@@ -158,7 +158,9 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 						description: "Produces one log.",
 						input: [],
 						outcome: guaranteedOutput("log"),
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],

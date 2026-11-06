@@ -300,7 +300,9 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -378,7 +380,9 @@ it("retains an explicit Space target space without treating it as board-local", 
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						})),
 					},
@@ -504,7 +508,9 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},

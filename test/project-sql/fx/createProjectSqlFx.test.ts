@@ -102,20 +102,34 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy A",
 						initial: 2,
-						min: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "wind",
-								title: "Wind",
-								conditionUid: "condition:daytime",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "max",
-									adjust: 1,
+						min: {
+							base: 0,
+							influences: [
+								{
+									uid: "wind",
+									title: "Wind minimum",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
 								},
-							},
-						],
+							],
+						},
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "wind",
+									title: "Wind",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
+								},
+							],
+						},
 					},
 				],
 				conditions: timeConditions.conditions.map((condition) => ({
@@ -151,17 +165,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					defaultLineUid: "energy",
 					lines: [
 						{
-							influences: [
-								{
-									uid: "wind",
-									title: "Wind duration",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "duration-multiplier",
-										multiplier: 0.5,
-									},
-								},
-							],
 							...lineFn("shared:production:energy", {
 								input: [
 									{
@@ -187,7 +190,20 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							}),
 							uid: "energy",
 							available: "condition:daytime",
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+								influences: [
+									{
+										uid: "wind",
+										title: "Wind duration",
+										conditionUid: "condition:daytime",
+										modifier: {
+											type: "multiplier",
+											multiplier: 0.5,
+										},
+									},
+								],
+							},
 						},
 						{
 							...lineFn("shared:production:second", {
@@ -215,7 +231,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							}),
 							uid: "second",
 							available: "condition:daytime",
-							runtimeMs: 200,
+							runtimeMs: {
+								base: 200,
+							},
 						},
 					],
 				},
@@ -240,7 +258,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy B",
 						initial: -1,
-						max: 5,
+						max: {
+							base: 5,
+						},
 					},
 				],
 				conditions: timeConditions.conditions.map((condition) => ({
@@ -414,8 +434,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				query: `SELECT r.owner_item_uid,r.counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
 			(SELECT count(*) FROM counters ci JOIN influences i ON i.consumer_type='counter' AND i.owner_item_uid=ci.owner_item_uid AND i.consumer_uid=ci.uid) AS bound_influences,
 			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind') AS bound_source,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind') AS duration_source
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='min') AS minimum_source,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='max') AS maximum_source,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source
 			FROM counter_rules r JOIN counters c ON c.owner_item_uid=r.counter_owner_item_uid AND c.uid=r.counter_uid`,
 			}),
 		);
@@ -427,13 +448,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum: null,
 			maximum: 5,
 			minimum_inclusive: 0,
-			bound_influences: 1,
-			inline_occurrences: 2,
-			bound_source: JSON.stringify([
+			bound_influences: 2,
+			inline_occurrences: 3,
+			minimum_source: JSON.stringify([
 				"items",
 				"A",
 				"counters",
 				0,
+				"min",
+				"influences",
+				0,
+			]),
+			maximum_source: JSON.stringify([
+				"items",
+				"A",
+				"counters",
+				0,
+				"max",
 				"influences",
 				0,
 			]),
@@ -443,6 +474,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				"production",
 				"lines",
 				0,
+				"runtimeMs",
 				"influences",
 				0,
 			]),

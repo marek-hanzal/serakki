@@ -152,7 +152,9 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						{
 							...feedLine,
 							uid: "line:puppy:feed",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

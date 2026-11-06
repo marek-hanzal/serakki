@@ -39,8 +39,8 @@ export const lineRunInfluences = [
 		title: "Fixed time",
 		conditionUid: "condition:daytime",
 		modifier: {
-			type: "duration-adjustment",
-			adjustMs: 101,
+			type: "adjustment",
+			adjust: 101,
 		},
 	},
 	{
@@ -48,7 +48,7 @@ export const lineRunInfluences = [
 		title: "Half time",
 		conditionUid: "condition:permit",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: 0.5,
 		},
 	},
@@ -57,8 +57,8 @@ export const lineRunInfluences = [
 		title: "Further reduction",
 		conditionUid: "condition:permit",
 		modifier: {
-			type: "duration-multiplier",
-			multiplier: 0.333,
+			type: "multiplier",
+			multiplier: 0.3328,
 		},
 	},
 	{
@@ -66,7 +66,7 @@ export const lineRunInfluences = [
 		title: "Inactive change",
 		conditionUid: "condition:nighttime",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: Number.MAX_VALUE,
 		},
 	},
@@ -75,7 +75,7 @@ export const lineRunInfluences = [
 		title: "Extreme A",
 		conditionUid: "condition:daytime",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: Number.MAX_VALUE,
 		},
 	},
@@ -84,7 +84,7 @@ export const lineRunInfluences = [
 		title: "Extreme B",
 		conditionUid: "condition:daytime",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: Number.MAX_VALUE,
 		},
 	},
@@ -93,8 +93,8 @@ export const lineRunInfluences = [
 		title: "Shorten time",
 		conditionUid: "condition:daytime",
 		modifier: {
-			type: "duration-adjustment",
-			adjustMs: -2000,
+			type: "adjustment",
+			adjust: -2000,
 		},
 	},
 ] satisfies InfluenceSchema.Type[];
@@ -224,10 +224,12 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 							},
 						],
 						available: "condition:ready",
-						runtimeMs: 1000,
+						runtimeMs: {
+							base: 1000,
+							influences: lineRunInfluences.slice(0, 4),
+						},
 						ui: "default",
 						visible: "condition:ready",
-						influences: lineRunInfluences.slice(0, 4),
 					},
 				],
 			},

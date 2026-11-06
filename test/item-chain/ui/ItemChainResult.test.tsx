@@ -262,6 +262,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					"production",
 					"lines",
 					0,
+					"runtimeMs",
 					"influences",
 					0,
 				],
@@ -321,7 +322,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 							title: "Warmth",
 							conditionUid: "condition:daytime",
 							modifier: {
-								type: "duration-multiplier",
+								type: "multiplier",
 								multiplier: 0.5,
 							},
 						},

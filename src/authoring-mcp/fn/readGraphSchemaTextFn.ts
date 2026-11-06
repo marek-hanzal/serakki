@@ -31,7 +31,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"reaction-condition":
 		"Line owner → the exact Item-local Condition that triggers this Reaction use. The edge keeps that Reaction's operation and conditionUid source path. A trigger is distinct from the candidate use's optional availability Condition, never a material input or acquisition-flow source.",
 	"line-influence":
-		"Line owner → a bound Influence; each occurrence keeps its zero-based influenceIndex, Line operation identity and source path. Follow influence-condition and condition-ruleset to inspect authored requirements. This reference does not establish runtime activity, effective duration, consumption or production.",
+		"Production Line → an Influence on runtimeMs; each occurrence keeps its zero-based influenceIndex, Line operation identity and source path. Follow influence-condition and condition-ruleset to inspect authored requirements. This reference does not establish runtime activity, effective duration, consumption or production.",
 	"outcome-set-condition":
 		"Line author → the optional available Condition on an Outcome root block or weighted alternative. Each occurrence preserves outcomeConditionField, operation and exact source path. Weighted alternatives retain their set identity; this reference never becomes a flow source or output.",
 	"lock-unlock-condition":
@@ -60,7 +60,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"item-counter":
 		"Item → its local Counter definition, including unused Counters. Counter identity includes the owning Item UID.",
 	"counter-influence":
-		"Counter → an ordered local Influence reference. This is an authored bound adjustment, not a computed effective limit.",
+		"Counter → an ordered Influence reference on min or max. This is an authored bound adjustment, not a computed effective limit.",
 	"rule-counter":
 		"Group or primitive-root Condition → the selected Item-local Counter. The exact primitive, comparison, target context, NOT and source occurrence remain inspectable; no runtime value is evaluated.",
 	"counter-outcome":
@@ -91,7 +91,7 @@ export const readGraphSchemaTextFn = () =>
 			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			influence:
-				"influence:[owner Item UID,consumer type,consumer UID,local Influence UID] (JSON tuple)",
+				"influence:[owner Item UID,consumer type,consumer UID,value field,local Influence UID] (JSON tuple)",
 			counter: "counter:[owner Item UID,local Counter UID] (JSON tuple)",
 			destination:
 				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",

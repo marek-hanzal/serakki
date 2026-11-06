@@ -42,8 +42,12 @@ const ownerCounters = [
 		uid: "charge",
 		title: "Charge",
 		initial: 8,
-		min: 0,
-		max: 10,
+		min: {
+			base: 0,
+		},
+		max: {
+			base: 10,
+		},
 	},
 ];
 

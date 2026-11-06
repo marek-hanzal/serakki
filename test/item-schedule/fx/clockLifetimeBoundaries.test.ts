@@ -167,7 +167,9 @@ describe("Clock lifetime boundaries", () => {
 									],
 								}),
 								uid: "buffer",
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],
@@ -289,7 +291,9 @@ describe("Clock lifetime boundaries", () => {
 									uid: "first",
 								}),
 								uid: "first",
-								runtimeMs: 100,
+								runtimeMs: {
+									base: 100,
+								},
 								ui: "default",
 							},
 							{
@@ -298,7 +302,9 @@ describe("Clock lifetime boundaries", () => {
 									...input,
 								})),
 								uid: owner.production!.lines[0].uid,
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],

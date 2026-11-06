@@ -14,40 +14,46 @@ const influencedItemFn = (
 		{
 			uid: "energy",
 			title: "Energy",
-			min: 0,
-			max: 10,
-			initial,
-			influences: [
-				{
-					uid: "pressure",
-					title: "Pressure",
-					conditionUid: "pressure",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: maximum - 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+				influences: [
+					{
+						uid: "pressure",
+						title: "Pressure",
+						conditionUid: "pressure",
+						modifier: {
+							type: "adjustment",
+							adjust: maximum - 10,
+						},
 					},
-				},
-			],
+				],
+			},
+			initial,
 		},
 		{
 			uid: "capacity",
 			title: "Capacity",
-			min: 0,
-			max: 20,
-			initial: 20,
-			influences: [
-				{
-					uid: "pressure",
-					title: "Independent pressure",
-					conditionUid: "condition:daytime",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: -1,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 20,
+				influences: [
+					{
+						uid: "pressure",
+						title: "Independent pressure",
+						conditionUid: "condition:daytime",
+						modifier: {
+							type: "adjustment",
+							adjust: -1,
+						},
 					},
-				},
-			],
+				],
+			},
+			initial: 20,
 		},
 	],
 	conditions: [
@@ -168,7 +174,9 @@ export const createCounterSettlementConfigFn = () => {
 									},
 								],
 							},
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

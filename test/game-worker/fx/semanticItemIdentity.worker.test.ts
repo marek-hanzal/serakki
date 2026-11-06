@@ -23,8 +23,12 @@ const configFn = () => {
 					{
 						uid: "charge",
 						title: "Charge",
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 						initial: 0,
 					},
 				],
@@ -37,7 +41,9 @@ const configFn = () => {
 							uid: "make",
 							title: "Make",
 							input: [],
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

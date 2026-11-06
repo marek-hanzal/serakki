@@ -32,7 +32,9 @@ export const config = GameConfigSchema.parse({
 						...workshop.production!.lines[0]!,
 						input: [],
 						uid: workshop.production!.lines[0]!.uid,
-						runtimeMs: 500000,
+						runtimeMs: {
+							base: 500000,
+						},
 						ui: "default",
 					},
 				],

@@ -83,7 +83,9 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 					uid: "own-production",
 					title: "",
 					input: [],
-					runtimeMs: 100,
+					runtimeMs: {
+						base: 100,
+					},
 					ui: "default",
 				},
 			],

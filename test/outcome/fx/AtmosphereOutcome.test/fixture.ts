@@ -133,7 +133,9 @@ export const configFn = () => {
 						{
 							...line,
 							uid: "switch",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

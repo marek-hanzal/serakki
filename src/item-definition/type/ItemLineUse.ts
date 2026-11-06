@@ -14,7 +14,6 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 	readonly lineUid: IdSchema.Type;
 	readonly sourceUid: IdSchema.Type;
 	readonly available?: IdSchema.Type;
-	readonly influences?: ProductionLineSchema.Type["influences"];
 } & (
 		| {
 				readonly type: "production";

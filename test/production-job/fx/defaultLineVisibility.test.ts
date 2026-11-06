@@ -38,14 +38,18 @@ const config = GameConfigSchema.parse({
 						uid: "line:fallback",
 						title: "Fallback",
 						input: [],
-						runtimeMs: 1_000,
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
 					},
 					{
 						uid: lineUid,
 						title: "Selected",
 						input: [],
-						runtimeMs: 1_000,
+						runtimeMs: {
+							base: 1_000,
+						},
 						ui: "default",
 						visible: "condition:fixture:defaultLineVisibility:0:visible",
 					},

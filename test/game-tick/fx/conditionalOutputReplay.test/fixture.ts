@@ -143,7 +143,9 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 							input: [],
 							outcome: path === "line" ? outcome("result", true) : undefined,
 							uid: producer.production!.lines[0].uid,
-							runtimeMs: 600,
+							runtimeMs: {
+								base: 600,
+							},
 						},
 					],
 				},

@@ -45,7 +45,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 						{
 							...movementProduction,
 							uid: movementProduction.uid,
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 						{
@@ -70,7 +72,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 								],
 							},
 							input: [],
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
 						},
 					],

@@ -179,8 +179,12 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 				uid: "fuel",
 				title: "Holder fuel",
 				initial: 5,
-				min: 0,
-				max: 5,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 5,
+				},
 			},
 		],
 
@@ -206,7 +210,9 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 						],
 					}),
 					uid: "store",
-					runtimeMs: 1000,
+					runtimeMs: {
+						base: 1000,
+					},
 					ui: "default",
 				},
 			],

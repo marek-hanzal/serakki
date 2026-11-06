@@ -70,7 +70,9 @@ const producerItem = ({
 						mode: "reserve" as const,
 					},
 				],
-				runtimeMs: 1_000,
+				runtimeMs: {
+					base: 1_000,
+				},
 				ui: "default",
 			},
 		],
@@ -977,22 +979,34 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "old-energy",
 				title: "Energy",
 				initial: 2,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "coincidental",
 				title: "Heat",
 				initial: 1,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "removed",
 				title: "Removed",
 				initial: 4,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 		];
 		config.items.result.counters = [
@@ -1000,22 +1014,34 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "new-energy",
 				title: "Renamed player label",
 				initial: 2,
-				min: 0,
-				max: 5,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 5,
+				},
 			},
 			{
 				uid: "coincidental",
 				title: "Luck",
 				initial: 3,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "new",
 				title: "New",
 				initial: 7,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 		];
 		config.items.source.conditions = structuredClone(timeConditions.conditions);

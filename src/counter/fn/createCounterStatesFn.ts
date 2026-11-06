@@ -10,8 +10,8 @@ export const createCounterStatesFn = (
 			return [
 				definition.uid,
 				{
-					min: definition.min,
-					max: definition.max,
+					min: definition.min?.base,
+					max: definition.max?.base,
 					value: definition.initial,
 				},
 			];

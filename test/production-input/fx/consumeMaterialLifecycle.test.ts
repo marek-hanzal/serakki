@@ -127,7 +127,9 @@ const config = GameConfigSchema.parse({
 					{
 						...line("line:converter:run", "producer:inner", "item:product"),
 						uid: "line:converter:run",
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],
@@ -143,7 +145,9 @@ const config = GameConfigSchema.parse({
 					{
 						...line("line:inner:load", "producer:middle"),
 						uid: "line:inner:load",
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],
@@ -159,7 +163,9 @@ const config = GameConfigSchema.parse({
 					{
 						...line("line:middle:load", "item:payload"),
 						uid: "line:middle:load",
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],

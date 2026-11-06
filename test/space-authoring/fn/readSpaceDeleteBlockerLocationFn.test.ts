@@ -36,7 +36,9 @@ const config = prepareGameConfigFn({
 						...createLine({
 							uid: "line:production-expired",
 						}),
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],

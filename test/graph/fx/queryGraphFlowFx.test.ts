@@ -92,7 +92,9 @@ it("keeps each production input bound to its own outputs and never follows owner
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					})),
 				},
@@ -415,7 +417,9 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 						}),
 						uid: "use:disabled",
 						available: "condition:nighttime",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 					},
 				],
 			},
@@ -492,7 +496,9 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},
@@ -507,7 +513,9 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},

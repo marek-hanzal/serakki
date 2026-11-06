@@ -28,7 +28,9 @@ export const searchProjectFn = () => {
 				),
 				uid: "production:b",
 				available: "condition:daytime",
-				runtimeMs: 2000,
+				runtimeMs: {
+					base: 2000,
+				},
 				visible: "condition:nighttime",
 			}),
 			ProductionLineSchema.parse({
@@ -48,7 +50,9 @@ export const searchProjectFn = () => {
 				),
 				uid: "production:c",
 				available: "condition:nighttime",
-				runtimeMs: 3000,
+				runtimeMs: {
+					base: 3000,
+				},
 			}),
 		],
 	};

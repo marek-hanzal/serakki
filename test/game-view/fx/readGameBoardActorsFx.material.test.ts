@@ -38,8 +38,12 @@ it("selects each live face in priority order from committed facts without changi
 				uid: "health",
 				title: "Health",
 				initial: 10,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 		],
 		conditions: [

@@ -131,7 +131,9 @@ export const setup = async ({
 							uid: "charge",
 							title: "Charge",
 							initial: 20,
-							min: 0,
+							min: {
+								base: 0,
+							},
 						},
 					],
 					production: {
@@ -163,7 +165,9 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
-								runtimeMs: 1000,
+								runtimeMs: {
+									base: 1000,
+								},
 							},
 							{
 								uid: "production:alternate",
@@ -179,7 +183,9 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
-								runtimeMs: 1000,
+								runtimeMs: {
+									base: 1000,
+								},
 							},
 						],
 					},

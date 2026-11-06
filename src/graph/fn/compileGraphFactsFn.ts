@@ -1504,6 +1504,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		for (const [influenceIndex, influence] of (execution.influences ?? []).entries()) {
 			const influenceSource = [
 				...executionSource,
+				"runtimeMs",
 				"influences",
 				influenceIndex,
 			];
@@ -1554,7 +1555,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						definition: item,
 					},
 					line,
-					execution,
+					execution:
+						execution.type === "production"
+							? {
+									...execution,
+									runtimeMs: execution.runtimeMs.base,
+									influences: execution.runtimeMs.influences,
+								}
+							: execution,
 					source,
 					owner,
 					base,
@@ -1651,6 +1659,50 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			});
 		}
 	};
+	const compileCounterFactsFn = (item: ItemSchema.Type, base: Source) => {
+		for (const [index, counter] of (item.counters ?? []).entries()) {
+			const source = [
+				...base,
+				"counters",
+				index,
+			];
+			const counterNode = logicNodeFn("counter", item.uid, counter.uid, source);
+			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
+			for (const bound of [
+				"min",
+				"max",
+			] as const)
+				for (const [influenceIndex, influence] of (
+					counter[bound]?.influences ?? []
+				).entries()) {
+					const referenceSource = [
+						...source,
+						bound,
+						"influences",
+						influenceIndex,
+					];
+					edgeFn(
+						counterNode,
+						influenceNodeFn(
+							item.uid,
+							{
+								type: "counter",
+								uid: counter.uid,
+								bound,
+							},
+							influence,
+							referenceSource,
+						),
+						"counter-influence",
+						referenceSource,
+						undefined,
+						{
+							influenceIndex,
+						},
+					);
+				}
+		}
+	};
 	const compileOwnerLogicFactsFn = (authored: DefinitionOwner, base: Source) => {
 		const definition = authored.definition;
 		const ownerKind = authored.kind;
@@ -1662,40 +1714,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				({ definition }) => definition,
 			)
 			.otherwise(() => undefined);
-		for (const [index, counter] of (authoredItem?.counters ?? []).entries()) {
-			const source = [
-				...base,
-				"counters",
-				index,
-			];
-			const counterNode = logicNodeFn("counter", definition.uid, counter.uid, source);
-			edgeFn(`item:${definition.uid}`, counterNode, "item-counter", source);
-			for (const [influenceIndex, influence] of (counter.influences ?? []).entries()) {
-				const referenceSource = [
-					...source,
-					"influences",
-					influenceIndex,
-				];
-				edgeFn(
-					counterNode,
-					influenceNodeFn(
-						definition.uid,
-						{
-							type: "counter",
-							uid: counter.uid,
-						},
-						influence,
-						referenceSource,
-					),
-					"counter-influence",
-					referenceSource,
-					undefined,
-					{
-						influenceIndex,
-					},
-				);
-			}
-		}
 		const ownerIdentity =
 			ownerKind === "space"
 				? {
@@ -1984,6 +2002,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"items",
 			key,
 		];
+		compileCounterFactsFn(item, base);
 		compileOwnerLogicFactsFn(
 			{
 				kind: "item",

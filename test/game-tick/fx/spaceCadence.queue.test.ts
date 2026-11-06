@@ -45,7 +45,9 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			{
 				...line,
 				uid: line.uid,
-				runtimeMs,
+				runtimeMs: {
+					base: runtimeMs,
+				},
 				ui: "default",
 			},
 		],

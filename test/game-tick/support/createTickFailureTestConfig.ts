@@ -55,7 +55,9 @@ export const createTickFailureTestConfig = () => {
 								],
 							},
 							uid: line.uid,
-							runtimeMs: 200,
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
 						},
 					],

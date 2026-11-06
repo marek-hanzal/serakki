@@ -169,7 +169,9 @@ it("rejects global line collisions and changed broken Space references while all
 						},
 					}),
 					uid: "unfinished-line",
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				},
 			],
@@ -262,7 +264,9 @@ it("rejects global line collisions and changed broken Space references while all
 								},
 							}),
 							uid: "shared",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],
@@ -359,7 +363,9 @@ it("rejects global line collisions and changed broken Space references while all
 									},
 								}),
 								uid: "bad-playlist-line",
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],

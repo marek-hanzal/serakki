@@ -117,7 +117,9 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 									mode: "reserve",
 								},
 							],
-							runtimeMs: runtimeMs,
+							runtimeMs: {
+								base: runtimeMs,
+							},
 							ui: "default",
 						},
 					],

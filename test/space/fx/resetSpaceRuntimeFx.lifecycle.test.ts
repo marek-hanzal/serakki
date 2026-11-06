@@ -62,7 +62,9 @@ it("replaces one space and its full ownership tree while retaining another space
 									mode: "consume",
 								},
 							],
-							runtimeMs: 1000,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
 						},
 					],
@@ -409,7 +411,9 @@ it("discards the owner and its active Job when replacing its Space", () => {
 							title: "Run",
 							description: "Wait for the scheduled reset.",
 							input: [],
-							runtimeMs: 1000,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
 						},
 					],

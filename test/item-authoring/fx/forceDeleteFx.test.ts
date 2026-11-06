@@ -130,7 +130,9 @@ describe("forceDeleteFx", () => {
 					{
 						...createExpiryLine(waterOutput, "production:clock:recipe"),
 						uid: "production:clock",
-						runtimeMs: 1000,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
 					},
 				],

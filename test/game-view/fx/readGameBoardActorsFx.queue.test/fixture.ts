@@ -66,14 +66,18 @@ export const queueConfig = prepareGameConfigFn(
 							title: "Timed",
 							input: [],
 							available: "condition:timed-available",
-							runtimeMs: 1000,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
 						},
 						{
 							uid: "instant",
 							title: "Instant",
 							input: [],
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 						{
@@ -92,7 +96,9 @@ export const queueConfig = prepareGameConfigFn(
 									},
 								},
 							],
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

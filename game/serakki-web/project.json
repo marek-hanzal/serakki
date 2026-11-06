@@ -2955,7 +2955,9 @@
 									}
 								]
 							},
-							"runtimeMs": 4000,
+							"runtimeMs": {
+								"base": 4000
+							},
 							"ui": "default",
 							"artwork": "qud54xyf49cxjosjci8qos91",
 							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
@@ -2986,7 +2988,9 @@
 									}
 								]
 							},
-							"runtimeMs": 5000,
+							"runtimeMs": {
+								"base": 5000
+							},
 							"ui": "default"
 						}
 					],
@@ -3063,37 +3067,45 @@
 						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 						"title": "Focus",
 						"initial": 8,
-						"min": 0,
-						"max": 10,
-						"influences": [
-							{
-								"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
-								"title": "Weariness",
-								"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
-								"modifier": {
-									"type": "counter-multiplier",
-									"bound": "max",
-									"multiplier": 0.6
+						"min": {
+							"base": 0,
+							"influences": [
+								{
+									"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
+									"title": "Campfire comfort",
+									"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+									"modifier": {
+										"type": "adjustment",
+										"adjust": 2
+									}
 								}
-							},
-							{
-								"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
-								"title": "Campfire comfort",
-								"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
-								"modifier": {
-									"type": "counter-adjustment",
-									"bound": "min",
-									"adjust": 2
+							]
+						},
+						"max": {
+							"base": 10,
+							"influences": [
+								{
+									"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
+									"title": "Weariness",
+									"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
+									"modifier": {
+										"type": "multiplier",
+										"multiplier": 0.6
+									}
 								}
-							}
-						]
+							]
+						}
 					},
 					{
 						"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 						"title": "Fatigue",
 						"initial": 0,
-						"min": 0,
-						"max": 10
+						"min": {
+							"base": 0
+						},
+						"max": {
+							"base": 10
+						}
 					}
 				],
 				"reactions": [
@@ -3341,7 +3353,9 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
+							"runtimeMs": {
+								"base": 3000
+							},
 							"ui": "default",
 							"artwork": "lumber-camp"
 						},
@@ -3390,7 +3404,9 @@
 									}
 								]
 							},
-							"runtimeMs": 4000,
+							"runtimeMs": {
+								"base": 4000
+							},
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
@@ -3766,7 +3782,9 @@
 									}
 								]
 							},
-							"runtimeMs": 0,
+							"runtimeMs": {
+								"base": 0
+							},
 							"ui": "default",
 							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
 						}
@@ -3872,7 +3890,9 @@
 									}
 								]
 							},
-							"runtimeMs": 5000,
+							"runtimeMs": {
+								"base": 5000
+							},
 							"ui": "default",
 							"artwork": "paper"
 						}
@@ -4117,7 +4137,9 @@
 									}
 								]
 							},
-							"runtimeMs": 0,
+							"runtimeMs": {
+								"base": 0
+							},
 							"ui": "default",
 							"artwork": "svdp9jh1bebxypwt1zty9447"
 						}
@@ -4188,7 +4210,9 @@
 									}
 								]
 							},
-							"runtimeMs": 0,
+							"runtimeMs": {
+								"base": 0
+							},
 							"ui": "default",
 							"artwork": "f6we97er19p92doqfom7j3ao"
 						}
@@ -4501,19 +4525,21 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
-							"ui": "default",
-							"influences": [
-								{
-									"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
-									"title": "Warmth",
-									"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
-									"modifier": {
-										"type": "duration-multiplier",
-										"multiplier": 0.8
+							"runtimeMs": {
+								"base": 3000,
+								"influences": [
+									{
+										"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
+										"title": "Warmth",
+										"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+										"modifier": {
+											"type": "multiplier",
+											"multiplier": 0.8
+										}
 									}
-								}
-							],
+								]
+							},
+							"ui": "default",
 							"artwork": "healing-kit",
 							"visible": "4eb9a1bc-5121-5053-920c-0b8ec0372f2a",
 							"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba"
@@ -4551,7 +4577,9 @@
 									}
 								]
 							},
-							"runtimeMs": 1000,
+							"runtimeMs": {
+								"base": 1000
+							},
 							"ui": "default",
 							"artwork": "teddy-bear",
 							"available": "ac3e98f3-7076-5070-bb88-74e03904af52"
@@ -4805,7 +4833,9 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
+							"runtimeMs": {
+								"base": 3000
+							},
 							"ui": "default",
 							"artwork": "wood"
 						}
@@ -4875,7 +4905,9 @@
 									}
 								]
 							},
-							"runtimeMs": 2500,
+							"runtimeMs": {
+								"base": 2500
+							},
 							"ui": "default",
 							"artwork": "hzgy418nxmqmapwtgw8yfit9",
 							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
@@ -5126,7 +5158,9 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
+							"runtimeMs": {
+								"base": 3000
+							},
 							"ui": "default",
 							"artwork": "z1pya02t17lubxl4q8uvdjca",
 							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
@@ -5776,7 +5810,9 @@
 									}
 								]
 							},
-							"runtimeMs": 4000,
+							"runtimeMs": {
+								"base": 4000
+							},
 							"ui": "default",
 							"artwork": "stone"
 						}
@@ -6009,7 +6045,9 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
+							"runtimeMs": {
+								"base": 3000
+							},
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"available": "984fcfc7-41db-520d-a12b-2f94d364580c"
@@ -6166,7 +6204,9 @@
 									}
 								]
 							},
-							"runtimeMs": 5000,
+							"runtimeMs": {
+								"base": 5000
+							},
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"available": "6007fb56-75f5-5855-abfd-8b60421a265d"
@@ -6294,7 +6334,9 @@
 									}
 								]
 							},
-							"runtimeMs": 3000,
+							"runtimeMs": {
+								"base": 3000
+							},
 							"ui": "default",
 							"artwork": "lumber-camp"
 						},
@@ -6343,7 +6385,9 @@
 									}
 								]
 							},
-							"runtimeMs": 4000,
+							"runtimeMs": {
+								"base": 4000
+							},
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
@@ -6754,7 +6798,9 @@
 									}
 								]
 							},
-							"runtimeMs": 700,
+							"runtimeMs": {
+								"base": 700
+							},
 							"ui": "default",
 							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
 						}
@@ -6933,7 +6979,9 @@
 									}
 								]
 							},
-							"runtimeMs": 700,
+							"runtimeMs": {
+								"base": 700
+							},
 							"ui": "default",
 							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549"
 						}
@@ -7081,7 +7129,9 @@
 									}
 								]
 							},
-							"runtimeMs": 1200,
+							"runtimeMs": {
+								"base": 1200
+							},
 							"ui": "default",
 							"available": "834d9956-68ce-5021-b734-b28ce04586d0"
 						}
@@ -7303,7 +7353,9 @@
 									}
 								]
 							},
-							"runtimeMs": 1500,
+							"runtimeMs": {
+								"base": 1500
+							},
 							"ui": "default",
 							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
 						}
@@ -7499,7 +7551,9 @@
 									}
 								]
 							},
-							"runtimeMs": 1600,
+							"runtimeMs": {
+								"base": 1600
+							},
 							"ui": "default",
 							"available": "e7efa191-a2be-5133-85db-789386b071ef"
 						}

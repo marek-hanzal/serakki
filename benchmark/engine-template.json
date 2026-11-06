@@ -579,41 +579,61 @@
 			},
 			"counters": [
 				{
-					"min": 0,
-					"max": 1,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 1
+					},
 					"uid": "gate",
 					"title": "gate",
 					"initial": 0
 				},
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "hits",
 					"title": "hits",
 					"initial": 0
 				},
 				{
-					"min": 0,
-					"max": 10,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 10
+					},
 					"uid": "energy",
 					"title": "energy",
 					"initial": 5
 				},
 				{
-					"min": 0,
-					"max": 1,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 1
+					},
 					"uid": "phase",
 					"title": "phase",
 					"initial": 0
 				},
 				{
-					"min": 0,
-					"max": 1,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 1
+					},
 					"uid": "spaceGate",
 					"title": "spaceGate",
 					"initial": 0
 				},
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "spaceHits",
 					"title": "spaceHits",
 					"initial": 0
@@ -730,7 +750,9 @@
 			},
 			"counters": [
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "hits",
 					"title": "hits",
 					"initial": 0
@@ -793,7 +815,9 @@
 								}
 							]
 						},
-						"runtimeMs": 0,
+						"runtimeMs": {
+							"base": 0
+						},
 						"ui": "default"
 					}
 				],
@@ -828,29 +852,34 @@
 			},
 			"counters": [
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "hits",
 					"title": "hits",
 					"initial": 0
 				},
 				{
-					"min": 0,
-					"max": 10,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 10,
+						"influences": [
+							{
+								"uid": "capacity",
+								"title": "Capacity",
+								"conditionUid": "phase",
+								"modifier": {
+									"type": "adjustment",
+									"adjust": 5
+								}
+							}
+						]
+					},
 					"uid": "energy",
 					"title": "energy",
-					"initial": 5,
-					"influences": [
-						{
-							"uid": "capacity",
-							"title": "Capacity",
-							"conditionUid": "phase",
-							"modifier": {
-								"type": "counter-adjustment",
-								"bound": "max",
-								"adjust": 5
-							}
-						}
-					]
+					"initial": 5
 				}
 			],
 			"conditions": [
@@ -916,19 +945,21 @@
 								}
 							]
 						},
-						"runtimeMs": 300,
-						"ui": "default",
-						"influences": [
-							{
-								"uid": "duration",
-								"title": "Duration",
-								"conditionUid": "phase",
-								"modifier": {
-									"type": "duration-adjustment",
-									"adjustMs": 100
+						"runtimeMs": {
+							"base": 300,
+							"influences": [
+								{
+									"uid": "duration",
+									"title": "Duration",
+									"conditionUid": "phase",
+									"modifier": {
+										"type": "adjustment",
+										"adjust": 100
+									}
 								}
-							}
-						]
+							]
+						},
+						"ui": "default"
 					}
 				],
 				"defaultLineUid": "stress:job:0:use"
@@ -986,14 +1017,20 @@
 			},
 			"counters": [
 				{
-					"min": 0,
-					"max": 1,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 1
+					},
 					"uid": "direction",
 					"title": "direction",
 					"initial": 0
 				},
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "contacts",
 					"title": "contacts",
 					"initial": 0
@@ -1181,21 +1218,31 @@
 			},
 			"counters": [
 				{
-					"min": 0,
-					"max": 1,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 1
+					},
 					"uid": "gate",
 					"title": "gate",
 					"initial": 0
 				},
 				{
-					"min": 0,
+					"min": {
+						"base": 0
+					},
 					"uid": "hits",
 					"title": "hits",
 					"initial": 0
 				},
 				{
-					"min": 0,
-					"max": 10,
+					"min": {
+						"base": 0
+					},
+					"max": {
+						"base": 10
+					},
 					"uid": "energy",
 					"title": "energy",
 					"initial": 5

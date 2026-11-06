@@ -13,6 +13,7 @@ export const StudioNumberControl = ({
 	readonly labelVisible?: boolean;
 	readonly max?: number;
 	readonly min?: number;
+	readonly onClearFn?: () => void;
 	readonly onChangeFn: (value: number) => void;
 	readonly step?: number;
 	readonly value: number;

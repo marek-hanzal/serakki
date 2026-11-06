@@ -102,6 +102,7 @@ export const GraphNodeReference = ({
 					influenceUid: node.localUid,
 					productionUid: consumer.type === "production" ? consumer.uid : undefined,
 					counterUid: consumer.type === "counter" ? consumer.uid : undefined,
+					counterBound: consumer.type === "counter" ? consumer.bound : undefined,
 				}}
 			>
 				{node.title}

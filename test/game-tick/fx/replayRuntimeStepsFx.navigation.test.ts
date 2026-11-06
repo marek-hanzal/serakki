@@ -128,7 +128,9 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 								spaceUid: "remote",
 							}),
 							uid: "outward-line",
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
 						},
 					],
@@ -144,7 +146,9 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 						{
 							...line("inward-line", destination),
 							uid: "inward-line",
-							runtimeMs: 200,
+							runtimeMs: {
+								base: 200,
+							},
 							ui: "default",
 						},
 					],

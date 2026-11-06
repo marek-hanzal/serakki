@@ -396,7 +396,9 @@ describe("completed config reference validation", () => {
 							uid: "line:test:production",
 						}),
 						uid: "line:test",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],
@@ -480,7 +482,9 @@ describe("completed config reference validation", () => {
 							uid: "line:first:production",
 						}),
 						uid: "line:first",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 					{
@@ -488,29 +492,31 @@ describe("completed config reference validation", () => {
 							uid: "line:second:production",
 						}),
 						uid: "line:second",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+							influences: [
+								{
+									uid: "influence:first",
+									title: "First",
+									conditionUid: "condition:daytime",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
+								},
+								{
+									uid: "influence:second",
+									title: "Second",
+									conditionUid: "condition:second-missing",
+									modifier: {
+										type: "multiplier",
+										multiplier: 1,
+									},
+								},
+							],
+						},
 						ui: "default",
 						visible: "condition:missing",
-						influences: [
-							{
-								uid: "influence:first",
-								title: "First",
-								conditionUid: "condition:daytime",
-								modifier: {
-									type: "duration-adjustment",
-									adjustMs: 1,
-								},
-							},
-							{
-								uid: "influence:second",
-								title: "Second",
-								conditionUid: "condition:second-missing",
-								modifier: {
-									type: "duration-multiplier",
-									multiplier: 1,
-								},
-							},
-						],
 					},
 				],
 			},
@@ -523,19 +529,20 @@ describe("completed config reference validation", () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						max: 10,
-						influences: [
-							{
-								uid: "influence:absent-bound",
-								title: "Absent bound",
-								conditionUid: "condition:daytime",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 1,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "influence:capacity",
+									title: "Capacity",
+									conditionUid: "condition:capacity-missing",
+									modifier: {
+										type: "adjustment",
+										adjust: 1,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 				reactions: [
@@ -601,6 +608,7 @@ describe("completed config reference validation", () => {
 					"production",
 					"lines",
 					1,
+					"runtimeMs",
 					"influences",
 					1,
 					"conditionUid",
@@ -609,15 +617,18 @@ describe("completed config reference validation", () => {
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-				referenceId: "influence:absent-bound",
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+				referenceId: "condition:capacity-missing",
 				path: [
 					"items",
 					producer.uid,
 					"counters",
 					0,
+					"max",
 					"influences",
 					0,
+					"conditionUid",
 				],
 			}),
 		);

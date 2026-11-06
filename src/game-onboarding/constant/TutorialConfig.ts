@@ -421,7 +421,9 @@ const items = {
 							},
 						],
 					},
-					runtimeMs: 5000,
+					runtimeMs: {
+						base: 5000,
+					},
 					ui: "default",
 				},
 			],
@@ -459,7 +461,9 @@ const items = {
 							},
 						],
 					},
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				},
 			],
@@ -497,7 +501,9 @@ const items = {
 							},
 						],
 					},
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				},
 			],

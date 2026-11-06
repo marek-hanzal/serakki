@@ -20,8 +20,12 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		uid: "energy",
 		title: "Energy",
 		initial: 1,
-		min: 0,
-		max: 10,
+		min: {
+			base: 0,
+		},
+		max: {
+			base: 10,
+		},
 	};
 	const ruleSetFn = (
 		uid: string,
@@ -187,14 +191,18 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 					...lines[index],
 					uid: `use:${row.uid}`,
 					available: row.available,
-					runtimeMs: 1000,
+					runtimeMs: {
+						base: 1000,
+					},
 					visible: "balance",
 				})),
 				{
 					...lines[0],
 					uid: "second-use",
 					available: "balance",
-					runtimeMs: 2000,
+					runtimeMs: {
+						base: 2000,
+					},
 				},
 			],
 		},
@@ -292,26 +300,33 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 
 it("uses canonical bounds for linked-Condition and combined witnesses without claiming activation reachability or warning on valid bound changes", () => {
 	const base = createJobTestConfig();
-	const counterFn = (uid: string, influences: InfluenceSchema.Type[]) => ({
+	const counterFn = (
+		uid: string,
+		minimumInfluences: InfluenceSchema.Type[],
+		maximumInfluences?: InfluenceSchema.Type[],
+	) => ({
 		uid,
 		title: uid,
 		initial: 0,
-		min: 0,
-		max: 10,
-		influences,
+		min: {
+			base: 0,
+			influences: minimumInfluences,
+		},
+		max: {
+			base: 10,
+			influences: maximumInfluences,
+		},
 	});
 	const influenceFn = (
 		uid: string,
 		conditionUid: string,
-		bound: "min" | "max",
 		adjust: number,
 	): InfluenceSchema.Type => ({
 		uid,
 		title: uid,
 		conditionUid,
 		modifier: {
-			type: "counter-adjustment",
-			bound,
+			type: "adjustment",
 			adjust,
 		},
 	});
@@ -358,19 +373,24 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		],
 		counters: [
 			counterFn("hazard", [
-				influenceFn("bad", "night", "min", 11),
+				influenceFn("bad", "night", 11),
 			]),
 			counterFn("control", [
-				influenceFn("safe", "night", "min", 2),
+				influenceFn("safe", "night", 2),
 			]),
 			counterFn("combined", [
-				influenceFn("first", "night", "min", 6),
-				influenceFn("second", "day", "min", 6),
+				influenceFn("first", "night", 6),
+				influenceFn("second", "day", 6),
 			]),
-			counterFn("linked", [
-				influenceFn("bad", "night", "min", 11),
-				influenceFn("protect", "night", "max", 11),
-			]),
+			counterFn(
+				"linked",
+				[
+					influenceFn("bad", "night", 11),
+				],
+				[
+					influenceFn("protect", "night", 11),
+				],
+			),
 		],
 	});
 	const config = prepareGameConfigFn({
@@ -399,12 +419,12 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/influences/0",
+			path: "/items/forge/counters/2/min/influences/0",
 		}),
 		expect.objectContaining({
 			section: "counters",
 			definitionUid: "combined",
-			path: "/items/forge/counters/2/influences/1",
+			path: "/items/forge/counters/2/min/influences/1",
 		}),
 	]);
 	expect(report?.coverage.join(" ")).toContain("Other activation combinations");

@@ -44,7 +44,9 @@ export const createConfigFn = () => {
 							title: "Shared",
 							uid: "line:first",
 							available: "condition:first",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 						{
@@ -52,7 +54,9 @@ export const createConfigFn = () => {
 								uid: "line:second",
 							}),
 							uid: "line:second",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

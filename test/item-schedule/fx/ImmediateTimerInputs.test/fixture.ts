@@ -47,8 +47,12 @@ export const configFn = (type: "interval" | "lifetime" = "interval") =>
 				uid: "fuel",
 				title: "Fuel",
 				initial: 2,
-				min: 0,
-				max: 5,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 5,
+				},
 			},
 		],
 		interval:

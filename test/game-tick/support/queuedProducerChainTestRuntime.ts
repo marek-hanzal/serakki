@@ -100,7 +100,9 @@ const producer = ({
 								input,
 							],
 				outcome: outcome(outputItemId),
-				runtimeMs: 100,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
 			},
 		],

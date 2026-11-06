@@ -72,7 +72,7 @@ const leaveBag = {
 };
 const enterBagProduction = {
   ...enterBag,
-  runtimeMs: 0, ui: 'simple'
+  runtimeMs: { base: 0 }, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,

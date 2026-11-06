@@ -10,7 +10,6 @@ const diagnosticTitles = {
 	"start:invalid": "Invalid game start",
 	"resource:unused": "Unused resource",
 	"config:missing-reference": "Missing configuration reference",
-	"influence:incompatible": "Incompatible Influence",
 	"source:schema-invalid": "Invalid source value",
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"config:schema": "Invalid project value",
@@ -50,9 +49,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			(diagnostic) => diagnostic.resourceUid,
 		)
 		.with(
-			{
-				code: "influence:incompatible",
-			},
 			{
 				code: "config:missing-reference",
 			},

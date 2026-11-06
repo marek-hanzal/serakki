@@ -47,7 +47,9 @@ const productionFn = (line: LineSchema.Type, runtimeMs = 0) =>
 	ProductionLineSchema.parse({
 		...line,
 		uid: line.uid,
-		runtimeMs,
+		runtimeMs: {
+			base: runtimeMs,
+		},
 	});
 
 export const config = GameConfigSchema.parse({

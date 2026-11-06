@@ -94,7 +94,9 @@ const config = GameConfigSchema.parse({
 						input: [
 							reserveInput("producer:worker"),
 						],
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],
@@ -118,7 +120,9 @@ const config = GameConfigSchema.parse({
 						input: [
 							reserveInput("item:payload"),
 						],
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],

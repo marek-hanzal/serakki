@@ -88,7 +88,9 @@ export const createProducerItem = ({
 									outcome,
 								}),
 								uid: "line:test",
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],
@@ -99,7 +101,9 @@ export const createProducerItem = ({
 							...(production?.lines ?? []),
 							...lines.map((line) => ({
 								...line,
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							})),
 						],

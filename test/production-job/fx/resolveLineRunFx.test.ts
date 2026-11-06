@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 import {
 	lineRunInfluences,
 	lineRunRuntime,
@@ -25,7 +25,7 @@ const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 };
 
 describe("resolveLineRunFx", () => {
-	it("stacks active duration changes before fixed time while preserving rule vetoes and material ownership", () => {
+	it("stacks active duration changes and rounds the total to the nearest millisecond while preserving rule vetoes", () => {
 		const runtime = lineRunRuntime({
 			permit: true,
 			water: 3,
@@ -40,13 +40,13 @@ describe("resolveLineRunFx", () => {
 		expect(allowed).toMatchObject({
 			available: true,
 			ready: true,
-			runtimeMs: 268,
+			runtimeMs: 267,
 		});
-		expect(allowed.plan?.runtimeMs).toBe(268);
+		expect(allowed.plan?.runtimeMs).toBe(267);
 		expect(blocked).toMatchObject({
 			available: false,
 			ready: false,
-			runtimeMs: 268,
+			runtimeMs: 267,
 		});
 		expect(blocked.plan).toBeUndefined();
 		expect(blocked.availability).toMatchObject({
@@ -58,10 +58,12 @@ describe("resolveLineRunFx", () => {
 			blockedRuntime.items.filter(({ location }) => location.scope === "input"),
 		).toHaveLength(3);
 		const durationFx = (durationMs: number, influenceUids: readonly string[]) =>
-			resolveInfluencedDurationFx({
+			resolveProductionDurationFx({
 				definitions: lineRunTestConfig.items.workshop,
-				durationMs,
-				influences: lineRunInfluences.filter(({ uid }) => influenceUids.includes(uid)),
+				value: {
+					base: durationMs,
+					influences: lineRunInfluences.filter(({ uid }) => influenceUids.includes(uid)),
+				},
 				runtime,
 			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
 		// Valid instant work stays instant even when a separate product of factors would overflow.

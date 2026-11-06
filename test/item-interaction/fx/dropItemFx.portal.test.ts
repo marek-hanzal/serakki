@@ -145,7 +145,9 @@ const portalConfig = GameConfigSchema.parse({
 								},
 							],
 						},
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],

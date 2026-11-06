@@ -112,7 +112,9 @@ export const config = GameConfigSchema.parse({
 								quantity: 1,
 							},
 						],
-						runtimeMs: 200,
+						runtimeMs: {
+							base: 200,
+						},
 						ui: "default",
 					},
 				],
@@ -155,7 +157,9 @@ export const config = GameConfigSchema.parse({
 							}),
 						}),
 						uid: "rot",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],

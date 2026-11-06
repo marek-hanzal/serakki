@@ -1,5 +1,5 @@
 import { Clock3, Plus, Sparkles, X } from "lucide-react";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -15,208 +15,160 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 
-type InfluenceCollectionControlProps = {
-	readonly error?: string;
-} & (
-	| {
-			readonly consumer: "duration";
-			readonly value?: readonly InfluenceSchema.Production[];
-			readonly onChangeFn: (value: InfluenceSchema.Production[] | undefined) => void;
-	  }
-	| {
-			readonly consumer: "counter";
-			readonly min?: number;
-			readonly max?: number;
-			readonly value?: readonly InfluenceSchema.Counter[];
-			readonly onChangeFn: (value: InfluenceSchema.Counter[] | undefined) => void;
-	  }
-);
+interface InfluenceCollectionControlProps {
+	readonly ownerUid: string;
+	readonly target: readInfluenceChangeLabelFn.Target;
+	readonly value?: readonly InfluenceSchema.Type[];
+	readonly onChangeFn: (value: InfluenceSchema.Type[] | undefined) => void;
+}
 
-const isCounterInfluenceFn = (
-	influence: InfluenceSchema.Type,
-): influence is InfluenceSchema.Counter =>
-	influence.modifier.type === "counter-multiplier" ||
-	influence.modifier.type === "counter-adjustment";
-const isProductionInfluenceFn = (
-	influence: InfluenceSchema.Type,
-): influence is InfluenceSchema.Production =>
-	influence.modifier.type === "duration-multiplier" ||
-	influence.modifier.type === "duration-adjustment";
-
-/** Each consumer owns its changes; the shared chooser offers only supported modifiers. */
-export const InfluenceCollectionControl = (props: InfluenceCollectionControlProps) => {
-	const { value, error } = props;
-	const { influenceUid } = useFormSession();
+/** The exact edited value owns the list, selection and modifier units. */
+export const InfluenceCollectionControl = ({
+	ownerUid,
+	target,
+	value,
+	onChangeFn,
+}: InfluenceCollectionControlProps) => {
+	const { counterUid, counterBound, productionUid, influenceUid } = useFormSession();
 	const panels = useContext(StudioFormPanelsContext);
-	const influences: readonly InfluenceSchema.Type[] = value ?? [];
+	const influences = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
+	const selectedField =
+		target === "duration"
+			? ownerUid === productionUid
+			: ownerUid === counterUid && counterBound === (target === "minimum" ? "min" : "max");
+	const selectedIndex = selectedField
+		? influences.findIndex(({ uid }) => uid === influenceUid)
+		: -1;
+	const title = {
+		minimum: "Minimum influences",
+		maximum: "Maximum influences",
+		duration: "Duration influences",
+	}[target];
 	const freshUidFn = () =>
 		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
 	const onEditFn = (edit: editStudioCollectionFn.Edit<InfluenceSchema.Type>) => {
 		const next = editStudioCollectionFn(influences, edit);
-		if (props.consumer === "counter" && next.every(isCounterInfluenceFn))
-			props.onChangeFn(next.length === 0 ? undefined : next);
-		if (props.consumer === "duration" && next.every(isProductionInfluenceFn))
-			props.onChangeFn(next.length === 0 ? undefined : next);
+		onChangeFn(next.length === 0 ? undefined : next);
 	};
-	const addOptions = useMemo(() => {
-		const appendFn = (modifier: InfluenceSchema.Type["modifier"]) =>
-			onEditFn({
-				type: "append",
-				value: {
-					uid: freshUidFn(),
-					title: "",
-					conditionUid: "",
-					modifier,
-				},
-			});
-		return props.consumer === "duration"
-			? [
-					{
-						id: "duration-multiplier",
-						label: "Multiply duration",
-						description: "Scale this Production's duration by a positive factor.",
-						icon: <X className="size-5" />,
-						onSelectFn: () =>
-							appendFn({
-								type: "duration-multiplier",
-								multiplier: 1,
-							}),
-					},
-					{
-						id: "duration-adjustment",
-						label: "Add time",
-						description: "Add or subtract a fixed amount of time from this Production.",
-						icon: <Clock3 className="size-5" />,
-						onSelectFn: () =>
-							appendFn({
-								type: "duration-adjustment",
-								adjustMs: 0,
-							}),
-					},
-				]
-			: (
-					[
-						"min",
-						"max",
-					] as const
-				)
-					.filter((bound) => props[bound] !== undefined)
-					.flatMap((bound) => [
-						{
-							id: `counter-${bound}-multiplier`,
-							label: `Multiply ${bound === "min" ? "minimum" : "maximum"}`,
-							description: "Scale this Counter bound by a positive factor.",
-							icon: <X className="size-5" />,
-							onSelectFn: () =>
-								appendFn({
-									type: "counter-multiplier",
-									bound,
-									multiplier: 1,
-								}),
-						},
-						{
-							id: `counter-${bound}-adjustment`,
-							label: `Adjust ${bound === "min" ? "minimum" : "maximum"}`,
-							description: "Raise or lower this Counter bound by a fixed amount.",
-							icon: <Plus className="size-5" />,
-							onSelectFn: () =>
-								appendFn({
-									type: "counter-adjustment",
-									bound,
-									adjust: 0,
-								}),
-						},
-					]);
-	}, [
-		props,
-	]);
+	const appendFn = (modifier: InfluenceSchema.Type["modifier"]) =>
+		onEditFn({
+			type: "append",
+			value: {
+				uid: freshUidFn(),
+				title: "",
+				conditionUid: "",
+				modifier,
+			},
+		});
 	return (
-		<div
-			className="grid min-w-0 gap-4"
-			data-ui="InfluenceCollectionControl"
-		>
-			<StudioCollectionSelector
-				dataUi="StudioInfluencesCollection"
-				label="Influences"
-				panel={
-					panels === undefined
-						? undefined
-						: {
-								initialOpen: influences.some(({ uid }) => uid === influenceUid),
-								title: "Influences",
-								openLabel: "View influences",
-								openAction: "open influences",
-								entryTitle: "Influence",
-								createLabel: "Create influence",
-								icon: Sparkles,
-							}
-				}
-				error={error}
-				focusRequest={focusRequest}
-				count={influences.length}
-				initialSelectedIndex={Math.max(
-					0,
-					influences.findIndex(({ uid }) => uid === influenceUid),
-				)}
-				itemLabelFn={(index) => influences[index].title || `Influence ${index + 1}`}
-				itemMetaFn={(index) => readInfluenceChangeLabelFn(influences[index].modifier)}
-				itemSearchTermsFn={(index) => [
-					influences[index].uid,
-				]}
-				renderItemContentFn={(index, label) => (
-					<StudioCollectionOption
-						label={label}
-						icon={Sparkles}
-					>
-						<span className="text-xs text-subtle">
-							{readInfluenceChangeLabelFn(influences[index].modifier)}
-						</span>
-					</StudioCollectionOption>
-				)}
-				addChoiceTitle="Create influence"
-				addOptions={addOptions.length === 0 ? undefined : addOptions}
-				onDuplicateFn={(index) =>
-					onEditFn({
-						type: "duplicate",
-						index,
-						copyFn: (influence) => ({
-							...structuredClone(influence),
-							uid: freshUidFn(),
-						}),
-					})
-				}
-				onMoveFn={(from, to) =>
-					onEditFn({
-						type: "move",
-						from,
-						to,
-					})
-				}
-				onRemoveFn={(index) =>
-					onEditFn({
-						type: "remove",
-						index,
-					})
-				}
-			>
-				{(index) => (
-					<InfluenceFields
-						value={influences[index]}
-						validationIssues={readStudioFormValidationIssuesFn(validationIssues, [
-							index,
-						])}
-						onChangeFn={(replacement) =>
-							onEditFn({
-								type: "replace",
-								index,
-								value: replacement,
-							})
+		<StudioCollectionSelector
+			dataUi="StudioInfluencesCollection"
+			label={title}
+			panel={
+				panels === undefined
+					? undefined
+					: {
+							initialOpen: selectedIndex >= 0,
+							title,
+							openLabel: `View ${title.toLowerCase()}`,
+							openAction: `open ${title.toLowerCase()}`,
+							entryTitle: "Influence",
+							createLabel: "Create influence",
+							icon: Sparkles,
 						}
-					/>
-				)}
-			</StudioCollectionSelector>
-		</div>
+			}
+			error={validationIssues[0]?.message}
+			focusRequest={focusRequest}
+			count={influences.length}
+			initialSelectedIndex={Math.max(0, selectedIndex)}
+			itemKeyFn={(index) => influences[index].uid}
+			itemLabelFn={(index) => influences[index].title || `Influence ${index + 1}`}
+			itemMetaFn={(index) => readInfluenceChangeLabelFn(influences[index].modifier, target)}
+			itemSearchTermsFn={(index) => [
+				influences[index].uid,
+			]}
+			renderItemContentFn={(index, label) => (
+				<StudioCollectionOption
+					label={label}
+					icon={Sparkles}
+				>
+					<span className="text-xs text-subtle">
+						{readInfluenceChangeLabelFn(influences[index].modifier, target)}
+					</span>
+				</StudioCollectionOption>
+			)}
+			addChoiceTitle="Create influence"
+			addOptions={[
+				{
+					id: "multiplier",
+					label: `Multiply ${target}`,
+					description: `Scale the ${target} by a positive factor.`,
+					icon: <X className="size-5" />,
+					onSelectFn: () =>
+						appendFn({
+							type: "multiplier",
+							multiplier: 1,
+						}),
+				},
+				{
+					id: "adjustment",
+					label: target === "duration" ? "Add time" : `Adjust ${target}`,
+					description: `Add or subtract a fixed amount from the ${target}.`,
+					icon:
+						target === "duration" ? (
+							<Clock3 className="size-5" />
+						) : (
+							<Plus className="size-5" />
+						),
+					onSelectFn: () =>
+						appendFn({
+							type: "adjustment",
+							adjust: 0,
+						}),
+				},
+			]}
+			onDuplicateFn={(index) =>
+				onEditFn({
+					type: "duplicate",
+					index,
+					copyFn: (influence) => ({
+						...structuredClone(influence),
+						uid: freshUidFn(),
+					}),
+				})
+			}
+			onMoveFn={(from, to) =>
+				onEditFn({
+					type: "move",
+					from,
+					to,
+				})
+			}
+			onRemoveFn={(index) =>
+				onEditFn({
+					type: "remove",
+					index,
+				})
+			}
+		>
+			{(index) => (
+				<InfluenceFields
+					value={influences[index]}
+					target={target}
+					validationIssues={readStudioFormValidationIssuesFn(validationIssues, [
+						index,
+					])}
+					onChangeFn={(replacement) =>
+						onEditFn({
+							type: "replace",
+							index,
+							value: replacement,
+						})
+					}
+				/>
+			)}
+		</StudioCollectionSelector>
 	);
 };

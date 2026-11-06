@@ -7,7 +7,7 @@ import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLi
 import type { LineRun } from "~/production-job/type/LineRun";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 
 export namespace resolveLineRunFx {
 	export interface Props {
@@ -61,10 +61,9 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		origin: owner.location,
 		runtime,
 	});
-	const runtimeMs = yield* resolveInfluencedDurationFx({
+	const runtimeMs = yield* resolveProductionDurationFx({
 		definitions: owner.item,
-		durationMs: line.runtimeMs,
-		influences: line.influences ?? [],
+		value: line.runtimeMs,
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,

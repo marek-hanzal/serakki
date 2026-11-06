@@ -86,17 +86,20 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		lines: originalProduction.lines.map((line) => ({
 			...line,
 			available: "local-ready",
-			influences: [
-				{
-					uid: "local-speed",
-					title: "Local speed",
-					conditionUid: "local-ready",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 0.5,
+			runtimeMs: {
+				...line.runtimeMs,
+				influences: [
+					{
+						uid: "local-speed",
+						title: "Local speed",
+						conditionUid: "local-ready",
+						modifier: {
+							type: "multiplier",
+							multiplier: 0.5,
+						},
 					},
-				},
-			],
+				],
+			},
 		})),
 	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");

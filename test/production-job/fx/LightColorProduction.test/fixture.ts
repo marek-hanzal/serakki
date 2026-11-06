@@ -131,7 +131,9 @@ export const config = GameConfigSchema.parse({
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: 0,
+					min: {
+						base: 0,
+					},
 				},
 			],
 			conditions: [
@@ -199,7 +201,9 @@ export const config = GameConfigSchema.parse({
 							],
 						},
 						available: "blue",
-						runtimeMs: 300,
+						runtimeMs: {
+							base: 300,
+						},
 						ui: "default",
 					},
 				],

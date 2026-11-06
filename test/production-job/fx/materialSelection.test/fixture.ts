@@ -48,7 +48,9 @@ export const createConfigFn = (
 								},
 							],
 							uid: "work",
-							runtimeMs: 2000,
+							runtimeMs: {
+								base: 2000,
+							},
 							ui: "default",
 						},
 					],

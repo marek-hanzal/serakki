@@ -68,7 +68,9 @@ const config = prepareGameConfigFn(
 						{
 							...materialLineFn("line:owner", "log", 2),
 							uid: "line:owner",
-							runtimeMs: 1000,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
 						},
 					],
@@ -84,7 +86,9 @@ const config = prepareGameConfigFn(
 						{
 							...materialLineFn("line:passive", "permit", 1),
 							uid: "line:passive",
-							runtimeMs: 1000,
+							runtimeMs: {
+								base: 1000,
+							},
 							ui: "default",
 						},
 					],

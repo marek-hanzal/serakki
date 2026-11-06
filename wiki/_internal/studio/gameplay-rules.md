@@ -24,7 +24,7 @@ Time fact is `{ type: "time-fact", atmosphereUid: selectedAtmosphereUid, fact: "
 
 For an ordinary recipe, omit the Line's `available` and the Production's `visible`. Add a local Condition reference only when a real requirement is needed. Saving a Condition changes its uses on that Item; a matching UID on another Item remains independent.
 
-Optional Production `influences` embeds ordered `{ uid, title, conditionUid, modifier }` objects. UIDs are unique within that Production; each Condition resolves on its Item. Counters separately embed compatible bound changes. There is no root Influence catalogue. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
+Production `runtimeMs` and each supplied Counter bound (`min` or `max`) hold a `ModValue` with `base` and optional ordered `influences`. Influence UIDs are unique within the value and each Condition resolves on its Item. Active multipliers scale the base in order, then signed adjustments are added. The result rounds to the nearest millisecond for Production and to the nearest hundredth for Counter bounds. Production clamps at zero and an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts, while live Line availability still controls current progress.
 
 To allow a Line when a bright or dim lamp exists, bind a Condition with one OR group to the Production's `available` field.
 

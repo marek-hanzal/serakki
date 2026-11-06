@@ -56,7 +56,9 @@ it("chains Item writes using only committed receipts and canonical generated ide
 				{
 					...line,
 					uid: "receipt:production",
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "simple",
 				},
 			],

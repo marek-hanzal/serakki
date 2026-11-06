@@ -13,6 +13,7 @@ interface StudioNumericControlProps extends StudioValueControlProps.Named {
 	readonly labelVisible?: boolean;
 	readonly max?: number;
 	readonly min?: number;
+	readonly onClearFn?: () => void;
 	readonly onChangeFn: (value: number) => void;
 	readonly step: number;
 	readonly value: number;
@@ -31,6 +32,7 @@ export const StudioNumericControl = ({
 	min,
 	name,
 	onBlurFn,
+	onClearFn,
 	onChangeFn,
 	required = true,
 	step,
@@ -54,7 +56,11 @@ export const StudioNumericControl = ({
 					max={max}
 					min={min}
 					step={step}
-					onBlur={onBlurFn}
+					onBlur={(event) => {
+						const input = event.currentTarget;
+						if (input.value === "" && !input.validity.badInput) onClearFn?.();
+						onBlurFn?.();
+					}}
 					onChange={(event) => onChangeFn(event.currentTarget.valueAsNumber)}
 					{...readDataUiFn({
 						dataUi: "StudioNumericControlInput",
@@ -67,10 +73,11 @@ export const StudioNumericControl = ({
 					<StudioClearButton
 						data-action={`clear ${label.toLowerCase()}`}
 						title={clearLabel}
-						disabled={disabled || Number.isNaN(value)}
+						disabled={disabled || (Number.isNaN(value) && onClearFn === undefined)}
 						onClick={(event) => {
 							event.preventDefault();
-							onChangeFn(Number.NaN);
+							if (onClearFn === undefined) onChangeFn(Number.NaN);
+							else onClearFn();
 						}}
 					/>
 				)}

@@ -42,7 +42,9 @@ it("captures nested input ancestry before removal without requiring that identit
 							input: [
 								materialFn("inner"),
 							],
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
 						},
 					],
@@ -62,7 +64,9 @@ it("captures nested input ancestry before removal without requiring that identit
 							input: [
 								materialFn("payload"),
 							],
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							ui: "default",
 						},
 					],

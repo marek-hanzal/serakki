@@ -78,7 +78,9 @@ it("consuming a container destroys its interior producer and detached job reserv
 					},
 				}),
 				uid: "consume-container",
-				runtimeMs: 100,
+				runtimeMs: {
+					base: 100,
+				},
 				ui: "default",
 			},
 		],
@@ -235,7 +237,9 @@ it("removing a container releases its passive input but destroys the room after 
 	config.items.warehouse!.production!.lines.push({
 		...storage,
 		uid: "storage",
-		runtimeMs: 0,
+		runtimeMs: {
+			base: 0,
+		},
 		ui: "default",
 	});
 	config.items.upgrade!.interactions = [

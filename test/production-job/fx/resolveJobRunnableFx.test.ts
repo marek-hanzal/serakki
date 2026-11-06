@@ -101,20 +101,22 @@ const config = GameConfigSchema.parse({
 						uid: "work",
 						title: "Work",
 						input: [],
-						runtimeMs: 5000,
+						runtimeMs: {
+							base: 5000,
+							influences: [
+								{
+									uid: "influence:duration",
+									title: "Conditional duration",
+									conditionUid: "condition:visibility",
+									modifier: {
+										type: "multiplier",
+										multiplier: 0.5,
+									},
+								},
+							],
+						},
 						ui: "default",
 						visible: "condition:visibility",
-						influences: [
-							{
-								uid: "influence:duration",
-								title: "Conditional duration",
-								conditionUid: "condition:visibility",
-								modifier: {
-									type: "duration-multiplier",
-									multiplier: 0.5,
-								},
-							},
-						],
 					},
 				],
 			},

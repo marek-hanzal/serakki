@@ -97,7 +97,9 @@ const config = GameConfigSchema.parse({
 					{
 						...makeLine("line:producer"),
 						uid: "line:producer",
-						runtimeMs: 1000,
+						runtimeMs: {
+							base: 1000,
+						},
 						ui: "default",
 					},
 				],

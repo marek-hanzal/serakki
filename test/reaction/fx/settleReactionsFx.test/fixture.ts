@@ -148,21 +148,31 @@ export const createReactionConfigFn = ({
 				uid: "hits",
 				title: "Hits",
 				initial: 0,
-				min: 0,
+				min: {
+					base: 0,
+				},
 			},
 			{
 				uid: "energy",
 				title: "Energy",
 				initial: 10,
-				min: 0,
-				max: 10,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 10,
+				},
 			},
 			{
 				uid: "gate",
 				title: "Gate",
 				initial: 1,
-				min: 0,
-				max: 1,
+				min: {
+					base: 0,
+				},
+				max: {
+					base: 1,
+				},
 			},
 		],
 		conditions: [
@@ -624,8 +634,12 @@ export const createReactionCycleConfigFn = () => {
 					uid: "energy",
 					title: "Energy",
 					initial: 0,
-					min: 0,
-					max: 1,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 1,
+					},
 				},
 			],
 			conditions: [
@@ -736,7 +750,9 @@ export const createTickReactionConfigFn = () => {
 						outcome: outcomeTableFn([
 							addCounterFn("energy"),
 						]),
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],
@@ -763,18 +779,20 @@ export const createTickReactionConfigFn = () => {
 					: {
 							...counter,
 							initial: 5,
-							influences: [
-								{
-									uid: "cap",
-									title: "Cap",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "counter-adjustment",
-										bound: "max",
-										adjust: -10,
+							max: {
+								base: counter.max!.base,
+								influences: [
+									{
+										uid: "cap",
+										title: "Cap",
+										conditionUid: "condition:daytime",
+										modifier: {
+											type: "adjustment",
+											adjust: -10,
+										},
 									},
-								},
-							],
+								],
+							},
 						},
 			),
 			conditions: [
@@ -861,18 +879,20 @@ export const createInvalidReactionCounterConfigFn = () => {
 					? counter
 					: {
 							...counter,
-							influences: [
-								{
-									uid: "invalid",
-									title: "Invalid",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "counter-adjustment",
-										bound: "min",
-										adjust: 20,
+							min: {
+								base: counter.min!.base,
+								influences: [
+									{
+										uid: "invalid",
+										title: "Invalid",
+										conditionUid: "condition:daytime",
+										modifier: {
+											type: "adjustment",
+											adjust: 20,
+										},
 									},
-								},
-							],
+								],
+							},
 						},
 			),
 		},

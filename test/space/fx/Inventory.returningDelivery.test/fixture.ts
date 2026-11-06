@@ -43,7 +43,9 @@ export const returningInventoryConfigFn = (expires = false) => {
 			{
 				...materialLineFn("work", "upgrade"),
 				uid: "work",
-				runtimeMs: 1000,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "default",
 			},
 		],
@@ -55,7 +57,9 @@ export const returningInventoryConfigFn = (expires = false) => {
 			{
 				...materialLineFn("hold", "token"),
 				uid: "hold",
-				runtimeMs: 1000,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "default",
 			},
 		],

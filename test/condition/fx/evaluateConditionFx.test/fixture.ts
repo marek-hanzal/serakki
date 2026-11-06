@@ -29,7 +29,9 @@ const litWater = ItemSchema.parse({
 		{
 			uid: "charge",
 			title: "Charge",
-			min: 0,
+			min: {
+				base: 0,
+			},
 			initial: 1,
 		},
 	],

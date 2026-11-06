@@ -10,7 +10,6 @@ export const DiagnosticCodeEnumSchema = z
 		StartInvalid: "start:invalid",
 		ResourceUnused: "resource:unused",
 		ConfigMissingReference: "config:missing-reference",
-		InfluenceIncompatible: "influence:incompatible",
 		SourceSchemaInvalid: "source:schema-invalid",
 		OutcomePositionInvalid: "outcome:position-invalid",
 		ConfigSchema: "config:schema",

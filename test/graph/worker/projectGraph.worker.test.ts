@@ -170,7 +170,9 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 									).map((line) => ({
 										...line,
 										uid: line.uid,
-										runtimeMs: 0,
+										runtimeMs: {
+											base: 0,
+										},
 										ui: "default",
 									})),
 								},

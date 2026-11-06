@@ -29,7 +29,9 @@ it("does not age a Clock created by a job completion until the next simulation b
 						]),
 					}),
 					uid: "a",
-					runtimeMs: 100,
+					runtimeMs: {
+						base: 100,
+					},
 					ui: "default",
 				},
 			],
@@ -71,7 +73,9 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 						uid: "manual",
 					}),
 					uid: "manual",
-					runtimeMs: 700,
+					runtimeMs: {
+						base: 700,
+					},
 					ui: "default",
 				},
 			],

@@ -96,8 +96,12 @@ describe("createFormSchema", () => {
 					uid: "stock",
 					title: "Stock",
 					initial: 1,
-					min: 0,
-					max: 1,
+					min: {
+						base: 0,
+					},
+					max: {
+						base: 1,
+					},
 				},
 			],
 		};

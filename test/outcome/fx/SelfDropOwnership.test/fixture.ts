@@ -74,7 +74,9 @@ export const configFn = () => {
 						},
 					],
 					uid: "reserve-work",
-					runtimeMs: 2000,
+					runtimeMs: {
+						base: 2000,
+					},
 				},
 			],
 		},

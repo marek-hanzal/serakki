@@ -143,7 +143,7 @@ it("admits forward local references and removes bindings plus definitions in one
 		title: "Speed",
 		conditionUid: "ready",
 		modifier: {
-			type: "duration-multiplier",
+			type: "multiplier",
 			multiplier: 0.5,
 		},
 	};
@@ -155,9 +155,12 @@ it("admits forward local references and removes bindings plus definitions in one
 			value: {
 				...production,
 				available: "ready",
-				influences: [
-					speed,
-				],
+				runtimeMs: {
+					...production.runtimeMs,
+					influences: [
+						speed,
+					],
+				},
 			},
 		},
 		{
@@ -229,9 +232,12 @@ it("admits forward local references and removes bindings plus definitions in one
 				{
 					...production,
 					available: "ready",
-					influences: [
-						speed,
-					],
+					runtimeMs: {
+						...production.runtimeMs,
+						influences: [
+							speed,
+						],
+					},
 				},
 			],
 		},
@@ -274,9 +280,12 @@ it("admits forward local references and removes bindings plus definitions in one
 		value: {
 			...production,
 			available: "ready",
-			influences: [
-				speed,
-			],
+			runtimeMs: {
+				...production.runtimeMs,
+				influences: [
+					speed,
+				],
+			},
 		},
 	});
 	const removal = await callFn(
@@ -366,11 +375,12 @@ it("rejects invalid final references, capability violations, bounds, identity an
 		title: "Bounds",
 		conditionUid: "condition:daytime",
 		modifier: {
-			type: "counter-adjustment",
-			bound: "max",
-			adjust: 1,
+			type: "adjustment",
+			adjust: 0.25,
 		},
 	};
+	const production = before.config.itemById.get("forge")?.production?.lines[0];
+	if (production === undefined) throw new Error("Missing Production.");
 	const invalidBatches = [
 		[
 			{
@@ -378,15 +388,18 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "counters",
 				value: {
 					...counter,
-					influences: [
-						{
-							...bounds,
-							modifier: {
-								type: "duration-multiplier",
-								multiplier: 2,
+					max: {
+						base: 10,
+						influences: [
+							{
+								...bounds,
+								modifier: {
+									type: "multiplier",
+									multiplier: 0,
+								},
 							},
-						},
-					],
+						],
+					},
 				},
 			},
 		],
@@ -503,19 +516,25 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "counters",
 				value: {
 					...counter,
-					influences: [
-						bounds,
-					],
+					max: {
+						base: 10,
+						influences: [
+							bounds,
+						],
+					},
 				},
 			},
 			{
 				operation: "replace",
 				section: "production.lines",
 				value: {
-					...before.config.itemById.get("forge")?.production?.lines[0],
-					influences: [
-						bounds,
-					],
+					...production,
+					runtimeMs: {
+						...production.runtimeMs,
+						influences: [
+							bounds,
+						],
+					},
 				},
 			},
 		],

@@ -38,20 +38,26 @@ export const producer = ItemSchema.parse({
 			{
 				...materialLineFn("material:hidden-default"),
 				uid: "hidden-default",
-				runtimeMs: 1000,
+				runtimeMs: {
+					base: 1000,
+				},
 				ui: "simple",
 				visible: "condition:nighttime",
 			},
 			{
 				...materialLineFn("material:first-use"),
 				uid: "first-use",
-				runtimeMs: 2000,
+				runtimeMs: {
+					base: 2000,
+				},
 				ui: "default",
 			},
 			{
 				...materialLineFn("material:second-use"),
 				uid: "second-use",
-				runtimeMs: 3000,
+				runtimeMs: {
+					base: 3000,
+				},
 				ui: "simple",
 			},
 		],
@@ -61,8 +67,12 @@ export const producer = ItemSchema.parse({
 			uid: "energy",
 			title: "Energy",
 			initial: 10,
-			min: 0,
-			max: 10,
+			min: {
+				base: 0,
+			},
+			max: {
+				base: 10,
+			},
 		},
 	],
 	lifetime: {
@@ -127,17 +137,20 @@ export const createInfluencedDetailFixtureFn = () => {
 			...producer.production,
 			lines: producer.production?.lines.map((line) => ({
 				...line,
-				influences: [
-					{
-						uid: "overflow",
-						title: "Flag duration",
-						conditionUid: "condition:fixture:fixture:0:disable",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: Number.MAX_VALUE,
+				runtimeMs: {
+					...line.runtimeMs,
+					influences: [
+						{
+							uid: "overflow",
+							title: "Flag duration",
+							conditionUid: "condition:fixture:fixture:0:disable",
+							modifier: {
+								type: "multiplier",
+								multiplier: Number.MAX_VALUE,
+							},
 						},
-					},
-				],
+					],
+				},
 			})),
 		},
 	});

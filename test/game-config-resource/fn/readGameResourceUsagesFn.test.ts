@@ -255,7 +255,9 @@ it("retains every authored resource identity and field path without inventing op
 							title: "Gather",
 							input: [],
 							artwork: "line-art",
-							runtimeMs: 0,
+							runtimeMs: {
+								base: 0,
+							},
 							ui: "default",
 						},
 					],

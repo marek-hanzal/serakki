@@ -80,7 +80,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 										quantity: quantity,
 									},
 								],
-								runtimeMs: 1000,
+								runtimeMs: {
+									base: 1000,
+								},
 								ui: "default",
 							},
 						],
@@ -97,7 +99,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 								uid: "line:material",
 								title: "Passive",
 								input: [],
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							},
 						],

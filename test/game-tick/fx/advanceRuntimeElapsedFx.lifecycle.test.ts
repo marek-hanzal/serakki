@@ -32,7 +32,9 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					...production,
 					lines: production.lines.map((line) => ({
 						...line,
-						runtimeMs: 100,
+						runtimeMs: {
+							base: 100,
+						},
 					})),
 				},
 			},
@@ -44,8 +46,12 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 				lifetime: {

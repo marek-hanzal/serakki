@@ -16,7 +16,9 @@ const defaultProduction: ProductionDraft.Production = {
 	title: "",
 	description: "",
 	input: [],
-	runtimeMs: 0,
+	runtimeMs: {
+		base: 0,
+	},
 	ui: "default",
 	available: undefined,
 	visible: undefined,
@@ -72,21 +74,27 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					</group.AppField>
 				</div>
 				<div className="grid grid-cols-2 items-start gap-4">
-					<group.AppField name="runtimeMs">
-						{(field) => (
-							<field.DurationField
-								label="Duration (mm:ss)"
-								step={100}
-								description={
-									<Markdown>
-										{
-											"The base time for one job before active Influences apply. The resulting time is captured when the job starts."
-										}
-									</Markdown>
-								}
-							/>
-						)}
-					</group.AppField>
+					<div className="grid min-w-0 gap-2">
+						<group.AppField name="runtimeMs.base">
+							{(field) => (
+								<field.DurationField
+									label="Duration (mm:ss)"
+									step={100}
+									description="Active multipliers scale the base time before fixed time adjustments. The resulting time is captured when the job starts."
+								/>
+							)}
+						</group.AppField>
+						<group.AppField name="runtimeMs.influences">
+							{(field) => (
+								<InfluenceCollectionControl
+									ownerUid={line.uid}
+									target="duration"
+									value={field.state.value}
+									onChangeFn={field.handleChange}
+								/>
+							)}
+						</group.AppField>
+					</div>
 					<group.AppField name="ui">
 						{(field) => (
 							<field.ChoiceField
@@ -157,28 +165,6 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
 							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
-						/>
-					)}
-				</group.AppField>
-			</StudioFormCard>
-			<StudioFormCard>
-				<StudioFormSectionDivider
-					title="Influences"
-					description={
-						<Markdown>
-							{
-								"Open **View influences**, then **Create influence** to add a duration change to this Line. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
-							}
-						</Markdown>
-					}
-				/>
-				<group.AppField name="influences">
-					{(field) => (
-						<InfluenceCollectionControl
-							consumer="duration"
-							value={field.state.value}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-							onChangeFn={field.handleChange}
 						/>
 					)}
 				</group.AppField>

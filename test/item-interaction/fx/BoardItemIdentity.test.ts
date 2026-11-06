@@ -33,8 +33,12 @@ const config = GameConfigSchema.parse({
 						uid: "charge",
 						title: "Charge",
 						initial: 0,
-						min: 0,
-						max: 10,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+						},
 					},
 				],
 				...(item.production === undefined

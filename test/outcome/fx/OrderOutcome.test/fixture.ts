@@ -81,7 +81,9 @@ export const configFn = (material = false) => {
 						uid: "coins",
 						title: "Coins",
 						initial: 5,
-						min: 0,
+						min: {
+							base: 0,
+						},
 					},
 				],
 				production: {
@@ -91,13 +93,17 @@ export const configFn = (material = false) => {
 						{
 							...forge.production?.lines[0],
 							...recipe,
-							runtimeMs: 100,
+							runtimeMs: {
+								base: 100,
+							},
 							uid: "recipe:fast",
 						},
 						{
 							...forge.production?.lines[0],
 							...recipe,
-							runtimeMs: 500,
+							runtimeMs: {
+								base: 500,
+							},
 							uid: "recipe:slow",
 						},
 					],

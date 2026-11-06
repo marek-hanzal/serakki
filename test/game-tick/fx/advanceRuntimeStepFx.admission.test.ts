@@ -35,7 +35,9 @@ it("admits an arriving cohort at the boundary, settles instant work once, and ig
 							...forge.production,
 							lines: forge.production!.lines.map((line) => ({
 								...line,
-								runtimeMs: durationMs,
+								runtimeMs: {
+									base: durationMs,
+								},
 							})),
 						},
 						...(withInterval

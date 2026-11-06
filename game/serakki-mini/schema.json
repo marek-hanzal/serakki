@@ -3800,12 +3800,12 @@
 			"type": "object",
 			"properties": {
 				"min": {
-					"description": "Optional minimum; omission permits negative values down to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+					"description": "Optional minimum with its own conditional changes.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterModValueSchema"
 				},
 				"max": {
-					"description": "Optional maximum; omission permits values up to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+					"description": "Optional maximum with its own conditional changes.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterModValueSchema"
 				},
 				"uid": {
 					"description": "Immutable Counter UID, unique within its owning Item.",
@@ -3818,13 +3818,6 @@
 				"initial": {
 					"description": "Required explicit initial value for a fresh instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"influences": {
-					"description": "Ordered inline Influences changing this Counter's existing minimum or maximum.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/CounterInfluenceSchema"
-					}
 				}
 			},
 			"required": [
@@ -3851,83 +3844,82 @@
 			],
 			"description": "An Item-local named Counter with explicit initial value, at least one gameplay bound and optional conditional bound changes."
 		},
-		"CounterInfluenceSchema": {
+		"CounterModValueSchema": {
 			"type": "object",
 			"properties": {
-				"uid": {
-					"description": "Immutable Influence UID, unique within its owning Production or Counter.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				"base": {
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"modifier": {
-					"oneOf": [
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "counter-multiplier"
-								},
-								"bound": {
-									"type": "string",
-									"enum": [
-										"min",
-										"max"
-									]
-								},
-								"multiplier": {
-									"type": "number",
-									"exclusiveMinimum": 0
-								}
+				"influences": {
+					"description": "Ordered Item-local conditional changes to this value.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"uid": {
+								"description": "Immutable Influence UID, unique within its owning value.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 							},
-							"required": [
-								"type",
-								"bound",
-								"multiplier"
-							],
-							"additionalProperties": false
+							"title": {
+								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+							},
+							"conditionUid": {
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"modifier": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "multiplier"
+											},
+											"multiplier": {
+												"type": "number",
+												"exclusiveMinimum": 0
+											}
+										},
+										"required": [
+											"type",
+											"multiplier"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "adjustment"
+											},
+											"adjust": {
+												"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+											}
+										},
+										"required": [
+											"type",
+											"adjust"
+										],
+										"additionalProperties": false
+									}
+								]
+							}
 						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "counter-adjustment"
-								},
-								"bound": {
-									"type": "string",
-									"enum": [
-										"min",
-										"max"
-									]
-								},
-								"adjust": {
-									"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-								}
-							},
-							"required": [
-								"type",
-								"bound",
-								"adjust"
-							],
-							"additionalProperties": false
-						}
-					]
+						"required": [
+							"uid",
+							"title",
+							"conditionUid",
+							"modifier"
+						],
+						"additionalProperties": false
+					}
 				}
 			},
 			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"modifier"
+				"base"
 			],
-			"additionalProperties": false,
-			"description": "A Condition-gated change to an existing bound on the owning Counter."
+			"additionalProperties": false
 		},
 		"InteractionSchema": {
 			"type": "object",
@@ -4030,8 +4022,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
-					"description": "Work time in milliseconds before this Production Line delivers its result. Zero adds no work delay.",
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/DurationModValueSchema"
 				},
 				"ui": {
 					"default": "default",
@@ -4045,14 +4036,6 @@
 				"visible": {
 					"description": "Optional Item-local Condition required to show this Production Line. Omission makes the Line visible.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"influences": {
-					"description": "Ordered duration Influences evaluated when work on this Production Line starts.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/ProductionInfluenceSchema"
-					},
-					"uniqueItems": true
 				}
 			},
 			"required": [
@@ -4064,71 +4047,85 @@
 			"additionalProperties": false,
 			"description": "One timed action in a Production capability."
 		},
-		"ProductionInfluenceSchema": {
+		"DurationModValueSchema": {
 			"type": "object",
 			"properties": {
-				"uid": {
-					"description": "Immutable Influence UID, unique within its owning Production or Counter.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				"base": {
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"modifier": {
-					"oneOf": [
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "duration-multiplier"
-								},
-								"multiplier": {
-									"type": "number",
-									"exclusiveMinimum": 0,
-									"description": "The positive factor multiplied into a bound duration."
-								}
+				"influences": {
+					"description": "Ordered Item-local conditional changes to this value.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"uid": {
+								"description": "Immutable Influence UID, unique within its owning value.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 							},
-							"required": [
-								"type",
-								"multiplier"
-							],
-							"additionalProperties": false
+							"title": {
+								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+							},
+							"conditionUid": {
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"modifier": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "multiplier"
+											},
+											"multiplier": {
+												"type": "number",
+												"exclusiveMinimum": 0
+											}
+										},
+										"required": [
+											"type",
+											"multiplier"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "adjustment"
+											},
+											"adjust": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": [
+											"type",
+											"adjust"
+										],
+										"additionalProperties": false
+									}
+								]
+							}
 						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "duration-adjustment"
-								},
-								"adjustMs": {
-									"type": "integer",
-									"minimum": -9007199254740991,
-									"maximum": 9007199254740991,
-									"description": "The signed millisecond adjustment added to a bound duration."
-								}
-							},
-							"required": [
-								"type",
-								"adjustMs"
-							],
-							"additionalProperties": false
-						}
-					]
+						"required": [
+							"uid",
+							"title",
+							"conditionUid",
+							"modifier"
+						],
+						"additionalProperties": false
+					}
 				}
 			},
 			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"modifier"
+				"base"
 			],
 			"additionalProperties": false,
-			"description": "A Condition-gated duration change on the owning Production."
+			"description": "Work time in milliseconds and its conditional changes when a Job starts."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

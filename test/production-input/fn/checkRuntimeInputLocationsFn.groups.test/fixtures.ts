@@ -52,7 +52,9 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 							material,
 						],
 						uid: "c",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 					{
@@ -61,7 +63,9 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 							material,
 						],
 						uid: "other",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],
@@ -84,7 +88,9 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 							material,
 						],
 						uid: "b|c",
-						runtimeMs: 0,
+						runtimeMs: {
+							base: 0,
+						},
 						ui: "default",
 					},
 				],

@@ -103,19 +103,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "warmth",
-								title: "Warmth",
-								conditionUid: "available",
-								modifier: {
-									type: "counter-multiplier",
-									bound: "max",
-									multiplier: 0.5,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "warmth",
+									title: "Warmth",
+									conditionUid: "available",
+									modifier: {
+										type: "multiplier",
+										multiplier: 0.5,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -145,19 +146,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "warmth",
-								title: "B warmth",
-								conditionUid: "available",
-								modifier: {
-									type: "counter-multiplier",
-									bound: "max",
-									multiplier: 2,
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "warmth",
+									title: "B warmth",
+									conditionUid: "available",
+									modifier: {
+										type: "multiplier",
+										multiplier: 2,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -260,6 +262,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					consumer: {
 						type: "counter",
 						uid: "capacity",
+						bound: "max",
 					},
 					ownerItemUid: "A",
 					uid: "warmth",
@@ -275,6 +278,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					"A",
 					"counters",
 					0,
+					"max",
 					"influences",
 					0,
 					"conditionUid",
@@ -308,6 +312,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					consumer: {
 						type: "counter",
 						uid: "capacity",
+						bound: "max",
 					},
 					ownerItemUid: "A",
 					uid: "warmth",
@@ -434,7 +439,9 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 				...config.items.A!.production!.lines[0],
 				uid: "A-production",
 				available: "available",
-				runtimeMs: 0,
+				runtimeMs: {
+					base: 0,
+				},
 				ui: "default",
 				visible: "visible",
 			},
@@ -709,7 +716,9 @@ it("retains unresolved authoring references and self output without importing ru
 							].map((line) => ({
 								...line,
 								uid: line.uid,
-								runtimeMs: 0,
+								runtimeMs: {
+									base: 0,
+								},
 								ui: "default",
 							})),
 						},
@@ -841,13 +850,13 @@ it("retains unresolved authoring references and self output without importing ru
 it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
 	const a = 'A:line:["L"]';
 	const l = "L:outcome:[0]";
-	const influences: InfluenceSchema.Production[] = [
+	const influences: InfluenceSchema.Type[] = [
 		{
 			uid: "wind",
 			title: "Wind",
 			conditionUid: "condition:daytime",
 			modifier: {
-				type: "duration-multiplier",
+				type: "multiplier",
 				multiplier: 0.5,
 			},
 		},
@@ -856,8 +865,8 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			title: "Rain",
 			conditionUid: "condition:daytime",
 			modifier: {
-				type: "duration-adjustment",
-				adjustMs: 500,
+				type: "adjustment",
+				adjust: 500,
 			},
 		},
 	];
@@ -943,26 +952,30 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					outcome: outputFn("B"),
 				}),
 				uid: boundUid,
-				runtimeMs: 1000,
+				runtimeMs: {
+					base: 1000,
+					influences,
+				},
 				ui: "default",
-				influences,
 			},
 			{
 				...lineFn("second:production:P2", {
 					outcome: outputFn("B"),
 				}),
 				uid: "P2",
-				runtimeMs: 2000,
-				ui: "default",
-				influences: [
-					{
-						...influences[0],
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 2,
+				runtimeMs: {
+					base: 2000,
+					influences: [
+						{
+							...influences[0],
+							modifier: {
+								type: "multiplier",
+								multiplier: 2,
+							},
 						},
-					},
-				],
+					],
+				},
+				ui: "default",
 			},
 		],
 	};
@@ -1004,12 +1017,15 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						.reverse()
 						.map((production) => ({
 							...production,
-							influences:
-								production.influences === undefined
-									? undefined
-									: [
-											...production.influences,
-										].reverse(),
+							runtimeMs: {
+								...production.runtimeMs,
+								influences:
+									production.runtimeMs.influences === undefined
+										? undefined
+										: [
+												...production.runtimeMs.influences,
+											].reverse(),
+							},
 						})),
 				},
 			},
@@ -1142,6 +1158,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"production",
 		"lines",
 		1,
+		"runtimeMs",
 		"influences",
 		1,
 	]);
@@ -1221,6 +1238,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			"production",
 			"lines",
 			0,
+			"runtimeMs",
 			"influences",
 			1,
 		],
@@ -1239,6 +1257,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			"production",
 			"lines",
 			1,
+			"runtimeMs",
 			"influences",
 			0,
 		],
@@ -1281,7 +1300,9 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: 0,
+					runtimeMs: {
+						base: 0,
+					},
 					ui: "default",
 				})),
 			},

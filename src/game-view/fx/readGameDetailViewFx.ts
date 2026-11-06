@@ -13,7 +13,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
@@ -159,7 +159,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	if (owner === undefined)
 		return {
 			line,
-			runtimeMs: line.runtimeMs,
+			runtimeMs: line.runtimeMs.base,
 			visible: true,
 			enabled: false,
 			blockingHint: undefined,
@@ -184,7 +184,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	if (owner.location.scope !== "board")
 		return {
 			line,
-			runtimeMs: line.runtimeMs,
+			runtimeMs: line.runtimeMs.base,
 			visible,
 			enabled: false,
 			blockingHint: undefined,
@@ -200,10 +200,9 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 		runtime,
 	});
-	const runtimeMs = yield* resolveInfluencedDurationFx({
+	const runtimeMs = yield* resolveProductionDurationFx({
 		definitions: owner.item,
-		durationMs: line.runtimeMs,
-		influences: line.influences ?? [],
+		value: line.runtimeMs,
 		runtime,
 		origin,
 		subject: owner,
@@ -513,8 +512,8 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 					retained === undefined
 						? {
 								value: counter.initial,
-								min: counter.min,
-								max: counter.max,
+								min: counter.min?.base,
+								max: counter.max?.base,
 							}
 						: retained.counters?.[counter.uid];
 				return state === undefined

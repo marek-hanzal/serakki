@@ -24,7 +24,9 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 						uid: "work",
 					}),
 					uid: "work",
-					runtimeMs: 300,
+					runtimeMs: {
+						base: 300,
+					},
 					ui: "default",
 				},
 			],

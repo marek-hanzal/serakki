@@ -137,7 +137,9 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 									{
 										...clockLine,
 										uid: "set-time",
-										runtimeMs: 100,
+										runtimeMs: {
+											base: 100,
+										},
 										ui: "default",
 									},
 								],
@@ -187,20 +189,23 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "seen",
 						title: "Seen",
 						initial: 0,
-						min: 0,
-						max: 10,
-						influences: [
-							{
-								uid: "noon-bound",
-								title: "Noon bound",
-								conditionUid: "noon",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "max",
-									adjust: -5,
+						min: {
+							base: 0,
+						},
+						max: {
+							base: 10,
+							influences: [
+								{
+									uid: "noon-bound",
+									title: "Noon bound",
+									conditionUid: "noon",
+									modifier: {
+										type: "adjustment",
+										adjust: -5,
+									},
 								},
-							},
-						],
+							],
+						},
 					},
 				],
 
@@ -241,7 +246,9 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 							uid: "work",
 							title: "Work",
 							input: [],
-							runtimeMs: 10000,
+							runtimeMs: {
+								base: 10000,
+							},
 							ui: "default",
 						},
 					],
