@@ -174,12 +174,18 @@ export const readMcpProjectTokenFn = async (client: Client): Promise<string> => 
 		name: "project_json",
 		arguments: {},
 	});
-	const content = result.content[0];
-	if (result.isError || content?.type !== "text")
+	const receipt = result.structuredContent;
+	if (
+		result.isError ||
+		!isMatching(
+			{
+				token: P.string,
+			},
+			receipt,
+		)
+	)
 		throw new Error(`Could not read the MCP project token: ${JSON.stringify(result)}`);
-	const token: unknown = JSON.parse(content.text).token;
-	if (typeof token !== "string") throw new Error("Missing MCP project token.");
-	return token;
+	return receipt.token;
 };
 
 export const readMcpReceiptTokenFn = (result: {

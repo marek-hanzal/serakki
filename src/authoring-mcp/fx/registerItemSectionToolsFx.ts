@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
@@ -113,26 +114,23 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 							token: project.token,
 							value: index,
 						});
-						if (index.length === 0) return text;
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text,
-								},
-							],
-							structuredContent: {
-								reads: index.map(({ uid }) => ({
-									name: "item_section_read",
-									arguments: {
-										token: project.token,
-										itemUid: input.itemUid,
-										section: input.section,
-										uid,
+						return readAuthoringTextResultFn(
+							text,
+							project.token,
+							index.length === 0
+								? {}
+								: {
+										reads: index.map(({ uid }) => ({
+											name: "item_section_read",
+											arguments: {
+												token: project.token,
+												itemUid: input.itemUid,
+												section: input.section,
+												uid,
+											},
+										})),
 									},
-								})),
-							},
-						};
+						);
 					}
 					if (input.uid !== undefined) {
 						if (!Array.isArray(value))
@@ -142,17 +140,23 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 						const definition = value.find((entry) => entry.uid === input.uid);
 						if (definition === undefined)
 							return yield* failFx("Definition does not exist in this Item section.");
-						return JSON.stringify({
+						return readAuthoringTextResultFn(
+							JSON.stringify({
+								...input,
+								token: project.token,
+								value: definition,
+							}),
+							project.token,
+						);
+					}
+					return readAuthoringTextResultFn(
+						JSON.stringify({
 							...input,
 							token: project.token,
-							value: definition,
-						});
-					}
-					return JSON.stringify({
-						...input,
-						token: project.token,
-						value: value ?? null,
-					});
+							value: value ?? null,
+						}),
+						project.token,
+					);
 				}),
 			),
 	);

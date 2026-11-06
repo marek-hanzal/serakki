@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
@@ -473,17 +474,9 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 								.map((line) => `  ${line}`),
 						]),
 			].join("\n");
-			return {
-				content: [
-					{
-						type: "text" as const,
-						text,
-					},
-				],
-				structuredContent: {
-					reads: sections.map(({ read }) => read),
-				},
-			};
+			return readAuthoringTextResultFn(text, project.token, {
+				reads: sections.map(({ read }) => read),
+			});
 		}),
 );
 
@@ -496,10 +489,13 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "json");
-			return JSON.stringify({
-				token: project.token,
-				item,
-			});
+			return readAuthoringTextResultFn(
+				JSON.stringify({
+					token: project.token,
+					item,
+				}),
+				project.token,
+			);
 		}),
 );
 
@@ -512,7 +508,7 @@ const readItemsJsonFn = (
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];
-	return JSON.stringify({
+	const text = JSON.stringify({
 		token: project.token,
 		items: uniqueItemUids.flatMap((itemUid) => {
 			const item = project.config.itemById.get(itemUid);
@@ -524,6 +520,7 @@ const readItemsJsonFn = (
 		}),
 		missingItemUids: uniqueItemUids.filter((itemUid) => !project.config.itemById.has(itemUid)),
 	});
+	return readAuthoringTextResultFn(text, project.token);
 };
 
 const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) =>
@@ -870,7 +867,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Copy the token from the preceding read or successful write for authoring. Large write tools accept serialized JSON in input.",
+										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Copy structuredContent.token from the preceding authoring read or successful write. Large write tools accept serialized JSON in input.",
 								},
 							);
 							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>

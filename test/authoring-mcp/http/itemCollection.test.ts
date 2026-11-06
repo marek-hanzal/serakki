@@ -161,6 +161,7 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		},
 	]);
 	expect(overview.structuredContent).toEqual({
+		token: detail.token,
 		reads: sectionCalls,
 	});
 	expect(toolJsonFn(await client.callTool(sectionCalls[0]))).toMatchObject({

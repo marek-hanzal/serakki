@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
@@ -163,6 +164,7 @@ const readCollectionResultFn = (
 	].join("\n");
 	return readCollectionPageResultFn(
 		text,
+		project.token,
 		navigation,
 		rows.map(({ read }) => read),
 	);
@@ -361,16 +363,20 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 										},
 						});
 						if (stale !== undefined) return Effect.succeed(stale);
-						return format === "text"
-							? readDetailTextFx(project, spaceUid, region)
-							: readSpaceFx(project, spaceUid).pipe(
-									Effect.map((space) =>
-										JSON.stringify({
-											token: project.token,
-											space,
-										}),
-									),
-								);
+						const textFx =
+							format === "text"
+								? readDetailTextFx(project, spaceUid, region)
+								: readSpaceFx(project, spaceUid).pipe(
+										Effect.map((space) =>
+											JSON.stringify({
+												token: project.token,
+												space,
+											}),
+										),
+									);
+						return textFx.pipe(
+							Effect.map((text) => readAuthoringTextResultFn(text, project.token)),
+						);
 					}),
 				),
 			),

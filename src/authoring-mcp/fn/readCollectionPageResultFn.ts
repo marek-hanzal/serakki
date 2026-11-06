@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 
 type ToolCall = {
@@ -5,35 +6,21 @@ type ToolCall = {
 	readonly arguments: Record<string, unknown>;
 };
 
-/** Keep pages without callable navigation or detail links as plain text. */
+/** Return the accepted token even when a collection has no navigation. */
 export const readCollectionPageResultFn = (
 	text: string,
+	token: string,
 	navigation: {
 		readonly previous?: ToolCall;
 		readonly continue?: ToolCall;
 	},
 	reads: readonly ToolCall[],
-): string | CallToolResult => {
-	if (
-		reads.length === 0 &&
-		navigation.previous === undefined &&
-		navigation.continue === undefined
-	)
-		return text;
-	return {
-		content: [
-			{
-				type: "text",
-				text,
-			},
-		],
-		structuredContent: {
-			...navigation,
-			...(reads.length === 0
-				? {}
-				: {
-						reads,
-					}),
-		},
-	};
-};
+): CallToolResult =>
+	readAuthoringTextResultFn(text, token, {
+		...navigation,
+		...(reads.length === 0
+			? {}
+			: {
+					reads,
+				}),
+	});

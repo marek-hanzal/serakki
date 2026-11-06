@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -13,7 +14,7 @@ export const readAudioCollectionResultFn = (
 		readonly token: string;
 	},
 	input: AudioCollectionInputSchema.Type,
-): string | CallToolResult => {
+): CallToolResult => {
 	const stale = readStaleCollectionPageResultFn("audio_collection", input, project.token);
 	if (stale !== undefined) return stale;
 	const { type } = input;
@@ -54,14 +55,5 @@ export const readAudioCollectionResultFn = (
 		),
 		`Token: ${project.token}`,
 	].join("\n");
-	if (previous === undefined && next === undefined) return text;
-	return {
-		content: [
-			{
-				type: "text",
-				text,
-			},
-		],
-		structuredContent: navigation,
-	};
+	return readAuthoringTextResultFn(text, project.token, navigation);
 };

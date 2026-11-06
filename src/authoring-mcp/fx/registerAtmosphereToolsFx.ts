@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
@@ -195,6 +196,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						].join("\n");
 						return readCollectionPageResultFn(
 							text,
+							project.token,
 							navigation,
 							rows.map(({ read }) => read),
 						);
@@ -229,15 +231,18 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					if (stale !== undefined) return stale;
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
 					if (format === "json")
-						return JSON.stringify({
-							token: project.token,
-							atmosphere,
-						});
+						return readAuthoringTextResultFn(
+							JSON.stringify({
+								token: project.token,
+								atmosphere,
+							}),
+							project.token,
+						);
 					const spaces = (project.config.spaces ?? []).filter(
 						(entry) => entry.atmosphereUid === atmosphereUid,
 					);
 					const rules = readAtmosphereRuleReferencesFn(project.config, atmosphereUid);
-					return [
+					const text = [
 						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
 						`Token: ${project.token}`,
 						`Timeline points: ${atmosphere.lighting.frames.length}`,
@@ -269,6 +274,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · point ${readSingleLineValueFn(pointUid)}`,
 						),
 					].join("\n");
+					return readAuthoringTextResultFn(text, project.token);
 				}),
 			),
 	);

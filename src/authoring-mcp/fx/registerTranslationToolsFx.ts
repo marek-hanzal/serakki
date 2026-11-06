@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import { Effect } from "effect";
@@ -112,20 +113,9 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 										}
 									: document,
 							);
-							if (missing) return text;
-							return {
-								content: [
-									{
-										type: "text" as const,
-										text,
-									},
-								],
-								structuredContent: {
-									token: project.token,
-								},
-							};
+							return readAuthoringTextResultFn(text, project.token);
 						}
-						return [
+						const text = [
 							`Project ID: ${readSingleLineValueFn(document.projectId)}`,
 							`Token: ${project.token}`,
 							`Language: ${document.language}`,
@@ -149,6 +139,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 								].join("\n"),
 							),
 						].join("\n\n");
+						return readAuthoringTextResultFn(text, project.token);
 					}),
 				),
 			),

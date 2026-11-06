@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -272,7 +273,7 @@ const RemoveStartSpaceInputSchema = z
 		description: "Remove one initial space assignment with the current project token.",
 	});
 
-const readProjectConfigTextFn = (
+const readProjectConfigResultFn = (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
@@ -284,7 +285,7 @@ const readProjectConfigTextFn = (
 		translations: _translations,
 		...config
 	} = project.config;
-	return JSON.stringify({
+	const text = JSON.stringify({
 		projectId: project.projectId,
 		token: project.token,
 		version: formatVersionFn(project.version),
@@ -295,6 +296,7 @@ const readProjectConfigTextFn = (
 						[section]: config[section],
 					},
 	});
+	return readAuthoringTextResultFn(text, project.token);
 };
 
 const formatListFn = (values: ReadonlyArray<string>) =>
@@ -339,17 +341,9 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 			),
 		);
 	}
-	return {
-		content: [
-			{
-				type: "text" as const,
-				text: lines.join("\n"),
-			},
-		],
-		structuredContent: {
-			references: blockers,
-		},
-	};
+	return readAuthoringTextResultFn(lines.join("\n"), project.token, {
+		references: blockers,
+	});
 });
 
 /** Registers the project lifecycle and destructive gameplay-design tools as one coherent surface. */
@@ -404,7 +398,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		async ({ section }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.map((project) => readProjectConfigTextFn(project, section)),
+					Effect.map((project) => readProjectConfigResultFn(project, section)),
 				),
 			),
 	);

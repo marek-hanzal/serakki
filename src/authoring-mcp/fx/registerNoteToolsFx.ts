@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
@@ -244,6 +245,7 @@ const readNoteCollectionResultFn = (
 	].join("\n");
 	return readCollectionPageResultFn(
 		text,
+		token,
 		navigation,
 		rows.map(({ read }) => read),
 	);
@@ -328,12 +330,15 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 							if (stale !== undefined) return Effect.succeed(stale);
 							return readNoteFx(notes, noteId).pipe(
 								Effect.map((note) =>
-									format === "json"
-										? JSON.stringify({
-												token,
-												note,
-											})
-										: readNoteDetailTextFn(note, project, token),
+									readAuthoringTextResultFn(
+										format === "json"
+											? JSON.stringify({
+													token,
+													note,
+												})
+											: readNoteDetailTextFn(note, project, token),
+										token,
+									),
 								),
 							);
 						},

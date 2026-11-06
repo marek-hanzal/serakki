@@ -79,6 +79,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	const message = "Selector references this item.";
 	expect(result.isError).not.toBe(true);
 	expect(result.structuredContent).toEqual({
+		token: await readMcpProjectTokenFn(client),
 		references: [
 			{
 				path,
@@ -104,6 +105,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	});
 	expect(unreferenced.isError).not.toBe(true);
 	expect(unreferenced.structuredContent).toEqual({
+		token: await readMcpProjectTokenFn(client),
 		references: [],
 	});
 	const warningPath = [

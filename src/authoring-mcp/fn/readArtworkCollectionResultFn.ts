@@ -1,3 +1,4 @@
+import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
@@ -79,24 +80,12 @@ export const readArtworkCollectionResultFn = (
 			: []),
 		`Token: ${project.token}`,
 	].join("\n");
-	return {
-		content: [
-			{
-				type: "text",
-				text,
-			},
-		],
-		...(hasPreview || previous !== undefined || next !== undefined
+	return readAuthoringTextResultFn(text, project.token, {
+		...navigation,
+		...(hasPreview
 			? {
-					structuredContent: {
-						...navigation,
-						...(hasPreview
-							? {
-									preview,
-								}
-							: {}),
-					},
+					preview,
 				}
 			: {}),
-	};
+	});
 };
