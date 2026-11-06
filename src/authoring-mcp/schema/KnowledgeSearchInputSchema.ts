@@ -24,7 +24,7 @@ export const KnowledgeSearchInputSchema = z
 		$id: "urn:serakki:schema:mcp:knowledge-search-input",
 		title: "Knowledge section discovery input",
 		description:
-			"Find handbook sections by headings, Hint terms and content. Returns direct complete-topic read calls, exact inclusive line ranges, matched query numbers and short source previews.",
+			"Find handbook sections by headings, Hint terms and content. Returns direct section excerpt calls, exact inclusive line ranges, matched query numbers and short source previews.",
 	});
 export type KnowledgeSearchInputSchema = typeof KnowledgeSearchInputSchema;
 export namespace KnowledgeSearchInputSchema {

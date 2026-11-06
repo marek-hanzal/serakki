@@ -1125,7 +1125,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes and knowledge_search return topic read calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 								},
@@ -1136,7 +1136,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Returns direct topic read calls, heading paths, exact line bounds and previews. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
+										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Returns direct section excerpt calls, heading paths, exact line bounds and previews. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										KnowledgeSearchInputSchema,
 									),

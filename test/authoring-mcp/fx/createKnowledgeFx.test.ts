@@ -213,19 +213,12 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(text).toContain("patterns — Economy > Resource chains");
 		expect(text).toContain("Lines: 3–5");
 		expect(text).not.toContain("## gameplay — Engine > Example heading");
+		const readArgs = /^Read: knowledge\((.+)\)$/m.exec(text)?.[1];
+		if (readArgs === undefined) throw new Error("Missing knowledge Read call.");
 		const recipe = await Effect.runPromise(
-			knowledge.readFx(
-				KnowledgeInputSchema.parse({
-					excerpts: [
-						{
-							topic: "gameplay",
-							startLine: 3,
-							endLine: 16,
-						},
-					],
-				}),
-			),
+			knowledge.readFx(KnowledgeInputSchema.parse(JSON.parse(readArgs))),
 		);
+		expect(recipe).toContain("## gameplay — lines 3–16 of 20");
 		expect(recipe).toContain("10 | const destination");
 		expect(recipe).toContain("16 | **Pitfall:");
 		const aliases = await Effect.runPromise(
@@ -258,7 +251,9 @@ describe("pinned knowledge discovery and reads", () => {
 			),
 		);
 		expect(task).toContain("authoring-spaces — Space layout > Geometry");
-		expect(task).toContain('Read: knowledge({ topic: "authoring-spaces" })');
+		expect(task).toContain(
+			'Read: knowledge({"excerpts":[{"topic":"authoring-spaces","startLine":3,"endLine":7}]})',
+		);
 	});
 
 	it("omits whole search hits at the byte budget and reports omitted matches", async () => {
@@ -294,6 +289,6 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(8 * 1024);
 		expect(text).toMatch(/[1-9]\d* omitted by result\/8 KiB limits/);
 		expect(text.match(/## gameplay/g)?.length).toBeLessThan(12);
-		expect(text).toContain("knowledge({ excerpts:");
+		expect(text).toContain('Read: knowledge({"excerpts":');
 	});
 });

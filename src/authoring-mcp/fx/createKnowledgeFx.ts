@@ -246,7 +246,17 @@ const readSearchTextFn = (
 		.join("\n");
 	const blocks: string[] = [];
 	for (const section of selected) {
-		const block = `## ${section.topic} — ${section.path.join(" > ")}\nRead: knowledge({ topic: ${JSON.stringify(section.topic)} })\nLines: ${section.startLine}–${section.endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
+		const { topic, startLine, endLine } = section;
+		const args = JSON.stringify({
+			excerpts: [
+				{
+					topic,
+					startLine,
+					endLine,
+				},
+			],
+		});
+		const block = `## ${topic} — ${section.path.join(" > ")}\nRead: knowledge(${args})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
 			Buffer.byteLength(`${queryText}\n\n${blocks.join("\n\n")}\n\n${block}`, "utf8") >
@@ -259,7 +269,7 @@ const readSearchTextFn = (
 		`Knowledge search: ${matched.size} matching sections; showing ${blocks.length}. ${matched.size - blocks.length} omitted by result/8 KiB limits.`,
 		queryText,
 		...blocks,
-		"Read a complete topic with its Read call, or fetch exact ranges with knowledge({ excerpts: [{ topic, startLine, endLine }] }). Addresses belong to this running handbook build.",
+		"Use the Read call for the matched section. For a complete topic, use knowledge({ topic }). Addresses belong to this running handbook build.",
 	].join("\n\n");
 };
 

@@ -6,15 +6,15 @@ Choose a complete topic from the generated index below. `authoring` and `gamepla
 
 ## Find and fetch only what you need
 
-`knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` searches all topics using independent alternative queries. It returns heading paths, exact topic read calls, inclusive section line bounds, matched query numbers and short source previews. Results interleave by query rank without duplicate sections. Search ranks shared query terms across headings, Hint terms and content; every word need not match. Lexical matching does not translate queries. Up to six queries and twelve results fit one discovery request; its 8 KiB response reports omitted matches.
+`knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` searches all topics using independent alternative queries. It returns heading paths, exact section excerpt calls, inclusive section line bounds, matched query numbers and short source previews. Results interleave by query rank without duplicate sections. Search ranks shared query terms across headings, Hint terms and content; every word need not match. Lexical matching does not translate queries. Up to six queries and twelve results fit one discovery request; its 8 KiB response reports omitted matches.
 
-Read a complete focused topic using the returned call, for example:
+Use the returned `Read` call for the complete matched section. To read its whole topic, pass the topic ID to `knowledge`.
 
 ```js
 knowledge({ topic: 'authoring-spaces' });
 ```
 
-For precise passages, copy `topic`, `startLine` and `endLine` from a discovery result into `knowledge({ excerpts: [{ topic, startLine, endLine }] })`. Do not guess line addresses from another build.
+To read several sections together, combine the ranges from their calls into one `excerpts` array.
 
 Lines are numbered from 1; both bounds are inclusive. Search recommends complete sections so payloads and pitfalls stay together. Excerpt reads return labelled, numbered source lines. Request up to twelve ranges; overlapping ranges in a topic merge, topics follow first-request order, and ranges sort ascending within each topic. Choose `topic` or `excerpts`, not both. Invalid bounds or combined output over 32 KiB fail without partial content; request smaller ranges. Line addresses belong to the handbook bundled with this running MCP server, so repeat discovery after a new build.
 
