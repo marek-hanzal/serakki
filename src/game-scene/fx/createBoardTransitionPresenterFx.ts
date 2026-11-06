@@ -1,6 +1,7 @@
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Cause, Deferred, Effect, Exit, Scope } from "effect";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface Props {
 	readonly host: HTMLElement;
@@ -51,6 +52,18 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 		let externalBlocked = false;
 		let effectiveBlocked = false;
 		let active: Transition | null = null;
+		const setBoardTransitionMarkerFn = (transitioning: boolean) => {
+			const { "data-ui": _dataUi, ...attributes } = readDataUiFn({
+				dataUi: "BoardSurface",
+				state: {
+					boardTransition: transitioning ? true : undefined,
+				},
+			});
+			for (const [name, value] of Object.entries(attributes)) {
+				if (value === undefined) host.removeAttribute(name);
+				else host.setAttribute(name, String(value));
+			}
+		};
 		const cancelAnimationFn = (request: Transition) => {
 			const animation = request.animation;
 			request.animation = undefined;
@@ -184,7 +197,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						return false;
 					}
 					host.style.opacity = originalOpacity;
-					delete host.dataset.uiBoardTransition;
+					setBoardTransitionMarkerFn(false);
 					active = null;
 					syncBlockFn();
 					return true;
@@ -202,7 +215,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				revealing: false,
 			};
 			active = request;
-			if (initial === undefined) host.dataset.uiBoardTransition = "true";
+			if (initial === undefined) setBoardTransitionMarkerFn(true);
 			syncBlockFn();
 			runSyncFn(
 				Effect.forkIn(
@@ -214,7 +227,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 									active === request &&
 									!Cause.hasInterruptsOnly(cause)
 								) {
-									delete host.dataset.uiBoardTransition;
+									setBoardTransitionMarkerFn(false);
 									reportCriticalFailureFn(Cause.squash(cause));
 								}
 							}),
@@ -246,7 +259,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				if (active !== null) cancelAnimationFn(active);
 				active = null;
 				host.style.opacity = originalOpacity;
-				delete host.dataset.uiBoardTransition;
+				setBoardTransitionMarkerFn(false);
 				yield* Scope.close(scope, Exit.void).pipe(Effect.ensuring(setLoadingFx(false)));
 			}).pipe(Effect.exit, Effect.uninterruptible),
 		);
