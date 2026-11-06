@@ -297,10 +297,13 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			)
 			.join("");
 		const continuations = new Map<string, Continuation>();
+		const continuationPrefix = `c_${sessionId}_`;
+		const continuationTokenFn = (sequence: number) =>
+			`${continuationPrefix}${sequence.toString(36)}`;
 		let continuationSequence = 0;
 		const issueContinuationFx = (continuation: Continuation) =>
 			Effect.sync(() => {
-				const token = `c_${sessionId}_${(++continuationSequence).toString(36)}`;
+				const token = continuationTokenFn(++continuationSequence);
 				continuations.set(token, continuation);
 				if (continuations.size > ContinuationLimit)
 					continuations.delete(continuations.keys().next().value!);
@@ -626,13 +629,28 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 		) {
 			if (token === undefined) return undefined;
 			const cursor = continuations.get(token);
-			if (cursor === undefined)
+			if (cursor === undefined) {
+				// The session-local sequence distinguishes evicted cursors without retaining their records.
+				const issuedSequence = Number.parseInt(token.slice(continuationPrefix.length), 36);
+				const expired =
+					Number.isSafeInteger(issuedSequence) &&
+					issuedSequence > 0 &&
+					issuedSequence <= continuationSequence &&
+					continuationTokenFn(issuedSequence) === token;
 				return yield* Effect.fail(
-					new GraphQueryError({
-						reason: "invalid-query",
-						message: "Unknown or expired graph continuation cursor. Repeat discovery.",
-					}),
+					new GraphQueryError(
+						expired
+							? {
+									reason: "expired-cursor",
+									message: "Graph continuation cursor expired.",
+								}
+							: {
+									reason: "invalid-query",
+									message: "Unknown graph continuation cursor.",
+								},
+					),
 				);
+			}
 			yield* assertPinsFx(captured, cursor);
 			if (cursor.filters !== filters)
 				return yield* Effect.fail(

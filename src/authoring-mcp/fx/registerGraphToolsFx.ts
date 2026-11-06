@@ -25,24 +25,32 @@ import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn"
 
 type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
 const staleGraphSnapshotCode = "STALE_GRAPH_SNAPSHOT";
+const graphCursorExpiredCode = "GRAPH_CURSOR_EXPIRED";
 type GraphRestartCall = Parameters<typeof formatMcpToolCallFn>[0];
 
-const isStaleGraphSnapshotFn = (reason: string) =>
-	reason === "stale-revision" || reason === "stale-snapshot";
+const readGraphRecoveryCodeFn = (reason: string) =>
+	match(reason)
+		.with(P.union("stale-revision", "stale-snapshot"), () => staleGraphSnapshotCode)
+		.with("expired-cursor", () => graphCursorExpiredCode)
+		.otherwise(() => undefined);
 
-const readGraphRestartArgumentsFn = <Args extends Record<string, unknown>>({
-	cursor: _cursor,
-	revision: _revision,
-	snapshotId: _snapshotId,
-	...args
-}: Args) => args;
+type GraphRecoveryCode = NonNullable<ReturnType<typeof readGraphRecoveryCodeFn>>;
 
-const readGraphDiscoveryRestartFn = ({
-	kind,
-	...input
-}: GraphDiscoveryQuerySchema.Type): GraphRestartCall => ({
+const readGraphRestartArgumentsFn = (
+	{ cursor: _cursor, ...args }: Record<string, unknown>,
+	code: GraphRecoveryCode,
+) => {
+	if (code === graphCursorExpiredCode) return args;
+	const { revision: _revision, snapshotId: _snapshotId, ...filters } = args;
+	return filters;
+};
+
+const readGraphDiscoveryRestartFn = (
+	{ kind, ...input }: GraphDiscoveryQuerySchema.Type,
+	code: GraphRecoveryCode,
+): GraphRestartCall => ({
 	name: `graph_${kind}`,
-	arguments: readGraphRestartArgumentsFn(input),
+	arguments: readGraphRestartArgumentsFn(input, code),
 });
 
 const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphRestartCall => ({
@@ -51,14 +59,15 @@ const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphRestar
 		queries: input.queries.map(({ id, query }) => ({
 			id,
 			query: GraphDiscoveryQuerySchema.safeParse(query).success
-				? readGraphRestartArgumentsFn(query)
+				? readGraphRestartArgumentsFn(query, staleGraphSnapshotCode)
 				: query,
 		})),
 	},
 });
 
-const readGraphStaleResultFn = (
+const readGraphRecoveryResultFn = (
 	{ reason, message }: GraphQueryError,
+	code: GraphRecoveryCode,
 	restart?: GraphRestartCall,
 ): CallToolResult => {
 	const recovery =
@@ -76,10 +85,10 @@ const readGraphStaleResultFn = (
 		structuredContent:
 			restart === undefined
 				? {
-						code: staleGraphSnapshotCode,
+						code,
 					}
 				: {
-						code: staleGraphSnapshotCode,
+						code,
 						restart,
 					},
 	};
@@ -158,7 +167,7 @@ const readGraphCallsFn = (
 
 type GraphBatchNavigation = ReturnType<typeof readGraphCallsFn> & {
 	readonly id: string;
-	readonly code?: typeof staleGraphSnapshotCode;
+	readonly code?: GraphRecoveryCode;
 	readonly restart?: GraphRestartCall;
 };
 
@@ -214,15 +223,19 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 }) {
 	const runGraphFn = (
 		effect: Effect.Effect<string | CallToolResult, unknown>,
-		readRestartFn?: () => GraphRestartCall,
+		readRestartFn?: (code: GraphRecoveryCode) => GraphRestartCall,
 	) =>
 		runToolFn(
 			effect.pipe(
-				Effect.catchIf(
-					(cause): cause is GraphQueryError =>
-						cause instanceof GraphQueryError && isStaleGraphSnapshotFn(cause.reason),
-					(cause) => Effect.succeed(readGraphStaleResultFn(cause, readRestartFn?.())),
-				),
+				Effect.catch((cause) => {
+					if (!(cause instanceof GraphQueryError)) return Effect.fail(cause);
+					const code = readGraphRecoveryCodeFn(cause.reason);
+					return code === undefined
+						? Effect.fail(cause)
+						: Effect.succeed(
+								readGraphRecoveryResultFn(cause, code, readRestartFn?.(code)),
+							);
+				}),
 			),
 		);
 	const runGraphDiscoveryFn = (query: GraphDiscoveryQuerySchema.Type) =>
@@ -231,7 +244,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 				Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 				Effect.map((result) => readGraphResultFn(query, result)),
 			),
-			() => readGraphDiscoveryRestartFn(query),
+			(code) => readGraphDiscoveryRestartFn(query, code),
 		);
 	server.registerTool(
 		"graph_schema_json",
@@ -278,7 +291,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_audit",
 		{
 			description:
-				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT. Definitions: graph_schema_json pointer /semantics/audit.",
+				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -306,7 +319,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships and operation references. Use structuredContent.continue with the same filters and snapshot pins, or structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
+				"Read direct authored relationships and operation references. Use structuredContent.continue with the same filters and snapshot pins, or structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphConnectionsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -320,7 +333,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT.",
+				"List, count or group authored operations without a root node. Use Read or structuredContent.read to load the first listed operation as JSON. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Use structuredContent.continue when another page exists and structuredContent.restart on STALE_GRAPH_SNAPSHOT or GRAPH_CURSOR_EXPIRED.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -376,7 +389,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries with STALE_GRAPH_SNAPSHOT and structuredContent.restart. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed search matches and a local restart for stale entries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries with STALE_GRAPH_SNAPSHOT and structuredContent.restart. structuredContent.queries carries follow-up calls by query ID, including reads for all displayed search matches and a local restart for stale entries or expired cursors. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
@@ -402,12 +415,21 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 							);
 							if (!parsed.success) return [];
 							if (entry.error !== undefined) {
-								if (!isStaleGraphSnapshotFn(entry.error.reason)) return [];
+								const code = readGraphRecoveryCodeFn(entry.error.reason);
+								if (code === undefined) return [];
+								const query =
+									code === graphCursorExpiredCode
+										? {
+												...parsed.data,
+												revision: result.revision,
+												snapshotId: result.snapshotId,
+											}
+										: parsed.data;
 								return [
 									{
 										id: entry.id,
-										code: staleGraphSnapshotCode,
-										restart: readGraphDiscoveryRestartFn(parsed.data),
+										code,
+										restart: readGraphDiscoveryRestartFn(query, code),
 									},
 								];
 							}

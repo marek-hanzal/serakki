@@ -98,7 +98,7 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 	).toBe(true);
 });
 
-it("restarts all paged graph tools from MCP after writes and same-revision Refresh", async () => {
+it("restarts all paged graph tools after writes, same-revision Refresh and cursor eviction", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
 	const calls = [
 		{
@@ -157,29 +157,29 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 			continuation: response.structuredContent.continue,
 		};
 	};
-	const restartPage = async ({ page, continuation }: Awaited<ReturnType<typeof readPage>>) => {
+	const restartPage = async (
+		{ page, continuation }: Awaited<ReturnType<typeof readPage>>,
+		code: "STALE_GRAPH_SNAPSHOT" | "GRAPH_CURSOR_EXPIRED" = "STALE_GRAPH_SNAPSHOT",
+	) => {
 		const stale = await client.callTool(continuation);
 		expect(stale.isError).toBe(true);
 		if (
 			!isMatching(
 				{
-					code: "STALE_GRAPH_SNAPSHOT",
+					code,
 					restart: toolCall,
 				},
 				stale.structuredContent,
 			)
 		)
-			throw new Error(`Missing stale graph Restart for ${continuation.name}.`);
+			throw new Error(`Missing ${code} Restart for ${continuation.name}.`);
 		const { restart } = stale.structuredContent;
-		const {
-			cursor: _cursor,
-			revision: _revision,
-			snapshotId: _snapshotId,
-			...filters
-		} = continuation.arguments;
+		const { cursor: _cursor, ...pinnedFilters } = continuation.arguments;
+		const { revision, snapshotId, ...filters } = pinnedFilters;
+		expect(stale.structuredContent.code).toBe(code);
 		expect(restart).toEqual({
 			name: continuation.name,
-			arguments: filters,
+			arguments: code === "GRAPH_CURSOR_EXPIRED" ? pinnedFilters : filters,
 		});
 		expect(stale.content).toEqual([
 			{
@@ -190,7 +190,12 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 			},
 		]);
 		const fresh = await readPage(restart);
-		expect(fresh.page.snapshotId).not.toBe(page.snapshotId);
+		if (code === "GRAPH_CURSOR_EXPIRED") {
+			expect(fresh.page.snapshotId).toBe(snapshotId);
+			expect(fresh.page.revision).toBe(revision);
+		} else {
+			expect(fresh.page.snapshotId).not.toBe(page.snapshotId);
+		}
 		expect(fresh.continuation.arguments).toMatchObject({
 			...filters,
 			revision: fresh.page.revision,
@@ -209,7 +214,7 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 		},
 	});
 	expect(written.isError).not.toBe(true);
-	const beforeRefresh = await Promise.all(beforeWrite.map(restartPage));
+	const beforeRefresh = await Promise.all(beforeWrite.map((page) => restartPage(page)));
 	expect(beforeRefresh[0]?.page.revision).not.toBe(beforeWrite[0]?.page.revision);
 
 	await Effect.runPromise(repository.awaitIdleFx);
@@ -225,9 +230,118 @@ it("restarts all paged graph tools from MCP after writes and same-revision Refre
 		repository.refreshProjectFx(config.meta.id),
 	);
 	expect(refreshed.revision).toBe(beforeRefresh[0]?.page.revision);
-	const afterRefresh = await Promise.all(beforeRefresh.map(restartPage));
+	const afterRefresh = await Promise.all(beforeRefresh.map((page) => restartPage(page)));
 	for (const { page } of afterRefresh) expect(page.revision).toBe(refreshed.revision);
-});
+
+	const [connections] = afterRefresh;
+	assert.isDefined(connections);
+	const mismatch = await client.callTool({
+		...connections.continuation,
+		arguments: {
+			...connections.continuation.arguments,
+			direction: "out",
+		},
+	});
+	expect(mismatch.isError).toBe(true);
+	expect(mismatch.structuredContent).toBeUndefined();
+
+	// Each admitted subquery issues a new cursor, so 128 batches fill the 1,024-entry FIFO.
+	const { snapshotId } = connections.page;
+	const queries = Array.from(
+		{
+			length: 8,
+		},
+		(_, index) => ({
+			id: `page-${index}`,
+			query: {
+				kind: "operations",
+				limit: 1,
+			},
+		}),
+	);
+	for (let index = 0; index < 128; index++) {
+		const issued = await client.callTool({
+			name: "graph_batch",
+			arguments: {
+				snapshotId,
+				queries,
+			},
+		});
+		assert(
+			isMatching(
+				{
+					queries: P.array({
+						continue: toolCall,
+					}),
+				},
+				issued.structuredContent,
+			),
+		);
+		expect(issued.structuredContent.queries).toHaveLength(8);
+	}
+
+	await Promise.all(afterRefresh.map((page) => restartPage(page, "GRAPH_CURSOR_EXPIRED")));
+	const {
+		cursor,
+		revision,
+		snapshotId: _snapshotId,
+		...filters
+	} = connections.continuation.arguments;
+	const mixed = await client.callTool({
+		name: "graph_batch",
+		arguments: {
+			snapshotId,
+			queries: [
+				{
+					id: "expired",
+					query: {
+						kind: "connections",
+						...filters,
+						cursor,
+					},
+				},
+				{
+					id: "fresh",
+					query: {
+						kind: "connections",
+						...filters,
+					},
+				},
+			],
+		},
+	});
+	const mixedPage = graphTextFn(mixed);
+	const navigation = mixed.structuredContent;
+	assert(
+		isMatching(
+			{
+				queries: [
+					{
+						id: "expired",
+						code: "GRAPH_CURSOR_EXPIRED",
+						restart: toolCall,
+					},
+					{
+						id: "fresh",
+						continue: toolCall,
+					},
+				],
+			},
+			navigation,
+		),
+	);
+	const { restart } = navigation.queries[0];
+	expect(restart).toEqual({
+		name: "graph_connections",
+		arguments: {
+			...filters,
+			revision,
+			snapshotId,
+		},
+	});
+	expect(mixedPage.text).toContain('Restart ["expired"]: graph_connections(');
+	expect(graphTextFn(await client.callTool(restart)).snapshotId).toBe(snapshotId);
+}, 20000);
 
 it("recovers stale focused and batch discovery while requiring fresh operation references", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();

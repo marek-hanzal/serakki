@@ -162,7 +162,7 @@ it("expires bounded continuation state without losing newer tokens or allowing f
 					.pipe(Effect.flip),
 			)
 		).reason,
-	).toBe("invalid-query");
+	).toBe("expired-cursor");
 	expect(
 		(
 			await Effect.runPromise(
