@@ -144,10 +144,11 @@ describe("main drag published previews", () => {
 		Effect.runSync(mounted.controller.requestRefreshFx);
 		mounted.flushFrame();
 		expect(mounted.dropFeedback.mock.calls.at(-1)?.[1]).toBeNull();
+		expect(mounted.actor.dragging).toBe(true);
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
-				detail: null,
+				detail: "drag",
 			}),
 		);
 		mounted.publishDragFn({
@@ -158,6 +159,12 @@ describe("main drag published previews", () => {
 		Effect.runSync(mounted.controller.requestRefreshFx);
 		mounted.flushFrame();
 		expect(mounted.actor.dragging).toBe(false);
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: null,
+			}),
+		);
 		Effect.runSync(mounted.controller.closeFx);
 	});
 });

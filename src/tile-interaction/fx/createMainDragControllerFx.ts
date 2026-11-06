@@ -442,7 +442,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			application.canvas.dispatchEvent(
 				new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
 					bubbles: true,
-					detail: drag.previewKind,
+					detail: drag.previewKind ?? "drag",
 				}),
 			);
 		if (previousPhase === "pressed") setHoveredActorFn(null);

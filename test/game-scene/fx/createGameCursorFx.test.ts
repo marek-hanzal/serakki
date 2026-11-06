@@ -214,9 +214,9 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		pendingDropFn(true);
 		expect(image.dataset.cursorSlot).toBe("wait");
 		canvas.dispatchEvent(
-			new CustomEvent(ItemDragEvent, {
+			new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
 				bubbles: true,
-				detail: "move",
+				detail: "drag",
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("drag");
