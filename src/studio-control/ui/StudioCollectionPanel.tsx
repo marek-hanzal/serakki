@@ -5,6 +5,7 @@ import { type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import "./studio-form-panels.css";
 import { createPortal } from "react-dom";
+import { isMatching, P } from "ts-pattern";
 import { StudioFormPanelBreadcrumbs } from "~/studio-control/ui/StudioFormPanelBreadcrumbs";
 import { StudioFormPanelScopeContext } from "~/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
@@ -415,10 +416,11 @@ export const StudioCollectionPanel = ({
 			canCreate={canCreate}
 		/>
 	);
+	const renderListLocally = isMatching(P.union({ root: true }, { inline: true }))(content);
 
 	return (
 		<>
-			{content.root === true || content.inline === true ? null : (
+			{renderListLocally ? null : (
 				<div className="flex min-w-0 items-center gap-3">
 					<StudioPanelOpenButton
 						data-action={content.openAction}
@@ -432,11 +434,8 @@ export const StudioCollectionPanel = ({
 			{error === undefined ? null : (
 				<span className="mt-1.5 text-xs text-danger">{error}</span>
 			)}
-			{content.root === true || content.inline === true ? list : null}
-			{content.root !== true &&
-			content.inline !== true &&
-			controller.listVisible &&
-			controller.target !== null
+			{renderListLocally ? list : null}
+			{!renderListLocally && controller.listVisible && controller.target !== null
 				? createPortal(list, controller.target)
 				: null}
 			{!controller.childVisible || controller.childTarget === null
