@@ -19,11 +19,21 @@ export const allocateMaterialSourcesFn = (
 ): readonly allocateMaterialSourcesFn.Entry[] => {
 	const slots = inputs.map((input) => ({
 		...input,
+		nextCandidateIndex: 0,
 		selected: new Set<string>(),
 	}));
 	type Slot = (typeof slots)[number];
 	const ownerByItemId = new Map<string, Slot>();
 	const allocateOneFn = (start: Slot): boolean => {
+		// Claims only grow, even when their owners change. Resume only this direct scan;
+		// the fallback must revisit occupied candidates to find alternating paths.
+		while (start.nextCandidateIndex < start.itemIds.length) {
+			const itemId = start.itemIds[start.nextCandidateIndex++];
+			if (itemId === undefined || ownerByItemId.has(itemId)) continue;
+			start.selected.add(itemId);
+			ownerByItemId.set(itemId, start);
+			return true;
+		}
 		const pending = [
 			start,
 		];
