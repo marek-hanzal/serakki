@@ -9,7 +9,7 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 
-/** Named authoring catalogs cannot publish dangling references through a core write. */
+/** Core authoring writes reject dangling references and incompatible Line contexts. */
 export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesFx")(function* (
 	config: GameConfig,
 	operation: ProjectRepositoryOperation,
@@ -25,14 +25,6 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 					issueCode: "invalid-line-context",
-					path: [
-						"items",
-						P.string,
-						P.union("interval", "lifetime"),
-						"outcome",
-						P.number,
-						...P.array(),
-					],
 				},
 				() => true,
 			)
