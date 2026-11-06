@@ -1,6 +1,7 @@
 import { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Array, Effect, Result } from "effect";
+import { isMatching } from "ts-pattern";
 
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -162,8 +163,13 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 					: {
 							progressRatio,
 						}),
-				shortcutAvailable:
-					primaryAction.kind === "enqueue-default-line" && primaryAction.canEnqueue,
+				shortcutAvailable: isMatching(
+					{
+						kind: "enqueue-default-line",
+						canEnqueue: true,
+					},
+					primaryAction,
+				),
 			} satisfies GameViewSchema.Actor;
 		}),
 	);
