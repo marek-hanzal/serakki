@@ -228,9 +228,28 @@ const edgeDetailsFn = (
 	operation: GraphDiscoveryOperation | undefined,
 	labelFn: NodeLabelFn,
 ): string => {
-	const metadata = Object.entries(edge.metadata).map(
-		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
-	);
+	const metadata = Object.entries(edge.metadata).map(([key, value]) => {
+		const encoded = match([
+			key,
+			value,
+		])
+			.with(
+				[
+					"pointUid",
+					P.select(P.string),
+				],
+				identityFn,
+			)
+			.with(
+				[
+					P._,
+					P.select(P.string),
+				],
+				titleFn,
+			)
+			.otherwise(() => value);
+		return `${key}=${encoded}`;
+	});
 	const note = match(edge.kind)
 		.with(
 			"drop-target",

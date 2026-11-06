@@ -187,6 +187,50 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 	expect(readTokenFn(text, "operationId")).toBe(operationId);
 });
 
+it("keeps the exact Atmosphere point UID in connection text", () => {
+	const condition = 'condition:["puppy","weather"]';
+	const atmosphere = "atmosphere:outdoors";
+	const pointUid = "noon; not=false\n\u2028";
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
+			...resultFn(),
+			nodes: [
+				{
+					id: condition,
+					kind: "condition",
+					title: "Weather",
+				},
+				{
+					id: atmosphere,
+					kind: "atmosphere",
+					title: "Outdoors",
+				},
+			],
+			edges: [
+				{
+					id: "point-reference",
+					from: condition,
+					to: atmosphere,
+					kind: "rule-atmosphere-point",
+					metadata: {
+						pointUid,
+						not: true,
+					},
+				},
+			],
+			operations: [],
+		},
+		query: {
+			kind: "connections",
+			from: condition,
+		},
+	});
+
+	expect(readTokenFn(text, "pointUid")).toBe(pointUid);
+	expect(text).toContain('"; not=true');
+});
+
 it("retains line hydration identity without replaying operation details for every edge", () => {
 	const result = resultFn();
 	const lineUid = 'line"\n]';
