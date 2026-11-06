@@ -47,6 +47,8 @@ import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
 import { EditItemsInputSchema } from "~/authoring-mcp/schema/EditItemsInputSchema";
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
+import type { ItemSectionSchema } from "~/authoring-mcp/schema/ItemSectionSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
@@ -261,6 +263,63 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	return item;
 });
 
+const readItemSectionsTextFn = (item: ItemSchema.Type) => {
+	const rows: string[] = [];
+	const addSectionFn = (
+		label: string,
+		section: ItemSectionSchema.Type,
+		summary: string | number | undefined,
+	) => {
+		if (summary === undefined) return;
+		const args = JSON.stringify({
+			itemUid: item.uid,
+			section,
+		});
+		rows.push(`- ${label}: ${summary} — item_section_read(${args})`);
+	};
+	const formatCountFn = (count: number, noun: string) =>
+		`${count} ${noun}${count === 1 ? "" : "s"}`;
+	const formatLineCountFn = (count: number | undefined) =>
+		count === undefined ? undefined : formatCountFn(count, "Line");
+
+	addSectionFn("Counters", "counters", item.counters?.length || undefined);
+	addSectionFn("Conditions", "conditions", item.conditions.length || undefined);
+	addSectionFn(
+		"Production",
+		"production.lines",
+		formatLineCountFn(item.production?.lines.length),
+	);
+	addSectionFn("Interval", "interval.lines", formatLineCountFn(item.interval?.lines.length));
+	addSectionFn("Lifetime", "lifetime.lines", formatLineCountFn(item.lifetime?.lines.length));
+
+	if (item.reactions?.length) {
+		const lineCount = item.reactions.reduce(
+			(count, reaction) => count + reaction.lines.length,
+			0,
+		);
+		addSectionFn(
+			"Reactions",
+			"reactions",
+			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(lineCount, "Line")}`,
+		);
+	}
+	if (item.interactions !== undefined) {
+		const lineCount = item.interactions.reduce(
+			(count, interaction) =>
+				count + (interaction.dragged?.length ?? 0) + (interaction.receiver?.length ?? 0),
+			0,
+		);
+		const args = JSON.stringify({
+			itemUid: item.uid,
+			format: "json",
+		});
+		rows.push(
+			`- Apply/Receive: ${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(lineCount, "Line")} — item_read(${args})`,
+		);
+	}
+	return rows.length === 0 ? "Authored sections: none" : `Authored sections:\n${rows.join("\n")}`;
+};
+
 const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 	(
 		project: ProjectPayloadSchema.Type & {
@@ -277,6 +336,7 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
 				`Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ") || "none"}`,
+				readItemSectionsTextFn(item),
 				...(item.description === undefined
 					? []
 					: [
@@ -1616,7 +1676,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and token: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section or consumer.",
+										"Read one Item and token. Text lists authored sections, Line counts and exact item_section_read calls for focused reads. JSON returns the complete Item configuration.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
