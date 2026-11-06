@@ -135,6 +135,10 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		...DefaultAtmosphereLighting,
 		frames: DefaultAtmosphereLighting.frames.map((point) => ({
 			...point,
+			blend: {
+				...point.blend,
+				duration: point.time === 720 ? 0 : point.blend.duration,
+			},
 			frame: {
 				...point.frame,
 				...(point.time === 0
@@ -271,12 +275,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(tweens).toHaveLength(2);
 	expect(owner.readFn()).toBe(settled);
 
-	// A Tick received during a clock jump resumes the timeline without recurring shadow crossfades.
 	let frame: GameSceneFrame = {
 		publicationId: 0,
 		throughSequence: 0,
-		simulationStep: 65,
-		worldTime: 720,
+		simulationStep: 64,
+		worldTime: 719.9625,
 		presentation: "continue",
 		hints: [],
 		board: {
@@ -294,11 +297,29 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	};
 	Effect.runSync(owner.applyFrameFx(frame));
 	expect(tweens).toHaveLength(2);
-	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 720));
+	const beforeNoon = owner.readFn();
 	frame = {
 		...frame,
 		publicationId: 1,
-		worldTime: 810,
+		simulationStep: 65,
+		worldTime: advanceGameTimeFn(frame.worldTime),
+	};
+	Effect.runSync(owner.applyFrameFx(frame));
+	const noon = tweens[2];
+	if (noon === undefined) throw new Error("Missing Noon Tick display tween.");
+	expect(noon.durationMs).toBe(100);
+	noon.updateFn((noon.from + noon.to) / 2);
+	expect(owner.readFn()).toEqual(beforeNoon);
+	noon.updateFn(noon.to);
+	noon.completeFn?.();
+	expect(owner.readFn().boardOcclusionColor).toBe(0x201b50);
+
+	// A Tick received during a clock jump resumes the timeline without recurring shadow crossfades.
+	const assignedTime = 511.1234;
+	frame = {
+		...frame,
+		publicationId: 2,
+		worldTime: assignedTime,
 	};
 	Effect.runSync(owner.applyFrameFx(frame));
 	const jump = tweens.at(-1)!;
@@ -311,6 +332,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	};
 	Effect.runSync(owner.applyFrameFx(frame));
 	jump.updateFn(jump.to);
+	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, assignedTime));
 	jump.completeFn?.();
 	for (let tick = 0; tick < 12; tick++) {
 		const resumed = tweens.at(-1)!;

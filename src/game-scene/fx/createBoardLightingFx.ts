@@ -950,6 +950,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const interpolation = finishing ? profile.transition : settings.transition;
 			const toProgress = finishing ? 1 : (settings.transition?.progress ?? 0);
 			const span = distance === 0 ? 1 : distance;
+			const tweenEnd = fromTime + span;
 			// Establish the active handoff before the driver's first frame so an intervening Tick also coalesces.
 			handoffBackground = fromBackground;
 			handoff = crossfade
@@ -968,7 +969,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				},
 				durationMs: clockJump ? 300 : 100,
 				from: fromTime,
-				to: fromTime + span,
+				to: tweenEnd,
 				onCompleteFn: () => {
 					if (closed || generation !== ownGeneration) return;
 					animation = undefined;
@@ -979,8 +980,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				},
 				onUpdateFn: (value) => {
 					if (closed || generation !== ownGeneration) return;
-					const progress = Math.max(0, Math.min(1, (value - fromTime) / span));
-					visible = (fromTime + distance * progress) % 1440;
+					const progress =
+						value === tweenEnd
+							? 1
+							: Math.max(0, Math.min(1, (value - fromTime) / span));
+					// The committed minute owns exact authored cuts at the end of the handoff.
+					visible = progress === 1 ? next : (fromTime + distance * progress) % 1440;
 					visibleOffsets = crossfade
 						? driftTo
 						: new Map(
