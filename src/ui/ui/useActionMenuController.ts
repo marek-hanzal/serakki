@@ -154,6 +154,7 @@ export const useActionMenuController = ({
 			})
 			.with("Enter", " ", () => {
 				event.preventDefault();
+				if (event.repeat) return;
 				if (!open) handleOpenChangeFn(true);
 				else if (activeOption !== undefined) chooseFn(activeOption);
 			})
