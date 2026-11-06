@@ -16,6 +16,8 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 `validate_project({})` checks accepted gameplay semantics and resource references using Studio Build rules. It defaults to `includeWarnings: false`, returning project/revision, both error and warning counts, and every error's details. Warning details are suppressed, not their count. Warnings are non-blocking advisories: their presence does not mean validation failed and does not request unrelated cleanup. Use `includeWarnings: true` for a targeted warning review; it returns all warning details and can be large. Validation does not re-decode stored AVIF bytes. Authoring commits validate and publish canonical memory under the revision guard. Autosave writes the complete project snapshot in the background; desktop atomically replaces the JSON, while media operations have no aggregate rollback.
 
+Use `validate_project({ format: "json" })` for `{ projectId, revision, errors, warnings, diagnostics }`. Diagnostic objects keep their canonical fields, including `path` as an array of exact string keys and numeric indices. Warning counts are always included. Pass `includeWarnings: true` to also include warning details in `diagnostics`.
+
 ## External-file Refresh
 
 Hint: refresh_project external files disk drafts revision

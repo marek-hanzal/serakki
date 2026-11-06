@@ -7,10 +7,16 @@ import { Effect } from "effect";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 
-/** Prints canonical saved-project semantic and resource-reference diagnostics. */
-export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextFx")(function* (
+/** Reads canonical saved-project semantic and resource-reference diagnostics. */
+export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	includeWarnings = false,
+	{
+		format,
+		includeWarnings,
+	}: {
+		readonly format: "text" | "json";
+		readonly includeWarnings: boolean;
+	},
 ) {
 	const source = `studio:${project.projectId}`;
 	const provenance = {
@@ -41,11 +47,18 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 			})),
 		}),
 	];
-	const errors = diagnostics.filter(({ severity }) => severity === "error").length;
+	const errorDiagnostics = diagnostics.filter(({ severity }) => severity === "error");
+	const errors = errorDiagnostics.length;
 	const warnings = diagnostics.length - errors;
-	const visibleDiagnostics = includeWarnings
-		? diagnostics
-		: diagnostics.filter(({ severity }) => severity === "error");
+	const visibleDiagnostics = includeWarnings ? diagnostics : errorDiagnostics;
+	if (format === "json")
+		return JSON.stringify({
+			projectId: project.projectId,
+			revision: project.revision,
+			errors,
+			warnings,
+			diagnostics: visibleDiagnostics,
+		});
 	const lines = [
 		"Project validation",
 		`Project ID: ${project.projectId}`,

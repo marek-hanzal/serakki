@@ -18,7 +18,7 @@ import { editProjectLayoutFx } from "~/authoring-mcp/fx/editProjectLayoutFx";
 import { editProjectFx } from "~/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
-import { readProjectValidationTextFx } from "~/authoring-mcp/fx/readProjectValidationTextFx";
+import { readProjectValidationFx } from "~/authoring-mcp/fx/readProjectValidationFx";
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
@@ -48,6 +48,15 @@ const ProjectConfigInputSchema = z
 
 const ValidateProjectInputSchema = z
 	.object({
+		format: z
+			.enum([
+				"text",
+				"json",
+			])
+			.default("text")
+			.describe(
+				"Readable text or a JSON report with canonical diagnostics and exact path segments.",
+			),
 		includeWarnings: z
 			.boolean()
 			.default(false)
@@ -407,15 +416,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Defaults to includeWarnings:false: returns project/revision, error and warning counts, and all error details. Warnings are non-blocking advisories, not failed validation or a request to fix unrelated content. Set includeWarnings:true for a targeted warning review; lists every warning and can be large. Does not re-decode AVIF bytes.",
+				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and all error details. Text is the default; format:json returns canonical diagnostics with path segment arrays. Set includeWarnings:true to list all non-blocking advisories; output can be large. Does not re-decode AVIF bytes.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
-		async ({ includeWarnings }) =>
+		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						readProjectValidationTextFx(project, includeWarnings),
-					),
+					Effect.flatMap((project) => readProjectValidationFx(project, input)),
 				),
 			),
 	);
