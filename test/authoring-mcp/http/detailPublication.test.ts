@@ -50,18 +50,58 @@ it("keeps authored collection and section links on their original publication", 
 		return read;
 	};
 
-	const item = await readFirst("item_collection", {
-		query: "forge",
-	});
-	const space = await readFirst("space_collection", {
-		query: "initial",
-	});
-	const atmosphere = await readFirst("atmosphere_collection", {
-		query: "atmosphere:default",
-	});
-	const note = await readFirst("note_collection", {
-		query: "audit",
-	});
+	const collections = [
+		{
+			name: "item_collection",
+			arguments: {
+				query: "  Audit  ",
+				limit: 1,
+			},
+		},
+		{
+			name: "space_collection",
+			arguments: {
+				query: "Audit",
+				limit: 1,
+			},
+		},
+		{
+			name: "atmosphere_collection",
+			arguments: {
+				query: "Audit",
+				limit: 1,
+			},
+		},
+		{
+			name: "note_collection",
+			arguments: {
+				query: "Audit first",
+				itemUid: "water",
+				resourceUid: "artwork:water",
+				limit: 1,
+			},
+		},
+	];
+	const collectionReads = await Promise.all(
+		collections.map(async ({ name, arguments: args }) => {
+			const request = await readFirst(name, args);
+			const scope = {
+				...args,
+				query: args.query.trim(),
+			};
+			expect(request.arguments.collection).toEqual(scope);
+			return {
+				request,
+				restart: {
+					name,
+					arguments: {
+						...scope,
+						page: 1,
+					},
+				},
+			};
+		}),
+	);
 	const section = await readFirst("item_read", {
 		itemUid: "forge",
 		format: "text",
@@ -74,40 +114,7 @@ it("keeps authored collection and section links on their original publication", 
 	const freshToken = await readMcpProjectTokenFn(client);
 	expect(freshToken).not.toBe(token);
 	for (const { request, restart } of [
-		{
-			request: item,
-			restart: {
-				name: "item_collection",
-				arguments: {
-					query: "forge",
-				},
-			},
-		},
-		{
-			request: space,
-			restart: {
-				name: "space_collection",
-				arguments: {
-					query: "initial",
-				},
-			},
-		},
-		{
-			request: atmosphere,
-			restart: {
-				name: "atmosphere_collection",
-				arguments: {
-					query: "atmosphere:default",
-				},
-			},
-		},
-		{
-			request: note,
-			restart: {
-				name: "note_collection",
-				arguments: {},
-			},
-		},
+		...collectionReads,
 		{
 			request: section,
 			restart: {
@@ -145,6 +152,18 @@ it("keeps authored collection and section links on their original publication", 
 			throw new Error("Missing Restart call.");
 		const rediscovered = await client.callTool(navigation.restart);
 		expect(rediscovered.isError).not.toBe(true);
+		if (request.arguments.collection !== undefined) {
+			expect(rediscovered.structuredContent).toMatchObject({
+				reads: [
+					expect.objectContaining({
+						arguments: expect.objectContaining({
+							token: freshToken,
+							collection: request.arguments.collection,
+						}),
+					}),
+				],
+			});
+		}
 		expect(rediscovered.structuredContent).toMatchObject({
 			reads: expect.arrayContaining([
 				expect.objectContaining({
@@ -177,6 +196,8 @@ it("keeps authored collection and section links on their original publication", 
 				name: "item_collection",
 				arguments: {
 					query: "forge",
+					limit: 25,
+					page: 1,
 				},
 			},
 		},

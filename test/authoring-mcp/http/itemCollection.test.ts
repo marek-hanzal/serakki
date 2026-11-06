@@ -116,7 +116,14 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		)
 	)
 		throw new Error("Missing exact Item suggestions.");
-	expect(suggestions.reads[0]).toEqual(water);
+	expect(suggestions.reads[0]).toEqual({
+		name: "item_read",
+		arguments: {
+			itemUid: "water",
+			format: "json",
+			token: detail.token,
+		},
+	});
 	expect(toolJsonFn(await client.callTool(suggestions.reads[0]))).toMatchObject({
 		item: {
 			uid: "water",

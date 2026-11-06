@@ -55,6 +55,12 @@ const SpaceReadRegionSchema = z.strictObject({
 const SpaceReadInputSchema = z
 	.object({
 		token: ProjectDetailTokenSchema,
+		collection: SpaceCollectionInputSchema.pick({
+			query: true,
+			limit: true,
+		})
+			.optional()
+			.describe("Original collection filters and limit for a stale Read restart."),
 		format: z.enum([
 			"text",
 			"json",
@@ -136,6 +142,10 @@ const readCollectionResultFn = (
 			name: "space_read",
 			arguments: {
 				token: project.token,
+				collection: {
+					query: input.query?.trim(),
+					limit: input.limit,
+				},
 				spaceUid: space.uid,
 				format: "text",
 			},
@@ -334,15 +344,21 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 				"Read one Space and the project token. Text shows the map, origin, behavior and deletion blockers; optional region {x,y,width,height} crops the map and legend at original coordinates. JSON returns complete {token,space}. Use the token with edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
-		async ({ spaceUid, format, region, token }) =>
+		async ({ spaceUid, format, region, token, collection }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project): Effect.Effect<string | CallToolResult, Error> => {
 						const stale = readStaleProjectReadResultFn(token, project.token, {
 							name: "space_collection",
-							arguments: {
-								query: spaceUid,
-							},
+							arguments:
+								collection === undefined
+									? {
+											query: spaceUid,
+										}
+									: {
+											...collection,
+											page: 1,
+										},
 						});
 						if (stale !== undefined) return Effect.succeed(stale);
 						return format === "text"

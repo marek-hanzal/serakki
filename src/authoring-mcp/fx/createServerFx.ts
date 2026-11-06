@@ -166,6 +166,12 @@ const LineStatusInputSchema = z
 const ItemReadInputSchema = z
 	.object({
 		token: ProjectDetailTokenSchema,
+		collection: ItemCollectionInputSchema.pick({
+			query: true,
+			limit: true,
+		})
+			.optional()
+			.describe("Original collection filters and limit for a stale Read restart."),
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
 		format: z.enum([
 			"text",
@@ -1996,7 +2002,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
-								async ({ itemUid, format, token }) =>
+								async ({ itemUid, format, token, collection }) =>
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.flatMap(
@@ -2011,9 +2017,15 @@ export const createServerFx = Effect.fn("createServerFx")(
 														project.token,
 														{
 															name: "item_collection",
-															arguments: {
-																query: itemUid,
-															},
+															arguments:
+																collection === undefined
+																	? {
+																			query: itemUid,
+																		}
+																	: {
+																			...collection,
+																			page: 1,
+																		},
 														},
 													);
 													if (stale !== undefined)

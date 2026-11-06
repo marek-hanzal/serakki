@@ -55,6 +55,10 @@ export const readItemCollectionResultFn = (
 			name: "item_read",
 			arguments: {
 				token: project.token,
+				collection: {
+					query: input.query?.trim(),
+					limit: input.limit,
+				},
 				itemUid: item.uid,
 				format: "json",
 			},

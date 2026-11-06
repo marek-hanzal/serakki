@@ -42,6 +42,12 @@ const AtmosphereCollectionInputSchema = z
 const AtmosphereReadInputSchema = z
 	.object({
 		token: ProjectDetailTokenSchema,
+		collection: AtmosphereCollectionInputSchema.pick({
+			query: true,
+			limit: true,
+		})
+			.optional()
+			.describe("Original collection filters and limit for a stale Read restart."),
 		atmosphereUid: IdSchema,
 		format: z.enum([
 			"text",
@@ -169,6 +175,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								name: "atmosphere_read",
 								arguments: {
 									token: project.token,
+									collection: {
+										query: input.query?.trim(),
+										limit: input.limit,
+									},
 									atmosphereUid: entry.uid,
 									format: "json",
 								},
@@ -200,15 +210,21 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 				"Read one Atmosphere and the project token. Text lists timeline points, Space assignments and Atmosphere Point Rules; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
-		async ({ atmosphereUid, format, token }) =>
+		async ({ atmosphereUid, format, token, collection }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
 					const stale = readStaleProjectReadResultFn(token, project.token, {
 						name: "atmosphere_collection",
-						arguments: {
-							query: atmosphereUid,
-						},
+						arguments:
+							collection === undefined
+								? {
+										query: atmosphereUid,
+									}
+								: {
+										...collection,
+										page: 1,
+									},
 					});
 					if (stale !== undefined) return stale;
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);

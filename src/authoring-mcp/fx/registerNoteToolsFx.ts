@@ -52,6 +52,14 @@ const NoteCollectionInputSchema = z
 const NoteDetailInputSchema = z
 	.object({
 		token: ProjectDetailTokenSchema,
+		collection: NoteCollectionInputSchema.pick({
+			query: true,
+			limit: true,
+			itemUid: true,
+			resourceUid: true,
+		})
+			.optional()
+			.describe("Original collection filters and limit for a stale Read restart."),
 		noteId: IdSchema.describe("The exact note ID returned by note_collection or create_note."),
 		format: z
 			.enum([
@@ -205,6 +213,12 @@ const readNoteCollectionResultFn = (
 			name: "note_detail",
 			arguments: {
 				token,
+				collection: {
+					query: input.query?.trim(),
+					limit: input.limit,
+					itemUid: input.itemUid,
+					resourceUid: input.resourceUid,
+				},
 				noteId: note.noteId,
 				format: "text",
 			},
@@ -292,7 +306,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 				"Read complete Markdown, links, timestamps and the project token. Text is the default. Use format: json for {token,note} with exact itemUids and resourceUids for edit_note.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteDetailInputSchema),
 		},
-		async ({ noteId, format, token: expectedToken }) =>
+		async ({ noteId, format, token: expectedToken, collection }) =>
 			runToolFn(
 				readNotesFx().pipe(
 					Effect.flatMap(
@@ -303,7 +317,13 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 						}): Effect.Effect<string | CallToolResult, Error> => {
 							const stale = readStaleProjectReadResultFn(expectedToken, token, {
 								name: "note_collection",
-								arguments: {},
+								arguments:
+									collection === undefined
+										? {}
+										: {
+												...collection,
+												page: 1,
+											},
 							});
 							if (stale !== undefined) return Effect.succeed(stale);
 							return readNoteFx(notes, noteId).pipe(
