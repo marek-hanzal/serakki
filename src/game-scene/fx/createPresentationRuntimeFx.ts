@@ -18,6 +18,7 @@ interface ActiveActorRequest {
 interface TravelArc {
 	readonly heightFactor: number;
 	readonly angle: number;
+	readonly minimumDurationMs?: number;
 }
 
 const enterDurationMs = 160;
@@ -221,11 +222,13 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					const tile = Math.max(1, destination.size);
 					const peak = Math.min(0.8 * tile, 0.6 * distance);
 					const bend = Math.min(1, (2 * tile) / Math.max(1, distance)) / 4;
+					const minimumDurationMs =
+						arc?.minimumDurationMs ?? (distance === 0 && fromZ > 0 ? 300 : 180);
 					yield* animator.animateFx({
 						actor,
 						channel: "pose",
 						durationMs: Math.max(
-							180,
+							minimumDurationMs,
 							readTravelDurationMsFn({
 								fromX: from.x,
 								fromY: from.y,
@@ -599,6 +602,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							? {
 									heightFactor: 0.35,
 									angle: 0,
+									minimumDurationMs: 340,
 								}
 							: undefined,
 					});

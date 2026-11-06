@@ -65,8 +65,8 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 				? {
 						actor,
 						channel: "swap-lift",
-						durationMs: 160,
-						toZ: active ? actor.size * 0.22 : 0,
+						durationMs: active ? 240 : 300,
+						toZ: active ? actor.size * 0.33 : 0,
 					}
 				: {
 						actor,
