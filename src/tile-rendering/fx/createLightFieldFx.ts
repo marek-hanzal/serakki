@@ -653,6 +653,40 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							const { fill, poses } = shadow;
 							for (const pose of poses) {
 								if (pose.alpha <= 0) continue;
+								const size = caster.size * 1.15;
+								const right = Math.SQRT1_2 * size;
+								const up = Math.SQRT2 * size * 0.8;
+								const paddingX =
+									1 + (2 * caster.primary.padding) / caster.primary.width;
+								const paddingY =
+									1 + (2 * caster.primary.padding) / caster.primary.height;
+								const width = right * paddingX;
+								const height = up * paddingY;
+								// Keep image axes aligned to the view and shorten the shadow
+								// around its visible foot in Board space.
+								const across = (0.5 - caster.imageAnchorX) * right;
+								const depth = (0.5 - caster.imageAnchorY) * up;
+								const x = pose.x * cellSize + across + depth;
+								const y = pose.y * cellSize - across + depth;
+								if (source !== undefined) {
+									// The matrix below gives this XY half-extent. One atlas texel
+									// retains coverage that linear sampling can carry past the quad.
+									const halfExtent = (Math.abs(width) + Math.abs(height)) / 2;
+									const dx = Math.max(
+										0,
+										Math.abs(x - Math.fround(source.x) * cellSize) -
+											halfExtent -
+											frame.board.width / resolution,
+									);
+									const dy = Math.max(
+										0,
+										Math.abs(y - Math.fround(source.y) * cellSize) -
+											halfExtent -
+											frame.board.height / resolution,
+									);
+									const radius = Math.fround(source.radius) * cellSize;
+									if (dx * dx + dy * dy > radius * radius) continue;
+								}
 								let copy = copies[used++];
 								if (copy === undefined) {
 									const mesh = new Mesh(unitGeometry, maskMaterial);
@@ -670,15 +704,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								copy.mesh.visible = true;
 								copy.drawTexture = caster.primary.texture;
 								copy.alpha = caster.alpha * pose.alpha * (1 - fill);
-								const size = caster.size * 1.15;
-								const right = Math.SQRT1_2 * size;
-								const up = Math.SQRT2 * size * 0.8;
-								const paddingX =
-									1 + (2 * caster.primary.padding) / caster.primary.width;
-								const paddingY =
-									1 + (2 * caster.primary.padding) / caster.primary.height;
-								const width = right * paddingX;
-								const height = up * paddingY;
 								if (tilePolicy.softenTip && caster.imageTop < caster.imageAnchorY) {
 									// Artwork bounds are top-down and exclude the baked padding.
 									copy.skyPenumbra.set(
@@ -690,12 +715,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								} else {
 									copy.skyPenumbra.y = 0;
 								}
-								// Keep image axes aligned to the view and shorten the shadow
-								// around its visible foot in Board space.
-								const across = (0.5 - caster.imageAnchorX) * right;
-								const depth = (0.5 - caster.imageAnchorY) * up;
-								const x = pose.x * cellSize + across + depth;
-								const y = pose.y * cellSize - across + depth;
 								copy.mesh.matrix.set(
 									width,
 									-height,
