@@ -13,7 +13,7 @@ import {
 	ShieldCheck,
 } from "lucide-react";
 import { type ReactElement, useState } from "react";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -26,6 +26,7 @@ import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
 import { MaterialPreview } from "~/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~/material-authoring/ui/useStudioMaterialFormController";
+import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -754,30 +755,31 @@ export const StudioMaterialForm = createClientOnlyFn(
 									</section>
 								),
 							)
-							.with(
-								{
-									fields: P.select(P.nonNullable),
-								},
-								(fields) => fields,
-							)
-							.otherwise(({ section: channel }) => (
-								<Status
-									dataUi="MaterialChannelDisabled"
-									icon={channelPresentation[channel].icon}
-									size="large"
-									variant="flat"
-									title={channelPresentation[channel].title}
-									description={channelPresentation[channel].description}
-									action={
-										<PrimaryButton
-											data-action={`enable material ${channel}`}
-											disabled={disabled}
-											onClick={() => enableChannelFn(channel)}
-										>
-											Enable
-										</PrimaryButton>
-									}
-								/>
+							.otherwise(({ section: channel, fields }) => (
+								<StudioCapabilityTransition
+									key={channel}
+									enabled={fields !== undefined}
+								>
+									{fields ?? (
+										<Status
+											dataUi="MaterialChannelDisabled"
+											icon={channelPresentation[channel].icon}
+											size="large"
+											variant="flat"
+											title={channelPresentation[channel].title}
+											description={channelPresentation[channel].description}
+											action={
+												<PrimaryButton
+													data-action={`enable material ${channel}`}
+													disabled={disabled}
+													onClick={() => enableChannelFn(channel)}
+												>
+													Enable
+												</PrimaryButton>
+											}
+										/>
+									)}
+								</StudioCapabilityTransition>
 							))}
 					</MaterialPreview>
 				</fieldset>

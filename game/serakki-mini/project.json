@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793960742576,
+	"revision": 1793967490027,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -14979,294 +14979,475 @@
 				"uid": "ad973f37-916b-441e-bf71-f31035e34223",
 				"title": "Default",
 				"lighting": {
-					"type": "cycle",
-					"backgroundPeriod": 1,
 					"shadowCapacity": 1,
-					"timing": {
-						"midnight": {
+					"backgroundPeriod": 1,
+					"frames": [
+						{
+							"uid": "midnight",
+							"title": "Midnight",
 							"time": 0,
-							"duration": 90,
-							"width": 1
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"background": {
+									"visible": true,
+									"color": "#101123",
+									"materialUid": "background-midnight-sparks",
+									"scale": 1.7,
+									"bloom": 1,
+									"illumination": {
+										"color": "#9E9CDD",
+										"intensity": 0.02
+									},
+									"maxBrightness": 0.85,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0.025,
+								"saturation": 0.65,
+								"board": {
+									"color": "#A9C4FF",
+									"intensity": 0.04
+								},
+								"items": {
+									"color": "#64639D",
+									"intensity": 0.018
+								},
+								"body": {
+									"angle": 225,
+									"strength": 0.18
+								}
+							}
 						},
-						"dawn": {
+						{
+							"uid": "late-night",
+							"title": "Late night",
+							"time": 90,
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"background": {
+									"visible": true,
+									"color": "#16182E",
+									"materialUid": "background-midnight-sparks",
+									"scale": 1.7,
+									"bloom": 1,
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"maxBrightness": 0.75,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0,
+								"saturation": 0.7,
+								"body": {
+									"angle": 240,
+									"strength": 0.18
+								},
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.15
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.15
+								}
+							}
+						},
+						{
+							"uid": "dawn",
+							"title": "Dawn",
 							"time": 360,
-							"duration": 90,
-							"width": 1
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"fog": {
+									"ambientColor": "#D9E4EC",
+									"density": 0.65,
+									"height": 0.7
+								},
+								"background": {
+									"visible": true,
+									"color": "#C895A4",
+									"materialUid": "background-dawn-veils",
+									"scale": 1.8,
+									"bloom": 1,
+									"illumination": {
+										"color": "#FFE6CD",
+										"intensity": 0.65
+									},
+									"maxBrightness": 0.75,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0.04,
+								"saturation": 0.9,
+								"board": {
+									"color": "#FFC590",
+									"intensity": 0.28
+								},
+								"items": {
+									"color": "#FFD1AA",
+									"intensity": 0.3
+								},
+								"body": {
+									"angle": 180,
+									"strength": 0.35
+								}
+							}
 						},
-						"noon": {
+						{
+							"uid": "morning",
+							"title": "Morning",
+							"time": 450,
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"fog": {
+									"ambientColor": "#D9E4EC",
+									"density": 0.2,
+									"height": 0.6
+								},
+								"boardOcclusionColor": "#737373",
+								"background": {
+									"visible": true,
+									"color": "#879BB5",
+									"materialUid": "background-cloud-veils",
+									"scale": 1.6,
+									"bloom": 1,
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"maxBrightness": 0.75,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0,
+								"saturation": 1,
+								"body": {
+									"angle": 180,
+									"strength": 0.7
+								},
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								}
+							}
+						},
+						{
+							"uid": "noon",
+							"title": "Noon",
 							"time": 720,
-							"duration": 90,
-							"width": 1
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"background": {
+									"visible": true,
+									"color": "#B8B6C0",
+									"materialUid": "c43a80f8-0f37-4e62-8dc3-d91711d1c1fd",
+									"scale": 1.6,
+									"bloom": 1,
+									"illumination": {
+										"color": "#FFF6D6",
+										"intensity": 0.78
+									},
+									"maxBrightness": 0.85,
+									"saturation": 0.85
+								},
+								"maxBrightness": 1,
+								"bloom": 0.6,
+								"saturation": 1,
+								"board": {
+									"color": "#FFF9F0",
+									"intensity": 0.76
+								},
+								"items": {
+									"color": "#FFFBF5",
+									"intensity": 0.86
+								},
+								"body": {
+									"angle": 225,
+									"strength": 0.7
+								}
+							}
 						},
-						"dusk": {
+						{
+							"uid": "afternoon",
+							"title": "Afternoon",
+							"time": 810,
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
+							},
+							"frame": {
+								"fog": {
+									"ambientColor": "#D9E4EC",
+									"density": 0.2,
+									"height": 0.6
+								},
+								"boardOcclusionColor": "#737373",
+								"background": {
+									"visible": true,
+									"color": "#879BB5",
+									"materialUid": "background-cloud-veils",
+									"scale": 1.6,
+									"bloom": 1,
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"maxBrightness": 0.75,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0,
+								"saturation": 1,
+								"body": {
+									"angle": 240,
+									"strength": 0.7
+								},
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								}
+							}
+						},
+						{
+							"uid": "dusk",
+							"title": "Dusk",
 							"time": 1080,
-							"duration": 90,
-							"width": 1
-						}
-					},
-					"day": {
-						"fog": {
-							"ambientColor": "#D9E4EC",
-							"density": 0.2,
-							"height": 0.6
-						},
-						"boardOcclusionColor": "#737373",
-						"background": {
-							"visible": true,
-							"color": "#879BB5",
-							"materialUid": "background-cloud-veils",
-							"scale": 1.6,
-							"bloom": 1,
-							"illumination": {
-								"color": "#F1EDFF",
-								"intensity": 0.62
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
 							},
-							"maxBrightness": 0.75,
-							"saturation": 0.85
+							"frame": {
+								"background": {
+									"visible": true,
+									"color": "#66536F",
+									"materialUid": "background-dusk-veils",
+									"scale": 1.8,
+									"bloom": 1,
+									"illumination": {
+										"color": "#EBC0D3",
+										"intensity": 0.4
+									},
+									"maxBrightness": 0.7,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0.06,
+								"saturation": 0.9,
+								"board": {
+									"color": "#FF705D",
+									"intensity": 0.22
+								},
+								"items": {
+									"color": "#FF9A79",
+									"intensity": 0.25
+								},
+								"body": {
+									"angle": 180,
+									"strength": 0.09
+								}
+							}
 						},
-						"maxBrightness": 0.9,
-						"bloom": 0,
-						"saturation": 1,
-						"body": {
-							"angle": 225,
-							"strength": 0.7
-						},
-						"board": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
-						"items": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						}
-					},
-					"night": {
-						"background": {
-							"visible": true,
-							"color": "#16182E",
-							"materialUid": "background-midnight-sparks",
-							"scale": 1.7,
-							"bloom": 1,
-							"illumination": {
-								"color": "#A2A9DF",
-								"intensity": 0.05
+						{
+							"uid": "night",
+							"title": "Night",
+							"time": 1170,
+							"blend": {
+								"duration": 45,
+								"angle": 18,
+								"irregularity": 0
 							},
-							"maxBrightness": 0.75,
-							"saturation": 0.85
-						},
-						"maxBrightness": 0.9,
-						"bloom": 0,
-						"saturation": 0.7,
-						"body": {
-							"angle": 225,
-							"strength": 0.18
-						},
-						"board": {
-							"color": "#7674A8",
-							"intensity": 0.15
-						},
-						"items": {
-							"color": "#7674A8",
-							"intensity": 0.15
+							"frame": {
+								"background": {
+									"visible": true,
+									"color": "#16182E",
+									"materialUid": "background-midnight-sparks",
+									"scale": 1.7,
+									"bloom": 1,
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"maxBrightness": 0.75,
+									"saturation": 0.85
+								},
+								"maxBrightness": 0.9,
+								"bloom": 0,
+								"saturation": 0.7,
+								"body": {
+									"angle": 180,
+									"strength": 0.18
+								},
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.15
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.15
+								}
+							}
 						}
-					},
-					"dawn": {
-						"fog": {
-							"ambientColor": "#D9E4EC",
-							"density": 0.65,
-							"height": 0.7
-						},
-						"background": {
-							"visible": true,
-							"color": "#C895A4",
-							"materialUid": "background-dawn-veils",
-							"scale": 1.8,
-							"bloom": 1,
-							"illumination": {
-								"color": "#FFE6CD",
-								"intensity": 0.65
-							},
-							"maxBrightness": 0.75,
-							"saturation": 0.85
-						},
-						"maxBrightness": 0.9,
-						"bloom": 0.04,
-						"saturation": 0.9,
-						"board": {
-							"color": "#FFC590",
-							"intensity": 0.28
-						},
-						"items": {
-							"color": "#FFD1AA",
-							"intensity": 0.3
-						}
-					},
-					"noon": {
-						"background": {
-							"visible": true,
-							"color": "#B8B6C0",
-							"materialUid": "background-cloud-veils",
-							"scale": 1.6,
-							"bloom": 1,
-							"illumination": {
-								"color": "#FFF6D6",
-								"intensity": 0.78
-							},
-							"maxBrightness": 0.85,
-							"saturation": 0.85
-						},
-						"maxBrightness": 1,
-						"bloom": 0.6,
-						"saturation": 1,
-						"board": {
-							"color": "#FFF9F0",
-							"intensity": 0.76
-						},
-						"items": {
-							"color": "#FFFBF5",
-							"intensity": 0.86
-						}
-					},
-					"midnight": {
-						"background": {
-							"visible": true,
-							"color": "#101123",
-							"materialUid": "background-midnight-sparks",
-							"scale": 1.7,
-							"bloom": 1,
-							"illumination": {
-								"color": "#9E9CDD",
-								"intensity": 0.02
-							},
-							"maxBrightness": 0.85,
-							"saturation": 0.85
-						},
-						"maxBrightness": 0.9,
-						"bloom": 0.025,
-						"saturation": 0.65,
-						"board": {
-							"color": "#A9C4FF",
-							"intensity": 0.04
-						},
-						"items": {
-							"color": "#64639D",
-							"intensity": 0.018
-						}
-					},
-					"dusk": {
-						"background": {
-							"visible": true,
-							"color": "#66536F",
-							"materialUid": "background-dusk-veils",
-							"scale": 1.8,
-							"bloom": 1,
-							"illumination": {
-								"color": "#EBC0D3",
-								"intensity": 0.4
-							},
-							"maxBrightness": 0.7,
-							"saturation": 0.85
-						},
-						"maxBrightness": 0.9,
-						"bloom": 0.06,
-						"saturation": 0.9,
-						"board": {
-							"color": "#FF705D",
-							"intensity": 0.22
-						},
-						"items": {
-							"color": "#FF9A79",
-							"intensity": 0.25
-						}
-					},
-					"sweep": {
-						"angle": 18,
-						"irregularity": 0
-					}
+					]
 				}
 			},
 			{
 				"uid": "2d33aef5-bd42-44af-8446-2eb9a1cc29d2",
 				"title": "Gallery",
 				"lighting": {
-					"type": "fixed",
 					"shadowCapacity": 1,
-					"frame": {
-						"maxBrightness": 0.8,
-						"bloom": 0,
-						"saturation": 0.75,
-						"board": {
-							"color": "#FFD1EA",
-							"intensity": 0.65
-						},
-						"items": {
-							"color": "#D1D1D1",
-							"intensity": 0.65
+					"frames": [
+						{
+							"uid": "all-day",
+							"title": "All day",
+							"time": 0,
+							"blend": {
+								"duration": 0,
+								"angle": null,
+								"irregularity": 0
+							},
+							"frame": {
+								"maxBrightness": 0.8,
+								"bloom": 0,
+								"saturation": 0.75,
+								"board": {
+									"color": "#FFD1EA",
+									"intensity": 0.65
+								},
+								"items": {
+									"color": "#D1D1D1",
+									"intensity": 0.65
+								}
+							}
 						}
-					}
+					]
 				}
 			},
 			{
 				"uid": "31f68da7-d9b4-424e-8d17-2e29fccd156c",
 				"title": "Inventory",
 				"lighting": {
-					"type": "fixed",
 					"shadowCapacity": 1,
-					"frame": {
-						"maxBrightness": 0.9,
-						"bloom": 0,
-						"saturation": 1,
-						"board": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
-						"items": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
+					"frames": [
+						{
+							"uid": "all-day",
+							"title": "All day",
+							"time": 0,
+							"blend": {
+								"duration": 0,
+								"angle": null,
+								"irregularity": 0
+							},
+							"frame": {
+								"maxBrightness": 0.9,
+								"bloom": 0,
+								"saturation": 1,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								}
+							}
 						}
-					}
+					]
 				}
 			},
 			{
 				"uid": "e0843e45-0014-422c-97a2-2c72ac62bf40",
 				"title": "Castle",
 				"lighting": {
-					"type": "fixed",
 					"shadowCapacity": 1,
-					"frame": {
-						"maxBrightness": 0.9,
-						"bloom": 0.015,
-						"saturation": 1,
-						"board": {
-							"color": "#FFF4FA",
-							"intensity": 0.21
-						},
-						"items": {
-							"color": "#FFF4FA",
-							"intensity": 0.46
+					"frames": [
+						{
+							"uid": "all-day",
+							"title": "All day",
+							"time": 0,
+							"blend": {
+								"duration": 0,
+								"angle": null,
+								"irregularity": 0
+							},
+							"frame": {
+								"maxBrightness": 0.9,
+								"bloom": 0.015,
+								"saturation": 1,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.21
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.46
+								}
+							}
 						}
-					}
+					]
 				}
 			},
 			{
 				"uid": "49cc3372-9601-41cf-83c4-301b766b6dc7",
 				"title": "Mines",
 				"lighting": {
-					"type": "fixed",
 					"shadowCapacity": 1,
-					"frame": {
-						"maxBrightness": 0.85,
-						"bloom": 0.01,
-						"saturation": 0.85,
-						"board": {
-							"color": "#9DAFC3",
-							"intensity": 0.035
-						},
-						"items": {
-							"color": "#B9C7D6",
-							"intensity": 0.08
+					"frames": [
+						{
+							"uid": "all-day",
+							"title": "All day",
+							"time": 0,
+							"blend": {
+								"duration": 0,
+								"angle": null,
+								"irregularity": 0
+							},
+							"frame": {
+								"maxBrightness": 0.85,
+								"bloom": 0.01,
+								"saturation": 0.85,
+								"board": {
+									"color": "#9DAFC3",
+									"intensity": 0.035
+								},
+								"items": {
+									"color": "#B9C7D6",
+									"intensity": 0.08
+								}
+							}
 						}
-					}
+					]
 				}
 			}
 		],

@@ -1,5 +1,6 @@
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
+import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -18,7 +19,6 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
-import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 
 const atmosphereFilters = [
 	{
@@ -120,8 +120,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused atmospheres",
-				description:
-					"Every Atmosphere is used by a Space, Atmosphere Outcome or time-fact Rule.",
+				description: "Every Atmosphere is used by a Space, Outcome or Rule.",
 			}),
 		)
 		.otherwise(() => ({
@@ -210,17 +209,16 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 										</span>
 										<span className="flex items-center gap-1.5 text-sm font-normal text-muted">
 											<span>
-												{match(atmosphere.lighting.type)
-													.with("off", () => "Off")
-													.with("fixed", () => "Fixed")
-													.with("cycle", () => "Day / night cycle")
-													.exhaustive()}
+												{match(atmosphere.lighting.frames.length)
+													.with(0, () => "Off")
+													.with(1, () => "All day")
+													.otherwise((count) => `${count} points`)}
 											</span>
 											<span>·</span>
 											<span>
 												{spaceCounts.get(atmosphere.uid) ?? 0} Spaces
-												{` · ${referenceCounts.get(atmosphere.uid)?.rules ?? 0} Rules`}
 												{` · ${referenceCounts.get(atmosphere.uid)?.outcomes ?? 0} Outcomes`}
+												{` · ${referenceCounts.get(atmosphere.uid)?.rules ?? 0} Rules`}
 											</span>
 										</span>
 									</span>

@@ -14,9 +14,11 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"order-outcome":
 		"Line author → selected Item definition whose exact Production use is ordered. Compact metadata retains productionUid, target type and query reach; Self endpoints follow the operation's actual subject namespace. This requests one ordinary queue intent on the nearest accepting live candidate, never an Item producer or acquisition-flow output.",
 	"background-material":
-		"Atmosphere → visual Material. Each exact phase assignment is a reference with its config source path, never gameplay material consumption or a light source.",
+		"Atmosphere → visual Material. Each exact timeline assignment is a reference with its config source path, never gameplay material consumption or a light source.",
 	"rule-space":
-		"Item-owned group or primitive-root Condition → selected Space definition. Retains exact Rule occurrence and NOT, with no Item dependency, runtime instance, operation or gameplay evaluation.",
+		"Group or primitive-root Condition → selected Space definition in an In Space or Atmosphere Point Rule. Retains the exact Rule occurrence and NOT.",
+	"rule-atmosphere-point":
+		"Group or primitive-root Condition → the Atmosphere owning its selected point. Metadata retains the exact pointUid and NOT. This is an authored reference and does not evaluate the Rule.",
 	"atmosphere-outcome":
 		"Line owner → selected Atmosphere definition. Reference participants retain operation/set/roll/leaf provenance; the exact runtime target is the captured physical-origin instance, never a produced resource or flow output.",
 	"line-material":
@@ -51,8 +53,6 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Apply owner → each selected target; Receive selected incoming definition → owner. Item/Group/Any selector provenance and source/target role are retained. Distinct from produced-item edges and never a second operation.",
 	"rule-reference":
 		"Group or primitive-root Condition → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
-	"rule-atmosphere":
-		"Group or primitive-root Condition → the exact Atmosphere selected by a time-fact Rule. Each occurrence retains the fact, NOT and exact atmosphereUid source path. This is an authored calendar reference independent of Space assignment, not an operation or evaluated phase.",
 	"condition-ruleset":
 		"Condition → each embedded group, with its whole-group negation and exact nested source path.",
 	"influence-condition":

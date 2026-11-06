@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -73,17 +72,35 @@ const config = GameConfigSchema.parse({
 	],
 	atmospheres: [
 		{
-			uid: "clock",
-			title: "Clock",
-			lighting: DefaultAtmosphereLighting,
-		},
-		{
 			uid: "dark",
 			title: "Dark",
 			lighting: {
-				type: "off",
-				maxBrightness: 0.5,
 				shadowCapacity: 1,
+				frames: [
+					{
+						uid: "point-0",
+						title: "All day",
+						time: 0,
+						blend: {
+							duration: 0,
+							angle: null,
+							irregularity: 0,
+						},
+						frame: {
+							maxBrightness: 0.5,
+							bloom: 0,
+							saturation: 1,
+							board: {
+								color: "#FFFFFF",
+								intensity: 0,
+							},
+							items: {
+								color: "#FFFFFF",
+								intensity: 0,
+							},
+						},
+					},
+				],
 			},
 		},
 	],
@@ -253,16 +270,6 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 				type: "time",
 				min: 1320,
 				max: 360,
-			},
-			{
-				type: "time-fact",
-				atmosphereUid: "clock",
-				fact: "night",
-			},
-			{
-				type: "time-fact",
-				atmosphereUid: "clock",
-				fact: "midnight",
 			},
 			{
 				type: "counter",

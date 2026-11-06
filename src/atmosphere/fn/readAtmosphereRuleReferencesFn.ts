@@ -26,7 +26,7 @@ export const readAtmosphereRuleReferencesFn = (
 				({ node: rule, index: ruleIndex, parent }) =>
 					isMatching(
 						{
-							type: "time-fact",
+							type: "atmosphere-point",
 							atmosphereUid,
 						},
 						rule,
@@ -40,6 +40,7 @@ export const readAtmosphereRuleReferencesFn = (
 									ruleSetUid: parent?.uid,
 									ruleSetTitle: parent?.title || condition.title,
 									ruleIndex,
+									pointUid: rule.pointUid,
 								},
 							]
 						: [],

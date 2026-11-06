@@ -1,7 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching, match } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
@@ -14,6 +14,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioAtmosphereFormController {
@@ -28,6 +29,7 @@ export namespace useStudioAtmosphereFormController {
 		readonly setTitleFn: (title: string) => void;
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly lightingError?: string;
+		readonly validationIssues: readonly StudioFormValidationIssue[];
 		readonly setLightingFn: (lighting: AtmosphereLightingSchema.Type) => void;
 	}
 }
@@ -48,18 +50,12 @@ const omitUndefinedFieldsFn = <Value extends object>(
 	return normalized;
 };
 
-const normalizeAtmosphereFrameFn = <
-	Frame extends Pick<
-		AtmosphereLightingFrameSchema.Type,
-		"background" | "boardOcclusionColor" | "fog"
-	>,
->(
-	frame: Frame,
-) => {
+const normalizeAtmosphereFrameFn = (frame: AtmosphereLightingFrameSchema.Type) => {
 	const normalized = omitUndefinedFieldsFn(frame, [
 		"background",
 		"boardOcclusionColor",
 		"fog",
+		"body",
 	]);
 	const background = normalized.background;
 	if (background === undefined) return normalized;
@@ -75,73 +71,18 @@ const normalizeAtmosphereFrameFn = <
 			};
 };
 
-const normalizeAtmosphereBodyFrameFn = (frame: AtmosphereLightingFrameSchema.Type) =>
-	omitUndefinedFieldsFn(normalizeAtmosphereFrameFn(frame), [
-		"body",
-	]);
-
-const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): AtmosphereSchema.Type => {
-	const lighting = match(
-		omitUndefinedFieldsFn(atmosphere.lighting, [
+const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): AtmosphereSchema.Type => ({
+	...atmosphere,
+	lighting: {
+		...omitUndefinedFieldsFn(atmosphere.lighting, [
 			"backgroundPeriod",
 		]),
-	)
-		.with(
-			{
-				type: "off",
-			},
-			normalizeAtmosphereFrameFn,
-		)
-		.with(
-			{
-				type: "fixed",
-			},
-			(fixed) => {
-				const frame = normalizeAtmosphereBodyFrameFn(fixed.frame);
-				return frame === fixed.frame
-					? fixed
-					: {
-							...fixed,
-							frame,
-						};
-			},
-		)
-		.with(
-			{
-				type: "cycle",
-			},
-			(cycle) => {
-				let normalized = cycle;
-				for (const phase of [
-					"day",
-					"night",
-					"dawn",
-					"noon",
-					"dusk",
-					"midnight",
-				] as const) {
-					const frame = cycle[phase];
-					const nextFrame = match(phase)
-						.with("day", "night", () => normalizeAtmosphereBodyFrameFn(frame))
-						.otherwise(() => normalizeAtmosphereFrameFn(frame));
-					if (nextFrame === frame) continue;
-					if (normalized === cycle)
-						normalized = {
-							...cycle,
-						};
-					normalized[phase] = nextFrame;
-				}
-				return normalized;
-			},
-		)
-		.exhaustive();
-	return lighting === atmosphere.lighting
-		? atmosphere
-		: {
-				...atmosphere,
-				lighting,
-			};
-};
+		frames: atmosphere.lighting.frames.map((point) => ({
+			...point,
+			frame: normalizeAtmosphereFrameFn(point.frame),
+		})),
+	},
+});
 
 /** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
 export const useStudioAtmosphereFormController = ({
@@ -285,7 +226,14 @@ export const useStudioAtmosphereFormController = ({
 		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
 		setTitleFn,
 		lighting: draft.value.lighting,
-		lightingError: readStudioFormValidationErrorFn(draft.validationIssues, "lighting"),
+		lightingError: readStudioFormValidationErrorFn(
+			draft.validationIssues.filter(
+				({ path }) =>
+					!(path[0] === "lighting" && path[1] === "frames" && path[3] === "title"),
+			),
+			"lighting",
+		),
+		validationIssues: draft.validationIssues,
 		setLightingFn,
 		isNew: draft.isNew,
 		dirty: draft.dirty,

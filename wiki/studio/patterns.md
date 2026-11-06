@@ -14,7 +14,7 @@ Choose a result you want, then follow its short setup.
 
 - **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates a Line in an Interval.
 - **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
-- **A gate opens at night:** [Time fact](rules.md#time) supplies the Reaction’s Condition.
+- **A gate opens at night:** a [Time of day range](rules.md#time) of **22:00–06:00** supplies the Reaction’s Condition.
 - **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
 - **A creature changes appearance at night:** [conditional Materials](materials.md#change-appearance-with-a-condition) switch its picture without losing health or work.
 - **A tool wears out:** [Counter costs](counters.md#change-a-value-or-charge-for-an-action) charge one durability point per use.

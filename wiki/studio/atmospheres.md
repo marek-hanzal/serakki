@@ -5,41 +5,34 @@
 ## Set a room’s mood
 
 1. Open **Atmospheres** and create a definition.
-2. In **General → Lighting mode**, choose:
-
-| Mode | Good for |
-| --- | --- |
-| **Off** | Darkness lit by Item lamps and glowing surfaces. |
-| **Fixed** | A cave or interior with steady ambient light. |
-| **Day / night cycle** | An outdoor world that follows the game clock. |
-
-3. Adjust **Fixed**, or the cycle’s **Day / Dawn / Noon / Dusk / Night / Midnight** tabs, then Save.
+2. In **Timeline**, choose the appearance you want. An empty timeline leaves the Space lit by Item lamps and glowing surfaces. One point keeps the same appearance all day. Multiple points follow the game clock.
+3. Name each point, edit its settings and Save. Open **Preview** to inspect any part of the day.
 4. Open a **Space → Atmosphere**, select it, and Save the Space. Try it on Studio’s Board.
 
 ## Shape the light
 
 | Setting | What to use it for |
 | --- | --- |
-| **Board ambient / Item ambient — Color and Intensity** | Tint the Board and its objects independently. |
+| **Ambient → Board ambient / Item ambient** | Tint the Board and its objects independently. |
 | **Brightness limit** | Cap how bright lit surfaces appear, even with overlapping lamps. |
 | **Saturation** | **0** grayscale, **1** ordinary color, **2** vivid color. |
 | **Bloom** | Add a soft glow to the lit world. **0** turns it off. |
-| **Sun / Moon shadows** | Give daylight or moonlight a direction and shadow strength. |
+| **Sun / Moon** | Enable directional light and set its shadow direction and strength. |
 | **Shadow capacity** | Keep shadows visible under stronger competing light. |
 
 Keep night ambient low if lamps should stand out. Raising lamp power cannot overcome a low Brightness limit.
 
 ## Build a day/night cycle
 
-Use **Timing** to set each special phase’s **Starts at (HH:mm)** and **Duration (HH:mm)**. Enter **13** for 13:00. Windows follow **Midnight → Dawn → Noon → Dusk** and must not overlap.
+Choose a point on the **Timeline** and set its **Point time** and **Transition duration** in HH:mm. A point at **12:00** with a **00:30** blend begins blending at **11:30** and reaches its appearance across the Board at **12:00**. The preceding appearance holds until that window begins. A duration of **00:00** switches immediately at the point.
 
-In **Color front**, enable **Travel across the Board** for a moving transition. **Travel angle → 0** moves left to right; **90** moves top to bottom. **Front irregularity** bends its edge. **Band width** in Timing controls each phase’s breadth.
+Open **Travelling front** to enable spatial travel for an incoming blend. When disabled, the blend applies uniformly. **Travel angle** of **0°** moves right, and **90°** moves down. **Front irregularity** bends the edge. A blend must fit between its point and the preceding point, including across midnight. **Create point** starts at the next free minute outside an existing blend. Edit **Point time** to place it on the clock.
 
-The cycle follows the shared game clock. [Time fact Rules](rules.md#time) use the explicitly selected Atmosphere’s timing; a travelling visual front does not move that calendar.
+An **Atmosphere point** Rule can check a named point on its origin Space or a selected global Space. It matches only while that point’s appearance is fully settled. Remove any Rule references before deleting a point.
 
 ## Add a background
 
-The **Background** controls add a color and optional repeating Material behind the Board, visible around its edges and through disabled-cell holes. Each cycle phase can have its own sky, with smooth blends and camera parallax.
+The **Background** controls add a color and optional repeating Material behind the Board, visible around its edges and through disabled-cell holes. Each timeline point can have its own sky, with smooth blends and camera parallax.
 
 [Create clouds, stars, and their transitions.](backgrounds.md)
 

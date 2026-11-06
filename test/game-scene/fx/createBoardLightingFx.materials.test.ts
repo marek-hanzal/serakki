@@ -129,12 +129,29 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			stopFx: Effect.void,
 		}),
 	);
+	const atmosphere = {
+		...DefaultAtmosphereLighting,
+		frames: DefaultAtmosphereLighting.frames.map((point) =>
+			point.time === 810
+				? {
+						...point,
+						frame: {
+							...point.frame,
+							body: {
+								angle: 270,
+								strength: 0.28,
+							},
+						},
+					}
+				: point,
+		),
+	};
 	const lighting = Effect.runSync(
 		createBoardLightingFx({
 			sourceIndex,
 			time: 720,
 			readEnvironmentFn: () => ({
-				lighting: DefaultAtmosphereLighting,
+				lighting: atmosphere,
 			}),
 			application: {
 				screen: {
@@ -202,13 +219,13 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		const noonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
 		expect(noonKey?.[0]).toBeLessThan(0);
 		expect(noonKey?.[1]).toBeGreaterThan(0);
-		expect(noonKey?.[2]).toBe(DefaultAtmosphereLighting.day.body.strength);
+		expect(noonKey?.[2]).toBe(0.28);
 
-		Effect.runSync(lighting.setStaticTimeFx(1080));
+		Effect.runSync(lighting.setStaticTimeFx(810));
 		prepareFn();
-		const duskKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
-		expect(duskKey?.[0]).toBeGreaterThan(0);
-		expect(duskKey?.[2]).toBe(noonKey?.[2]);
+		const afternoonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		expect(afternoonKey?.[0]).toBeGreaterThan(0);
+		expect(afternoonKey?.[2]).toBe(noonKey?.[2]);
 		Effect.runSync(lighting.setStaticTimeFx(720));
 
 		Effect.runSync(lighting.setTimeFx(0));
@@ -228,9 +245,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		// Settle before exercising the material swap assertions below.
 		Effect.runSync(lighting.setStaticTimeFx(0));
 		prepareFn();
-		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight?.[2]).toBe(
-			DefaultAtmosphereLighting.night.body.strength,
-		);
+		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight?.[2]).toBe(0.18);
 		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {

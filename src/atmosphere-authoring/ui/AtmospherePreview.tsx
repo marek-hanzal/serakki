@@ -1,21 +1,20 @@
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { useMemo, useState } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useMaterialResourceUrls } from "~/material-authoring/ui/useMaterialResourceUrls";
-import { readAtmospherePreviewSamplesFn } from "~/atmosphere-authoring/fn/readAtmospherePreviewSamplesFn";
 import { useAtmospherePreviewController } from "~/atmosphere-authoring/ui/useAtmospherePreviewController";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 
-interface PreviewProps extends useAtmospherePreviewController.Props {
-	readonly label: string;
-	readonly showCameraControls: boolean;
-}
-
-const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
+const Preview = ({
+	interactive,
+	...props
+}: useAtmospherePreviewController.Props & {
+	readonly interactive: boolean;
+}) => {
 	const [camera, setCameraFn] = useState({
 		x: 0,
 		y: 0,
@@ -26,20 +25,11 @@ const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 		camera,
 	});
 	return (
-		<figure
-			className="grid min-w-0 gap-2"
-			data-ui="AtmospherePreview"
-			data-preview-phase={label}
-			data-preview-time={props.time}
-		>
-			<figcaption className="flex items-center justify-between gap-3 text-sm">
-				<span className="font-semibold">{label}</span>
-				<span className="tabular-nums text-muted">{formatGameTimeFn(props.time)}</span>
-			</figcaption>
-			{showCameraControls ? (
+		<div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+			{interactive ? (
 				<div className="grid grid-cols-3 gap-3">
 					<StudioNumberControl
-						label="Preview pan X (px)"
+						label="Pan X (px)"
 						value={camera.x}
 						min={-500}
 						max={500}
@@ -52,7 +42,7 @@ const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 						}
 					/>
 					<StudioNumberControl
-						label="Preview pan Y (px)"
+						label="Pan Y (px)"
 						value={camera.y}
 						min={-500}
 						max={500}
@@ -65,11 +55,11 @@ const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 						}
 					/>
 					<StudioNumberControl
-						label="Preview zoom"
+						label="Zoom"
 						value={camera.zoom}
 						min={0.5}
 						max={4}
-						step={0.1}
+						step={0.05}
 						onChangeFn={(zoom) =>
 							setCameraFn({
 								...camera,
@@ -79,10 +69,14 @@ const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 					/>
 				</div>
 			) : null}
-			<div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-line bg-canvas">
+			<div
+				className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-line bg-canvas data-[ui-inline=true]:aspect-video data-[ui-inline=true]:flex-none"
+				data-ui="AtmospherePreviewViewport"
+				data-ui-inline={!interactive}
+			>
 				<div
 					ref={controller.hostRef}
-					className="size-full"
+					className="absolute inset-0"
 				/>
 				{controller.failed ? (
 					<p className="absolute inset-0 grid place-items-center bg-canvas text-sm text-muted">
@@ -90,19 +84,19 @@ const Preview = ({ label, showCameraControls, ...props }: PreviewProps) => {
 					</p>
 				) : null}
 			</div>
-		</figure>
+		</div>
 	);
 };
 
-/** All phases compare the same bounded, stable sample without changing the authored project. */
-export const AtmospherePreviews = ({
+/** One bounded, stable Board sample follows the draft and the chosen clock position. */
+export const AtmospherePreview = ({
 	lighting,
 	time,
-	label = "Background",
+	onTimeChangeFn,
 }: {
-	readonly time?: number;
-	readonly label?: string;
+	readonly time: number;
 	readonly lighting: AtmosphereLightingSchema.Type;
+	readonly onTimeChangeFn?: (time: number) => void;
 }) => {
 	const project = useStudioProject();
 	const items = useMemo(() => {
@@ -154,38 +148,56 @@ export const AtmospherePreviews = ({
 			lighting,
 		],
 	);
-	if (!validation.success) return <p className="text-sm text-muted">Preview unavailable</p>;
-	if (!resources.ready) return <p className="text-sm text-muted">Loading preview…</p>;
+	const content =
+		validation.success && resources.ready ? (
+			<Preview
+				interactive={onTimeChangeFn !== undefined}
+				time={time}
+				lighting={validation.data}
+				items={items}
+				config={project.config}
+				resources={resources.urls}
+			/>
+		) : (
+			<p className="text-sm text-muted">
+				{validation.success ? "Loading preview…" : "Preview unavailable"}
+			</p>
+		);
 	return (
-		<div
-			className="grid grid-cols-2 gap-4 data-[ui-single=true]:grid-cols-1"
-			{...readDataUiFn({
-				dataUi: "AtmospherePreviews",
-				state: {
-					single: time !== undefined,
-				},
-			})}
+		<section
+			className="flex h-full min-h-0 min-w-0 flex-col gap-3 data-[ui-inline=true]:h-auto"
+			data-ui="AtmospherePreview"
+			data-ui-inline={onTimeChangeFn === undefined}
+			data-preview-time={time}
 		>
-			{(time === undefined
-				? readAtmospherePreviewSamplesFn(validation.data)
-				: [
-						{
-							label,
-							time,
-						},
-					]
-			).map((sample) => (
-				<Preview
-					key={sample.label}
-					label={sample.label}
-					showCameraControls={time !== undefined}
-					time={sample.time}
-					lighting={validation.data}
-					items={items}
-					config={project.config}
-					resources={resources.urls}
-				/>
-			))}
-		</div>
+			{onTimeChangeFn === undefined ? null : (
+				<StudioValueField
+					as="div"
+					label="Preview time"
+					description="Samples the current draft at this game time."
+				>
+					<div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
+						<StudioTimeInput
+							dataUi="AtmospherePreviewTime"
+							title="Preview time in HH:mm"
+							time={time}
+							onCommitFn={onTimeChangeFn}
+						/>
+						<input
+							type="range"
+							data-ui="AtmosphereTimeScrubber"
+							title="Preview time"
+							className="w-full accent-accent"
+							min={0}
+							max={1439}
+							step={1}
+							value={Math.floor(time)}
+							onChange={(event) => onTimeChangeFn(event.currentTarget.valueAsNumber)}
+						/>
+					</div>
+				</StudioValueField>
+			)}
+			{content}
+		</section>
 	);
 };

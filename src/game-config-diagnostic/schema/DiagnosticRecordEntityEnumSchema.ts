@@ -9,6 +9,7 @@ export const DiagnosticRecordEntityEnumSchema = z
 		Production: "production",
 		Space: "space",
 		Atmosphere: "atmosphere",
+		AtmospherePoint: "atmosphere-point",
 		Material: "material",
 		Playlist: "playlist",
 		RuleSet: "ruleset",

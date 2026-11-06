@@ -55,6 +55,16 @@ Apply the host's `CODE_GRAMMAR.md` preference for `ts-pattern` on every incremen
 
 Record concrete avoidable shape/variant dispatch as a required grammar correction, with exact ownership and the smallest behavior-preserving repair. Coordinate an actively edited owner with its author; assign only explicitly authorized, non-overlapping fixes to workers and obtain independent review before selective delivery. Do not turn this check into a mechanical repository-wide rewrite or permanent source/AST policy tests.
 
+## Serakki Studio editor review
+
+Review both new and existing Studio editor surfaces within the current scope against the shared components and the [Studio architecture](../wiki/_internal/engineering/architecture.md#persistence-and-studio). Check these owner-approved requirements:
+
+- Keep the editor surface focused on its controls. Put field explanations and examples in the inline information affordance (ⓘ), and page-wide guidance in the page help (?). Keep ordinary input labels and the short descriptions required in selector options visible. Flag explanatory copy placed directly in the form, including in Rules.
+- Reuse the established Studio controls, layout and interaction patterns. Flag bespoke components or deviations that bypass a shared pattern, including grid controls, Floating UI popups and selects. Check that standard selector choices include an icon and a short description.
+- Follow the shared column flow. Open nested values, schemas and sub-objects in the next column under their owning field. Use `StudioFormDetailPanel` for a directly bound detail and `StudioCollectionPanel` for collection entries. Flag editors that expand or edit these objects inline in the parent form. A nested object such as Atmosphere Fog gets its own detail pane. Reusable inner forms can retain their existing standalone composition outside the column workspace.
+
+For this category, track each confirmed violation in a GitHub Issue. Search open and closed issues first and reuse an existing issue that covers the same violation. Include the affected editor path, source location, observed behavior, the relevant contract or shared component, and the proposed direction for Marek's approval. Return the issue link in the review. This is a review and tracking mandate. Wait for Marek to approve the proposed change and its form before implementing, delegating or committing a correction, even during an otherwise authorized repair cycle.
+
 ## Prove and report
 
 Use current project tools and focused-to-affected validation according to risk. Inspect existing proof before demanding another permanent test or repeating expensive gates. Reuse traceable evidence for unchanged relevant inputs and independently assess its limits. Keep authorized temporary probes isolated and remove them. Read-only assessment does not authorize mutating user content, installations, live services or cloud resources to obtain evidence.

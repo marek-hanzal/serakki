@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Power } from "lucide-react";
+import { useIsPresent } from "motion/react";
 
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
@@ -25,7 +26,9 @@ export const StudioCapabilityStatus = ({
 	summary,
 	title,
 }: StudioCapabilityStatusProps) => {
+	const present = useIsPresent();
 	useSectionShortcuts({
+		enabled: present,
 		options: [
 			{
 				shortcut: "e",

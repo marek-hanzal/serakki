@@ -81,9 +81,8 @@ export const createConfigFn = (
 		atmospheres: [
 			{
 				lighting: {
-					type: "off",
-					maxBrightness: 0.9,
 					shadowCapacity: 1,
+					frames: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

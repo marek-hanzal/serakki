@@ -131,7 +131,7 @@ export const useAtmospherePreviewController = ({
 				);
 				yield* runtime.updateFx({
 					lighting,
-					time,
+					time: "cursor",
 					items: visuals,
 					space,
 					backgroundMaterials: yield* Effect.forEach(
@@ -169,11 +169,28 @@ export const useAtmospherePreviewController = ({
 	}, [
 		runtime,
 		lighting,
-		time,
 		items,
 		space,
 		config,
 		resources,
+	]);
+	useEffect(() => {
+		if (runtime === undefined) return;
+		const controller = new AbortController();
+		void RendererRuntime.runPromiseExit(runtime.setCursorTimeFx(time), {
+			signal: controller.signal,
+		}).then((exit) => {
+			if (
+				!controller.signal.aborted &&
+				Exit.isFailure(exit) &&
+				!Cause.hasInterruptsOnly(exit.cause)
+			)
+				setFailedFn(true);
+		});
+		return () => controller.abort();
+	}, [
+		runtime,
+		time,
 	]);
 	useEffect(() => {
 		if (runtime !== undefined && camera !== undefined)

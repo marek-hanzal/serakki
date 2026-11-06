@@ -52,21 +52,32 @@ export const MaterialPreview = ({
 	const atmosphere = useMemo(
 		() =>
 			({
-				type: "fixed",
 				shadowCapacity: 1,
-				frame: {
-					maxBrightness: 1,
-					bloom: 0,
-					saturation: 1,
-					board: {
-						color: "#FFFFFF",
-						intensity: mode === "dark" ? 0 : 0.12,
+				frames: [
+					{
+						uid: "point-0",
+						title: "All day",
+						time: 0,
+						blend: {
+							duration: 0,
+							angle: null,
+							irregularity: 0,
+						},
+						frame: {
+							maxBrightness: 1,
+							bloom: 0,
+							saturation: 1,
+							board: {
+								color: "#FFFFFF",
+								intensity: mode === "dark" ? 0 : 0.12,
+							},
+							items: {
+								color: "#FFFFFF",
+								intensity: mode === "dark" ? 0 : 0.12,
+							},
+						},
 					},
-					items: {
-						color: "#FFFFFF",
-						intensity: mode === "dark" ? 0 : 0.12,
-					},
-				},
+				],
 			}) satisfies AtmosphereLightingSchema.Type,
 		[
 			mode,

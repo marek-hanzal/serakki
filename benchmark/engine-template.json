@@ -23,18 +23,40 @@
 			"uid": "stress:atmosphere:a",
 			"title": "Atmosphere 0",
 			"lighting": {
-				"type": "off",
-				"maxBrightness": 0.9,
-				"shadowCapacity": 1
+				"shadowCapacity": 1,
+				"frames": []
 			}
 		},
 		{
 			"uid": "stress:atmosphere:b",
 			"title": "Atmosphere 1",
 			"lighting": {
-				"type": "off",
-				"maxBrightness": 0.55,
-				"shadowCapacity": 1
+				"shadowCapacity": 1,
+				"frames": [
+					{
+						"uid": "all-day",
+						"title": "All day",
+						"time": 0,
+						"blend": {
+							"duration": 0,
+							"angle": null,
+							"irregularity": 0
+						},
+						"frame": {
+							"maxBrightness": 0.55,
+							"bloom": 0,
+							"saturation": 1,
+							"board": {
+								"color": "#FFFFFF",
+								"intensity": 0
+							},
+							"items": {
+								"color": "#FFFFFF",
+								"intensity": 0
+							}
+						}
+					}
+				]
 			}
 		}
 	],

@@ -1,68 +1,44 @@
-import { match } from "ts-pattern";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
-import { readAtmospherePhaseBlendFn } from "~/atmosphere/fn/readAtmospherePhaseBlendFn";
+import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
 import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
 
 const sampleDefinitionFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	time: number,
-): AtmosphereBackgroundSample[] =>
-	match(lighting)
-		.with(undefined, () => [
+): AtmosphereBackgroundSample[] => {
+	const { from, to, progress } = readAtmosphereTimelineFn(lighting, time);
+	const period = lighting?.backgroundPeriod || undefined;
+	if (to === undefined || progress === 0)
+		return [
 			{
+				background: from?.background,
 				weight: 1,
+				period,
 			},
-		])
-		.with(
+		];
+	if (progress === 1)
+		return [
 			{
-				type: "off",
+				background: to.background,
+				weight: 1,
+				period,
 			},
-			(value) => [
-				{
-					background: value.background,
-					...(value.backgroundPeriod
-						? {
-								period: value.backgroundPeriod,
-							}
-						: {}),
-					weight: 1,
-				},
-			],
-		)
-		.with(
-			{
-				type: "fixed",
-			},
-			(value) => [
-				{
-					background: value.frame.background,
-					...(value.backgroundPeriod
-						? {
-								period: value.backgroundPeriod,
-							}
-						: {}),
-					weight: 1,
-				},
-			],
-		)
-		.with(
-			{
-				type: "cycle",
-			},
-			(value) =>
-				readAtmospherePhaseBlendFn(value, time).frames.map(({ phase, weight }) => ({
-					background: value[phase].background,
-					...(value.backgroundPeriod
-						? {
-								period: value.backgroundPeriod,
-							}
-						: {}),
-					weight,
-				})),
-		)
-		.exhaustive();
+		];
+	return [
+		{
+			background: from?.background,
+			weight: 1 - progress,
+			period,
+		},
+		{
+			background: to.background,
+			weight: progress,
+			period,
+		},
+	];
+};
 
 /** A uniform distant backdrop samples the existing front at its center, never a clamped gameplay cell. */
 export const sampleAtmosphereBackgroundFn = (

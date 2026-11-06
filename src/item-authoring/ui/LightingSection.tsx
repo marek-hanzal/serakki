@@ -1,4 +1,5 @@
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { Check, X, Lightbulb, LightbulbOff } from "lucide-react";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -179,133 +180,135 @@ export const LightingSection = () => {
 									},
 								]}
 							/>
-							{!sourceEnabled ? null : (
-								<div className="grid grid-cols-2 gap-4">
-									<form.AppField name="lighting.source.color">
-										{(field) => (
-											<StudioValueField
-												label="Color"
-												description="The color of the light reaching nearby surfaces. This is separate from the material’s emissive color."
-											>
-												<input
-													type="color"
-													className={`${StudioInputClassName} cursor-pointer p-1`}
-													value={field.state.value ?? "#FFFFFF"}
-													onChange={(event) =>
-														field.handleChange(
-															event.currentTarget.value.toUpperCase(),
-														)
-													}
-													onBlur={field.handleBlur}
-												/>
-											</StudioValueField>
-										)}
-									</form.AppField>
-									<form.AppField name="lighting.source.intensity">
-										{(field) => (
-											<StudioNumberControl
-												name={field.name}
-												label="Power"
-												description="Intrinsic light power from 0 to 64, before distance falloff. A candle starts at 0.18, a campfire at 2.4, a torch at 4, a large fire at 5. Nearby lights add together; the Atmosphere limits display brightness."
-												min={0}
-												max={64}
-												step={0.05}
-												value={field.state.value ?? Number.NaN}
-												error={readStudioFieldErrorFn(
-													field.state.meta.errors,
+							<StudioCapabilityTransition enabled={sourceEnabled}>
+								{sourceEnabled ? (
+									<div className="grid gap-4">
+										<div className="grid grid-cols-2 gap-4">
+											<form.AppField name="lighting.source.color">
+												{(field) => (
+													<StudioValueField
+														label="Color"
+														description="The color of the light reaching nearby surfaces. This is separate from the material’s emissive color."
+													>
+														<input
+															type="color"
+															className={`${StudioInputClassName} cursor-pointer p-1`}
+															value={field.state.value ?? "#FFFFFF"}
+															onChange={(event) =>
+																field.handleChange(
+																	event.currentTarget.value.toUpperCase(),
+																)
+															}
+															onBlur={field.handleBlur}
+														/>
+													</StudioValueField>
 												)}
-												onBlurFn={field.handleBlur}
-												onChangeFn={field.handleChange}
-											/>
-										)}
-									</form.AppField>
-									<form.AppField name="lighting.source.saturation">
-										{(field) => (
-											<StudioNumberControl
-												name={field.name}
-												label="Light saturation"
-												description="Surface saturation where this source dominates: 0 removes color, 1 restores original color, 2 makes it vivid. Blends with ambient and other lights by their energy, fading with distance."
-												min={0}
-												max={2}
-												step={0.05}
-												value={field.state.value ?? Number.NaN}
-												error={readStudioFieldErrorFn(
-													field.state.meta.errors,
+											</form.AppField>
+											<form.AppField name="lighting.source.intensity">
+												{(field) => (
+													<StudioNumberControl
+														name={field.name}
+														label="Power"
+														description="Intrinsic light power from 0 to 64, before distance falloff. A candle starts at 0.18, a campfire at 2.4, a torch at 4, a large fire at 5. Nearby lights add together; the Atmosphere limits display brightness."
+														min={0}
+														max={64}
+														step={0.05}
+														value={field.state.value ?? Number.NaN}
+														error={readStudioFieldErrorFn(
+															field.state.meta.errors,
+														)}
+														onBlurFn={field.handleBlur}
+														onChangeFn={field.handleChange}
+													/>
 												)}
-												onBlurFn={field.handleBlur}
-												onChangeFn={field.handleChange}
-											/>
-										)}
-									</form.AppField>
-									<form.AppField name="lighting.source.radius">
-										{(field) => (
-											<StudioNumberControl
-												name={field.name}
-												label="Radius (cells)"
-												description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, with softened inverse-square attenuation and a smooth edge."
-												min={0.1}
-												max={128}
-												step={0.5}
-												value={field.state.value ?? Number.NaN}
-												error={readStudioFieldErrorFn(
-													field.state.meta.errors,
+											</form.AppField>
+											<form.AppField name="lighting.source.saturation">
+												{(field) => (
+													<StudioNumberControl
+														name={field.name}
+														label="Light saturation"
+														description="Surface saturation where this source dominates: 0 removes color, 1 restores original color, 2 makes it vivid. Blends with ambient and other lights by their energy, fading with distance."
+														min={0}
+														max={2}
+														step={0.05}
+														value={field.state.value ?? Number.NaN}
+														error={readStudioFieldErrorFn(
+															field.state.meta.errors,
+														)}
+														onBlurFn={field.handleBlur}
+														onChangeFn={field.handleChange}
+													/>
 												)}
-												onBlurFn={field.handleBlur}
-												onChangeFn={field.handleChange}
-											/>
-										)}
-									</form.AppField>
-								</div>
-							)}
-							{!sourceEnabled ? null : (
-								<div className="grid gap-4">
-									<StudioFormSectionDivider title="Nearby Item artwork" />
-									<div className="grid grid-cols-2 gap-4">
-										<StudioValueField
-											label="Tint"
-											description="How this light colors nearby pictures. The contribution fades with distance and adds to other lights and Item ambient."
-										>
-											<input
-												type="color"
-												className={`${StudioInputClassName} cursor-pointer p-1`}
-												value={source.itemTint.color}
-												onChange={(event) =>
-													form.setFieldValue("lighting", {
-														...lighting,
-														source: {
-															...source,
-															itemTint: {
-																...source.itemTint,
-																color: event.currentTarget.value.toUpperCase(),
+											</form.AppField>
+											<form.AppField name="lighting.source.radius">
+												{(field) => (
+													<StudioNumberControl
+														name={field.name}
+														label="Radius (cells)"
+														description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, with softened inverse-square attenuation and a smooth edge."
+														min={0.1}
+														max={128}
+														step={0.5}
+														value={field.state.value ?? Number.NaN}
+														error={readStudioFieldErrorFn(
+															field.state.meta.errors,
+														)}
+														onBlurFn={field.handleBlur}
+														onChangeFn={field.handleChange}
+													/>
+												)}
+											</form.AppField>
+										</div>
+										<div className="grid gap-4">
+											<StudioFormSectionDivider title="Nearby Item artwork" />
+											<div className="grid grid-cols-2 gap-4">
+												<StudioValueField
+													label="Tint"
+													description="How this light colors nearby pictures. The contribution fades with distance and adds to other lights and Item ambient."
+												>
+													<input
+														type="color"
+														className={`${StudioInputClassName} cursor-pointer p-1`}
+														value={source.itemTint.color}
+														onChange={(event) =>
+															form.setFieldValue("lighting", {
+																...lighting,
+																source: {
+																	...source,
+																	itemTint: {
+																		...source.itemTint,
+																		color: event.currentTarget.value.toUpperCase(),
+																	},
+																},
+															})
+														}
+													/>
+												</StudioValueField>
+												<StudioNumberControl
+													label="Artwork response"
+													description="0 adds no light to nearby artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings."
+													min={0}
+													max={4}
+													step={0.05}
+													value={source.itemTint.strength}
+													onChangeFn={(strength) =>
+														form.setFieldValue("lighting", {
+															...lighting,
+															source: {
+																...source,
+																itemTint: {
+																	...source.itemTint,
+																	strength,
+																},
 															},
-														},
-													})
-												}
-											/>
-										</StudioValueField>
-										<StudioNumberControl
-											label="Artwork response"
-											description="0 adds no light to nearby artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings."
-											min={0}
-											max={4}
-											step={0.05}
-											value={source.itemTint.strength}
-											onChangeFn={(strength) =>
-												form.setFieldValue("lighting", {
-													...lighting,
-													source: {
-														...source,
-														itemTint: {
-															...source.itemTint,
-															strength,
-														},
-													},
-												})
-											}
-										/>
+														})
+													}
+												/>
+											</div>
+										</div>
 									</div>
-								</div>
-							)}
+								) : null}
+							</StudioCapabilityTransition>
 						</StudioFormCard>
 					</div>
 				);

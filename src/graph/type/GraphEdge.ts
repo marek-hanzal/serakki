@@ -22,12 +22,6 @@ export interface GraphEdge {
 		readonly outcomeConditionField?: "available";
 		readonly influenceIndex?: number;
 		readonly not?: boolean;
-		readonly timeFact?: Extract<
-			RuleSchema.Type,
-			{
-				type: "time-fact";
-			}
-		>["fact"];
 		readonly input?: InputSchema.Type;
 		readonly condition?: Extract<
 			RuleSchema.Type,
@@ -48,6 +42,7 @@ export interface GraphEdge {
 		readonly chance?: number;
 		readonly outcomeIndex?: number;
 		readonly ruleIndex?: number;
+		readonly pointUid?: string;
 		readonly whenIndex?: number;
 		readonly inputIndex?: number;
 		readonly role?: "source" | "target" | "receiver" | "current" | "assignment";

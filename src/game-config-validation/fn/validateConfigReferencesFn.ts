@@ -10,6 +10,7 @@ import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemCondit
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -31,6 +32,55 @@ import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetS
 
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
+
+const validateAtmospherePointReferenceFn = ({
+	config,
+	rule,
+	path,
+	source,
+}: {
+	readonly config: GameConfig;
+	readonly rule: Extract<
+		RuleSchema.Type,
+		{
+			type: "atmosphere-point";
+		}
+	>;
+	readonly path: DiagnosticPathSchema.Type;
+	readonly source?: string;
+}): GameDiagnosticsSchema.Type => {
+	const { atmosphereUid, pointUid } = rule;
+	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+	if (atmosphere?.lighting.frames.some(({ uid }) => uid === pointUid)) return [];
+	const reference =
+		atmosphere === undefined
+			? {
+					field: "atmosphereUid",
+					kind: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+					uid: atmosphereUid,
+					message: `Atmosphere Point Rule references missing Atmosphere ${atmosphereUid}.`,
+				}
+			: {
+					field: "pointUid",
+					kind: DiagnosticRecordEntityEnumSchema.enum.AtmospherePoint,
+					uid: pointUid,
+					message: `Atmosphere Point Rule references missing point ${pointUid} in Atmosphere ${atmosphereUid}.`,
+				};
+	return [
+		{
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				reference.field,
+			],
+			source,
+			message: reference.message,
+			reference: reference.kind,
+			referenceId: reference.uid,
+		},
+	];
+};
 
 const validateSelectorReferenceFn = ({
 	config,
@@ -629,27 +679,23 @@ const validateItemLogicReferencesFn = ({
 			match(rule)
 				.with(
 					{
-						type: "time-fact",
+						type: "atmosphere-point",
 					},
-					({ atmosphereUid }) => {
-						if (config.atmospheres.some(({ uid }) => uid === atmosphereUid)) return;
-						diagnostics.push({
-							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [
-								"items",
-								itemUid,
-								"conditions",
-								conditionIndex,
-								...nodePath,
-								"atmosphereUid",
-							],
-							source,
-							message: `Condition ${condition.title} references missing Atmosphere ${atmosphereUid}.`,
-							reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-							referenceId: atmosphereUid,
-						});
-					},
+					(rule) =>
+						diagnostics.push(
+							...validateAtmospherePointReferenceFn({
+								config,
+								rule,
+								path: [
+									"items",
+									itemUid,
+									"conditions",
+									conditionIndex,
+									...nodePath,
+								],
+								source,
+							}),
+						),
 				)
 				.with(
 					{
@@ -956,21 +1002,17 @@ const validateSpaceReferencesFn = ({
 			match(rule)
 				.with(
 					{
-						type: "time-fact",
+						type: "atmosphere-point",
 					},
-					({ atmosphereUid }) => {
-						if (!config.atmospheres.some(({ uid }) => uid === atmosphereUid))
-							missingFn(
-								DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-								atmosphereUid,
-								[
-									"conditions",
-									conditionIndex,
-									...nodePath,
-									"atmosphereUid",
-								],
-							);
-					},
+					(rule) =>
+						diagnostics.push(
+							...validateAtmospherePointReferenceFn({
+								config,
+								rule,
+								path: rulePath,
+								source,
+							}),
+						),
 				)
 				.with(
 					{

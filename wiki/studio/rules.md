@@ -27,6 +27,7 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the Co
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
 | **Counter Value — Self / Item** | Enough charge, health, or another value. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
+| **Atmosphere point** | A named point is fully established in the physical room or a selected global Space. |
 
 ## Choose the search area
 
@@ -53,9 +54,6 @@ Rule searches can include held materials. [Material inputs](inputs.md) instead n
 
 ## Time
 
-| Rule | Choose it for |
-| --- | --- |
-| **Time of day range** | Explicit hours, such as **22:00–06:00** across midnight. Both ends are included. |
-| **Time fact** | **Day, Night, Dawn, Dusk, Noon, Midnight** from a selected Atmosphere’s Timing. Fixed and Off do not supply these facts. |
+**Time of day range** checks the shared world clock. Set **22:00–06:00** for an overnight window. Both ends are included. Use **Illumination** to check the light reaching the action’s cell.
 
-Time fact follows the chosen Atmosphere’s calendar, wherever the action runs. To require the actual local lighting, use Illumination alongside it.
+**Atmosphere point** checks a named point in the selected Atmosphere. Choose **Physical origin** for the room where the action runs, including an Inventory, or **Named Space** to check its global instance. With multiple points, each is active from its time until the next blend starts. A single point is active all day. The Rule is false during an incoming blend, during a transition between Atmospheres, or before the selected global Space is initialized.

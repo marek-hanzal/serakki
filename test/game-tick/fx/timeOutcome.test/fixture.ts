@@ -118,9 +118,36 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				uid: "storm",
 				title: "Storm",
 				lighting: {
-					type: "fixed",
 					shadowCapacity: 1,
-					frame: DefaultAtmosphereLighting.night,
+					frames: [
+						{
+							uid: "point-0",
+							title: "All day",
+							time: 0,
+							blend: {
+								duration: 0,
+								angle: null,
+								irregularity: 0,
+							},
+							frame: {
+								maxBrightness: 0.9,
+								bloom: 0,
+								saturation: 0.8,
+								body: {
+									angle: 225,
+									strength: 0.18,
+								},
+								board: {
+									color: "#7674A8",
+									intensity: 0.025,
+								},
+								items: {
+									color: "#7674A8",
+									intensity: 0.025,
+								},
+							},
+						},
+					],
 				},
 			},
 		],

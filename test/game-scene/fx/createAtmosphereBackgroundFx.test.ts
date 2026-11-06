@@ -6,11 +6,44 @@ const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import { createBackgroundHarnessFn } from "~test/game-scene/fx/createAtmosphereBackgroundFx.test/createBackgroundHarnessFn";
+
+const lightingFn = (
+	background: AtmosphereBackgroundSchema.Type,
+): AtmosphereLightingSchema.Type => ({
+	shadowCapacity: 1,
+	frames: [
+		{
+			uid: "point-0",
+			title: "All day",
+			time: 0,
+			blend: {
+				duration: 0,
+				angle: null,
+				irregularity: 0,
+			},
+			frame: {
+				background,
+				board: {
+					color: "#FFFFFF",
+					intensity: 0,
+				},
+				items: {
+					color: "#FFFFFF",
+					intensity: 0,
+				},
+				maxBrightness: 0,
+				saturation: 1,
+				bloom: 0,
+			},
+		},
+	],
+});
 
 it("refreshes changed Material bytes, bounds edited palettes and retires a cold lease before late completion", async () => {
 	const { application, beforeRenderFn, captures, disposed, renderFn } =
@@ -53,16 +86,15 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		maxBrightness: 1,
 		saturation: 1,
 	};
-	const lightingFn = (background: AtmosphereBackgroundSchema.Type) => [
-		{
-			type: "off" as const,
-			background,
-			maxBrightness: 0,
-			shadowCapacity: 1,
-		},
-	];
 	const resolveMaterialFx = () => Effect.succeed(material);
-	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
+	await Effect.runPromise(
+		owner.prepareFx(
+			[
+				lightingFn(background),
+			],
+			resolveMaterialFx,
+		),
+	);
 	samples = [
 		{
 			background,
@@ -118,13 +150,27 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	expect(renderFn).toHaveBeenCalledTimes(capturedCalls);
 	expect(root.children).toHaveLength(2);
 	const firstRenderCount = renderFn.mock.calls.length;
-	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
+	await Effect.runPromise(
+		owner.prepareFx(
+			[
+				lightingFn(background),
+			],
+			resolveMaterialFx,
+		),
+	);
 	expect(renderFn).toHaveBeenCalledTimes(firstRenderCount);
 	material = {
 		...material,
 		surface: "background-v2",
 	};
-	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
+	await Effect.runPromise(
+		owner.prepareFx(
+			[
+				lightingFn(background),
+			],
+			resolveMaterialFx,
+		),
+	);
 	expect(renderFn.mock.calls.length).toBeGreaterThan(firstRenderCount);
 	expect(firstSprite.parent).toBeNull();
 	expect(
@@ -137,7 +183,14 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			...background,
 			scale: 1 + index,
 		};
-		await Effect.runPromise(owner.prepareFx(lightingFn(edited), resolveMaterialFx));
+		await Effect.runPromise(
+			owner.prepareFx(
+				[
+					lightingFn(edited),
+				],
+				resolveMaterialFx,
+			),
+		);
 		samples = [
 			{
 				background: edited,
@@ -151,9 +204,11 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	block = true;
 	const pending = Effect.runFork(
 		owner.prepareFx(
-			lightingFn({
-				...background,
-			}),
+			[
+				lightingFn({
+					...background,
+				}),
+			],
 			resolveMaterialFx,
 		),
 	);
@@ -186,15 +241,12 @@ it("preserves repeated retarget weights through clock handoff display and captur
 		...a,
 	};
 	const lightingA = {
-		type: "off" as const,
-		background: a,
+		...lightingFn(a),
 		backgroundPeriod: 1,
-		maxBrightness: 0,
-		shadowCapacity: 1,
 	};
 	const lightingB = {
-		...lightingA,
-		background: b,
+		...lightingFn(b),
+		backgroundPeriod: 1,
 	};
 	const sampled = sampleAtmosphereBackgroundFn(
 		{

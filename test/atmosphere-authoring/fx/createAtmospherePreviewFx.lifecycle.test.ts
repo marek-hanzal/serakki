@@ -432,12 +432,11 @@ it("publishes only the newest authored Space after overlapping material loads an
 			rows: 4,
 		});
 		const ready = Effect.runSync(Deferred.make<Texture>());
-		Effect.runSync(Deferred.succeed(ready, whiteTexture));
 		state.load = ready;
-		await Effect.runPromise(
+		const current = Effect.runFork(
 			preview.updateFx({
 				lighting: DefaultAtmosphereLighting,
-				time: 720,
+				time: "cursor",
 				space: {
 					width: 3,
 					height: 2,
@@ -461,6 +460,11 @@ it("publishes only the newest authored Space after overlapping material loads an
 				],
 			}),
 		);
+		await vi.waitFor(() => expect(state.acquired).toBe(2));
+		await Effect.runPromise(preview.setCursorTimeFx(705));
+		await Effect.runPromise(Deferred.succeed(ready, whiteTexture));
+		await Effect.runPromise(Fiber.join(current));
+		expect(state.frame).toBe(705);
 		const artwork = state.stage?.children[0]?.children[1];
 		expect(state.layout).toMatchObject({
 			columns: 3,
@@ -472,6 +476,11 @@ it("publishes only the newest authored Space after overlapping material loads an
 			0,
 			0,
 		]);
+		const face = artwork?.children[0];
+		await Effect.runPromise(preview.setCursorTimeFx(720));
+		expect(state.frame).toBe(720);
+		expect(state.acquired).toBe(2);
+		expect(artwork?.children[0]).toBe(face);
 		expect(state.events).not.toContain("live-tween");
 		await Effect.runPromise(Deferred.succeed(staleLoad, whiteTexture));
 		await Effect.runPromise(Fiber.join(stale));

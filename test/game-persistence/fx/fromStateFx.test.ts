@@ -13,7 +13,6 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
 	materials: [
@@ -22,9 +21,8 @@ const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
 			lighting: {
-				type: "off",
-				maxBrightness: 0.9,
 				shadowCapacity: 1,
+				frames: [],
 			},
 			uid: "atmosphere:default",
 			title: "Default",
@@ -175,10 +173,6 @@ describe("fromStateFx", () => {
 		expect(result.firstRuntime.entrySeen).toBe(false);
 		expect(result.firstRuntime.time).toBe(1079.9625);
 		expect(result.resumed.time).toBe(1080);
-		expect(readGameTimeFn(result.resumed.time)).toEqual({
-			period: "night",
-			phase: "dusk",
-		});
 		expect(result.dehydrated).toEqual({
 			...state,
 			entrySeen: false,

@@ -10,6 +10,7 @@ import { useStudioFormDetailPanelController } from "~/studio-control/ui/useStudi
 
 interface Props extends useStudioFormDetailPanelController.Props {
 	readonly icon: LucideIcon;
+	readonly action?: ReactNode;
 	readonly fill?: boolean;
 	readonly showHeading?: boolean;
 	readonly triggerFn: (openFn: () => boolean) => ReactNode;
@@ -23,6 +24,7 @@ export const StudioFormDetailPanel = ({
 	initialOpen,
 	focusAttempt,
 	icon,
+	action,
 	fill = false,
 	showHeading = true,
 	triggerFn,
@@ -71,6 +73,7 @@ export const StudioFormDetailPanel = ({
 												<StudioFormSectionDivider
 													title={title}
 													icon={icon}
+													action={action}
 													afterTitle={
 														<StudioFormPanelBreadcrumbs
 															scope={controller.scope}

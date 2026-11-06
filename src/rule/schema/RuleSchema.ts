@@ -3,8 +3,6 @@ import { z } from "zod";
 import { NonEmptyStringSchema } from "~/game-value/schema/NonEmptyStringSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
-import { GameTimePhaseEnumSchema } from "~/game-time/schema/GameTimePhaseEnumSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
@@ -112,21 +110,31 @@ export const RuleSchema = z
 			}),
 		z
 			.object({
-				type: z.literal("time-fact"),
-				atmosphereUid: IdSchema.describe(
-					"Required Atmosphere whose authored cycle supplies the timing, independently of the current Space.",
-				),
-				fact: z.union([
-					GameTimePeriodEnumSchema,
-					GameTimePhaseEnumSchema,
-				]),
+				type: z.literal("atmosphere-point"),
+				space: z
+					.discriminatedUnion("type", [
+						z
+							.object({
+								type: z.literal("origin"),
+							})
+							.strict(),
+						z
+							.object({
+								type: z.literal("space"),
+								spaceUid: IdSchema,
+							})
+							.strict(),
+					])
+					.describe("The caller's exact origin instance or a named global Space."),
+				atmosphereUid: IdSchema,
+				pointUid: IdSchema.describe("The exact point UID in the selected Atmosphere."),
 				...fields,
 			})
 			.strict()
 			.meta({
-				id: "rule.TimeFactSchema",
+				id: "rule.AtmospherePointSchema",
 				description:
-					"One period or special phase from the selected Atmosphere's authored cycle at the pinned Runtime time. Uses the shared cycle projection with best-effort start-inclusive/end-exclusive boundaries. Day starts at Dawn and Night at Dusk; phase durations come from that cycle. Off and Fixed supply no facts, so the primitive is false. Independent of Space assignments, transitions, travelling visual fronts and the inclusive time range Rule.",
+					"Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space.",
 			}),
 		z
 			.object({

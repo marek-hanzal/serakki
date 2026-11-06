@@ -700,349 +700,183 @@
 				"lighting"
 			],
 			"additionalProperties": false,
-			"description": "A standalone named environment referenced by Board Spaces and explicit time-fact Rules."
+			"description": "A standalone named environment referenced by Board Spaces and Atmosphere Outcomes."
 		},
 		"AtmosphereLightingSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "off"
-						},
-						"backgroundPeriod": {
-							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
-							"type": "number",
-							"minimum": 0,
-							"maximum": 240
-						},
-						"boardOcclusionColor": {
-							"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"background": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-						},
-						"fog": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-						},
-						"maxBrightness": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1,
-							"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-						},
-						"shadowCapacity": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 64,
-							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
-						}
-					},
-					"required": [
-						"type",
-						"maxBrightness",
-						"shadowCapacity"
-					],
-					"additionalProperties": false
+			"type": "object",
+			"properties": {
+				"shadowCapacity": {
+					"type": "number",
+					"minimum": 0.05,
+					"maximum": 64,
+					"description": "Light needed to fill shadows. Higher values retain shadows under stronger illumination."
 				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "fixed"
-						},
-						"backgroundPeriod": {
-							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
-							"type": "number",
-							"minimum": 0,
-							"maximum": 240
-						},
-						"shadowCapacity": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 64,
-							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
-						},
-						"frame": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
-						}
-					},
-					"required": [
-						"type",
-						"shadowCapacity",
-						"frame"
-					],
-					"additionalProperties": false
+				"backgroundPeriod": {
+					"description": "Shared horizontal Background drift period in game hours per Material repeat. Omission or 0 disables drift; 24 moves one tile per game day.",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 240
 				},
-				{
+				"frames": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/AtmosphereTimelineFrameSchema"
+					},
+					"description": "Daily points in ascending time order. Each blend must fit between the preceding point and its target, including across midnight."
+				}
+			},
+			"required": [
+				"shadowCapacity",
+				"frames"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereTimelineFrameSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable point identity within this Atmosphere.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"time": {
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"frame": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
+				},
+				"blend": {
 					"type": "object",
 					"properties": {
-						"type": {
-							"type": "string",
-							"const": "cycle"
+						"angle": {
+							"anyOf": [
+								{
+									"type": "number",
+									"minimum": 0,
+									"maximum": 360
+								},
+								{
+									"type": "null"
+								}
+							],
+							"description": "Travel angle in Board coordinates; null blends uniformly."
 						},
-						"backgroundPeriod": {
-							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+						"irregularity": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 240
+							"maximum": 0.5,
+							"description": "Smooth bending of the front; zero keeps it straight."
 						},
-						"shadowCapacity": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 64,
-							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
-						},
-						"timing": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereCycleTimingSchema"
-						},
-						"day": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
-						},
-						"night": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
-						},
-						"dawn": {
-							"type": "object",
-							"properties": {
-								"fog": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-								},
-								"boardOcclusionColor": {
-									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"background": {
-									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-								},
-								"maxBrightness": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1,
-									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-								},
-								"bloom": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 4,
-									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
-								},
-								"saturation": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 2,
-									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
-								},
-								"board": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								},
-								"items": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								}
-							},
-							"required": [
-								"maxBrightness",
-								"bloom",
-								"saturation",
-								"board",
-								"items"
-							],
-							"additionalProperties": false
-						},
-						"noon": {
-							"type": "object",
-							"properties": {
-								"fog": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-								},
-								"boardOcclusionColor": {
-									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"background": {
-									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-								},
-								"maxBrightness": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1,
-									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-								},
-								"bloom": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 4,
-									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
-								},
-								"saturation": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 2,
-									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
-								},
-								"board": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								},
-								"items": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								}
-							},
-							"required": [
-								"maxBrightness",
-								"bloom",
-								"saturation",
-								"board",
-								"items"
-							],
-							"additionalProperties": false
-						},
-						"midnight": {
-							"type": "object",
-							"properties": {
-								"fog": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-								},
-								"boardOcclusionColor": {
-									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"background": {
-									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-								},
-								"maxBrightness": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1,
-									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-								},
-								"bloom": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 4,
-									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
-								},
-								"saturation": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 2,
-									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
-								},
-								"board": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								},
-								"items": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								}
-							},
-							"required": [
-								"maxBrightness",
-								"bloom",
-								"saturation",
-								"board",
-								"items"
-							],
-							"additionalProperties": false
-						},
-						"dusk": {
-							"type": "object",
-							"properties": {
-								"fog": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-								},
-								"boardOcclusionColor": {
-									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"background": {
-									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-								},
-								"maxBrightness": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1,
-									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-								},
-								"bloom": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 4,
-									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
-								},
-								"saturation": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 2,
-									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
-								},
-								"board": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								},
-								"items": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-								}
-							},
-							"required": [
-								"maxBrightness",
-								"bloom",
-								"saturation",
-								"board",
-								"items"
-							],
-							"additionalProperties": false
-						},
-						"sweep": {
-							"type": "object",
-							"properties": {
-								"angle": {
-									"anyOf": [
-										{
-											"type": "number",
-											"minimum": 0,
-											"maximum": 360
-										},
-										{
-											"type": "null"
-										}
-									],
-									"description": "Travel angle in Board coordinates; null blends uniformly."
-								},
-								"irregularity": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 0.5,
-									"description": "Smooth bending of the front; zero keeps it straight."
-								}
-							},
-							"required": [
-								"angle",
-								"irregularity"
-							],
-							"additionalProperties": false,
-							"description": "Board-relative direction and irregularity shared by the four independently sized phase bands."
+						"duration": {
+							"description": "Game minutes leading up to this point. Zero applies the appearance at its time.",
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 						}
 					},
 					"required": [
-						"type",
-						"shadowCapacity",
-						"timing",
-						"day",
-						"night",
-						"dawn",
-						"noon",
-						"midnight",
-						"dusk",
-						"sweep"
+						"angle",
+						"irregularity",
+						"duration"
 					],
 					"additionalProperties": false
 				}
-			]
+			},
+			"required": [
+				"uid",
+				"title",
+				"time",
+				"frame",
+				"blend"
+			],
+			"additionalProperties": false,
+			"description": "The exact appearance at one time and the incoming blend that finishes there."
+		},
+		"GameTimeSchema": {
+			"type": "number",
+			"minimum": 0,
+			"exclusiveMaximum": 1440,
+			"multipleOf": 0.0001,
+			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
+		},
+		"AtmosphereLightingFrameSchema": {
+			"type": "object",
+			"properties": {
+				"fog": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
+				},
+				"boardOcclusionColor": {
+					"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows the timeline and the shared environment handoff.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"background": {
+					"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+				},
+				"maxBrightness": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+				},
+				"bloom": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+				},
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+				},
+				"body": {
+					"description": "Optional Sun, Moon or fixed directional shadow that removes only atmospheric ground light.",
+					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
+				},
+				"board": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+				},
+				"items": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+				}
+			},
+			"required": [
+				"maxBrightness",
+				"bloom",
+				"saturation",
+				"board",
+				"items"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereFogSchema": {
+			"type": "object",
+			"properties": {
+				"ambientColor": {
+					"description": "Independent ambient color of ground mist. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"density": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Extinction per Board cell at ground level. 0 disables fog and its GPU passes."
+				},
+				"height": {
+					"type": "number",
+					"minimum": 0.05,
+					"maximum": 4,
+					"description": "Height in Board cells where density smoothly reaches zero. No Item or volumetric shadows."
+				}
+			},
+			"required": [
+				"ambientColor",
+				"density",
+				"height"
+			],
+			"additionalProperties": false
 		},
 		"AtmosphereColorSchema": {
 			"type": "string",
@@ -1120,85 +954,6 @@
 			],
 			"additionalProperties": false
 		},
-		"AtmosphereFogSchema": {
-			"type": "object",
-			"properties": {
-				"ambientColor": {
-					"description": "Independent ambient color of ground mist. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"density": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 2,
-					"description": "Extinction per Board cell at ground level. 0 disables fog and its GPU passes."
-				},
-				"height": {
-					"type": "number",
-					"minimum": 0.05,
-					"maximum": 4,
-					"description": "Height in Board cells where density smoothly reaches zero. No Item or volumetric shadows."
-				}
-			},
-			"required": [
-				"ambientColor",
-				"density",
-				"height"
-			],
-			"additionalProperties": false
-		},
-		"AtmosphereLightingFrameSchema": {
-			"type": "object",
-			"properties": {
-				"fog": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereFogSchema"
-				},
-				"boardOcclusionColor": {
-					"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"background": {
-					"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
-				},
-				"maxBrightness": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1,
-					"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
-				},
-				"bloom": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 4,
-					"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
-				},
-				"saturation": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 2,
-					"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
-				},
-				"body": {
-					"description": "Optional Sun, Moon or fixed directional shadow that removes only atmospheric ground light.",
-					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
-				},
-				"board": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-				},
-				"items": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
-				}
-			},
-			"required": [
-				"maxBrightness",
-				"bloom",
-				"saturation",
-				"board",
-				"items"
-			],
-			"additionalProperties": false
-		},
 		"BodyShadowSchema": {
 			"type": "object",
 			"properties": {
@@ -1220,122 +975,6 @@
 				"strength"
 			],
 			"additionalProperties": false
-		},
-		"AtmosphereCycleTimingSchema": {
-			"type": "object",
-			"properties": {
-				"midnight": {
-					"type": "object",
-					"properties": {
-						"time": {
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"duration": {
-							"exclusiveMinimum": 0,
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"width": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 1,
-							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
-						}
-					},
-					"required": [
-						"time",
-						"duration",
-						"width"
-					],
-					"additionalProperties": false
-				},
-				"dawn": {
-					"type": "object",
-					"properties": {
-						"time": {
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"duration": {
-							"exclusiveMinimum": 0,
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"width": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 1,
-							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
-						}
-					},
-					"required": [
-						"time",
-						"duration",
-						"width"
-					],
-					"additionalProperties": false
-				},
-				"noon": {
-					"type": "object",
-					"properties": {
-						"time": {
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"duration": {
-							"exclusiveMinimum": 0,
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"width": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 1,
-							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
-						}
-					},
-					"required": [
-						"time",
-						"duration",
-						"width"
-					],
-					"additionalProperties": false
-				},
-				"dusk": {
-					"type": "object",
-					"properties": {
-						"time": {
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"duration": {
-							"exclusiveMinimum": 0,
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-						},
-						"width": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 1,
-							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
-						}
-					},
-					"required": [
-						"time",
-						"duration",
-						"width"
-					],
-					"additionalProperties": false
-				}
-			},
-			"required": [
-				"midnight",
-				"dawn",
-				"noon",
-				"dusk"
-			],
-			"additionalProperties": false,
-			"description": "Each time and duration uses game minutes; width independently sizes the phase's travelling peak band relative to the Board. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase."
-		},
-		"GameTimeSchema": {
-			"type": "number",
-			"minimum": 0,
-			"exclusiveMaximum": 1440,
-			"multipleOf": 0.0001,
-			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
 		},
 		"music.MusicSchema": {
 			"type": "object",
@@ -1622,7 +1261,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.LightColorSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeFactSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePointSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
@@ -2091,26 +1730,54 @@
 			"additionalProperties": false,
 			"description": "Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed."
 		},
-		"rule.TimeFactSchema": {
+		"rule.AtmospherePointSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
-					"const": "time-fact"
+					"const": "atmosphere-point"
 				},
-				"atmosphereUid": {
-					"description": "Required Atmosphere whose authored cycle supplies the timing, independently of the current Space.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"fact": {
-					"anyOf": [
+				"space": {
+					"oneOf": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimePeriodEnumSchema"
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "origin"
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
 						},
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimePhaseEnumSchema"
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "space"
+								},
+								"spaceUid": {
+									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+								}
+							},
+							"required": [
+								"type",
+								"spaceUid"
+							],
+							"additionalProperties": false
 						}
-					]
+					],
+					"description": "The caller's exact origin instance or a named global Space."
+				},
+				"atmosphereUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"pointUid": {
+					"description": "The exact point UID in the selected Atmosphere.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"not": {
 					"default": false,
@@ -2124,29 +1791,12 @@
 			},
 			"required": [
 				"type",
+				"space",
 				"atmosphereUid",
-				"fact"
+				"pointUid"
 			],
 			"additionalProperties": false,
-			"description": "One period or special phase from the selected Atmosphere's authored cycle at the pinned Runtime time. Uses the shared cycle projection with best-effort start-inclusive/end-exclusive boundaries. Day starts at Dawn and Night at Dusk; phase durations come from that cycle. Off and Fixed supply no facts, so the primitive is false. Independent of Space assignments, transitions, travelling visual fronts and the inclusive time range Rule."
-		},
-		"GameTimePeriodEnumSchema": {
-			"type": "string",
-			"enum": [
-				"day",
-				"night"
-			],
-			"description": "Canonical daylight period; dawn belongs to day and dusk belongs to night."
-		},
-		"GameTimePhaseEnumSchema": {
-			"type": "string",
-			"enum": [
-				"dawn",
-				"dusk",
-				"noon",
-				"midnight"
-			],
-			"description": "Special 90-game-minute intervals beginning at 06:00, 18:00, 12:00 and 00:00 respectively."
+			"description": "Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space."
 		},
 		"rule.TimeSchema": {
 			"type": "object",
@@ -2227,6 +1877,12 @@
 			"type": "object",
 			"properties": {
 				"uid": {
+					"type": "string",
+					"minLength": 1,
+					"description": "A non-empty exact identity used across Serakki.",
+					"not": {
+						"const": "__proto__"
+					},
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
@@ -3808,6 +3464,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/CounterModValueSchema"
 				},
 				"uid": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "^(?!__proto__$)",
 					"description": "Immutable Counter UID, unique within its owning Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},

@@ -3,10 +3,10 @@ import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTo
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { CollectionPageTokenSchema } from "~/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
-import { match } from "ts-pattern";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
-import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
+import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -179,7 +179,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
 							...rows.map(
 								({ entry, read }) =>
-									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.type}\n  Read: ${formatMcpToolCallFn(read)}`,
+									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.frames.length} timeline points\n  Read: ${formatMcpToolCallFn(read)}`,
 							),
 							...pageLines,
 						].join("\n");
@@ -197,7 +197,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and the project token. Text lists Space assignments and time-fact Rules using it; json returns {token,atmosphere}.",
+				"Read one Atmosphere and the project token. Text lists timeline points, Space assignments and Atmosphere Point Rules; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format, token }) =>
@@ -224,44 +224,11 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					return [
 						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
 						`Token: ${project.token}`,
-						`Lighting: ${atmosphere.lighting.type}`,
-						...match(atmosphere.lighting)
-							.with(
-								{
-									type: "off",
-								},
-								(lighting) => [
-									`Board AO: ${lighting.boardOcclusionColor ?? "#FFFFFF"} (white disables)`,
-								],
-							)
-							.with(
-								{
-									type: "fixed",
-								},
-								(lighting) => [
-									`Board AO: ${lighting.frame.boardOcclusionColor ?? "#FFFFFF"} (white disables)`,
-								],
-							)
-							.with(
-								{
-									type: "cycle",
-								},
-								(lighting) =>
-									(
-										[
-											"dawn",
-											"day",
-											"noon",
-											"dusk",
-											"night",
-											"midnight",
-										] as const
-									).map(
-										(phase) =>
-											`Board AO ${phase}: ${lighting[phase].boardOcclusionColor ?? "#FFFFFF"}`,
-									),
-							)
-							.exhaustive(),
+						`Timeline points: ${atmosphere.lighting.frames.length}`,
+						...atmosphere.lighting.frames.map(
+							({ uid, title, time, blend, frame }) =>
+								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(time)} · blend ${formatGameTimeFn(blend.duration)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
+						),
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
@@ -272,10 +239,18 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							(entry) =>
 								`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}]`,
 						),
-						`Time-fact Rules using this atmosphere: ${rules.length}`,
+						`Atmosphere Point Rules: ${rules.length}`,
 						...rules.map(
-							(entry) =>
-								`- ${entry.ownerKind} ${readSingleLineValueFn(entry.ownerTitle)} [${readSingleLineValueFn(entry.ownerUid)}], ${entry.ruleSetUid === undefined ? "Condition" : "Group"} ${readSingleLineValueFn(entry.ruleSetTitle)} [${readSingleLineValueFn(entry.ruleSetUid ?? entry.conditionUid)}], Rule ${entry.ruleIndex + 1}`,
+							({
+								ownerKind,
+								ownerUid,
+								ownerTitle,
+								conditionUid,
+								ruleSetUid,
+								ruleIndex,
+								pointUid,
+							}) =>
+								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · point ${readSingleLineValueFn(pointUid)}`,
 						),
 					].join("\n");
 				}),
@@ -285,7 +260,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"create_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset. The success receipt includes atmosphereUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
+			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete timeline; omission explicitly constructs the outdoor timeline preset. The success receipt includes atmosphereUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -331,7 +306,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved; UID and Space assignments stay unchanged. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing point UIDs when renaming or retiming them. Atmosphere Point Rules block removing referenced points. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -366,7 +341,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere using the current project token. Space assignments and time-fact Rule references block deletion; no cascade or automatic reassignment.",
+				"Delete an unreferenced Atmosphere using the current project token. Space assignments, Atmosphere Outcomes and Atmosphere Point Rules block deletion.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
 		async ({ token, atmosphereUid }) =>

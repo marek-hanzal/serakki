@@ -23,19 +23,30 @@ it("keeps whole appearances and black endpoints weighted through a captured fron
 		color: "#AABBFF",
 		scale: 4,
 	};
+	const point = DefaultAtmosphereLighting.frames[4]!;
 	const night = {
-		type: "off" as const,
 		shadowCapacity: 1,
-		maxBrightness: 0,
-		background: stars,
+		frames: [
+			{
+				...point,
+				frame: {
+					...point.frame,
+					background: stars,
+				},
+			},
+		],
 	};
 	const day = {
-		type: "fixed" as const,
 		shadowCapacity: 1,
-		frame: {
-			...DefaultAtmosphereLighting.day,
-			background: clouds,
-		},
+		frames: [
+			{
+				...point,
+				frame: {
+					...point.frame,
+					background: clouds,
+				},
+			},
+		],
 	};
 	const samples = sampleAtmosphereBackgroundFn(
 		{

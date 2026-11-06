@@ -10,7 +10,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
-import { readAtmospherePhaseBlendFn } from "~/atmosphere/fn/readAtmospherePhaseBlendFn";
+import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -78,13 +78,7 @@ const usesMaterialSurfaceFn = (
 
 const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number) =>
 	environment.transition !== undefined ||
-	(isMatching(
-		{
-			type: "cycle",
-		},
-		environment.lighting,
-	) &&
-		readAtmospherePhaseBlendFn(environment.lighting, time).spatial);
+	readAtmosphereTimelineFn(environment.lighting, time).spatial;
 
 const readCelestialLightFn = (
 	lighting: AtmosphereLighting,
@@ -476,35 +470,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					: [
 							profile.transition.progress,
 						]),
-				...([
-					profile.lighting,
-					profile.transition?.from,
-					...(profile.transition?.blend?.atmospheres.map(({ lighting }) => lighting) ??
-						[]),
-					profile.transition?.blend?.front?.from,
-					profile.transition?.blend?.front?.to,
-				].some((lighting) =>
-					isMatching(
-						P.intersection(
-							{
-								type: "cycle",
-							},
-							P.union(
-								{
-									day: {
-										body: P.not(undefined),
-									},
-								},
-								{
-									night: {
-										body: P.not(undefined),
-									},
-								},
-							),
-						),
-						lighting,
-					),
-				)
+				...(isSpatialEnvironmentFn(profile, visible)
 					? [
 							visible,
 						]
@@ -931,7 +897,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const driftOnly =
 				!crossfade &&
 				unchanged &&
-				settings.lighting?.type !== "cycle" &&
+				(settings.lighting?.frames.length ?? 0) < 2 &&
 				settings.transition === undefined &&
 				profile.transition === undefined;
 			const snapshot = crossfade && handoff !== undefined;

@@ -1,6 +1,7 @@
+import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
+import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
-import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 import { Effect, Option } from "effect";
 import { match, NonExhaustiveError, P } from "ts-pattern";
 import { z } from "zod";
@@ -54,24 +55,6 @@ interface RuleContext extends evaluateConditionFx.Props {
 	readonly ruleSetUid?: IdSchema.Type;
 	readonly ruleIndex: number;
 }
-
-const readTimeFactLightingFx = Effect.fnUntraced(function* (
-	context: Pick<RuleContext, "definitions" | "conditionUid" | "ruleSetUid" | "ruleIndex">,
-	atmosphereUid: IdSchema.Type,
-) {
-	const config = yield* GameConfigFx;
-	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
-	if (atmosphere === undefined)
-		return yield* new ConditionEvaluationError({
-			definitionsUid: context.definitions.uid,
-			conditionUid: context.conditionUid,
-			ruleSetUid: context.ruleSetUid,
-			ruleIndex: context.ruleIndex,
-			atmosphereUid,
-			reason: "missing-atmosphere",
-		});
-	return atmosphere.lighting;
-});
 
 const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	rule,
@@ -137,34 +120,39 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					),
 				),
 			);
-		case "time-fact": {
-			const { atmosphereUid, fact } = rule;
-			return yield* Effect.gen(function* () {
-				const lighting = yield* readTimeFactLightingFx(
-					{
-						definitions,
-						conditionUid,
-						ruleSetUid,
-						ruleIndex,
-					},
-					atmosphereUid,
-				);
-				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid a second matcher allocation for each time fact.
-				switch (lighting.type) {
-					case "cycle": {
-						// Shared cycle projection is intentionally best effort at floating-point boundaries.
-						const { period, phase } = readGameTimeFn(
-							readAtmosphereCyclePositionFn(lighting.timing, runtime.time),
-						);
-						return fact === period || fact === phase;
-					}
-					case "off":
-					case "fixed":
-						return false;
-					default:
-						throw new NonExhaustiveError(lighting satisfies never);
-				}
+		case "atmosphere-point": {
+			const space =
+				rule.space.type === "origin"
+					? origin?.space
+					: readSpaceInstanceIdFn({
+							spaceUid: rule.space.spaceUid,
+						});
+			if (space === undefined)
+				return yield* new ConditionEvaluationError({
+					definitionsUid: definitions.uid,
+					conditionUid,
+					ruleSetUid,
+					ruleIndex,
+					reason: "missing-origin",
+				});
+			const spaceRuntime = contextRuntime ?? runtime;
+			if (spaceRuntime.spaceUidByInstance[space] === undefined) return false;
+			const config = yield* GameConfigFx;
+			const environment = readSpaceAtmosphereFn({
+				config,
+				runtime: spaceRuntime,
+				space,
 			});
+			if (
+				environment.atmosphereUid !== rule.atmosphereUid ||
+				environment.transition !== undefined
+			)
+				return false;
+			const { point, blend } = readAtmosphereTimelineSegmentFn(
+				environment.lighting,
+				runtime.time,
+			);
+			return blend === undefined && point?.uid === rule.pointUid;
 		}
 		case "time": {
 			const { min, max } = rule;
@@ -543,7 +531,10 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 				selectors = [];
 				spatial = true;
 				break;
-			case "time-fact":
+			case "atmosphere-point":
+				selectors = [];
+				spatial = rule.space.type === "origin";
+				break;
 			case "time":
 				selectors = [];
 				spatial = false;
@@ -615,8 +606,33 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 				});
 				break;
 			}
-			case "time-fact":
-				yield* readTimeFactLightingFx(context, rule.atmosphereUid);
+			case "atmosphere-point":
+				yield* Effect.gen(function* () {
+					const config = yield* GameConfigFx;
+					const { atmosphereUid, pointUid } = rule;
+					const spaceUid = rule.space.type === "space" ? rule.space.spaceUid : undefined;
+					const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+					let issue: ConditionEvaluationError["reason"] | undefined;
+					if (
+						spaceUid !== undefined &&
+						!config.spaces.some(({ uid }) => uid === spaceUid)
+					)
+						issue = "missing-space";
+					else if (atmosphere === undefined) issue = "missing-atmosphere";
+					else if (!atmosphere.lighting.frames.some(({ uid }) => uid === pointUid))
+						issue = "missing-atmosphere-point";
+					if (issue !== undefined)
+						return yield* new ConditionEvaluationError({
+							definitionsUid: definitions.uid,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+							spaceUid,
+							atmosphereUid,
+							pointUid,
+							reason: issue,
+						});
+				});
 				break;
 			case "counter":
 			case "time":

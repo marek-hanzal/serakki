@@ -1,55 +1,66 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-// A saved Rule-only calendar reference must block deletion even without a Space assignment.
-it("rejects missing Atmosphere references from Item and Space RuleSets without publishing or losing the valid selection", async () => {
+it("protects the exact point, Atmosphere and named Space referenced by Item or Space Rules", async () => {
 	for (const ownerKind of [
 		"item",
 		"space",
 	] as const) {
-		const source = structuredClone(studioTestPayload.config);
-		const ruleSet = ConditionSchema.shape.root.parse({
-			type: "group" as const,
-			operator: "and" as const,
-			uid: "calendar",
-			title: "Calendar",
-			children: [
-				{
-					type: "time-fact",
-					atmosphereUid: "calendar",
-					fact: "day",
-					not: false,
-				},
+		const config = structuredClone(studioTestPayload.config);
+		const point = DefaultAtmosphereLighting.frames[0];
+		if (point === undefined) throw new Error("Missing default Atmosphere point");
+		// The same local point UID in a different Atmosphere cannot satisfy this reference.
+		const lighting = {
+			shadowCapacity: 1,
+			frames: [
+				point,
 			],
-		});
-		source.atmospheres.push({
-			uid: "calendar",
+		};
+		config.atmospheres.push(
+			{
+				uid: "calendar",
+				title: "Calendar",
+				lighting,
+			},
+			{
+				uid: "other",
+				title: "Other",
+				lighting,
+			},
+		);
+		const condition = {
+			uid: "condition:calendar",
 			title: "Calendar",
-			lighting: DefaultAtmosphereLighting,
-		});
-		if (ownerKind === "item")
-			source.items.water.conditions.push({
-				uid: "condition:calendar",
-				title: "Calendar",
-				root: ruleSet,
-			});
-		else {
-			const space = source.spaces?.[0];
-			if (space === undefined) throw new Error("Missing Space fixture");
-			space.conditions.push({
-				uid: "condition:calendar",
-				title: "Calendar",
-				root: ruleSet,
-			});
-		}
-		const config = GameConfigSchema.parse(source);
+			root: {
+				type: "group",
+				operator: "and",
+				uid: "group:calendar",
+				title: "Calendar group",
+				children: [
+					{
+						type: "atmosphere-point",
+						space: {
+							type: "space",
+							spaceUid: "remote",
+						},
+						atmosphereUid: "calendar",
+						pointUid: point.uid,
+						not: false,
+					},
+				],
+			},
+		} satisfies ConditionSchema.Type;
+		const conditions =
+			ownerKind === "item" ? config.items.water.conditions : config.spaces[0].conditions;
+		const conditionIndex = conditions.length;
+		conditions.push(condition);
 		const repository = await Effect.runPromise(
 			createMemoryProjectRepositoryFx({
 				projects: [],
@@ -62,82 +73,91 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 					major: 1,
 					minor: 0,
 				},
-				config,
+				config: GameConfigSchema.parse(config),
 			}),
 		);
+		expect(readAtmosphereRuleReferencesFn(created.config, "calendar")).toMatchObject([
+			{
+				ownerKind,
+				conditionUid: condition.uid,
+				ruleSetUid: "group:calendar",
+				pointUid: point.uid,
+			},
+		]);
 		const saved = serializeGameConfigFn(created.config);
-		const candidate = {
-			...saved,
-			atmospheres: saved.atmospheres.filter(({ uid }) => uid !== "calendar"),
-		};
-		const path =
-			ownerKind === "item"
+		const rulePath = [
+			...(ownerKind === "item"
 				? [
 						"items",
 						"water",
-						"conditions",
-						source.items.water.conditions.length - 1,
-						"root",
-						"children",
-						0,
-						"atmosphereUid",
 					]
 				: [
 						"spaces",
 						0,
-						"conditions",
-						0,
-						"root",
-						"children",
-						0,
-						"atmosphereUid",
-					];
-		await expect(
-			Effect.runPromise(
-				repository.replaceConfigFx({
-					projectId: created.projectId,
-					expectedRevision: created.revision,
-					config: candidate,
-				}),
-			),
-		).rejects.toThrow(JSON.stringify(path));
+					]),
+			"conditions",
+			conditionIndex,
+			"root",
+			"children",
+			0,
+		];
+		const candidates = [
+			{
+				field: [
+					"pointUid",
+				],
+				config: {
+					...saved,
+					atmospheres: saved.atmospheres.map((entry) =>
+						entry.uid === "calendar"
+							? {
+									...entry,
+									lighting: {
+										...lighting,
+										frames: [],
+									},
+								}
+							: entry,
+					),
+				},
+			},
+			{
+				field: [
+					"atmosphereUid",
+				],
+				config: {
+					...saved,
+					atmospheres: saved.atmospheres.filter(({ uid }) => uid !== "calendar"),
+				},
+			},
+			{
+				field: [
+					"space",
+					"spaceUid",
+				],
+				config: {
+					...saved,
+					spaces: saved.spaces.filter(({ uid }) => uid !== "remote"),
+				},
+			},
+		];
+		for (const candidate of candidates)
+			await expect(
+				Effect.runPromise(
+					repository.replaceConfigFx({
+						projectId: created.projectId,
+						expectedRevision: created.revision,
+						config: candidate.config,
+					}),
+				),
+			).rejects.toThrow(
+				JSON.stringify([
+					...rulePath,
+					...candidate.field,
+				]),
+			);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);
-		if (ownerKind === "item") {
-			await expect(
-				Effect.runPromise(
-					repository.upsertItemFx({
-						projectId: created.projectId,
-						expectedRevision: created.revision,
-						item: {
-							...saved.items.water,
-							conditions: [
-								...timeConditions.conditions,
-								{
-									uid: "condition:" + "bad",
-									title: "Bad",
-									root: {
-										type: "group" as const,
-										operator: "and" as const,
-										title: "Bad",
-										uid: "bad",
-										children: [
-											{
-												type: "time-fact",
-												atmosphereUid: "absent",
-												fact: "night",
-												not: false,
-											},
-										],
-										not: false,
-									},
-								},
-							],
-						},
-					}),
-				),
-			).rejects.toThrow("atmosphereUid");
-		}
 	}
 });

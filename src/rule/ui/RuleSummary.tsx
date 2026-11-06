@@ -301,21 +301,54 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
-				type: "time-fact",
+				type: "atmosphere-point",
 			},
-			({ atmosphereUid, fact }) => [
-				{
-					text: "game time is ",
-				},
-				valueFn(fact),
-				{
-					text: " in the cycle of ",
-				},
-				valueFn(
-					config.atmospheres.find(({ uid }) => uid === atmosphereUid)?.title ??
-						(atmosphereUid === "" ? "—" : `missing Atmosphere: ${atmosphereUid}`),
-				),
-			],
+			({ space, atmosphereUid, pointUid }) => {
+				const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+				const point = atmosphere?.lighting.frames.find(({ uid }) => uid === pointUid);
+				return [
+					{
+						text: "point ",
+					},
+					valueFn(point?.title ?? (pointUid === "" ? "—" : `missing point: ${pointUid}`)),
+					{
+						text: " of ",
+					},
+					valueFn(
+						atmosphere?.title ??
+							(atmosphereUid === "" ? "—" : `missing Atmosphere: ${atmosphereUid}`),
+					),
+					{
+						text: " is active in ",
+					},
+					...match(space)
+						.with(
+							{
+								type: "origin",
+							},
+							() => [
+								{
+									text: "the physical room",
+								},
+							],
+						)
+						.with(
+							{
+								type: "space",
+							},
+							({ spaceUid }) => [
+								{
+									text: "the global Space ",
+								},
+								valueFn(
+									config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
+										(spaceUid === "" ? "—" : `missing Space: ${spaceUid}`),
+								),
+							],
+						)
+						.exhaustive(),
+				];
+			},
 		)
 		.with(
 			{

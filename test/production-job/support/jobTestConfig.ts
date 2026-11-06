@@ -50,9 +50,8 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		atmospheres: [
 			{
 				lighting: {
-					type: "off",
-					maxBrightness: 0.9,
 					shadowCapacity: 1,
+					frames: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

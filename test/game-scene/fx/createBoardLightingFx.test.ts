@@ -10,6 +10,7 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
+import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -37,6 +38,25 @@ vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 			closeFx: Effect.void,
 		}),
 }));
+
+const fixedLightingFn = (
+	frame: AtmosphereLightingFrameSchema.Type,
+): AtmosphereLightingSchema.Type => ({
+	shadowCapacity: 1,
+	frames: [
+		{
+			uid: "point-0",
+			title: "All day",
+			time: 0,
+			blend: {
+				duration: 0,
+				angle: null,
+				irregularity: 0,
+			},
+			frame,
+		},
+	],
+});
 
 it("retargets from the visible time across midnight, settles without extrapolation and rejects retired callbacks", () => {
 	const tweens: Array<{
@@ -109,38 +129,71 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		frames,
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only viewport geometry and frame preparation are exercised; the light-field owner is mocked because this clock/lifecycle test owns no GPU.
 	} as unknown as SceneApplication;
-	let settings: AtmosphereLightingSchema.Type | undefined = {
+	const day = DefaultAtmosphereLighting.frames.find(({ time }) => time === 450)?.frame;
+	if (day === undefined) throw new Error("Missing outdoor daylight fixture.");
+	const timeline: AtmosphereLightingSchema.Type = {
 		...DefaultAtmosphereLighting,
-		day: {
-			...DefaultAtmosphereLighting.day,
-			boardOcclusionColor: "#8F7040",
-		},
-		dawn: {
-			...DefaultAtmosphereLighting.dawn,
-			fog: {
-				ambientColor: "#D9E4EC",
-				density: 0.65,
-				height: 0.7,
+		frames: DefaultAtmosphereLighting.frames.map((point) => ({
+			...point,
+			frame: {
+				...point.frame,
+				...(point.time === 0
+					? {
+							boardOcclusionColor: "#133058",
+						}
+					: {}),
+				...(point.time === 360
+					? {
+							fog: {
+								ambientColor: "#D9E4EC",
+								density: 0.65,
+								height: 0.7,
+							},
+							boardOcclusionColor: "#E19480",
+						}
+					: {}),
+				...(point.time === 720
+					? {
+							boardOcclusionColor: "#201B50",
+						}
+					: {}),
 			},
-			boardOcclusionColor: "#E19480",
-		},
-		noon: {
-			...DefaultAtmosphereLighting.noon,
-			boardOcclusionColor: "#201B50",
-		},
-		dusk: {
-			...DefaultAtmosphereLighting.dusk,
-			boardOcclusionColor: "#1C2E40",
-		},
-		night: {
-			...DefaultAtmosphereLighting.night,
-			boardOcclusionColor: "#241B30",
-		},
-		midnight: {
-			...DefaultAtmosphereLighting.midnight,
-			boardOcclusionColor: "#133058",
-		},
+		})),
 	};
+	const bodySweep: AtmosphereLightingSchema.Type = {
+		shadowCapacity: 1,
+		frames: [
+			{
+				uid: "point-450",
+				title: "Point 450",
+				time: 450,
+				blend: {
+					duration: 0,
+					angle: null,
+					irregularity: 0,
+				},
+				frame: day,
+			},
+			{
+				uid: "point-720",
+				title: "Point 720",
+				time: 720,
+				blend: {
+					duration: 45,
+					angle: null,
+					irregularity: 0,
+				},
+				frame: {
+					...day,
+					body: {
+						...day.body,
+						angle: 225,
+					},
+				},
+			},
+		],
+	};
+	let settings: AtmosphereLightingSchema.Type | undefined = timeline;
 	let transition: AtmosphereEnvironment["transition"];
 	let boardWidth = 1536;
 	const store = Effect.runSync(createMainActorStoreFx());
@@ -180,18 +233,23 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		sources: [],
 		casters: [],
 	});
-	// A moving Sun reuses only the uniform energy field; its displayed bodies and old captures stay exact.
-	Effect.runSync(owner.setStaticTimeFx(900));
+	// Directional body changes reuse uniform energy data while old samplers keep their exact bodies.
+	settings = bodySweep;
+	Effect.runSync(owner.setStaticTimeFx(690));
 	prepareFn();
 	const uniformGround = field.updateFn.mock.lastCall?.[0].lighting.ground;
 	const previousSampleFn = field.updateFn.mock.lastCall?.[0].lighting.sampleFn;
-	Effect.runSync(owner.setStaticTimeFx(901));
+	Effect.runSync(owner.setStaticTimeFx(691));
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).toBe(uniformGround);
-	expect(previousSampleFn(0.1, 0.9)).toEqual(readAtmosphereLightingFn(settings, 900));
+	expect(previousSampleFn(0.1, 0.9)).toEqual(readAtmosphereLightingFn(bodySweep, 690));
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(settings, 901),
+		readAtmosphereLightingFn(bodySweep, 691),
 	);
+	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9).bodies).not.toEqual(
+		previousSampleFn(0.1, 0.9).bodies,
+	);
+	settings = timeline;
 	Effect.runSync(owner.setStaticTimeFx(1439.9625));
 	Effect.runSync(owner.setTimeFx(0, 100));
 	const first = tweens[0]!;
@@ -213,7 +271,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(tweens).toHaveLength(2);
 	expect(owner.readFn()).toBe(settled);
 
-	// A Tick received during a clock jump resumes ordinary Sun motion without recurring shadow crossfades.
+	// A Tick received during a clock jump resumes the timeline without recurring shadow crossfades.
 	let frame: GameSceneFrame = {
 		publicationId: 0,
 		throughSequence: 0,
@@ -240,7 +298,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	frame = {
 		...frame,
 		publicationId: 1,
-		worldTime: 1080,
+		worldTime: 810,
 	};
 	Effect.runSync(owner.applyFrameFx(frame));
 	const jump = tweens.at(-1)!;
@@ -258,9 +316,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		const resumed = tweens.at(-1)!;
 		resumed.updateFn((resumed.from + resumed.to) / 2);
 		expect(owner.readFn().bodies).toHaveLength(1);
-		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(
-			DefaultAtmosphereLighting.day.body.strength,
-		);
+		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(day.body.strength);
 		frame = {
 			...frame,
 			publicationId: frame.publicationId + 1,
@@ -272,18 +328,13 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		resumed.completeFn?.();
 	}
 	// New rooms settle before capture; later coalesced Ticks and hint resets retain clock continuity.
-	const cycle = settings;
-	settings = {
-		type: "fixed",
-		shadowCapacity: 1,
-		frame: {
-			...DefaultAtmosphereLighting.day,
-			body: {
-				strength: 0,
-				angle: 0,
-			},
+	settings = fixedLightingFn({
+		...day,
+		body: {
+			strength: 0,
+			angle: 0,
 		},
-	};
+	});
 	frame = {
 		...frame,
 		board: {
@@ -294,7 +345,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	const beforeArrivalCount = tweens.length;
 	Effect.runSync(owner.applyFrameFx(frame));
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, frame.worldTime));
-	settings = cycle;
+	settings = timeline;
 	frame = {
 		...frame,
 		board: {
@@ -323,23 +374,21 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		expect(resumed.durationMs).toBe(100);
 		resumed.updateFn((resumed.from + resumed.to) / 2);
 		expect(owner.readFn().bodies).toHaveLength(1);
-		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(
-			DefaultAtmosphereLighting.day.body.strength,
-		);
+		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(day.body.strength);
 		resumed.updateFn(resumed.to);
 		resumed.completeFn?.();
 	}
 	Effect.runSync(owner.setStaticTimeFx(0.0375));
 
 	// Resizing a paused Board updates the world-space front before rendering, without waiting for another clock Tick.
-	Effect.runSync(owner.setTimeFx(405));
+	Effect.runSync(owner.setTimeFx(359.9));
 	const outgoing = tweens.at(-1)!;
 	outgoing.updateFn((outgoing.from + outgoing.to) / 2);
 	prepareFn();
 	const visibleColor = owner.readFn();
 	const visiblePoint = field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.125, 0.875);
 	const beforeAssignmentCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(765));
+	Effect.runSync(owner.setTimeFx(710));
 	const immediate = tweens.at(-1)!;
 	expect(tweens).toHaveLength(beforeAssignmentCount + 1);
 	expect(immediate.durationMs).toBe(300);
@@ -358,7 +407,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(field.captureFn).toHaveBeenCalledOnce();
 	immediate.updateFn(immediate.to);
 	immediate.completeFn?.();
-	Effect.runSync(owner.setStaticTimeFx(405));
+	Effect.runSync(owner.setStaticTimeFx(359.9));
 	boardWidth = 3584;
 	prepareFn();
 	expect(field.fogFn.mock.lastCall?.[0]).toMatchObject({
@@ -373,7 +422,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(mistField[mistOffset + 33 * 4]).toBeCloseTo((0xd9 / 255) ** 2.2 * 0.28 * 0.65);
 	expect(mistField[mistOffset + 33 * 4 + 2]).toBeCloseTo((0xec / 255) ** 2.2 * 0.28 * 0.65);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(settings, 405, {
+		readAtmosphereLightingFn(settings, 359.9, {
 			x: 0.1,
 			y: 0.9,
 			aspectRatio: 3584 / 1536,
@@ -381,14 +430,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	);
 	boardWidth = 1536;
 	// A different Space can change its profile without a Tick; the old tween loses admission.
-	settings = {
-		type: "fixed",
-		shadowCapacity: 1,
-		frame: {
-			...structuredClone(DefaultAtmosphereLighting.day),
-			maxBrightness: 0.7,
-		},
+	const dimDay = {
+		...day,
+		maxBrightness: 0.7,
 	};
+	settings = fixedLightingFn(dimDay);
 	Effect.runSync(owner.setTimeFx(0.0375));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
@@ -406,30 +452,24 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).toBe(fixedGround);
 	// Grading alone must invalidate the spatial LUT even when incident light and its ceiling stay unchanged.
-	settings = {
-		...settings,
-		frame: {
-			...settings.frame,
-			saturation: 0,
-		},
-	};
+	settings = fixedLightingFn({
+		...dimDay,
+		saturation: 0,
+	});
 	Effect.runSync(owner.setTimeFx(1.0125));
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).not.toBe(fixedGround);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.5, 0.5).saturation).toBe(0);
 	// An active command interpolates independently of the fixed target; a new Tick cannot freeze its final partial frame.
 	const from = settings;
-	settings = {
-		...settings,
-		frame: {
-			...settings.frame,
-			saturation: 2,
-			board: {
-				color: "#0000FF",
-				intensity: 0.2,
-			},
+	settings = fixedLightingFn({
+		...dimDay,
+		saturation: 2,
+		board: {
+			color: "#0000FF",
+			intensity: 0.2,
 		},
-	};
+	});
 	const sweep = {
 		angle: null,
 		softness: 0.3,
@@ -476,16 +516,12 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(2.1375, 100));
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 2.1));
 	// A source-side Sun still moves after the command front has passed the Board center.
-	settings = {
-		type: "fixed",
-		shadowCapacity: 1,
-		frame: {
-			...DefaultAtmosphereLighting.day,
-			body: undefined,
-		},
-	};
+	settings = fixedLightingFn({
+		...day,
+		body: undefined,
+	});
 	transition = {
-		from: DefaultAtmosphereLighting,
+		from: bodySweep,
 		progress: 0.7,
 		sweep: {
 			angle: 0,
@@ -493,13 +529,13 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			irregularity: 0,
 		},
 	};
-	Effect.runSync(owner.setTimeFx(600));
+	Effect.runSync(owner.setTimeFx(670));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
 	prepareFn();
 	const beforeRetime = field.updateFn.mock.lastCall?.[0].lighting;
 	expect(owner.readFn().bodies).toEqual([]);
-	Effect.runSync(owner.setTimeFx(660));
+	Effect.runSync(owner.setTimeFx(710));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
 	prepareFn();
@@ -520,7 +556,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		source,
 		atmospheres: [
 			{
-				lighting: DefaultAtmosphereLighting,
+				lighting: bodySweep,
 				weight: 1,
 			},
 		],
@@ -530,7 +566,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		progress: 0.1,
 		sweep,
 	};
-	Effect.runSync(owner.setTimeFx(600));
+	Effect.runSync(owner.setTimeFx(670));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
 	prepareFn();
@@ -541,10 +577,10 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		progress: 0.2,
 	};
 	const tweenCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(600.0375, 100));
+	Effect.runSync(owner.setTimeFx(670.0375, 100));
 	expect(tweens).toHaveLength(tweenCount + 1);
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
-	Effect.runSync(owner.setTimeFx(660));
+	Effect.runSync(owner.setTimeFx(710));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
 	prepareFn();
@@ -554,21 +590,18 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		...transition!,
 		progress: 0.8,
 	};
-	Effect.runSync(owner.setTimeFx(660.0375, 100));
+	Effect.runSync(owner.setTimeFx(710.0375, 100));
 	const inFlight = tweens.at(-1)!;
 	inFlight.updateFn((inFlight.from + inFlight.to) / 2);
 	const displayed = owner.readFn();
 	const oldTarget = settings;
-	settings = {
-		...settings!,
-		frame: {
-			...DefaultAtmosphereLighting.day,
-			board: {
-				color: "#00FF00",
-				intensity: 0.4,
-			},
+	settings = fixedLightingFn({
+		...day,
+		board: {
+			color: "#00FF00",
+			intensity: 0.4,
 		},
-	};
+	});
 	const newSource = {
 		atmospheres: [
 			{
@@ -599,7 +632,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		sweep,
 	};
 	const beforeRetargetCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(660.075, 100));
+	Effect.runSync(owner.setTimeFx(710.075, 100));
 	expect(owner.readFn()).toBe(displayed);
 	expect(tweens).toHaveLength(beforeRetargetCount);
 	expect(inFlight.stopFn).not.toHaveBeenCalled();
@@ -641,7 +674,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			],
 		},
 	};
-	Effect.runSync(owner.setTimeFx(660.1125, 100));
+	Effect.runSync(owner.setTimeFx(710.1125, 100));
 	expect(owner.readFn()).toBe(displayed);
 	inFlight.updateFn(inFlight.to);
 	inFlight.completeFn?.();
@@ -653,7 +686,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		progress: 0.1,
 	};
 	const beforeFirstFrameCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(660.15, 100));
+	Effect.runSync(owner.setTimeFx(710.15, 100));
 	expect(tweens).toHaveLength(beforeFirstFrameCount);
 	expect(drain.stopFn).not.toHaveBeenCalled();
 	expect(owner.readFn()).toBe(drainStart);
@@ -760,11 +793,21 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 			saturation: 1,
 		};
 		const settings: AtmosphereLightingSchema.Type = {
-			type: "off",
+			...fixedLightingFn({
+				background,
+				board: {
+					color: "#FFFFFF",
+					intensity: 0,
+				},
+				items: {
+					color: "#FFFFFF",
+					intensity: 0,
+				},
+				maxBrightness: 1,
+				saturation: 1,
+				bloom: 0,
+			}),
 			backgroundPeriod: period,
-			background,
-			shadowCapacity: 1,
-			maxBrightness: 1,
 		};
 		const application = {
 			stage: new Group(),

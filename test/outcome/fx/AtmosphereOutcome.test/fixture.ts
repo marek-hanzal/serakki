@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -65,19 +64,36 @@ export const configFn = () => {
 				uid,
 				title: uid,
 				lighting: {
-					type: "fixed",
 					shadowCapacity: 1,
-					frame: {
-						...DefaultAtmosphereLighting.day,
-						board: {
-							color: uid === "warm" ? "#ff0000" : "#0000ff",
-							intensity: 0.5,
+					frames: [
+						{
+							uid: "point-0",
+							title: "All day",
+							time: 0,
+							blend: {
+								duration: 0,
+								angle: null,
+								irregularity: 0,
+							},
+							frame: {
+								maxBrightness: 0.9,
+								bloom: 0.015,
+								saturation: 1,
+								body: {
+									angle: 225,
+									strength: 0.28,
+								},
+								board: {
+									color: uid === "warm" ? "#ff0000" : "#0000ff",
+									intensity: 0.5,
+								},
+								items: {
+									color: uid === "warm" ? "#ff0000" : "#0000ff",
+									intensity: 0.5,
+								},
+							},
 						},
-						items: {
-							color: uid === "warm" ? "#ff0000" : "#0000ff",
-							intensity: 0.5,
-						},
-					},
+					],
 				},
 			})),
 		],

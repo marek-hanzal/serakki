@@ -42,21 +42,32 @@ const atmosphereFn = (uid: string, intensity: number) => ({
 	uid,
 	title: uid,
 	lighting: {
-		type: "fixed",
 		shadowCapacity: 1,
-		frame: {
-			board: {
-				color: "#FF0000",
-				intensity,
+		frames: [
+			{
+				uid: "point-0",
+				title: "All day",
+				time: 0,
+				blend: {
+					duration: 0,
+					angle: null,
+					irregularity: 0,
+				},
+				frame: {
+					board: {
+						color: "#FF0000",
+						intensity,
+					},
+					items: {
+						color: "#FFFFFF",
+						intensity: 0,
+					},
+					saturation: 0,
+					maxBrightness: 0.1,
+					bloom: 0,
+				},
 			},
-			items: {
-				color: "#FFFFFF",
-				intensity: 0,
-			},
-			saturation: 0,
-			maxBrightness: 0.1,
-			bloom: 0,
-		},
+		],
 	},
 });
 export const config = GameConfigSchema.parse({

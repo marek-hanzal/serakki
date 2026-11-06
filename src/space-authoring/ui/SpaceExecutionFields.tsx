@@ -7,6 +7,7 @@ import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionCollectionControl } from "~/reaction/ui/ReactionCollectionControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
+import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { Button } from "~/ui/ui/Button";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
@@ -49,107 +50,111 @@ export const SpaceExecutionFields = ({
 		.with("interval", "lifetime", (type) => {
 			const timer = value[type];
 			const lifetime = type === "lifetime";
-			if (timer === undefined)
-				return (
-					<StudioCapabilityStatus
-						icon={lifetime ? Hourglass : Clock}
-						title={`No ${lifetime ? "Lifetime" : "Interval"} configured`}
-						summary={
-							lifetime
-								? "One countdown and one attempt; the Space remains active."
-								: "Periodic attempts from this exact instance, including offscreen."
-						}
-						actionLabel="Enable"
-						onEnableFn={() =>
-							onChangeFn({
-								...value,
-								[type]: lifetime
-									? {
-											durationMs: 1000,
-											lines: [],
-										}
-									: {
-											intervalMs: 1000,
-											lines: [],
-										},
-							})
-						}
-					/>
-				);
 			return (
-				<div className="grid gap-4">
-					<StudioFormCard>
-						<StudioDurationControl
-							label="Duration (mm:ss)"
-							min={100}
-							step={100}
-							value={
+				<StudioCapabilityTransition enabled={timer !== undefined}>
+					{timer === undefined ? (
+						<StudioCapabilityStatus
+							icon={lifetime ? Hourglass : Clock}
+							title={`No ${lifetime ? "Lifetime" : "Interval"} configured`}
+							summary={
 								lifetime
-									? (value.lifetime?.durationMs ?? 0)
-									: (value.interval?.intervalMs ?? 0)
+									? "One countdown and one attempt; the Space remains active."
+									: "Periodic attempts from this exact instance, including offscreen."
 							}
-							description={
-								lifetime
-									? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
-									: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
-							}
-							onChangeFn={(milliseconds) =>
-								onChangeFn(
-									lifetime
-										? {
-												...value,
-												lifetime: {
-													...value.lifetime,
-													lines: timer.lines,
-													durationMs: milliseconds,
-												},
-											}
-										: {
-												...value,
-												interval: {
-													...value.interval,
-													lines: timer.lines,
-													intervalMs: milliseconds,
-												},
-											},
-								)
-							}
-						/>
-						<Button
-							data-action={`disable space ${type}`}
-							onClick={() =>
+							actionLabel="Enable"
+							onEnableFn={() =>
 								onChangeFn({
 									...value,
-									[type]: undefined,
+									[type]: lifetime
+										? {
+												durationMs: 1000,
+												lines: [],
+											}
+										: {
+												intervalMs: 1000,
+												lines: [],
+											},
 								})
 							}
-						>
-							Disable {lifetime ? "Lifetime" : "Interval"}
-						</Button>
-					</StudioFormCard>
-					<WeightedLinesControl
-						value={timer.lines}
-						onChangeFn={(lines) =>
-							onChangeFn(
-								lifetime
-									? {
+						/>
+					) : (
+						<div className="grid gap-4">
+							<StudioFormCard>
+								<StudioDurationControl
+									label="Duration (mm:ss)"
+									min={100}
+									step={100}
+									value={
+										lifetime
+											? (value.lifetime?.durationMs ?? 0)
+											: (value.interval?.intervalMs ?? 0)
+									}
+									description={
+										lifetime
+											? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
+											: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
+									}
+									onChangeFn={(milliseconds) =>
+										onChangeFn(
+											lifetime
+												? {
+														...value,
+														lifetime: {
+															...value.lifetime,
+															lines: timer.lines,
+															durationMs: milliseconds,
+														},
+													}
+												: {
+														...value,
+														interval: {
+															...value.interval,
+															lines: timer.lines,
+															intervalMs: milliseconds,
+														},
+													},
+										)
+									}
+								/>
+								<Button
+									data-action={`disable space ${type}`}
+									onClick={() =>
+										onChangeFn({
 											...value,
-											lifetime: {
-												durationMs: value.lifetime?.durationMs ?? 1000,
-												lines,
-											},
-										}
-									: {
-											...value,
-											interval: {
-												intervalMs: value.interval?.intervalMs ?? 1000,
-												lines,
-											},
-										},
-							)
-						}
-					/>
-				</div>
+											[type]: undefined,
+										})
+									}
+								>
+									Disable {lifetime ? "Lifetime" : "Interval"}
+								</Button>
+							</StudioFormCard>
+							<WeightedLinesControl
+								value={timer.lines}
+								onChangeFn={(lines) =>
+									onChangeFn(
+										lifetime
+											? {
+													...value,
+													lifetime: {
+														durationMs:
+															value.lifetime?.durationMs ?? 1000,
+														lines,
+													},
+												}
+											: {
+													...value,
+													interval: {
+														intervalMs:
+															value.interval?.intervalMs ?? 1000,
+														lines,
+													},
+												},
+									)
+								}
+							/>
+						</div>
+					)}
+				</StudioCapabilityTransition>
 			);
 		})
 		.otherwise(() => null);

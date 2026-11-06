@@ -656,10 +656,33 @@ it("guards a background-only Material assignment without publishing rejected edi
 						uid: "background-room",
 						title: "Background room",
 						lighting: {
-							type: "off",
 							shadowCapacity: 1,
-							maxBrightness: 0,
-							background,
+							frames: [
+								{
+									uid: "point-0",
+									title: "All day",
+									time: 0,
+									blend: {
+										duration: 0,
+										angle: null,
+										irregularity: 0,
+									},
+									frame: {
+										maxBrightness: 0,
+										bloom: 0,
+										saturation: 1,
+										board: {
+											color: "#FFFFFF",
+											intensity: 0,
+										},
+										items: {
+											color: "#FFFFFF",
+											intensity: 0,
+										},
+										background,
+									},
+								},
+							],
 						},
 					},
 					...studioTestPayload.config.atmospheres,
@@ -681,6 +704,6 @@ it("guards a background-only Material assignment without publishing rejected edi
 				},
 			}),
 		),
-	).rejects.toThrow('["atmospheres",0,"lighting","background","materialUid"]');
+	).rejects.toThrow('["atmospheres",0,"lighting","frames",0,"frame","background","materialUid"]');
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });

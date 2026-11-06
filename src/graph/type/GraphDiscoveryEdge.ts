@@ -17,7 +17,7 @@ export interface GraphDiscoveryEdge {
 		| "role"
 		| "boardLocal"
 		| "not"
-		| "timeFact"
+		| "pointUid"
 		| "conditionField"
 		| "outcomeConditionField"
 		| "influenceIndex"

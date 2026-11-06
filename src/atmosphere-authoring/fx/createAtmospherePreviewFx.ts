@@ -38,7 +38,8 @@ export namespace createAtmospherePreviewFx {
 	}
 	export interface Frame {
 		readonly lighting: AtmosphereLightingSchema.Type;
-		readonly time: number;
+		/** A scrubbed frame reads the latest cursor at publication, after resources settle. */
+		readonly time: number | "cursor";
 		readonly items: readonly (Item | undefined)[];
 		/** Omission uses the fixed sample; authored Spaces retain their actual floor and cells. */
 		readonly space?: SpaceGeometry;
@@ -52,6 +53,7 @@ export namespace createAtmospherePreviewFx {
 			target: HTMLCanvasElement,
 		) => Effect.Effect<void, unknown>;
 		readonly closeFx: Effect.Effect<void>;
+		readonly setCursorTimeFx: (time: number) => Effect.Effect<void>;
 		readonly setCameraFx: (camera: {
 			readonly x: number;
 			readonly y: number;
@@ -225,6 +227,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			createMainActorStoreFx(),
 			(owner) => owner.closeFx,
 		);
+		let cursorTime = 0;
 		let environment: AtmosphereEnvironment = {};
 		let lights: readonly PointLight[] = [];
 		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
@@ -451,9 +454,13 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						};
 						lights = frame.lights ?? [];
 						yield* fitFx;
-						yield* settled || changedLighting || frame.space !== undefined
-							? lighting.setStaticTimeFx(frame.time)
-							: lighting.setTimeFx(frame.time);
+						const time = frame.time === "cursor" ? cursorTime : frame.time;
+						yield* settled ||
+						changedLighting ||
+						frame.space !== undefined ||
+						frame.time === "cursor"
+							? lighting.setStaticTimeFx(time)
+							: lighting.setTimeFx(time);
 						yield* application.frames.invalidateFx;
 					}).pipe(
 						// Masked cleanup still yields cooperatively; retire and publish under one permit.
@@ -475,6 +482,14 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			});
 		const captures = yield* Semaphore.make(1);
 		return {
+			setCursorTimeFx: (time) =>
+				publications.withPermits(1)(
+					Effect.suspend(() => {
+						if (closed) return Effect.void;
+						cursorTime = time;
+						return lighting.setStaticTimeFx(time);
+					}),
+				),
 			setCameraFx: (next) =>
 				Effect.suspend(() => {
 					if (closed) return Effect.void;

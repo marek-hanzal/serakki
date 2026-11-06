@@ -1800,25 +1800,46 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					)
 					.with(
 						{
-							type: "time-fact",
+							type: "atmosphere-point",
 						},
-						({ atmosphereUid, fact, not }) => {
+						({ atmosphereUid, pointUid, space, not }) => {
 							const source = [
 								...rulePath,
-								"atmosphereUid",
+								"pointUid",
 							];
 							edgeFn(
 								owner,
-								nodeFn("atmosphere", atmosphereUid, source),
-								"rule-atmosphere",
+								nodeFn("atmosphere", atmosphereUid, [
+									...rulePath,
+									"atmosphereUid",
+								]),
+								"rule-atmosphere-point",
 								source,
 								undefined,
 								{
 									not,
 									ruleIndex,
-									timeFact: fact,
+									pointUid,
 								},
 							);
+							if (space.type === "space") {
+								const source = [
+									...rulePath,
+									"space",
+									"spaceUid",
+								];
+								edgeFn(
+									owner,
+									nodeFn("space", space.spaceUid, source),
+									"rule-space",
+									source,
+									undefined,
+									{
+										not,
+										ruleIndex,
+									},
+								);
+							}
 						},
 					)
 					.otherwise(() => undefined);

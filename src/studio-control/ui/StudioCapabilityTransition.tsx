@@ -1,0 +1,40 @@
+import { AnimatePresence, motion } from "motion/react";
+import type { PropsWithChildren } from "react";
+import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
+
+/** Swaps the disabled status and enabled fields within the same Studio panel. */
+export const StudioCapabilityTransition = ({
+	enabled,
+	children,
+}: PropsWithChildren<{
+	readonly enabled: boolean;
+}>) => (
+	<AnimatePresence
+		initial={false}
+		mode="wait"
+	>
+		{children === null ? null : (
+			<motion.div
+				key={enabled ? "enabled" : "disabled"}
+				initial={{
+					opacity: 0,
+					y: 6,
+				}}
+				animate={{
+					opacity: 1,
+					y: 0,
+				}}
+				exit={{
+					opacity: 0,
+				}}
+				transition={{
+					duration: 0.18,
+				}}
+			>
+				<StudioPanelControls className="min-w-0 border-0 p-0">
+					{children}
+				</StudioPanelControls>
+			</motion.div>
+		)}
+	</AnimatePresence>
+);

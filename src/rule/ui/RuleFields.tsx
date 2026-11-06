@@ -3,6 +3,7 @@ import {
 	CircleCheck,
 	CircleX,
 	Clock,
+	CloudSun,
 	Gauge,
 	Grid3X3,
 	Hash,
@@ -13,12 +14,13 @@ import {
 	Sun,
 	type LucideIcon,
 } from "lucide-react";
+import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
 import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
-import { TimeFactRuleFields } from "~/rule/ui/TimeFactRuleFields";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
@@ -26,9 +28,9 @@ import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeC
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
@@ -92,10 +94,10 @@ const ruleTypes = [
 		icon: Sun,
 	},
 	{
-		value: "time-fact",
-		label: "Time fact",
-		description: "Read day, night or a special phase using a chosen Atmosphere's cycle.",
-		icon: Clock,
+		value: "atmosphere-point",
+		label: "Atmosphere point",
+		description: "Require a named Atmosphere point to be fully established in a Space.",
+		icon: CloudSun,
 	},
 	{
 		value: "time",
@@ -176,11 +178,14 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			color: "#0000FF",
 			tolerance: 0.02,
 		}))
-		.with("time-fact", () => ({
+		.with("atmosphere-point", () => ({
 			...common,
-			type: "time-fact",
+			type: "atmosphere-point",
+			space: {
+				type: "origin",
+			},
 			atmosphereUid: "",
-			fact: GameTimePeriodEnumSchema.enum.Day,
+			pointUid: "",
 		}))
 		.with("time", () => ({
 			...common,
@@ -306,6 +311,148 @@ const RulePredicateFields = ({
 		)
 		.with(
 			{
+				type: "atmosphere-point",
+			},
+			(rule) => {
+				const atmosphere = config.atmospheres.find(({ uid }) => uid === rule.atmosphereUid);
+				const points = atmosphere?.lighting.frames ?? [];
+				return (
+					<div
+						className="grid gap-3"
+						data-ui="AtmospherePointRuleFields"
+					>
+						<StudioChoiceControl
+							label="Check in"
+							description="The physical origin is where this action runs, including Inventories. A named Space selects its global instance."
+							error={readStudioFormValidationErrorFn(
+								validationIssues,
+								"space",
+								"type",
+							)}
+							value={rule.space.type}
+							options={[
+								{
+									value: "origin",
+									label: "Physical origin",
+									icon: MapIcon,
+								},
+								{
+									value: "space",
+									label: "Named Space",
+									icon: MapIcon,
+								},
+							]}
+							onChangeFn={(type) => {
+								if (type === rule.space.type) return;
+								onChangeFn({
+									...rule,
+									space:
+										type === "origin"
+											? {
+													type,
+												}
+											: {
+													type,
+													spaceUid: "",
+												},
+								});
+							}}
+						/>
+						{match(rule.space)
+							.with(
+								{
+									type: "space",
+								},
+								({ spaceUid }) => (
+									<SpaceSelector
+										spaces={config.spaces}
+										value={spaceUid}
+										error={readStudioFormValidationErrorFn(
+											validationIssues,
+											"space",
+											"spaceUid",
+										)}
+										onChangeFn={(spaceUid) =>
+											onChangeFn({
+												...rule,
+												space: {
+													type: "space",
+													spaceUid,
+												},
+											})
+										}
+									/>
+								),
+							)
+							.with(
+								{
+									type: "origin",
+								},
+								() => null,
+							)
+							.exhaustive()}
+						<div className="grid grid-cols-2 gap-4">
+							<AtmosphereSelector
+								atmospheres={config.atmospheres}
+								value={rule.atmosphereUid}
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"atmosphereUid",
+								)}
+								onChangeFn={(atmosphereUid) => {
+									if (atmosphereUid === rule.atmosphereUid) return;
+									onChangeFn({
+										...rule,
+										atmosphereUid,
+										pointUid: "",
+									});
+								}}
+							/>
+							<StudioSearchCombobox
+								label="Point"
+								description="The point must be fully established across the Board. Blend windows and transitions between Atmospheres leave it inactive."
+								required
+								disabled={atmosphere === undefined}
+								placeholder={
+									atmosphere === undefined
+										? "Choose an Atmosphere first"
+										: "Search points…"
+								}
+								emptyLabel="No matching points"
+								displaySelectedLabel
+								value={rule.pointUid}
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"pointUid",
+								)}
+								options={points.map(({ uid, title, time }) => {
+									const timeLabel = formatGameTimeFn(time);
+									return {
+										id: uid,
+										label:
+											points.length === 1 ? title : `${title} · ${timeLabel}`,
+										terms: [
+											uid,
+											title,
+											timeLabel,
+										],
+									};
+								})}
+								renderPreviewFn={() => <Clock className="size-5 text-accent" />}
+								onChangeFn={(pointUid) =>
+									onChangeFn({
+										...rule,
+										pointUid,
+									})
+								}
+							/>
+						</div>
+					</div>
+				);
+			},
+		)
+		.with(
+			{
 				type: "light-color",
 			},
 			(rule) => (
@@ -411,18 +558,6 @@ const RulePredicateFields = ({
 						}}
 					/>
 				</div>
-			),
-		)
-		.with(
-			{
-				type: "time-fact",
-			},
-			(rule) => (
-				<TimeFactRuleFields
-					value={rule}
-					onChangeFn={onChangeFn}
-					validationIssues={validationIssues}
-				/>
 			),
 		)
 		.with(
