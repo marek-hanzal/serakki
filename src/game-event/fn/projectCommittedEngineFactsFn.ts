@@ -115,7 +115,14 @@ export const projectCommittedEngineFactsFn = ({
 							)
 						)
 							continue;
-						if (effect.type === "space-reset") {
+						if (
+							isMatching(
+								{
+									type: "space-reset",
+								},
+								effect,
+							)
+						) {
 							candidates.push(...projectSpaceResetEventsFn(effect));
 							continue;
 						}
