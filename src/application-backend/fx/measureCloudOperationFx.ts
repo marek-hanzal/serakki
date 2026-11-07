@@ -1,11 +1,14 @@
 import { getGlobalStartContext } from "@tanstack/react-start";
 import { Cause, Duration, Effect, Exit, Logger, References } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 const readRequestIdFn = (context: unknown): string | undefined =>
-	typeof context === "object" &&
-	context !== null &&
-	"cloudRequestId" in context &&
-	typeof context.cloudRequestId === "string"
+	isMatching(
+		{
+			cloudRequestId: P.string,
+		},
+		context,
+	)
 		? context.cloudRequestId
 		: undefined;
 

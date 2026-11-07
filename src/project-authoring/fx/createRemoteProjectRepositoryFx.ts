@@ -1,6 +1,7 @@
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect, Fiber, Random, Semaphore } from "effect";
+import { match, P } from "ts-pattern";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
@@ -94,17 +95,25 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					) =>
 						Effect.gen(function* () {
 							if (before.get(path) === version) return;
-							if (source === undefined || !("resource" in source))
-								return yield* Effect.fail(
-									new Error(
-										`Changed cloud resource ${path} has no admitted bytes.`,
+							yield* match(source)
+								.with(
+									{
+										resource: P.select(),
+									},
+									(resource) =>
+										fileSystem.writeFx(
+											path,
+											resource.bytes,
+											readResourceContentTypeFn(type),
+										),
+								)
+								.otherwise(() =>
+									Effect.fail(
+										new Error(
+											`Changed cloud resource ${path} has no admitted bytes.`,
+										),
 									),
 								);
-							yield* fileSystem.writeFx(
-								path,
-								source.resource.bytes,
-								readResourceContentTypeFn(type),
-							);
 							before.set(path, version);
 						});
 					for (const resource of project.resources) {
@@ -322,12 +331,16 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 							};
 						}),
 					);
-					const bytes =
-						"resource" in current.source
-							? current.source.resource.bytes
-							: yield* fileSystem.readFx(
-									resourcePathFn(current.root, current.resource),
-								);
+					const bytes = yield* match(current.source)
+						.with(
+							{
+								resource: P.select(),
+							},
+							(resource) => Effect.succeed(resource.bytes),
+						)
+						.otherwise(() =>
+							fileSystem.readFx(resourcePathFn(current.root, current.resource)),
+						);
 					if (bytes === null)
 						return yield* Effect.fail(new Error("The image source is missing."));
 					if (current.resource.type !== "artwork" && current.resource.type !== "image")
